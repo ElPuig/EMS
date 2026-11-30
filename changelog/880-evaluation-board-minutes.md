@@ -16,3 +16,8 @@
 ## Board minute PDF: everything recorded per student:
 
 - The minute's PDF students' table (now titled "Students") prints everything recorded at the board for each student: outcomes passed and evaluated, works, the teaching team's comments and the tutor's comment for the family.
+
+# Related with
+
+- Closes #880
+- Closes #330

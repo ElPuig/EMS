@@ -99,6 +99,7 @@
                                 <field name="is_centre" invisible="1"/>
                                 <!-- Issue #880: the round an evaluation board's minute is about. -->
                                 <field name="board_kinds" invisible="1"/>
+                                <field name="can_edit_board" invisible="1"/>
                                 <field name="grade_round" invisible="not board_kinds" required="board_kinds"/>
                             </group>
                             <group string="When and where" name="when" invisible="not type_id">
@@ -394,7 +395,7 @@
                             <h3>Group difficulties</h3>
                             <!-- The two ratings are narrow, with their titles wrapped; the free texts
                                  take the width (developer, issue #880). -->
-                            <field name="board_difficulty_ids" class="o_ems_board_difficulties" readonly="state == 'approved'">
+                            <field name="board_difficulty_ids" class="o_ems_board_difficulties" readonly="state == 'approved' or not can_edit_board">
                                 <list editable="bottom" create="0" delete="0">
                                     <field name="area" readonly="1" width="200px"/>
                                     <field name="tests" widget="text"/>
@@ -408,8 +409,8 @@
                             <h3>Statistics</h3>
                             <group>
                                 <group>
-                                    <field name="board_absence_count" readonly="state == 'approved'"/>
-                                    <field name="board_unjustified_count" readonly="state == 'approved'"/>
+                                    <field name="board_absence_count" readonly="state == 'approved' or not can_edit_board"/>
+                                    <field name="board_unjustified_count" readonly="state == 'approved' or not can_edit_board"/>
                                     <field name="board_working_count"/>
                                 </group>
                                 <group>
@@ -420,13 +421,14 @@
                                     <field name="board_period_to"/>
                                 </group>
                             </group>
-                            <field name="board_withdrawals" placeholder="Withdrawals (students and reasons)" readonly="state == 'approved'"/>
+                            <field name="board_withdrawals" placeholder="Withdrawals (students and reasons)" readonly="state == 'approved' or not can_edit_board"/>
                         </div>
                         <div class="o_ems_minute_block" name="block_board_students" invisible="'board_students' not in (board_kinds or '')">
                             <h3>Students</h3>
                             <button name="action_board_refresh_grades" type="object" string="Update the outcomes from the grades"
-                                    class="btn btn-secondary btn-sm mb-2" invisible="state == 'approved'"/>
-                            <field name="board_student_ids" widget="ems_board_students" class="o_ems_board_students" readonly="state == 'approved'">
+                                    class="btn btn-secondary btn-sm mb-2"
+                                    invisible="state == 'approved' or not can_edit_board"/>
+                            <field name="board_student_ids" widget="ems_board_students" class="o_ems_board_students" readonly="state == 'approved' or not can_edit_board">
                                 <!-- EMS fills the students when it creates the minute: nobody adds or removes them. -->
                                 <list editable="bottom" create="0" delete="0">
                                     <field name="student_id" readonly="1"/>

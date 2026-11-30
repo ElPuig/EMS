@@ -17,6 +17,8 @@ def migrate(cr, version):
     _realign_enrollments_with_main_group(env)
     _reserve_rooms_of_upcoming_meetings(env)
     _walkout_phase_hours_to_limits(cr)
+    # Issue #475: the WC type starts out not reservable; from then on it is the centre's choice.
+    env['ems.space_type']._ems_seed_not_reservable()
 
 
 def _column_exists(cr, table, column):

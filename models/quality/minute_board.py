@@ -217,6 +217,9 @@ class EmsMinute(models.Model):
                                               help="Outcomes passed over outcomes evaluated, for the whole group.")
     board_period_from = fields.Date(string="Term from", readonly=True)
     board_period_to = fields.Date(string="Term until", readonly=True)
+    can_edit_board = fields.Boolean(string="Can edit the board sections", compute="_compute_can_edit_board",
+                                    help="Whether the current user writes this minute: whoever only reads it gets "
+                                         "the evaluation board's sections read-only.")
     board_kinds = fields.Char(compute="_compute_board_kinds",
                               help="The evaluation board sections the minute's type has, comma-separated: which blocks the form shows.")
 
@@ -233,6 +236,14 @@ class EmsMinute(models.Model):
             minute.board_outcomes_passed = passed
             minute.board_outcomes_evaluated = evaluated
             minute.board_outcomes_passed_rate = passed / evaluated if evaluated else 0.0
+
+    @api.depends("state", "redactor_employee_id", "approver_employee_id")
+    @api.depends_context("uid")
+    def _compute_can_edit_board(self):
+        # The minute's own write rules decide, one check for the whole batch.
+        writable = self._origin._filtered_access("write")
+        for minute in self:
+            minute.can_edit_board = not minute._origin or minute._origin in writable
 
     @api.depends("type_id.section_ids.kind")
     def _compute_board_kinds(self):

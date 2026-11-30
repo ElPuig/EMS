@@ -93,7 +93,9 @@ Not reservable: `ems.space_type.reservable` (WC...) decides it for the spaces of
 `ems.space.reservable`, a stored compute that can still be set on one space. A non-reservable space
 is never offered, its type is not offered in the type filter, and a reservation on it is refused
 (except a meeting's, which may hold any room). The catalogue (`data/main/ems.space_type.csv`)
-carries `Warehouse` and `WC` (not reservable) so they translate; `migrations/18.0.0.54.0/pre-migrate.py`
+carries `Warehouse` and `WC` so they translate. Whether a type is reservable is the centre's choice,
+so the file has no column for it: `ems.space_type._ems_seed_not_reservable()` unticks `WC` once, on a
+clean install (`post_init_hook`) and on the upgrade (`migrations/18.0.0.54.0/post-migrate.py`); `migrations/18.0.0.54.0/pre-migrate.py`
 gives their xmlids to the ones an installation made by hand, before the data loads, so the
 catalogue does not add a second one.
 

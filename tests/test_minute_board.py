@@ -83,6 +83,17 @@ class TestMinuteBoard(TransactionCase):
             seen.board_student_ids[:1].write({'comments': f'Seen by {role}'})
             seen.board_difficulty_ids[:1].write({'tests': f'Seen by {role}'})
 
+    def test_only_who_writes_the_minute_updates_it_from_the_grades(self):
+        """A teacher who only attends the board reads it: no "Update the outcomes" button, and
+        the board's tables are read-only for them."""
+        minute = self._to_board()
+        minute.sudo().attendee_ids = [(4, self.other_teacher_user.employee_id.id)]
+        self.assertTrue(minute.with_user(self.tutor_user).can_edit_board)
+        attendee = minute.with_user(self.other_teacher_user)
+        self.assertFalse(attendee.can_edit_board)
+        with self.assertRaises(AccessError):
+            attendee.action_board_refresh_grades()
+
     def test_difficulties_start_with_the_default_texts(self):
         Default = self.env['ems.minute.board.difficulty.default']
         default = Default.search([('area', '=', 'b')]) or Default.create({'area': 'b'})

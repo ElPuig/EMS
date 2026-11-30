@@ -4910,6 +4910,7 @@ msgstr "Divendres"
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__hour_from
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__date_from
 msgid "From"
 msgstr "De"
 
@@ -10546,6 +10547,7 @@ msgstr "Avuí"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_to
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_contact_wizard__recipient_ids
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__date_to
 msgid "To"
 msgstr "A"
 
@@ -58802,3 +58804,8 @@ msgstr "Pot obrir la matrícula"
 #: model_terms:ir.ui.view,arch_db:ems.convalidation_request_summary
 msgid "<i class=\"fa fa-times-circle me-1\"/>Reason for cancelling"
 msgstr "<i class=\"fa fa-times-circle me-1\"/>Motiu de la cancel·lació"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__can_edit_board
+msgid "Can edit the board sections"
+msgstr "Pot editar les seccions de la junta"

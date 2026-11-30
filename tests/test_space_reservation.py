@@ -8,6 +8,7 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
+from odoo.tools import convert_file
 
 from .common import create_role_employee, create_role_user, mock_outgoing_email
 
@@ -239,6 +240,17 @@ class TestSpaceReservation(TransactionCase):
         self.assertNotIn(self.other_space, spaces)     # not reservable
         self.assertNotIn(self.space, self._wizard(10.0).free_space_ids)   # the schedule block
         self.assertIn(self.space, self._wizard(14.0).free_space_ids)
+
+    def test_an_upgrade_keeps_the_types_the_centre_marked_as_not_reservable(self):
+        """Whether a catalogue type is reservable is the centre's choice: reloading the catalogue,
+        as every upgrade does, leaves it alone. Only WC is seeded as not reservable, once."""
+        office, wc = self.env.ref('ems.space_type_office'), self.env.ref('ems.space_type_wc')
+        office.reservable = False
+        wc.reservable = True
+        convert_file(self.env, 'ems', 'data/main/ems.space_type.csv', {}, mode='update', noupdate=False, kind='data')
+        self.assertEqual((office.reservable, wc.reservable), (False, True))
+        self.env['ems.space_type']._ems_seed_not_reservable()
+        self.assertEqual((office.reservable, wc.reservable), (False, False))
 
     def test_the_wizard_filters_by_type(self):
         lab = self.env['ems.space_type'].create({'name': 'Test Lab Type (Reservation)'})

@@ -172,6 +172,10 @@ line models (`rule_minute_board_difficulty_oversight`, `rule_minute_board_studen
 it the teacher rules would cut them down to their own scopes, and a minute they open would fail on its
 lines.
 
+Whoever reads the minute without writing it (a teacher who only attends the board) gets the board's
+sections read-only and no "Update the outcomes from the grades" button (`ems.minute.can_edit_board`,
+the minute's own write rules).
+
 ## Cost
 
 Measured on the dev database (odoo shell, a group of 14 students): creating the minute takes 0.34 s,

@@ -1,9 +1,10 @@
 import re
 from datetime import date, timedelta
 
+from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
-from .common import next_student_id
+from .common import create_role_employee, create_role_user, next_student_id
 from .test_grade_claim import build_claim_fixture
 
 
@@ -50,6 +51,22 @@ class TestMinuteBoard(TransactionCase):
         self.assertIn('Team comment on the student', html)
         self.assertIn(f'<td>{minute.board_outcomes_passed} / {minute.board_outcomes_evaluated} (', html)
         self.assertNotIn('Comment for the family', html)
+
+    def test_another_tutor_is_like_any_other_teacher(self):
+        """Issue #883: the minute type's approver post (Tutor/a) is held by every tutor; once the
+        minute names its group's tutor, the others neither read it, nor its lines, nor write it."""
+        minute = self._to_board()
+        other_user = create_role_user(self, 'tutor', 'board_other_tutor', name='Board Other Tutor')
+        other = create_role_employee(self, other_user)
+        if minute.approver_role_id:
+            minute.approver_role_id.sudo().write({'unipersonal': False, 'employee_ids': [(4, other.id)]})
+        self.assertTrue(minute.approver_employee_id)
+        self.assertFalse(self.Minute.with_user(other_user).search([('id', '=', minute.id)]))
+        self.assertFalse(self.env['ems.minute.board.student'].with_user(other_user).search([('minute_id', '=', minute.id)]))
+        self.assertFalse(self.env['ems.minute.board.difficulty'].with_user(other_user).search([('minute_id', '=', minute.id)]))
+        with self.assertRaises(AccessError):
+            minute.with_user(other_user).write({'abstract': 'not my group'})
+        self.assertTrue(self.Minute.with_user(self.tutor_user).search([('id', '=', minute.id)]))
 
     def test_difficulties_start_with_the_default_texts(self):
         Default = self.env['ems.minute.board.difficulty.default']

@@ -265,7 +265,7 @@
                 ('minute_id.absentee_ids.user_id', '=', user.id),
                 ('minute_id.department_id.member_ids.user_id', '=', user.id),
                 ('minute_id.workgroup_id.employee_ids.user_id', '=', user.id),
-                ('minute_id.approver_role_id.employee_ids.user_id', '=', user.id)]</field>
+                '&amp;', ('minute_id.approver_employee_id', '=', False), ('minute_id.approver_role_id.employee_ids.user_id', '=', user.id)]</field>
         </record>
         <record model="ir.rule" id="rule_minute_board_difficulty_write">
             <field name="name">Evaluation board minute lines (board_difficulty): written with the minute</field>
@@ -278,7 +278,7 @@
             <field name="domain_force">[('minute_id.state', '!=', 'approved'), '|', '|', '|',
                 ('minute_id.approver_scope_user_ids', '=', user.id),
                 ('minute_id.redactor_scope_user_ids', '=', user.id),
-                ('minute_id.approver_role_id.employee_ids.user_id', '=', user.id),
+                '&amp;', ('minute_id.approver_employee_id', '=', False), ('minute_id.approver_role_id.employee_ids.user_id', '=', user.id),
                 ('minute_id.redactor_employee_id', '=', False)]</field>
         </record>
         <record model="ir.rule" id="rule_minute_board_student_read">
@@ -300,7 +300,7 @@
                 ('minute_id.absentee_ids.user_id', '=', user.id),
                 ('minute_id.department_id.member_ids.user_id', '=', user.id),
                 ('minute_id.workgroup_id.employee_ids.user_id', '=', user.id),
-                ('minute_id.approver_role_id.employee_ids.user_id', '=', user.id)]</field>
+                '&amp;', ('minute_id.approver_employee_id', '=', False), ('minute_id.approver_role_id.employee_ids.user_id', '=', user.id)]</field>
         </record>
         <record model="ir.rule" id="rule_minute_board_student_write">
             <field name="name">Evaluation board minute lines (board_student): written with the minute</field>
@@ -313,7 +313,7 @@
             <field name="domain_force">[('minute_id.state', '!=', 'approved'), '|', '|', '|',
                 ('minute_id.approver_scope_user_ids', '=', user.id),
                 ('minute_id.redactor_scope_user_ids', '=', user.id),
-                ('minute_id.approver_role_id.employee_ids.user_id', '=', user.id),
+                '&amp;', ('minute_id.approver_employee_id', '=', False), ('minute_id.approver_role_id.employee_ids.user_id', '=', user.id),
                 ('minute_id.redactor_employee_id', '=', False)]</field>
         </record>
     </data>

@@ -45,7 +45,7 @@ jobs:
       # here whether the push that triggered this specific run only touched paths that can
       # never affect runtime behaviour: changelog/ (the working-draft PR notes folder - see
       # CLAUDE.md's "PR changelog" section), docs/ (technical + trilingual user manuals and
-      # their docs/assets/ images), plans/ (design notes for not-yet-implemented work) and any
+      # their docs/assets/ images) and any
       # root-level .md file (README.md, CLAUDE.md...). i18n/*.po is deliberately NOT included -
       # a malformed .po file can break the module's translation load, which the real test run
       # would actually catch. Skip the expensive steps below for that one case, while still
@@ -74,8 +74,8 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.action }}" = "synchronize" ] \
              && [ -n "$BEFORE" ] && git fetch --no-tags --depth=1 origin "$BEFORE" >/dev/null 2>&1; then
             CHANGED=$(git diff --name-only "$BEFORE" HEAD)
-            if [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -qvE '^(changelog|docs|plans)/|^[^/]+\.md$'; then
-              echo "This push only touches changelog/, docs/, plans/ or root-level .md files - checking the previous head's CI run ($BEFORE)."
+            if [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -qvE '^(changelog|docs)/|^[^/]+\.md$'; then
+              echo "This push only touches changelog/, docs/ or root-level .md files - checking the previous head's CI run ($BEFORE)."
               deadline=$(( $(date +%s) + 120 * 60 ))
               while :; do
                 prev=$(gh run list --repo "${{ github.repository }}" --workflow ci-unit-testing.yml \

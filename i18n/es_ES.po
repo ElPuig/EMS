@@ -771,7 +771,7 @@ msgstr "<span class=\"ms-2\">minutos</span>"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form_hr_attendance_ems
 msgid "<span class=\"ms-4 me-2\">Retry until</span>"
-msgstr ""
+msgstr "<span class=\"ms-4 me-2\">Reintentar hasta las</span>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
@@ -5109,8 +5109,6 @@ msgstr "Grupo"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_support_rate_search
 #: model_terms:ir.ui.view,arch_db:ems.view_student_search
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_search
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_search
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_search
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_search
@@ -7946,8 +7944,6 @@ msgstr "Pendiente de revisión"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_form
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_wizard_form
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_modality__period
 #: model:ir.model.fields,field_description:ems.field_ems_staff_walkout_report_line__period
 #: model_terms:ir.ui.view,arch_db:ems.view_staff_walkout_report_line_search
@@ -8919,6 +8915,7 @@ msgstr "Firma de los correos de los comunicados"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_company__notice_email_signature model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+#: model:ir.model.fields,help:ems.field_res_config_settings__notice_email_signature
 msgid "Default sign-off appended to every Notice email. Copied onto each new notice as its own editable signature - editing it here only affects notices created afterward."
 msgstr "Despedida por defecto que se añade a todos los correos de los comunicados. Se copia en cada comunicado nuevo como firma propia editable - modificarla aquí solo afecta a los comunicados creados a partir de ahora."
 
@@ -9653,8 +9650,6 @@ msgstr "Alumno/a:"
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__line_ids
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification_wizard__student_ids
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_justification_wizard__mode__students
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__audience__student
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__student_ids
@@ -11661,13 +11656,14 @@ msgid "teaching"
 msgstr "enseñanza"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.attendance_report_group model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
+#: model_terms:ir.ui.view,arch_db:ems.attendance_report_group
+#: model_terms:ir.ui.view,arch_db:ems.attendance_report_student
+#: model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
 #: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_call_card
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group_card
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_announce_form
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
 msgid "to"
 msgstr "a"
 
@@ -17318,8 +17314,6 @@ msgid ""
 "Only the secretary's office, the academic administration, the head of "
 "studies and tutors can send authorizations."
 msgstr "Solo secretaría, la administración académica, la jefatura de estudios y los tutores pueden enviar autorizaciones."
-
-#. module: ems
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_authorizations_block
@@ -26672,8 +26666,6 @@ msgstr "no está con la otra mitad a esa hora"
 #: code:addons/ems/models/attendance/guard_duty_board.py:0
 msgid "Correction to the students of %(groups)s: %(change)s."
 msgstr "Rectificación al alumnado de %(groups)s: %(change)s."
-
-#. module: ems
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_group__joinable_group_ids
@@ -48593,7 +48585,6 @@ msgstr "%(later)s es anterior a: %(earlier)s"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Calendar"
 msgstr "Calendario"
 
@@ -49778,12 +49769,6 @@ msgstr "Me abstengo"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "Attach the call of the students' union."
-msgstr "Adjunta la convocatoria del sindicato de estudiantes."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
 msgid "Cancelled by %(name)s from the portal."
 msgstr "Anulada por %(name)s desde el portal."
 
@@ -49851,11 +49836,6 @@ msgid "Joins the walkout"
 msgstr "Se suma"
 
 #. module: ems
-#: model:mail.activity.type,name:ems.mail_activity_student_walkout_justify
-msgid "Justify the student walkout"
-msgstr "Justificar la inasistencia colectiva"
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_level__walkout_course_to
 msgid "Last course whose groups may propose it. Empty: up to the last one."
 msgstr "Último curso cuyos grupos lo pueden proponer. En blanco: hasta el último."
@@ -49899,20 +49879,6 @@ msgstr "Todavía no hay ninguna propuesta de inasistencia colectiva."
 #: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_search
 msgid "Not cancelled"
 msgstr "No anuladas"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid ""
-"Not justified again, they already had a justification that day: %(names)s"
-msgstr ""
-"No se han vuelto a justificar, ya tenían un justificante ese día: %(names)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "Only the Head of Studies, the Deputy Head of Studies or the Director of these students, or an administrator, can justify a student walkout."
-msgstr "Solo el jefe de estudios, el jefe de estudios adjunto o el director de estos alumnos, o un administrador, pueden justificar una inasistencia colectiva."
 
 #. module: ems
 #. odoo-python
@@ -50024,26 +49990,10 @@ msgid "There are no student walkout proposals in your group."
 msgstr "No hay ninguna propuesta de inasistencia colectiva en tu grupo."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "There is nobody to justify: the vote is not closed, the group did not support the walkout, nobody joined it or it is already justified."
-msgstr "No hay nadie a quien justificar: la votación no está cerrada, el grupo no ha decidido hacer la inasistencia colectiva, nadie se ha sumado o ya está justificada."
-
-#. module: ems
-#: model_terms:ir.actions.act_window,help:ems.action_level_walkout_settings
-msgid "Tick the levels whose groups may propose supporting a student walkout. Leave the courses empty for every course of the level."
-msgstr "Marca los niveles cuyos grupos pueden proponer una inasistencia colectiva. Deja los cursos en blanco para todos los cursos del nivel."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_level__walkout_course_to
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard_line__walkout_course_to
 msgid "To course"
 msgstr "Hasta el curso"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_student_walkout__attachment_ids
-msgid "Union's call"
-msgstr "Convocatoria del sindicato"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkouts
@@ -50354,11 +50304,6 @@ msgstr "<span class=\"ms-2\">horas</span>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "<span class=\"o_form_label me-2\">Each phase</span>"
-msgstr "<span class=\"o_form_label me-2\">Cada fase</span>"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "<span class=\"o_form_label me-2\">Notice</span>"
 msgstr "<span class=\"o_form_label me-2\">Preaviso</span>"
 
@@ -50407,11 +50352,6 @@ msgstr "Votación del grupo"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__vote_start
 msgid "Group vote from"
 msgstr "Votación del grupo desde"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "If you propose it now, the earliest day the walkout can be on is"
-msgstr "Si la propones ahora, el primer día posible de la inasistencia colectiva es el"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__join_start
@@ -50466,12 +50406,6 @@ msgid ""
 msgstr ""
 "alumnos han votado.\n"
 "                            La votación acaba el"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/company.py:0
-msgid "A student walkout phase lasts at least one hour, and its notice cannot be negative."
-msgstr "Una fase de la inasistencia colectiva dura como mínimo una hora, y el preaviso no puede ser negativo."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_reject_wizard_form
@@ -52204,18 +52138,6 @@ msgid "Each phase starts when its email reaches the group: during its classes, o
 msgstr "Cada fase empieza cuando su correo llega al grupo: durante sus clases, o al inicio de las siguientes."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "Example: a group with class from 8:00 to 15:00, Monday to Friday, proposes a walkout on %(moment)s, after its classes."
-msgstr "Ejemplo: un grupo con clase de 8:00 a 15:00, de lunes a viernes, propone una inasistencia colectiva el %(moment)s, después de sus clases."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "First possible walkout day: %(day)s"
-msgstr "Primer día posible de la inasistencia colectiva: %(day)s"
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_walkout__count_from__proposal
 #: model:ir.model.fields.selection,name:ems.selection__res_company__walkout_count_from__proposal
 msgid "From the moment of the proposal"
@@ -52232,20 +52154,9 @@ msgid "Notice (hours)"
 msgstr "Preaviso (horas)"
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "Only the group's class hours count, according to its timetable: the days without class (weekends, public holidays and school breaks) have none. The count starts at the group's first class after the proposal."
-msgstr "Solo cuentan las horas de clase del grupo, según su horario: los días sin clase (fines de semana, festivos y vacaciones) no tienen ninguna. El recuento empieza en la primera clase del grupo después de la propuesta."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_student_walkout_document
 msgid "Opened by"
 msgstr "Abierto por"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_student_walkout__phase_hours
-msgid "Phase (hours)"
-msgstr "Fase (horas)"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_walkout__hours_kind__real
@@ -52297,32 +52208,10 @@ msgid "Student walkout notice (hours)"
 msgstr "Preaviso de la inasistencia colectiva (horas)"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__walkout_phase_hours model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_phase_hours
-msgid "Student walkout phase (hours)"
-msgstr "Fase de la inasistencia colectiva (horas)"
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/student_walkout.py:0
 msgid "The count starts at the moment of the proposal, and the emails leave at once."
 msgstr "El recuento empieza en el momento de la propuesta, y los correos salen enseguida."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "The group vote ends: %(moment)s"
-msgstr "La votación del grupo acaba: %(moment)s"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "The group votes for one phase and, if it supports the walkout, each student says whether they join for another; the Head of Studies gets the minute at least the notice before the walkout. Each proposal keeps the values it was made with."
-msgstr "El grupo vota durante una fase y, si decide hacer la inasistencia colectiva, cada alumno dice si se suma durante otra; jefatura de estudios recibe el acta como mínimo con el preaviso antes de la inasistencia colectiva. Cada propuesta mantiene los valores con los que se hizo."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "The joining ends, and the minute reaches the Head of Studies at the latest: %(moment)s"
-msgstr "Las adhesiones acaban, y el acta llega a jefatura de estudios como muy tarde: %(moment)s"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_walkout__count_from__email
@@ -52334,16 +52223,6 @@ msgstr "Cuando el grupo recibe el correo dentro de su horario"
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
 msgid "hours before the walkout."
 msgstr "horas antes de la inasistencia colectiva."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "hours. It ends earlier if the votes still to come can no longer change the result."
-msgstr "horas. Acaba antes si los votos que faltan ya no pueden cambiar el resultado."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "more hours: until"
-msgstr "horas más: hasta el"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__portal_email_shared_with_family
@@ -52379,155 +52258,6 @@ msgstr "Acceso al portal concedido con el correo corporativo %s: el correo princ
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 msgid "This student's main email is also a family member's. The portal login with that email is the family's: the student signs in with their corporate email (Log in with Google, or the corporate email and its portal password)."
 msgstr "El correo principal de este alumno es también el de un familiar. El usuario del portal con ese correo es de la familia: el alumno entra con el correo corporativo (Acceder con Google, o el correo corporativo y su contraseña del portal)."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
-msgid ". Students will be told."
-msgstr ". Se avisará a los alumnos."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
-msgid ""
-"<span id=\"ems_walkout_confirm_extend\" class=\"d-none\">Extend the joining?"
-" You can do it only once.</span>"
-msgstr ""
-"<span id=\"ems_walkout_confirm_extend\" class=\"d-none\">¿Quieres ampliar "
-"las adhesiones? Solo puedes hacerlo una vez.</span>"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
-msgid "<strong>Need more time?</strong>"
-msgstr "<strong>¿Necesitas más tiempo?</strong>"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_student_walkout__can_extend
-msgid "Can Extend"
-msgstr "Puede ampliar"
-
-#. module: ems
-#: model:mail.template,name:ems.email_template_student_walkout_join_extended
-msgid "EMS: student walkout, joining extended"
-msgstr "EMS: inasistencia colectiva, adhesiones ampliadas"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
-#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form
-msgid "Extend the joining"
-msgstr "Amplía las adhesiones"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_student_walkout__delegate_extended
-msgid "Extended by the delegates"
-msgstr "Ampliada por los delegados"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "Joining extended by %(name)s until %(until)s."
-msgstr "Adhesiones ampliadas por %(name)s hasta el %(until)s."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form
-msgid "Joining will last one phase more. Extend it?"
-msgstr "Las adhesiones durarán una fase más. ¿Quieres ampliarlas?"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid ""
-"Only the tutor of the group, the chain above them (Department or Seminar "
-"Chief, Head or Deputy Head of Studies, Director) or an administrator can "
-"extend the joining."
-msgstr ""
-"Solo el tutor del grupo, la cadena que tiene por encima (jefe de "
-"departamento o de seminario, jefe de estudios o jefe de estudios adjunto, "
-"director) o un administrador pueden ampliar las adhesiones."
-
-#. module: ems
-#: model:mail.template,subject:ems.email_template_student_walkout_join_extended
-msgid "Student walkout on {{ format_date(object.walkout_id.walkout_date) }}: more time to join it"
-msgstr "Inasistencia colectiva del {{ format_date(object.walkout_id.walkout_date) }}: más tiempo para sumarse"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "Student walkout: %(name)s has extended the joining of %(group)s for the walkout on %(day)s, so the minute is held back until it closes again."
-msgstr "Inasistencia colectiva: %(name)s ha ampliado las adhesiones de %(group)s para la inasistencia colectiva del %(day)s, de modo que el acta se retrasa hasta que se cierre de nuevo."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "The delegates can extend the joining only once."
-msgstr "Los delegados solo pueden ampliar las adhesiones una vez."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "The joining cannot be extended: it has to be a proposal the group supports, and the Head of Studies must get the minute at least %(notice)s hours before the walkout of %(day)s."
-msgstr "No se pueden ampliar las adhesiones: tiene que ser una propuesta a la que el grupo da apoyo, y la jefatura de estudios debe recibir el acta al menos %(notice)s horas antes de la inasistencia colectiva del %(day)s."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
-msgid "You can extend the joining once, until"
-msgstr "Puedes ampliar las adhesiones una vez, hasta el"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "(not included), the joining phase will be shorter than"
-msgstr "(no incluido), la fase de adhesión será más corta de"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "Earliest walkout day, with a shorter joining: %(day)s"
-msgstr "Primer día posible de inasistencia colectiva, con una adhesión más corta: %(day)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "It is too late to propose supporting a student walkout for %(day)s: the group vote takes %(phase)s hours, the joining can be shortened but needs at least %(minutes)s minutes, and the Head of Studies must get the minute %(notice)s hours before the walkout. %(count)s A proposal made now can be for %(first)s at the earliest."
-msgstr "Es demasiado tarde para proponer una inasistencia colectiva para el %(day)s: la votación del grupo dura %(phase)s horas, la adhesión se puede acortar, pero necesita al menos %(minutes)s minutos, y jefatura de estudios debe recibir el acta %(notice)s horas antes de la inasistencia colectiva. %(count)s Una propuesta hecha ahora puede ser como pronto para el %(first)s."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
-msgid "The individual joining phase will last"
-msgstr "La fase de adhesión individual durará como máximo"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "Until"
-msgstr "Hasta el"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "at the latest (less if the walkout day is close, see above)."
-msgstr "como muy tarde (menos si el día de la inasistencia colectiva está cerca, véase más arriba)."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
-msgid "h at most instead of"
-msgstr "h en lugar de"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
-msgid "h."
-msgstr "h."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
-msgid ""
-"h. If the group support vote ends earlier because the majority has already "
-"decided, the joining phase will be extended with the time gained, up to a "
-"maximum of"
-msgstr ""
-"h. Si la votación de la fase de apoyo como grupo termina antes porque la "
-"mayoría ya ha decidido, la fase de adhesión se alargará con el tiempo "
-"ganado, hasta un máximo de"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "hours, and you will be warned."
-msgstr "horas, y se te avisará."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_line__can_ratify_manually
@@ -52581,12 +52311,6 @@ msgstr ""
 "pueden hacerlo el tutor del grupo, la cadena que tiene por encima o un "
 "administrador, para un menor cuya familia no ha respondido, hasta que la "
 "jefatura de estudios valide la inasistencia colectiva."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "%(user)s marked by hand the family's ratification that %(student)s joins the walkout."
-msgstr "%(user)s ha marcado a mano la ratificación de la familia de que %(student)s se adhiere a la huelga."
 
 #. module: ems
 #. odoo-python
@@ -54280,11 +54004,6 @@ msgid "(the family is told of each class, for information)"
 msgstr "(se informa a la familia de cada clase, a título informativo)"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_saved_modal
-msgid ". The students of the group are told."
-msgstr ". Se ha avisado al alumnado del grupo."
-
-#. module: ems
 #: model:mail.template,body_html:ems.email_template_student_walkout_family_rejected
 msgid ""
 "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
@@ -54390,59 +54109,6 @@ msgstr ""
 "                            solo informativo, no tenéis que hacer nada.\n"
 "                        </p>\n"
 "                        <p>Si tienen cualquier duda, hablen con el tutor del grupo.</p>\n"
-"                        <p>\n"
-"                            Un cordial saludo,<br/>\n"
-"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-
-#. module: ems
-#: model:mail.template,body_html:ems.email_template_student_walkout_ratify
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Dear family,</p>\n"
-"                        <p>\n"
-"                            <strong t-out=\"object.student_id.name\"/> has said that they join the collective decision not to\n"
-"                            attend class of <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>, which their group, <t t-out=\"object.walkout_id.group_id.name\"/>, has decided to take, because of: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            The school only informs you: it is a collective decision of the students that nobody can revoke,\n"
-"                            and the classes of that day do not count as absences. As they are a minor, we ask you to acknowledge receipt of this notice\n"
-"                            on the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues\">student walkouts</a>)\n"
-"                            until <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/>, and to say whether\n"
-"                            you agree or not. If you agree, we will not tell you of any class they do not attend that day; if you do not agree, or do not answer, we will tell you of each class they do not attend, for information only.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            <strong>Once you have answered, you do not need to do anything else:</strong> the rest is automatic.\n"
-"                        </p>\n"
-"                        <p>If you have any question, talk to the group's tutor.</p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Estimada familia:</p>\n"
-"                        <p>\n"
-"                            <strong t-out=\"object.student_id.name\"/> ha dicho que se suma a la decisión colectiva de inasistencia a clase\n"
-"                            del <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>,\n"
-"                            que su grupo, <t t-out=\"object.walkout_id.group_id.name\"/>, ha decidido tomar, a raíz de: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            El centro solo os informa: es una decisión colectiva del alumnado que nadie puede revocar, y las clases de ese día no cuentan como faltas. Como es menor de edad, os pedimos que acuséis recibo\n"
-"                            en el portal del centro\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues\">inasistencias colectivas</a>) hasta el\n"
-"                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/>, y que digáis si estáis de acuerdo o no. Si estáis de acuerdo, no os avisaremos de ninguna clase a la que no asista ese día; si no lo estáis, o no respondéis, os avisaremos de cada clase a la que no asista, solo a título informativo.\n"
-"                            </p>\n"
-"                            <p>\n"
-"                            <strong>Una vez respondido, no tenéis que hacer nada más:</strong> el resto es automático.\n"
-"                        </p>\n"
-"                        <p>Si tenéis cualquier duda, hablad con el tutor del grupo.</p>\n"
 "                        <p>\n"
 "                            Un cordial saludo,<br/>\n"
 "                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
@@ -54883,28 +54549,6 @@ msgstr ""
 " y a las familias de los menores que se suman, con el motivo."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_saved_modal
-msgid "The joining has been extended until"
-msgstr "Se ha ampliado la adhesión hasta el"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_family
-msgid ""
-"The school only informs you: joining the collective decision not to attend class of their group is\n"
-"                    the student's own decision, nobody can revoke it, and the classes of that day do not count as\n"
-"                    absences. Answering only tells the school that you have received this notice and whether you agree; once answered, you do not\n"
-"                    need to do anything else. If you do not say that you agree, you will be told of each class they do not attend\n"
-"                    that day, for information. You can change your answer until joining ends."
-msgstr ""
-"El centro solo os informa: sumarse a la decisión colectiva de inasistencia a"
-" clase de su grupo es una decisión del alumno, nadie puede revocarla, y las "
-"clases de ese día no cuentan como faltas. Responder solo indica al centro "
-"que habéis recibido este aviso y si estáis de acuerdo o no; una vez "
-"respondido, no tenéis que hacer nada más. Si no indicáis que estáis de "
-"acuerdo, se os informará de cada clase a la que no asista ese día, a título "
-"informativo. Podéis cambiar la respuesta hasta que termine la adhesión."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/student_walkout.py:0
 msgid "There is nothing to validate: the vote is not closed, the group did not support the walkout, nobody joined it or it is already validated."
@@ -54986,6 +54630,7 @@ msgstr "ha dicho que se suma a la decisión colectiva de inasistencia a clase de
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_family
 msgid "Your answer:"
 msgstr "Tu respuesta:"
 
@@ -55038,128 +54683,6 @@ msgstr ""
 "            "
 
 #. module: ems
-#: model:mail.template,body_html:ems.email_template_student_walkout_tutor
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello,</p>\n"
-"                        <t t-set=\"event\" t-value=\"ctx.get('walkout_event')\"/>\n"
-"                        <t t-if=\"event == 'call'\">\n"
-"                            <p>\n"
-"                                <t t-out=\"object.opener_id.name\"/>, the delegate of <strong t-out=\"object.group_id.name\"/>,\n"
-"                                has proposed that the group walks out on <strong t-out=\"format_date(object.walkout_date)\"/>, because of: «<t t-out=\"(object.notes or '').strip().rstrip('.')\"/>».\n"
-"                                The group votes until <strong t-out=\"object.format_local_datetime(object.vote_until)\"/>.\n"
-"                            </p>\n"
-"                            <p>\n"
-"                                As the group's tutor, check the supporting document: you can abort the proposal while it is\n"
-"                                voted or joined, only for a formal defect (a document that does not support it, a union's call\n"
-"                                that does not cover the group...), never because of its cause.\n"
-"                            </p>\n"
-"                        </t>\n"
-"                        <p t-elif=\"event == 'join'\">\n"
-"                            <strong t-out=\"object.group_id.name\"/> supports the student walkout of\n"
-"                            <strong t-out=\"format_date(object.walkout_date)\"/>\n"
-"                            (<t t-out=\"object.group_yes_count\"/> yes, <t t-out=\"object.group_no_count\"/> no,\n"
-"                            <t t-out=\"object.group_abstain_count\"/> abstentions). Each student says whether they join\n"
-"                            it until <strong t-out=\"object.format_local_datetime(object.join_until)\"/>; you can still\n"
-"                            abort the proposal until then.\n"
-"                        </p>\n"
-"                        <p t-elif=\"event == 'extended'\">\n"
-"                            The time to say whether the students of <strong t-out=\"object.group_id.name\"/> join the\n"
-"                            student walkout of <strong t-out=\"format_date(object.walkout_date)\"/> has been extended until\n"
-"                            <strong t-out=\"object.format_local_datetime(object.join_until)\"/>. You can still abort the\n"
-"                            proposal until then.\n"
-"                        </p>\n"
-"                        <p t-elif=\"event == 'closed'\">\n"
-"                            The proposal to support the student walkout of <strong t-out=\"format_date(object.walkout_date)\"/> in\n"
-"                            <strong t-out=\"object.group_id.name\"/> has closed:\n"
-"                            <t t-if=\"object.group_supports\">the group supports it and\n"
-"                                <t t-out=\"object.joining_count\"/> of <t t-out=\"len(object.line_ids)\"/> students join it.\n"
-"                                The Head of Studies has the minute and decides whether to validate it.</t>\n"
-"                            <t t-else=\"\">the group does not support it, so everybody is expected in class that day.</t>\n"
-"                        </p>\n"
-"                        <p t-elif=\"event == 'validated'\">\n"
-"                            The Head of Studies has validated the student walkout of <strong t-out=\"object.group_id.name\"/>\n"
-"                            on <strong t-out=\"format_date(object.walkout_date)\"/>: the\n"
-"                            <t t-out=\"object.joining_count\"/> students who join it are off the roll-calls of that day.\n"
-"                        </p>\n"
-"                        <t t-elif=\"event == 'rejected'\">\n"
-"                            <p>\n"
-"                                <t t-out=\"object.rejected_by_id.name\"/>\n"
-"                                <t t-if=\"object.rejected_from_state in ('voting', 'joining')\">has aborted the proposal of</t>\n"
-"                                <t t-elif=\"object.rejected_from_state == 'validated'\">has withdrawn the validation of</t>\n"
-"                                <t t-else=\"\">has not validated</t>\n"
-"                                the student walkout of <strong t-out=\"object.group_id.name\"/> on\n"
-"                                <strong t-out=\"format_date(object.walkout_date)\"/>:\n"
-"                                <strong t-out=\"object.rejection_reason_id.name\"/>.\n"
-"                            </p>\n"
-"                            <p t-if=\"object.rejection_details\" t-out=\"object.rejection_details\"/>\n"
-"                        </t>\n"
-"                        <p>\n"
-"                            <a t-attf-href=\"{{ object.get_base_url() }}/odoo/action-ems.action_student_walkout/{{ object.id }}\">Open the proposal in EMS</a>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola:</p>\n"
-"                        <t t-set=\"event\" t-value=\"ctx.get('walkout_event')\"/>\n"
-"                        <t t-if=\"event == 'call'\">\n"
-"                            <p>\n"
-"                                <t t-out=\"object.opener_id.name\"/>, delegado de <strong t-out=\"object.group_id.name\"/>,\n"
-"                                ha propuesto que el grupo haga una inasistencia colectiva el <strong t-out=\"format_date(object.walkout_date)\"/>, a raíz de: «<t t-out=\"(object.notes or '').strip().rstrip('.')\"/>».\n"
-"                                El grupo vota hasta el <strong t-out=\"object.format_local_datetime(object.vote_until)\"/>.\n"
-"                            </p>\n"
-"                            <p>\n"
-"                                Como tutor del grupo, revisa el documento que la justifica: puedes abortar la propuesta mientras se vota o se suman, solo por un defecto de forma (un documento que no la justifica, una convocatoria de un sindicato que no incluye al grupo...), nunca por su causa.\n"
-"                            </p>\n"
-"                        </t>\n"
-"                        <p t-elif=\"event == 'join'\">\n"
-"                            <strong t-out=\"object.group_id.name\"/> decide hacer la inasistencia colectiva del\n"
-"                            <strong t-out=\"format_date(object.walkout_date)\"/>\n"
-"                            (<t t-out=\"object.group_yes_count\"/> sí, <t t-out=\"object.group_no_count\"/> no,\n"
-"                            <t t-out=\"object.group_abstain_count\"/> abstenciones). Cada alumno dice si se suma\n"
-"                            hasta el <strong t-out=\"object.format_local_datetime(object.join_until)\"/>; hasta entonces aún\n"
-"                            puedes abortar la propuesta.\n"
-"                        </p>\n"
-"                        <p t-elif=\"event == 'extended'\">\n"
-"                            Se ha ampliado hasta el <strong t-out=\"object.format_local_datetime(object.join_until)\"/> el tiempo para que los\n"
-"                            alumnos de <strong t-out=\"object.group_id.name\"/> digan si se suman a la inasistencia colectiva del\n"
-"                            <strong t-out=\"format_date(object.walkout_date)\"/>. Hasta entonces todavía puedes abortar la\n"
-"                            propuesta.\n"
-"                        </p>\n"
-"                        <p t-elif=\"event == 'closed'\">\n"
-"                            La propuesta de inasistencia colectiva del <strong t-out=\"format_date(object.walkout_date)\"/> en\n"
-"                            <strong t-out=\"object.group_id.name\"/> se ha cerrado:\n"
-"                            <t t-if=\"object.group_supports\">el grupo la apoya y\n"
-"                                <t t-out=\"object.joining_count\"/> de <t t-out=\"len(object.line_ids)\"/> alumnos se suman.\n"
-"                                Jefatura de estudios tiene el acta y decide si la valida.</t>\n"
-"                            <t t-else=\"\">el grupo no la apoya, así que ese día se espera a todo el mundo en clase.</t>\n"
-"                        </p>\n"
-"                        <p t-elif=\"event == 'validated'\">\n"
-"                            Jefatura de estudios ha validado la inasistencia colectiva de <strong t-out=\"object.group_id.name\"/>\n"
-"                            del <strong t-out=\"format_date(object.walkout_date)\"/>: las faltas de asistencia de ese día de los <t t-out=\"object.joining_count\"/> alumnos que se suman no se tienen en cuenta.\n"
-"                        </p>\n"
-"                        <t t-elif=\"event == 'rejected'\">\n"
-"                            <p>\n"
-"                                <t t-out=\"object.rejected_by_id.name\"/>\n"
-"                                <t t-if=\"object.rejected_from_state in ('voting', 'joining')\">ha abortado la propuesta de</t>\n"
-"                                <t t-elif=\"object.rejected_from_state == 'validated'\">ha retirado la validación de</t>\n"
-"                                <t t-else=\"\">no ha validado</t>\n"
-"                                la inasistencia colectiva de <strong t-out=\"object.group_id.name\"/> del\n"
-"                                <strong t-out=\"format_date(object.walkout_date)\"/>:\n"
-"                                <strong t-out=\"object.rejection_reason_id.name\"/>.\n"
-"                            </p>\n"
-"                            <p t-if=\"object.rejection_details\" t-out=\"object.rejection_details\"/>\n"
-"                        </t>\n"
-"                        <p>\n"
-"                            <a t-attf-href=\"{{ object.get_base_url() }}/odoo/action-ems.action_student_walkout/{{ object.id }}\">Abre la propuesta en EMS</a>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkouts
 msgid "<i class=\"fa fa-plus me-1\"/> Propose a walkout"
 msgstr "<i class=\"fa fa-plus me-1\"/> Proponer una inasistencia colectiva"
@@ -55194,11 +54717,6 @@ msgstr "Adjunta el documento que la justifica: la convocatoria de un sindicato d
 #: model_terms:ir.ui.view,arch_db:ems.report_student_walkout_document
 msgid "Does the group walk out? (anonymous vote)"
 msgstr "¿El grupo hace la inasistencia colectiva? (voto anónimo)"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "If it does, each student says whether they join,"
-msgstr "Si la hace, cada alumno dice si se suma,"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
@@ -55279,7 +54797,9 @@ msgid "Student walkout on {{ format_date(object.walkout_date) }}: {{ object.grou
 msgstr "Inasistencia colectiva del {{ format_date(object.walkout_date) }}: {{ object.group_id.name }}"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__not_expected_reason__walkout
+#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__not_expected_reason__walkout
+#: model:ems.attendance_justification_reason,name:ems.attendance_justification_reason_walkout
 msgid "Student walkout"
 msgstr "Inasistencia colectiva"
 
@@ -55847,164 +55367,6 @@ msgid ". Voting yes does not mean that you join it: if the group votes in favour
 msgstr ". Votar a favor no quiere decir que te sumes: si el grupo vota a favor, después cada alumno dirá personalmente si se suma."
 
 #. module: ems
-#: model:mail.template,body_html:ems.email_template_student_walkout_call
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello <t t-out=\"object.student_id.name\"/>,</p>\n"
-"                        <p>\n"
-"                            <t t-out=\"object.walkout_id.opener_id.name\"/>, the delegate of your group, has proposed that your group walks out\n"
-"                            on <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>, because of: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            On the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>)\n"
-"                            you will find the document that supports it and you can vote whether the group walks out (an\n"
-"                            anonymous vote), until\n"
-"                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.vote_until)\"/>.\n"
-"                            The vote ends earlier if the votes still to come can no longer change the result. Voting yes\n"
-"                            does not mean that you join it: if the group votes in favour, a second phase follows in which\n"
-"                            each student says personally whether they join it.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola, <t t-out=\"object.student_id.name\"/>:</p>\n"
-"                        <p>\n"
-"                            <t t-out=\"object.walkout_id.opener_id.name\"/>, el delegado de tu grupo, ha propuesto que tu grupo haga una inasistencia colectiva el <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>, a raíz de: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            En el portal del centro (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>)\n"
-"                            encontrarás el documento que la justifica y podrás votar si el grupo la hace (un voto anónimo), hasta el\n"
-"                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.vote_until)\"/>.\n"
-"                            La votación acaba antes si los votos que faltan ya no pueden cambiar el resultado. Votar a favor no quiere decir que te sumes: si el grupo vota a favor, después viene una segunda fase en la que cada alumno dice personalmente si se suma.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Un cordial saludo,<br/>\n"
-"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-
-#. module: ems
-#: model:mail.template,body_html:ems.email_template_student_walkout_join_extended
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello <t t-out=\"object.student_id.name\"/>,</p>\n"
-"                        <p>\n"
-"                            The time to say whether you join the student walkout of\n"
-"                            <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/> has been extended: you can answer, or change\n"
-"                            your answer, on the school portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>),\n"
-"                            until <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/>.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            If you have already answered, you do not need to do anything: your answer stays as it is. If you\n"
-"                            have not, remember that not answering means not joining it: you must go to class that day, and\n"
-"                            if you do not, the absences count as usual.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola, <t t-out=\"object.student_id.name\"/>:</p>\n"
-"                        <p>\n"
-"                            Se ha ampliado el tiempo para decir si te sumas a la decisión colectiva de inasistencia a clase del\n"
-"                            <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>: puedes responder, o cambiar tu respuesta, en el portal del centro\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>),\n"
-"                            hasta el <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/>.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Si ya has respondido, no tienes que hacer nada: tu respuesta se mantiene. Si todavía no lo has hecho, recuerda que no responder significa no sumarse: ese día tienes que ir a clase, y si no vas las faltas cuentan con normalidad.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Un cordial saludo,<br/>\n"
-"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-
-#. module: ems
-#: model:mail.template,body_html:ems.email_template_student_walkout_join
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello <t t-out=\"object.student_id.name\"/>,</p>\n"
-"                        <p>\n"
-"                            Your group has voted in favour of a student walkout on <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>\n"
-"                            (<t t-out=\"object.walkout_id.group_yes_count\"/> yes, <t t-out=\"object.walkout_id.group_no_count\"/> no,\n"
-"                            <t t-out=\"object.walkout_id.group_abstain_count\"/> abstentions).\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            <strong>But this is only the first step.</strong> The group supporting it does not mean that you\n"
-"                            take part: now the second phase starts, a personal one, in which each student says whether they\n"
-"                            join it or not.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            <strong>What you have to do:</strong> go to the school portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>)\n"
-"                            before <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/> and answer\n"
-"                            whether you join it or not. You can change your answer until then.\n"
-"                        </p>\n"
-"                        <p><strong>What happens depending on your answer:</strong></p>\n"
-"                        <ul>\n"
-"                            <li><strong>If you join it:</strong> the classes of that day do not count as absences, and your name appears in the minute.</li>\n"
-"                            <li><strong>If you do not join it, or do not answer:</strong> you must go to class that day, and if you do not, the absences count as usual.</li>\n"
-"                        </ul>\n"
-"                        <p>\n"
-"                            If you are a minor, we will ask your family to acknowledge receipt and say whether it agrees, for\n"
-"                            information only: its answer does not change your decision.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola, <t t-out=\"object.student_id.name\"/>:</p>\n"
-"                        <p>\n"
-"                            Tu grupo ha votado a favor de hacer una inasistencia colectiva el <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>\n"
-"                            (<t t-out=\"object.walkout_id.group_yes_count\"/> sí, <t t-out=\"object.walkout_id.group_no_count\"/> no,\n"
-"                            <t t-out=\"object.walkout_id.group_abstain_count\"/> abstenciones).\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            <strong>Pero esto solo es el primer paso.</strong> Que el grupo la apoye no quiere decir que vayas tú: ahora empieza la segunda fase, personal, en la que cada alumno dice si se suma o no.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            <strong>Qué tienes que hacer:</strong> entra en el portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>)\n"
-"                            antes del <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/> y responde si te sumas o no. Puedes cambiar tu respuesta hasta ese momento.\n"
-"                        </p>\n"
-"                        <p><strong>Qué pasa según tu respuesta:</strong></p>\n"
-"                        <ul>\n"
-"                            <li><strong>Si te sumas:</strong> las clases de ese día no te contarán como faltas y tu nombre saldrá en el acta.</li>\n"
-"                            <li><strong>Si no te sumas, o no respondes:</strong> ese día tienes que ir a clase, y si no vas las faltas cuentan con normalidad.</li>\n"
-"                        </ul>\n"
-"                        <p>\n"
-"                            Si eres menor de edad, pediremos a tu familia que acuse recibo y diga si está de acuerdo, solo a título informativo: su respuesta no cambia tu decisión.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Un cordial saludo,<br/>\n"
-"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
 msgid "<strong>If you do not join it, or do not answer:</strong> you must go to class that day, and if you do not, the absences count as usual."
 msgstr "<strong>Si no te sumas, o no respondes:</strong> ese día tienes que ir a clase, y si no vas las faltas cuentan con normalidad."
@@ -56210,6 +55572,8 @@ msgstr "Tipo de contacto"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__holder_active
+#: model:ir.model.fields,field_description:ems.field_ems_student_walkout__active
+#: model:ir.model.fields,field_description:ems.field_ems_student_walkout_rejection_reason__active
 msgid "Active"
 msgstr "Activo"
 
@@ -56231,6 +55595,8 @@ msgstr "Aplica"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/portal.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_staff_walkout_report_line__employee_type
+#: model_terms:ir.ui.view,arch_db:ems.view_staff_walkout_report_line_search
 msgid "Staff"
 msgstr "Personal"
 
@@ -56860,3 +56226,731 @@ msgstr "La reserva de la sala de una reunión sigue a la reunión: cambia o quit
 #: code:addons/ems/models/facilities/space_reservation.py:0
 msgid "You can only change your own reservations."
 msgstr "Solo puedes cambiar tus reservas."
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_student_walkout_ratify
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Dear family,</p>\n"
+"                        <p>\n"
+"                            <strong t-out=\"object.student_id.name\"/> has said that they join the collective decision not to\n"
+"                            attend class of <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>, which their group, <t t-out=\"object.walkout_id.group_id.name\"/>, has decided to take, because of: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            The school only informs you: it is a collective decision of the students that nobody can revoke,\n"
+"                            and the classes of that day do not count as absences. As they are a minor, we ask you to acknowledge receipt of this notice\n"
+"                            on the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues\">student walkouts</a>)\n"
+"                            until <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/>, and to say whether\n"
+"                            you agree or not. If you agree, we will not tell you of any class they do not attend that day; if you do not agree, or do not answer, we will tell you of each class they do not attend, for information only.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            <strong>Once you have answered, you do not need to do anything else:</strong> the rest is automatic.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            After that date nobody can join. The absence of a student who has not joined is an ordinary one,\n"
+"                            which can be justified the usual way: by the family if the student is a minor, by the student if\n"
+"                            adult.\n"
+"                        </p>\n"
+"                        <p>If you have any question, talk to the group's tutor.</p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Estimada familia:</p>\n"
+"                        <p>\n"
+"                            <strong t-out=\"object.student_id.name\"/> ha dicho que se suma a la decisión colectiva de inasistencia a clase\n"
+"                            del <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>,\n"
+"                            que su grupo, <t t-out=\"object.walkout_id.group_id.name\"/>, ha decidido tomar, a raíz de: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            El centro solo os informa: es una decisión colectiva del alumnado que nadie puede revocar, y las clases de ese día no cuentan como faltas. Como es menor de edad, os pedimos que acuséis recibo\n"
+"                            en el portal del centro\n"
+"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues\">inasistencias colectivas</a>) hasta el\n"
+"                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/>, y que digáis si estáis de acuerdo o no. Si estáis de acuerdo, no os avisaremos de ninguna clase a la que no asista ese día; si no lo estáis, o no respondéis, os avisaremos de cada clase a la que no asista, solo a título informativo.\n"
+"                            </p>\n"
+"                            <p>\n"
+"                            <strong>Una vez respondido, no tenéis que hacer nada más:</strong> el resto es automático.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Después de esa fecha nadie puede sumarse. La falta de un alumno que no se ha sumado es ordinaria y se puede justificar por la vía habitual: la familia si el alumno es menor de edad, el propio alumno si es mayor.\n"
+"                        </p>\n"
+"                        <p>Si tenéis cualquier duda, hablad con el tutor del grupo.</p>\n"
+"                        <p>\n"
+"                            Un cordial saludo,<br/>\n"
+"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_student_walkout_tutor
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <t t-set=\"event\" t-value=\"ctx.get('walkout_event')\"/>\n"
+"                        <t t-if=\"event == 'call'\">\n"
+"                            <p>\n"
+"                                <t t-out=\"object.opener_id.name\"/>, the delegate of <strong t-out=\"object.group_id.name\"/>,\n"
+"                                has proposed that the group walks out on <strong t-out=\"format_date(object.walkout_date)\"/>, because of: «<t t-out=\"(object.notes or '').strip().rstrip('.')\"/>».\n"
+"                                The group votes until <strong t-out=\"object.format_local_datetime(object.vote_until)\"/>.\n"
+"                            </p>\n"
+"                            <p>\n"
+"                                As the group's tutor, check the supporting document: you can abort the proposal while it is\n"
+"                                voted or joined, only for a formal defect (a document that does not support it, a union's call\n"
+"                                that does not cover the group...), never because of its cause.\n"
+"                            </p>\n"
+"                        </t>\n"
+"                        <p t-elif=\"event == 'join'\">\n"
+"                            <strong t-out=\"object.group_id.name\"/> supports the student walkout of\n"
+"                            <strong t-out=\"format_date(object.walkout_date)\"/>\n"
+"                            (<t t-out=\"object.group_yes_count\"/> yes, <t t-out=\"object.group_no_count\"/> no,\n"
+"                            <t t-out=\"object.group_abstain_count\"/> abstentions). Each student says whether they join\n"
+"                            it until <strong t-out=\"object.format_local_datetime(object.join_until)\"/>; you can still\n"
+"                            abort the proposal until then, and mark by hand the joining of a student who asks you because they\n"
+"                            cannot do it on the portal.\n"
+"                        </p>\n"
+"                        <p t-elif=\"event == 'closed'\">\n"
+"                            The proposal to support the student walkout of <strong t-out=\"format_date(object.walkout_date)\"/> in\n"
+"                            <strong t-out=\"object.group_id.name\"/> has closed:\n"
+"                            <t t-if=\"object.group_supports\">the group supports it and\n"
+"                                <t t-out=\"object.joining_count\"/> of <t t-out=\"len(object.line_ids)\"/> students join it.\n"
+"                                The Head of Studies has the minute and decides whether to validate it.</t>\n"
+"                            <t t-else=\"\">the group does not support it, so everybody is expected in class that day.</t>\n"
+"                        </p>\n"
+"                        <p t-elif=\"event == 'validated'\">\n"
+"                            The Head of Studies has validated the student walkout of <strong t-out=\"object.group_id.name\"/>\n"
+"                            on <strong t-out=\"format_date(object.walkout_date)\"/>: the\n"
+"                            <t t-out=\"object.joining_count\"/> students who join it are off the roll-calls of that day.\n"
+"                        </p>\n"
+"                        <t t-elif=\"event == 'rejected'\">\n"
+"                            <p>\n"
+"                                <t t-out=\"object.rejected_by_id.name\"/>\n"
+"                                <t t-if=\"object.rejected_from_state in ('voting', 'joining')\">has aborted the proposal of</t>\n"
+"                                <t t-elif=\"object.rejected_from_state == 'validated'\">has withdrawn the validation of</t>\n"
+"                                <t t-else=\"\">has not validated</t>\n"
+"                                the student walkout of <strong t-out=\"object.group_id.name\"/> on\n"
+"                                <strong t-out=\"format_date(object.walkout_date)\"/>:\n"
+"                                <strong t-out=\"object.rejection_reason_id.name\"/>.\n"
+"                            </p>\n"
+"                            <p t-if=\"object.rejection_details\" t-out=\"object.rejection_details\"/>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/odoo/action-ems.action_student_walkout/{{ object.id }}\">Open the proposal in EMS</a>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola:</p>\n"
+"                        <t t-set=\"event\" t-value=\"ctx.get('walkout_event')\"/>\n"
+"                        <t t-if=\"event == 'call'\">\n"
+"                            <p>\n"
+"                                <t t-out=\"object.opener_id.name\"/>, delegado de <strong t-out=\"object.group_id.name\"/>,\n"
+"                                ha propuesto que el grupo haga una inasistencia colectiva el <strong t-out=\"format_date(object.walkout_date)\"/>, a raíz de: «<t t-out=\"(object.notes or '').strip().rstrip('.')\"/>».\n"
+"                                El grupo vota hasta el <strong t-out=\"object.format_local_datetime(object.vote_until)\"/>.\n"
+"                            </p>\n"
+"                            <p>\n"
+"                                Como tutor del grupo, revisa el documento que la justifica: puedes abortar la propuesta mientras se vota o se suman, solo por un defecto de forma (un documento que no la justifica, una convocatoria de un sindicato que no incluye al grupo...), nunca por su causa.\n"
+"                            </p>\n"
+"                        </t>\n"
+"                        <p t-elif=\"event == 'join'\">\n"
+"                            <strong t-out=\"object.group_id.name\"/> decide hacer la inasistencia colectiva del\n"
+"                            <strong t-out=\"format_date(object.walkout_date)\"/>\n"
+"                            (<t t-out=\"object.group_yes_count\"/> sí, <t t-out=\"object.group_no_count\"/> no,\n"
+"                            <t t-out=\"object.group_abstain_count\"/> abstenciones). Cada alumno dice si se suma\n"
+"                            hasta el <strong t-out=\"object.format_local_datetime(object.join_until)\"/>; hasta entonces aún\n"
+"                            puedes abortar la propuesta y marcar a mano la adhesión de un alumno que te lo pida porque no puede hacerla en el portal.\n"
+"                        </p>\n"
+"                        <p t-elif=\"event == 'closed'\">\n"
+"                            La propuesta de inasistencia colectiva del <strong t-out=\"format_date(object.walkout_date)\"/> en\n"
+"                            <strong t-out=\"object.group_id.name\"/> se ha cerrado:\n"
+"                            <t t-if=\"object.group_supports\">el grupo la apoya y\n"
+"                                <t t-out=\"object.joining_count\"/> de <t t-out=\"len(object.line_ids)\"/> alumnos se suman.\n"
+"                                Jefatura de estudios tiene el acta y decide si la valida.</t>\n"
+"                            <t t-else=\"\">el grupo no la apoya, así que ese día se espera a todo el mundo en clase.</t>\n"
+"                        </p>\n"
+"                        <p t-elif=\"event == 'validated'\">\n"
+"                            Jefatura de estudios ha validado la inasistencia colectiva de <strong t-out=\"object.group_id.name\"/>\n"
+"                            del <strong t-out=\"format_date(object.walkout_date)\"/>: las faltas de asistencia de ese día de los <t t-out=\"object.joining_count\"/> alumnos que se suman no se tienen en cuenta.\n"
+"                        </p>\n"
+"                        <t t-elif=\"event == 'rejected'\">\n"
+"                            <p>\n"
+"                                <t t-out=\"object.rejected_by_id.name\"/>\n"
+"                                <t t-if=\"object.rejected_from_state in ('voting', 'joining')\">ha abortado la propuesta de</t>\n"
+"                                <t t-elif=\"object.rejected_from_state == 'validated'\">ha retirado la validación de</t>\n"
+"                                <t t-else=\"\">no ha validado</t>\n"
+"                                la inasistencia colectiva de <strong t-out=\"object.group_id.name\"/> del\n"
+"                                <strong t-out=\"format_date(object.walkout_date)\"/>:\n"
+"                                <strong t-out=\"object.rejection_reason_id.name\"/>.\n"
+"                            </p>\n"
+"                            <p t-if=\"object.rejection_details\" t-out=\"object.rejection_details\"/>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/odoo/action-ems.action_student_walkout/{{ object.id }}\">Abre la propuesta en EMS</a>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_student_walkout_call
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello <t t-out=\"object.student_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            <t t-out=\"object.walkout_id.opener_id.name\"/>, the delegate of your group, has proposed that your group walks out\n"
+"                            on <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>, because of: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            On the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>)\n"
+"                            you will find the document that supports it and you can vote whether the group walks out (an\n"
+"                            anonymous vote), until\n"
+"                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.vote_until)\"/>.\n"
+"                            The vote ends earlier if the votes still to come can no longer change the result. Voting yes\n"
+"                            does not mean that you join it: if the group votes in favour, a second phase follows in which\n"
+"                            each student says personally whether they join it, until\n"
+"                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.joining_deadline)\"/> at\n"
+"                            the latest. After that, nobody can join.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola, <t t-out=\"object.student_id.name\"/>:</p>\n"
+"                        <p>\n"
+"                            <t t-out=\"object.walkout_id.opener_id.name\"/>, el delegado de tu grupo, ha propuesto que tu grupo haga una inasistencia colectiva el <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>, a raíz de: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            En el portal del centro (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>)\n"
+"                            encontrarás el documento que la justifica y podrás votar si el grupo la hace (un voto anónimo), hasta el\n"
+"                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.vote_until)\"/>.\n"
+"                            La votación acaba antes si los votos que faltan ya no pueden cambiar el resultado. Votar a favor no quiere decir que te sumes: si el grupo vota a favor, después viene una segunda fase en la que cada alumno dice personalmente si se suma, como muy tarde hasta el\n"
+"                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.joining_deadline)\"/>. Después de eso, nadie puede sumarse.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Un cordial saludo,<br/>\n"
+"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_student_walkout_join
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello <t t-out=\"object.student_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            Your group has voted in favour of a student walkout on <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>\n"
+"                            (<t t-out=\"object.walkout_id.group_yes_count\"/> yes, <t t-out=\"object.walkout_id.group_no_count\"/> no,\n"
+"                            <t t-out=\"object.walkout_id.group_abstain_count\"/> abstentions).\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            <strong>But this is only the first step.</strong> The group supporting it does not mean that you\n"
+"                            take part: now the second phase starts, a personal one, in which each student says whether they\n"
+"                            join it or not.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            <strong>What you have to do:</strong> go to the school portal\n"
+"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>)\n"
+"                            before <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/> and answer\n"
+"                            whether you join it or not. You can change your answer until then. If you cannot use the portal, ask\n"
+"                            your group's tutor before that moment.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            <strong>After that, nobody can join.</strong> The absence of a student who has not joined is an\n"
+"                            ordinary one, which can be justified the usual way: by the family if the student is a minor, by\n"
+"                            the student if adult.\n"
+"                        </p>\n"
+"                        <p><strong>What happens depending on your answer:</strong></p>\n"
+"                        <ul>\n"
+"                            <li><strong>If you join it:</strong> the classes of that day do not count as absences, and your name appears in the minute.</li>\n"
+"                            <li><strong>If you do not join it, or do not answer:</strong> you must go to class that day, and if you do not, the absences count as usual.</li>\n"
+"                        </ul>\n"
+"                        <p>\n"
+"                            If you are a minor, we will ask your family to acknowledge receipt and say whether it agrees, for\n"
+"                            information only: its answer does not change your decision.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola, <t t-out=\"object.student_id.name\"/>:</p>\n"
+"                        <p>\n"
+"                            Tu grupo ha votado a favor de hacer una inasistencia colectiva el <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>\n"
+"                            (<t t-out=\"object.walkout_id.group_yes_count\"/> sí, <t t-out=\"object.walkout_id.group_no_count\"/> no,\n"
+"                            <t t-out=\"object.walkout_id.group_abstain_count\"/> abstenciones).\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            <strong>Pero esto solo es el primer paso.</strong> Que el grupo la apoye no quiere decir que vayas tú: ahora empieza la segunda fase, personal, en la que cada alumno dice si se suma o no.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            <strong>Qué tienes que hacer:</strong> entra en el portal\n"
+"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>)\n"
+"                            antes del <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/> y responde si te sumas o no. Puedes cambiar tu respuesta hasta ese momento. Si no puedes usar el portal, pídelo a tu tutor antes de ese momento.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            <strong>Después de eso, nadie puede sumarse.</strong> La falta de un alumno que no se ha sumado es ordinaria y se puede justificar por la vía habitual: la familia si el alumno es menor de edad, el propio alumno si es mayor.\n"
+"                        </p>\n"
+"                        <p><strong>Qué pasa según tu respuesta:</strong></p>\n"
+"                        <ul>\n"
+"                            <li><strong>Si te sumas:</strong> las clases de ese día no te contarán como faltas y tu nombre saldrá en el acta.</li>\n"
+"                            <li><strong>Si no te sumas, o no respondes:</strong> ese día tienes que ir a clase, y si no vas las faltas cuentan con normalidad.</li>\n"
+"                        </ul>\n"
+"                        <p>\n"
+"                            Si eres menor de edad, pediremos a tu familia que acuse recibo y diga si está de acuerdo, solo a título informativo: su respuesta no cambia tu decisión.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Un cordial saludo,<br/>\n"
+"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "%(user)s marked by hand that %(student)s joins the walkout."
+msgstr "%(user)s ha marcado a mano que %(student)s se suma a la inasistencia colectiva."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "%(user)s removed the joining of %(student)s marked by hand."
+msgstr "%(user)s ha quitado la adhesión de %(student)s marcada a mano."
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_student_walkout_join_closed
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello <t t-out=\"object.student_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            The time to join the student walkout of\n"
+"                            <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/> is over.\n"
+"                        </p>\n"
+"                        <p t-if=\"object.joins\">\n"
+"                            <strong>You join it:</strong> the classes of that day do not count as absences, and your name\n"
+"                            appears in the minute sent to the Head of Studies.\n"
+"                        </p>\n"
+"                        <p t-else=\"\">\n"
+"                            <strong>You do not join it:</strong> you are expected in class that day. Joining is no longer\n"
+"                            possible, and an absence is an ordinary one, which can be justified the usual way: by your family\n"
+"                            if you are a minor, by yourself if you are an adult.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            The minute is on the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>).\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola, <t t-out=\"object.student_id.name\"/>:</p>\n"
+"                        <p>\n"
+"                            El plazo para sumarse a la inasistencia colectiva del\n"
+"                            <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/> ha terminado.\n"
+"                        </p>\n"
+"                        <p t-if=\"object.joins\">\n"
+"                            <strong>Te sumas:</strong> las clases de ese día no te cuentan como faltas, y tu nombre sale en el acta que recibe jefatura de estudios.\n"
+"                        </p>\n"
+"                        <p t-else=\"\">\n"
+"                            <strong>No te sumas:</strong> ese día te esperamos en clase. Ya no es posible sumarse, y una falta es ordinaria y se puede justificar por la vía habitual: tu familia si eres menor de edad, tú si eres mayor de edad.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            El acta está en el portal del centro (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>).\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Un cordial saludo,<br/>\n"
+"                            <t t-out=\"object.walkout_id.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
+msgid "<strong>After that, nobody can join.</strong> The absence of a student who has not joined is an ordinary one, which can be justified the usual way: by the family if the student is a minor, by the student if adult."
+msgstr "<strong>Después de eso, nadie puede sumarse.</strong> La falta de un alumno que no se ha sumado es ordinaria y se puede justificar por la vía habitual: la familia si el alumno es menor de edad, el propio alumno si es mayor."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "<strong>How long the group votes</strong>"
+msgstr "<strong>Cuánto dura la votación del grupo</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
+msgid "<strong>Joining:</strong> if the group votes in favour, from the end of the vote until"
+msgstr "<strong>Adhesiones:</strong> si el grupo vota a favor, desde el final de la votación hasta el"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "A proposal made now can be for %(first)s at the earliest."
+msgstr "Una propuesta hecha ahora puede ser, como muy pronto, para el %(first)s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_walkout_line__can_mark_join
+msgid "Can Mark Join"
+msgstr "Puede marcar la adhesión"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_walkout_line__can_unmark_join
+msgid "Can Unmark Join"
+msgstr "Puede quitar la adhesión"
+
+#. module: ems
+#: model:mail.template,name:ems.email_template_student_walkout_join_closed
+msgid "EMS: student walkout, joining closed"
+msgstr "EMS: inasistencia colectiva, adhesiones cerradas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "For that day it could have been proposed until %(until)s."
+msgstr "Para ese día se podía proponer hasta el %(until)s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_walkout_line__join_manually
+msgid "Joined by the centre"
+msgstr "Marcado por el centro"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_walkout__joining_deadline
+msgid "Joining deadline"
+msgstr "Límite de adhesiones"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
+msgid "Joining is no longer possible. An absence that day is an ordinary one, which can be justified the usual way: by your family if you are a minor, by yourself if you are an adult."
+msgstr "Ya no es posible sumarse. Una falta ese día es ordinaria y se puede justificar por la vía habitual: tu familia si eres menor de edad, tú si eres mayor de edad."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form
+msgid "Mark by hand that the student joins"
+msgstr "Marca a mano que el alumno se suma"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form
+msgid "Mark that this student joins the walkout? Do it only when the student has asked you to."
+msgstr "¿Quieres marcar que este alumno se suma a la inasistencia colectiva? Hazlo solo cuando el alumno te lo haya pedido."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form
+msgid "Remove the joining marked by hand"
+msgstr "Quita la adhesión marcada a mano"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form
+msgid "Remove the joining of this student, marked by hand?"
+msgstr "¿Quieres quitar la adhesión de este alumno, marcada a mano?"
+
+#. module: ems
+#: model:mail.template,subject:ems.email_template_student_walkout_join_closed
+msgid "Student walkout on {{ format_date(object.walkout_id.walkout_date) }}: joining is closed"
+msgstr "Inasistencia colectiva del {{ format_date(object.walkout_id.walkout_date) }}: las adhesiones se han cerrado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "The joining ends, and the minute reaches the Head of Studies: %(moment)s"
+msgstr "Las adhesiones terminan, y el acta llega a jefatura de estudios: %(moment)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
+msgid "The school marked it for you, as you asked your tutor."
+msgstr "El centro lo ha marcado por ti, como pediste a tu tutor."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_family
+msgid ""
+"The school only informs you: joining the collective decision not to attend class of their group is\n"
+"                    the student's own decision, nobody can revoke it, and the classes of that day do not count as\n"
+"                    absences. Answering only tells the school that you have received this notice and whether you agree; once answered, you do not\n"
+"                    need to do anything else. If you do not say that you agree, you will be told of each class they do not attend\n"
+"                    that day, for information. You can change your answer until joining ends. After that, nobody can join; the absence of a\n"
+"                    student who has not joined is an ordinary one, which can be justified the usual way."
+msgstr "El centro solo os informa: sumarse a la decisión colectiva de inasistencia a clase de su grupo es una decisión del alumno, nadie puede revocarla, y las clases de ese día no cuentan como faltas. Responder solo indica al centro que habéis recibido este aviso y si estáis de acuerdo o no; una vez respondido, no tenéis que hacer nada más. Si no indicáis que estáis de acuerdo, se os informará de cada clase a la que no asista ese día, a título informativo. Podéis cambiar la respuesta hasta que termine la adhesión. Después de eso, nadie puede sumarse; la falta de un alumno que no se ha sumado es ordinaria y se puede justificar por la vía habitual."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_level_walkout_settings
+msgid "Tick the levels whose groups may call a student walkout. Leave the courses empty for every course of the level."
+msgstr "Marca los niveles cuyos grupos pueden proponer una inasistencia colectiva. Deja los cursos vacíos para incluir todos los cursos del nivel."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "You cannot mark that %(student)s joins now: only the tutor of the group, the chain above them or an administrator can, while joining lasts, for a student who has not answered."
+msgstr "Ahora no puedes marcar que %(student)s se suma: solo puede hacerlo el tutor del grupo, la cadena que tiene por encima o un administrador, mientras duren las adhesiones, para un alumno que no haya respondido."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "You cannot remove the joining of %(student)s now: only the tutor of the group, the chain above them or an administrator can, while joining lasts, when the centre marked it."
+msgstr "Ahora no puedes quitar la adhesión de %(student)s: solo puede hacerlo el tutor del grupo, la cadena que tiene por encima o un administrador, mientras duren las adhesiones, cuando la ha marcado el centro."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"o_form_label me-2\">Individual joining, at least</span>"
+msgstr "<span class=\"o_form_label me-2\">Adhesiones individuales, como mínimo</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid ". It ends earlier if the votes still to come can no longer change the result. Hours the vote may last:"
+msgstr ". Termina antes si los votos que faltan ya no pueden cambiar el resultado. Horas que puede durar la votación:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"mx-2\">and</span>"
+msgstr "<span class=\"mx-2\">y</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"o_form_label me-2\">Group vote, between</span>"
+msgstr "<span class=\"o_form_label me-2\">Votación del grupo, entre</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "For a walkout on %(day)s, the group vote ends on %(moment)s unless the delegate chooses another end, from %(earliest)s to %(latest)s."
+msgstr "Para una inasistencia colectiva el %(day)s, la votación del grupo termina el %(moment)s si el delegado no elige otro final, desde el %(earliest)s hasta el %(latest)s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "If it does, each student says whether they join. Joining lasts all the time left, and after it nobody can join. Minimum hours of joining:"
+msgstr "Si la hace, cada alumno dice si se suma. Las adhesiones duran todo el tiempo que queda, y después nadie puede sumarse. Mínimo de horas de las adhesiones:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "It is too late to propose supporting a student walkout for %(day)s: the Head of Studies must get the minute %(notice)s hours before the walkout, and before that the group vote and the joining must last their minimum, in hours: %(vote)s and %(join)s. %(count)s"
+msgstr "Ya es demasiado tarde para proponer una inasistencia colectiva para el %(day)s: jefatura de estudios debe recibir el acta %(notice)s horas antes, y antes de eso la votación del grupo y las adhesiones deben durar su mínimo, en horas: %(vote)s y %(join)s. %(count)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "Only the group's class hours count, according to its timetable: the days without class (weekends, public holidays and school breaks) have none."
+msgstr "Solo cuentan las horas de clase del grupo, según su horario: los días sin clase (fines de semana, festivos y vacaciones escolares) no tienen ninguna."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__walkout_vote_min_hours
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_vote_min_hours
+msgid "Student walkout group vote, at least (hours)"
+msgstr "Inasistencia colectiva: votación del grupo, como mínimo (horas)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__walkout_vote_max_hours
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_vote_max_hours
+msgid "Student walkout group vote, at most (hours)"
+msgstr "Inasistencia colectiva: votación del grupo, como máximo (horas)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__walkout_join_min_hours
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_join_min_hours
+msgid "Student walkout joining, at least (hours)"
+msgstr "Inasistencia colectiva: adhesiones, como mínimo (horas)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid ". School days it can be proposed ahead, at most:"
+msgstr ". Días lectivos de antelación con los que se puede proponer, como máximo:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "<i class=\"fa fa-envelope me-1\"/> The minute is sent to the Head of Studies on <span class=\"o_ems_walkout_split_join_until\"/> at the latest, to keep the notice before the walkout (hours: <strong class=\"o_ems_walkout_split_notice\"/>). The time cannot be stretched any further."
+msgstr "<i class=\"fa fa-envelope me-1\"/> El acta se envía a jefatura de estudios, como muy tarde, el <span class=\"o_ems_walkout_split_join_until\"/>, para respetar el preaviso antes de la inasistencia colectiva (horas: <strong class=\"o_ems_walkout_split_notice\"/>). El plazo no se puede alargar más."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "<i class=\"fa fa-square text-success me-1\"/> Joining (hours: <strong class=\"o_ems_walkout_split_join_hours\"/>): from the end of the vote until <span class=\"o_ems_walkout_split_join_until\"/>"
+msgstr "<i class=\"fa fa-square text-success me-1\"/> Adhesiones (horas: <strong class=\"o_ems_walkout_split_join_hours\"/>): desde el final de la votación hasta el <span class=\"o_ems_walkout_split_join_until\"/>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "<i class=\"fa fa-square text-warning me-1\"/> Group vote (hours: <strong class=\"o_ems_walkout_split_vote_hours\"/>): from <span class=\"o_ems_walkout_split_start\"/> to <span class=\"o_ems_walkout_split_vote_until\"/>"
+msgstr "<i class=\"fa fa-square text-warning me-1\"/> Votación del grupo (horas: <strong class=\"o_ems_walkout_split_vote_hours\"/>): desde el <span class=\"o_ems_walkout_split_start\"/> hasta el <span class=\"o_ems_walkout_split_vote_until\"/>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"o_form_label me-2\">Maximum advance</span>"
+msgstr "<span class=\"o_form_label me-2\">Antelación máxima</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "A student walkout can be proposed at most %(days)s school days ahead: the one on %(day)s, from %(from)s."
+msgstr "Una inasistencia colectiva se puede proponer como máximo con %(days)s días lectivos de antelación: la del %(day)s, a partir del %(from)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "Each phase of a student walkout lasts at least one hour, the most the group vote may last cannot be less than its least, the notice cannot be negative and the maximum advance is at least one school day."
+msgstr "Cada fase de una inasistencia colectiva dura como mínimo una hora, el máximo de la votación del grupo no puede ser inferior a su mínimo, el preaviso no puede ser negativo y la antelación máxima es de al menos un día lectivo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "If you propose it now, the walkout can be on a school day within these dates:"
+msgstr "Si la propones ahora, la inasistencia colectiva puede ser un día lectivo entre estas fechas:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "No day can be proposed now: ask your group's tutor."
+msgstr "Ahora no se puede proponer ningún día: consúltalo con tu tutor."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "One step less of group vote"
+msgstr "Un paso menos de votación del grupo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "One step more of group vote"
+msgstr "Un paso más de votación del grupo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "Possible walkout days: from %(first)s to %(last)s"
+msgstr "Días posibles para la inasistencia colectiva: del %(first)s al %(last)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__walkout_max_advance_days
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_max_advance_days
+msgid "Student walkout maximum advance (school days)"
+msgstr "Inasistencia colectiva: antelación máxima (días lectivos)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "With these settings no day could be proposed: the first possible one, %(day)s, is more than %(days)s school days ahead."
+msgstr "Con esta configuración no se podría proponer ningún día: el primero posible, el %(day)s, queda a más de %(days)s días lectivos."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"ms-2\">school days</span>"
+msgstr "<span class=\"ms-2\">días lectivos</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Every time a student's cumulative strike count reaches a multiple of this number, the matching coexistence coordinator(s) are notified by email (in addition to the usual student/family/tutor notification sent on every strike)."
+msgstr "Cada vez que el número acumulado de amonestaciones de un alumno llega a un múltiplo de este número, se avisa por correo al coordinador o coordinadores de convivencia correspondientes (además del aviso habitual al alumno, la familia y el tutor que se envía en cada amonestación)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__google_ws_ou_asp
+#: model:ir.model.fields,help:ems.field_res_config_settings__google_ws_ou_asp
+msgid "OU where Administrative and Services Personnel accounts are created."
+msgstr "Unidad organizativa donde se crean las cuentas del personal de administración y servicios."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__google_ws_ou_teacher
+#: model:ir.model.fields,help:ems.field_res_config_settings__google_ws_ou_teacher
+msgid "OU where teacher accounts are created."
+msgstr "Unidad organizativa donde se crean las cuentas del profesorado."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Organizational Unit path where Administrative and Services Personnel accounts are created."
+msgstr "Ruta de la unidad organizativa donde se crean las cuentas del personal de administración y servicios."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Organizational Unit path where suspended (former) staff accounts are moved. Must be manageable by the service account role."
+msgstr "Ruta de la unidad organizativa donde se mueven las cuentas suspendidas del personal dado de baja. El rol de la cuenta de servicio debe poder gestionarla."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Organizational Unit path where teacher accounts are created."
+msgstr "Ruta de la unidad organizativa donde se crean las cuentas del profesorado."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Paste here the full JSON key of the Google Cloud service account. It is stored encrypted. The service account must have a custom admin role scoped to the managed OUs (students and staff)."
+msgstr "Pega aquí la clave JSON completa de la cuenta de servicio de Google Cloud. Se guarda cifrada. La cuenta de servicio debe tener un rol de administrador personalizado limitado a las unidades organizativas gestionadas (alumnado y personal)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Which strikes notify the family (minors, or authorized adults). The student and tutor are always notified."
+msgstr "Qué amonestaciones se avisan a la familia (menores, o mayores de edad que lo autorizan). El alumno y el tutor siempre reciben el aviso."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> The vote can reach up to the mark (hours: <strong class=\"o_ems_walkout_split_max_hours\"/>, until <span class=\"o_ems_walkout_split_max_until\"/>): it is the most the group vote may last."
+msgstr "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> La votación puede llegar hasta la marca (horas: <strong class=\"o_ems_walkout_split_max_hours\"/>, hasta el <span class=\"o_ems_walkout_split_max_until\"/>): es lo máximo que puede durar la votación del grupo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> The vote can reach up to the mark (hours: <strong class=\"o_ems_walkout_split_max_hours\"/>, until <span class=\"o_ems_walkout_split_max_until\"/>): joining needs at least its own time (hours: <strong class=\"o_ems_walkout_split_join_min\"/>)."
+msgstr "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> La votación puede llegar hasta la marca (horas: <strong class=\"o_ems_walkout_split_max_hours\"/>, hasta el <span class=\"o_ems_walkout_split_max_until\"/>): las adhesiones necesitan como mínimo su tiempo (horas: <strong class=\"o_ems_walkout_split_join_min\"/>)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Duration of the phases"
+msgstr "Duración de las fases"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Deadlines"
+msgstr "Plazos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Counting of the hours"
+msgstr "Cómputo de las horas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Example"
+msgstr "Ejemplo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "The group votes and, if it supports the walkout, each student says whether they join. The delegate chooses how long the vote lasts, within these limits; joining gets all the rest, never less than its minimum."
+msgstr "El grupo vota y, si la apoya, cada alumno dice si se suma. El delegado elige cuánto dura la votación, dentro de estos límites; las adhesiones se quedan todo el resto, nunca menos que su mínimo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "The Head of Studies gets the minute at least the notice before the walkout, and nobody can join after that. A walkout can be proposed at most the maximum advance ahead."
+msgstr "Jefatura de estudios recibe el acta como mínimo con el preaviso antes de la inasistencia colectiva, y después nadie puede sumarse. Una inasistencia colectiva se puede proponer, como máximo, con la antelación máxima indicada."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "How all the hours of a student walkout are counted: its phases and the notice."
+msgstr "Cómo se cuentan todas las horas de una inasistencia colectiva: sus fases y el preaviso."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "A sample proposal with the values on screen. Changing them does not change the proposals already made."
+msgstr "Una propuesta de muestra con los valores de la pantalla. Cambiarlos no modifica las propuestas ya hechas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "A group with class from 8:00 to 15:00, Monday to Friday, proposes a walkout on %(moment)s, after its classes."
+msgstr "Un grupo con clase de 8:00 a 15:00, de lunes a viernes, propone una inasistencia colectiva el %(moment)s, después de las clases."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "With these settings no day could ever be proposed."
+msgstr "Con esta configuración no se podría proponer nunca ningún día."

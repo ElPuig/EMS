@@ -10,9 +10,12 @@ document that explains the decision (issue #844: before it, only a union's call)
 record this model holds, which the group votes on, is the **proposal**:
 
 1. every student of the group with portal access when the proposal is made votes whether the group
-   supports the walkout (anonymous: only the counts are kept);
+   supports the walkout (anonymous: only the counts are kept); the delegate chooses how long the vote
+   lasts, between a least and a most (issue #839);
 2. if it does, each student says whether they join it (by name, changeable until the phase ends),
-   also one who got portal access after the proposal; a student who does not answer does not join;
+   also one who got portal access after the proposal, or through their tutor; the phase gets all the
+   time left, never less than its own minimum, and nobody can join after it; a student who does not
+   answer does not join;
 3. the minute (a PDF in the centre language, linking each supporting document to its download, which
    needs a staff session) goes to the group's Head of Studies / Deputy Head of
    Studies at least the notice before the walkout, and they **validate** it or **do not validate** it.
@@ -63,6 +66,8 @@ the roll-call and its notice; in `contacts/` because it extends `_ems_not_expect
 `_ems_class_windows`, `_ems_school_send_time`), `models/shared/datetime_utils.py` (counting hours over school days),
 `models/curriculum/level.py` (which levels may propose one), `models/settings/company.py` (the calendar settings),
 `controllers/portal_student_walkout.py`, `views/portal/portal_student_walkout.xml`,
+`static/src/js/frontend/walkout_split.js` and `static/src/scss/frontend/walkout_split.scss` (the
+new proposal's calendar and split bar),
 `views/attendance/student_walkout/`, `views/settings/walkout_levels.xml`,
 `reports/attendance/report_student_walkout.xml`, `mails/attendance/student_walkout.xml`.
 
@@ -70,99 +75,121 @@ the roll-call and its notice; in `contacts/` because it extends `_ems_not_expect
 
 ## The calendar
 
-Each phase (the group vote, then the joining) lasts `phase_hours`, and the Head of Studies must get
-the minute at least `notice_hours` before the walkout's 00:00. How those hours are counted is set in
-Settings → *Student Walkout Settings* → *Calendar* (`res.company`, issue #828), and each proposal
-keeps the values it was made with (stored on the proposal):
+A proposal has two phases, the group vote and the individual joining, and one end that does not
+depend on how the time is split between them: the minute must reach the Head of Studies at least
+`notice_hours` before the walkout's 00:00 (issue #839, which replaced the former fixed-length phases
+and their extension of #838).
 
 | Setting (`res.company`) | Proposal field | Default | Meaning |
 |---------|---------|---------|---------|
-| `walkout_phase_hours` | `phase_hours` | 24 | How long the group vote lasts, and then the joining |
+| `walkout_vote_min_hours` | — | 1 | The least the group vote lasts |
+| `walkout_vote_max_hours` | — | 24 | The most the group vote lasts |
+| `walkout_join_min_hours` | — | 24 | The least the joining lasts; it gets all the time the vote leaves, with no most |
 | `walkout_notice_hours` | `notice_hours` | 48 | How long before the walkout (its 00:00) the Head of Studies gets the minute |
-| `walkout_hours_kind` | `hours_kind` | `real` | `real`: 60 real minutes, any time of the day. `school`: only the group's class hours |
-| `walkout_count_from` | `count_from` | `email` (upgrade), `proposal` (new installation) | Real hours only. `proposal`: from the moment of the proposal, emails sent at once. `email`: when the group receives the email within its schedule |
-| `walkout_count_days_off` | `count_days_off` | off | Real hours only. On: the days the group has no class (weekends, public holidays, school breaks) count like any other |
+| `walkout_max_advance_days` | — | 10 | The most school days ahead a proposal can be for |
+| `walkout_hours_kind` | `hours_kind` | `real` | How every hour above is counted. `real`: 60 real minutes, any time of the day. `school`: only the group's class hours |
+| `walkout_count_from` | `count_from` | `email` (upgrade), `proposal` (new installation) | Real hours only. `proposal`: the vote starts at the proposal, emails sent at once. `email`: each phase starts when the group receives the email within its schedule |
+| `walkout_count_days_off` | `count_days_off` | off | Real hours only. On: the days the group has no class count like any other |
 
-The `walkout_count_from` field default (`email`) is today's behaviour, so an installation upgrading
-into this version keeps it with no migration; `post_init_hook` sets `proposal` on a new installation
-(the same pattern as `strike_family_notification_mode`). Proposals opened before issue #828 got the
-column defaults (`real`, `email`, off), i.e. the count they were made with.
+A proposal keeps the notice and the way of counting it was made with, and its dates; the limits of
+the phases are only used when it is made. The `walkout_count_from` field default (`email`) is the
+behaviour from before issue #828; `post_init_hook` sets `proposal` on a new installation. The
+migration `18.0.0.53.0` turns the former phase length in hours into the most the vote lasts and the
+least the joining lasts.
 
-What each combination counts (`_ems_add_hours()` / `_ems_hours_between()`, both reading a **plan**
-built once per calendar by `_ems_plan(groups, rule)`: the rule, each group's class windows and their
-union):
+**The count.** The phases and the notice are all counted by `_ems_hours_between()` /
+`_ems_add_hours()` (issue #828: one rule for everything), both reading a **plan** built once per
+calendar by `_ems_plan(groups, rule)` (the rule, each group's class windows, their union and the
+school days, read from the calendar once and cached in the plan). A school day is a weekday that is
+no public holiday nor school break (`resource.calendar.leaves._ems_school_days`), always on the
+centre's wall clock:
 
 | Kind | Days without class | Count | Function |
 |------|------|------|------|
-| Real | not counted (default) | every hour of a school day, the night included, none of a weekend, public holiday or school break: 24 hours from a Friday 13:00 end on Monday 13:00 | `ems.datetime_utils.ems_add_school_hours()` / `ems_school_hours_between()` with no windows |
-| Real | counted | plain clock time: 24 hours from a Friday 9:00 end on Saturday 9:00 | `moment + timedelta(hours=...)` |
-| School | (never) | only the group's class hours on school days: with class from 8:00 to 15:00, 24 hours from Monday 9:00 end on Thursday 12:00 | the same functions with `windows` = the groups' class windows |
+| Real | not counted (default) | every hour of a school day, the night included, none of a weekend, public holiday or school break | `ems_add_school_hours()` / `ems_school_hours_between()` with no windows |
+| Real | counted | plain clock time | `moment + timedelta(hours=...)` |
+| School | (never) | only the group's class hours on school days | the same functions with `windows` = the groups' class windows |
 
-A school day is a weekday that is no public holiday nor school break
-(`resource.calendar.leaves._ems_school_days`, the same set the ex officio withdrawal and the
-Erasmus+ deadlines count with), always counted on the centre's wall clock. A group's class windows
-(`ems.group._ems_class_windows()`) are, per weekday, from its first class to its last one in its
-schedule (`resource.calendar.attendance.group_ids`), the union for the halves of a split group; a
-group with no schedule counts every hour of its school days even with school hours. Not Odoo's
-`resource.calendar.plan_hours()`: it counts the working hours of one `resource.calendar` with its
-own leaves, while this needs the union of several groups' slots, the centre's school days and, for
-the default, every hour of a school day (the night included), which no calendar describes.
+A group's class windows (`ems.group._ems_class_windows()`) are, per weekday, from its first class to
+its last one in its schedule (`resource.calendar.attendance.group_ids`), the union for the halves of
+a split group; a group with no schedule counts every hour of its school days even with school hours.
+Not Odoo's `resource.calendar.plan_hours()`: it counts the working hours of one `resource.calendar`
+with its own leaves, while this needs the union of several groups' slots, the centre's school days
+and, for the default, every hour of a school day (the night included).
 
-| Phase | State | From | Until |
-|-------|-------|------|-------|
-| The group votes whether it supports it | `voting` | `vote_start`: the proposal, or when the email reaches the group | `vote_until` = `vote_start` + phase, or earlier once the result is decided |
-| Each student says whether they join | `joining` | `join_start`: the vote's end, or when the result email reaches the group | `join_until` = `join_start` + phase |
-| The minute goes to the Head of Studies | `closed` | `join_until` (or the vote's end, if not supported) | — |
+| Moment | How it is worked out |
+|--------|------|
+| `vote_start` | `_ems_send_moment(plan, now)`: now when counting real hours from the proposal (`_ems_sends_at_once()`, every email to students and tutor then leaves at once) or during the group's classes; otherwise the start of its next classes (the latest of a split group's halves) |
+| Earliest end of the vote (`vote_min`) | `vote_start` + `walkout_vote_min_hours` |
+| End of the window | `_ems_notice_end(plan, start, day, notice)`: `start` plus (counted hours from `start` to the walkout's 00:00, minus the notice), to the whole minute. `_ems_window_end()` returns it only if `vote_min` still leaves the joining its least (`_ems_join_fits()`: counted from when the joining email would reach the group) |
+| Latest end of the vote (`vote_max`) | `_ems_bound_calendar()`: `vote_start` + `walkout_vote_max_hours`, or earlier, the latest moment that leaves the joining its least (`_ems_latest_moment()`, a bisection to the minute) |
+| Default end of the vote (`vote_default`) | Half of the counted hours of the window (whole hours), kept between `vote_min` and `vote_max` |
+| `vote_until` | What the delegate chose, kept between `vote_min` and `vote_max`; `vote_default` otherwise |
+| `join_start` / `join_until` | When the vote ends (`_ems_end_group_vote`): from when the email reaches the group to the end of the window. Only if the cron ran so late that nothing is left, `MIN_JOINING_MINUTES` (5) |
+| `joining_deadline` (computed) | `join_until`, or the end of the window while the vote is still open: told to the group in the vote email and the portal |
 
-**When a phase starts** (`_ems_phase` → `_ems_send_moment(plan, moment)`). With real hours counted
-from the proposal (`_ems_sends_at_once()`), at that very moment, and every email of the proposal to
-the students and the tutor leaves at once, whatever the time: the one exception to "Student emails
-during school hours" below. Otherwise, when its email reaches the students: now during the group's
-classes, otherwise the start of its next ones (`ems.datetime_utils.ems_class_send_moment()`, the
-latest of a split group's halves). A vote proposed on Friday at 20:00 then runs from Monday 8:00 to
-Tuesday 8:00. With school hours that is the same as counting from the proposal, since no hour counts
-before the first class. The portal lets students answer before the start too (e.g. over the
-weekend): `_ems_phase_open()` only checks the end.
+For instance, on a Monday at 18:00, for a walkout on Thursday: with 48 hours of notice the window
+ends on Tuesday 00:00 (6 hours), too little for a joining of 24; with a least joining of 1 hour the
+vote lasts 3 hours by default (1 to 5). With 24 hours of notice the window ends on Wednesday 00:00
+(30 hours): with a least joining of 24 hours the vote lasts 1 to 6 hours.
 
-**A shortened joining (issue #838).** The joining does not need its whole phase to fit before the notice: it lasts
-`phase_hours`, or, if the minute would then reach the Head of Studies too late, the longest part of it that keeps the
-notice (`_ems_longest_end()`, bisection over minutes, the same helper as the extension below), at least
-`MIN_PHASE_MINUTES` (5). It is worked out **when the joining starts** (`_ems_end_group_vote`), so a vote that ends
-early leaves it more time, up to the phase. When opening, `_ems_check_request_date()` only needs the worst case
-(the vote taking its whole phase) to leave those 5 minutes (`_ems_join_until_for(calendar, day)`); a proposal that
-needs the cut is created and the delegate is warned on its page (`_ems_worst_join_hours()`, alert
-`o_ems_walkout_join_cut`, only for the delegates while voting), not asked to confirm. `_ems_first_walkout_day()`
-gives the first day with both phases whole, or with `shortened=True` the earliest one; the form's minimum date is the
-latter and says until which day the joining is shorter. The settings example adds the earliest day when it differs.
+**Maximum advance.** A proposal can be for a day at most `walkout_max_advance_days` **school days**
+ahead (`_ems_last_walkout_day()`: that school day after today). School days, not natural ones, on
+purpose: with 14 natural days, the first three or four school days after the Christmas break could
+never be proposed (by the time they were within reach, no school day was left to vote and join).
+Farther days are refused by `_ems_request_calendar()` saying from when they can be proposed
+(`_ems_first_proposal_date()`), and the form's calendar offers no later day. If the settings
+leave no possible day within it (e.g. many class hours of joining with school hours), the form says
+so, no refusal promises another day and the example in the settings warns about it.
 
-**Notice.** When opening, `_ems_projected_calendar()` works out the worst case (the vote taking its
-whole phase) and `_ems_check_request_date()` requires the minute to reach the Head of Studies at least `notice_hours`, counted in the
-same way as the phases, before the walkout's 00:00 (with the joining cut if needed, see above), and the walkout day
-to be a school day. With phases of 24 hours, 48 of notice and today's count (real hours from the email), a proposal
-made on Monday at 10:00 votes until Tuesday 10:00, joins until Wednesday 10:00, and its first
-possible walkout day is the next Monday (Friday would only give 38 hours). With 24 hours of notice
-and real hours from the proposal, a proposal made on Monday at any time can be for Friday. The
-portal form shows that calendar, the first possible day (`_ems_first_walkout_day()`) and what the
-count means (`_ems_count_description(rule)`, also in the "too late" error) before sending.
+**Too late.** `_ems_request_calendar()` refuses a day that is not a school day or whose window can no
+longer hold both minimums; the message gives how the notice is counted, **until when the proposal
+could have been made** for that day (`_ems_last_proposal_moment()`, the same bisection, only on this
+path) and the first day still possible (`_ems_first_walkout_day()`, also the form's minimum date).
+
+**The day (portal).** The form uses Odoo's own date picker (the `datetime_picker` service) instead of
+the browser's native one, which cannot be styled nor grey days out: only the days of
+`_ems_walkout_days()` (school days from the first possible one to the maximum advance) are enabled and
+clickable; the chosen one travels in a hidden `walkout_date` field.
+
+**Why a widget of its own.** Odoo offers no slider that splits a time between two stretches, on the
+portal or elsewhere: the bar is Bootstrap's progress bar, the control the browser's range input, and
+the widget only draws what the server computes.
+
+**The slider (portal).** Once the delegate picks the day, `/my/vagues/nova/calendari` (JSON, only
+for who may propose) returns `_ems_portal_slider()`: the positions the vote may end at, from
+`vote_min` to `vote_max` (one per counted hour, spaced out beyond `SLIDER_POSITIONS` = 200), each
+with its date and the hours of both phases, the position it starts at (`vote_default`), the hours of the
+whole window, the notice, when the joining ends and what sets the most the vote may last
+(`max_reason`: its own limit, or the least of the joining). The widget
+`static/src/js/frontend/walkout_split.js` shows a bar **to scale** with the whole window, with a
+native `<input type="range">` lying over it (`scss/frontend/walkout_split.scss`, widened by a thumb
+so that its center runs from one end of the bar to the other): dragging it moves the border between
+the group vote and the joining, snapping to those positions; a − and a + button move one position,
+for a finger. Light yellow stripes show how far the vote can still reach, up to a mark at its limit,
+with a line below saying why it is there. Below, the hours and end of each phase, and when the minute goes to the Head of Studies
+and with what notice, so that it is clear the time cannot be stretched. It sends the chosen moment as
+`vote_until`; the server keeps it within the limits again, so the minutes spent filling in the form
+never make a proposal fail.
 
 **The example in the settings** (`res.config.settings.walkout_calendar_example` →
 `_ems_sample_html()`). A read-only text that changes with every control, before saving: a sample
-group with class from 8:00 to 15:00, Monday to Friday, proposing on the next Friday at 17:00 (after
-its classes, so that every combination gives a different calendar), with when its vote ends, when
-the joining ends (the latest the minute reaches the Head of Studies) and the first possible walkout
-day, plus `_ems_count_description()`. `_ems_sample_calendar()` runs the very same `_ems_plan` /
-`_ems_projected_calendar` / `_ems_first_walkout_day` as a real proposal; only the class windows and
-the school days (every weekday, so the example never depends on this year's holidays) are the
-sample's, passed in the plan (`group_windows`, `school_days`).
+group with class from 8:00 to 15:00, Monday to Friday, proposing on the next Friday at 17:00 for the
+day a week after the first possible one (or the latest the maximum advance allows): the possible
+days, the default, earliest and latest end of the vote and when the joining ends, plus
+`_ems_count_description()`; only a warning when no day is possible. `_ems_sample_calendar()`
+runs the very same functions as a real proposal; only the class windows and the school days are the
+sample's.
 
 **The vote ends early** (`_ems_vote_decided()`, after each vote) once the votes still to come cannot
 change the result: everybody voted, more yes than no plus the votes to come, or yes plus the votes
-to come no more than no (a tie does not support it). The joining starts then, so the minute only
-ever comes earlier than projected.
+to come no more than no (a tie does not support it). The joining starts then and keeps the same end,
+so it gains that time.
 
 **Deadlines.** Each phase change wakes the cron `_cron_ems_walkout_deadlines()` exactly at its end
 (`ir.cron._trigger(at=...)`); its hourly run is only the safety net. It ends a vote past
-`vote_until` and closes a joining past `join_until`.
+`vote_until` and closes a joining past `join_until`. **Nobody joins after the window**, and a closed
+proposal never reopens.
 
 ---
 
@@ -188,17 +215,16 @@ erDiagram
 | `opener_id` | `Many2one → res.partner` | The delegate or sub-delegate who proposed it |
 | `course_id` | `Many2one → ems.course` | The current course when proposed |
 | `walkout_date` / `walkout_start` | `Date` / `Datetime` (computed) | The walkout day (the only date the delegate gives), and its 00:00 in the centre |
-| `phase_hours` / `notice_hours` | `Integer` | The settings when it was opened |
+| `notice_hours` | `Integer` | The setting when it was opened |
 | `hours_kind` / `count_from` / `count_days_off` | `Selection` / `Selection` / `Boolean` | How its hours are counted, from the settings when it was opened (issue #828) |
 | `vote_start` / `vote_until` / `join_start` / `join_until` | `Datetime` | The calendar above; the joining ones once it starts |
+| `joining_deadline` | `Datetime` (computed) | When the joining ends, known since the proposal |
 | `notes` | `Text` | The reason the delegate gives (why the walkout is called), labelled "Reason"; required to propose it |
 | `attachment_ids` | `Many2many → ir.attachment` | The supporting document (a union's call, the group's assembly minute...): at least one file |
 | `state` | `Selection` | `voting` → `joining` → `closed` → `validated`; or `rejected`, `cancelled` (by the delegate or the sub-delegate). A group vote that does not support it goes from `voting` to `closed` |
 | `head_of_studies_id` | `Many2one → hr.employee` | Who gets the minute |
 | `rejected_by_id` / `rejected_datetime` | `Many2one → res.users` / `Datetime` | Who aborted it or did not validate it, and when |
 | `rejection_reason_id` / `rejection_details` | `Many2one → ems.student_walkout.rejection_reason` / `Text` | Why; details are required for a reason with `requires_details` ("Other reasons") |
-| `delegate_extended` | `Boolean` | The delegates already used their one extension of the joining (issue #838) |
-| `can_extend` | `Boolean` (computed per user) | Whether the user may extend the joining and it is possible (`_ems_user_may_abort` and `_ems_extension()`) |
 | `rejected_from_state` | `Selection` | `voting`/`joining`: aborted; `closed`: not validated; `validated`: validation undone |
 | `can_abort` / `can_reject` / `can_validate` | `Boolean` (computed per user) | Whether the user may abort it / not validate it / validate it (`_ems_user_may_abort` / `_ems_user_may_reject` / `_ems_user_may_validate`) |
 | `group_yes_count` / `group_no_count` / `group_abstain_count` | `Integer` | The anonymous group vote: only these counters, never who voted what |
@@ -218,6 +244,7 @@ erDiagram
 | `has_portal` | `Boolean` | Whether the student had portal access when the proposal was made: the group vote's electorate (`voter_count`). Joining is open to every line (issue #830) |
 | `voted` / `vote_date` | `Boolean` / `Datetime` | The group vote was cast (it never says which way) |
 | `join_answered` / `joins` / `join_date` | `Boolean` / `Boolean` / `Datetime` | Whether they said if they join, and what |
+| `join_manually` / `can_mark_join` / `can_unmark_join` | `Boolean` / `Boolean` / `Boolean` (computed, per user) | The joining was marked by the centre (issue #839); whether the current user may mark or remove it now |
 | `needs_ratification` / `ratification` | `Boolean` / `Selection` (`pending`, `ratified`, `refused`) | The family of a minor on the walkout day (no birth date counts as a minor) who joins is asked to acknowledge receipt and say whether it agrees: informative only (`ratified` = "Agrees", `refused` = "Does not agree"; the keys keep the old names) |
 | `ratified_by_id` / `ratification_date` | `Many2one → res.partner` / `Datetime` | Who answered (the family contact, or the staff member who marked it by hand), and when |
 | `ratified_manually` / `can_ratify_manually` | `Boolean` / `Boolean` (computed, per user) | Marked by hand by the centre (issue #840); whether the current user may do it now |
@@ -285,8 +312,7 @@ flowchart TD
     F --> I["validated: students, families of those who join and tutor told"]
     F -. "do not validate, with a reason" .-> Y["rejected: classes of the day back as absences; students, tutor and the families of the minors who joined told"]
     I -. "undo the validation, with a reason" .-> Z["rejected: classes of the day back as absences; students, families and tutor told"]
-    J -. "delegate (once) / tutor chain extends" .-> J
-    F -. "delegate (once) / tutor chain extends" .-> J
+    J -. "tutor chain marks a joining by hand" .-> J
     V -. "tutor aborts, with a reason" .-> X["rejected: students and tutor told; notice in the HoS/DHoS daily summary"]
     J -. "tutor aborts, with a reason" .-> X
 ```
@@ -294,7 +320,8 @@ flowchart TD
 - **Propose** (`_ems_portal_open(partner, vals, files)`): the partner must be a student with portal
   access who is the delegate or sub-delegate of their main group, and that group must be allowed.
   Lines for every active student of `group_ids`. The vote starts at once (`_ems_start_voting`):
-  each student with portal access gets `email_template_student_walkout_call`, and the tutor a copy.
+  each student with portal access gets `email_template_student_walkout_call` (it gives both deadlines
+  and says that nobody joins after the second), and the tutor a copy.
   **One live proposal per group and day** (not cancelled nor rejected): checked with a search first
   and kept by the database with the partial unique index `ems_student_walkout_one_per_group_day` on
   `(group_id, walkout_date)` (built in `init()`, issue #827), since the delegate and the sub-delegate
@@ -307,17 +334,16 @@ flowchart TD
   whose text depends on `ctx['walkout_event']` (`call`, `join`, `closed`, `validated`, `rejected`),
   scheduled for when the group's email reaches it (at once when counting from the proposal). To the users of `group_ids.tutor_id` (co-tutors
   of a split group too; `_ems_tutor_users`); with no tutor, to the Head of Studies. An email, not a
-  daily-summary notice: a phase lasts one school day and the tutor must be able to act within it.
+  daily-summary notice: a phase can be as short as an hour and the tutor must be able to act within it.
 - **Group vote** (`_ems_portal_vote(partner, group_vote)`): once per student, yes/no/abstain. When
-  it ends (`_ems_end_group_vote`): if the group supports it, `joining` (its own phase from when the
-  email reaches the group), and each student gets
+  it ends (`_ems_end_group_vote`): if the group supports it, `joining` (from when the email reaches
+  the group to the end of the window), and each student gets
   `email_template_student_walkout_join`. Issue #852: some students took the group's support for their
   own joining, so this email names both phases ("only the first step"), says what to do before
   `join_until` and what each answer means: joining, the day's classes are off the roll-calls and the
   name is in the minute; not joining **or not answering** (`joins` is only true after an explicit yes,
   `join_answered` stays false), the student is expected in class and absences count as usual. The vote
-  email, the "joining extended" email (it also reaches who already answered: they need do nothing),
-  the portal's vote and join cards, home banner and result, and the minute say "voted in favour" for
+  email, the portal's vote and join cards, home banner and result, and the minute say "voted in favour" for
   the group vote, never "decided";
   otherwise the proposal closes and each student gets `email_template_student_walkout_result`.
   The joining email goes to every student of the call with portal access at that moment
@@ -334,6 +360,13 @@ flowchart TD
   joining again asks again. The emails and the portal say that it is a collective decision nobody can
   revoke, that the classes of that day do not count as absences and, to the family, that once
   answered there is nothing else to do.
+- **Join through the tutor** (`ems.student_walkout.line.action_mark_join()` /
+  `action_unmark_join()`, issue #839): for a student without portal access, or absent while joining
+  lasts. Whoever may abort the proposal (`_ems_user_may_abort`), only while `joining` is open: marks
+  a student who **has not answered** (`join_manually`), and removes only what the centre marked (back
+  to unanswered). The student's own answer on the portal always takes over and is never overridden.
+  Both paths write through `_ems_set_join()`, so a minor's family is asked the same way. Logged in
+  the proposal's chatter; the buttons are on the form's Students tab.
 - **Answer** (`_ems_portal_ratify(family, line, ratifies)`; `ratifies` is "I agree", portal `/my/vagues`, POST
   `/my/vagues/ratifica/<line>`): a family contact of the student (`_ems_family_contacts`) with portal
   access, only while `joining` (until `join_until`), changeable meanwhile. A "does not agree" is told to the
@@ -351,8 +384,8 @@ flowchart TD
   or the student withdrawing, clears `ratified_manually`. The button sits on the form's Students tab.
   Marked once the roll-calls of the day exist, their pending notice to the family is withdrawn
   (`_ems_refresh_walkout_notices`).
-- **Saved, on the portal** (issue #844): after voting, saying whether one joins, extending or answering as a family,
-  the controller redirects with `?saved=<vote|join|extend|ratified|refused>` and the page pops up what
+- **Saved, on the portal** (issue #844): after voting, saying whether one joins or answering as a family,
+  the controller redirects with `?saved=<vote|join|ratified|refused>` and the page pops up what
   was saved and what comes next (`ems.portal_student_walkout_saved_modal`, opened on load by the
   public widget `static/src/js/frontend/walkout_saved_modal.js`, which also drops `saved` from the
   address). Once answered, the joining form and the family's buttons are folded under the answer, with
@@ -362,22 +395,12 @@ flowchart TD
   days off, so not in the daily summary) and, when the group supports it and somebody joins,
   schedules the quiet task "Validate the student walkout"; the tutor gets a copy. The families are
   not told yet. Every student who joins is taken off the roll-calls of the day
-  (`_ems_apply_walkout_lines`, see below). The Head of Studies (`_ems_head_users`) is `group.tutor_id.find_head_of_studies()`;
+  (`_ems_apply_walkout_lines`, see below). When it closes after joining, each student with portal
+  access, and each one the centre marked, gets `email_template_student_walkout_join_closed`: whether
+  they are on the list, that joining is no longer possible and that otherwise the absence is an
+  ordinary one, justified the usual way (by the family of a minor, by an adult themselves). The join
+  email, the join card, the result card and the family's page and email say the same. The Head of Studies (`_ems_head_users`) is `group.tutor_id.find_head_of_studies()`;
   with no tutor, every Head and Deputy Head of Studies; failing that, the academic administrators.
-- **Extend the joining** (issue #838): only the joining, never the group vote. A proposal the group supports can be
-  extended while `joining` or once `closed`. `_ems_extension()` gives the new `join_until`: one phase
-  (`phase_hours`, the same setting as every phase, no setting of its own), or the longest part of it that keeps the notice (bisection over minutes), from the later of the current
-  `join_until` and the moment the email reaches the group (`_ems_send_moment`), counted like the phases; it is
-  `False` when the state does not allow it or not even a minute more keeps the notice (so the buttons only exist
-  when it is possible; a proposal for the first possible day gets a full extension, then a shorter one, then none). The delegates (`_ems_is_manager`) extend it **once** from the portal
-  (`_ems_portal_extend`, POST `/my/vagues/<id>/amplia`, `delegate_extended`); the tutor chain and the administrators
-  (`_ems_user_may_abort`) as often as they want, from **Actions > Extend the joining** (`action_extend_joining`).
-  Both go through `_ems_extend_joining()`: a `closed` proposal goes back to `joining` (its minute and its validate
-  task are removed, `closed_datetime` cleared, and the Head of Studies gets a notice in their daily summary,
-  `_ems_notify_heads`), the deadlines cron is woken for the new end, every student with portal access gets
-  `email_template_student_walkout_join_extended` and the tutor a copy (event `extended`). When it closes again
-  `_ems_close()` renders and sends a new minute and syncs the roll-calls: whoever withdrew meanwhile is back on
-  them. Families asked for their answer have until the new end.
 - **Abort** (`action_open_reject_wizard()` → `_ems_reject(reason, details)`) while `voting` or
   `joining` (`ABORTABLE_STATES`): `_ems_user_may_abort`, i.e. an administrator, or the tutor of any
   of `group_ids` or the chain above them (`user_acts_as_tutor`: Department or Seminar Chief, Head or
@@ -422,7 +445,7 @@ flowchart TD
 
 | Moment | What happens to the session lines of the walkout day | Method |
 |--------|------|------|
-| Joining closes, the group supports it | Lines already taken of every student who joins: archived with `not_expected_reason = 'walkout'` (not those with strikes); lines of students who no longer join (after an extension): back on the roll-call | `ems.student_walkout._ems_apply_walkout_lines()` |
+| Joining closes, the group supports it | Lines already taken of every student who joins: archived with `not_expected_reason = 'walkout'` (not those with strikes) | `ems.student_walkout._ems_apply_walkout_lines()` |
 | A roll-call of that day is taken afterwards | The student starts off it with the reason | `res.partner._ems_not_expected_reasons()` (override in `student_walkout_attendance.py`, one search per roster) |
 | The teacher puts a student back (they came) | Active, reason cleared | `ems.attendance_session_line.write()` (#644) |
 | The teacher removes them again (put back by mistake) | Any reason that still applies comes back with it (also an expected withdrawal or a convalidation), and so does its notice | `write()` → `_ems_current_not_expected_vals()` |
@@ -445,6 +468,11 @@ to its walkout's date and state) for the whole roster, plus one more per day whe
 walkout lines to check; closing a walkout, two searches on the session lines of its day for the whole
 call, then one write per line found (a group of 30 with 6 classes: at most 180 writes, once).
 
+The calendar of a proposal reads the school days once per request. Measured on a development copy of
+real data (issue #839, `odoo shell`, cold): the slider 4-21 ms and 4-9 queries for a walkout up to
+30 weeks ahead, the new proposal form 7-8 ms, the settings example 7-12 ms, a "too late" refusal
+17-22 ms.
+
 ---
 
 ## Access control
@@ -457,7 +485,7 @@ family only answers, for the lines of its own children it was asked about.
 
 | Role | Read | Abort (voting, joining) | Validate, do not validate, undo | Rejection reasons |
 |------|:----:|:--:|:--:|:--:|
-| Tutor, Department / Seminar Chief (the chain above, `tutor_scope_user_ids`) | ✓ (their groups) | ✓ (and extend the joining) | — | read |
+| Tutor, Department / Seminar Chief (the chain above, `tutor_scope_user_ids`) | ✓ (their groups) | ✓ (and mark a joining by hand) | — | read |
 | Head of Studies / Deputy Head of Studies / Director | ✓ (their branch, tutor scope; every group with no tutor) | ✓ | ✓ | read, write, create |
 | Administrator (`ems.group_academic_admin`, `base.group_system`) | ✓ (all) | ✓ | ✓ | all |
 

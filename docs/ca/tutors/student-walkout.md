@@ -18,7 +18,6 @@ Reps un correu, alhora que el teu grup, cada vegada que passa alguna cosa:
 |------|-------------------|
 | El delegat proposa la votació | Qui l'ha proposada, per a quin dia, i fins quan vota el grup |
 | El grup hi dona suport | El recompte de vots, i fins quan cada alumne diu si s'hi suma |
-| S'amplien les adhesions | Fins quan cada alumne pot dir ara si s'hi suma; fins llavors encara pots avortar la proposta |
 | La proposta es tanca | Si el grup hi dona suport i quants alumnes s'hi sumen |
 | El cap d'estudis la valida | Que la inassistència col·lectiva està validada: els qui s'hi sumen continuen sense constar al passi de llista d'aquell dia |
 | S'avorta o no es valida | Qui ho ha fet, i el motiu |
@@ -43,6 +42,19 @@ Si la família d'un menor no pot utilitzar el portal i et comunica (a tu o al ce
 
 ---
 
+## Marcar a mà que un alumne s'hi suma
+
+Un alumne sense accés al portal, o que no hi pot entrar durant les adhesions, s'hi suma a través teu. A la pestanya **Alumnat**, fes clic a la icona de la persona amb un **+** de la seva fila i confirma-ho. Fes-ho només quan l'alumne t'ho hagi demanat.
+
+- Només mentre duren les adhesions, i només per a qui **no ha respost**: mai anul·la el que l'alumne ha dit al portal, i el que respongui després al portal sempre mana.
+- La icona amb una **×** treu una adhesió marcada a mà mentre duren les adhesions (l'alumne torna a no haver respost).
+- Si l'alumne és menor d'edat, es demana a la seva família que n'acusi rebuda, igual que quan s'hi suma des del portal.
+- La columna **Marcat pel centre** ho indica i el canvi queda registrat al xat.
+- També ho poden fer els que tens per sobre en la jerarquia i l'administrador.
+- Fora del termini ja no és possible sumar-s'hi.
+
+---
+
 ## Avortar una proposta
 
 Mentre el grup vota o hi ha adhesions, pots aturar la proposta: **Accions > Avorta la proposta**. Tria un **Motiu** (i explica'l a **Detalls** si el motiu ho demana) i fes clic a **Avorta la proposta**.
@@ -60,16 +72,6 @@ Se n'avisa l'alumnat del grup, amb el motiu, i el cap d'estudis rep un avís de 
 També la poden avortar els qui són per sobre teu a la jerarquia (cap de departament o de seminari, cap d'estudis o cap d'estudis adjunt, direcció) i l'administrador.
 
 Una proposta avortada ja no compta: el grup en pot fer una altra per al mateix dia.
-
----
-
-## Ampliar les adhesions
-
-Si l'alumnat necessita més temps per dir si s'hi suma, **Accions > Amplia les adhesions** li dona una fase més (el temps fixat per a cada fase a la configuració del centre), o menys si el cap d'estudis no rebria l'acta a temps: tant com es pot. Es compta des del final de les adhesions, o des d'ara si ja han acabat. Ho pots fer en qualsevol moment i tantes vegades com calgui, mentre el cap d'estudis encara rebi l'acta amb l'antelació prevista abans de la inassistència col·lectiva: quan no és possible, l'acció no apareix. S'avisa tot l'alumnat.
-
-- El delegat i el sotsdelegat poden ampliar-les una vegada pel seu compte, des del portal.
-- Si la proposta ja s'havia tancat, es torna a obrir: l'acta que va arribar al cap d'estudis es retira (en rep un avís al resum diari) i se n'envia una de nova quan es tanqui de nou.
-- Només es poden ampliar les propostes a les quals el grup dona suport: una a la qual el grup no ha donat suport, una d'avortada o una ja validada no.
 
 ---
 

@@ -226,18 +226,6 @@ class TestStudentWalkoutAttendance(TransactionCase):
         self.assertFalse(self._notices(line), "Not sent yet: withdrawn.")
         self.assertNotIn('not said it agrees', line.roll_call_label)
 
-    def test_who_no_longer_joins_after_an_extension_is_back_on_the_roll_call(self):
-        """Issue #838: a closed call reopens for one phase more; whoever then withdraws is expected again
-        when it closes."""
-        walkout = self._closed()
-        session = self._session(walkout.walkout_date)
-        walkout.with_user(self.tutor).action_extend_joining()
-        self.assertEqual(walkout.state, 'joining')
-        walkout._ems_portal_join(self.delegate, False)
-        end_phase(walkout)
-        self.assertTrue(self._line(session, self.delegate).active)
-        self.assertFalse(self._line(session, self.subdelegate).active)
-
     def test_a_student_who_does_not_answer_does_not_join(self):
         """Issue #852: the joining email says that not answering is not joining. A student with portal
         access who never answers is not in the minute and stays on the roll-call: absences count as usual."""

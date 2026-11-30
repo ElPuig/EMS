@@ -18,7 +18,6 @@ You get an email, at the same time as your group, every time something happens:
 |------|---------------------|
 | The delegate proposes the vote | Who proposed it, for which day, and until when the group votes |
 | The group supports it | The vote count, and until when each student says whether they join |
-| Joining is extended | Until when each student can now say whether they join; you can still abort the proposal until then |
 | The proposal closes | Whether the group supports it and how many students join it |
 | The Head of Studies validates it | That the walkout is validated: those who join it stay off the roll-calls of that day |
 | It is aborted or not validated | Who did it, and the reason |
@@ -43,6 +42,19 @@ If a minor's family cannot use the portal and tells you (or the centre) that it 
 
 ---
 
+## Marking a joining by hand
+
+A student with no access to the portal, or who cannot get in while joining lasts, joins through you. On the **Students** tab, click the person icon with a **+** in their row and confirm. Do it only when the student has asked you to.
+
+- Only while joining lasts, and only for a student who **has not answered**: it never overrides what the student said on the portal, and what they answer there afterwards always prevails.
+- The icon with an **×** removes a joining marked by hand while joining lasts (the student is back to not having answered).
+- If the student is a minor, their family is asked to acknowledge receipt, as when they join on the portal.
+- The **Joined by the centre** column shows it and the change is logged in the chatter.
+- Whoever is above you in the hierarchy, and the administrator, can do it too.
+- Outside the window joining is no longer possible.
+
+---
+
 ## Aborting a proposal
 
 While the group is voting or joining, you can stop the proposal: **Actions > Abort the proposal**. Choose a **Reason** (and explain it in **Details** if the reason asks for it) and click **Abort the proposal**.
@@ -60,16 +72,6 @@ The students of the group are told, with the reason, and the Head of Studies get
 Whoever is above you in the hierarchy (Department or Seminar Chief, Head or Deputy Head of Studies, Director) and the administrator can abort it too.
 
 An aborted proposal no longer counts: the group can propose another walkout for the same day.
-
----
-
-## Extending the joining
-
-If students need more time to say whether they join, **Actions > Extend the joining** gives them one phase more (the time set for each phase in the centre's settings), or less if the Head of Studies would then not get the minute in time: as far as possible. It is counted from the end of joining, or from now if it has already ended. You can do it at any time and as many times as needed, as long as the Head of Studies still gets the minute with the notice before the walkout: when it is not possible, the action does not appear. Every student is told.
-
-- The delegate and sub-delegate can extend it once by themselves, from the portal.
-- If the proposal had already closed, it opens again: the minute that went to the Head of Studies is withdrawn (they get a notice in their daily summary) and a new one is sent when it closes again.
-- Only a proposal the group supports can be extended: not one the group did not support, an aborted one or one already validated.
 
 ---
 

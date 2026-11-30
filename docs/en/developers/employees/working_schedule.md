@@ -1074,7 +1074,7 @@ to `EmsGroupedConflictLinesField` (`isRowValid()`, mirroring `_resolution_is_val
 background tint) - a genuinely reactive win found live: while debugging a stuck import with 100
 rows and no visible cause, 7 rows turned out to visually show two different-looking classroom names
 while their actual `left_space_id`/`right_space_id` were identical (see
-`plans/working_schedule_room_picker_display_desync.md` for that separate, still-open display/data
+issue #559 for that separate, still-open display/data
 desync bug) - reading the DOM alone could never have told the two states apart, but color-coding
 directly off `record.data` (the same reactive source every other binding in this widget already
 reads) would flag that row as invalid on sight regardless of what its text happens to display.

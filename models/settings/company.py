@@ -39,14 +39,19 @@ class ems_company(models.Model):
     # the roll-call can't (issue #587). Read through ems.attendance_status.roll_call_selectable.
     attendance_manual_justified = fields.Boolean(default=False)
     strike_escalation_threshold = fields.Integer(default=3)
-    # Issue #800: a student walkout call's calendar: the group vote and the joining last a phase each,
-    # and the Head of Studies gets the minute this long before the walkout. Each call keeps the values
-    # it was opened with. Issue #828: how those hours are counted (ems.student_walkout._ems_plan). The
-    # defaults keep the count of an installation upgrading into this version (real hours from when the
+    # Issue #800: a student walkout call's calendar. Issue #839: the delegate chooses how long the group
+    # votes between these two limits, and the joining gets the rest, at least its own minimum; the Head of
+    # Studies gets the minute this long before the walkout. Each call keeps the notice, the count and the
+    # dates it was opened with.
+    # Issue #828: how all those hours are counted (ems.student_walkout._ems_plan). The defaults of the
+    # count keep the count of an installation upgrading into this version (real hours from when the
     # group receives the email, days without class not counted); a new installation counts from the
     # proposal, set by post_init_hook (see __init__.py).
-    walkout_phase_hours = fields.Integer(string="Student walkout phase (hours)", default=24)
+    walkout_vote_min_hours = fields.Integer(string="Student walkout group vote, at least (hours)", default=1)
+    walkout_vote_max_hours = fields.Integer(string="Student walkout group vote, at most (hours)", default=24)
+    walkout_join_min_hours = fields.Integer(string="Student walkout joining, at least (hours)", default=24)
     walkout_notice_hours = fields.Integer(string="Student walkout notice (hours)", default=48)
+    walkout_max_advance_days = fields.Integer(string="Student walkout maximum advance (school days)", default=10)
     walkout_hours_kind = fields.Selection(string="Student walkout kind of hours", selection=[
         ('real', "Real hours"),
         ('school', "School hours"),
@@ -235,12 +240,22 @@ class ems_company(models.Model):
                 if email and not email_normalize(email):
                     raise ValidationError(_("%(email)s is not a valid email address.", email=email))
 
-    @api.constrains('walkout_phase_hours', 'walkout_notice_hours')
+    @api.model
+    def _ems_walkout_calendar_valid(self, vote_min, vote_max, join_min, notice, advance):
+        """Whether these values of a student walkout's calendar make sense (also asked by the sample
+        of the settings, before they are saved)."""
+        return min(vote_min, join_min, advance) >= 1 and vote_max >= vote_min and notice >= 0
+
+    @api.constrains('walkout_vote_min_hours', 'walkout_vote_max_hours', 'walkout_join_min_hours',
+                    'walkout_notice_hours', 'walkout_max_advance_days')
     def _check_walkout_calendar(self):
         for company in self:
-            if company.walkout_phase_hours < 1 or company.walkout_notice_hours < 0:
-                raise ValidationError(_("A student walkout phase lasts at least one hour, and its notice cannot be "
-                                        "negative."))
+            if not self._ems_walkout_calendar_valid(
+                    company.walkout_vote_min_hours, company.walkout_vote_max_hours, company.walkout_join_min_hours,
+                    company.walkout_notice_hours, company.walkout_max_advance_days):
+                raise ValidationError(_("Each phase of a student walkout lasts at least one hour, the most the group vote "
+                                        "may last cannot be less than its least, the notice cannot be negative and the "
+                                        "maximum advance is at least one school day."))
 
     @api.constrains('convalidation_start_day', 'convalidation_start_month', 'convalidation_start_time',
                     'convalidation_end_day', 'convalidation_end_month', 'convalidation_end_time')

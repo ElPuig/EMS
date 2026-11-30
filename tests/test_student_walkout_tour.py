@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from datetime import timedelta
+
 from odoo.tests.common import HttpCase, tagged
 
 from .common import create_role_user, mock_outgoing_email
@@ -32,11 +34,6 @@ class TestStudentWalkoutTour(HttpCase):
         self.assertEqual((self.voting.state, self.voting.rejected_by_id), ('rejected', self.tutor))
         self.assertEqual(self.walkout.state, 'closed')
 
-    def test_tutor_extends_the_joining(self):
-        """Issue #838: a closed call reopens for one phase more."""
-        self.start_tour("/odoo", "ems_student_walkout_extend", login=self.tutor.login)
-        self.assertEqual((self.walkout.state, self.walkout.delegate_extended), ('joining', False))
-
     def test_tutor_ratifies_by_hand(self):
         """Issue #840: the family of a minor cannot use the portal; the tutor marks its ratification."""
         self.start_tour("/odoo", "ems_student_walkout_ratify_by_hand", login=self.tutor.login)
@@ -54,6 +51,20 @@ class TestStudentWalkoutTour(HttpCase):
             walkout._ems_portal_vote(student, 'yes')
         self.assertEqual(walkout.state, 'joining')
         return walkout
+
+    def test_tutor_marks_a_joining(self):
+        """Issue #839: a student without portal access joins through their tutor."""
+        walkout = self._joining()
+        self.start_tour("/odoo", "ems_student_walkout_join_by_hand", login=self.tutor.login)
+        line = walkout.line_ids.filtered(lambda line: line.student_id == self.offline)
+        self.assertEqual((line.joins, line.join_manually), (True, True))
+
+    def test_delegate_splits_the_time_on_the_portal(self):
+        """Issue #839: the delegate shortens the group vote with the slider."""
+        self.start_tour("/my/vagues/nova", "ems_student_walkout_portal_split", login=self.delegate.user_ids.login)
+        walkout = self.env['ems.student_walkout'].search([('group_id', '=', self.group.id)]) - self.walkout - self.voting
+        self.assertEqual(len(walkout), 1)
+        self.assertAlmostEqual(walkout.vote_until, walkout.vote_start + timedelta(hours=1), delta=timedelta(minutes=5))
 
     def test_student_joins_on_the_portal(self):
         """Issue #844: the form closes on the answer and a pop-up says it is saved."""

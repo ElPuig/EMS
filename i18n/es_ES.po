@@ -195,11 +195,6 @@ msgid "3rd round"
 msgstr "3a evaluación"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__round__4 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__round__4 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__4
-msgid "4a"
-msgstr "4a evaluación"
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome__round__4
 msgid "4th round"
 msgstr "4a evaluación"
@@ -2766,6 +2761,7 @@ msgstr "Comentario"
 #. module: ems
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.attendance_report_group model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__notes code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0 model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__notes
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
 msgid "Comments"
 msgstr "Comentarios"
 
@@ -5049,11 +5045,6 @@ msgid "Grade session"
 msgstr "Sesión de evaluación"
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_grade_session_state_wizard
-msgid "Grade session state wizard: bulk state transition (board / final) by level or study."
-msgstr "Asistente de estado de sesión de evaluación: transición masiva de estado (junta / final) por nivel o estudio."
-
-#. module: ems
 #: model:ir.model,name:ems.model_ems_grade_session_wizard
 msgid "Grade session wizard: bulk creation of grade sessions by level or study."
 msgstr "Asistente de sesiones de evaluación: creación masiva de sesiones de evaluación por nivel o estudio."
@@ -5074,7 +5065,11 @@ msgid "Grade subject line: a student's subject grade within a grade session (com
 msgstr "Línea de asignatura: la nota de asignatura de un alumno dentro de una sesión de evaluación (calculada a partir de los RA; el profesor puede sobrescribirla)."
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/controllers/portal_grades.py:0
 #: model:ir.ui.menu,name:ems.menu_grades model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades
 msgid "Grades"
 msgstr "Calificaciones"
 
@@ -5300,6 +5295,7 @@ msgstr "Jefe de estudios"
 #. module: ems
 #: model:res.groups,name:ems.group_head_of_studies model_terms:ir.ui.view,arch_db:ems.view_department_form
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__head_of_studies_id
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
 msgid "Head of Studies"
 msgstr "Jefe de estudios"
 
@@ -8751,6 +8747,7 @@ msgstr "Funciones: El puesto de coordinación que desempeñan los empleados."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome__round model:ir.model.fields,field_description:ems.field_ems_grade_session__round model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__round model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__round model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__round
 msgid "Round"
 msgstr "Evaluación"
 
@@ -17552,6 +17549,7 @@ msgstr "Volver a pendiente"
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
 msgid "CV"
 msgstr "CV"
 
@@ -18575,6 +18573,7 @@ msgstr "EMS: Convalidación, documentación solicitada"
 #: model:ir.model.fields,field_description:ems.field_ems_previous_curriculum_wizard_line__grade
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record_line__grade
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_grade__grade
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
 msgid "Grade"
 msgstr "Nota"
 
@@ -20836,6 +20835,7 @@ msgstr "Resolución del Ministerio.pdf"
 #: model:ir.model.fields.selection,name:ems.selection__ems_previous_curriculum_wizard_line__kind__module
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_previous_curriculum_record_line__kind__module
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_grade__subject_id
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
 msgid "Module"
 msgstr "Módulo"
 
@@ -21799,6 +21799,7 @@ msgstr "No se puede poner un strike con fecha futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model_terms:ir.ui.view,arch_db:ems.view_order_form_inherit_ems_enrollment
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_form
 msgid "Actions"
 msgstr "Acciones"
 
@@ -25961,6 +25962,7 @@ msgstr "Bajas que han pasado a antiguo alumnado"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_notice__can_manage
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__can_manage
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session__can_manage
 msgid "Can manage"
 msgstr "Puede gestionar"
 
@@ -31665,6 +31667,9 @@ msgstr "Publicar"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution__state__published
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__phase__published
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__published
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__published
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
 msgid "Published"
 msgstr "Publicada"
 
@@ -40193,6 +40198,7 @@ msgstr "Solo para las modalidades de este proyecto. Vacío: ambos proyectos."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_commitment_version__provisional
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional
 msgid "Provisional"
 msgstr "Provisional"
 
@@ -55461,6 +55467,7 @@ msgstr "El grupo cuyo tutor hace el seguimiento de este alumno (asistencia, fami
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__tutorship_group_id model:ir.model.fields,field_description:ems.field_res_users__tutorship_group_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__tutorship_group_id
 msgid "Tutorship group"
 msgstr "Grupo de tutoría"
 
@@ -57505,3 +57512,288 @@ msgstr ""
 "sustituyen a las actuales (que se quedan en la matrícula con cantidad 0) y "
 "el alumno se ubica en el grupo de destino. Las asignaturas de los estudios "
 "actuales que ya tienen notas se conservan."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "%(session)s has no claims period: set it before publishing the grades."
+msgstr "%(session)s no tiene plazo de reclamaciones: indíquelo antes de publicar las notas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "%(session)s is %(state)s: it can only move to the previous or the next state, not to %(new)s."
+msgstr "%(session)s está en estado %(state)s: solo puede pasar al estado anterior o al siguiente, no a %(new)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "%(session)s: no outcome has been graded"
+msgstr "%(session)s: no tiene ningún RA con nota"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_grade_session_state_wizard_selection
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_form
+msgid "Change state"
+msgstr "Cambiar el estado"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session__claim_date_from
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__claim_date_from
+msgid "Claims from"
+msgstr "Reclamaciones desde"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session__claim_date_to
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__claim_date_to
+msgid "Claims until"
+msgstr "Reclamaciones hasta"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__publish_warning
+msgid "Ungraded subjects"
+msgstr "Módulos sin notas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__session_state
+msgid "Evaluation state"
+msgstr "Estado de la evaluación"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_import_wizard__round__4
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__round__4
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__round__4
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__4
+msgid "Extraordinary evaluation"
+msgstr "Evaluación extraordinaria"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session__claim_date_from
+msgid "First day students may claim a grade of this session once it is published."
+msgstr "Primer día en que el alumnado puede reclamar una nota de esta sesión una vez publicada."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__from_selection
+msgid "From Selection"
+msgstr "Desde la selección"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_session_state_wizard
+msgid "Grade session state wizard: state transition of the selected sessions, or of a whole level or study."
+msgstr "Asistente de estado de las sesiones de evaluación: cambio de estado de las sesiones seleccionadas, o de un nivel o estudio entero."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session__claim_date_to
+msgid "Last day students may claim a grade of this session."
+msgstr "Último día en que el alumnado puede reclamar una nota de esta sesión."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+msgid "Every grade of this outcome, also those entered later, is provisional"
+msgstr "Todas las notas de este RA, también las que se pongan después, son provisionales"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "Only the Head of Studies or an administrator can change the evaluation state, claims period or provisional grades."
+msgstr "Solo el jefe de estudios o un administrador pueden cambiar el estado de la evaluación, el plazo de reclamaciones o las notas provisionales."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "Only the Head of Studies or an administrator can create evaluation sessions."
+msgstr "Solo el jefe de estudios o un administrador pueden crear sesiones de evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "Please set the claims period of the new sessions."
+msgstr "Indique el plazo de reclamaciones de las sesiones nuevas."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+msgid "Provisional grade"
+msgstr "Nota provisional"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__allow_provisional
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session__allow_provisional
+msgid "Provisional grades allowed"
+msgstr "Notas provisionales permitidas"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session_state_wizard__publish_warning
+msgid "Sessions about to be published with no outcome graded at all."
+msgstr "Sesiones que se publicarán sin ningún RA con nota."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__allow_provisional
+#: model:ir.model.fields,help:ems.field_ems_grade_session__allow_provisional
+msgid "Teachers may mark a learning outcome's grade as provisional."
+msgstr "El profesorado puede marcar la nota de un RA como provisional."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "The claims period cannot end before it starts."
+msgstr "El plazo de reclamaciones no puede terminar antes de empezar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "The grades of this evaluation session are published; only administrators can edit them."
+msgstr "Las notas de esta sesión de evaluación están publicadas; solo los administradores pueden modificarlas."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_provisional
+msgid "The teacher marks this grade as provisional (e.g. pending a submission); the student sees it as such. Only when the session allows provisional grades."
+msgstr "El profesor marca esta nota como provisional (p. ej. pendiente de una entrega); el alumno la ve así. Solo si la sesión permite notas provisionales."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
+msgid "These sessions have no outcome graded at all. You can publish them anyway:"
+msgstr "Estos módulos no tienen ningún RA con nota. Puedes publicarlos igualmente:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_outcome_line.py:0
+msgid "This evaluation session does not allow provisional grades."
+msgstr "Esta sesión de evaluación no permite notas provisionales."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+msgid "To mark a grade as provisional, type * or p after it (e.g. 6*), or tick \"Provisional\" on the outcome's column to mark all its grades."
+msgstr "Para marcar una nota como provisional, escriba * o p detrás de la nota (p. ej. 6*), o marque «Provisional» en la columna del RA para marcar todas sus notas."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "To mark a grade as provisional, type * or p after it (e.g. 6*)."
+msgstr "Para marcar una nota como provisional, escriba * o p detrás de la nota (p. ej. 6*)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session__can_manage
+msgid "Whether the current user may change the session's state, claims period and provisional grades."
+msgstr "Si el usuario actual puede cambiar el estado, el plazo de reclamaciones y las notas provisionales de la sesión."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__allowed_states
+msgid "Allowed states"
+msgstr "Estados permitidos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session__provisional_outcome_ids
+msgid "Provisional outcomes"
+msgstr "Resultados de aprendizaje provisionales"
+
+#. module: ems
+#: model:ir.actions.report,print_report_name:ems.action_report_student_grades
+msgid "'Grades - %s' % object.name"
+msgstr "'Calificaciones - %s' % object.name"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+msgid "* Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. CV: convalidated. Grey: the module has no such outcome."
+msgstr "* Nota provisional: todavía hay algo pendiente. - Aún no evaluado. ✓ Superado en una evaluación anterior. CV: convalidado. Gris: el módulo no tiene este RA."
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_grades_published
+msgid ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">GRADES PUBLISHED</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"ctx.get('ems_round_label')\"/></h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hello, the grades of <strong t-out=\"object.name\"/> for this evaluation are now available on the portal.</p>\n"
+"    <p t-if=\"ctx.get('ems_claim_from') and ctx.get('ems_claim_to')\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">The claims period runs from <strong t-out=\"ctx.get('ems_claim_from')\"/> to <strong t-out=\"ctx.get('ems_claim_to')\"/>.</p>\n"
+"</div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">NOTAS PUBLICADAS</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"ctx.get('ems_round_label')\"/></h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, las notas de <strong t-out=\"object.name\"/> de esta evaluación ya se pueden consultar en el portal.</p>\n"
+"    <p t-if=\"ctx.get('ems_claim_from') and ctx.get('ems_claim_to')\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">El plazo de reclamaciones va del <strong t-out=\"ctx.get('ems_claim_from')\"/> al <strong t-out=\"ctx.get('ems_claim_to')\"/>.</p>\n"
+"</div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+msgid "<i class=\"fa fa-download me-2\"/>Download PDF (non-official)"
+msgstr "<i class=\"fa fa-download me-2\"/>Descargar PDF (no oficial)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+msgid "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Pending</span>"
+msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Pendiente</span>"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__announce
+msgid "Announce the publication"
+msgstr "Anunciar la publicación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+msgid "Claims period:"
+msgstr "Plazo de reclamaciones:"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session_state_wizard__allowed_states
+msgid "Comma-separated states every target session can move to (the dropdown's options)."
+msgstr "Estados a los que pueden pasar todas las sesiones (las opciones del desplegable), separados por comas."
+
+#. module: ems
+#: model:mail.template,name:ems.email_template_grades_published
+msgid "EMS: Grades published"
+msgstr "EMS: Notas publicadas"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session_state_wizard__announce
+msgid "Email every student, and their family while a minor, that the grades are in the portal. The email carries no grades."
+msgstr "Envía un correo a cada alumno, y a su familia si es menor de edad, para avisar de que las notas ya están en el portal. El correo no incluye las notas."
+
+#. module: ems
+#: model:ir.actions.report,name:ems.action_report_student_grades
+msgid "Grades (non-official)"
+msgstr "Calificaciones (no oficiales)"
+
+#. module: ems
+#: model:mail.template,subject:ems.email_template_grades_published
+msgid "Grades published: {{ ctx.get('ems_round_label') }} - {{ object.name }}"
+msgstr "Notas publicadas: {{ ctx.get('ems_round_label') }} - {{ object.name }}"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_student_grades
+msgid "Grades report, not an official document."
+msgstr "Informe de calificaciones, no es un documento oficial."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades model_terms:ir.ui.view,arch_db:ems.report_student_grades
+msgid "No grades published yet."
+msgstr "Todavía no hay notas publicadas."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session__provisional_outcome_ids
+msgid "Outcomes whose grades are all provisional: every grade entered in them is marked as provisional."
+msgstr "RA con todas las notas provisionales: cualquier nota que se ponga en ellos se marca como provisional."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
+msgid "See the grades"
+msgstr "Consultar las notas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+msgid "RA"
+msgstr "RA"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "Announce the publication of the grades"
+msgstr "Anunciar la publicación de las notas"

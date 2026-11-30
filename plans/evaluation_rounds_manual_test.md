@@ -111,7 +111,16 @@ tab. In the second sitting, RA aprovats / avaluats count only what the student s
   sessions and minute 554, created DAM2A's **3rd evaluation** (carried over from the 1st, simulated grades:
   Isaac Moran, Jordi Navarro and Martí Pérez de Tudela pass everything; Student fails 0488 and 0489; every
   other student fails one to three modules) and moved it to **Junta** as HoS: minute 664.
-- [ ] **C2 3rd evaluation board.** Tutor opens the 3rd evaluation minute. *Expected:* column "Decisió de la
+**Priority (Juan, 2026-11-30):** the 1st evaluation is days away: the ordinary evaluation (1st and 2nd)
+comes first. C2-C9 (3rd evaluation and second sitting) are deferred and can be finished later.
+
+- [ ] **C1b 2nd evaluation forecast.** The Claude session created DAM2A's 2nd evaluation (carried over from the
+  1st, one more RA graded per module, some failed) and moved it to **Junta** as HoS: minute 707. Tutor opens
+  it. *Expected:* column "Decisió de la junta" with only **Possible repetidor / Pot titular** (DAM2A is the
+  last course; a 1st-year group shows Passa a 2n instead), empty (nothing proposed); the **Abandona** box,
+  which shows **Baixa prevista** (cancel the wizard); no enrollment proposal button; the PDF prints the
+  forecast and "Abandona"; nothing of it in the portal once the sessions are back to **Publicada**.
+- [ ] **C2 3rd evaluation board.** *(deferred)* Tutor opens the 3rd evaluation minute. *Expected:* column "Decisió de la
   junta" with only **Titula / Repeteix** (last course); **Titula** proposed for the three who passed
   everything, nothing for the rest (they go to the second sitting); RA counts of the 3rd evaluation; no
   "Matrícula recomanada" column; no proposal button on a Titula row.
@@ -152,8 +161,9 @@ tab. In the second sitting, RA aprovats / avaluats count only what the student s
 - [x] Students who do not sit the second sitting: the module keeps its 3rd evaluation grade for the decision and
   the enrollment; RA aprovats / avaluats count only what was sat (Juan's choice).
 
-**Where the session stopped (2026-11-30):** redesign done on branch 881 (scoped tests green); 3rd evaluation
-of DAM2A prepared (minute 664 in Junta). Next: C2.
+**Where the session stopped (2026-11-30):** redesign done on branch 881 (608f600b, scoped tests green). DAM2A
+has a 3rd evaluation (minute 664) and a 2nd evaluation (minute 707), both in Junta. Next: C1b, then the
+closings (#883, #879, #880; #881 with C2-C9 deferred).
 
 ## Cleanup
 

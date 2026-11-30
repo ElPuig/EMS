@@ -197,7 +197,6 @@ static/
     └── tours/        # Browser tour JS files (web.assets_tests)
 tests/                # Python test cases
 docs/                 # Trilingual user and developer documentation
-plans/                # Design plans for not-yet-implemented work (see "Design plans" below)
 ```
 
 **`views/`'s top-level folders mirror the app's own menu structure, not `models/`'s domain
@@ -504,7 +503,7 @@ itself would have been caught by this mechanism, per that tour's own comment.
   dedicated bottleneck; they only add meaningful time to the unscoped `./test.sh` final gate,
   never to the everyday `./test.sh TestClassName` loop.
 - Retrofitting an existing admin-only tour to also cover one of these 5 roles (Phase 3 of the
-  original proposal) is tracked as an ongoing backlog in `plans/role_tour_coverage_retrofit.md`,
+  original proposal) is tracked as an ongoing backlog in issue #508,
   not done all at once.
 
 ## Coding standards
@@ -528,10 +527,10 @@ Key rules applied in this project:
 - **DRY, both server (Python) and client (JS):** never duplicate code. Reuse existing methods, extend them, or extract a new shared method/RPC call instead of copy-pasting logic.
 - **"Odoo way" first:** don't build a custom solution unless strictly necessary. Always check the official Odoo v18 documentation and existing Odoo/EMS patterns for a built-in mechanism before writing bespoke code.
 - **Full-scenario exploration before implementing — never assume, ask when ambiguous.** Before writing or relaxing any validation/constraint/guard, grep and read *every* real write path for the field(s) it touches (every wizard, compute/onchange method, direct ORM call, view `required`/`readonly` attribute) — not just the one test or scenario currently in front of you. Don't guess whether a state that conflicts with a new check is a "legitimate real case" or merely a test fixture bypassing what the real UI/ORM would otherwise enforce — verify it by tracing the actual code paths, every one of them, before deciding which side (the new check, or the conflicting test/code) is wrong. If, after that exploration, genuine ambiguity remains — however small — ask the developer rather than picking a side. Found the hard way (2026-07-30): a new `sale.order` constraint broke an existing test, and the first fix relaxed the constraint on the unverified assumption that the test reflected a real production scenario; only the developer's follow-up question ("¿tiene sentido que esto ocurra? ¿se me escapa algo?") prompted the full write-path audit that should have happened *before* proposing that fix — which then showed the assumption was wrong (no real path can produce that state) and the test's fixture needed fixing instead, not the constraint. A relaxed-on-assumption constraint can silently end up less protective than intended, which is exactly the class of mistake this rule exists to prevent.
-- **Permission/approval escalation must follow the real management hierarchy, not blanket role membership.** When a lower-level role can do something, whoever is above that *specific* person in the org chart should be able to do it too — but scoped to their own branch of the hierarchy, not every holder of the higher role centre-wide. Concretely (2026-09-17, issue #480 follow-up): if a Tutor can act on something of theirs, their own Department Chief/Seminar Chief (peers at the same rung — both map to `ems.group_department_chief`, either one having it is enough), their own Head of Studies/Deputy Head of Studies (found by walking `hr.employee.parent_id` up from that specific Tutor — both roles map to the same `ems.group_head_of_studies`, exactly like Department Chief/Seminar Chief), and Director should be able to act on it too — but a *different* Department Chief (someone else's department) or any other holder of `group_head_of_studies` who isn't actually this Tutor's resolved approver in the chain must **not** automatically get it just by holding that role. **For tutor-scoped rights this is already implemented (issue #483):** `hr.employee.tutor_scope_user_ids` (the tutor plus every chief above them through `parent_id`, plus the Director; non-stored, searchable) and `ems.base.user_acts_as_tutor(tutor)` — every tutor-scoped `ir.rule` and Python check matches on those, so any new one must too, never on `tutor_id.user_id` (see "Tutor scope" in `docs/en/developers/employees/role_hierarchy.md`). `hr.employee.find_head_of_studies()` (`models/employees/employee.py`) is the older, narrower precedent — it walks the same `parent_id` chain for approval routing. The gap: most `ir.rule`s in this codebase instead grant access via flat group membership plus `domain_force=[]` (e.g. `rule_attendance_correction_hos`, `security/rules/attendance.xml` — any Head of Studies/Deputy can act on *any* employee's request, not just their own chain), which is a shortcut, not a hierarchy resolution. **How to apply:** when designing a *new* permission/approval-routing rule, resolve the actual hierarchical relationship (reusing `tutor_scope_user_ids` or its non-stored + searchable pattern, generalizing `find_head_of_studies()`'s pattern, or a stored+computed field on `hr.employee` analogous to the existing `attendance_manager_id`/`leave_manager_id`) rather than reaching for a flat role-based `ir.rule` with `domain_force=[]` out of convenience — even though several existing rules currently do exactly that. Retrofitting those existing flat rules is tracked separately as future work (`plans/permission_hierarchy_escalation.md` + memory) — auditing and fixing all of them is not something every unrelated change needs to do opportunistically; some may turn out to be intentionally global (e.g. per this file's own "Full-scenario exploration" rule above, verify rather than assume either way, and ask the developer when genuinely ambiguous).
+- **Permission/approval escalation must follow the real management hierarchy, not blanket role membership.** When a lower-level role can do something, whoever is above that *specific* person in the org chart should be able to do it too — but scoped to their own branch of the hierarchy, not every holder of the higher role centre-wide. Concretely (2026-09-17, issue #480 follow-up): if a Tutor can act on something of theirs, their own Department Chief/Seminar Chief (peers at the same rung — both map to `ems.group_department_chief`, either one having it is enough), their own Head of Studies/Deputy Head of Studies (found by walking `hr.employee.parent_id` up from that specific Tutor — both roles map to the same `ems.group_head_of_studies`, exactly like Department Chief/Seminar Chief), and Director should be able to act on it too — but a *different* Department Chief (someone else's department) or any other holder of `group_head_of_studies` who isn't actually this Tutor's resolved approver in the chain must **not** automatically get it just by holding that role. **For tutor-scoped rights this is already implemented (issue #483):** `hr.employee.tutor_scope_user_ids` (the tutor plus every chief above them through `parent_id`, plus the Director; non-stored, searchable) and `ems.base.user_acts_as_tutor(tutor)` — every tutor-scoped `ir.rule` and Python check matches on those, so any new one must too, never on `tutor_id.user_id` (see "Tutor scope" in `docs/en/developers/employees/role_hierarchy.md`). `hr.employee.find_head_of_studies()` (`models/employees/employee.py`) is the older, narrower precedent — it walks the same `parent_id` chain for approval routing. The gap: most `ir.rule`s in this codebase instead grant access via flat group membership plus `domain_force=[]` (e.g. `rule_attendance_correction_hos`, `security/rules/attendance.xml` — any Head of Studies/Deputy can act on *any* employee's request, not just their own chain), which is a shortcut, not a hierarchy resolution. **How to apply:** when designing a *new* permission/approval-routing rule, resolve the actual hierarchical relationship (reusing `tutor_scope_user_ids` or its non-stored + searchable pattern, generalizing `find_head_of_studies()`'s pattern, or a stored+computed field on `hr.employee` analogous to the existing `attendance_manager_id`/`leave_manager_id`) rather than reaching for a flat role-based `ir.rule` with `domain_force=[]` out of convenience — even though several existing rules currently do exactly that. Retrofitting those existing flat rules is tracked separately as future work (issue #484 + memory) — auditing and fixing all of them is not something every unrelated change needs to do opportunistically; some may turn out to be intentionally global (e.g. per this file's own "Full-scenario exploration" rule above, verify rather than assume either way, and ask the developer when genuinely ambiguous).
 - **The administrator is always at the top of the permission pyramid, above Direction (developer, 2026-10-07).** Whatever a permission check resolves from the hierarchy, the administrator (`base.group_system` / `ems.group_academic_admin`) must be able to do it too: they are not a teacher and appear nowhere in the `hr.employee` `parent_id` chain, so a hierarchy-resolved check (e.g. `tutor_scope_user_ids`) never includes them by itself - add them explicitly, and test it. First applied to managing absences from the guard duty board (`ems.course._is_absence_manager`, issue #571).
 - **Efficiency first: runtime speed for the users, then memory and resources for the sysadmin (developer, 2026-10-15).** *"No nos podemos permitir caídas de rendimiento de este tipo. Cuando propongas una solución, debes plantearte cómo hacerla lo más eficiente posible en tiempo de ejecución (así nos ganamos a los usuarios) y después eficiente en memoria o consumo de recursos (así nos ganamos al administrador de sistemas)."* Found on the guard duty board (issue #637): its RPC took 14-17s on the dev service, because each cell filtered every lesson of the centre (rows x groups x lessons, ~200k lambda calls) and read employee names one by one (every small fetch paying `hr.employee`'s per-read field access check); fixed by indexing once, batching the reads and filtering in the search domain, ~10x faster. **How to apply:**
-  - Applies to **all new code** from now on, and always within the "Odoo way" (see below): first the ORM's own tools (search domains, `read_group`/`_read_group`, prefetching, stored and indexed computed fields, `ormcache` for data that rarely changes), never a custom mechanism where Odoo already has one. Existing code is reviewed in the pending audit (`plans/performance_audit.md`, issue #641), not opportunistically.
+  - Applies to **all new code** from now on, and always within the "Odoo way" (see below): first the ORM's own tools (search domains, `read_group`/`_read_group`, prefetching, stored and indexed computed fields, `ormcache` for data that rarely changes), never a custom mechanism where Odoo already has one. Existing code is reviewed in the pending audit (issue #641), not opportunistically.
   - Design for it from the start and say so in the proposal (time first, then memory), don't wait for a complaint.
   - Filter in the search domain (SQL), not with `filtered()` over a whole-centre search. Never `filtered()`/`search()` inside a loop over the same data: index once (a dict keyed by what the loop looks up) and look it up.
   - Read a field of many records in one batch (`records.mapped('field')` on the whole set, or keep the prefetch with `with_prefetch()` when building recordsets by `browse(ids)`): a read per record is a query per record.
@@ -661,11 +660,11 @@ la versió 18.0.0.25.0." The callout is a footnote, not the documentation's main
 surrounding prose must still state the current rule directly and plainly, not read like a
 changelog entry.
 
-## Optional tooling: qmd for searching `docs/`/`plans/` (2026-08-10)
+## Optional tooling: qmd for searching `docs/` (2026-08-10)
 
 [qmd](https://github.com/tobi/qmd) is a local, MIT-licensed hybrid search tool (BM25 + vector
 + LLM reranking, all on-device — no data leaves the machine, no API keys) that can index
-`docs/` and `plans/` and expose an MCP server for "where is X documented?" style questions.
+`docs/` and expose an MCP server for "where is X documented?" style questions.
 
 **This is opt-in per developer, not a project requirement.** It is not installed, configured,
 or assumed to be present by default — nothing in this repo depends on it. It's mentioned here
@@ -674,7 +673,7 @@ it up if the developer wants it, without anyone being forced to install anything
 
 **Where it actually helps, based on a real measurement of this project's own session history
 (2026-08-10):** ~10.6% of all tool-result volume across this project's sessions was
-`docs/`/`plans/` reads or doc-focused subagent dispatches; of that, the genuinely replaceable
+documentation reads or doc-focused subagent dispatches; of that, the genuinely replaceable
 slice (locating a fact across the doc corpus, as opposed to reading a file's current full
 content because you're about to edit it) was estimated at roughly 3-6% of total tool-result
 volume — modest, but real, and concentrated in exactly the "which doc covers this?" lookups
@@ -690,7 +689,7 @@ and `changelog/` (the PR-delivery workflow always reads every file there in full
 
 **If a developer wants to try it:** local install via Bun/Node (`bun install -g @tobilu/qmd` or
 `npm install -g @tobilu/qmd`, Node ≥22 or Bun ≥1.0), then `qmd collection add ./docs --name
-docs` + `qmd collection add ./plans --name plans` + `qmd embed` (downloads ~2GB of local GGUF
+docs` + `qmd embed` (downloads ~2GB of local GGUF
 models on first run), then register it as an MCP server in their own **user-level** Claude Code
 config — not `.mcp.json` in this repo, so it stays each developer's individual choice and never
 prompts a colleague who hasn't opted in. Install note (hit on this box): `bun install -g` can
@@ -725,23 +724,20 @@ slow to bother with via MCP.
   specifically for containerized dev environments (LXC/LXD/Incus/Docker) where the GPU isn't
   visible to the container by default.
 
-## Design plans (`plans/`)
+## Design plans live in the issue
 
-`plans/` (project root) holds **design plans for work that hasn't been implemented yet** —
-e.g. a plan drafted in one session/branch to be executed later in a different one. It is
-deliberately separate from `docs/`: it is not documentation of shipped behaviour, it's a
-working note that becomes stale/obsolete the moment the described work either lands (at
-which point the real `docs/en/developers/` + `docs/{en,ca,es}/<role>/` docs are what's
-authoritative — fold anything still relevant from the plan into them and delete the plan
-file) or gets superseded by a different approach.
+A design plan for work that **hasn't been implemented yet** is written in the body of its GitHub
+issue (a collapsed `<details>` block per plan when the body holds more than the plan), never as a
+file in the repository: the issue body is the only source, so there is no second copy to drift
+(developer, 2026-11-30; the former `plans/` folder was removed that day).
 
-- One file per plan, `plans/<short_topic>.md`, English.
-- State at the top whether it's still current: a plan can go stale as the surrounding code
-  moves on between when it was written and when someone picks it up — say so explicitly
-  rather than letting a reader assume it's up to date.
-- Not trilingual, not linked from any `index.md` — it's a working note, not a manual.
-- Once the plan is implemented (or abandoned), delete the file rather than leaving a
-  stale plan behind — `git log` still has it if anyone needs the history.
+- State at the top whether it's still current: a plan can go stale as the surrounding code moves
+  on between when it was written and when someone picks it up — say so explicitly rather than
+  letting a reader assume it's up to date.
+- Cross-reference a plan by its issue number (`#NNN`), in code comments and docs too.
+- It is not documentation of shipped behaviour: once the work lands, fold anything still relevant
+  into `docs/en/developers/` + `docs/{en,ca,es}/<role>/`, which are then authoritative.
+- Editing an issue's text follows "Editing an issue's text" below.
 
 ## Data folder conventions
 
@@ -1400,7 +1396,7 @@ merge between two branches that both touched it; separate, uniquely-named files 
 and simply accumulate side by side when branches are combined. **This folder must be tracked by
 git** (not gitignored) so it survives a branch switch/pull-from. **Delete the entire
 `changelog/` folder as the very last step before merging into `main`** (its contents are a
-working draft, not permanent documentation — same lifecycle as a `plans/` file) once they've
+working draft, not permanent documentation — it is a branch artefact, not part of the module) once they've
 been copied into the actual GitHub PR description.
 
 **This deletion step is enforced and automated, not left to memory** (2026-07-30) — three

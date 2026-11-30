@@ -6,10 +6,7 @@ them. EMS builds on Odoo's native `hr_holidays` rather than a bespoke model: the
 workflow, approval, hour computation against the employee's `resource.calendar`, attachments,
 calendar event and reporting all come from the framework.
 
-> **Current scope:** the `hr_holidays` dependency, the absence type catalogue, the derived
-> approver, the access model (cycle 1), and the EMS request fields, hour rules and health
-> allowance (cycle 2). The guard-duty integration and the notification rework land in later
-> cycles — see `plans/absence_management.md`.
+> Automatic guard assignation is not implemented (issue #307).
 
 ## Who approves: derived, never configured
 
@@ -1733,6 +1730,6 @@ the backend half cannot see this bug at all).
 
 ## Related
 
-- `plans/absence_management.md` — full design plan, including the cycles not yet implemented.
+- Issue #307 — automatic guard assignation, not implemented.
 - [department.md](department.md) — the top-level department / Area Manager model this builds on.
 - [role_hierarchy.md](role_hierarchy.md) — how the three approver roles are assigned.

@@ -1401,7 +1401,7 @@ teacher they are noise, and the struck-out rows already say what was decided):
   families were told the students stay at home, or a co-teacher is now in).
 
 Nothing is released or sent until the planner presses the button; doing it automatically, behind a
-setting, is planned in `plans/absence_management_automation.md`.
+setting, is planned in issue #886.
 
 ### Colours
 

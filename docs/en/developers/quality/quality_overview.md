@@ -4,7 +4,7 @@
 
 The `ems.quality.*` models bring the centre's ISO 9001 quality management system inside EMS. **This
 document is the area overview**; each model gets its own reference as it lands. The design of record for
-the whole feature, including the phases still to come, is `plans/quality_iso.md`.
+the whole feature, including the phases still to come, is in the body of issue #495.
 
 **Phase 1 (this one) delivers the foundation:** the embedded process map, the documentary structure
 (processes, procedures and documents, each with its Drive link), and the unified action/agreement model. It is visible only to quality coordination and management; the

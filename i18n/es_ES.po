@@ -1712,7 +1712,7 @@ msgstr "Marco de origen"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment_answer__text
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_satisfaction_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_self_assessment_wizard_line__text
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "Answer"
 msgstr "Respuesta"
 
@@ -2737,7 +2737,7 @@ msgstr "Comentario"
 #. module: ems
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.attendance_report_group model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__notes code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0 model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__notes
-#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "Comments"
 msgstr "Comentarios"
 
@@ -4657,6 +4657,7 @@ msgstr "Final"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__final_score model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__final_grade
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__preview_final_grade
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__kind__final
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 msgid "Final grade"
 msgstr "Nota final"
@@ -9451,8 +9452,8 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__state
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_search
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__state
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "State"
 msgstr "Estado"
 
@@ -17560,7 +17561,7 @@ msgstr "Volver a pendiente"
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
-#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "CV"
 msgstr "CV"
 
@@ -18586,8 +18587,9 @@ msgstr "EMS: Convalidación, documentación solicitada"
 #: model:ir.model.fields,field_description:ems.field_ems_previous_curriculum_wizard_line__grade
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record_line__grade
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_grade__grade
-#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "Grade"
 msgstr "Nota"
 
@@ -20844,8 +20846,8 @@ msgstr "Resolución del Ministerio.pdf"
 #: model:ir.model.fields.selection,name:ems.selection__ems_previous_curriculum_wizard_line__kind__module
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_previous_curriculum_record_line__kind__module
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_grade__subject_id
-#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "Module"
 msgstr "Módulo"
 
@@ -56835,7 +56837,7 @@ msgstr "'Calificaciones - %s' % object.name"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
 msgid "* Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. CV: convalidated. Grey: the module has no such outcome."
 msgstr "* Nota provisional: todavía hay algo pendiente. - Aún no evaluado. ✓ Superado en una evaluación anterior. CV: convalidado. Gris: el módulo no tiene este RA."
 
@@ -56869,7 +56871,7 @@ msgstr "<i class=\"fa fa-download me-2\"/>Descargar PDF (no oficial)"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Pending</span>"
 msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Pendiente</span>"
 
@@ -56881,7 +56883,7 @@ msgstr "Anunciar la publicación"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "Claims period:"
 msgstr "Plazo de reclamaciones:"
 
@@ -56923,7 +56925,8 @@ msgstr "Informe de calificaciones, no es un documento oficial."
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades model_terms:ir.ui.view,arch_db:ems.report_student_grades
+#: model_terms:ir.ui.view,arch_db:ems.report_student_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades
 msgid "No grades published yet."
 msgstr "Todavía no hay notas publicadas."
 
@@ -56940,7 +56943,7 @@ msgid "See the grades"
 msgstr "Consultar las notas"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.student_grades_tables
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "RA"
 msgstr "RA"
 
@@ -56997,13 +57000,13 @@ msgstr "<strong>Reclamar no es pedir más nota.</strong>"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "<strong>Teacher:</strong>"
 msgstr "<strong>Profesor:</strong>"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "<strong>Tutor:</strong>"
 msgstr "<strong>Tutor:</strong>"
 
@@ -57083,7 +57086,7 @@ msgstr "Motivos de denegación de reclamaciones"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "Claimed"
 msgstr "Reclamada"
 
@@ -57195,7 +57198,8 @@ msgstr "Reclamación de nota: un alumno pide que se revise una nota publicada."
 
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_grade_claim model:ir.ui.menu,name:ems.menu_grade_claims model_terms:ir.ui.view,arch_db:ems.portal_grades model_terms:ir.ui.view,arch_db:ems.view_grade_claim_list
+#: model:ir.actions.act_window,name:ems.action_grade_claim model:ir.ui.menu,name:ems.menu_grade_claims model_terms:ir.ui.view,arch_db:ems.view_grade_claim_list
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades
 msgid "Grade claims"
 msgstr "Reclamaciones de notas"
 
@@ -57207,7 +57211,7 @@ msgstr "Nota al reclamar"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "If the grade still does not match, you can take the claim to the tutor until"
 msgstr "Si la nota sigue sin cuadrar, puedes llevar la reclamación al tutor hasta el"
 
@@ -57225,7 +57229,7 @@ msgstr "Mis tareas"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "New grade:"
 msgstr "Nota nueva:"
 
@@ -57255,7 +57259,7 @@ msgstr "Nota del módulo"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "Take it to the tutor"
 msgstr "Llevarla al tutor"
 
@@ -57421,3 +57425,12 @@ msgstr "La reclamación se ha enviado al tutor."
 msgid "%(count)s grade claim(s) of these sessions are still unanswered: answer them before finalising."
 msgstr "%(count)s reclamación(es) de notas de estas sesiones aún no tienen respuesta: respondedlas antes de finalizar."
 
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+msgid "Current evaluation"
+msgstr "Evaluación actual"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+msgid "Previous evaluations"
+msgstr "Evaluaciones anteriores"

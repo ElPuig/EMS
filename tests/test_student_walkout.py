@@ -430,6 +430,7 @@ class TestStudentWalkout(TransactionCase):
         slider = Walkout._ems_portal_slider(self.group, self.today + timedelta(days=7))
         # From Monday 10:00 to Thursday 00:00, 62 hours; the vote from 1 to 24 of them.
         self.assertEqual((slider['total'], slider['notice_hours']), (62, 48))
+        self.assertEqual((slider['max_reason'], slider['join_min_hours']), ('vote', 24))
         positions = slider['positions']
         self.assertEqual([position['hours'] for position in positions], list(range(1, 25)))
         self.assertEqual(slider['default'], 23)
@@ -439,8 +440,8 @@ class TestStudentWalkout(TransactionCase):
         self.assertEqual((positions[0]['join_hours'], positions[-1]['join_hours']), (61, 38))
         self.assertEqual(slider['join_until'], Walkout.format_local_datetime(self._local(3, 0.0)))
         # Friday: the vote stops where joining would get less than its 24 hours.
-        self.assertEqual(Walkout._ems_portal_slider(self.group, self.today + timedelta(days=4))['positions'][-1]['hours'],
-                         14)
+        friday = Walkout._ems_portal_slider(self.group, self.today + timedelta(days=4))
+        self.assertEqual((friday['positions'][-1]['hours'], friday['max_reason']), (14, 'join'))
         self.env.company.walkout_vote_max_hours = 1000
         far = Walkout._ems_portal_slider(self.group, self.today + timedelta(days=98))
         self.assertLessEqual(len(far['positions']), 203)

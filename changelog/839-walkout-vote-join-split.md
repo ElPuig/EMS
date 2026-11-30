@@ -24,7 +24,7 @@
 
 - A walkout can be proposed at most 10 school days ahead (setting).
 - The walkout day is picked on Odoo's calendar, where only the days that can be proposed are clickable.
-- The delegate drags the border between the vote and the joining on a bar to scale, with buttons for phones, and sees when the minute goes to the Head of Studies and with what notice.
+- The delegate drags the border between the vote and the joining on a bar to scale, with buttons for phones, and sees how far the vote can reach, and when the minute goes to the Head of Studies and with what notice.
 
 # Internal changes
 

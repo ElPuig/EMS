@@ -3,6 +3,27 @@
 .o_ems_walkout_split_track {
     $thumb: 1.75rem;
 
+    // Over the bar, under the thumb: neither catches the pointer.
+    .o_ems_walkout_split_stretch,
+    .o_ems_walkout_split_max {
+        position: absolute;
+        pointer-events: none;
+    }
+
+    .o_ems_walkout_split_stretch {
+        top: 0;
+        height: $thumb;
+    }
+
+    // Taller than the bar, so that it shows with the thumb on it.
+    .o_ems_walkout_split_max {
+        top: -.3rem;
+        width: 3px;
+        height: calc(#{$thumb} + .6rem);
+        margin-left: -1.5px;
+        background: $gray-800;
+    }
+
     .progress {
         height: $thumb;
     }
@@ -48,6 +69,19 @@
             outline: 2px solid $primary;
         }
     }
+}
+
+// The stretch the group vote can still reach: light yellow stripes over the green of the joining.
+.o_ems_walkout_split_stripes {
+    $stripe: #ffe69c;
+
+    background-image: repeating-linear-gradient(45deg, $stripe 0, $stripe 4px, transparent 4px, transparent 9px);
+}
+
+.o_ems_walkout_split_swatch {
+    display: inline-block;
+    width: .8em;
+    height: .8em;
 }
 
 // Odoo's date picker on the portal (the walkout day): a hand over the days that can be picked, which

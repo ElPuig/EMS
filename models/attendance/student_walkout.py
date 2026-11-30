@@ -615,6 +615,7 @@ class EmsStudentWalkout(models.Model):
         calendar['end'] = end
         calendar['vote_max'] = self._ems_latest_moment(
             calendar['vote_min'], min(longest, end), lambda moment: self._ems_join_fits(calendar, moment, end))
+        calendar['vote_max_reason'] = 'vote' if calendar['vote_max'] >= longest else 'join'
         # Whole hours, counted from the start of the minute (as the end is).
         half = round(self._ems_hours_between(plan, start.replace(second=0, microsecond=0), end) * 60) // 120
         calendar['vote_default'] = min(max(self._ems_add_hours(plan, start, half), calendar['vote_min']),
@@ -703,7 +704,8 @@ class EmsStudentWalkout(models.Model):
         `walkout_date` (issue #839; raises as opening it would). Its positions go from the least to the most
         the vote may last, one per counted hour (spaced out beyond SLIDER_POSITIONS), each with when the
         vote then ends and the hours of both phases; `default` is the position it starts at, and `total`
-        the hours of the whole window, from the start of the vote to the end of the joining."""
+        the hours of the whole window, from the start of the vote to the end of the joining; `max_reason`
+        says what sets the most the vote may last: its own limit (`vote`) or the least of the joining."""
         calendar = self._ems_request_calendar(groups, walkout_date)
         plan, start, end = calendar['plan'], calendar['vote_start'], calendar['end']
 
@@ -725,6 +727,7 @@ class EmsStudentWalkout(models.Model):
         } for offset, moment in sorted(moments.items())]
         return {
             'total': round(hours_to(end)), 'positions': positions, 'notice_hours': calendar['notice_hours'],
+            'max_reason': calendar['vote_max_reason'], 'join_min_hours': calendar['join_min_hours'],
             'default': sorted(moments).index(default),
             'vote_start': self.format_local_datetime(start),
             'join_until': self.format_local_datetime(end),

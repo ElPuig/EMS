@@ -56600,3 +56600,13 @@ msgstr "Pega aquí la clave JSON completa de la cuenta de servicio de Google Clo
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Which strikes notify the family (minors, or authorized adults). The student and tutor are always notified."
 msgstr "Qué amonestaciones se avisan a la familia (menores, o mayores de edad que lo autorizan). El alumno y el tutor siempre reciben el aviso."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> The vote can reach up to the mark (hours: <strong class=\"o_ems_walkout_split_max_hours\"/>, until <span class=\"o_ems_walkout_split_max_until\"/>): it is the most the group vote may last."
+msgstr "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> La votación puede llegar hasta la marca (horas: <strong class=\"o_ems_walkout_split_max_hours\"/>, hasta el <span class=\"o_ems_walkout_split_max_until\"/>): es lo máximo que puede durar la votación del grupo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> The vote can reach up to the mark (hours: <strong class=\"o_ems_walkout_split_max_hours\"/>, until <span class=\"o_ems_walkout_split_max_until\"/>): joining needs at least its own time (hours: <strong class=\"o_ems_walkout_split_join_min\"/>)."
+msgstr "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> La votación puede llegar hasta la marca (horas: <strong class=\"o_ems_walkout_split_max_hours\"/>, hasta el <span class=\"o_ems_walkout_split_max_until\"/>): las adhesiones necesitan como mínimo su tiempo (horas: <strong class=\"o_ems_walkout_split_join_min\"/>)."

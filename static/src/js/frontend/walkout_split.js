@@ -9,7 +9,8 @@ import publicWidget from "@web/legacy/js/public/public_widget";
  * on Odoo's date picker, where only the days the proposal can be for are clickable. Once chosen, a
  * bar shows the whole time available (up to the last moment that keeps the notice) to
  * scale, and a slider lying over it moves the border between the group vote and the joining, from the
- * least to the most hours the vote may last; two buttons move it one position, for a finger. The
+ * least to the most hours the vote may last; two buttons move it one position, for a finger. Stripes
+ * show how far the vote can still reach, up to a mark at its limit, and a line says what sets it. The
  * server gives the positions and the one it starts at, and keeps the choice within them again when
  * the proposal is sent. Every word shown is in the QWeb template, so it is translated there.
  */
@@ -71,6 +72,13 @@ publicWidget.registry.EmsWalkoutSplit = publicWidget.Widget.extend({
             this._text(".o_ems_walkout_split_start", split.vote_start);
             this._text(".o_ems_walkout_split_join_until", split.join_until);
             this._text(".o_ems_walkout_split_notice", split.notice_hours);
+            const longest = split.positions[split.positions.length - 1];
+            this._text(".o_ems_walkout_split_max_hours", longest.hours);
+            this._text(".o_ems_walkout_split_max_until", longest.label);
+            this._text(".o_ems_walkout_split_join_min", split.join_min_hours);
+            this._show(".o_ems_walkout_split_limit_vote", split.max_reason === "vote");
+            this._show(".o_ems_walkout_split_limit_join", split.max_reason === "join");
+            this.el.querySelector(".o_ems_walkout_split_max").style.left = `${this._percent(longest.hours)}%`;
             this._select(split.default);
             this._show(".o_ems_walkout_split", true);
         }
@@ -104,9 +112,17 @@ publicWidget.registry.EmsWalkoutSplit = publicWidget.Widget.extend({
         this._text(".o_ems_walkout_split_vote_until", position.label);
         this._text(".o_ems_walkout_split_vote_hours", position.hours);
         this._text(".o_ems_walkout_split_join_hours", position.join_hours);
-        const vote = 100 * position.hours / this.split.total;
+        const vote = this._percent(position.hours);
         this.el.querySelector(".o_ems_walkout_split_vote").style.width = `${vote}%`;
         this.el.querySelector(".o_ems_walkout_split_join").style.width = `${100 - vote}%`;
+        const stretch = this.el.querySelector(".o_ems_walkout_split_stretch");
+        stretch.style.left = `${vote}%`;
+        stretch.style.width = `${this._percent(this.split.positions[last].hours) - vote}%`;
+    },
+
+    /** Where `hours` fall on the bar, which spans the whole time. */
+    _percent(hours) {
+        return 100 * hours / this.split.total;
     },
 
     _text(selector, text) {

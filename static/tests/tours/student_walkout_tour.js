@@ -149,9 +149,15 @@ registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
                     throw new Error("A shorter vote leaves more time for joining");
                 }
                 // The bar is to scale: the border is where the thumb is.
-                const width = parseFloat(document.querySelector(".o_ems_walkout_split_vote").style.width);
+                const style = (name) => document.querySelector(`.o_ems_walkout_split_${name}`).style;
+                const width = parseFloat(style("vote").width);
                 if (Math.abs(width - 100 / Number(this.anchor.max)) > 0.01) {
                     throw new Error(`The yellow part (${width}%) should end at the thumb`);
+                }
+                // The stripes go from there to the mark at the vote's limit, 24 hours.
+                const mark = parseFloat(style("max").left);
+                if (Math.abs(mark - 24 * width) > 0.01 || Math.abs(width + parseFloat(style("stretch").width) - mark) > 0.01) {
+                    throw new Error(`Stripes from ${width}% by ${style("stretch").width} to a mark at ${mark}%`);
                 }
             },
         },
@@ -168,6 +174,10 @@ registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
             trigger: ".o_ems_walkout_step[data-step='-1']",
             content: "And back",
             run: "click",
+        },
+        {
+            trigger: ".o_ems_walkout_split_limit_vote:not(.d-none):contains('24') ~ .o_ems_walkout_split_limit_join.d-none:not(:visible)",
+            content: "It says what limits the vote: its own most this far ahead",
         },
         {
             trigger: ".o_ems_walkout_split_minute:contains('Head of Studies'):contains('48')",

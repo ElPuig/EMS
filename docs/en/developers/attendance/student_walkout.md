@@ -154,12 +154,14 @@ clickable; the chosen one travels in a hidden `walkout_date` field.
 for who may propose) returns `_ems_portal_slider()`: the positions the vote may end at, from
 `vote_min` to `vote_max` (one per counted hour, spaced out beyond `SLIDER_POSITIONS` = 200), each
 with its date and the hours of both phases, the position it starts at (`vote_default`), the hours of the
-whole window, the notice and when the joining ends. The widget
+whole window, the notice, when the joining ends and what sets the most the vote may last
+(`max_reason`: its own limit, or the least of the joining). The widget
 `static/src/js/frontend/walkout_split.js` shows a bar **to scale** with the whole window, with a
 native `<input type="range">` lying over it (`scss/frontend/walkout_split.scss`, widened by a thumb
 so that its center runs from one end of the bar to the other): dragging it moves the border between
 the group vote and the joining, snapping to those positions; a − and a + button move one position,
-for a finger. Below, the hours and end of each phase, and when the minute goes to the Head of Studies
+for a finger. Light yellow stripes show how far the vote can still reach, up to a mark at its limit,
+with a line below saying why it is there. Below, the hours and end of each phase, and when the minute goes to the Head of Studies
 and with what notice, so that it is clear the time cannot be stretched. It sends the chosen moment as
 `vote_until`; the server keeps it within the limits again, so the minutes spent filling in the form
 never make a proposal fail.

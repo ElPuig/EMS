@@ -124,6 +124,12 @@ comes first. C2-C9 (3rd evaluation and second sitting) are deferred and can be f
   and teachers and the secretary have no create/delete right on the students' and difficulties' lines.
   **Changed** (Juan): **Abandona** no longer shows a **Baixa prevista** button; the tutor processes the
   withdrawal as usual (#881, a581de64).
+  **FAIL (step 5):** the PDF's students' table only had the outcomes, the teaching team's comments and the
+  decision with "Abandona" in the same cell, under the title "Comentaris de l'equip docent". Fixed (Juan: the
+  minute records everything said at the board): table "Alumnat" with Treballa and the family comment (#880,
+  23173485) and, from the 2nd evaluation, Decisió de la junta and Abandona in their own columns (#881).
+  Minute 707's forecasts and Abandona boxes were lost when the Claude session upgraded the dev database on
+  branch 880 (no such fields there); restored from Juan's PDF.
 - [ ] **C2 3rd evaluation board.** *(deferred)* Tutor opens the 3rd evaluation minute. *Expected:* column "Decisió de la
   junta" with only **Titula / Repeteix** (last course); **Titula** proposed for the three who passed
   everything, nothing for the rest (they go to the second sitting); RA counts of the 3rd evaluation; no

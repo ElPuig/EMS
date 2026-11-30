@@ -4,7 +4,7 @@
 
 # Tipos de certificado y circuitos de aprobación
 
-Configura qué certificados puede pedir el alumnado, qué documentación exigen y quién hace cada paso hasta que se expiden.
+Configura qué certificados puede pedir el alumnado, qué documentos llevan y quién hace cada paso hasta que se expiden.
 
 **Rol necesario:** Administrador.
 
@@ -59,18 +59,16 @@ Por ejemplo, el texto de FCT:
 
 ---
 
-## Documentación adjunta obligatoria
+## Documentos
 
-Marca **Documentación adjunta obligatoria** y añade una línea por cada documento que se debe adjuntar antes de expedir el certificado:
+En **Documentos**, añade una línea por cada documento que se debe adjuntar a las solicitudes de este tipo:
 
 - **Documento** — el nombre del documento (por ejemplo, *Convenio de FCT*).
-- **Solicitante** — la persona solicitante puede adjuntarlo desde el portal o desde el enlace.
-- **Cargos** — quien ocupa estos cargos puede adjuntarlo (solo se pueden elegir cargos del circuito).
+- **Solicitante** — la persona solicitante también puede adjuntarlo, desde el portal o desde el enlace. Quien participa en el circuito siempre puede adjuntarlo.
+- **Obligatorio antes de** — el paso que no se puede hacer hasta que el documento se ha adjuntado (ni ninguno posterior). Vacío: es opcional. En el tipo FCT, el convenio es obligatorio antes de expedir el certificado.
 - **Añadir al certificado** — las páginas del documento se añaden al final del PDF del certificado.
 
-Si no se marca ni **Solicitante** ni ningún cargo, puede adjuntarlo cualquiera que participe. El administrador siempre puede adjuntarlo.
-
-Además de los documentos obligatorios, cualquier solicitud admite **Otra documentación** opcional, que no se añade al certificado.
+Además, cualquier solicitud admite **Otra documentación**: cada documento que se adjunta ahí indica si se añade al certificado.
 
 ---
 
@@ -90,3 +88,7 @@ Para dar un paso al personal de secretaría, añádale el cargo **Técnico/a de 
 El circuito debe tener exactamente un paso **Expedir el certificado**, y los pasos **Aprobar** van después de este. El último paso genera el PDF y lo envía a la persona solicitante.
 
 El administrador puede hacer cualquier paso de cualquier solicitud.
+
+Quien ha expedido un certificado no puede hacer su paso **Aprobar**, aunque ocupe el cargo de ese paso o sea administrador.
+
+Quien ocupa el cargo de un paso **Aprobar** también puede **Hacer constar** la solicitud mientras el certificado no se ha expedido: se genera un documento acreditativo (numeración `DACR`) firmado solo por esa persona, y la solicitud se cierra. Está disponible en todos los tipos que tienen un paso **Aprobar**. El administrador solo puede hacerlo si ocupa ese cargo.

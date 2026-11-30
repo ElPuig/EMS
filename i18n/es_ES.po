@@ -3899,6 +3899,7 @@ msgstr "Nombre del archivo"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_document_wizard__line_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_document__name
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_document__name
+#: model:ir.model.fields,field_description:ems.field_ems_certificate__document_kind
 msgid "Document"
 msgstr "Documento"
 
@@ -3965,6 +3966,7 @@ msgstr "Tipo de documento"
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_documents
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
+#: model:ir.model.fields,field_description:ems.field_ems_certificate__document_ids
 msgid "Documentation"
 msgstr "Documentación"
 
@@ -3985,6 +3987,8 @@ msgstr "Documentación"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_form
+#: model:ir.model.fields,field_description:ems.field_ems_certificate_type__document_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_type_form
 msgid "Documents"
 msgstr "Documentos"
 
@@ -12427,7 +12431,6 @@ msgstr "openpyxl es necesario para importar ficheros xlsx."
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution_line__partner_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
-#: code:addons/ems/models/certificates/certificate.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_document__applicant_uploads
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_field__applicant_input
 msgid "Applicant"
@@ -26882,6 +26885,7 @@ msgstr "Arrastrado de"
 #: code:addons/ems/models/quality/minute.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_previous_curriculum_wizard__centre_name
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record__centre_name
+#: code:addons/ems/models/certificates/certificate.py
 msgid "Centre"
 msgstr "Centro"
 
@@ -27145,6 +27149,7 @@ msgstr "Imprimir el DNI"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_document_signature__is_required
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate_type_field__applicant_input__required
+#: model:ir.model.fields,field_description:ems.field_ems_certificate_document__is_required
 msgid "Required"
 msgstr "Obligatorio"
 
@@ -51139,8 +51144,6 @@ msgstr "Documentos completos"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__record_total
-#: model:ir.model.fields,field_description:ems.field_ems_certificate_type__document_ids
-#: model_terms:ir.ui.view,arch_db:ems.view_certificate_type_form
 msgid "Required documents"
 msgstr "Documentos obligatorios"
 
@@ -52890,6 +52893,7 @@ msgstr "Puede rechazarla o cancelarla"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__certificate_id
 #: model_terms:ir.ui.view,arch_db:ems.report_certificate_document
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_certificate__document_kind__certificate
 msgid "Certificate"
 msgstr "Certificado"
 
@@ -53527,36 +53531,6 @@ msgstr ""
 "PNG)."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
-msgid ""
-"<i class=\"fa fa-info-circle me-1\"/>Optional. These files are not added to "
-"the certificate."
-msgstr ""
-"<i class=\"fa fa-info-circle me-1\"/>Opcional. Estos ficheros no se añaden "
-"al certificado."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
-msgid ""
-"<i class=\"fa fa-info-circle me-1\"/>Required before the certificate is issued. Open a\n"
-"                                    document to attach its files."
-msgstr ""
-"<i class=\"fa fa-info-circle me-1\"/>Obligatorios antes de expedir el "
-"certificado. Abre un documento para adjuntar sus ficheros."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_certificate_type_form
-msgid ""
-"<i class=\"fa fa-info-circle me-1\"/>Who attaches each document: the applicant and/or the\n"
-"                                positions ticked; with nobody ticked, anyone taking part. They are required before the\n"
-"                                certificate is issued. Any other document can always be attached as optional."
-msgstr ""
-"<i class=\"fa fa-info-circle me-1\"/>Quién adjunta cada documento: la "
-"persona solicitante y/o los cargos marcados; sin nadie marcado, cualquiera "
-"que participe. Son obligatorios antes de expedir el certificado. Cualquier "
-"otro documento se puede adjuntar siempre como opcional."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_documents
 msgid ""
 "A PDF or photos of its pages. If you do not have it, the centre attaches it."
@@ -53567,19 +53541,6 @@ msgstr "Un PDF o fotos de sus páginas. Si no lo tienes, lo adjunta el centro."
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_document__append_to_certificate
 msgid "Add to the certificate"
 msgstr "Añadir al certificado"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/certificates/certificate.py:0
-msgid "Anyone"
-msgstr "Cualquiera"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/certificates/certificate.py:0
-msgid "Attach the required documentation before issuing the certificate: %s."
-msgstr ""
-"Adjunta la documentación obligatoria antes de expedir el certificado: %s."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_document__is_attached
@@ -53597,23 +53558,9 @@ msgid "Can attach it"
 msgstr "Puede adjuntarlo"
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_certificate_type_document
-msgid "Document a certificate type requires, and who attaches it."
-msgstr "Documento que exige un tipo de certificado, y quién lo adjunta."
-
-#. module: ems
 #: model:ems.certificate.type.document,name:ems.certificate_document_fct_agreement
 msgid "FCT agreement"
 msgstr "Convenio de FCT"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_certificate_type_document__role_ids
-msgid ""
-"Holders of these positions may attach it. With neither the applicant nor any"
-" position ticked, anyone taking part may attach it."
-msgstr ""
-"Quien ocupa estos cargos puede adjuntarlo. Sin marcar la persona solicitante"
-" ni ningún cargo, puede adjuntarlo cualquiera que participe."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_certificate_document__append_to_certificate
@@ -53626,32 +53573,8 @@ msgstr ""
 "como una página)."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/certificates/certificate_type.py:0
-msgid ""
-"List the documents %s requires, or untick Required attached documentation."
-msgstr ""
-"Indica los documentos que exige %s, o desmarca Documentación adjunta "
-"obligatoria."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/certificates/certificate.py:0
-msgid "Only the files of a required document can be changed."
-msgstr "De un documento obligatorio solo se pueden cambiar los ficheros."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_certificate__other_attachment_ids
-msgid ""
-"Optional documents anyone taking part may attach. They are not added to the "
-"certificate."
-msgstr ""
-"Documentos opcionales que puede adjuntar cualquiera que participe. No se "
-"añaden al certificado."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_certificate__other_attachment_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+#: model:ir.model.fields,field_description:ems.field_ems_certificate__other_document_ids
 msgid "Other documentation"
 msgstr "Otra documentación"
 
@@ -53659,60 +53582,6 @@ msgstr "Otra documentación"
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_documents
 msgid "Other documentation (optional)"
 msgstr "Otra documentación (opcional)"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_certificate_type_document__role_ids
-msgid "Positions"
-msgstr "Cargos"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_certificate_type__circuit_role_ids
-msgid "Positions of the circuit"
-msgstr "Cargos del circuito"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_certificate_type__requires_documents
-msgid "Required attached documentation"
-msgstr "Documentación adjunta obligatoria"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_certificate_document__type_document_id
-msgid "Required document"
-msgstr "Documento obligatorio"
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_certificate_document
-msgid "Required document of a certificate request, with its files."
-msgstr ""
-"Documento obligatorio de una solicitud de certificado, con sus ficheros."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_certificate__document_ids
-msgid "Required documentation"
-msgstr "Documentación obligatoria"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_certificate_type_document__applicant_uploads
-msgid "The applicant may attach it from the portal or the form link."
-msgstr ""
-"La persona solicitante puede adjuntarlo desde el portal o el enlace del "
-"formulario."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_certificate_type__requires_documents
-msgid ""
-"The documents listed below must be attached before the certificate is "
-"issued. Any other document can always be attached as optional."
-msgstr ""
-"Los documentos de la lista se deben adjuntar antes de expedir el "
-"certificado. Cualquier otro documento se puede adjuntar siempre como "
-"opcional."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/certificates/certificate.py:0
-msgid "You cannot attach %(document)s: it is attached by %(who)s."
-msgstr "No puedes adjuntar %(document)s: lo adjunta %(who)s."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
@@ -53852,6 +53721,7 @@ msgstr "Responder al centro"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_certificate
+#: model_terms:ir.ui.view,arch_db:ems.portal_certificate
 msgid "Download the certificate"
 msgstr "Descargar el certificado"
 
@@ -55209,6 +55079,8 @@ msgstr "No se pide"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_field__required_step_id
+#: model:ir.model.fields,field_description:ems.field_ems_certificate_document__required_step_id
+#: model:ir.model.fields,field_description:ems.field_ems_certificate_type_document__required_step_id
 msgid "Required before"
 msgstr "Obligatorio antes de"
 
@@ -56954,3 +56826,286 @@ msgstr "Un grupo con clase de 8:00 a 15:00, de lunes a viernes, propone una inas
 #: code:addons/ems/models/attendance/student_walkout.py:0
 msgid "With these settings no day could ever be proposed."
 msgstr "Con esta configuración no se podría proponer nunca ningún día."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid ""
+"%s attests it: an accrediting document is generated instead of the "
+"certificate."
+msgstr ""
+"%s lo hace constar: se genera un documento acreditativo en lugar del "
+"certificado."
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_certificate_attested
+msgid ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#ecf7ef;border:1px solid #bfe3c8;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#23753a;\">DOCUMENT READY</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">Your accrediting document is ready</h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hello, regarding your request <strong t-out=\"object.type_id.name\"/>, the centre has issued an accrediting document that attests what you asked to be certified. You will find it attached to this email, and you can also download it from your request.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:18px 21px;background-color:#fafbfc;border-radius:9px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Document number</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.name\"/></p></td></tr></table>\n"
+"</div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#ecf7ef;border:1px solid #bfe3c8;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#23753a;\">DOCUMENTO LISTO</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">Tu documento acreditativo está listo</h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, en relación con tu solicitud <strong t-out=\"object.type_id.name\"/>, el centro ha emitido un documento acreditativo que hace constar lo que pedías certificar. Lo encontrarás adjunto a este correo y también lo puedes descargar desde tu solicitud.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:18px 21px;background-color:#fafbfc;border-radius:9px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Número de documento</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.name\"/></p></td></tr></table>\n"
+"</div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid "ATTESTS:"
+msgstr "HACE CONSTAR:"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_certificate__document_kind__attestation
+#: model_terms:ir.ui.view,arch_db:ems.report_certificate_document
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+msgid "Accrediting document"
+msgstr "Documento acreditativo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid "Accrediting document %s.pdf"
+msgstr "Documento acreditativo %s.pdf"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid ""
+"And for the record, I sign this accrediting document at the request of the "
+"person concerned."
+msgstr ""
+"Y, para que así conste, firmo este documento acreditativo a petición de la "
+"persona interesada."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_certificate_stamp__action__attest
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+msgid "Attest"
+msgstr "Hacer constar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_certificate_document
+msgid "Attested by:"
+msgstr "Hecho constar por:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_certificate_document
+msgid "Attested in EMS"
+msgstr "Hecho constar en EMS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_certificate__can_attest
+msgid "Can attest it"
+msgstr "Puede hacerlo constar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_certificate_document
+msgid "Document number:"
+msgstr "Número de documento:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_certificate
+msgid "Download the accrediting document"
+msgstr "Descargar el documento acreditativo"
+
+#. module: ems
+#: model:mail.template,name:ems.email_template_certificate_attested
+msgid "EMS: Certificate, accrediting document"
+msgstr "EMS: Certificado, documento acreditativo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+msgid ""
+"Instead of a certificate, an accrediting document is generated with its own "
+"number (DACR) and your stamp only, and sent to the applicant: the request "
+"closes. Every mandatory detail and document is checked first. Continue?"
+msgstr ""
+"En lugar de un certificado, se genera un documento acreditativo con "
+"numeración propia (DACR) y solo con tu sello, y se envía a quien lo ha "
+"solicitado: la solicitud se cierra. Antes se comprueba que estén todos los "
+"datos y la documentación obligatorios. ¿Quieres continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid "Only whoever approves %s can attest it, and only before it is issued."
+msgstr ""
+"Solo quien da el visto bueno a %s puede hacerlo constar, y solo antes de que"
+" se expida."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+msgid "See the accrediting document draft"
+msgstr "Ver el borrador del documento acreditativo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+msgid ""
+"The accrediting document as it would be if you attested it now, marked "
+"DRAFT."
+msgstr ""
+"El documento acreditativo tal como quedaría si lo hicieras constar ahora, "
+"marcado como BORRADOR."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_certificate__can_attest
+msgid ""
+"Whoever holds the approving step's post, until the certificate is issued: "
+"they may attest it instead, as an accrediting document."
+msgstr ""
+"Quien tiene el cargo del paso de visto bueno, hasta que el certificado se "
+"expide: en lugar de eso, puede hacerlo constar con un documento "
+"acreditativo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+msgid ""
+"You approve certificates but you may also attest: the request ends with an "
+"accrediting document signed by you only, not with a certificate."
+msgstr ""
+"Das el visto bueno a los certificados, pero también puedes hacer constar: la"
+" solicitud termina con un documento acreditativo firmado solo por ti, no con"
+" un certificado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid "You issued %s: someone else has to approve it."
+msgstr "Has expedido %s: le tiene que dar el visto bueno otra persona."
+
+#. module: ems
+#: model:mail.template,subject:ems.email_template_certificate_attested
+msgid ""
+"Your accrediting document {{ object.name }} - {{ object.type_id.name }}"
+msgstr ""
+"Tu documento acreditativo {{ object.name }} - {{ object.type_id.name }}"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_type_form
+msgid ""
+"<i class=\"fa fa-info-circle me-1\"/>Every request gets each document. Whoever takes part in\n"
+"                            the circuit may attach it, and the applicant too when ticked; the step it is required\n"
+"                            before cannot be done until it is attached. Any other document can always be attached\n"
+"                            too, and each one says whether it is added to the certificate."
+msgstr ""
+"<i class=\"fa fa-info-circle me-1\"/>Cada solicitud tiene todos los "
+"documentos. Los puede adjuntar cualquier persona que participe en el "
+"circuito y, si está marcado, también la persona solicitante; el paso en que "
+"es obligatorio no se puede hacer hasta que se adjunta. Siempre se puede "
+"adjuntar cualquier otro documento, y para cada uno se elige si se añade al "
+"certificado."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+msgid ""
+"<i class=\"fa fa-info-circle me-1\"/>Highlighted: required by a step and still without\n"
+"                                    files. Open a document to attach its files."
+msgstr ""
+"<i class=\"fa fa-info-circle me-1\"/>Resaltados: obligatorios en algún paso "
+"y aún sin ficheros. Abre un documento para adjuntarle los ficheros."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+msgid ""
+"<i class=\"fa fa-info-circle me-1\"/>Optional. Tick Add to the certificate to add its\n"
+"                                    pages to the certificate, after the documents of the type."
+msgstr ""
+"<i class=\"fa fa-info-circle me-1\"/>Opcional. Marca Añadir al certificado "
+"para añadir sus páginas al certificado, después de los documentos del tipo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid "A document of the type cannot be removed: attach its files instead."
+msgstr "No se puede quitar un documento del tipo: adjúntale los ficheros."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_certificate__other_document_ids
+msgid ""
+"Any other document anyone taking part attaches. Each one says whether it is "
+"added to the certificate."
+msgstr ""
+"Cualquier otro documento que adjunte quien participa. Para cada uno se elige"
+" si se añade al certificado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid "Applicant or centre"
+msgstr "Solicitante o centro"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid "Attach the required documentation first: %s."
+msgstr "Primero adjunta la documentación obligatoria: %s."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_certificate_document
+msgid "Document of a certificate request, with its files."
+msgstr "Documento de una solicitud de certificado, con sus ficheros."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_certificate_type_document
+msgid ""
+"Document of a certificate type: who attaches it and when it is required."
+msgstr ""
+"Documento de un tipo de certificado: quién lo adjunta y cuándo es "
+"obligatorio."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_certificate_document__type_document_id
+msgid "Document of the type"
+msgstr "Documento del tipo"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_certificate_document__other_name
+msgid "Name of the document"
+msgstr "Nombre del documento"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid "Only the files of a document of the type can be changed."
+msgstr "De un documento del tipo solo se pueden cambiar los ficheros."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_certificate_type_requirement
+msgid "Something a certificate request must have by a step of its circuit."
+msgstr ""
+"Lo que una solicitud de certificado debe tener en un paso de su circuito."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_certificate_type_document__applicant_uploads
+msgid ""
+"The applicant may attach it too, from the portal or the form link. Whoever "
+"takes part in the circuit always may."
+msgstr ""
+"La persona solicitante también lo puede adjuntar, desde el portal o desde el"
+" enlace del formulario. Quien participa en el circuito siempre puede."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/certificates/certificate.py:0
+msgid "The documents of the type are added by EMS."
+msgstr "Los documentos del tipo los añade EMS."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_certificate_document__required_step_id
+#: model:ir.model.fields,help:ems.field_ems_certificate_type_document__required_step_id
+msgid ""
+"The step that cannot be done until it is attached (nor any later one). "
+"Empty: it is optional. Save the circuit's steps first."
+msgstr ""
+"El paso que no se puede hacer hasta que se adjunta (ni ninguno posterior). "
+"Vacío: es opcional. Guarda primero los pasos del circuito."

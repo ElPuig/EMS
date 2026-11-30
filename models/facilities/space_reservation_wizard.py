@@ -163,7 +163,12 @@ class EmsSpaceReservationWizard(models.TransientModel):
         """The week of a space for the grid of the by-space mode: the seven days from `monday` (an
         ISO date; the week of today when none), what holds the space in each (hours as floats, in
         the company's timezone) and the hours the grid covers (the school day of the default
-        schedule framework, widened to take in anything held outside it)."""
+        schedule framework, widened to take in anything held outside it).
+
+        Only for whoever may reserve (the wizard's own access rights): a public method can be
+        called by any logged-in user, and this one names who occupies the space, read under
+        sudo()."""
+        self.check_access('read')
         today = self.get_local_today()
         first = fields.Date.to_date(monday) if monday else today
         first -= timedelta(days=first.weekday())

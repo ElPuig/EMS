@@ -58,12 +58,12 @@ year's ponderations instead of the current one. A session with no matching
 `outcome_ids` and a 100%-internal/0%-external split), just without ponderations tailored per
 outcome.
 
-### `fill_students` / `_ems_add_student_lines`: cross-round carry-over
+### `fill_students` / `_ems_add_students_lines`: cross-round carry-over
 
 ```mermaid
 flowchart TD
     A["fill_students()\n(onchange in the form,\nor called explicitly)"] --> B["clear all lines,\nrebuild from ems.enrollment\nfor this group+subject"]
-    B --> C["_ems_add_student_lines(student)\nper enrolled student"]
+    B --> C["_ems_add_students_lines(students)\nevery enrolled student at once"]
     C --> D{"student already has\nlines in THIS session?"}
     D -- yes --> Z["no-op — idempotent,\nnever wipes existing grades"]
     D -- no --> E["outcomes = planning's outcomes,\nor the subject's own if no planning"]
@@ -84,10 +84,13 @@ issue #881).
 placement once evaluation has actually started (scored outcome, or an external grade) — see
 that model's own doc for the calling side.
 
-`apply_grade_changes(outcome_vals, subject_vals)` batches the tutor grading screen's buffered
-edits into one RPC (outcome lines first, so subject lines recompute from the fresh scores) —
-the per-line `write()` overrides still enforce locking/state, this is purely a network-
-efficiency wrapper.
+`apply_grade_changes(outcome_vals, subject_vals, provisional_outcomes)` batches the grade views'
+buffered edits into one RPC (outcome lines first, so subject lines recompute from the fresh scores),
+writing in one go the lines that receive the same values. The lines' `write()` overrides still
+enforce locking and state; this is purely an efficiency wrapper. Measured on a synthetic fixture on
+the dev database (a session of 297 outcome grades, saved by its teacher, `odoo shell`, 2026-11-30):
+0.33 s / 47 queries when they share one value, 0.58 s / 107 queries with all eleven grades, against
+3.9 s / 1,853 queries writing line by line.
 
 ---
 
@@ -239,3 +242,21 @@ stateDiagram-v2
 | Portal (#271) | `/my/calificaciones` (`controllers/portal_grades.py`): the student's published and final sessions, newest round first, from `res.partner._ems_portal_grade_rounds()` (`models/grades/grade_portal.py`, two searches through `sudo()` scoped to the student `get_portal_student()` resolves, so no student id travels in the URL). Per subject: the final grade, or, while an outcome is still pending, the internal grade marked provisional (as the grids show it), or pending; per outcome: its score, provisional mark, or "passed in an earlier round". One table per round laid out as the tutors' view: one column per outcome (natural order), as many as the subject with the most, greyed where a subject has fewer, and the teacher's comment (`notes`) last. Families see their child's, view-only included. Open and board sessions never show. |
 | PDF (#271) | `/my/calificaciones/pdf`: `ems.report_student_grades`, rendered on request and never stored, titled as non-official. Portal page and PDF share the tables (`ems.student_grades_tables`). |
 | Announcement | "Announce the publication" (`announce`) in the state wizard when the target is Published: `ems.grade_session._ems_announce_publication()` runs in the background (`queue_job`: about 20 ms per email, so a whole round of every FP study would keep the click waiting for half a minute) and queues one email per student and round, whatever the number of their sessions, to `_ems_informed_recipients()` (the student, and the family while a minor), in each recipient's language. Template `ems.email_template_grades_published` on the student, card layout `ems.mail_layout_grades` with a button to the portal; it carries the round and the claims period, never the grades. |
+
+## Cost of a whole round
+
+Measured on a synthetic fixture on the dev database (every study's sessions for one round, built from
+the real enrollments: 274 sessions, 4,282 subject lines, 23,802 outcome lines; `odoo shell`,
+2026-11-30, cold):
+
+| Action | Time | Queries |
+|---|---|---|
+| Create the round (wizard) | 16.0 s | 10,739 |
+| Sessions list, 80 rows (Head of Studies / tutor) | 40 ms | 23 / 27 |
+| Open the busiest session (297 outcome lines) | 54 ms | 32 |
+| Tutor evaluation view (268 subjects, 1,660 outcomes) | 203 ms | 18 |
+| Move the round to the board (creates 33 board minutes) | 2.7 s | 1,675 |
+| Open a board minute with 30 students | 118 ms | 74 |
+| Publish the round | 379 ms | 48 |
+| Announcement job (870 emails queued, in the background) | 11.8 s | 2,827 |
+| Student portal grades page data | 31 ms | 19 |

@@ -192,8 +192,10 @@ class EmsStudentYearRecord(models.Model):
         freeze_on_leaving() does when the student is already on its way out.
         """
         records = self.browse()
+        # The evaluation boards' decisions of every student, read once.
+        decisions = self.env['ems.minute.board.student']._ems_final_decisions(students, course)
         for student in students:
-            records |= self._generate_one(student, course, group=group)
+            records |= self._generate_one(student, course, group=group, decisions=decisions)
         return records
 
     @api.model
@@ -225,7 +227,7 @@ class EmsStudentYearRecord(models.Model):
         return self._generate_one(student, course, group=origin_group)
 
     @api.model
-    def _generate_one(self, student, course, group=None):
+    def _generate_one(self, student, course, group=None, decisions=None):
         # sudo() the arguments too, not just the model: every caller already reaches this
         # generator through .sudo() (the operator registering an exit is a secretary, who has
         # no rights over grades or attendance), but that only elevates self - a student passed
@@ -249,6 +251,9 @@ class EmsStudentYearRecord(models.Model):
         # nothing here holds its grades but the record itself.
         if existing and (existing.is_external or not group):
             return existing
+        if decisions is None:
+            decisions = self.env['ems.minute.board.student']._ems_final_decisions(student, course)
+        board_line = decisions.get(student.id)
         attendance_rate, subject_rates = self._attendance_rates(student)
         subject_vals = self._subject_vals(student, subject_rates)
         subject_vals += self._convalidated_subject_vals(
@@ -275,8 +280,7 @@ class EmsStudentYearRecord(models.Model):
             'exit_date': student.exit_date if exited_this_course else False,
             'academic_result': academic_result,
             'title_obtained': title_obtained,
-            'board_decision': self.env['ems.minute.board.student']._ems_final_decisions(
-                student, course).get(student.id, self.env['ems.minute.board.student']).decision or False,
+            'board_decision': board_line.decision if board_line else False,
             'is_provisional': False,
             'subject_record_ids': [(0, 0, vals) for vals in subject_vals],
         }

@@ -79,6 +79,8 @@ In the 3rd evaluation and in the second sitting, a student who **Promotes** or *
 - **Repeats:** the same course, only with the modules pending, plus the tutorship and the fees.
 - **Promotes:** the whole next course, plus the modules pending.
 
+The generate button only shows to whoever can enroll the student: the tutor, the Head of Studies and the Director above them, the secretariat and the administrator. The open button shows to whoever can see that enrollment. The rest of the teaching team reads the minute without these buttons.
+
 ![The 3rd evaluation's decisions, with the enrollment proposal button](../../assets/tutors/acta-junta-03-decisions.png)
 
 

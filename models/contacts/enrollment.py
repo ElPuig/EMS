@@ -278,7 +278,7 @@ class EmsEnrollment(models.Model):
             ('state', '=', 'open'),
         ])
         for session in sessions:
-            session._ems_add_student_lines(self.student_id)
+            session._ems_add_students_lines(self.student_id)
 
     @api.model
     def _ems_sync_grade_session_remove(self, student_id, group_id, subject_id):

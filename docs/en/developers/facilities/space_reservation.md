@@ -56,7 +56,9 @@ wizard instead of the form. The first field is `mode`:
   seven days, what holds the space in each (from `_get_space_busy`: weekly schedule blocks and
   reservations, hours as floats in the company's timezone) and the hours the grid covers (the school
   day of the default schedule framework, widened to take in anything held outside it). It only draws:
-  the server decides what is held. Dragging over a free time (or a click, for an hour) writes the
+  the server decides what is held. Being a public method that names who occupies the space (read under
+  `sudo()`), it first checks the wizard's own read access (`check_access('read')`), so only whoever
+  may reserve gets an answer. Dragging over a free time (or a click, for an hour) writes the
   slot into `space_day`/`space_start`/`space_end`, which can also be typed (`_onchange_slot_free` refuses a
   typed slot over a held time with `ems.space._not_free_message()`, the same message the reservation's
   constraint raises, and clears the day); a held time or a day
@@ -109,7 +111,8 @@ is a fact about the whole centre, not about what the acting user may read.
 1. **Reservations** overlapping `[start, end)` (adjacent spans do not clash).
 2. **Weekly blocks**: `resource.calendar.attendance` rows of an active calendar with that
    `space_id`, the local weekday, an overlapping hour range and `date_from`/`date_to` covering
-   the day. Breaks (`non_teaching_is_break`) never hold a space. Hours are read in the company's
+   the day; a block of a two-week schedule only in its own week (`get_week_type`, as the guard duty
+   board). Breaks (`non_teaching_is_break`) never hold a space. Hours are read in the company's
    timezone (see `docs/en/developers/shared/timezones.md`); a span crossing midnight takes the
    blocks of every day it touches (one search for the weekdays of the whole span, the days walked
    in memory).

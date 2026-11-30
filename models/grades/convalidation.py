@@ -4,6 +4,8 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.osv import expression
+from odoo.tools import SQL
 
 # Grade a convalidated subject gets when nobody says otherwise. The Head of Studies (or the
 # secretariat afterwards) can replace it with the one the previous studies actually hold, or
@@ -1255,16 +1257,15 @@ class EmsConvalidationAttachment(models.Model):
         and hangs from a request the tutor of the student may read. Odoo reads an attachment by
         searching for it, so whoever cannot see the decisions never gets it back until the request
         is completed or rejected."""
-        query = super()._search(domain, offset, limit, order)
         Convalidation = self.env['ems.convalidation']
-        if self.env.su or Convalidation._ems_user_sees_decisions():
-            return query
-        hidden = set(Convalidation.sudo().search_fetch(
-            [('state', 'not in', OFFICIAL_STATES), ('resolution_pdf_id', '!=', False)],
-            ['resolution_pdf_id']).resolution_pdf_id.ids)
-        if not hidden:
-            return query
-        return self.browse([attachment_id for attachment_id in query if attachment_id not in hidden])._as_query(order)
+        if not (self.env.su or Convalidation._ems_user_sees_decisions()):
+            # A subquery, not a filter on the result: no extra round trip on every attachment
+            # search, and a page (limit/offset) never comes back short.
+            pending = Convalidation.sudo()._search(
+                [('state', 'not in', OFFICIAL_STATES), ('resolution_pdf_id', '!=', False)])
+            domain = expression.AND([domain, [
+                ('id', 'not in', pending.subselect(SQL.identifier(pending.table, 'resolution_pdf_id')))]])
+        return super()._search(domain, offset, limit, order)
 
 
 class EmsConvalidationAttendancePartner(models.Model):

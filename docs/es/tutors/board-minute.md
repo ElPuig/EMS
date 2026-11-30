@@ -79,6 +79,8 @@ En la 3.ª evaluación y en la segunda convocatoria, un alumno que **Promociona*
 - **Repite:** el mismo curso, solo con los módulos pendientes, más la tutoría y las cuotas.
 - **Promociona:** todo el curso siguiente, más los módulos pendientes.
 
+El botón de generar solo aparece a quien puede matricular al alumno: el tutor, el jefe de estudios y el director que tiene por encima, la secretaría y el administrador. El de abrir aparece a quien puede ver esa matrícula. El resto del equipo docente lee el acta sin estos botones.
+
 ![Las decisiones de la 3.ª evaluación, con el botón de la propuesta de matrícula](../../assets/tutors/acta-junta-03-decisions.png)
 
 

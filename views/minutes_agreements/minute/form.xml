@@ -437,6 +437,8 @@
                                     <field name="family_comment" widget="text"/>
                                     <field name="allowed_decisions" column_invisible="1"/>
                                     <field name="enrollment_order_id" column_invisible="1"/>
+                                    <field name="can_propose_enrollment" column_invisible="1"/>
+                                    <field name="can_open_enrollment" column_invisible="1"/>
                                     <field name="decision" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_decisions'}"
                                            column_invisible="parent.grade_round not in ('2', '3', '4')"/>
                                     <field name="dropout" column_invisible="parent.grade_round not in ('2', '3', '4')"/>
@@ -444,11 +446,11 @@
                                     <button name="action_board_enrollment_proposal" type="object"
                                             icon="fa-file-text-o" title="Generate the enrollment proposal"
                                             column_invisible="parent.grade_round not in ('3', '4')"
-                                            invisible="enrollment_order_id or decision not in ('promote', 'repeat')"/>
+                                            invisible="enrollment_order_id or not can_propose_enrollment or decision not in ('promote', 'repeat')"/>
                                     <button name="action_board_enrollment_proposal" type="object"
                                             icon="fa-external-link" title="Open the enrollment proposal"
                                             column_invisible="parent.grade_round not in ('3', '4')"
-                                            invisible="not enrollment_order_id"/>
+                                            invisible="not can_open_enrollment"/>
                                 </list>
                             </field>
                         </div>

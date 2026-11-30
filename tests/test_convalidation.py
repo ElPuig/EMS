@@ -645,6 +645,8 @@ class TestConvalidation(TransactionCase):
             action['context']).create(vals)
 
     def test_refusing_preselects_the_most_usual_reason(self):
+        # First by order whatever reasons the database already holds (a centre adds its own).
+        self.env.ref('ems.convalidation_rejection_reason_contents').sequence = 0
         line = self._line(self._request())
         wizard = self._reject_dialog(line)
         self.assertEqual(wizard.reason_id, self.env.ref('ems.convalidation_rejection_reason_contents'))
@@ -1442,6 +1444,12 @@ class TestConvalidation(TransactionCase):
         self.assertTrue(pdf)
         Attachment = self.env['ir.attachment']
         self.assertFalse(Attachment.with_user(tutor).search([('id', '=', pdf.id)]))
+        # Left out by the query itself: a page never comes back short because of it.
+        other = Attachment.sudo().create({'name': 'Test study certificate', 'raw': b'x',
+                                          'res_model': request._name, 'res_id': request.id})
+        pdf.sudo().flush_recordset()
+        self.assertEqual(Attachment.with_user(tutor).search(
+            [('id', 'in', (other | pdf).ids)], limit=1, order='id'), other)
         self.assertTrue(Attachment.with_user(self.head_of_studies).search([('id', '=', pdf.id)]))
         request.with_user(self.secretary).action_complete()
         self.assertTrue(Attachment.with_user(tutor).search([('id', '=', pdf.id)]))

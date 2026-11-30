@@ -340,8 +340,8 @@ class EmsGradeClaim(models.Model):
         return action
 
     def _ems_grades_portal_url(self):
-        # The grades layout's button (ems.mail_layout_grades), as res.partner's.
-        return f"{self.get_base_url()}/my/calificaciones"
+        # The grades layout's button (ems.mail_layout_grades): the student's own link.
+        return self.student_id._ems_grades_portal_url()
 
 
 class EmsGradeClaimAnswerWizard(models.TransientModel):

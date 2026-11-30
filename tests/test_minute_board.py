@@ -68,6 +68,21 @@ class TestMinuteBoard(TransactionCase):
             minute.with_user(other_user).write({'abstract': 'not my group'})
         self.assertTrue(self.Minute.with_user(self.tutor_user).search([('id', '=', minute.id)]))
 
+    def test_who_sees_every_minute_sees_its_board_lines(self):
+        """The administrator and the quality coordinator open and correct a board minute of a group
+        they have nothing to do with, lines included."""
+        minute = self._to_board()
+        for role in ('academic_admin', 'quality_admin'):
+            user = create_role_user(self, role, f'board_{role}', name=f'Board {role}')
+            if role == 'quality_admin':   # the coordination is held by a teacher
+                user.groups_id = [(4, self.env.ref('ems.group_teacher').id)]
+            create_role_employee(self, user)
+            seen = minute.with_user(user)
+            self.assertEqual(seen.board_student_ids.student_id, minute.board_student_ids.student_id, role)
+            self.assertEqual(len(seen.board_difficulty_ids.mapped('area')), 4, role)
+            seen.board_student_ids[:1].write({'comments': f'Seen by {role}'})
+            seen.board_difficulty_ids[:1].write({'tests': f'Seen by {role}'})
+
     def test_difficulties_start_with_the_default_texts(self):
         Default = self.env['ems.minute.board.difficulty.default']
         default = Default.search([('area', '=', 'b')]) or Default.create({'area': 'b'})
@@ -352,6 +367,29 @@ class TestMinuteBoardDecisions(TransactionCase):
         line.invalidate_recordset(['enrollment_order_id'])
         self.assertEqual(line.action_board_enrollment_proposal()['url'], action['url'])
         self.assertEqual(len(self.env['sale.order'].search([('partner_id', '=', self.student.id)])), 1)
+
+    def test_proposal_buttons_only_for_who_can_use_them(self):
+        """A teacher who only attends the board reads the line, but cannot enroll its student: no
+        button for them. The tutor's chain, the secretariat and the administrator get it, and the
+        Head of Studies outside that chain only opens an enrollment that already exists."""
+        self._templates()
+        line = self._board_line(self.final_session)
+        secretary = create_role_user(self, 'secretary', 'board_prop_secretary', name='Board Secretary')
+        create_role_employee(self, secretary, employee_type='asp')
+        line.minute_id.sudo().attendee_ids = [(4, user.employee_id.id) for user in (
+            self.other_teacher_user, self.other_head_of_studies, secretary)]
+        users = {self.tutor_user: True, self.head_of_studies: True, secretary: True,
+                 self.other_teacher_user: False, self.other_head_of_studies: False}
+        for user, expected in users.items():
+            self.assertEqual(line.with_user(user).can_propose_enrollment, expected, user.name)
+        with self.assertRaises(AccessError):
+            line.with_user(self.other_teacher_user).action_board_enrollment_proposal()
+        line.with_user(self.tutor_user).action_board_enrollment_proposal()
+        line.invalidate_recordset()
+        for user, expected in ((self.tutor_user, True), (secretary, True), (self.other_head_of_studies, True),
+                               (self.other_teacher_user, False)):
+            line.invalidate_recordset()
+            self.assertEqual(line.with_user(user).can_open_enrollment, expected, user.name)
 
     def test_transition_warns_when_the_enrollment_contradicts_the_decision(self):
         group2 = self._second_year()

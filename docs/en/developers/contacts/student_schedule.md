@@ -133,7 +133,7 @@ form only; portal users reach the same schedule through the portal page below.
 ## Student portal page (issue #453)
 
 Families and students see the schedule on the portal's **Attendance** card (`/my/asistencia`),
-which replaces that card's "under construction" placeholder (`/my/calificaciones` keeps it).
+next to the grades page (`/my/calificaciones`, see [grade sessions](../grades/grade_session.md)).
 
 ```mermaid
 flowchart LR

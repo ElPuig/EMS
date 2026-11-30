@@ -79,6 +79,14 @@ class TestSpaceReservation(TransactionCase):
         self.block.date_to = self.monday - timedelta(days=1)
         self._reserve(10.0)           # the block ended before this Monday
 
+    def test_a_block_of_a_two_week_schedule_only_holds_its_own_week(self):
+        this_week = self.env['resource.calendar.attendance'].get_week_type(self.monday)
+        self.calendar.two_weeks_calendar = True
+        self.block.week_type = str(1 - this_week)
+        self._reserve(10.0)           # the other week's class: free this one
+        with self.assertRaises(ValidationError):
+            self._reserve(10.0, day=self.monday + timedelta(days=7))
+
     def test_a_reservation_over_several_days_is_held_by_a_block_of_any_of_them(self):
         sunday = self.monday - timedelta(days=1)
         with self.assertRaises(ValidationError):
@@ -267,6 +275,20 @@ class TestSpaceReservation(TransactionCase):
         # The grid covers the school day of the default schedule framework and whatever is held outside it.
         self.assertLessEqual(week['hour_from'], 8)
         self.assertGreaterEqual(week['hour_to'], 21)
+
+    def test_the_week_is_only_for_who_may_reserve(self):
+        """A public method naming who holds the space: only for those with rights on the wizard,
+        not for any user who happens to read the calendars (every internal one does)."""
+        Wizard = self.env['ems.space_reservation_wizard']
+        for role in ('teacher', 'secretary'):
+            user = create_role_user(self, role, f'test_space_week_{role}')
+            self.assertTrue(Wizard.with_user(user).get_occupation_week(self.space.id, self.monday.isoformat())['blocks'])
+        for group in ('base.group_portal', 'base.group_user'):
+            user = self.env['res.users'].create({
+                'name': f'Test {group} (week)', 'login': f'test_space_week_{group}',
+                'groups_id': [(6, 0, [self.env.ref(group).id])]})
+            with self.assertRaises(AccessError, msg=group):
+                Wizard.with_user(user).get_occupation_week(self.space.id, self.monday.isoformat())
 
     def test_the_week_draws_a_reservation_over_several_days_on_each_of_them(self):
         # From the Sunday before to Tuesday 10:00: it holds the whole Monday and Tuesday until 10:00.

@@ -3249,6 +3249,8 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3432,6 +3434,8 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -3944,6 +3948,8 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5598,6 +5604,8 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__id
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__id
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6383,6 +6391,8 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -6566,6 +6576,8 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -58810,3 +58822,13 @@ msgstr "Evaluación actual"
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 msgid "Previous evaluations"
 msgstr "Evaluaciones anteriores"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_propose_enrollment
+msgid "Can propose the enrollment"
+msgstr "Puede proponer la matrícula"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_open_enrollment
+msgid "Can open the enrollment"
+msgstr "Puede abrir la matrícula"

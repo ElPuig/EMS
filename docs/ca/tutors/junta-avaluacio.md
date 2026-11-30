@@ -64,7 +64,7 @@ El **comptador** (*1 / 19*) t'indica en quin alumne ets i quants n'hi ha al grup
 
 ## Seleccionar el grup
 
-Si tuteles alumnes de **més d'un grup**, tria el grup al selector **Group** **(1)** de la part superior dreta. L'avaluació (per exemple, *2a*) es selecciona automàticament.
+Si tuteles alumnes de **més d'un grup**, tria el grup al selector **Group** **(1)** de la part superior dreta. L'avaluació (per exemple, *2a*) se selecciona automàticament.
 
 Si només tuteles un grup, el selector no cal tocar-lo.
 

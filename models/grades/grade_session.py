@@ -153,10 +153,6 @@ class EmsGradeSession(models.Model):
             session.grade_subject_line_ids = [(5, 0, 0)]
             session._ems_add_students_lines(students)
 
-    def _ems_add_student_lines(self, student):
-        """Add 'student's grade lines to this session (see _ems_add_students_lines)."""
-        self._ems_add_students_lines(student)
-
     def _ems_add_students_lines(self, students):
         """Add the grade lines (subject + per-outcome) of 'students' to this session, carrying
         over passed-outcome scores from earlier rounds. Idempotent (a student who already has
@@ -252,20 +248,21 @@ class EmsGradeSession(models.Model):
 
     @api.model
     def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None):
-        # Batch-write the buffered edits from the tutor view in a single request. Each line carries its own
-        # values, so the client cannot merge them into one ORM write; grouping them here turns what used to
-        # be one RPC per changed line into a single round trip. Outcome lines are written before subject
-        # lines so the subject grades recompute from the new outcome scores. The per-line write() overrides
-        # still enforce the locking and state rules. Computed fields recompute once at flush.
+        # Batch-write the buffered edits from the grade views in a single request. Each line carries its
+        # own values: the lines receiving the same ones are written in one go (one write per line took
+        # seconds for a whole session's grid, with the rules checked line by line). Outcome lines are
+        # written before subject lines so the subject grades recompute from the new outcome scores. The
+        # lines' write() overrides still enforce the locking and state rules. Computed fields recompute
+        # once at flush.
         # The session's "Provisional" outcome ticks first, so the grades written next follow them.
         for session_id, outcome_ids in (provisional_outcomes or {}).items():
             self.browse(int(session_id)).write({"provisional_outcome_ids": [Command.set(outcome_ids)]})
-        OutcomeLine = self.env["ems.grade_outcome_line"]
-        for line_id, vals in outcome_vals.items():
-            OutcomeLine.browse(int(line_id)).write(vals)
-        SubjectLine = self.env["ems.grade_subject_line"]
-        for line_id, vals in subject_vals.items():
-            SubjectLine.browse(int(line_id)).write(vals)
+        for model, line_vals in (("ems.grade_outcome_line", outcome_vals), ("ems.grade_subject_line", subject_vals)):
+            ids_by_vals = defaultdict(list)
+            for line_id, vals in line_vals.items():
+                ids_by_vals[tuple(sorted(vals.items()))].append(int(line_id))
+            for vals, line_ids in ids_by_vals.items():
+                self.env[model].browse(line_ids).write(dict(vals))
         return True
 
     def action_open_state_wizard(self):

@@ -51,10 +51,13 @@ class EmsSpaceAvailability(models.Model):
             '|', ('date_from', '=', False), ('date_from', '<=', days[-1]),
             '|', ('date_to', '=', False), ('date_to', '>=', days[0]),
         ])
+        # A two-week schedule's block only holds the space in its own week, as on the guard duty board.
+        week_types = {day: str(self.env['resource.calendar.attendance'].get_week_type(day)) for day in days}
         for block in blocks:
             for day in days:
                 if str(day.weekday()) != block.dayofweek or (block.date_from and block.date_from > day) \
-                        or (block.date_to and block.date_to < day):
+                        or (block.date_to and block.date_to < day) \
+                        or (block.two_weeks_calendar and block.week_type != week_types[day]):
                     continue
                 midnight = datetime.combine(day, time.min, tzinfo=tz)
                 block_start, block_end = midnight + timedelta(hours=block.hour_from), midnight + timedelta(hours=block.hour_to)

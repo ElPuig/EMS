@@ -138,7 +138,10 @@ flowchart LR
   rights (template of the course the decision sends them to) and returns an `ir.actions.act_url` to the
   enrollment form in a new tab. `enrollment_order_id` (non-stored, one search for the minute through
   `ems.enrollment_proposal_wizard._ems_existing_enrollments`) finds the enrollment the student already has
-  for the enrollment course; then the button opens it instead of creating another.
+  for the enrollment course; then the button opens it instead of creating another. Whoever reads the
+  minute need not be able to enroll its students, so each button is offered per row
+  (`_compute_enrollment_access`): generating, to the secretariat, the administrator and the student's
+  tutorship chain (the enrollment's own record rules); opening, to whoever can read that enrollment.
 - **Course transition** (`_board_mismatches`): a warning listing the students whose incoming-course
   enrollment contradicts the decision (another course or study for one who repeats; the same course for
   one who promotes or gets the title). The enrollment is still what the transition applies.
@@ -163,7 +166,11 @@ fills the four difficulty areas and the group's students when it creates the min
 lists offer neither "add" nor "delete". Reading and writing are narrowed by record rules that repeat, through `minute_id`, the minute's own
 read and write rules (`security/rules/quality.xml`). Repeated on purpose: a record rule's domain is
 evaluated without the related model's rules, so `('minute_id.id', '!=', False)` would let any teacher
-read every student comment.
+read every student comment. As for the minute itself (`rule_minute_oversight`), the quality
+committee, the quality coordination and the academic administrator get an unrestricted rule on both
+line models (`rule_minute_board_difficulty_oversight`, `rule_minute_board_student_oversight`): without
+it the teacher rules would cut them down to their own scopes, and a minute they open would fail on its
+lines.
 
 ## Cost
 

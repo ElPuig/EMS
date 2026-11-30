@@ -3249,6 +3249,8 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3432,6 +3434,8 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3944,6 +3948,8 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -5598,6 +5604,8 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__id
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__id
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6383,6 +6391,8 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6566,6 +6576,8 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -53815,7 +53827,7 @@ msgid ""
 msgstr ""
 "<div>\n"
 "    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#ecf7ef;border:1px solid #bfe3c8;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#23753a;\">CERTIFICAT EXPEDIT</td></tr></table>\n"
-"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">El teu certificat és a punt</h1>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">El teu certificat està a punt</h1>\n"
 "    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, el certificat que vas demanar, <strong t-out=\"object.type_id.name\"/>, s'ha expedit. El trobaràs adjunt a aquest correu i també el pots descarregar des de la teva sol·licitud.</p>\n"
 "    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:18px 21px;background-color:#fafbfc;border-radius:9px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Número de certificat</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.name\"/></p></td></tr></table>\n"
 "</div>"
@@ -57019,7 +57031,7 @@ msgid ""
 msgstr ""
 "<div>\n"
 "    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#ecf7ef;border:1px solid #bfe3c8;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#23753a;\">DOCUMENT A PUNT</td></tr></table>\n"
-"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">El teu document acreditatiu és a punt</h1>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">El teu document acreditatiu està a punt</h1>\n"
 "    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, pel que fa a la teva sol·licitud <strong t-out=\"object.type_id.name\"/>, el centre ha emès un document acreditatiu que fa constar el que demanaves certificar. El trobaràs adjunt a aquest correu i també el pots descarregar des de la teva sol·licitud.</p>\n"
 "    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:18px 21px;background-color:#fafbfc;border-radius:9px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Número de document</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.name\"/></p></td></tr></table>\n"
 "</div>\n"
@@ -58775,3 +58787,13 @@ msgstr "Avaluació actual"
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 msgid "Previous evaluations"
 msgstr "Avaluacions anteriors"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_propose_enrollment
+msgid "Can propose the enrollment"
+msgstr "Pot proposar la matrícula"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_open_enrollment
+msgid "Can open the enrollment"
+msgstr "Pot obrir la matrícula"

@@ -47,7 +47,7 @@ Les reclamacions es poden respondre mentre l'avaluació està publicada. El cap 
 
 ## Segona instància: el tutor
 
-Quan el professor denega una reclamació, l'alumne la pot portar al tutor des del portal, explicant per què, fins al final del termini de reclamacions (o fins a dos dies lectius després de la denegació, si és més tard). Llavors el tutor rep la tasca i la respon de la mateixa manera: **Acceptar** amb la nota corregida o **Denegar** amb un motiu. La resposta del tutor tanca la reclamació.
+Quan el professor denega una reclamació, l'alumne la pot portar al tutor des del portal, explicant per què, fins al final del termini de reclamacions (o fins dos dies lectius després de la denegació, si és més tard). Llavors el tutor rep la tasca i la respon de la mateixa manera: **Acceptar** amb la nota corregida o **Denegar** amb un motiu. La resposta del tutor tanca la reclamació.
 
 ---
 

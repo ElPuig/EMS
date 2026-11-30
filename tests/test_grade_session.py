@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
@@ -176,6 +178,27 @@ class TestGradeSession(TransactionCase):
         # (8*60 + 6*40) / 100 = 7.2 -> 7 internal, complete evaluation.
         self.assertEqual(subject_line.internal_score, 7)
         self.assertTrue(subject_line.internal_is_complete)
+
+    def test_apply_grade_changes_writes_equal_values_together(self):
+        # A whole grid is saved at once: lines receiving the same values are written in one go
+        # (one write per line took seconds for a session), and each line still gets its own.
+        session = self._new_session()
+        session.fill_students()
+        lines = session.grade_outcome_line_ids
+        scores = {line.id: 8 if line.outcome_id == self.outcome1 else 3 for line in lines}
+        original = type(lines).write
+        writes = []
+
+        def spy(records, vals):
+            writes.append(len(records))
+            return original(records, vals)
+
+        with patch.object(type(lines), 'write', spy):
+            self.env['ems.grade_session'].apply_grade_changes(
+                {str(line_id): {'score': score, 'is_scored': True} for line_id, score in scores.items()}, {})
+        self.assertEqual({line.id: line.score for line in lines}, scores)
+        self.assertEqual(sorted(writes), sorted([len(lines.filtered(lambda line: line.outcome_id == outcome))
+                                                 for outcome in (self.outcome1, self.outcome2)]))
 
     def test_apply_grade_changes_enforces_lock(self):
         session1 = self._new_session(grade_round="1")

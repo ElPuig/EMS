@@ -351,8 +351,8 @@ class EmsGradeImportWizard(models.TransientModel):
         for student, subject, session in to_create:
             # ems.enrollment.create() already fills the open sessions, but this import may target a
             # session in the board/final state (an administrator can still write to it), so the lines
-            # are added explicitly. _ems_add_student_lines is idempotent.
-            session._ems_add_student_lines(student)
+            # are added explicitly. _ems_add_students_lines is idempotent.
+            session._ems_add_students_lines(student)
             stats["enrollments"] += 1
             stats["log"].append({
                 "tipus": "ENROLLMENT", "accio": "CREATED", "idalu": student.student_id,

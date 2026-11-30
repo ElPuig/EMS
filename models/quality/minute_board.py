@@ -7,6 +7,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..grades.grade_session import SECOND_SITTING, grade_round_selection
+from ..shared import base
 
 BOARD_TYPE_XMLID = "__import__.minute_type_board"
 WRITE_TASK = "ems.mail_activity_board_minute_write"
@@ -104,6 +105,10 @@ class EmsMinuteBoardStudent(models.Model):
     enrollment_order_id = fields.Many2one(string="Enrollment proposal", comodel_name="sale.order",
                                           compute="_compute_enrollment_order_id",
                                           help="The student's enrollment for the course being enrolled in, once proposed.")
+    # Which of the row's two enrollment buttons the user is offered: whoever reads the minute (the
+    # whole teaching team) need not be able to enroll its students or read their enrollments.
+    can_propose_enrollment = fields.Boolean(string="Can propose the enrollment", compute="_compute_enrollment_access")
+    can_open_enrollment = fields.Boolean(string="Can open the enrollment", compute="_compute_enrollment_access")
 
     @api.depends("student_id")
     def _compute_enrollment_order_id(self):
@@ -114,6 +119,19 @@ class EmsMinuteBoardStudent(models.Model):
         orders = wizard.sudo()._ems_existing_enrollments(self.student_id) if self.student_id else {}
         for line in self:
             line.enrollment_order_id = orders.get(line.student_id.id, False)
+
+    @api.depends("student_id", "enrollment_order_id")
+    @api.depends_context("uid")
+    def _compute_enrollment_access(self):
+        """The secretariat, the administrator and the student's tutorship chain create enrollments
+        (the enrollment's own record rules); opening one takes read access to it. One access check
+        for the whole minute."""
+        user = self.env.user
+        centre_wide = user.has_group("ems.group_secretary") or user.has_group("ems.group_academic_admin")
+        readable = set(self.enrollment_order_id._filtered_access("read").ids)
+        for line in self:
+            line.can_propose_enrollment = centre_wide or base.EmsBase.user_acts_as_tutor(self, line.student_id.tutor_id)
+            line.can_open_enrollment = line.enrollment_order_id.id in readable
 
     @api.depends("minute_id.grade_round", "minute_id.group_id")
     def _compute_allowed_decisions(self):

@@ -11,6 +11,7 @@
                 <form string="Staff walkouts">
                     <group>
                         <field name="date"/>
+                        <field name="area_id" placeholder="All teaching areas" options="{'no_create': True, 'no_open': True}"/>
                     </group>
                     <p class="text-muted">
                         Staff on walkout so far that day: whoever has not checked in at all, counted
@@ -18,8 +19,15 @@
                         absence request covering it (approved or waiting for approval) are not
                         counted, and every figure adds up the earlier ones.
                     </p>
+                    <p class="text-muted">
+                        Control sheet: an .xlsx to print and note down who comes, with every teacher of
+                        the area once, in the first period of their schedule that day, and what they have
+                        then. Any day can be chosen, also before it starts.
+                    </p>
                     <footer>
                         <button name="action_open_report" type="object" string="Show" class="btn-primary"/>
+                        <button name="action_download_control_sheet" type="object" string="Control sheet (xlsx)"
+                                class="btn-secondary" icon="fa-download"/>
                         <button string="Cancel" special="cancel" class="btn-secondary"/>
                     </footer>
                 </form>
@@ -51,6 +59,7 @@
                     <field name="employee_id" widget="many2one_avatar_employee"/>
                     <field name="employee_type"/>
                     <field name="contract_type_id"/>
+                    <field name="area_id" optional="show"/>
                     <field name="on_walkout" sum="On walkout"/>
                 </list>
             </field>
@@ -63,11 +72,13 @@
                 <search>
                     <field name="employee_id"/>
                     <field name="period"/>
+                    <field name="area_id"/>
                     <filter name="on_walkout" string="On walkout" domain="[('on_walkout', '=', 1)]"/>
                     <group>
                         <filter name="group_period" string="Period" context="{'group_by': 'period'}"/>
                         <filter name="group_employee_type" string="Staff" context="{'group_by': 'employee_type'}"/>
                         <filter name="group_contract_type" string="Contract Type" context="{'group_by': 'contract_type_id'}"/>
+                        <filter name="group_area" string="Area" context="{'group_by': 'area_id'}"/>
                     </group>
                 </search>
             </field>
@@ -80,9 +91,12 @@
             <field name="target">new</field>
         </record>
 
+        <!-- Issue #865: for the Time Off officers, like the other reports under Reporting. The
+             "-" unlinks the Director-only group #813 set, which an upgrade would otherwise keep. -->
         <menuitem id="menu_staff_walkout_report" name="Staff walkouts" sequence="2"
                   parent="hr_holidays.menu_hr_holidays_report"
-                  action="action_staff_walkout_report" groups="ems.group_director"/>
+                  action="action_staff_walkout_report"
+                  groups="-ems.group_director,hr_holidays.group_hr_holidays_user"/>
 
     </data>
 </odoo>

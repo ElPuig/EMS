@@ -1026,7 +1026,6 @@ msgstr "Falta justificada per: "
 msgid "The completion date must be later than the start date."
 msgstr "La data de finalització ha de ser posterior a la data d'inici."
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__abstent_ids
 msgid "Abstents"
@@ -1669,6 +1668,7 @@ msgstr "Carrega"
 #: code:addons/ems/models/employees/absence_pending.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_authorization_list
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_list
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_list
 msgid "New"
 msgstr "Nou"
 
@@ -2413,6 +2413,7 @@ msgstr "Pot cancel·lar-se"
 #: model:ir.model.fields,field_description:ems.field_ems_quality_can_edit__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_edit_mode__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_procedure__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_process__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__can_edit
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__can_edit
 msgid "Can edit"
 msgstr "Pot editar"
 
@@ -2660,6 +2661,7 @@ msgstr "Aula de referència:"
 #: model_terms:ir.ui.view,arch_db:ems.view_enrollment_close_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_cancel_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_document_signatures_form
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 msgid "Close"
 msgstr "Tancar"
 
@@ -4246,6 +4248,9 @@ msgstr "Activa els comportaments especials del bloc."
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__date_end
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_history__date_end
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_destination_wizard__date_end
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__end_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__end_time
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 msgid "End"
 msgstr "Final"
 
@@ -4813,7 +4818,6 @@ msgstr "Divendres"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_report_wizard__from_date model_terms:ir.ui.view,arch_db:ems.attendance_report_group model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__date_from
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__hour_from
-#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__date_from
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
 msgid "From"
@@ -5110,6 +5114,7 @@ msgstr "Grup"
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_search
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_search
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_search
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_search
 msgid "Group By"
 msgstr "Agrupar per"
 
@@ -9268,6 +9273,10 @@ msgstr "Grup d'origen"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__space_id
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__space_id model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__space_id model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__space_id
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__space_id
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_search
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_id
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 msgid "Space"
 msgstr "Espai"
 
@@ -9312,6 +9321,9 @@ msgstr "Comportament especial"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_history__date_start
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_destination_wizard__date_start
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__start_time
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 msgid "Start"
 msgstr "Inici"
 
@@ -9635,7 +9647,7 @@ msgid "Student:"
 msgstr "Alumne/a:"
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_student_form model:ir.actions.act_window,name:ems.action_student_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__attendance_issue_student_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__student_ids model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard__student_line_ids model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_group__main_student_ids model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__student_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__students model:ir.model.fields.selection,name:ems.selection__ems_notice__recipient_type__students model:ir.ui.menu,name:ems.menu_community_config_students model:ir.ui.menu,name:ems.menu_students model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.view_attendance_issue_tutor_form model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_enrollment_proposal_wizard_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_student_search model:ir.model.fields,field_description:ems.field_ems_graduation_wizard__line_ids model:ir.model.fields,field_description:ems.field_ems_withdrawal_wizard__line_ids
+#: model:ir.actions.act_window,name:ems.action_student_form model:ir.actions.act_window,name:ems.action_student_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__attendance_issue_student_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__student_ids model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard__student_line_ids model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_group__main_student_ids model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__student_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__students model:ir.model.fields.selection,name:ems.selection__ems_notice__recipient_type__students model:ir.ui.menu,name:ems.menu_community_config_students model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.view_attendance_issue_tutor_form model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_enrollment_proposal_wizard_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_student_search model:ir.model.fields,field_description:ems.field_ems_graduation_wizard__line_ids model:ir.model.fields,field_description:ems.field_ems_withdrawal_wizard__line_ids
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_student_scope_mixin__student_ids model_terms:ir.ui.view,arch_db:ems.view_ems_contact_data_request_send_wizard_form
 #: model:ir.ui.menu,name:ems.menu_students_root
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__line_ids
@@ -10360,6 +10372,7 @@ msgstr "Títol"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
 msgid "Today"
 msgstr "Avuí"
 
@@ -10367,7 +10380,6 @@ msgstr "Avuí"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_report_wizard__to_date
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__date_to
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__hour_to
-#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__date_to
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_to
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_contact_wizard__recipient_ids
@@ -10507,6 +10519,7 @@ msgstr "Tutories"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_income__kind
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_payment_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_satisfaction_list
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_type_id
 msgid "Type"
 msgstr "Tipus"
 
@@ -11920,6 +11933,9 @@ msgstr "Sortida original"
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
 #: model_terms:ir.ui.view,arch_db:ems.report_student_walkout_document
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_cancel_wizard__reason
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__reason
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__reason
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 msgid "Reason"
 msgstr "Motiu"
 
@@ -16838,6 +16854,7 @@ msgstr "Taula d'absències"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/guard_duty_board.js:0
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
 msgid "Loading..."
 msgstr "S'està carregant..."
 
@@ -17939,7 +17956,6 @@ msgstr "Això assigna una contrasenya nova al compte de Google de l'alumne: l'ac
 #: model:ir.model.fields,field_description:ems.field_hr_employee__tutor_scope_user_ids model:ir.model.fields,field_description:ems.field_hr_employee_base__tutor_scope_user_ids model:ir.model.fields,field_description:ems.field_hr_employee_public__tutor_scope_user_ids
 msgid "Users acting as tutor"
 msgstr "Usuaris que actuen com a tutor"
-
 
 #. module: ems
 #. odoo-python
@@ -20228,6 +20244,7 @@ msgstr "Carrega les persones convocades"
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__name model:ir.model.fields,field_description:ems.field_ems_meeting_presence_line__presence_id
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__state__meeting
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__minute_id
 msgid "Meeting"
 msgstr "Reunió"
 
@@ -20398,6 +20415,8 @@ msgstr "o escriviu-ne el codi i premeu Intro"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__duration
 #: model:ir.model.fields,field_description:ems.field_ems_minute__duration
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__duration
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__duration
 msgid "Duration"
 msgstr "Durada"
 
@@ -21898,6 +21917,8 @@ msgstr "sessió(ns) de l'horari personalitzat d'aquest alumne ja no consten a l'
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__date
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__day
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__date
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 msgid "Day"
 msgstr "Dia"
 
@@ -33001,6 +33022,7 @@ msgstr "Renúncia"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__result__reserve
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__result_override__reserve
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__ranking_result__reserve
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 msgid "Reserve"
 msgstr "Reserva"
 
@@ -54153,7 +54175,6 @@ msgstr "La persona sol·licitant ha actualitzat les seves dades."
 msgid "Complete the data"
 msgstr "Completar les dades"
 
-
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/certificates/certificate.py:0
@@ -55223,7 +55244,6 @@ msgstr "El document adjunt no justifica la proposta"
 msgid "Student walkout on {{ format_date(object.walkout_date) }}: {{ object.group_id.name }}"
 msgstr "Inassistència col·lectiva del {{ format_date(object.walkout_date) }}: {{ object.group_id.name }}"
 
-
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__not_expected_reason__walkout
 msgid "Student walkout"
@@ -56133,7 +56153,6 @@ msgstr "Pot traspassar la tutoria"
 msgid "Conflict"
 msgstr "Conflicte"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__contact_id
 msgid "Contact without access"
@@ -56512,3 +56531,297 @@ msgstr "Obre l'enllaç"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_document_list
 msgid "Write what to correct"
 msgstr "Escriu què cal corregir"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__user_id
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_search
+msgid "Reserved by"
+msgstr "Reservat per"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation__available_space_ids
+msgid "Available spaces"
+msgstr "Espais disponibles"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__space_reservation_ids
+msgid "Room reservation"
+msgstr "Reserva de l'aula"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_space_reservation
+#: model:ir.ui.menu,name:ems.menu_space_reservation
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_search
+msgid "Space reservations"
+msgstr "Reserves d'espais"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_search
+msgid "My reservations"
+msgstr "Les meves reserves"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_search
+msgid "Upcoming"
+msgstr "Properes"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_space_reservation__duration
+#: model:ir.model.fields,help:ems.field_ems_space_reservation_wizard__duration
+msgid "In hours."
+msgstr "En hores."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_space_reservation__minute_id
+msgid "Set when the reservation was made by a meeting's minute: it follows the minute."
+msgstr "Indicat quan la reserva l'ha feta l'acta d'una reunió: la segueix."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_space_reservation
+msgid "Space reservation: a space held for a time span by a teacher or a meeting."
+msgstr "Reserva d'espai: un espai retingut durant un interval per un professor o una reunió."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation.py:0
+msgid "The duration of a reservation must be greater than zero."
+msgstr "La durada d'una reserva ha de ser major que zero."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_availability.py:0
+msgid "%(space)s is not free:\n%(conflicts)s"
+msgstr "%(space)s no està lliure:\n%(conflicts)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_availability.py:0
+msgid "reserved by %(who)s on %(day)s from %(start)s to %(end)s"
+msgstr "reservat per %(who)s el %(day)s de %(start)s a %(end)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_availability.py:0
+msgid "in the weekly schedule of %(who)s on %(day)s from %(start)s to %(end)s"
+msgstr "a l'horari setmanal de %(who)s el %(day)s de %(start)s a %(end)s"
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_students
+msgid "Student list"
+msgstr "Llistat d'estudiants"
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_space_list
+msgid "Space list"
+msgstr "Llistat d'espais"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space__reservable
+#: model:ir.model.fields,field_description:ems.field_ems_space_type__reservable
+msgid "Reservable"
+msgstr "Reservable"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_space__reservable
+msgid "Whether a teacher can reserve it. Untick it for the spaces that are not to be reserved (services...)."
+msgstr "Indica si el professorat el pot reservar. Desmarqueu-la als espais que no s'han de reservar (serveis...)."
+
+#. module: ems
+#. odoo-python
+#: model:ir.actions.act_window,name:ems.action_space_reservation_wizard
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
+#: code:addons/ems/models/facilities/space_reservation_wizard.py:0
+msgid "Reserve a space"
+msgstr "Reservar un espai"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation.py:0
+msgid "%(space)s cannot be reserved."
+msgstr "%(space)s no es pot reservar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation_wizard.py:0
+msgid "Choose a day and a start and an end, the end after the start."
+msgstr "Tria un dia i una hora d'inici i una de final, el final després de l'inici."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation_wizard.py:0
+msgid "A reservation cannot start in the past."
+msgstr "Una reserva no pot començar en el passat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation_wizard.py:0
+msgid "Reserved by %(who)s"
+msgstr "Reservat per %(who)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation_wizard.py:0
+msgid "Weekly schedule: %(who)s"
+msgstr "Horari setmanal: %(who)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__mode
+msgid "Search by"
+msgstr "Cerca per"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_space_reservation_wizard__mode__date
+msgid "Date: which spaces are free"
+msgstr "Data: quins espais són lliures"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_space_reservation_wizard__space_type_id
+msgid "Narrows the spaces looked at to those of this type."
+msgstr "Redueix la cerca als espais d'aquest tipus."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_space_type__reservable
+msgid "Whether the spaces of this type can be reserved. Untick it for the types that are never reserved (WC...): they are not offered when searching for a space either."
+msgstr "Indica si es poden reservar els espais d'aquest tipus. Desmarqueu-la als tipus que mai no es reserven (WC...): tampoc no s'ofereixen en cercar un espai."
+
+#. module: ems
+#: model:ems.space_type,name:ems.space_type_warehouse
+msgid "Warehouse"
+msgstr "Magatzem"
+
+#. module: ems
+#: model:ems.space_type,name:ems.space_type_wc
+msgid "WC"
+msgstr "WC"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_space_reservation_wizard__mode__space
+msgid "Space: when it is free"
+msgstr "Espai: quan és lliure"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__show_grid
+msgid "Show the occupation"
+msgstr "Mostra l'ocupació"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_space_reservation_wizard
+msgid "Reserve a space: by date (the free spaces) or by space (when it is free)."
+msgstr "Reservar un espai: per data (els espais lliures) o per espai (quan és lliure)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation_wizard.py:0
+msgid "Choose a space and a free time of its week."
+msgstr "Tria un espai i una hora lliure de la seva setmana."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
+msgid "Previous week"
+msgstr "Setmana anterior"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
+msgid "Next week"
+msgstr "Setmana següent"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
+msgid "Show the weekend"
+msgstr "Mostra el cap de setmana"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
+msgid "Weekly schedule"
+msgstr "Horari setmanal"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
+msgid "Reservation"
+msgstr "Reserva"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
+msgid "Your choice"
+msgstr "La teva tria"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
+msgid "Drag over a free time to choose it."
+msgstr "Arrossega sobre una hora lliure per triar-la."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_day
+msgid "Day to reserve"
+msgstr "Dia a reservar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_start
+msgid "Start of the slot"
+msgstr "Inici de la franja"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_end
+msgid "End of the slot"
+msgstr "Final de la franja"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_reason
+msgid "Reason of the reservation"
+msgstr "Motiu de la reserva"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/space_week_grid_field.xml:0
+msgid "Now"
+msgstr "Ara"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__free_space_ids
+msgid "Free spaces"
+msgstr "Espais lliures"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_space_reservation_wizard__free_space_ids
+msgid "The reservable spaces (of the type chosen) that nothing holds at that time."
+msgstr "Els espais reservables (del tipus triat) que no ocupa res a aquella hora."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__chosen_space_id
+msgid "Chosen space"
+msgstr "Espai triat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation_wizard.py:0
+msgid "Choose one of the free spaces."
+msgstr "Tria un dels espais lliures."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
+msgid "The end must be after the start."
+msgstr "El final ha de ser després de l'inici."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
+msgid "No space is free at that time."
+msgstr "Cap espai no és lliure a aquella hora."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation.py:0
+msgid "A meeting's room reservation follows its meeting: change or remove the room in the meeting."
+msgstr "La reserva de la sala d'una reunió segueix la reunió: canvia o treu la sala a la reunió."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation.py:0
+msgid "You can only change your own reservations."
+msgstr "Només pots canviar les teves reserves."

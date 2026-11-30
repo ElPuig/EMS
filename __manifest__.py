@@ -18,7 +18,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Educational',
-    'version': '18.0.0.52.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
+    'version': '18.0.0.53.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
 
     # any module necessary for this one to work correctly
     # only 'base_setup', 'hr', 'auth_oauth' are needed. The rest are installed sometimes (and sometimes nor) and I don't know why, so I decided to install all manyally in order to avoid errors.
@@ -62,6 +62,7 @@
    'data': [
         'security/groups.xml',
         'security/rules/attendance.xml',
+        'security/rules/facilities.xml',
         'security/rules/quality.xml',
         'security/rules/coexistence.xml',
         'security/rules/erasmus.xml',
@@ -225,6 +226,7 @@
             'views/community/space/list.xml',
             'views/community/space/search.xml',
             'views/community/space/form.xml',            
+            'views/community/space_reservation/views.xml',
 
             'views/community/space_type/list.xml',
             'views/community/space_type/form.xml',
@@ -688,6 +690,7 @@
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
             'ems/static/tests/tours/quality_tour.js',
+            'ems/static/tests/tours/space_reservation_tour.js',
             'ems/static/tests/tours/minute_tour.js',
             'ems/static/tests/tours/minute_thread_tour.js',
             'ems/static/tests/tours/**/*',

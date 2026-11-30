@@ -240,13 +240,19 @@ class ems_company(models.Model):
                 if email and not email_normalize(email):
                     raise ValidationError(_("%(email)s is not a valid email address.", email=email))
 
+    @api.model
+    def _ems_walkout_calendar_valid(self, vote_min, vote_max, join_min, notice, advance):
+        """Whether these values of a student walkout's calendar make sense (also asked by the sample
+        of the settings, before they are saved)."""
+        return min(vote_min, join_min, advance) >= 1 and vote_max >= vote_min and notice >= 0
+
     @api.constrains('walkout_vote_min_hours', 'walkout_vote_max_hours', 'walkout_join_min_hours',
                     'walkout_notice_hours', 'walkout_max_advance_days')
     def _check_walkout_calendar(self):
         for company in self:
-            if min(company.walkout_vote_min_hours, company.walkout_join_min_hours) < 1 \
-                    or company.walkout_vote_max_hours < company.walkout_vote_min_hours or company.walkout_notice_hours < 0 \
-                    or company.walkout_max_advance_days < 1:
+            if not self._ems_walkout_calendar_valid(
+                    company.walkout_vote_min_hours, company.walkout_vote_max_hours, company.walkout_join_min_hours,
+                    company.walkout_notice_hours, company.walkout_max_advance_days):
                 raise ValidationError(_("Each phase of a student walkout lasts at least one hour, the most the group vote "
                                         "may last cannot be less than its least, the notice cannot be negative and the "
                                         "maximum advance is at least one school day."))

@@ -764,8 +764,7 @@ class EmsStudentWalkout(models.Model):
     @api.model
     def _ems_sample_html(self, rule, limits, notice, advance, now=None):
         """The sample proposal of the settings, as text (see _ems_sample_calendar)."""
-        vote_min, vote_max, join_min = limits
-        if not (vote_min >= 1 and vote_max >= vote_min and join_min >= 1 and notice >= 0 and advance >= 1):
+        if not self.env['res.company']._ems_walkout_calendar_valid(*limits, notice, advance):
             return ''
         calendar = self._ems_sample_calendar(rule, limits, notice, advance, now)
         tz = self.company_tz_name()

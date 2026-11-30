@@ -56440,28 +56440,23 @@ msgstr "El recompte comença en el moment de la proposta, i els correus surten d
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "The rest of the time is for joining, and it always keeps its minimum."
-msgstr "La resta del temps és per a les adhesions, que sempre conserven el seu mínim."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
 msgid ". School days it can be proposed ahead, at most:"
 msgstr ". Dies lectius d'antelació amb què es pot proposar, com a màxim:"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "<i class=\"fa fa-envelope me-1\"/> The minute is sent to the Head of Studies on <strong class=\"o_ems_walkout_split_join_until\"/> at the latest, to keep the notice before the walkout (hours: <strong class=\"o_ems_walkout_split_notice\"/>). The time cannot be stretched any further."
-msgstr "<i class=\"fa fa-envelope me-1\"/> L'acta s'envia al cap d'estudis, a tot tardar, el <strong class=\"o_ems_walkout_split_join_until\"/>, per respectar el preavís abans de la inassistència col·lectiva (hores: <strong class=\"o_ems_walkout_split_notice\"/>). El termini no es pot allargar més."
+msgid "<i class=\"fa fa-envelope me-1\"/> The minute is sent to the Head of Studies on <span class=\"o_ems_walkout_split_join_until\"/> at the latest, to keep the notice before the walkout (hours: <strong class=\"o_ems_walkout_split_notice\"/>). The time cannot be stretched any further."
+msgstr "<i class=\"fa fa-envelope me-1\"/> L'acta s'envia al cap d'estudis, a tot tardar, el <span class=\"o_ems_walkout_split_join_until\"/>, per respectar el preavís abans de la inassistència col·lectiva (hores: <strong class=\"o_ems_walkout_split_notice\"/>). El termini no es pot allargar més."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "<i class=\"fa fa-square text-success me-1\"/> Joining (hours: <strong class=\"o_ems_walkout_split_join_hours\"/>): from the end of the vote until <strong class=\"o_ems_walkout_split_join_until\"/>"
-msgstr "<i class=\"fa fa-square text-success me-1\"/> Adhesions (hores: <strong class=\"o_ems_walkout_split_join_hours\"/>): des del final de la votació fins al <strong class=\"o_ems_walkout_split_join_until\"/>"
+msgid "<i class=\"fa fa-square text-success me-1\"/> Joining (hours: <strong class=\"o_ems_walkout_split_join_hours\"/>): from the end of the vote until <span class=\"o_ems_walkout_split_join_until\"/>"
+msgstr "<i class=\"fa fa-square text-success me-1\"/> Adhesions (hores: <strong class=\"o_ems_walkout_split_join_hours\"/>): des del final de la votació fins al <span class=\"o_ems_walkout_split_join_until\"/>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "<i class=\"fa fa-square text-warning me-1\"/> Group vote (hours: <strong class=\"o_ems_walkout_split_vote_hours\"/>): from <span class=\"o_ems_walkout_split_start\"/> to <strong class=\"o_ems_walkout_split_vote_until\"/>"
-msgstr "<i class=\"fa fa-square text-warning me-1\"/> Votació del grup (hores: <strong class=\"o_ems_walkout_split_vote_hours\"/>): des del <span class=\"o_ems_walkout_split_start\"/> fins al <strong class=\"o_ems_walkout_split_vote_until\"/>"
+msgid "<i class=\"fa fa-square text-warning me-1\"/> Group vote (hours: <strong class=\"o_ems_walkout_split_vote_hours\"/>): from <span class=\"o_ems_walkout_split_start\"/> to <span class=\"o_ems_walkout_split_vote_until\"/>"
+msgstr "<i class=\"fa fa-square text-warning me-1\"/> Votació del grup (hores: <strong class=\"o_ems_walkout_split_vote_hours\"/>): des del <span class=\"o_ems_walkout_split_start\"/> fins al <span class=\"o_ems_walkout_split_vote_until\"/>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form

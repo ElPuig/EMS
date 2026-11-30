@@ -152,6 +152,12 @@ class TestGradeClaim(TransactionCase):
             self._file(f'outcome-{second_line1.id}')
         with self.assertRaises(UserError):
             claim.ems_escalate_from_portal(self.student, 'The shared sheet says 6')
+        # The portal marks the carried-over grade (↺); graded again with another score, it is a new
+        # grade of this evaluation, claimable (Juan, 2026-11-30).
+        second_round = next(entry for entry in self.student._ems_portal_grade_rounds() if entry['round'] == '2')
+        self.assertEqual([outcome['previous'] for outcome in second_round['subjects'][0]['outcomes']], [True, False])
+        second_line1.with_context(ems_grade_claim_apply=True).write({'score': 5})
+        self.assertIn(second_line1, [line for __, __, line, __ in self.Claim._ems_claimable_items(self.student, self.student)])
 
     def test_grades_pdf_one_page_per_evaluation_with_its_claims(self):
         """Juan, 2026-11-30: every evaluation on its own page, with the claims of that evaluation."""

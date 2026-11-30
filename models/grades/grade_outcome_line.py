@@ -111,3 +111,30 @@ class EmsGradeOutcomeLine(models.Model):
     def _compute_display_name(self):
         for line in self:
             line.display_name = "%s | %s" % (line.student_id.display_name or "", line.outcome_id.display_name or "")
+
+    def _ems_unchanged_from_earlier_round(self):
+        """The scored lines of these whose grade is the one their outcome had in the latest earlier
+        round that scored it (same student and subject): carried over, not evaluated again (issue
+        #879). What the portal marks as coming from an earlier evaluation and what cannot be claimed
+        again; a failed outcome the teacher grades again with another score is a new grade. One
+        search. sudo: callers scope the lines to one student."""
+        scored = self.filtered("is_scored")
+        if not scored:
+            return self.browse()
+        earlier = self.sudo().search([
+            ("student_id", "in", scored.student_id.ids),
+            ("grade_session_id.subject_id", "in", scored.grade_session_id.subject_id.ids),
+            ("grade_session_id.round", "<", max(scored.grade_session_id.mapped("round"))),
+            ("is_scored", "=", True),
+        ])
+        scores = defaultdict(dict)
+        for line in earlier:
+            key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
+            scores[key][line.grade_session_id.round] = line.score
+        unchanged = self.browse()
+        for line in scored:
+            by_round = scores.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})
+            previous = [session_round for session_round in by_round if session_round < line.grade_session_id.round]
+            if previous and by_round[max(previous)] == line.score:
+                unchanged |= line
+        return unchanged

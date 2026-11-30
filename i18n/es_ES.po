@@ -56874,8 +56874,8 @@ msgstr "'Calificaciones - %s' % object.name"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
-msgid "* Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. CV: convalidated. Grey: the module has no such outcome."
-msgstr "* Nota provisional: todavía hay algo pendiente. - Aún no evaluado. ✓ Superado en una evaluación anterior. CV: convalidado. Gris: el módulo no tiene este RA."
+msgid "* Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome."
+msgstr "* Nota provisional: todavía hay algo pendiente. - Aún no evaluado. ✓ Superado en una evaluación anterior. ↺ Nota de una evaluación anterior, no se ha vuelto a evaluar. CV: convalidado. Gris: el módulo no tiene este RA."
 
 
 #. module: ems

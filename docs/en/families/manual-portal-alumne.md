@@ -118,7 +118,7 @@ The **Grades** card shows the student's grades once the school **publishes** an 
 The page has two blocks: **Current evaluation**, the last one published, with its table and its claims; and **Previous evaluations**, each one with its table and the claims resolved in it. Each table has one row per module:
 
 * **Grade:** the module's grade, **green** when passed and **red** when failed. In **yellow with an asterisk** (`*`) it is a **provisional** grade: some learning outcomes have not been evaluated yet, so it may change. **Pending** means it has no grade yet, and **CV** that the module is convalidated.
-* **RA1, RA2…:** the grade of each **learning outcome** (RA) of the module. Hover over a cell to see the outcome's name. An asterisk (`*`) marks a provisional grade, a dash (`-`) an outcome not evaluated yet and a tick (`✓`) one already passed in an earlier evaluation. The cells in **grey** are outcomes the module does not have.
+* **RA1, RA2…:** the grade of each **learning outcome** (RA) of the module. Hover over a cell to see the outcome's name. An asterisk (`*`) marks a provisional grade, a dash (`-`) an outcome not evaluated yet a tick (`✓`) one already passed in an earlier evaluation and a `↺` a grade from an earlier evaluation that has not been evaluated again. The cells in **grey** are outcomes the module does not have.
 * **Comments:** the teacher's comment for the module, if any.
 
 Under the table, the **Tutor's comment** is the tutor's general comment for that evaluation, when there is one.
@@ -137,7 +137,7 @@ Families see the grades of the student they have selected, also when they can on
 
 During the **claims period** of the current evaluation, its block lets you claim a grade. The earlier evaluations can no longer be claimed. Claiming is not asking for a higher grade: claim a grade when it **does not match the calculation the teacher shared** (a mark that was left out, something that was not taken into account, a mistake when adding up).
 
-You can claim each learning outcome graded in that evaluation and, once every outcome is evaluated, the module's final grade, once each. What an earlier evaluation already graded is claimed in that evaluation, and cannot be claimed again.
+You can claim each learning outcome graded in that evaluation and, once every outcome is evaluated, the module's final grade, once each. A grade that comes unchanged from an earlier evaluation (marked ✓ or ↺ in the table) is claimed in that evaluation and cannot be claimed again; if the teacher grades the outcome again with another score, it is a new grade and can be claimed.
 
 1. Under **Grade claims**, in the **Current evaluation** block, choose the **Grade**.
 2. Explain **what does not match the shared calculation**.

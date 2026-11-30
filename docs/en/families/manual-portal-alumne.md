@@ -127,7 +127,7 @@ Under the table, the **Tutor's comment** is the tutor's general comment for that
 
 Above each table you will find the **claims period** of that evaluation.
 
-The **Download PDF (non-official)** button gives you the same tables in a PDF. It is not an official document.
+The **Download PDF (non-official)** button gives you every evaluation in a PDF, each one on its own page with its claims. It is not an official document.
 
 Families see the grades of the student they have selected, also when they can only consult them (see [When the student turns 18](#when-the-student-turns-18)).
 
@@ -137,7 +137,7 @@ Families see the grades of the student they have selected, also when they can on
 
 During the **claims period** of the current evaluation, its block lets you claim a grade. The earlier evaluations can no longer be claimed. Claiming is not asking for a higher grade: claim a grade when it **does not match the calculation the teacher shared** (a mark that was left out, something that was not taken into account, a mistake when adding up).
 
-You can claim each learning outcome graded in that evaluation and, once every outcome is evaluated, the module's final grade, once each.
+You can claim each learning outcome graded in that evaluation and, once every outcome is evaluated, the module's final grade, once each. What an earlier evaluation already graded is claimed in that evaluation, and cannot be claimed again.
 
 1. Under **Grade claims**, in the **Current evaluation** block, choose the **Grade**.
 2. Explain **what does not match the shared calculation**.

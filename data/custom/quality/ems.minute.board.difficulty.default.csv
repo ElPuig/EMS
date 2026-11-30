@@ -1,0 +1,10 @@
+id,area,tests,objectives
+__import__.board_difficulty_default_a,a,"Avaluació de l'alumnat segons els procediments curriculars de cada matèria, on s'observen els seus progressos i mancances d'una manera constant.","Observar l'alumnat amb dificultats i seguir la seva progressió.
+Oferir recursos de reforç perquè assoleixi mínims.
+Poder aconseguir l'assoliment de les competències de cada UF i evitar fracàs o desmatriculació."
+__import__.board_difficulty_default_b,b,"Avaluació de l'alumnat segons els procediments curriculars de cada matèria, on s'observen els seus progressos i mancances d'una manera constant.","Observar de cada alumne en quin punt es troba quant a expectatives / realitat.
+S'observen alguns alumnes que de moment no demostren suficient motivació per suportar el nivell del primer curs.
+Tot i que durant el 1T ja s'ha fet, caldria alguna entrevista amb ells, després de Nadal, per reconduir-los cap a un altre camí, en cas que segueixin així."
+__import__.board_difficulty_default_c,c,"Avaluació de l'alumnat segons els procediments curriculars de cada matèria, on s'observen els seus progressos i mancances d'una manera constant.","Inculcar, tant des de tutoria com des de les altres matèries, i per part de tot el professorat, l'assoliment diari del coneixement, per tal de no deixar tots els continguts per a última hora.
+Crear activitats/repàs i estratègies perquè vagin estudiant molt abans de l'examen."
+__import__.board_difficulty_default_d,d,"Conclusions de cada docent segons les pautes i accions de cada alumne en cada classe, mitjançant actes voluntaris i observables.",Fomentar el compliment complet de les normes i els valors de respecte entre els companys i de cara al professorat.

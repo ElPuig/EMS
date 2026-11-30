@@ -152,3 +152,24 @@
     outline: 2px dashed var(--primary, #714B67);
     outline-offset: 2px;
 }
+
+/* Evaluation board minute's difficulties (issue #880): the narrow rating columns wrap their titles
+   instead of truncating them. */
+.o_ems_board_difficulties thead th,
+.o_ems_board_difficulties thead th span.text-truncate,
+.o_ems_board_students thead th,
+.o_ems_board_students thead th span.text-truncate {
+    white-space: normal;
+    overflow: visible;
+}
+
+/* Evaluation board minute's students (issue #880): the footer's "Total" label and the group's pass
+   rate read as text, left-aligned. */
+.o_ems_board_students tfoot td.o_ems_board_total_label,
+.o_ems_board_students tfoot td.o_ems_board_total_rate {
+    text-align: left;
+    font-weight: bold;
+}
+.o_ems_board_students tfoot td.o_ems_board_total_label {
+    text-transform: uppercase;
+}

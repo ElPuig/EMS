@@ -121,6 +121,8 @@ The page has two blocks: **Current evaluation**, the last one published, with it
 * **RA1, RA2…:** the grade of each **learning outcome** (RA) of the module. Hover over a cell to see the outcome's name. An asterisk (`*`) marks a provisional grade, a dash (`-`) an outcome not evaluated yet a tick (`✓`) one already passed in an earlier evaluation and a `↺` a grade from an earlier evaluation that has not been evaluated again. The cells in **grey** are outcomes the module does not have.
 * **Comments:** the teacher's comment for the module, if any.
 
+Under the table, the **Tutor's comment** is the tutor's general comment for that evaluation, when there is one.
+
 ![The Grades page of the portal](../../assets/families/qualificacions-portal.png)
 
 Above each table you will find the **claims period** of that evaluation.

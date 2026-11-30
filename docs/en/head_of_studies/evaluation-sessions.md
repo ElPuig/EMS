@@ -61,7 +61,7 @@ Only the Head of Studies and the administration can change them.
 | State | What it means |
 |-------|---------------|
 | **Open** | The session's teacher and the tutor enter the grades. |
-| **Board** | Evaluation board: only the tutor (and the administration) can modify the grades. |
+| **Board** | Evaluation board: only the tutor (and the administration) can modify the grades. Moving a group's sessions here creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
 | **Published** | Students and families see the grades in the portal, and the claims period is open. Only the administration can modify them. |
 | **Finalised** | The round is closed. Only the administration can modify the grades. It cannot be finalised while any grade claim is unanswered. |
 
@@ -98,6 +98,8 @@ From then on, students and families see the grades in the portal's **Grades** ca
 During the claims period, students can claim a published grade from the portal. The teacher answers first and the tutor in a second instance; you can answer either instance of the claims of the students of your area, from **Grades → Grade claims** (see [Grade claims: answering them](../teachers/grade-claims.md)).
 
 The reasons teachers and tutors choose when denying a claim are in **Evaluation management → Claim denial reasons**: you can add, rename and reorder them, and archive the ones you do not use. Tick **Requires details** for a reason that needs an explanation, like **Others**.
+
+The texts every new evaluation board minute starts with in **Group difficulties** (the **Tests** and the **Teaching team's objectives** of each area) are in **Evaluation management → Evaluation board default texts**. If you change them, new minutes take them; existing ones keep their own, which the tutor adapts to each group.
 
 ---
 

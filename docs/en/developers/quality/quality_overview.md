@@ -190,9 +190,10 @@ stateDiagram-v2
 
 "Whoever can write it" is the write rule (`rule_minute_teacher_write`): the writer and their chain of
 command (`redactor_scope_user_ids`: a Seminar Chief above the teacher who writes it edits it even when a
-Department Chief above both approves it), the person named to approve it and their chain of command, and
-the holders of its approver post, while it is not approved, plus quality coordination and the
-administrator. The rules that depend on "whoever can write the minute" (its agreements, their follow-up, its
+Department Chief above both approves it), the person named to approve it and their chain of command, and,
+only while nobody is named, the holders of its approver post (a post held by many, such as Tutor/a or Cap de
+departament, would otherwise open every minute of the type to all of them: issue #883), while it is not
+approved, plus quality coordination and the administrator. The rules that depend on "whoever can write the minute" (its agreements, their follow-up, its
 NFC attendance session) use the same two chains. Approving is narrower (`_ems_user_may_approve`): the
 person named in **Approved by** or anybody above them in the chain of command, who stands in when they are
 away (`approver_scope_user_ids`, non-stored and searchable: that employee's `tutor_scope_user_ids`, so
@@ -527,6 +528,10 @@ an installation whose committee already had members. Only `group_academic_admin`
 change to an employee's user is not followed until the workgroup changes again.
 
 ---
+
+## Evaluation board minutes (issue #880)
+
+The minute of an evaluation board is a minute type with sections of its own, created when a group's grade sessions reach the board: see [Evaluation board minutes](evaluation_board_minute.md).
 
 ## Telling the people concerned (issue #753)
 

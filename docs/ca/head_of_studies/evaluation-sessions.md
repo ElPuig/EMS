@@ -61,7 +61,7 @@ Només el cap d'estudis i l'administració ho poden canviar.
 | Estat | Què vol dir |
 |-------|-------------|
 | **Oberta** | El professor de la sessió i el tutor posen les notes. |
-| **Junta d'avaluació** | Junta d'avaluació: només el tutor (i l'administració) pot modificar les notes. |
+| **Junta d'avaluació** | Junta d'avaluació: només el tutor (i l'administració) pot modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
 | **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació de nota sense resposta. |
 
@@ -98,6 +98,8 @@ A partir d'aquest moment, l'alumnat i les famílies veuen les notes a la targeta
 Durant el termini de reclamacions, l'alumnat pot reclamar una nota publicada des del portal. Primer respon el professor i, en segona instància, el tutor; tu pots respondre qualsevol de les dues instàncies de les reclamacions dels alumnes del teu àmbit, des de **Qualificacions → Reclamacions de notes** (vegeu [Reclamacions de notes: respondre-les](../teachers/grade-claims.md)).
 
 Els motius que trien el professorat i els tutors en denegar una reclamació són a **Gestió d'avaluacions → Motius de denegació de reclamacions**: en pots afegir, canviar el nom i l'ordre, i arxivar els que no facis servir. Marca **Demana detalls** en un motiu que necessiti una explicació, com **Altres**.
+
+Els textos amb què comença cada acta de junta d'avaluació nova a **Dificultats del grup** (les **Proves** i els **Objectius de l'equip docent** de cada àrea) són a **Gestió d'avaluacions → Textos per defecte de la junta**. Si els canvies, les actes noves els agafen; les que ja existeixen conserven els seus, que el tutor adapta a cada grup.
 
 ---
 

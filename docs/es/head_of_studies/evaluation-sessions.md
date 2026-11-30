@@ -61,7 +61,7 @@ Solo el jefe de estudios y la administración lo pueden cambiar.
 | Estado | Qué significa |
 |--------|---------------|
 | **Abierta** | El profesor de la sesión y el tutor ponen las notas. |
-| **Junta de evaluación** | Junta de evaluación: solo el tutor (y la administración) puede modificar las notas. |
+| **Junta de evaluación** | Junta de evaluación: solo el tutor (y la administración) puede modificar las notas. Pasar a ella las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede modificar la administración. |
 | **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación de nota sin respuesta. |
 
@@ -98,6 +98,8 @@ A partir de ese momento, el alumnado y las familias ven las notas en la tarjeta 
 Durante el plazo de reclamaciones, el alumnado puede reclamar una nota publicada desde el portal. Primero responde el profesor y, en segunda instancia, el tutor; tú puedes responder cualquiera de las dos instancias de las reclamaciones de los alumnos de tu ámbito, desde **Calificaciones → Reclamaciones de notas** (véase [Reclamaciones de notas: responderlas](../teachers/grade-claims.md)).
 
 Los motivos que eligen el profesorado y los tutores al denegar una reclamación están en **Gestión de evaluaciones → Motivos de denegación de reclamaciones**: puedes añadir, cambiar el nombre y el orden, y archivar los que no uses. Marca **Pide detalles** en un motivo que necesite una explicación, como **Otros**.
+
+Los textos con los que empieza cada acta de junta de evaluación nueva en **Dificultades del grupo** (las **Pruebas** y los **Objetivos del equipo docente** de cada área) están en **Gestión de evaluaciones → Textos por defecto de la junta**. Si los cambias, las actas nuevas los toman; las que ya existen conservan los suyos, que el tutor adapta a cada grupo.
 
 ---
 

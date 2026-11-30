@@ -163,9 +163,10 @@ class EmsGradeClaim(models.Model):
         """What `partner` may claim for `student` now, from the portal: [(session, kind, line,
         score)], kind 'outcome' with its outcome line or 'final' with the subject line. Only
         published sessions of the student's current evaluation (the latest published one: the
-        earlier ones are history) inside their claims period; an outcome graded in that round (not one
-        an earlier round already graded, passed or not), the module's final grade once every outcome
-        is evaluated (unless an earlier round already had it), and nothing already claimed. Empty when `partner` may not file for `student`
+        earlier ones are history) inside their claims period; every outcome with a new grade in that
+        round (not one carried over unchanged from an earlier round, passed or not), the module's final
+        grade once every outcome is evaluated (unless it is the same one an earlier round had), and
+        nothing already claimed in the round. Empty when `partner` may not file for `student`
         (res.partner._ems_can_file_requests_for: the convalidations' rule). sudo: the portal user
         has no rights on the grades; scoped to that student."""
         if not student or not partner._ems_can_file_requests_for(student):
@@ -183,28 +184,29 @@ class EmsGradeClaim(models.Model):
             return []
         sessions = subject_lines.grade_session_id
         claimed = set(self.sudo().search([("student_id", "=", student.id), ("session_id", "in", sessions.ids)]).mapped("claim_key"))
-        # What an earlier evaluation already graded is claimed there or not at all (developer,
-        # 2026-11-30): an outcome scored, or a module with a final grade, before this round.
-        current_round = sessions[:1].round
-        earlier = [("student_id", "=", student.id), ("grade_session_id.subject_id", "in", sessions.subject_id.ids),
-                   ("grade_session_id.round", "<", current_round)]
-        graded_before = {(line.grade_session_id.subject_id.id, line.outcome_id.id)
-                         for line in self.env["ems.grade_outcome_line"].sudo().search(earlier + [("is_scored", "=", True)])}
-        final_before = set(self.env["ems.grade_subject_line"].sudo().search(
-            earlier + [("has_final", "=", True)]).mapped("subject_id").ids)
-        outcome_lines_by_session = defaultdict(list)
-        for line in self.env["ems.grade_outcome_line"].sudo().search([
+        # A grade carried over unchanged from an earlier evaluation was claimable there, not again
+        # (developer, 2026-11-30); one the teacher grades again with another score is a new grade.
+        outcome_lines = self.env["ems.grade_outcome_line"].sudo().search([
             ("student_id", "=", student.id), ("grade_session_id", "in", sessions.ids), ("is_scored", "=", True),
-        ], order="outcome_id"):
-            if (line.grade_session_id.subject_id.id, line.outcome_id.id) not in graded_before:
-                outcome_lines_by_session[line.grade_session_id.id].append(line)
+        ], order="outcome_id")
+        unchanged = outcome_lines._ems_unchanged_from_earlier_round()
+        outcome_lines_by_session = defaultdict(list)
+        for line in outcome_lines - unchanged:
+            outcome_lines_by_session[line.grade_session_id.id].append(line)
+        # The module's final grade, the same way: the latest earlier one, if any.
+        earlier_finals = {}
+        for line in self.env["ems.grade_subject_line"].sudo().search([
+            ("student_id", "=", student.id), ("grade_session_id.subject_id", "in", sessions.subject_id.ids),
+            ("grade_session_id.round", "<", sessions[:1].round), ("has_final", "=", True),
+        ]).sorted(lambda line: line.grade_session_id.round):
+            earlier_finals[line.subject_id.id] = line.final_score
         items = []
         for subject_line in subject_lines.sorted(lambda line: (line.subject_id.code or "", line.id)):
             session = subject_line.grade_session_id
             for line in outcome_lines_by_session[session.id]:
                 if f"{session.id}-{student.id}-{line.outcome_id.id}" not in claimed:
                     items.append((session, "outcome", line, line.score))
-            if subject_line.has_final and subject_line.subject_id.id not in final_before \
+            if subject_line.has_final and earlier_finals.get(subject_line.subject_id.id) != subject_line.final_score \
                     and f"{session.id}-{student.id}-final" not in claimed:
                 items.append((session, "final", subject_line, subject_line.final_score))
         return items

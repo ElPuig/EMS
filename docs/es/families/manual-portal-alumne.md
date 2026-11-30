@@ -118,7 +118,7 @@ La tarjeta **Calificaciones** muestra las notas del alumno una vez el centro **p
 La página tiene dos bloques: **Evaluación actual**, la última publicada, con su tabla y sus reclamaciones; y **Evaluaciones anteriores**, cada una con su tabla y las reclamaciones que se resolvieron en ella. Cada tabla tiene una fila por módulo:
 
 * **Nota:** la nota del módulo, en **verde** si está aprobado y en **rojo** si está suspendido. En **amarillo con un asterisco** (`*`) es una nota **provisional**: aún quedan resultados de aprendizaje por evaluar y puede cambiar. **Pendiente** significa que aún no tiene nota, y **CV** que el módulo está convalidado.
-* **RA1, RA2…:** la nota de cada **resultado de aprendizaje** (RA) del módulo. Pasando el ratón por encima de una celda se ve su nombre. Un asterisco (`*`) marca una nota provisional, un guion (`-`) un RA aún no evaluado y un ✓ un RA ya superado en una evaluación anterior. Las celdas en **gris** son RA que el módulo no tiene.
+* **RA1, RA2…:** la nota de cada **resultado de aprendizaje** (RA) del módulo. Pasando el ratón por encima de una celda se ve su nombre. Un asterisco (`*`) marca una nota provisional, un guion (`-`) un RA aún no evaluado y un ✓ un RA ya superado en una evaluación anterior y un ↺ una nota de una evaluación anterior que no se ha vuelto a evaluar. Las celdas en **gris** son RA que el módulo no tiene.
 * **Comentarios:** el comentario del profesor sobre el módulo, si lo hay.
 
 Bajo la tabla, el **Comentario del tutor** es el comentario general del tutor para esa evaluación, cuando lo hay.
@@ -137,7 +137,7 @@ Las familias ven las notas del alumno que tienen seleccionado, también cuando s
 
 Durante el **plazo de reclamaciones** de la evaluación actual, su bloque permite reclamar una nota. Las evaluaciones anteriores ya no se pueden reclamar. Reclamar no es pedir más nota: reclamad una nota cuando **no cuadra con el cálculo que ha compartido el profesor** (una nota que no se ha tenido en cuenta, algo que se ha olvidado, un error al sumar).
 
-Podéis reclamar cada resultado de aprendizaje evaluado en esa evaluación y, cuando todos los RA están evaluados, la nota final del módulo, una vez cada uno. Lo que ya se evaluó en una evaluación anterior se reclama en esa evaluación, y no se puede volver a reclamar.
+Podéis reclamar cada resultado de aprendizaje evaluado en esa evaluación y, cuando todos los RA están evaluados, la nota final del módulo, una vez cada uno. Una nota que viene igual de una evaluación anterior (marcada con ✓ o ↺ en la tabla) se reclama en esa evaluación y no se puede volver a reclamar; si el profesor vuelve a evaluar el RA y le pone otra nota, es una nota nueva y sí se puede reclamar.
 
 1. En **Reclamaciones de notas**, dentro del bloque **Evaluación actual**, elegid la **Nota**.
 2. Explicad **qué no cuadra con el cálculo compartido**.

@@ -44,10 +44,11 @@ them in **Grades > Evaluation management > Claim denial reasons**.
 `ems.grade_claim._ems_claimable_items(student, partner)` lists what can be claimed now: published
 sessions of the student's current evaluation (`res.partner._ems_portal_current_round()`: the latest
 round with a published or final session; the earlier ones are history, developer 2026-11-30) inside
-their claims period (company-timezone today), the outcomes graded in that round for the first
-time (one an earlier round already scored, passed or not, was claimable there and not again:
-developer, 2026-11-30), the final grade once every outcome is evaluated (`has_final`) unless an
-earlier round already had one, convalidated subjects aside and nothing already claimed. Three searches in
+their claims period (company-timezone today), every outcome with a new grade in that round
+(`ems.grade_outcome_line._ems_unchanged_from_earlier_round()` leaves out one carried over with the
+grade of the latest earlier round, passed or not: it was claimable there; graded again with another
+score it is new; developer, 2026-11-30), the final grade once every outcome is evaluated
+(`has_final`) unless it is the earlier round's same one, convalidated subjects aside and nothing already claimed. Three searches in
 all (subject lines, existing claims, outcome lines indexed by session). Who may file follows the
 convalidations' rule, `res.partner._ems_can_file_requests_for`: a minor never files it himself, only
 his family; an adult files it himself, and his family when he authorized sharing.

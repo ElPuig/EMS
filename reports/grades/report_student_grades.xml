@@ -49,7 +49,7 @@
                                 <td t-else="" class="text-center" t-att-title="'%s: %s' % (outcome['acronym'], outcome['name'])"
                                     t-att-style="'background-color: #f3faf6;' if outcome['score'] is not None and outcome['score'] &gt;= 5 else ('background-color: #fdf3f4;' if outcome['score'] is not None else None)">
                                     <t t-if="outcome['score'] is None">-</t>
-                                    <t t-else=""><t t-out="outcome['score']"/><t t-if="outcome['provisional']">*</t><t t-if="outcome['carried']"> ✓</t></t>
+                                    <t t-else=""><t t-out="outcome['score']"/><t t-if="outcome['provisional']">*</t><t t-if="outcome['carried']"> ✓</t><t t-if="outcome['previous']"> ↺</t></t>
                                 </td>
                             </t>
                             <td class="small"><t t-out="subject['notes'] or ''"/></td>
@@ -65,7 +65,7 @@
 
         <template id="student_grades_legend">
             <p class="text-muted small mb-0">
-                * Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. CV: convalidated. Grey: the module has no such outcome.
+                * Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome.
             </p>
         </template>
 

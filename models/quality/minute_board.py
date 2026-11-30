@@ -255,21 +255,55 @@ class EmsMinute(models.Model):
         return bool(group) and not self.env["ems.group"].sudo().search_count([
             ("study_id", "=", group.study_id.id), ("course", ">", group.course)], limit=1)
 
-    def _ems_board_failed_subjects(self, students):
-        """{student id: subjects} failed in the course up to the minute's round, by the academic
-        record's own rule (ems.grade_outcome_line._ems_subjects_passed: an outcome below 5 or never
-        scored fails the subject), leaving out the convalidated ones. Two searches for every student."""
+    def _ems_board_subjects(self, students):
+        """{student id: (passed subjects, failed subjects)} in the course up to the minute's round,
+        by the academic record's own rule (ems.grade_outcome_line._ems_subjects_passed: an outcome
+        below 5 or never scored fails the subject); a convalidated subject counts as passed. Two
+        searches for every student."""
         self.ensure_one()
         domain = [("student_id", "in", students.ids), ("grade_session_id.round", "<=", self.grade_round)]
         passed = self.env["ems.grade_outcome_line"].sudo().search(domain)._ems_subjects_passed()
         convalidated = {(line.student_id.id, line.grade_session_id.subject_id.id)
                         for line in self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)])}
         Subject = self.env["ems.subject"]
-        failed = defaultdict(lambda: Subject)
+        subjects = defaultdict(lambda: (Subject, Subject))
         for (student_id, subject_id), is_passed in passed.items():
-            if not is_passed and (student_id, subject_id) not in convalidated:
-                failed[student_id] |= Subject.browse(subject_id)
-        return failed
+            ok, ko = subjects[student_id]
+            if is_passed or (student_id, subject_id) in convalidated:
+                subjects[student_id] = (ok | Subject.browse(subject_id), ko)
+            else:
+                subjects[student_id] = (ok, ko | Subject.browse(subject_id))
+        return subjects
+
+    def _ems_board_failed_subjects(self, students):
+        """{student id: subjects} failed in the course up to the minute's round (_ems_board_subjects)."""
+        Subject = self.env["ems.subject"]
+        return defaultdict(lambda: Subject, {student_id: failed for student_id, (__, failed)
+                                              in self._ems_board_subjects(students).items()})
+
+    def _ems_board_propose_decisions(self):
+        """The extraordinary evaluation board's decision, proposed from the grades (developer, issue
+        #881), every time the grades are read (on creation and on request: the tutor's choice is
+        replaced too). In the study's last course: graduates with every module passed, repeats
+        otherwise. Before it: promotes when the hours of the passed modules reach the centre's
+        rate (res.company.ems_board_promotion_rate, 60% by default), repeats otherwise. With the
+        failed modules as the recommended enrollment. Two searches for the whole minute."""
+        rate = self.env.company.ems_board_promotion_rate
+        for minute in self.filtered(lambda minute: minute.grade_round == FINAL_ROUND):
+            lines = minute.board_student_ids
+            if not lines:
+                continue
+            last_course = minute._ems_board_last_course()
+            subjects = minute._ems_board_subjects(lines.student_id)
+            for line in lines:
+                passed, failed = subjects.get(line.student_id.id, (self.env["ems.subject"], self.env["ems.subject"]))
+                if last_course:
+                    decision = "repeat" if failed else "graduate"
+                else:
+                    hours = sum((passed | failed).mapped("total_hours"))
+                    passed_hours = sum(passed.mapped("total_hours"))
+                    decision = "promote" if not failed or (hours and passed_hours * 100 >= rate * hours) else "repeat"
+                line.write({"decision": decision, "recommended_subject_ids": [(6, 0, failed.ids)]})
 
     def _ems_board_students(self):
         """The group's students: those it tutors (tutorship_group_id), the ones the board talks about."""
@@ -317,6 +351,7 @@ class EmsMinute(models.Model):
             for line in lines:
                 passed, evaluated = counts[line.student_id.id]
                 line.write({"passed_count": passed, "evaluated_count": evaluated})
+            minute._ems_board_propose_decisions()
         return True
 
     def _ems_board_period(self):

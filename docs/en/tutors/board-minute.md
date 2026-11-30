@@ -53,6 +53,7 @@ From the 2nd evaluation on, the **Students** table has a **Board decision** colu
 | 2nd and 3rd | A forecast: **Possible repeater**, **Moves up to the 2nd year** (in the study's last course, **Can graduate**) or **Drops out**. |
 | Extraordinary (2a convocatòria) | The decision: **Promotes** (in the study's last course, **Gets the title**), **Repeats** or **Drops out**. |
 
+- In the extraordinary evaluation, EMS proposes the decision from the grades, when the minute is created and every time you press **Update the outcomes from the grades**: in the study's last course, **Gets the title** if the student passed everything and **Repeats** otherwise; in the other courses, **Promotes** if the hours of the passed modules reach the percentage the Head of Studies sets (60% by default) and **Repeats** otherwise. You can change it, but updating the grades again calculates the proposal again and replaces your choice, **Drops out** included.
 - When you choose **Promotes** or **Repeats**, the **Recommended enrollment** column fills in with the modules the student has failed. Remove or add modules if the board agrees on a different enrollment.
 - When you choose **Drops out**, the row shows the **Expected withdrawal** button. Press it if you want to mark the student's expected withdrawal now (see [Expected withdrawal](withdrawal-expected.md)). EMS does not mark it on its own.
 

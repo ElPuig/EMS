@@ -78,6 +78,17 @@ changes, so the tutor's edits stay. A `dropout` decision shows a button that ope
 "Expected withdrawal" wizard (`res.partner.action_withdrawal_expected_wizard`, with its permission check):
 nothing is marked automatically.
 
+In the extraordinary evaluation the decision is also **proposed** (developer, issue #881) by
+`_ems_board_propose_decisions`, run at the end of `action_board_refresh_grades` (so on creation and on
+every refresh, replacing whatever the tutor chose, by the developer's decision): in the study's last
+course `graduate` with no failed module, `repeat` otherwise; before it `promote` when the hours
+(`ems.subject.total_hours`) of the passed modules reach `res.company.ems_board_promotion_rate` percent of
+the hours of the student's modules (convalidated ones count as passed), `repeat` otherwise; with the failed
+modules as `recommended_subject_ids`. The rate (60 by default) is set by the Head of Studies in
+`ems.board_settings_wizard` (Evaluation management → Evaluation board settings), a dialog that writes the
+company with sudo after `_ems_user_manages_sessions()`, since the general Settings are the administrators'
+alone. Two searches for the minute (`_ems_board_subjects`).
+
 `_ems_final_decisions(students, course)` (one search, sudo) returns the extraordinary board's line per
 student for a course. Three readers use it:
 

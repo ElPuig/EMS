@@ -101,6 +101,8 @@ Los motivos que eligen el profesorado y los tutores al denegar una reclamación 
 
 Los textos con los que empieza cada acta de junta de evaluación nueva en **Dificultades del grupo** (las **Pruebas** y los **Objetivos del equipo docente** de cada área) están en **Gestión de evaluaciones → Textos por defecto de la junta**. Si los cambias, las actas nuevas los toman; las que ya existen conservan los suyos, que el tutor adapta a cada grupo.
 
+En **Gestión de evaluaciones → Ajustes de la junta de evaluación** está el porcentaje de **Horas aprobadas para promocionar** (por defecto, el 60%): en la junta de evaluación extraordinaria, EMS propone que un alumno de un curso que no es el último promocione cuando las horas de los módulos que ha aprobado llegan a este porcentaje de las horas de sus módulos, y que repita si no llegan.
+
 ---
 
 [← Volver al índice del jefe de estudios](index.md)

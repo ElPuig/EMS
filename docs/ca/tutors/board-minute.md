@@ -53,6 +53,7 @@ A partir de la 2a avaluació, la taula **Alumnes** té la columna **Decisió de 
 | 2a i 3a | Una previsió: **Possible repetidor**, **Passa a 2n** (a l'últim curs de l'estudi, **Pot titular**) o **Abandona**. |
 | Extraordinària (2a convocatòria) | La decisió: **Promociona** (a l'últim curs de l'estudi, **Titula**), **Repeteix** o **Abandona**. |
 
+- A l'avaluació extraordinària, EMS proposa la decisió a partir de les notes, en crear l'acta i cada cop que prems **Actualitza els RA a partir de les notes**: a l'últim curs de l'estudi, **Titula** si l'alumne ho té tot aprovat i **Repeteix** si no; als altres cursos, **Promociona** si les hores dels mòduls aprovats arriben al percentatge que fixa el cap d'estudis (per defecte, el 60%) i **Repeteix** si no. Pots canviar-la, però en tornar a actualitzar les notes la proposta es torna a calcular i substitueix el que hagis triat, també **Abandona**.
 - Quan tries **Promociona** o **Repeteix**, la columna **Matrícula recomanada** s'omple amb els mòduls que l'alumne té suspesos. Treu-ne o afegeix-ne si la junta acorda una matrícula diferent.
 - Quan tries **Abandona**, la fila mostra el botó **Baixa prevista**. Prem-lo si vols marcar ara la baixa prevista de l'alumne (vegeu [Baixa prevista](withdrawal-expected.md)). EMS no la marca pel seu compte.
 

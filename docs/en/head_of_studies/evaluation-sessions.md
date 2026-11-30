@@ -101,6 +101,8 @@ The reasons teachers and tutors choose when denying a claim are in **Evaluation 
 
 The texts every new evaluation board minute starts with in **Group difficulties** (the **Tests** and the **Teaching team's objectives** of each area) are in **Evaluation management → Evaluation board default texts**. If you change them, new minutes take them; existing ones keep their own, which the tutor adapts to each group.
 
+**Evaluation management → Evaluation board settings** holds the **Hours passed to promote (%)** (60% by default): in the extraordinary evaluation board, EMS proposes that a student of a course other than the last one promotes when the hours of the modules they passed reach this share of the hours of their modules, and that they repeat otherwise.
+
 ---
 
 [← Back to the Head of Studies index](index.md)

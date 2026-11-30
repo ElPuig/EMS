@@ -17,3 +17,7 @@
 # Related with
 
 - Closes #881
+
+## Board decision proposed from the grades:
+
+- In the extraordinary evaluation, the minute proposes each student's decision from the grades, on creation and every time the grades are read again: in the study's last course, gets the title with everything passed and repeats otherwise; before it, promotes when the passed modules' hours reach a percentage the Head of Studies sets (Evaluation management > Evaluation board settings, 60% by default) and repeats otherwise, with the failed modules as the recommended enrollment.

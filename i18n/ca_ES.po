@@ -2477,6 +2477,7 @@ msgstr "Pot editar"
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate_wizard__mode__cancel
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_answer_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -3213,6 +3214,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3394,6 +3396,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3902,6 +3905,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -5545,6 +5549,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__id
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6328,6 +6333,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6509,6 +6515,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -8878,6 +8885,7 @@ msgstr "Dissabte"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_bank_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_walkout_levels_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 msgid "Save"
 msgstr "Desar"
 
@@ -57871,3 +57879,38 @@ msgstr "Textos per defecte de la junta"
 #: model_terms:ir.actions.act_window,help:ems.action_minute_board_difficulty_default
 msgid "The tests and the teaching team's objectives each new evaluation board minute starts with, per difficulty area. Each minute keeps its own copy, which the tutor adapts."
 msgstr "Les proves i els objectius de l'equip docent amb què comença cada acta de junta d'avaluació nova, per àrea de dificultat. Cada acta en conserva la seva còpia, que el tutor adapta."
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_board_settings_wizard
+#: model:ir.ui.menu,name:ems.menu_board_settings_wizard
+#: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
+msgid "Evaluation board settings"
+msgstr "Ajustos de la junta d'avaluació"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_board_settings_wizard
+msgid "Evaluation board settings."
+msgstr "Ajustos de la junta d'avaluació."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__promotion_rate
+#: model:ir.model.fields,field_description:ems.field_res_company__ems_board_promotion_rate
+msgid "Hours passed to promote (%)"
+msgstr "Hores aprovades per promocionar (%)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/board_settings_wizard.py:0
+msgid "Only the Head of Studies or an administrator can change the evaluation board settings."
+msgstr "Només el cap d'estudis o un administrador poden canviar els ajustos de la junta d'avaluació."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_board_settings_wizard__promotion_rate
+msgid "The extraordinary evaluation board proposes that a student of a course other than the study's last one promotes when the hours of the modules they passed reach this share of the hours of their modules, and that they repeat otherwise."
+msgstr "La junta d'avaluació extraordinària proposa que un alumne d'un curs que no és l'últim dels estudis promocioni quan les hores dels mòduls que ha aprovat arriben a aquest percentatge de les hores dels seus mòduls, i que repeteixi si no hi arriben."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/board_settings_wizard.py:0
+msgid "The percentage must be between 0 and 100."
+msgstr "El percentatge ha d'estar entre 0 i 100."

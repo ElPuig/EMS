@@ -53,6 +53,7 @@ A partir de la 2.ª evaluación, la tabla **Alumnos** tiene la columna **Decisi�
 | 2.ª y 3.ª | Una previsión: **Posible repetidor**, **Pasa a 2.º** (en el último curso del estudio, **Puede titular**) o **Abandona**. |
 | Extraordinaria (2.ª convocatoria) | La decisión: **Promociona** (en el último curso del estudio, **Titula**), **Repite** o **Abandona**. |
 
+- En la evaluación extraordinaria, EMS propone la decisión a partir de las notas, al crear el acta y cada vez que pulsas **Actualiza los RA a partir de las notas**: en el último curso del estudio, **Titula** si el alumno lo tiene todo aprobado y **Repite** si no; en los demás cursos, **Promociona** si las horas de los módulos aprobados llegan al porcentaje que fija el jefe de estudios (por defecto, el 60%) y **Repite** si no. Puedes cambiarla, pero al volver a actualizar las notas la propuesta se vuelve a calcular y sustituye lo que hayas elegido, también **Abandona**.
 - Cuando eliges **Promociona** o **Repite**, la columna **Matrícula recomendada** se rellena con los módulos que el alumno tiene suspendidos. Quita o añade módulos si la junta acuerda una matrícula distinta.
 - Cuando eliges **Abandona**, la fila muestra el botón **Baja prevista**. Púlsalo si quieres marcar ya la baja prevista del alumno (ver [Baja prevista](withdrawal-expected.md)). EMS no la marca por su cuenta.
 

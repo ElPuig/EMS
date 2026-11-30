@@ -101,6 +101,8 @@ Els motius que trien el professorat i els tutors en denegar una reclamació són
 
 Els textos amb què comença cada acta de junta d'avaluació nova a **Dificultats del grup** (les **Proves** i els **Objectius de l'equip docent** de cada àrea) són a **Gestió d'avaluacions → Textos per defecte de la junta**. Si els canvies, les actes noves els agafen; les que ja existeixen conserven els seus, que el tutor adapta a cada grup.
 
+A **Gestió d'avaluacions → Ajustos de la junta d'avaluació** hi ha el percentatge d'**Hores aprovades per promocionar** (per defecte, el 60%): a la junta d'avaluació extraordinària, EMS proposa que un alumne d'un curs que no és l'últim promocioni quan les hores dels mòduls que ha aprovat arriben a aquest percentatge de les hores dels seus mòduls, i que repeteixi si no hi arriben.
+
 ---
 
 [← Tornar a l'índex del cap d'estudis](index.md)

@@ -195,6 +195,36 @@ class TestMinuteBoardDecisions(TransactionCase):
         with self.assertRaises(ValidationError):
             self._board_line(self.final_session).decision = 'repeat_risk'
 
+    def test_last_course_decision_proposed_from_the_grades(self):
+        # RA1 graded 4 and RA2 not graded: the only module is failed.
+        line = self._board_line(self.final_session)
+        self.assertEqual((line.decision, line.recommended_subject_ids), ('repeat', self.subject))
+        # Everything passed and the grades read again: graduates, even over the tutor's own choice.
+        line.decision = 'dropout'
+        self.final_session.grade_outcome_line_ids.sudo().write({'score': 7, 'is_scored': True})
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual(line.decision, 'graduate')
+        self.assertFalse(line.recommended_subject_ids)
+
+    def test_promotion_proposed_from_the_hours_passed(self):
+        self._second_year()
+        self.subject.sudo().internal_hours = 60
+        line = self._board_line(self.final_session)
+        # 0 of 60 hours passed, below the default 60%: repeats, with the module to take again.
+        self.assertEqual((line.decision, line.recommended_subject_ids), ('repeat', self.subject))
+        self.env['ems.board_settings_wizard'].with_user(self.head_of_studies).create({'promotion_rate': 0}).action_save()
+        self.assertEqual(self.env.company.ems_board_promotion_rate, 0)
+        line.minute_id.action_board_refresh_grades()
+        # 0% reaches a 0% rate: promotes, still with the failed module to take again.
+        self.assertEqual((line.decision, line.recommended_subject_ids), ('promote', self.subject))
+
+    def test_only_the_head_of_studies_changes_the_board_settings(self):
+        wizard = self.env['ems.board_settings_wizard'].with_user(self.tutor_user)
+        with self.assertRaises(AccessError):
+            wizard.create({'promotion_rate': 50}).action_save()
+        with self.assertRaises(ValidationError):
+            self.env['ems.board_settings_wizard'].with_user(self.head_of_studies).create({'promotion_rate': 120})
+
     def test_recommended_enrollment_filled_with_the_failed_modules(self):
         # RA1 graded 4 and RA2 not graded: the module has no passing final grade.
         line = self._board_line(self.final_session)

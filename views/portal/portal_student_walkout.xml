@@ -77,11 +77,15 @@
                 <form action="/my/vagues/nova" method="post" enctype="multipart/form-data" class="ems-loading-form">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <div class="mb-3">
-                        <label class="form-label" for="walkout_date">Walkout day</label>
-                        <input type="date" class="form-control w-auto" id="walkout_date" name="walkout_date"
-                               t-att-min="first_day" t-att-max="last_day" required="required"/>
-                        <div t-if="first_day &lt;= last_day" class="form-text o_ems_walkout_days">
-                            If you propose it now, the walkout can be on a school day within these dates: <span t-esc="first_day" t-options="{'widget': 'date'}"/> - <span t-esc="last_day" t-options="{'widget': 'date'}"/>. School days it can be proposed ahead, at most: <t t-esc="calendar['advance_days']"/>.
+                        <label class="form-label" for="walkout_date_picker">Walkout day</label>
+                        <!-- Odoo's date picker, so that only the days it can be for are clickable
+                             (walkout_split.js); the day travels in the hidden field. -->
+                        <input type="text" class="form-control w-auto cursor-pointer" id="walkout_date_picker"
+                               t-att-data-days="days_json" t-att-disabled="not days" autocomplete="off"
+                               required="required"/>
+                        <input type="hidden" id="walkout_date" name="walkout_date"/>
+                        <div t-if="days" class="form-text o_ems_walkout_days">
+                            If you propose it now, the walkout can be on a school day within these dates: <span t-esc="days[0]" t-options="{'widget': 'date'}"/> - <span t-esc="days[-1]" t-options="{'widget': 'date'}"/>. School days it can be proposed ahead, at most: <t t-esc="calendar['advance_days']"/>.
                         </div>
                         <div t-else="" class="alert alert-warning mt-2">No day can be proposed now: ask your group's tutor.</div>
                     </div>

@@ -136,7 +136,7 @@ ahead (`_ems_last_walkout_day()`: that school day after today). School days, not
 purpose: with 14 natural days, the first three or four school days after the Christmas break could
 never be proposed (by the time they were within reach, no school day was left to vote and join).
 Farther days are refused by `_ems_request_calendar()` saying from when they can be proposed
-(`_ems_first_proposal_date()`), and the form's date picker stops at the last one. If the settings
+(`_ems_first_proposal_date()`), and the form's calendar offers no later day. If the settings
 leave no possible day within it (e.g. many class hours of joining with school hours), the form says
 so, no refusal promises another day and the example in the settings warns about it.
 
@@ -144,6 +144,11 @@ so, no refusal promises another day and the example in the settings warns about 
 longer hold both minimums; the message gives how the notice is counted, **until when the proposal
 could have been made** for that day (`_ems_last_proposal_moment()`, the same bisection, only on this
 path) and the first day still possible (`_ems_first_walkout_day()`, also the form's minimum date).
+
+**The day (portal).** The form uses Odoo's own date picker (the `datetime_picker` service) instead of
+the browser's native one, which cannot be styled nor grey days out: only the days of
+`_ems_walkout_days()` (school days from the first possible one to the maximum advance) are enabled and
+clickable; the chosen one travels in a hidden `walkout_date` field.
 
 **The slider (portal).** Once the delegate picks the day, `/my/vagues/nova/calendari` (JSON, only
 for who may propose) returns `_ems_portal_slider()`: the positions the vote may end at, from

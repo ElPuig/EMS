@@ -47,7 +47,7 @@ The centre decides these limits, how the hours are counted (it can also count on
 ## Proposing the vote (delegate or sub-delegate)
 
 1. On the portal, open **Student walkouts** (card on the home page, or in the top bar) and click **Propose a walkout**.
-2. Choose the **Walkout day**. It must be a school day, and no earlier than the first day the form tells you.
+2. Choose the **Walkout day**. The calendar only lets you click the days the proposal can be for; the others are greyed out.
 3. Under **How long the group votes**, which appears once you pick the day, the bar shows all the time available: the vote in yellow and joining in green. Drag the border between the two colours (or use the **−** and **+** buttons) to make the vote last more or fewer hours: the shorter it is, the more time there is to join. It stays within the limits. Below you see the hours and the end of each phase, and when the minute is sent to the Head of Studies and with what notice: that deadline cannot be stretched.
 4. Write the **Reason**: why the group does not want to attend class that day (for instance "For an accessible, quality public education for everyone"). It shows in the whole group's banners and emails.
 5. Attach the **Supporting document** (one or more files): the call of a students' union, the minute of the group's assembly or any document that explains the decision.

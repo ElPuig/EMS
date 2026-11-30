@@ -637,6 +637,13 @@ class EmsStudentWalkout(models.Model):
         return ahead[:calendar['advance_days']][-1] if ahead else False
 
     @api.model
+    def _ems_walkout_days(self, calendar):
+        """The days a proposal with this calendar can be for: the school days from the first one both phases
+        fit before, to the latest the maximum advance allows (later days only have more time)."""
+        first, last = self._ems_first_walkout_day(calendar), self._ems_last_walkout_day(calendar)
+        return sorted(calendar['plan']['school_days'](first, last)) if first and first <= last else []
+
+    @api.model
     def _ems_first_proposal_date(self, calendar, day):
         """The first date a walkout on `day` can be proposed on, by the maximum advance."""
         school_days = sorted(calendar['plan']['school_days'](day - timedelta(days=366), day))

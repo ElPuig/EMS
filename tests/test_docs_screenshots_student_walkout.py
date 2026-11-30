@@ -11,7 +11,6 @@ docs/assets/{families,tutors,head_of_studies}/ by hand afterwards. Fictitious pe
 """
 from datetime import timedelta
 
-from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
 from .common import DocsScreenshotMixin, create_role_user, mock_outgoing_email
@@ -66,11 +65,10 @@ class TestDocsScreenshotsStudentWalkout(DocsScreenshotMixin, HttpCase):
 
     def test_capture_portal(self):
         # Issue #839: with a day chosen, so that the slider that splits the time shows.
-        day = fields.Date.to_string(self.today + timedelta(days=14))
         self._capture('/my/vagues/nova', '.o_ems_portal_walkout_new', 'walkout-portal-new.png',
-                      login=self._login(self.delegate), wait_for='#walkout_date',
-                      run=f"const day = document.querySelector('#walkout_date'); day.value = '{day}'; "
-                          "day.dispatchEvent(new Event('change', {bubbles: true}))",
+                      login=self._login(self.delegate), wait_for='#walkout_date_picker',
+                      run="document.querySelector('#walkout_date_picker').click(); setTimeout(() => document"
+                          ".querySelectorAll('.o_datetime_picker .o_date_item_cell:not([disabled])')[6].click(), 1000)",
                       wait_after='.o_ems_walkout_split:not(.d-none)')
         self._capture(f'/my/vagues/{self.voting.id}', '.o_ems_portal_walkout', 'walkout-portal-vote.png',
                       login=self._login(self.classmate))

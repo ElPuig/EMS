@@ -1,4 +1,7 @@
+import json
 from datetime import timedelta
+
+from lxml import etree
 
 from odoo import fields
 from odoo.http import Request
@@ -36,7 +39,7 @@ class TestPortalStudentWalkout(HttpCase):
         self.assertIn('o_ems_walkout_calendar', form.text)
         self.assertIn('Each phase starts when its email reaches the group', form.text)
         walkout_date = self.today + timedelta(days=7)
-        self.assertIn(f'min="{fields.Date.to_string(self.today + timedelta(days=4))}"', form.text)
+        self.assertIn(f'data-days="[&#34;{fields.Date.to_string(self.today + timedelta(days=4))}&#34;', form.text)
         self.assertIn('o_ems_walkout_slider', form.text)
         response = self._post('/my/vagues/nova', walkout_date=fields.Date.to_string(walkout_date), notes='Union',
                               files=[('union_call', ('call.pdf', PDF, 'application/pdf'))])
@@ -46,11 +49,15 @@ class TestPortalStudentWalkout(HttpCase):
         self.assertEqual(walkout.attachment_ids.mapped('name'), ['call.pdf'])
 
     def test_the_form_limits_how_far_ahead(self):
-        """Issue #839: the date picker stops at the maximum advance, and the server keeps it."""
+        """Issue #839: the calendar offers only the school days from the first possible one to the maximum
+        advance, and the server keeps it."""
         self.env.company.walkout_max_advance_days = 10
         self._login(self.delegate)
-        form = self.url_open('/my/vagues/nova').text
-        self.assertIn(f'max="{fields.Date.to_string(self.today + timedelta(days=14))}"', form)
+        page = etree.fromstring(self.url_open('/my/vagues/nova').text, etree.HTMLParser())
+        days = json.loads(page.xpath("//input[@id='walkout_date_picker']/@data-days")[0])
+        # Friday, and the whole of the next two weeks' weekdays up to the second Monday.
+        self.assertEqual(days, [fields.Date.to_string(self.today + timedelta(days=offset))
+                                for offset in (4, 7, 8, 9, 10, 11, 14)])
         response = self._post('/my/vagues/nova', walkout_date=fields.Date.to_string(self.today + timedelta(days=15)),
                               notes='Union', files=[('union_call', ('call.pdf', PDF, 'application/pdf'))])
         self.assertIn('error=1', response.url)

@@ -49,3 +49,14 @@
         }
     }
 }
+
+// Odoo's date picker on the portal (the walkout day): a hand over the days that can be picked, which
+// the frontend assets do not give them, and not over the others.
+.o_datetime_picker .o_date_item_cell {
+    cursor: pointer !important;
+
+    // A div, so no :disabled for it: the attribute.
+    &[disabled] {
+        cursor: default !important;
+    }
+}

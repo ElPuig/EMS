@@ -113,13 +113,23 @@ registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_ems_portal_walkout_new #walkout_date",
-            content: "A week after the first possible day",
+            trigger: ".o_ems_portal_walkout_new #walkout_date_picker",
+            content: "Open the calendar",
+            run: "click",
+        },
+        {
+            // A disabled element is never a trigger: the days off are looked up from an allowed one.
+            trigger: ".o_datetime_picker .o_date_item_cell:not([disabled])",
+            content: "Weekends cannot be picked, nor do they look clickable; the days that can, do",
             run() {
-                const day = new Date(`${this.anchor.min}T12:00:00Z`);
-                day.setUTCDate(day.getUTCDate() + 7);
-                this.anchor.value = day.toISOString().slice(0, 10);
-                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+                const open = document.querySelectorAll(".o_datetime_picker .o_date_item_cell:not([disabled])");
+                const off = document.querySelector(".o_datetime_picker .o_date_item_cell[disabled]");
+                const cursor = (cell) => getComputedStyle(cell).cursor;
+                if (!off || cursor(off) !== "default" || cursor(open[0]) !== "pointer") {
+                    throw new Error(`Cursors: ${off && cursor(off)} on a day off, ${cursor(open[0])} on a day`);
+                }
+                // The seventh possible day: far enough for the longest vote.
+                open[6].click();
             },
         },
         {

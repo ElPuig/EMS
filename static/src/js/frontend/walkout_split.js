@@ -1,11 +1,13 @@
 /** @odoo-module **/
 
+import { deserializeDate, serializeDate } from "@web/core/l10n/dates";
 import { rpc } from "@web/core/network/rpc";
 import publicWidget from "@web/legacy/js/public/public_widget";
 
 /**
- * Issue #839: the new student walkout proposal's form (/my/vagues/nova). Once the walkout day is
- * chosen, a bar shows the whole time available (up to the last moment that keeps the notice) to
+ * Issue #839: the new student walkout proposal's form (/my/vagues/nova). The walkout day is picked
+ * on Odoo's date picker, where only the days the proposal can be for are clickable. Once chosen, a
+ * bar shows the whole time available (up to the last moment that keeps the notice) to
  * scale, and a slider lying over it moves the border between the group vote and the joining, from the
  * least to the most hours the vote may last; two buttons move it one position, for a finger. The
  * server gives the positions and the one it starts at, and keeps the choice within them again when
@@ -14,15 +16,36 @@ import publicWidget from "@web/legacy/js/public/public_widget";
 publicWidget.registry.EmsWalkoutSplit = publicWidget.Widget.extend({
     selector: ".o_ems_portal_walkout_new",
     events: {
-        "change #walkout_date": "_onDayChange",
         "input .o_ems_walkout_slider": "_onSlide",
         "click .o_ems_walkout_step": "_onStep",
     },
 
     start() {
-        // Coming back to the page, the browser may keep the day already chosen.
-        this._onDayChange();
+        this._enableDayPicker();
         return this._super(...arguments);
+    },
+
+    _enableDayPicker() {
+        const input = this.el.querySelector("#walkout_date_picker");
+        const days = JSON.parse(input.dataset.days);
+        if (!days.length) {
+            return;
+        }
+        const allowed = new Set(days);
+        this.call("datetime_picker", "create", {
+            target: input,
+            pickerProps: {
+                type: "date",
+                value: false,
+                minDate: deserializeDate(days[0]),
+                maxDate: deserializeDate(days[days.length - 1]),
+                isDateValid: (day) => allowed.has(serializeDate(day)),
+            },
+            onApply: (value) => {
+                this.el.querySelector("#walkout_date").value = value ? serializeDate(value) : "";
+                this._onDayChange();
+            },
+        }).enable();
     },
 
     async _onDayChange() {

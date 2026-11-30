@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+import json
+
 from odoo import fields, http
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.exceptions import UserError
@@ -90,12 +92,14 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
         Walkout = request.env['ems.student_walkout'].sudo()
         # What does not depend on the walkout day; the length of the vote is asked for once it is chosen.
         calendar = Walkout._ems_projected_calendar(partner._ems_walkout_opener_groups())
+        days = Walkout._ems_walkout_days(calendar)
         return self._ems_render('ems.portal_student_walkout_new', {
             'group': group,
             'calendar': calendar,
             'vote_start': Walkout.format_local_datetime(calendar['vote_start']),
-            'first_day': fields.Date.to_string(Walkout._ems_first_walkout_day(calendar)),
-            'last_day': fields.Date.to_string(Walkout._ems_last_walkout_day(calendar)),
+            # The only days the calendar lets the delegate pick.
+            'days': days,
+            'days_json': json.dumps([fields.Date.to_string(day) for day in days]),
             'count_description': Walkout._ems_count_description(calendar['plan']['rule']),
         }, **kwargs)
 

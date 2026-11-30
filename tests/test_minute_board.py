@@ -1,7 +1,7 @@
 import re
 from datetime import date, timedelta
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 from .common import create_role_employee, create_role_user, next_student_id
@@ -151,3 +151,216 @@ class TestMinuteBoard(TransactionCase):
         Lines = self.env['ems.minute.board.student']
         self.assertTrue(Lines.with_user(self.tutor_user).search([('minute_id', '=', minute.id)]))
         self.assertFalse(Lines.with_user(self.other_teacher_user).search([('minute_id', '=', minute.id)]))
+
+
+class TestMinuteBoardDecisions(TransactionCase):
+    """Issue #881: the board's decision per student (3rd evaluation and second sitting), the second
+    sitting's students, and where the decision goes (enrollment proposal, course transition,
+    academic record)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        build_claim_fixture(cls)
+        cls.board_type = cls.env.ref('__import__.minute_type_board')
+        cls.course = cls.env.company.current_course_id
+        cls.final_session = cls._session('4')
+
+    @classmethod
+    def _session(cls, grade_round):
+        session = cls.env['ems.grade_session'].create({
+            'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': grade_round, 'teacher_id': cls.teacher.id})
+        session.fill_students()
+        return session
+
+    def _second_year(self):
+        return self.env['ems.group'].create({
+            'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
+
+    def _minute(self, session):
+        session.with_user(self.head_of_studies).write({'state': 'board'})
+        return self.env['ems.minute'].search([('type_id', '=', self.board_type.id), ('group_id', '=', self.group.id),
+                                              ('grade_round', '=', session.round)])
+
+    def _board_line(self, session):
+        return self._minute(session).board_student_ids.filtered(lambda line: line.student_id == self.student)
+
+    def _pass_everything(self):
+        (self.line1 | self.line2).write({'score': 7, 'is_scored': True})
+
+    def test_decisions_offered_per_round_and_course(self):
+        self.assertFalse(self._board_line(self.grade_session).allowed_decisions)
+        self.assertEqual(self._board_line(self._session('2')).allowed_decisions, 'repeat_risk,graduate_expected')
+        third = self._board_line(self._session('3'))
+        final = self._board_line(self.final_session)
+        # The group is the study's last course: its students graduate.
+        self.assertEqual((third.allowed_decisions, final.allowed_decisions), ('graduate,repeat', 'graduate,repeat'))
+        self._second_year()
+        final.invalidate_recordset(['allowed_decisions'])
+        self.assertEqual(final.allowed_decisions, 'promote,repeat')
+
+    def test_a_decision_of_another_round_is_refused(self):
+        with self.assertRaises(ValidationError):
+            self._board_line(self.grade_session).decision = 'repeat'
+        with self.assertRaises(ValidationError):
+            self._board_line(self.final_session).decision = 'repeat_risk'
+
+    def test_third_evaluation_decides_only_who_passed_everything(self):
+        third = self._session('3')
+        # RA1 failed: the student goes to the second sitting, nothing is proposed yet.
+        self.assertFalse(self._board_line(third).decision)
+        self.env['ems.grade_outcome_line'].sudo().search([('grade_session_id', '=', third.id)]).write(
+            {'score': 7, 'is_scored': True})
+        third.with_user(self.head_of_studies).write({'state': 'open'})
+        line = self._board_line(third)
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual(line.decision, 'graduate')
+        self._second_year()
+        line.invalidate_recordset(['allowed_decisions'])
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual(line.decision, 'promote')
+
+    def test_second_sitting_only_for_the_modules_pending(self):
+        # RA1 failed: the student sits the module; the failed outcome starts ungraded.
+        self.assertFalse(self.final_session.grade_outcome_line_ids.filtered('is_scored'))
+        self._pass_everything()
+        self.final_session.unlink()
+        session = self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4', 'teacher_id': self.teacher.id,
+            'claim_date_from': date.today(), 'claim_date_to': date.today()})
+        session.fill_students()
+        self.assertFalse(session.grade_subject_line_ids)
+        # Nobody left to sit it: the second sitting's board does not list the student.
+        session.with_user(self.head_of_studies).write({'state': 'board'})
+        minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '4')])
+        self.assertFalse(minute.board_student_ids)
+
+    def test_the_wizard_leaves_no_second_sitting_nobody_sits(self):
+        self._pass_everything()
+        self.final_session.unlink()
+        wizard = self.env['ems.grade_session_wizard'].with_user(self.head_of_studies).create({
+            'mode': 'study', 'study_ids': [(6, 0, self.study.ids)],
+            'claim_date_from': date.today(), 'claim_date_to': date.today()})
+        wizard.round = '4'
+        # The only module was passed by its only student: no session, nothing created.
+        with self.assertRaises(UserError):
+            wizard.action_create_sessions()
+        self.assertFalse(self.env['ems.grade_session'].search([('group_id', '=', self.group.id), ('round', '=', '4')]))
+
+    def test_a_module_not_sat_counts_nothing_but_still_fails(self):
+        # The student did not sit the second sitting (no outcome graded in it): the board counts
+        # only what was sat, and the module is still pending.
+        line = self._board_line(self.final_session)
+        self.assertEqual((line.passed_count, line.evaluated_count), (0, 0))
+        self.assertEqual(line.decision, 'repeat')
+
+    def test_last_course_decision_proposed_from_the_grades(self):
+        line = self._board_line(self.final_session)
+        self.assertEqual(line.decision, 'repeat')
+        # Everything passed and the grades read again: graduates.
+        self.final_session.grade_outcome_line_ids.sudo().write({'score': 7, 'is_scored': True})
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual(line.decision, 'graduate')
+
+    def test_the_outcomes_alone_pass_a_module(self):
+        # Every outcome at 5 or more passes the module, as in the academic record, even without a
+        # final grade (the external part, the work placement, never fails a module).
+        self.final_session.planning_id.write({'internal_ponderation': 90.0, 'external_ponderation': 10.0})
+        self.final_session.grade_outcome_line_ids.sudo().write({'score': 6, 'is_scored': True})
+        self.assertEqual(self._board_line(self.final_session).decision, 'graduate')
+
+    def test_no_proposal_without_grades(self):
+        self.final_session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student).sudo().unlink()
+        self.line1.sudo().unlink()
+        self.line2.sudo().unlink()
+        self.assertFalse(self._board_line(self.final_session).decision)
+
+    def test_promotion_proposed_from_the_hours_passed(self):
+        self._second_year()
+        self.subject.sudo().internal_hours = 60
+        line = self._board_line(self.final_session)
+        # 0 of 60 hours passed, below the default 60%: repeats.
+        self.assertEqual(line.decision, 'repeat')
+        self.env['ems.board_settings_wizard'].with_user(self.head_of_studies).create({'promotion_rate': 0}).action_save()
+        self.assertEqual(self.env.company.ems_board_promotion_rate, 0)
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual(line.decision, 'promote')
+
+    def test_only_the_head_of_studies_changes_the_board_settings(self):
+        wizard = self.env['ems.board_settings_wizard'].with_user(self.tutor_user)
+        with self.assertRaises(AccessError):
+            wizard.create({'promotion_rate': 50}).action_save()
+        with self.assertRaises(ValidationError):
+            self.env['ems.board_settings_wizard'].with_user(self.head_of_studies).create({'promotion_rate': 120})
+
+    def test_dropout_is_a_mark_apart(self):
+        line = self._board_line(self.final_session)
+        line.dropout = True
+        # Not a decision: the decision, and so the enrollment proposal, stay; reading the grades
+        # again keeps the mark.
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual((line.decision, line.dropout), ('repeat', True))
+
+    def test_academic_record_keeps_the_decision(self):
+        self._board_line(self.final_session).decision = 'repeat'
+        record = self.env['ems.student.year_record'].sudo()._generate_one(self.student, self.course)
+        self.assertEqual(record.board_decision, 'repeat')
+
+    def test_the_second_sitting_decision_prevails_over_the_third_evaluation(self):
+        self._board_line(self._session('3')).decision = 'graduate'
+        self._board_line(self.final_session).decision = 'repeat'
+        decisions = self.env['ems.minute.board.student']._ems_final_decisions(self.student, self.course)
+        self.assertEqual(decisions[self.student.id].decision, 'repeat')
+
+    def _templates(self):
+        self.env.company.enrollment_course_id = self.env['ems.course'].create({'start': 2098, 'end': 2099})
+        tutorship, other = self.env['ems.subject'].create([
+            {'code': 'TGCTUT', 'acronym': 'TGCT', 'name': 'Claim Tutorship', 'is_tutorship': True,
+             'study_ids': [(4, self.study.id)]},
+            {'code': 'TGCOTH', 'acronym': 'TGCO', 'name': 'Claim Other Subject', 'study_ids': [(4, self.study.id)]},
+        ])
+        template = self.env['sale.order.template'].create({
+            'name': 'Claim Template C1', 'ems_study_id': self.study.id, 'study_year': 1,
+            'sale_order_template_line_ids': [(0, 0, {'product_id': subject.product_id.id})
+                                             for subject in (tutorship, self.subject, other)]})
+        self.env['sale.order.template'].create({'name': 'Claim Template C2', 'ems_study_id': self.study.id, 'study_year': 2})
+        self._second_year()
+        return template, tutorship, other
+
+    def test_enrollment_proposal_follows_the_decision(self):
+        template, tutorship, other = self._templates()
+        self.assertEqual(self._board_line(self.final_session).decision, 'repeat')
+        wizard = self.env['ems.enrollment_proposal_wizard'].with_context(active_ids=self.student.ids).create({})
+        self.assertEqual(wizard.template_id, template)
+        self.assertTrue(wizard.board_decision_info)
+        wizard.action_create_enrollments()
+        order = self.env['sale.order'].search([('partner_id', '=', self.student.id)])
+        # Repeats: only the module pending, plus the tutorship.
+        self.assertEqual(order.order_line.product_id & (tutorship | self.subject | other).product_id,
+                         (tutorship | self.subject).product_id)
+
+    def test_enrollment_proposal_generated_from_the_minute(self):
+        __, tutorship, __ = self._templates()
+        line = self._board_line(self.final_session).with_user(self.tutor_user)
+        action = line.action_board_enrollment_proposal()
+        order = self.env['sale.order'].search([('partner_id', '=', self.student.id)])
+        self.assertEqual(len(order), 1)
+        self.assertEqual(action['url'], f'/odoo/action-ems.action_ems_enrollments/{order.id}')
+        self.assertEqual(order.order_line.product_id & (tutorship | self.subject).product_id,
+                         (tutorship | self.subject).product_id)
+        # Pressed again, it opens the same enrollment.
+        line.invalidate_recordset(['enrollment_order_id'])
+        self.assertEqual(line.action_board_enrollment_proposal()['url'], action['url'])
+        self.assertEqual(len(self.env['sale.order'].search([('partner_id', '=', self.student.id)])), 1)
+
+    def test_transition_warns_when_the_enrollment_contradicts_the_decision(self):
+        group2 = self._second_year()
+        line = self._board_line(self.final_session)
+        line.decision = 'repeat'
+        wizard = self.env['ems.course_transition_wizard'].new({
+            'source_course_id': self.course.id, 'study_ids': [(6, 0, self.study.ids)]})
+        order = self.env['sale.order'].new({'partner_id': self.student.id, 'ems_study_id': self.study.id,
+                                            'ems_group_id': group2.id})
+        self.assertEqual(len(wizard._board_mismatches({self.student.id: order})), 1)
+        order.ems_group_id = self.group
+        self.assertEqual(wizard._board_mismatches({self.student.id: order}), [])

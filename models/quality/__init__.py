@@ -15,3 +15,4 @@ from . import minute
 from . import minute_line
 from . import employee_public
 from . import minute_board
+from . import board_settings_wizard

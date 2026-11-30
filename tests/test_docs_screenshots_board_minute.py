@@ -1,0 +1,108 @@
+"""Screenshots of the evaluation board minute's manual (tutors/board-minute.md, issues #880 and
+#881), with invented people and data.
+
+Run with the raw tag (a '-standard' class does not match the bare class-name shorthand):
+odoo -d ems --test-enable --test-tags='*/ems:TestDocsScreenshotsBoardMinute' --stop-after-init
+PNGs land in /tmp/ems_doc_screenshots (EMS_SCREENSHOT_DIR); copy them into docs/assets/tutors/.
+"""
+
+from odoo.tests.common import HttpCase, tagged
+
+from .common import (DocsScreenshotMixin, create_head_of_studies_branch, create_level_study, create_role_employee,
+                     create_role_user, mock_outgoing_email, next_student_id)
+
+
+@tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
+class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        mock_outgoing_email(cls)
+        cls.tutor_user = create_role_user(cls, 'tutor', 'doc_shot_board_tutor', lang='ca_ES', tz='Europe/Madrid',
+                                          name='Tutora Exemple')
+        cls.tutor = create_role_employee(cls, cls.tutor_user, name='0000 Tutora Exemple')
+        create_head_of_studies_branch(cls, 'DOCBRD', cls.tutor)
+        cls.level, cls.study = create_level_study(cls, 'DOCBRD', level={'name': 'Formació professional (exemple)'}, study={
+            'code': 'DOCBRD01', 'acronym': 'DAMX', 'name': "Desenvolupament d'aplicacions (exemple)"})
+        cls.group = cls.env['ems.group'].create({
+            'course': 1, 'acronym': 'A', 'level_id': cls.level.id, 'study_id': cls.study.id, 'tutor_id': cls.tutor.id})
+        # A 2nd year exists: the 1st year's students promote instead of graduating.
+        cls.env['ems.group'].create({'course': 2, 'acronym': 'A', 'level_id': cls.level.id, 'study_id': cls.study.id})
+        cls.subjects = cls.env['ems.subject'].create([
+            {'code': 'DOCBRDS%d' % n, 'acronym': acronym, 'name': name, 'study_ids': [(4, cls.study.id)], 'internal_hours': 99}
+            for n, (acronym, name) in enumerate([('BD', 'Bases de dades'), ('PR', 'Programació'), ('SI', 'Sistemes informàtics')])])
+        for subject in cls.subjects:
+            outcomes = cls.env['ems.outcome'].create([{
+                'code': '%s_%02dRA' % (subject.code, n), 'acronym': 'RA%d' % n, 'name': "Resultat d'aprenentatge %d" % n,
+                'subject_id': subject.id} for n in (1, 2, 3)])
+            cls.env['ems.planning'].create({
+                'study_id': cls.study.id, 'subject_id': subject.id, 'internal_ponderation': 100.0, 'external_ponderation': 0.0,
+                'planning_outcome_ids': [(0, 0, {'outcome_id': outcome.id, 'ponderation': 100.0 / 3}) for outcome in outcomes]})
+        names = [('Anna', 'Exemple Puig'), ('Biel', 'Exemple Soler'), ('Clara', 'Exemple Vidal'), ('Dani', 'Exemple Roca')]
+        cls.students = cls.env['res.partner'].create([{
+            'name': f'{first} {last}', 'firstname': first, 'lastname': last, 'contact_type': 'student',
+            'student_id': next_student_id(), 'birth_date': '2005-03-01', 'main_group_id': cls.group.id,
+            'email': f'{first.lower()}.exemple@example.com'} for first, last in names])
+        cls.env['ems.enrollment'].create([{'student_id': student.id, 'group_id': cls.group.id, 'subject_id': subject.id}
+                                          for student in cls.students for subject in cls.subjects])
+
+    def _round(self, grade_round, scores):
+        """Sessions of a round, graded from `scores` ({student index: [9 scores, 3 per module]}), moved to
+        the board by the Head of Studies: EMS creates its minute."""
+        sessions = self.env['ems.grade_session']
+        for subject in self.subjects:
+            session = sessions.create({'group_id': self.group.id, 'subject_id': subject.id, 'round': grade_round,
+                                       'teacher_id': self.tutor.id})
+            session.fill_students()
+            sessions |= session
+        for index, student in enumerate(self.students):
+            for line in sessions.grade_outcome_line_ids.filtered(lambda line: line.student_id == student):
+                position = self.subjects.ids.index(line.grade_session_id.subject_id.id) * 3 + int(line.outcome_id.acronym[2]) - 1
+                if not line.is_locked:
+                    line.write({'score': scores[index][position], 'is_scored': True})
+        sessions.with_user(self.head_of_studies).write({'state': 'board'})
+        return self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', grade_round)])
+
+    # The form scrolls inside its own container: a block below the first screen comes out blank
+    # unless it is brought to the top first (as in test_docs_screenshots_minutes).
+    SHOW_STUDENTS = ("(function () { var c = document.querySelector('.o-mail-Form-chatter'); if (c) { c.style.display = 'none'; } })();"
+                     "document.querySelector(\"div[name='block_board_students']\").scrollIntoView({block: 'start'})")
+
+    def _line(self, minute, index):
+        return minute.board_student_ids.filtered(lambda line: line.student_id == self.students[index])
+
+    def test_capture_board_minute(self):
+        # 2nd evaluation: the forecasts, a student who works and one who is leaving.
+        minute = self._round('2', {
+            0: [7, 6, 8, 6, 7, 5, 8, 7, 6], 1: [4, 5, 3, 6, 4, 5, 7, 6, 5],
+            2: [3, 2, 4, 4, 3, 5, 6, 4, 3], 3: [6, 7, 5, 8, 6, 7, 5, 6, 7]})
+        minute.board_difficulty_ids.filtered(lambda line: line.area == 'a').write({'diagnosis': 'fair', 'priority': 'high'})
+        minute.board_difficulty_ids.filtered(lambda line: line.area == 'c').write({'diagnosis': 'poor', 'priority': 'medium'})
+        values = [
+            {'decision': 'next_course', 'comments': 'Molt constant.', 'family_comment': 'Bon trimestre, continua així.'},
+            {'decision': 'repeat_risk', 'works': True, 'comments': 'Treballa a la tarda: costa seguir el ritme.',
+             'family_comment': "Cal reforçar Bases de dades i Programació."},
+            {'decision': 'repeat_risk', 'dropout': True, 'comments': "Ha comunicat que deixarà el cicle."},
+            {'decision': 'next_course', 'family_comment': 'Bona evolució.'},
+        ]
+        for index, vals in enumerate(values):
+            self._line(minute, index).write(vals)
+        url = '/odoo/action-ems.action_minute/%d' % minute.id
+        self._capture(url, "div[name='block_board_difficulties']", 'acta-junta-01-dificultats.png',
+                      login='doc_shot_board_tutor', wait_for="div[name='block_board_difficulties'] .o_data_row")
+        self._capture(url, "div[name='block_board_students']", 'acta-junta-02-alumnes.png',
+                      login='doc_shot_board_tutor', wait_for="div[name='block_board_students'] .o_data_row",
+                      run=self.SHOW_STUDENTS, wait_after="div[name='block_board_students']",
+                      viewport_width=1440, beyond_viewport=False)
+        # 3rd evaluation: EMS proposes "Promotes" to whoever passed everything; the tutor sets
+        # "Repeats" for one who did not, and both get the enrollment proposal button.
+        minute = self._round('3', {
+            0: [7, 6, 8, 6, 7, 5, 8, 7, 6], 1: [5, 5, 6, 6, 5, 5, 7, 6, 5],
+            2: [3, 2, 4, 4, 3, 5, 6, 4, 3], 3: [6, 7, 5, 8, 6, 7, 5, 6, 3]})
+        self._line(minute, 2).write({'decision': 'repeat', 'dropout': True})
+        self._capture('/odoo/action-ems.action_minute/%d' % minute.id, "div[name='block_board_students']",
+                      'acta-junta-03-decisions.png', login='doc_shot_board_tutor',
+                      wait_for="div[name='block_board_students'] button[name='action_board_enrollment_proposal']",
+                      run=self.SHOW_STUDENTS, wait_after="div[name='block_board_students']",
+                      viewport_width=1440, beyond_viewport=False)

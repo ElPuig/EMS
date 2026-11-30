@@ -234,13 +234,16 @@
                                 <!-- Everything recorded for each student at the board (developer, 2026-11-30): it is the minute. -->
                                 <h4>Students</h4>
                                 <table>
-                                    <thead><tr><th>Student</th><th>Outcomes passed</th><th>Outcomes evaluated</th><th>Works</th><th>Teaching team's comments</th><th>Tutor's comment for the family</th></tr></thead>
+                                    <t t-set="with_decision" t-value="doc.grade_round in ('2', '3', '4')"/>
+                                    <thead><tr><th>Student</th><th>Outcomes passed</th><th>Outcomes evaluated</th><th>Works</th><th t-if="with_decision">Board decision</th><th t-if="with_decision">Drops out</th><th>Teaching team's comments</th><th>Tutor's comment for the family</th></tr></thead>
                                     <tbody>
                                         <tr t-foreach="doc.board_student_ids" t-as="board_student">
                                             <td t-out="board_student.student_id.name"/>
                                             <td t-out="board_student.passed_count"/>
                                             <td t-out="board_student.evaluated_count"/>
                                             <td><t t-if="board_student.works">Yes</t></td>
+                                            <td t-if="with_decision"><span t-field="board_student.decision"/></td>
+                                            <td t-if="with_decision"><t t-if="board_student.dropout">Yes</t></td>
                                             <td style="white-space: pre-line;" t-out="board_student.comments or ''"/>
                                             <td style="white-space: pre-line;" t-out="board_student.family_comment or ''"/>
                                         </tr>

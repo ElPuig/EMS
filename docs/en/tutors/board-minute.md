@@ -13,7 +13,8 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 1. [Where you find it](#where-you-find-it)
 2. [What it already contains](#what-it-already-contains)
 3. [Completing it](#completing-it)
-4. [What the families see](#what-the-families-see)
+4. [The board's decisions](#the-boards-decisions)
+5. [What the families see](#what-the-families-see)
 
 ---
 
@@ -28,20 +29,62 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 - **Attendance**: the group's teaching team, as in a teaching team minute.
 - **Group difficulties**: the four areas (A. Prior knowledge and basic competences, B. Expectations and interests, C. Study techniques and habits, D. Behaviour), with the centre's usual **Tests** and **Teaching team's objectives** already written, for you to adapt to the group and complete the rest.
 - **Statistics**, calculated over the term (from the previous board, or from the start of the course): the students who withdrew, with the reason registered; how many students missed more than 25% of their hours; and how many have unjustified absences above 5% of their hours. They are calculated once, when the minute is created: correct them if needed.
-- **Students**: every student you tutor, with the **Outcomes passed** and **Outcomes evaluated** in this evaluation, from the grades. The table's footer shows the group's total, and **Statistics** shows the group's **Outcomes passed**, **Outcomes evaluated** and **Outcomes passed (%)**, always in step with the table.
+- **Students**: every student you tutor (in the second sitting, only those who sit it, that is, who have some module pending), with the **Outcomes passed** and **Outcomes evaluated** in this evaluation, from the grades. In the second sitting only what the student sat counts: a module they did not sit adds nothing. The table's footer shows the group's total, and **Statistics** shows the group's **Outcomes passed**, **Outcomes evaluated** and **Outcomes passed (%)**, always in step with the table.
 
 ---
 
 ## Completing it
 
 1. In **Group difficulties**, write for each area the **Tests** that detected it and the **Teaching team's objectives**, and choose the **Group result or diagnosis** (P: poor, F: fair, G: good, VG: very good) and the **Priority**.
+
+   ![The group's difficulties in the minute](../../assets/tutors/acta-junta-01-dificultats.png)
+
 2. In **Students**, tick **Works** for the students who work (the statistics count them) and write:
    - **Teaching team's comments**: what the board says about the student. They stay in the minute and are never shown to the student or the family.
    - **Tutor's comment for the family**: your general comment for the student and the family.
 3. If grades changed during the board, press **Update the outcomes from the grades**.
 4. Add the agreements and the follow-up of earlier ones, as in any minute, and press **Send for approval**.
 
-The minute's PDF includes everything recorded for each student: outcomes, **Works** and both comments.
+The minute's PDF includes everything recorded for each student: outcomes, **Works**, both comments and, from the 2nd evaluation on, the board's decision and **Drops out**.
+
+---
+
+## The board's decisions
+
+The 1st, 2nd and 3rd evaluations are the continuous evaluation (the course's first sitting). Only the students with some module pending at the 3rd evaluation reach the second sitting, and only for the modules they have pending.
+
+From the 2nd evaluation on, the **Students** table has a **Board decision** column. The dropdown only offers the options of that evaluation:
+
+| Evaluation | Options |
+|---|---|
+| 2nd | A forecast: **Possible repeater** or **Moves up to the 2nd year** (in the study's last course, **Can graduate**). |
+| 3rd and second sitting | The decision: **Promotes** (in the study's last course, **Gets the title**) or **Repeats**. |
+
+![The students' table in the 2nd evaluation: forecast, Drops out and comments](../../assets/tutors/acta-junta-02-alumnes.png)
+
+
+EMS proposes the decision from the grades when the minute is created and every time you press **Update the outcomes from the grades**:
+
+- **3rd evaluation:** only for the students who passed every module: **Gets the title** in the study's last course, **Promotes** in the other courses. The others have no decision: they go to the second sitting, where it is decided.
+- **Second sitting:** in the study's last course, **Gets the title** if the student passed everything and **Repeats** otherwise; in the other courses, **Promotes** if the hours of the passed modules reach the percentage the Head of Studies sets (60% by default) and **Repeats** otherwise. A module the student did not sit is still pending.
+
+A student with no module graded gets no proposal. You can change the decision, but updating the grades again calculates the proposal again and replaces your choice.
+
+**Drops out** is a box apart: tick it when you know the student is leaving the studies. The student keeps their decision and their enrollment proposal. It records nothing else: you process the withdrawal as usual (see [Expected withdrawal](withdrawal-expected.md)).
+
+### The enrollment proposal
+
+In the 3rd evaluation and in the second sitting, a student who **Promotes** or **Repeats** has a button with a document icon on their row (hovering it reads **Generate the enrollment proposal**). It creates the student's enrollment for the next course and opens it in a new tab:
+
+- **Repeats:** the same course, only with the modules pending, plus the tutorship and the fees.
+- **Promotes:** the whole next course, plus the modules pending.
+
+![The 3rd evaluation's decisions, with the enrollment proposal button](../../assets/tutors/acta-junta-03-decisions.png)
+
+
+In the enrollment that opens, the teaching team adds the other modules the student can take next course. Once it exists, the icon becomes an arrow (**Open the enrollment proposal**). The same rules apply when you propose the enrollment from **Enrollment proposals** (see [Enrollment proposals](propostes-matricula.md)).
+
+The decision of the student's last board (the second sitting's, or the 3rd evaluation's if they did not reach it) is kept in the student's academic record. It is printed in the minute's PDF, together with **Drops out**. It is not shown in the portal.
 
 ---
 

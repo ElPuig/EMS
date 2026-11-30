@@ -2507,6 +2507,7 @@ msgstr "Pot editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_enrollment_study_change_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_answer_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -3247,6 +3248,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3429,6 +3431,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3940,6 +3943,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -4453,6 +4457,7 @@ msgstr "Tràmit de matrícula {{ object.name }} curs {{ object.ems_course_id.nam
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact.py:0 model:ir.ui.menu,name:ems.menu_students_tutor model_terms:ir.ui.view,arch_db:ems.view_contact_list_tutor model_terms:ir.ui.view,arch_db:ems.view_applicant_list model_terms:ir.ui.view,arch_db:ems.view_enrollment_proposal_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__enrollment_order_id
 msgid "Enrollment proposal"
 msgstr "Propostes de matrícula"
 
@@ -5592,6 +5597,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__id
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6376,6 +6382,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6558,6 +6565,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -8927,6 +8935,7 @@ msgstr "Dissabte"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_bank_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_walkout_levels_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 msgid "Save"
 msgstr "Desar"
 
@@ -57660,8 +57669,8 @@ msgstr "Estat de l'avaluació"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__4
-msgid "Extraordinary evaluation"
-msgstr "Avaluació extraordinària"
+msgid "Second sitting"
+msgstr "Segona convocatòria"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_session__claim_date_from
@@ -58534,6 +58543,100 @@ msgid "Write the evaluation board minute"
 msgstr "Redacta l'acta de la junta d'avaluació"
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid "%(count)s student(s) have an enrollment for the incoming course that does not match the evaluation board's decision; the enrollment is what is applied: %(students)s."
+msgstr "%(count)s alumne(s) tenen una matrícula per al curs entrant que no coincideix amb la decisió de la junta d'avaluació; s'aplica la matrícula: %(students)s."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_board_student__decision
+msgid "A forecast in the 2nd evaluation; the decision in the 3rd evaluation and in the second sitting, which the enrollment proposal and the course transition use and the academic record keeps."
+msgstr "Una previsió a la 2a avaluació; la decisió a la 3a avaluació i a la segona convocatòria, que fan servir la proposta de matrícula i la transició de curs i que guarda l'expedient."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__allowed_decisions
+msgid "Allowed decisions"
+msgstr "Decisions permeses"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__decision
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__board_decision
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
+msgid "Board decision"
+msgstr "Decisió de la junta"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_student__decision__graduate_expected
+msgid "Can graduate"
+msgstr "Pot titular"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__dropout
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
+msgid "Drops out"
+msgstr "Abandona"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__board_decision_info
+msgid "Evaluation board"
+msgstr "Junta d'avaluació"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_student__decision__graduate
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__board_decision__graduate
+msgid "Gets the title"
+msgstr "Titula"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_student__decision__next_course
+msgid "Moves up to the 2nd year"
+msgstr "Passa a 2n"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_student__decision__repeat_risk
+msgid "Possible repeater"
+msgstr "Possible repetidor"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_student__decision__promote
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__board_decision__promote
+msgid "Promotes"
+msgstr "Promociona"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_student__decision__repeat
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__board_decision__repeat
+msgid "Repeats"
+msgstr "Repeteix"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid ""
+"The decision %(decision)s does not apply to this evaluation of %(student)s."
+msgstr ""
+"La decisió %(decision)s no correspon a aquesta avaluació de %(student)s."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_board_student__allowed_decisions
+msgid ""
+"The decisions this student's board offers, comma-separated (none in the 1st "
+"evaluation)."
+msgstr ""
+"Les decisions que ofereix la junta per a aquest alumne, separades per comes "
+"(cap a la 1a avaluació)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_enrollment_proposal_wizard__board_decision_info
+msgid "The evaluation board's decisions for the selected students: a student who repeats is enrolled only in the modules pending; one who promotes gets the next course's template plus the modules pending."
+msgstr "Les decisions de la junta d'avaluació per als alumnes seleccionats: un alumne que repeteix es matricula només dels mòduls pendents; un que promociona rep la plantilla del curs següent més els mòduls pendents."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_student_year_record__board_decision
+msgid "What the evaluation board decided for the student that course."
+msgstr "El que va decidir la junta d'avaluació per a l'alumne aquell curs."
+
+#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__diagnosis__poor
 msgid "P"
 msgstr "M"
@@ -58600,6 +58703,73 @@ msgstr "Textos per defecte de la junta"
 #: model_terms:ir.actions.act_window,help:ems.action_minute_board_difficulty_default
 msgid "The tests and the teaching team's objectives each new evaluation board minute starts with, per difficulty area. Each minute keeps its own copy, which the tutor adapts."
 msgstr "Les proves i els objectius de l'equip docent amb què comença cada acta de junta d'avaluació nova, per àrea de dificultat. Cada acta en conserva la seva còpia, que el tutor adapta."
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_board_settings_wizard
+#: model:ir.ui.menu,name:ems.menu_board_settings_wizard
+#: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
+msgid "Evaluation board settings"
+msgstr "Ajustos de la junta d'avaluació"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_board_settings_wizard
+msgid "Evaluation board settings."
+msgstr "Ajustos de la junta d'avaluació."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__promotion_rate
+#: model:ir.model.fields,field_description:ems.field_res_company__ems_board_promotion_rate
+msgid "Hours passed to promote (%)"
+msgstr "Hores aprovades per promocionar (%)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/board_settings_wizard.py:0
+msgid "Only the Head of Studies or an administrator can change the evaluation board settings."
+msgstr "Només el cap d'estudis o un administrador poden canviar els ajustos de la junta d'avaluació."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_board_settings_wizard__promotion_rate
+msgid "The second sitting's board proposes that a student of a course other than the study's last one promotes when the hours of the modules they passed reach this share of the hours of their modules, and that they repeat otherwise."
+msgstr "La junta de la segona convocatòria proposa que un alumne d'un curs que no és l'últim dels estudis promocioni quan les hores dels mòduls que ha aprovat arriben a aquest percentatge de les hores dels seus mòduls, i que repeteixi si no hi arriben."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/board_settings_wizard.py:0
+msgid "The percentage must be between 0 and 100."
+msgstr "El percentatge ha d'estar entre 0 i 100."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "%(study)s has no enrollment template for course %(course)s."
+msgstr "%(study)s no té cap plantilla de matrícula per al curs %(course)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "Only a student who promotes or repeats gets an enrollment proposal."
+msgstr "Només es genera una proposta de matrícula per a un alumne que promociona o repeteix."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "Generate the enrollment proposal"
+msgstr "Genera la proposta de matrícula"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "Open the enrollment proposal"
+msgstr "Obre la proposta de matrícula"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_board_student__enrollment_order_id
+msgid "The student's enrollment for the course being enrolled in, once proposed."
+msgstr "La matrícula de l'alumne per al curs que s'està matriculant, un cop proposada."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_board_student__dropout
+msgid "The tutor knows the student is leaving the studies. The student still gets an enrollment proposal; the withdrawal is processed as usual."
+msgstr "El tutor sap que l'alumne deixa els estudis. L'alumne igualment rep una proposta de matrícula; la baixa es tramita com sempre."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades

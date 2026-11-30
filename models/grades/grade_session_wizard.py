@@ -2,7 +2,7 @@
 
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
-from .grade_session import grade_round_selection, grade_state_selection
+from .grade_session import SECOND_SITTING, grade_round_selection, grade_state_selection
 
 class EmsGradeSessionWizard(models.TransientModel):
     _name = "ems.grade_session_wizard"
@@ -78,6 +78,10 @@ class EmsGradeSessionWizard(models.TransientModel):
                         "teacher_id": session_model._derive_teacher(group, subject).id,
                     })
                     session.fill_students()
+                    if self.round == SECOND_SITTING and not session.grade_subject_line_ids:
+                        # Every student passed the module in the continuous evaluation: nobody sits it.
+                        session.unlink()
+                        continue
                     created += session
 
         if not created:

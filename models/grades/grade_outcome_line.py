@@ -120,6 +120,34 @@ class EmsGradeOutcomeLine(models.Model):
             scores[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][line.grade_session_id.round] = line.score
         return scores
 
+    def _ems_subjects_passed(self):
+        """{(student id, subject id): passed} over these lines: a subject is passed when every one
+        of its outcomes resolves to 5 or more, each outcome's grade being its latest scored round's.
+        Only the outcomes count: a pending or failed work placement never fails a subject (the
+        student repeats the placement). The academic record's subject state and the evaluation
+        board's failed modules share this rule."""
+        scores = self._ems_scores_by_round()
+        passed = {}
+        for line in self:
+            key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
+            by_round = scores.get(key)
+            # round is a single-digit selection, so max() on the string is the latest scored round.
+            outcome_passed = bool(by_round) and by_round[max(by_round)] >= 5
+            passed[key[:2]] = passed.get(key[:2], True) and outcome_passed
+        return passed
+
+    @api.model
+    def _ems_subjects_passed_in(self, domain):
+        """{(student id, subject id): passed} over the outcome lines of `domain`
+        (_ems_subjects_passed), a subject convalidated in any of its subject lines of `domain`
+        counting as passed. `domain` only uses fields both line models have (student_id,
+        grade_session_id...). What the evaluation board and the second sitting's sessions read
+        (issue #881). Two searches. sudo: callers scope the domain to their students."""
+        passed = self.sudo().search(domain)._ems_subjects_passed()
+        for line in self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)]):
+            passed[(line.student_id.id, line.grade_session_id.subject_id.id)] = True
+        return passed
+
     def _ems_unchanged_from_earlier_round(self):
         """The scored lines of these whose grade is the one their outcome had in the latest earlier
         round that scored it (same student and subject): carried over, not evaluated again (issue

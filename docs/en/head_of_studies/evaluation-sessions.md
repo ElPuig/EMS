@@ -35,7 +35,7 @@ The sessions themselves are in **Planning and Grading → Grades → Evaluation 
 
 1. Open **Create grade sessions**.
 2. Choose the **Mode**: **By study** (one or more studies) or **By level** (every study of a level), and select them.
-3. **Round** is filled in for you: the next round after the last one created for those studies. The fourth one is the **extraordinary evaluation**.
+3. **Round** is filled in for you: the next round after the last one created for those studies. The fourth one is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations), and a module nobody has pending gets no session.
 4. Fill in **Claims from** and **Claims until**: the days students may claim a grade once it is published. Both are required.
 5. Press **Create sessions**.
 
@@ -100,6 +100,8 @@ During the claims period, students can claim a published grade from the portal. 
 The reasons teachers and tutors choose when denying a claim are in **Evaluation management → Claim denial reasons**: you can add, rename and reorder them, and archive the ones you do not use. Tick **Requires details** for a reason that needs an explanation, like **Others**.
 
 The texts every new evaluation board minute starts with in **Group difficulties** (the **Tests** and the **Teaching team's objectives** of each area) are in **Evaluation management → Evaluation board default texts**. If you change them, new minutes take them; existing ones keep their own, which the tutor adapts to each group.
+
+**Evaluation management → Evaluation board settings** holds the **Hours passed to promote (%)** (60% by default): in the second sitting's board, EMS proposes that a student of a course other than the last one promotes when the hours of the modules they passed reach this share of the hours of their modules, and that they repeat otherwise.
 
 ---
 

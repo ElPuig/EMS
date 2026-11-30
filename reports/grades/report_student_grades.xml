@@ -2,16 +2,8 @@
 <odoo>
     <data>
         <!-- Issue #878 (#271) - the student's grades, shared by the portal page (ems.portal_grades)
-             and its non-official PDF: one table per round, newest first, from
-             res.partner._ems_portal_grade_rounds(). -->
+             and its non-official PDF, from res.partner._ems_portal_grade_rounds(). -->
         <!-- The grade badges carry their colours inline: wkhtmltopdf ignores Bootstrap 5's text-bg-*. -->
-        <template id="student_grades_tables">
-            <t t-foreach="rounds" t-as="grade_round">
-                <t t-call="ems.student_grades_round"/>
-            </t>
-            <t t-call="ems.student_grades_legend"/>
-        </template>
-
         <!-- One round's table (grade_round: an entry of res.partner._ems_portal_grade_rounds()), also
              called on its own by the portal, which separates the current evaluation from the earlier
              ones (issue #879). -->
@@ -82,18 +74,36 @@
             <field name="print_report_name">'Grades - %s' % object.name</field>
         </record>
 
+        <template id="student_grades_pdf_heading">
+            <h1 style="font-size: 22px; margin-bottom: 2px;"><span t-field="student.name"/></h1>
+            <p class="text-muted mb-3">
+                <t t-if="student.main_group_id"><t t-out="student.main_group_id.name"/> - </t>Grades report, not an official document.
+            </p>
+        </template>
+
         <template id="report_student_grades">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="student">
                     <t t-call="web.external_layout">
                         <div class="page">
-                            <h1 style="font-size: 22px; margin-bottom: 2px;"><span t-field="student.name"/></h1>
-                            <p class="text-muted mb-3">
-                                <t t-if="student.main_group_id"><t t-out="student.main_group_id.name"/> - </t>Grades report, not an official document.
-                            </p>
                             <t t-set="rounds" t-value="student._ems_portal_grade_rounds()"/>
-                            <t t-if="rounds" t-call="ems.student_grades_tables"/>
-                            <p t-else="">No grades published yet.</p>
+                            <t t-set="claims" t-value="student._ems_portal_grade_claims()"/>
+                            <!-- Each evaluation on its own page, with its claims (Juan, 2026-11-30). -->
+                            <div t-foreach="rounds" t-as="grade_round" class="o_ems_grades_pdf_round"
+                                 t-att-style="None if grade_round_first else 'page-break-before: always;'">
+                                <t t-call="ems.student_grades_pdf_heading"/>
+                                <t t-call="ems.student_grades_round"/>
+                                <t t-set="round_claims" t-value="claims.filtered(lambda claim: claim.round == grade_round['round'])"/>
+                                <div t-if="round_claims" class="mb-3">
+                                    <h5>Grade claims</h5>
+                                    <t t-call="ems.portal_grade_claims_table"><t t-set="current" t-value="False"/></t>
+                                </div>
+                                <t t-call="ems.student_grades_legend"/>
+                            </div>
+                            <t t-if="not rounds">
+                                <t t-call="ems.student_grades_pdf_heading"/>
+                                <p>No grades published yet.</p>
+                            </t>
                         </div>
                     </t>
                 </t>

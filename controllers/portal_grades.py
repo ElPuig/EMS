@@ -28,7 +28,7 @@ class EmsPortalGradesController(CustomerPortal):
             'rounds': student._ems_portal_grade_rounds() if student else [],
             'claimable': Claim._ems_claimable_items(student, partner) if student else [],
             'can_claim': bool(student) and partner._ems_can_file_requests_for(student),
-            'claims': Claim.sudo().search([('student_id', '=', student.id)]) if student else Claim.browse(),
+            'claims': student._ems_portal_grade_claims() if student else Claim.browse(),
             'today': request.env['ems.datetime_utils'].get_local_today(),
             'claim_done': 'claimed' if kwargs.get('claimed') else ('escalated' if kwargs.get('escalated') else False),
             'claim_error': kwargs.get('error'),

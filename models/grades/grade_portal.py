@@ -25,6 +25,12 @@ class ResPartner(models.Model):
             [("student_id", "=", self.id), ("session_state", "in", PORTAL_GRADE_STATES)])
         return max(lines.grade_session_id.mapped("round"), default=False)
 
+    def _ems_portal_grade_claims(self):
+        """The student's grade claims (issue #879), for the portal and the grades' PDF, which show
+        them under their evaluation. sudo: scoped to this student."""
+        self.ensure_one()
+        return self.env["ems.grade_claim"].sudo().search([("student_id", "=", self.id)])
+
     def _ems_portal_grade_rounds(self):
         """The student's grades shown on the portal and in the non-official PDF (issue #878): one
         entry per round with a published or final session, newest first, each with its subjects

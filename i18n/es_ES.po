@@ -3212,6 +3212,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3392,6 +3393,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -3899,6 +3901,7 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5541,6 +5544,7 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__id
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__id
 msgid "ID"
 msgstr "ID"
 
@@ -6323,6 +6327,7 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -6503,6 +6508,7 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -57456,12 +57462,14 @@ msgstr "<strong>Comentario del tutor</strong>"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__a
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty_default__area__a
 msgid "A. Prior knowledge and basic competences"
 msgstr "A. Conocimientos previos y competencias básicas"
 
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__b
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty_default__area__b
 msgid "B. Expectations and interests"
 msgstr "B. Expectativas e intereses"
 
@@ -57474,18 +57482,21 @@ msgstr "Secciones de junta"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__c
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty_default__area__c
 msgid "C. Study techniques and habits"
 msgstr "C. Técnicas y hábitos de estudio"
 
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__d
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty_default__area__d
 msgid "D. Behaviour"
 msgstr "D. Comportamiento"
 
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__area model_terms:ir.ui.view,arch_db:ems.report_minute
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__area
 msgid "Difficulty"
 msgstr "Dificultad"
 
@@ -57620,6 +57631,7 @@ msgstr "Comentarios del equipo docente"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__objectives model_terms:ir.ui.view,arch_db:ems.report_minute
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__objectives
 msgid "Teaching team's objectives"
 msgstr "Objetivos del equipo docente"
 
@@ -57638,6 +57650,7 @@ msgstr "Trimestre hasta"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__tests model_terms:ir.ui.view,arch_db:ems.report_minute
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__tests
 msgid "Tests"
 msgstr "Pruebas"
 
@@ -57728,3 +57741,25 @@ msgstr "RA aprobados / evaluados"
 #: code:addons/ems/static/src/js/backend/board_students_field.js:0
 msgid "%(rate)s passed"
 msgstr "%(rate)s aprobados"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_minute_board_difficulty_default
+msgid "Default texts of an evaluation board's difficulty area."
+msgstr "Textos por defecto de un área de dificultad de la junta de evaluación."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_minute_board_difficulty_default_area_unique
+msgid "Each difficulty area has a single set of default texts."
+msgstr "Cada área de dificultad tiene un solo juego de textos por defecto."
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_minute_board_difficulty_default
+#: model:ir.ui.menu,name:ems.menu_minute_board_difficulty_default
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_board_difficulty_default_list
+msgid "Evaluation board default texts"
+msgstr "Textos por defecto de la junta"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_minute_board_difficulty_default
+msgid "The tests and the teaching team's objectives each new evaluation board minute starts with, per difficulty area. Each minute keeps its own copy, which the tutor adapts."
+msgstr "Las pruebas y los objetivos del equipo docente con los que empieza cada acta de junta de evaluación nueva, por área de dificultad. Cada acta conserva su copia, que el tutor adapta."

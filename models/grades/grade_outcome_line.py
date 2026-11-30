@@ -112,24 +112,28 @@ class EmsGradeOutcomeLine(models.Model):
         for line in self:
             line.display_name = "%s | %s" % (line.student_id.display_name or "", line.outcome_id.display_name or "")
 
+    def _ems_scores_by_round(self):
+        """{(student id, subject id, outcome id): {round: score}} over the scored lines of these:
+        what the carry-over into a new round and the claims' "carried over unchanged" both read."""
+        scores = defaultdict(dict)
+        for line in self.filtered("is_scored"):
+            scores[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][line.grade_session_id.round] = line.score
+        return scores
+
     def _ems_subjects_passed(self):
         """{(student id, subject id): passed} over these lines: a subject is passed when every one
         of its outcomes resolves to 5 or more, each outcome's grade being its latest scored round's.
         Only the outcomes count: a pending or failed work placement never fails a subject (the
         student repeats the placement). The academic record's subject state and the evaluation
         board's failed modules share this rule."""
-        latest = {}
+        scores = self._ems_scores_by_round()
+        passed = {}
         for line in self:
             key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
-            session_round = line.grade_session_id.round
-            if key not in latest:
-                latest[key] = (None, None)
-            if line.is_scored and (latest[key][0] is None or session_round > latest[key][0]):
-                latest[key] = (session_round, line.score)
-        passed = {}
-        for (student_id, subject_id, __), (session_round, score) in latest.items():
-            key = (student_id, subject_id)
-            passed[key] = passed.get(key, True) and session_round is not None and score >= 5
+            by_round = scores.get(key)
+            # round is a single-digit selection, so max() on the string is the latest scored round.
+            outcome_passed = bool(by_round) and by_round[max(by_round)] >= 5
+            passed[key[:2]] = passed.get(key[:2], True) and outcome_passed
         return passed
 
     @api.model
@@ -159,10 +163,7 @@ class EmsGradeOutcomeLine(models.Model):
             ("grade_session_id.round", "<", max(scored.grade_session_id.mapped("round"))),
             ("is_scored", "=", True),
         ])
-        scores = defaultdict(dict)
-        for line in earlier:
-            key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
-            scores[key][line.grade_session_id.round] = line.score
+        scores = earlier._ems_scores_by_round()
         unchanged = self.browse()
         for line in scored:
             by_round = scores.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})

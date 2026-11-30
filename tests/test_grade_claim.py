@@ -128,24 +128,44 @@ class TestGradeClaim(TransactionCase):
 
     def test_only_the_current_evaluation_can_be_claimed(self):
         """Once a later evaluation is published, the earlier one is history (Juan, 2026-11-30): its
-        grades can no longer be claimed nor its denied claims taken to the tutor, even inside its
-        claims period."""
-        self.line2.write({'score': 6, 'is_scored': True})
+        denied claims can no longer go to the tutor, and what it already graded cannot be claimed
+        again; only what the new evaluation grades for the first time."""
         self._publish()
         claim = self._file()
         claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_matches'), '')
-        self.assertIn(self.line2, [line for __, __, line, __ in self.Claim._ems_claimable_items(self.student, self.student)])
         second = self.env['ems.grade_session'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
             'claim_date_from': self.today, 'claim_date_to': self.today})
         second.fill_students()
+        # RA1 comes over with its 4 (graded in the 1st evaluation); RA2 is graded now.
+        second.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome2).write(
+            {'score': 6, 'is_scored': True})
         second.state = 'published'
         self.assertEqual(self.student._ems_portal_current_round(), '2')
-        self.assertEqual({session.round for session, *__ in self.Claim._ems_claimable_items(self.student, self.student)}, {'2'})
+        items = self.Claim._ems_claimable_items(self.student, self.student)
+        self.assertEqual([(session.round, kind, line.outcome_id) for session, kind, line, __ in items],
+                         [('2', 'outcome', self.outcome2)])
+        second_line1 = second.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome1)
         with self.assertRaises(UserError):
-            self._file(f'outcome-{self.line2.id}')
+            self._file(f'outcome-{second_line1.id}')
         with self.assertRaises(UserError):
             claim.ems_escalate_from_portal(self.student, 'The shared sheet says 6')
+
+    def test_grades_pdf_one_page_per_evaluation_with_its_claims(self):
+        """Juan, 2026-11-30: every evaluation on its own page, with the claims of that evaluation."""
+        self._publish()
+        self._file(reason='RA1 left out my second project')
+        second = self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
+        second.fill_students()
+        second.state = 'published'
+        html = self.env['ir.actions.report']._render_qweb_html('ems.report_student_grades', self.student.ids)[0].decode()
+        pages = html.split('o_ems_grades_pdf_round')[1:]
+        self.assertEqual(len(pages), 2)
+        self.assertIn('page-break-before: always', pages[1])
+        # Newest first: the claim, filed in the 1st evaluation, is on the second page only.
+        self.assertNotIn('o_ems_grade_claims_table', pages[0])
+        self.assertIn('o_ems_grade_claims_table', pages[1])
 
     def test_escalation_deadline_two_school_days_after_a_late_denial(self):
         self._publish()

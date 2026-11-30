@@ -45,6 +45,8 @@ class TestGradeClaimTour(HttpCase):
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
             'claim_date_from': self.today, 'claim_date_to': self.today})
         second.fill_students()
+        second.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome2).write(
+            {'score': 6, 'is_scored': True})
         second.state = 'published'
         self.authenticate('test_claim_student', 'test_claim_student')
         page = html.fromstring(self.url_open('/my/calificaciones').text)

@@ -127,7 +127,7 @@ Bajo la tabla, el **Comentario del tutor** es el comentario general del tutor pa
 
 Encima de cada tabla está el **plazo de reclamaciones** de esa evaluación.
 
-El botón **Descargar PDF (no oficial)** os da las mismas tablas en un PDF. No es un documento oficial.
+El botón **Descargar PDF (no oficial)** os da todas las evaluaciones en un PDF, cada una en una página con sus reclamaciones. No es un documento oficial.
 
 Las familias ven las notas del alumno que tienen seleccionado, también cuando solo las pueden consultar (véase [Cuando el alumno cumple 18 años](#cuando-el-alumno-cumple-18-años)).
 
@@ -137,7 +137,7 @@ Las familias ven las notas del alumno que tienen seleccionado, también cuando s
 
 Durante el **plazo de reclamaciones** de la evaluación actual, su bloque permite reclamar una nota. Las evaluaciones anteriores ya no se pueden reclamar. Reclamar no es pedir más nota: reclamad una nota cuando **no cuadra con el cálculo que ha compartido el profesor** (una nota que no se ha tenido en cuenta, algo que se ha olvidado, un error al sumar).
 
-Podéis reclamar cada resultado de aprendizaje evaluado en esa evaluación y, cuando todos los RA están evaluados, la nota final del módulo, una vez cada uno.
+Podéis reclamar cada resultado de aprendizaje evaluado en esa evaluación y, cuando todos los RA están evaluados, la nota final del módulo, una vez cada uno. Lo que ya se evaluó en una evaluación anterior se reclama en esa evaluación, y no se puede volver a reclamar.
 
 1. En **Reclamaciones de notas**, dentro del bloque **Evaluación actual**, elegid la **Nota**.
 2. Explicad **qué no cuadra con el cálculo compartido**.

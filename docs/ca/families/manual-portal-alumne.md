@@ -127,7 +127,7 @@ Sota la taula, el **Comentari del tutor** és el comentari general del tutor per
 
 A sobre de cada taula hi ha el **termini de reclamacions** d'aquella avaluació.
 
-El botó **Descarrega el PDF (no oficial)** us dona les mateixes taules en un PDF. No és un document oficial.
+El botó **Descarrega el PDF (no oficial)** us dona totes les avaluacions en un PDF, cadascuna en una pàgina amb les seves reclamacions. No és un document oficial.
 
 Les famílies veuen les notes de l'alumne que tenen seleccionat, també quan només les poden consultar (vegeu [Quan l'alumne fa 18 anys](#quan-lalumne-fa-18-anys)).
 
@@ -137,7 +137,7 @@ Les famílies veuen les notes de l'alumne que tenen seleccionat, també quan nom
 
 Durant el **termini de reclamacions** de l'avaluació actual, el seu bloc permet reclamar una nota. Les avaluacions anteriors ja no es poden reclamar. Reclamar no és demanar més nota: reclameu una nota quan **no quadra amb el càlcul que ha compartit el professor** (una nota que no s'ha tingut en compte, alguna cosa que s'ha oblidat, un error en sumar).
 
-Podeu reclamar cada resultat d'aprenentatge avaluat en aquella avaluació i, quan tots els RA estan avaluats, la nota final del mòdul, un cop cadascun.
+Podeu reclamar cada resultat d'aprenentatge avaluat en aquella avaluació i, quan tots els RA estan avaluats, la nota final del mòdul, un cop cadascun. El que ja es va avaluar en una avaluació anterior es reclama en aquella avaluació, i no es pot tornar a reclamar.
 
 1. A **Reclamacions de notes**, dins el bloc **Avaluació actual**, trieu la **Nota**.
 2. Expliqueu **què no quadra amb el càlcul compartit**.

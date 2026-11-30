@@ -100,7 +100,7 @@ RAs graded per module, some provisional, invented comments. Its claims period is
 
 ## C. Board decisions (#881)
 
-**Redesigned 2026-11-30 (Juan), before C2:** rounds 1-3 are the continuous evaluation (first sitting); round
+**Redesigned 2026-11-30 (Juan), before C2** (Abandona without the Baixa prevista button since a581de64): rounds 1-3 are the continuous evaluation (first sitting); round
 4 is the **second sitting** ("Segona convocatòria"), only for the modules each student has pending. The 3rd
 evaluation and the second sitting decide (Titula / Promociona / Repeteix); **Abandona** is a box apart; the
 "Matrícula recomanada" column is gone: a **Genera la proposta de matrícula** button per row creates the
@@ -117,9 +117,13 @@ comes first. C2-C9 (3rd evaluation and second sitting) are deferred and can be f
 - [ ] **C1b 2nd evaluation forecast.** The Claude session created DAM2A's 2nd evaluation (carried over from the
   1st, one more RA graded per module, some failed) and moved it to **Junta** as HoS: minute 707. Tutor opens
   it. *Expected:* column "Decisió de la junta" with only **Possible repetidor / Pot titular** (DAM2A is the
-  last course; a 1st-year group shows Passa a 2n instead), empty (nothing proposed); the **Abandona** box,
-  which shows **Baixa prevista** (cancel the wizard); no enrollment proposal button; the PDF prints the
-  forecast and "Abandona"; nothing of it in the portal once the sessions are back to **Publicada**.
+  last course; a 1st-year group shows Passa a 2n instead), empty (nothing proposed); the **Abandona** box;
+  no enrollment proposal button; the PDF prints the forecast and "Abandona"; nothing of it in the portal once
+  the sessions are back to **Publicada**.
+  **FAIL:** the students' rows could be deleted (trash icon). Fixed in #880 (627575f8): no delete in the list,
+  and teachers and the secretary have no create/delete right on the students' and difficulties' lines.
+  **Changed** (Juan): **Abandona** no longer shows a **Baixa prevista** button; the tutor processes the
+  withdrawal as usual (#881, a581de64).
 - [ ] **C2 3rd evaluation board.** *(deferred)* Tutor opens the 3rd evaluation minute. *Expected:* column "Decisió de la
   junta" with only **Titula / Repeteix** (last course); **Titula** proposed for the three who passed
   everything, nothing for the rest (they go to the second sitting); RA counts of the 3rd evaluation; no

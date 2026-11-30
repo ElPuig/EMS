@@ -48,6 +48,7 @@ class TestMinuteBoard(TransactionCase):
         self.assertIn(f"<td>{dict(Difficulty._fields['diagnosis']._description_selection(env))['fair']}</td>", html)
         self.assertIn(f"<td>{dict(Difficulty._fields['priority']._description_selection(env))['high']}</td>", html)
         self.assertIn('Team comment on the student', html)
+        self.assertIn(f'<td>{minute.board_outcomes_passed} / {minute.board_outcomes_evaluated} (', html)
         self.assertNotIn('Comment for the family', html)
 
     def test_group_outcome_totals_follow_the_students(self):

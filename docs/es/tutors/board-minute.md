@@ -28,7 +28,7 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 - **Asistencia**: el equipo docente del grupo, como en un acta de equipo docente.
 - **Dificultades del grupo**: las cuatro áreas (A. Conocimientos previos y competencias básicas, B. Expectativas e intereses, C. Técnicas y hábitos de estudio, D. Comportamiento), para que las rellenes.
 - **Datos estadísticos**, calculados sobre el trimestre (desde la junta anterior, o desde el inicio de curso): el alumnado que ha causado baja, con el motivo registrado; cuántos alumnos faltan más del 25% de sus horas, y cuántos tienen faltas injustificadas por encima del 5% de sus horas. Se calculan una vez, al crear el acta: corrígelos si hace falta.
-- **Alumnos**: todos los alumnos que tutorizas, con los **RA aprobados** y los **RA evaluados** en esta evaluación, a partir de las notas.
+- **Alumnos**: todos los alumnos que tutorizas, con los **RA aprobados** y los **RA evaluados** en esta evaluación, a partir de las notas. Al pie de la tabla está el total del grupo, y en **Datos estadísticos**, los **RA aprobados**, los **RA evaluados** y el **% de RA aprobados** de todo el grupo, que siguen siempre la tabla.
 
 ---
 

@@ -50,6 +50,18 @@ class TestMinuteBoard(TransactionCase):
         self.assertIn('Team comment on the student', html)
         self.assertNotIn('Comment for the family', html)
 
+    def test_group_outcome_totals_follow_the_students(self):
+        minute = self._to_board()
+        line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
+        line.write({'passed_count': 3, 'evaluated_count': 4})
+        others = sum((minute.board_student_ids - line).mapped('passed_count')), \
+            sum((minute.board_student_ids - line).mapped('evaluated_count'))
+        self.assertEqual((minute.board_outcomes_passed, minute.board_outcomes_evaluated), (3 + others[0], 4 + others[1]))
+        self.assertAlmostEqual(minute.board_outcomes_passed_rate,
+                               minute.board_outcomes_passed / minute.board_outcomes_evaluated)
+        minute.board_student_ids.write({'passed_count': 0, 'evaluated_count': 0})
+        self.assertEqual(minute.board_outcomes_passed_rate, 0.0)
+
     def test_refresh_reads_the_grades_again(self):
         minute = self._to_board()
         self.line2.sudo().write({'score': 7, 'is_scored': True})

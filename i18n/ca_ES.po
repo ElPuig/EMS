@@ -10489,6 +10489,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_ranking_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_ranking_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_ranking_common_list
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Total"
 msgstr "Total"
 
@@ -57503,12 +57504,14 @@ msgstr "Mitjana"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__evaluated_count model_terms:ir.ui.view,arch_db:ems.report_minute
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_outcomes_evaluated
 msgid "Outcomes evaluated"
 msgstr "RA avaluats"
 
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__passed_count model_terms:ir.ui.view,arch_db:ems.report_minute
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_outcomes_passed
 msgid "Outcomes passed"
 msgstr "RA aprovats"
 
@@ -57668,3 +57671,18 @@ msgstr "MB"
 #: model:ir.model.fields,help:ems.field_ems_minute_board_difficulty__diagnosis
 msgid "P: poor, F: fair, G: good, VG: very good."
 msgstr "M: malament, R: regular, B: bé, MB: molt bé."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_outcomes_passed_rate
+msgid "Outcomes passed (%)"
+msgstr "% de RA aprovats"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__board_outcomes_passed_rate
+msgid "Outcomes passed over outcomes evaluated, for the whole group."
+msgstr "RA aprovats sobre RA avaluats, de tot el grup."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
+msgid "Outcomes passed / evaluated"
+msgstr "RA aprovats / avaluats"

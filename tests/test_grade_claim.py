@@ -143,8 +143,10 @@ class TestGradeClaim(TransactionCase):
         second.state = 'published'
         self.assertEqual(self.student._ems_portal_current_round(), '2')
         items = self.Claim._ems_claimable_items(self.student, self.student)
-        self.assertEqual([(session.round, kind, line.outcome_id) for session, kind, line, __ in items],
-                         [('2', 'outcome', self.outcome2)])
+        # And the module's final grade, which the 1st evaluation did not have yet.
+        self.assertEqual([(session.round, kind, line.outcome_id.id if kind == 'outcome' else False)
+                          for session, kind, line, __ in items],
+                         [('2', 'outcome', self.outcome2.id), ('2', 'final', False)])
         second_line1 = second.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome1)
         with self.assertRaises(UserError):
             self._file(f'outcome-{second_line1.id}')

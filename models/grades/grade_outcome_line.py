@@ -112,6 +112,14 @@ class EmsGradeOutcomeLine(models.Model):
         for line in self:
             line.display_name = "%s | %s" % (line.student_id.display_name or "", line.outcome_id.display_name or "")
 
+    def _ems_scores_by_round(self):
+        """{(student id, subject id, outcome id): {round: score}} over the scored lines of these:
+        what the carry-over into a new round and the claims' "carried over unchanged" both read."""
+        scores = defaultdict(dict)
+        for line in self.filtered("is_scored"):
+            scores[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][line.grade_session_id.round] = line.score
+        return scores
+
     def _ems_unchanged_from_earlier_round(self):
         """The scored lines of these whose grade is the one their outcome had in the latest earlier
         round that scored it (same student and subject): carried over, not evaluated again (issue
@@ -127,10 +135,7 @@ class EmsGradeOutcomeLine(models.Model):
             ("grade_session_id.round", "<", max(scored.grade_session_id.mapped("round"))),
             ("is_scored", "=", True),
         ])
-        scores = defaultdict(dict)
-        for line in earlier:
-            key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
-            scores[key][line.grade_session_id.round] = line.score
+        scores = earlier._ems_scores_by_round()
         unchanged = self.browse()
         for line in scored:
             by_round = scores.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})

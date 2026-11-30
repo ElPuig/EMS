@@ -115,7 +115,7 @@ Un cop respostes, la columna **Document** conté un certificat PDF de la vostra 
 
 La targeta **Qualificacions** mostra les notes de l'alumne un cop el centre **publica** una avaluació; quan ho fa, podeu rebre un correu que us ho diu, amb un botó per anar al portal. Abans no hi surt res: l'equip docent encara les està preparant.
 
-Cada avaluació, la més recent primer, té una taula amb una fila per mòdul:
+La pàgina té dos blocs: **Avaluació actual**, l'última publicada, amb la seva taula i les seves reclamacions; i **Avaluacions anteriors**, cadascuna amb la seva taula i les reclamacions que s'hi van resoldre. Cada taula té una fila per mòdul:
 
 * **Nota:** la nota del mòdul, en **verd** si està aprovat i en **vermell** si està suspès. En **groc amb un asterisc** (`*`) és una nota **provisional**: encara hi ha resultats d'aprenentatge per avaluar i pot canviar. **Pendent** vol dir que encara no té nota, i **CV** que el mòdul està convalidat.
 * **RA1, RA2…:** la nota de cada **resultat d'aprenentatge** (RA) del mòdul. Passant el ratolí per sobre d'una cel·la en veieu el nom. Un asterisc (`*`) marca una nota provisional, un guió (`-`) un RA encara no avaluat i un ✓ un RA ja superat en una avaluació anterior. Les cel·les en **gris** són RA que el mòdul no té.
@@ -135,15 +135,15 @@ Les famílies veuen les notes de l'alumne que tenen seleccionat, també quan nom
 
 ## Reclamar una nota
 
-Durant el **termini de reclamacions** d'una avaluació, la pàgina **Qualificacions** permet reclamar una nota. Reclamar no és demanar més nota: reclameu una nota quan **no quadra amb el càlcul que ha compartit el professor** (una nota que no s'ha tingut en compte, alguna cosa que s'ha oblidat, un error en sumar).
+Durant el **termini de reclamacions** de l'avaluació actual, el seu bloc permet reclamar una nota. Les avaluacions anteriors ja no es poden reclamar. Reclamar no és demanar més nota: reclameu una nota quan **no quadra amb el càlcul que ha compartit el professor** (una nota que no s'ha tingut en compte, alguna cosa que s'ha oblidat, un error en sumar).
 
 Podeu reclamar cada resultat d'aprenentatge avaluat en aquella avaluació i, quan tots els RA estan avaluats, la nota final del mòdul, un cop cadascun.
 
-1. A **Reclamacions de notes**, trieu la **Nota**.
+1. A **Reclamacions de notes**, dins el bloc **Avaluació actual**, trieu la **Nota**.
 2. Expliqueu **què no quadra amb el càlcul compartit**.
 3. Premeu **Envia la reclamació**.
 
-El professor la respon i rebeu un correu amb la resposta. Si la denega i la nota continua sense quadrar, la fila de la reclamació mostra un quadre per **portar-la al tutor**, fins a la data que hi diu: expliqueu per què i premeu **Porta-la al tutor**. La resposta del tutor tanca la reclamació.
+El professor la respon i rebeu un correu amb la resposta. Si la denega i la nota continua sense quadrar, la fila de la reclamació mostra un quadre per **portar-la al tutor**, fins a la data que hi diu: expliqueu per què i premeu **Porta-la al tutor**. La resposta del tutor tanca la reclamació. Quan es publica una nova avaluació, les reclamacions queden sota la seva avaluació, a **Avaluacions anteriors**.
 
 Les reclamacions d'un alumne menor d'edat les presenta la família; un alumne major d'edat les presenta ell mateix, i també la seva família si ha autoritzat compartir-hi la informació.
 

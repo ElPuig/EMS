@@ -42,16 +42,25 @@ them in **Grades > Evaluation management > Claim denial reasons**.
 ## Filing (portal)
 
 `ems.grade_claim._ems_claimable_items(student, partner)` lists what can be claimed now: published
-sessions inside their claims period (company-timezone today), the outcomes graded in that round (not
+sessions of the student's current evaluation (`res.partner._ems_portal_current_round()`: the latest
+round with a published or final session; the earlier ones are history, developer 2026-11-30) inside
+their claims period (company-timezone today), the outcomes graded in that round (not
 one carried over passed from an earlier round, `is_locked`), the final grade once every outcome is
 evaluated (`has_final`), convalidated subjects aside and nothing already claimed. Three searches in
 all (subject lines, existing claims, outcome lines indexed by session). Who may file follows the
 convalidations' rule, `res.partner._ems_can_file_requests_for`: a minor never files it himself, only
 his family; an adult files it himself, and his family when he authorized sharing.
 
-`ems_file_from_portal()` and `ems_escalate_from_portal()` re-check everything server-side;
+`ems_file_from_portal()` and `ems_escalate_from_portal()` re-check everything server-side (escalating
+too only in the current evaluation);
 `controllers/portal_grades.py` only forwards the form and redirects with a code (`?claimed=1`,
 `?error=claim`), never a message.
+
+The page (`views/portal/portal_grades.xml`) shows the **current evaluation** apart, in a card with its
+grades table, the claim form and its claims (the only ones that can still go to the tutor), and below
+it **Previous evaluations**, each with its table and the claims of that round, read-only
+(`ems.portal_grade_claims_table`, `current` flag). The round's table is `ems.student_grades_round`,
+shared with the non-official PDF, which still lists every round (`ems.student_grades_tables`).
 
 ## Answering (backend)
 

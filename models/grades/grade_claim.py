@@ -162,7 +162,8 @@ class EmsGradeClaim(models.Model):
     def _ems_claimable_items(self, student, partner):
         """What `partner` may claim for `student` now, from the portal: [(session, kind, line,
         score)], kind 'outcome' with its outcome line or 'final' with the subject line. Only
-        published sessions inside their claims period; an outcome graded in that round (not one
+        published sessions of the student's current evaluation (the latest published one: the
+        earlier ones are history) inside their claims period; an outcome graded in that round (not one
         carried over passed from an earlier round), the final grade once every outcome is
         evaluated, and nothing already claimed. Empty when `partner` may not file for `student`
         (res.partner._ems_can_file_requests_for: the convalidations' rule). sudo: the portal user
@@ -172,6 +173,7 @@ class EmsGradeClaim(models.Model):
         today = self.env["ems.datetime_utils"].get_local_today()
         subject_lines = self.env["ems.grade_subject_line"].sudo().search([
             ("student_id", "=", student.id),
+            ("grade_session_id.round", "=", student._ems_portal_current_round()),
             ("session_state", "=", "published"),
             ("grade_session_id.claim_date_from", "<=", today),
             ("grade_session_id.claim_date_to", ">=", today),
@@ -231,7 +233,8 @@ class EmsGradeClaim(models.Model):
         if not partner._ems_can_file_requests_for(claim.student_id):
             raise AccessError(_("You cannot take this claim to the tutor."))
         today = self.env["ems.datetime_utils"].get_local_today()
-        if claim.state != "teacher_denied" or claim.session_id.state != "published" or today > claim.escalation_deadline:
+        if claim.state != "teacher_denied" or claim.session_id.state != "published" or today > claim.escalation_deadline \
+                or claim.round != claim.student_id._ems_portal_current_round():
             raise UserError(_("This claim can no longer be taken to the tutor."))
         if not reason:
             raise UserError(_("Explain why you take the claim to the tutor."))

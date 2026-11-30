@@ -76,8 +76,9 @@ A session cannot be finalised while it has unanswered claims (`ems.grade_session
 ## Notifications
 
 - The teacher, then the tutor, get a quiet task (`ems.mail_activity_grade_claim_answer`, via
-  `_ems_sync_user_tasks`), due at the end of the claims period: their daily summary tells them. It is
-  marked done when the instance is answered.
+  `_ems_sync_user_tasks`), due the day the claim reaches them (filed, or taken to the tutor), so Odoo's
+  activity counter in the top bar shows it at once (it only counts activities due today or overdue);
+  their daily summary tells them too. It is marked done when the instance is answered.
 - The student, and whoever is kept informed about them (`_ems_informed_recipients`: the family while a
   minor), get an email when each instance is answered: `ems.email_template_grade_claim_answered`, card
   layout `ems.mail_layout_grades`, with the reason and, after a teacher's denial, until when it can go to

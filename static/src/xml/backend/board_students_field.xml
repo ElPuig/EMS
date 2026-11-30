@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Issue #880: the evaluation board's students table, whose footer cells can carry a class of
+         their own (the "Total" label and the pass rate, left-aligned). -->
+    <t t-name="ems.BoardStudentsListRenderer" t-inherit="web.ListRenderer" t-inherit-mode="primary">
+        <xpath expr="//tfoot//td[@t-if='aggregate']" position="attributes">
+            <attribute name="t-att-class">aggregate.className</attribute>
+        </xpath>
+    </t>
+</templates>

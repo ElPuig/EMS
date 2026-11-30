@@ -85,16 +85,14 @@ class EmsStudentWalkout(models.Model):
     company_id = fields.Many2one(string="Company", comodel_name='res.company', required=True, readonly=True,
                                  default=lambda self: self.env.company)
     walkout_date = fields.Date(string="Walkout day", required=True, readonly=True)
-    # The calendar (_ems_plan, issue #839): the group vote lasts at least vote_min_days school days and
-    # the delegate may lengthen it, the joining gets the rest, at least join_min_days, and ends so that
-    # the Head of Studies gets the minute at least notice_hours before walkout_start. The notice is
-    # counted as the settings say (issue #828): real hours or the group's class hours, with or without
-    # the days the group has no class; the phases start at the proposal or when the email reaches the
-    # group. All kept from the settings the proposal was made with; the defaults of the count are those
-    # of the proposals opened before issue #828.
+    # The calendar (_ems_plan, issue #839): the delegate chooses how long the group votes (vote_until),
+    # between the least and the most of the settings, the joining gets the rest, never less than its own
+    # least, and ends so that the Head of Studies gets the minute at least notice_hours before
+    # walkout_start. All the hours are counted as the settings say (issue #828): real hours or the group's
+    # class hours, with or without the days the group has no class; the phases start at the proposal or
+    # when the email reaches the group. The notice and the count are kept from the settings the proposal
+    # was made with; the defaults of the count are those of the proposals opened before issue #828.
     walkout_start = fields.Datetime(string="Walkout starts", compute='_compute_walkout_start')
-    vote_min_days = fields.Integer(string="Group vote, at least (school days)", default=1, readonly=True)
-    join_min_days = fields.Integer(string="Joining, at least (school days)", default=1, readonly=True)
     notice_hours = fields.Integer(string="Notice (hours)", readonly=True)
     hours_kind = fields.Selection(string="Kind of hours", selection=[
         ('real', "Real hours"),
@@ -295,9 +293,9 @@ class EmsStudentWalkout(models.Model):
     @api.model
     def _ems_portal_open(self, partner, values, files):
         """Makes a walkout proposal for `partner`'s group: `values` has walkout_date, notes and, when the
-        delegate lengthens the group vote, vote_until (issue #839: kept between the least and the most it
-        may last); `files` the supporting document as (name, content) pairs. The group votes at once, with
-        no review first."""
+        delegate chooses how long the group votes, vote_until (issue #839: kept between the least and the
+        most it may last); `files` the supporting document as (name, content) pairs. The group votes at
+        once, with no review first."""
         partner = partner.sudo()
         group = partner._ems_walkout_opener_group()
         if not group:
@@ -306,10 +304,9 @@ class EmsStudentWalkout(models.Model):
         groups = partner._ems_walkout_opener_groups()
         walkout_date = fields.Date.to_date(values.get('walkout_date'))
         calendar = self._ems_request_calendar(groups, walkout_date)
-        vote_until = calendar['vote_min']
         chosen = values.get('vote_until')
-        if chosen and chosen > vote_until:
-            vote_until = min(chosen, self._ems_vote_max(calendar, calendar['end']))
+        vote_until = min(max(chosen, calendar['vote_min']), calendar['vote_max']) if chosen else \
+            calendar['vote_default']
         notes = (values.get('notes') or '').strip()
         if not notes:
             raise UserError(_("Give the reason of the walkout: why it is called."))
@@ -334,8 +331,6 @@ class EmsStudentWalkout(models.Model):
                 'opener_id': partner.id,
                 'course_id': self.env.company.current_course_id.id,
                 'walkout_date': walkout_date,
-                'vote_min_days': calendar['vote_min_days'],
-                'join_min_days': calendar['join_min_days'],
                 'notice_hours': calendar['notice_hours'],
                 **calendar['plan']['rule'],
                 'vote_start': calendar['vote_start'],
@@ -552,40 +547,36 @@ class EmsStudentWalkout(models.Model):
                     for windows in plan['group_windows']] or [moment])
 
     @api.model
-    def _ems_add_school_days(self, plan, moment, days):
-        """`moment` plus `days` school days, the same time that many school days later: weekends, public
-        holidays and school breaks never count, however the notice is counted. The least each phase
-        lasts."""
-        return self.ems_add_school_hours(moment, 24 * days, school_days=plan['school_days'])
-
-    @api.model
     def _ems_latest_moment(self, first, last, fits):
-        """The latest moment from `first` to `last`, to the minute, where `fits(moment)` holds, for a
-        condition that holds up to some moment and never after it; False when not even `first` fits."""
+        """The latest moment from `first` to `last`, on a whole minute, where `fits(moment)` holds, for a
+        condition that holds up to some moment and never after it: `first` when no later one does, False
+        when not even it fits."""
         if not fits(first):
             return False
         if fits(last):
             return last
-        low, high = 0, int((last - first).total_seconds() // 60) + 1
+        base = first.replace(second=0, microsecond=0)
+        low, high = 0, int((last - base).total_seconds() // 60) + 1
         while high - low > 1:
             middle = (low + high) // 2
-            low, high = (middle, high) if fits(first + timedelta(minutes=middle)) else (low, middle)
-        return first + timedelta(minutes=low)
+            low, high = (middle, high) if fits(base + timedelta(minutes=middle)) else (low, middle)
+        return max(first, base + timedelta(minutes=low))
 
     @api.model
-    def _ems_projected_calendar(self, groups, now=None, plan=None, minimums=None, notice=None):
-        """The calendar of a proposal made `now` for `groups` with the settings (or `plan`, `minimums`
-        (vote, joining) and `notice`, for the sample of the settings), as far as it does not depend on
-        the walkout day: when the group vote starts and the earliest it can end. The rest does:
-        _ems_window_end() and _ems_vote_max()."""
+    def _ems_projected_calendar(self, groups, now=None, plan=None, limits=None, notice=None):
+        """The calendar of a proposal made `now` for `groups` with the settings (or `plan`, `limits`
+        (vote min, vote max, joining min, in hours) and `notice`, for the sample of the settings), as far
+        as it does not depend on the walkout day: when the group vote starts and the earliest it can end.
+        The rest does: _ems_window_end() and _ems_bound_calendar()."""
         company = self.env.company
         plan = plan or self._ems_plan(groups, self._ems_company_rule())
-        vote_days, join_days = minimums or (company.walkout_vote_min_days, company.walkout_join_min_days)
+        vote_min, vote_max, join_min = limits or (
+            company.walkout_vote_min_hours, company.walkout_vote_max_hours, company.walkout_join_min_hours)
         vote_start = self._ems_send_moment(plan, now or fields.Datetime.now())
         return {
-            'plan': plan, 'vote_min_days': vote_days, 'join_min_days': join_days,
+            'plan': plan, 'vote_min_hours': vote_min, 'vote_max_hours': vote_max, 'join_min_hours': join_min,
             'notice_hours': company.walkout_notice_hours if notice is None else notice,
-            'vote_start': vote_start, 'vote_min': self._ems_add_school_days(plan, vote_start, vote_days),
+            'vote_start': vote_start, 'vote_min': self._ems_add_hours(plan, vote_start, vote_min),
         }
 
     @api.model
@@ -603,7 +594,7 @@ class EmsStudentWalkout(models.Model):
     def _ems_join_fits(self, calendar, vote_end, end):
         """Whether a group vote ending at `vote_end` leaves the joining its least before `end`."""
         join_start = self._ems_send_moment(calendar['plan'], vote_end)
-        return self._ems_add_school_days(calendar['plan'], join_start, calendar['join_min_days']) <= end
+        return self._ems_add_hours(calendar['plan'], join_start, calendar['join_min_hours']) <= end
 
     @api.model
     def _ems_window_end(self, calendar, day):
@@ -613,10 +604,20 @@ class EmsStudentWalkout(models.Model):
         return end if end and self._ems_join_fits(calendar, calendar['vote_min'], end) else False
 
     @api.model
-    def _ems_vote_max(self, calendar, end):
-        """The latest the delegate may end the group vote of a proposal whose joining ends at `end`."""
-        return self._ems_latest_moment(calendar['vote_min'], end,
-                                       lambda moment: self._ems_join_fits(calendar, moment, end))
+    def _ems_bound_calendar(self, calendar, end):
+        """Completes the calendar of a proposal whose joining ends at `end`: the latest the group vote may
+        end (its most hours, and never leaving the joining less than its least) and when it ends unless the
+        delegate chooses otherwise (issue #839: half of the time available, within those limits)."""
+        plan, start = calendar['plan'], calendar['vote_start']
+        longest = self._ems_add_hours(plan, start, calendar['vote_max_hours'])
+        calendar['end'] = end
+        calendar['vote_max'] = self._ems_latest_moment(
+            calendar['vote_min'], min(longest, end), lambda moment: self._ems_join_fits(calendar, moment, end))
+        # Whole hours, counted from the start of the minute (as the end is).
+        half = round(self._ems_hours_between(plan, start.replace(second=0, microsecond=0), end) * 60) // 120
+        calendar['vote_default'] = min(max(self._ems_add_hours(plan, start, half), calendar['vote_min']),
+                                       calendar['vote_max'])
+        return calendar
 
     @api.model
     def _ems_first_walkout_day(self, calendar):
@@ -630,7 +631,8 @@ class EmsStudentWalkout(models.Model):
         """The latest a proposal for `day` could have been made before `now`, or False."""
         def fits(moment):
             earlier = self._ems_projected_calendar(
-                groups, moment, calendar['plan'], (calendar['vote_min_days'], calendar['join_min_days']),
+                groups, moment, calendar['plan'],
+                (calendar['vote_min_hours'], calendar['vote_max_hours'], calendar['join_min_hours']),
                 calendar['notice_hours'])
             return bool(self._ems_window_end(earlier, day))
 
@@ -638,23 +640,24 @@ class EmsStudentWalkout(models.Model):
 
     @api.model
     def _ems_request_calendar(self, groups, walkout_date, now=None):
-        """The calendar of a proposal made `now` for `walkout_date`, with when its joining ends (`end`);
-        raises when that day cannot be proposed."""
+        """The whole calendar of a proposal made `now` for `walkout_date` (_ems_bound_calendar); raises
+        when that day cannot be proposed."""
         if not walkout_date:
             raise UserError(_("Give the walkout day."))
         if not self._ems_school_days(walkout_date, walkout_date):
             raise UserError(_("A student walkout can only be on a school day."))
         now = now or fields.Datetime.now()
         calendar = self._ems_projected_calendar(groups, now)
-        calendar['end'] = self._ems_window_end(calendar, walkout_date)
-        if calendar['end']:
-            return calendar
+        end = self._ems_window_end(calendar, walkout_date)
+        if end:
+            return self._ems_bound_calendar(calendar, end)
         message = [_(
             "It is too late to propose supporting a student walkout for %(day)s: the Head of Studies must get the "
             "minute %(notice)s hours before the walkout, and before that the group vote and the joining must last "
-            "their minimum, in school days: %(vote)s and %(join)s. %(count)s",
-            day=format_date(self.env, walkout_date), vote=calendar['vote_min_days'], join=calendar['join_min_days'],
-            notice=calendar['notice_hours'], count=self._ems_count_description(calendar['plan']['rule']))]
+            "their minimum, in hours: %(vote)s and %(join)s. %(count)s",
+            day=format_date(self.env, walkout_date), vote=calendar['vote_min_hours'],
+            join=calendar['join_min_hours'], notice=calendar['notice_hours'],
+            count=self._ems_count_description(calendar['plan']['rule']))]
         until = self._ems_last_proposal_moment(groups, calendar, walkout_date, now)
         if until:
             message.append(_("For that day it could have been proposed until %(until)s.",
@@ -665,38 +668,43 @@ class EmsStudentWalkout(models.Model):
 
     @api.model
     def _ems_portal_slider(self, groups, walkout_date):
-        """The slider with which the delegate splits the time of a proposal made now for `walkout_date`
-        (issue #839; raises as opening it would). It spans the whole window, from the start of the group
-        vote to the end of the joining, measured in school hours (24 a school day: weekends and holidays
-        take no room), and its positions go from the least to the most the group vote may take, each with
-        when the vote would then end."""
+        """The slider with which the delegate chooses how long the group votes in a proposal made now for
+        `walkout_date` (issue #839; raises as opening it would). Its positions go from the least to the most
+        the vote may last, one per counted hour (spaced out beyond SLIDER_POSITIONS), each with when the
+        vote then ends and the hours of both phases; `default` is the position it starts at, and `total`
+        the hours of the whole window, from the start of the vote to the end of the joining."""
         calendar = self._ems_request_calendar(groups, walkout_date)
-        school_days, start = calendar['plan']['school_days'], calendar['vote_start']
+        plan, start, end = calendar['plan'], calendar['vote_start'], calendar['end']
 
-        def hours_to(moment):
-            return self.ems_school_hours_between(start, moment, school_days=school_days)
+        def hours_to(moment, since=start):
+            # To the minute, so that the same moment is never two positions.
+            return round(self._ems_hours_between(plan, since, moment) * 60) / 60
 
-        shortest = hours_to(calendar['vote_min'])
-        longest = hours_to(self._ems_vote_max(calendar, calendar['end']))
+        shortest, longest, default = (hours_to(calendar[key]) for key in ('vote_min', 'vote_max', 'vote_default'))
         step = max(1, math.ceil((longest - shortest) / SLIDER_POSITIONS))
-        offsets = [shortest + number * step for number in range(math.ceil((longest - shortest) / step))] + [longest]
-        positions = []
-        for offset in offsets:
-            moment = max(calendar['vote_min'], self.ems_add_school_hours(start, offset, school_days=school_days))
-            positions.append({'hours': round(offset), 'value': fields.Datetime.to_string(moment),
-                              'label': self.format_local_datetime(moment)})
+        offsets = {shortest + number * step for number in range(math.ceil((longest - shortest) / step))}
+        # The three that matter exactly, whatever the step.
+        moments = {offset: min(self._ems_add_hours(plan, start, offset), calendar['vote_max']) for offset in offsets}
+        moments.update({shortest: calendar['vote_min'], default: calendar['vote_default'],
+                        longest: calendar['vote_max']})
+        positions = [{
+            'hours': round(offset), 'value': fields.Datetime.to_string(moment),
+            'label': self.format_local_datetime(moment),
+            'join_hours': round(hours_to(end, self._ems_send_moment(plan, moment))),
+        } for offset, moment in sorted(moments.items())]
         return {
-            'total': round(hours_to(calendar['end'])), 'positions': positions,
+            'total': round(hours_to(end)), 'positions': positions,
+            'default': sorted(moments).index(default),
             'vote_start': self.format_local_datetime(start),
-            'join_until': self.format_local_datetime(calendar['end']),
+            'join_until': self.format_local_datetime(end),
         }
 
     @api.model
-    def _ems_sample_calendar(self, rule, minimums, notice, now=None):
+    def _ems_sample_calendar(self, rule, limits, notice, now=None):
         """The calendar of a sample proposal for the settings: a group with class from SAMPLE_CLASS_FROM
         to SAMPLE_CLASS_TO, Monday to Friday, every weekday a school day, proposing on the next Friday
         (`now`, by default) at SAMPLE_PROPOSAL_HOUR, after its classes, for the day a week after the
-        first possible one (so that the group vote can be lengthened). The same functions as a real
+        first possible one (so that the group vote has room to be chosen). The same functions as a real
         proposal, only the timetable and the school days are the sample's."""
         if now is None:
             today = self.get_local_today()
@@ -705,20 +713,19 @@ class EmsStudentWalkout(models.Model):
         plan = self._ems_plan(self.env['ems.group'], rule,
                               group_windows=[{day: (SAMPLE_CLASS_FROM, SAMPLE_CLASS_TO) for day in range(5)}],
                               school_days=_sample_school_days)
-        calendar = self._ems_projected_calendar(self.env['ems.group'], now, plan, minimums, notice)
+        calendar = self._ems_projected_calendar(self.env['ems.group'], now, plan, limits, notice)
         calendar['proposal'] = now
         calendar['first_day'] = self._ems_first_walkout_day(calendar)
         calendar['day'] = calendar['first_day'] + timedelta(days=7)
-        calendar['end'] = self._ems_window_end(calendar, calendar['day'])
-        calendar['vote_max'] = self._ems_vote_max(calendar, calendar['end'])
-        return calendar
+        return self._ems_bound_calendar(calendar, self._ems_window_end(calendar, calendar['day']))
 
     @api.model
-    def _ems_sample_html(self, rule, minimums, notice, now=None):
+    def _ems_sample_html(self, rule, limits, notice, now=None):
         """The sample proposal of the settings, as text (see _ems_sample_calendar)."""
-        if any(not days or days < 1 for days in minimums) or notice is None or notice < 0:
+        vote_min, vote_max, join_min = limits
+        if not (vote_min >= 1 and vote_max >= vote_min and join_min >= 1 and notice >= 0):
             return ''
-        calendar = self._ems_sample_calendar(rule, minimums, notice, now)
+        calendar = self._ems_sample_calendar(rule, limits, notice, now)
         tz = self.company_tz_name()
 
         def moment(value):
@@ -729,9 +736,9 @@ class EmsStudentWalkout(models.Model):
 
         lines = [
             _("First possible walkout day: %(day)s", day=day(calendar['first_day'])),
-            _("For a walkout on %(day)s, the group vote ends on %(moment)s, and the delegate may lengthen it until "
-              "%(latest)s.", day=day(calendar['day']), moment=moment(calendar['vote_min']),
-              latest=moment(calendar['vote_max'])),
+            _("For a walkout on %(day)s, the group vote ends on %(moment)s unless the delegate chooses another end, "
+              "from %(earliest)s to %(latest)s.", day=day(calendar['day']), moment=moment(calendar['vote_default']),
+              earliest=moment(calendar['vote_min']), latest=moment(calendar['vote_max'])),
             _("The joining ends, and the minute reaches the Head of Studies: %(moment)s",
               moment=moment(calendar['end'])),
         ]
@@ -743,18 +750,18 @@ class EmsStudentWalkout(models.Model):
 
     @api.model
     def _ems_count_description(self, rule):
-        """What the rule means, in two sentences: how the notice is counted and when each phase starts.
+        """What the rule means, in two sentences: how the hours are counted and when each phase starts.
         Shown on the portal, the settings and the error."""
         if rule['hours_kind'] == 'school':
-            hours = _("For the notice, only the group's class hours count, according to its timetable: the days "
-                      "without class (weekends, public holidays and school breaks) have none.")
+            hours = _("Only the group's class hours count, according to its timetable: the days without class "
+                      "(weekends, public holidays and school breaks) have none.")
         elif rule['count_days_off']:
-            hours = _("For the notice, real hours count, every day, also the days the group has no class.")
+            hours = _("Real hours count, every day, also the days the group has no class.")
         else:
-            hours = _("For the notice, real hours count, except on the days the group has no class (weekends, "
-                      "public holidays and school breaks), which count nothing.")
+            hours = _("Real hours count, except on the days the group has no class (weekends, public holidays and "
+                      "school breaks), which count nothing.")
         if self._ems_sends_at_once(rule):
-            start = _("The group vote starts at the moment of the proposal, and the emails leave at once.")
+            start = _("The count starts at the moment of the proposal, and the emails leave at once.")
         else:
             start = _("Each phase starts when its email reaches the group: during its classes, or at the start of "
                       "the next ones.")
@@ -906,7 +913,7 @@ class EmsStudentWalkout(models.Model):
     def _ems_mail_tutors(self, event):
         """The tutors' copy of what the group is told (`event`: call, join, closed, validated,
         rejected), when it reaches the group. An email, not a notice for the daily summary: a phase
-        can be as short as one school day and the tutor must be able to abort the proposal within it."""
+        can be as short as an hour and the tutor must be able to abort the proposal within it."""
         self.ensure_one()
         plan = self._ems_own_plan()
         moment = not self._ems_sends_at_once(plan['rule']) and self._ems_send_moment(plan, fields.Datetime.now())

@@ -28,17 +28,17 @@ Solo pueden proponer una inasistencia colectiva los grupos que el centro permite
 
 ## El calendario
 
-La propuesta tiene dos fases: primero el grupo vota si hace la inasistencia colectiva y después cada alumno dice si se suma. Todo el tiempo disponible va desde que la propones hasta el último momento que permite que la jefatura de estudios reciba el acta con el preaviso (**48 horas** antes de la inasistencia colectiva por defecto). Al proponerla, **eliges cómo se reparte**:
+La propuesta tiene dos fases: primero el grupo vota si hace la inasistencia colectiva y después cada alumno dice si se suma. Todo el tiempo disponible va desde que la propones hasta el último momento que permite que la jefatura de estudios reciba el acta con el preaviso (**48 horas** antes de la inasistencia colectiva por defecto). Al proponerla, **eliges cuánto dura la votación**:
 
-- La votación dura, como mínimo, **un día lectivo**, y por defecto eso. Puedes alargarla.
-- Las adhesiones se quedan con todo el resto, y siempre como mínimo **un día lectivo**: es la fase que más conviene que sea larga, porque es el derecho de cada alumno.
-- Los días lectivos de las fases nunca incluyen fines de semana, festivos ni vacaciones: un día que empieza el viernes a las 17:00 acaba el lunes a las 17:00 (durante el fin de semana también puedes responder).
+- La votación dura entre **1 y 24 horas** por defecto. Si no eliges nada, dura la mitad del tiempo disponible, dentro de esos límites.
+- Las adhesiones se quedan con todo el resto, sin tope, y siempre como mínimo **24 horas** por defecto: es la fase que más conviene que sea larga, porque es el derecho de cada alumno.
+- Normalmente, las horas son reales, pero los días que tu grupo no tiene clase (fines de semana, festivos y vacaciones) no cuentan: 24 horas desde el viernes a las 17:00 acaban el lunes a las 17:00 (durante el fin de semana también puedes responder).
 - La votación acaba antes si los votos que faltan ya no pueden cambiar el resultado, y las adhesiones ganan ese tiempo.
 - **Fuera de ese plazo nadie puede sumarse.**
 
-Por tanto, con la configuración por defecto, **una inasistencia colectiva se tiene que proponer como mínimo unos cuatro días lectivos antes**. Si ya no caben los dos mínimos y el preaviso, no se puede proponer: el mensaje te dice hasta cuándo se podía haber hecho y el primer día todavía posible.
+Por ejemplo, un lunes a las 18:00, con 24 horas de preaviso y los límites por defecto, todavía se puede proponer una inasistencia colectiva para el jueves: la votación dura entre 1 y 6 horas, y las adhesiones, hasta el miércoles a las 00:00. Si ya no caben los dos mínimos y el preaviso, no se puede proponer: el mensaje te dice hasta cuándo se podía haber hecho y el primer día todavía posible.
 
-El centro decide cuántos días lectivos dura como mínimo cada fase, cómo se cuentan las horas del preaviso y cuándo empieza el recuento (**cuando la propones**, con los correos enviados enseguida, o **cuando el correo llega a tu grupo**: durante las clases o al inicio de las siguientes). El formulario te lo explica y te muestra las fechas antes de enviarla.
+El centro decide estos límites, cómo se cuentan las horas (también puede contar solo las **horas de clase** de tu grupo, y entonces el calendario es más largo) y cuándo empieza el recuento (**cuando la propones**, con los correos enviados enseguida, o **cuando el correo llega a tu grupo**: durante las clases o al inicio de las siguientes). El formulario te lo explica y te muestra las fechas antes de enviarla.
 
 ---
 
@@ -46,7 +46,7 @@ El centro decide cuántos días lectivos dura como mínimo cada fase, cómo se c
 
 1. En el portal, abre **Inasistencias colectivas** (tarjeta de la página de inicio, o en la barra superior) y haz clic en **Proponer una inasistencia colectiva**.
 2. Elige el **Día de la inasistencia colectiva**. Tiene que ser un día lectivo, y no antes del primer día que te indica el formulario.
-3. En **Cuánto dura la votación del grupo**, que aparece al elegir el día, mueve el control si quieres que la votación dure más. Debajo ves hasta cuándo vota el grupo y hasta cuándo duran las adhesiones. No deja bajar de los mínimos.
+3. En **Cuánto dura la votación del grupo**, que aparece al elegir el día, mueve el control para que la votación dure más o menos horas. Debajo ves las horas y la fecha final de cada fase: cuanto más corta es la votación, más tiempo hay para sumarse. No deja salir de los límites.
 4. Escribe el **Motivo**: por qué el grupo no quiere asistir a clase ese día (por ejemplo «Por una educación pública accesible y de calidad para toda la ciudadanía»). Sale en los avisos y en los correos de todo el grupo.
 5. Adjunta el **Documento que la justifica** (uno o más archivos): la convocatoria de un sindicato de estudiantes, el acta de la asamblea del grupo o cualquier documento que explique la decisión.
 

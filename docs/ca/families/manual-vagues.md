@@ -28,17 +28,17 @@ Només poden proposar una inassistència col·lectiva els grups que el centre pe
 
 ## El calendari
 
-La proposta té dues fases: primer el grup vota si fa la inassistència col·lectiva i després cada alumne diu si s'hi suma. Tot el temps disponible va des que la proposes fins a l'últim moment que permet que el cap d'estudis rebi l'acta amb el preavís (**48 hores** abans de la inassistència col·lectiva per defecte). En proposar-la, **tries com es reparteix**:
+La proposta té dues fases: primer el grup vota si fa la inassistència col·lectiva i després cada alumne diu si s'hi suma. Tot el temps disponible va des que la proposes fins a l'últim moment que permet que el cap d'estudis rebi l'acta amb el preavís (**48 hores** abans de la inassistència col·lectiva per defecte). En proposar-la, **tries quant dura la votació**:
 
-- La votació dura, com a mínim, **un dia lectiu**, i per defecte això. La pots allargar.
-- Les adhesions es queden tota la resta, i sempre com a mínim **un dia lectiu**: és la fase que més convé que sigui llarga, perquè és el dret de cada alumne.
-- Els dies lectius de les fases no inclouen mai caps de setmana, festius ni vacances: un dia que comença divendres a les 17:00 acaba dilluns a les 17:00 (durant el cap de setmana també pots respondre).
+- La votació dura entre **1 i 24 hores** per defecte. Si no tries res, dura la meitat del temps disponible, dins d'aquests límits.
+- Les adhesions es queden tota la resta, sense límit màxim, i sempre com a mínim **24 hores** per defecte: és la fase que més convé que sigui llarga, perquè és el dret de cada alumne.
+- Normalment, les hores són reals, però els dies que el teu grup no té classe (caps de setmana, festius i vacances) no compten: 24 hores des de divendres a les 17:00 acaben dilluns a les 17:00 (durant el cap de setmana també pots respondre).
 - La votació acaba abans si els vots que falten ja no poden canviar el resultat, i les adhesions guanyen aquest temps.
 - **Fora d'aquest termini ningú no s'hi pot sumar.**
 
-Per tant, amb la configuració per defecte, **una inassistència col·lectiva s'ha de proposar com a mínim uns quatre dies lectius abans**. Si ja no hi caben els dos mínims i el preavís, no es pot proposar: el missatge et diu fins quan s'hauria pogut fer i el primer dia encara possible.
+Per exemple, un dilluns a les 18:00, amb 24 hores de preavís i els límits per defecte, encara es pot proposar una inassistència col·lectiva per a dijous: la votació dura entre 1 i 6 hores, i les adhesions, fins dimecres a les 00:00. Si ja no hi caben els dos mínims i el preavís, no es pot proposar: el missatge et diu fins quan s'hauria pogut fer i el primer dia encara possible.
 
-El centre decideix quants dies lectius dura com a mínim cada fase, com es compten les hores del preavís i quan comença el recompte (**quan la proposes**, amb els correus enviats de seguida, o **quan el correu arriba al teu grup**: durant les classes o a l'inici de les següents). El formulari t'ho explica i et mostra les dates abans d'enviar-la.
+El centre decideix aquests límits, com es compten les hores (també pot comptar només les **hores de classe** del teu grup, i llavors el calendari és més llarg) i quan comença el recompte (**quan la proposes**, amb els correus enviats de seguida, o **quan el correu arriba al teu grup**: durant les classes o a l'inici de les següents). El formulari t'ho explica i et mostra les dates abans d'enviar-la.
 
 ---
 
@@ -46,7 +46,7 @@ El centre decideix quants dies lectius dura com a mínim cada fase, com es compt
 
 1. Al portal, obre **Inassistències col·lectives** (targeta de la pàgina d'inici, o a la barra superior) i fes clic a **Proposar una inassistència col·lectiva**.
 2. Tria el **Dia de la inassistència col·lectiva**. Ha de ser un dia lectiu, i no abans del primer dia que t'indica el formulari.
-3. A **Quant dura la votació del grup**, que apareix en triar el dia, mou el control si vols que la votació duri més. A sota veus fins quan vota el grup i fins quan duren les adhesions. No deixa baixar dels mínims.
+3. A **Quant dura la votació del grup**, que apareix en triar el dia, mou el control perquè la votació duri més o menys hores. A sota veus les hores i la data final de cada fase: com més curta és la votació, més temps hi ha per sumar-s'hi. No deixa sortir dels límits.
 4. Escriu el **Motiu**: per què el grup no vol assistir a classe aquell dia (per exemple «Per una educació pública accessible i de qualitat per a tota la ciutadania»). Surt als avisos i als correus de tot el grup.
 5. Adjunta el **Document que la justifica** (un o més fitxers): la convocatòria d'un sindicat d'estudiants, l'acta de l'assemblea del grup o qualsevol document que expliqui la decisió.
 

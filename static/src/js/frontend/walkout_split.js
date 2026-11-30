@@ -5,10 +5,11 @@ import publicWidget from "@web/legacy/js/public/public_widget";
 
 /**
  * Issue #839: the new student walkout proposal's form (/my/vagues/nova). Once the walkout day is
- * chosen, a slider over the whole time available (from now to the last moment that keeps the notice)
- * lets the delegate choose how long the group votes; the rest is for joining. The server gives the
- * allowed positions (and keeps the choice within them again when the proposal is sent). Every word
- * shown is in the QWeb template, so it is translated there.
+ * chosen, a slider lets the delegate choose how long the group votes, from the least to the most
+ * hours it may last; the rest of the time (up to the last moment that keeps the notice) is for
+ * joining, as the bar above it shows. The server gives the positions and the one it starts at, and
+ * keeps the choice within them again when the proposal is sent. Every word shown is in the QWeb
+ * template, so it is translated there.
  */
 publicWidget.registry.EmsWalkoutSplit = publicWidget.Widget.extend({
     selector: ".o_ems_portal_walkout_new",
@@ -43,15 +44,16 @@ publicWidget.registry.EmsWalkoutSplit = publicWidget.Widget.extend({
         } else if (split.positions) {
             this.split = split;
             const slider = this.el.querySelector(".o_ems_walkout_slider");
-            slider.max = split.total;
+            slider.min = split.positions[0].hours;
+            slider.max = split.positions[split.positions.length - 1].hours;
             this._text(".o_ems_walkout_split_start", split.vote_start);
             this._text(".o_ems_walkout_split_join_until", split.join_until);
-            this._select(split.positions[0]);
+            this._select(split.positions[split.default]);
             this._show(".o_ems_walkout_split", true);
         }
     },
 
-    /** The slider spans the whole time: it stops at the nearest position the vote may end at. */
+    /** The slider stops at the nearest position the vote may end at. */
     _onSlide(ev) {
         if (!this.split) {
             return;
@@ -66,6 +68,8 @@ publicWidget.registry.EmsWalkoutSplit = publicWidget.Widget.extend({
         this.el.querySelector(".o_ems_walkout_slider").value = position.hours;
         this.el.querySelector("input[name='vote_until']").value = position.value;
         this._text(".o_ems_walkout_split_vote_until", position.label);
+        this._text(".o_ems_walkout_split_vote_hours", position.hours);
+        this._text(".o_ems_walkout_split_join_hours", position.join_hours);
         const vote = 100 * position.hours / this.split.total;
         this.el.querySelector(".o_ems_walkout_split_vote").style.width = `${vote}%`;
         this.el.querySelector(".o_ems_walkout_split_join").style.width = `${100 - vote}%`;

@@ -3,13 +3,13 @@
 ## Student walkout: the joining can no longer be extended:
 
 - The delegates and the tutors can no longer extend the joining: it already lasts until the last moment that keeps the notice to the Head of Studies, and nobody can join afterwards.
-- The setting with the hours of each phase is replaced by the least school days of the group vote and of the joining (one each by default); existing values are converted on upgrade.
+- The setting with the hours of each phase is replaced by the least and most hours of the group vote (1 and 24 by default) and the least hours of the joining (24); the existing value is converted on upgrade.
 
 # What's new
 
 ## Student walkout: the delegate splits the time between the two phases:
 
-- When proposing, a slider over all the time available lets the delegate lengthen the group vote; joining gets the rest and never less than its minimum. Weekends, public holidays and school breaks never count for those minimums.
+- When proposing, a slider lets the delegate choose how long the group votes, within the limits (half of the time available by default); joining gets the rest, with no maximum and never less than its minimum. All the hours are counted as the notice is.
 - A proposal that can no longer fit both phases and the notice is refused, saying until when it could have been made.
 
 ## Student walkout: joining through the tutor:

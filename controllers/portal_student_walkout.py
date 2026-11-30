@@ -88,7 +88,7 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
         if not group:
             return request.redirect(WALKOUTS)
         Walkout = request.env['ems.student_walkout'].sudo()
-        # What does not depend on the walkout day; the split of its phases is asked for once it is chosen.
+        # What does not depend on the walkout day; the length of the vote is asked for once it is chosen.
         calendar = Walkout._ems_projected_calendar(partner._ems_walkout_opener_groups())
         return self._ems_render('ems.portal_student_walkout_new', {
             'group': group,
@@ -100,8 +100,8 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
 
     @http.route(f'{WALKOUTS}/nova/calendari', type='json', auth='user', website=True)
     def portal_walkout_calendar(self, walkout_date=None):
-        """Issue #839: the slider that splits the time of a proposal for `walkout_date` between its two
-        phases, or why that day cannot be proposed. Only for who may propose one."""
+        """Issue #839: the slider that chooses how long the group votes in a proposal for `walkout_date`,
+        or why that day cannot be proposed. Only for who may propose one."""
         partner = self._ems_partner()
         groups = partner and partner._ems_walkout_opener_groups()
         if not groups:

@@ -11,7 +11,7 @@ record this model holds, which the group votes on, is the **proposal**:
 
 1. every student of the group with portal access when the proposal is made votes whether the group
    supports the walkout (anonymous: only the counts are kept); the delegate chooses how long the vote
-   lasts, from a minimum upwards (issue #839);
+   lasts, between a least and a most (issue #839);
 2. if it does, each student says whether they join it (by name, changeable until the phase ends),
    also one who got portal access after the proposal, or through their tutor; the phase gets all the
    time left, never less than its own minimum, and nobody can join after it; a student who does not
@@ -80,28 +80,26 @@ and their extension of #838).
 
 | Setting (`res.company`) | Proposal field | Default | Meaning |
 |---------|---------|---------|---------|
-| `walkout_vote_min_days` | `vote_min_days` | 1 | The least the group vote lasts, in school days; the delegate may lengthen it |
-| `walkout_join_min_days` | `join_min_days` | 1 | The least the joining lasts, in school days; it gets all the time the vote leaves |
+| `walkout_vote_min_hours` | — | 1 | The least the group vote lasts |
+| `walkout_vote_max_hours` | — | 24 | The most the group vote lasts |
+| `walkout_join_min_hours` | — | 24 | The least the joining lasts; it gets all the time the vote leaves, with no most |
 | `walkout_notice_hours` | `notice_hours` | 48 | How long before the walkout (its 00:00) the Head of Studies gets the minute |
-| `walkout_hours_kind` | `hours_kind` | `real` | How the notice is counted. `real`: 60 real minutes, any time of the day. `school`: only the group's class hours |
+| `walkout_hours_kind` | `hours_kind` | `real` | How every hour above is counted. `real`: 60 real minutes, any time of the day. `school`: only the group's class hours |
 | `walkout_count_from` | `count_from` | `email` (upgrade), `proposal` (new installation) | Real hours only. `proposal`: the vote starts at the proposal, emails sent at once. `email`: each phase starts when the group receives the email within its schedule |
-| `walkout_count_days_off` | `count_days_off` | off | Real hours only. On: in the notice, the days the group has no class count like any other |
+| `walkout_count_days_off` | `count_days_off` | off | Real hours only. On: the days the group has no class count like any other |
 
-Each proposal keeps the values it was made with. The `walkout_count_from` field default (`email`) is
-the behaviour from before issue #828; `post_init_hook` sets `proposal` on a new installation. The
-migration `18.0.0.53.0` turns the former phase length in hours into both minimums
-(`max(1, round(hours / 24))`), in the settings and in the proposals already made.
+A proposal keeps the notice and the way of counting it was made with, and its dates; the limits of
+the phases are only used when it is made. The `walkout_count_from` field default (`email`) is the
+behaviour from before issue #828; `post_init_hook` sets `proposal` on a new installation. The
+migration `18.0.0.53.0` turns the former phase length in hours into the most the vote lasts and the
+least the joining lasts.
 
-**School days (the minimums).** `_ems_add_school_days(plan, moment, days)` is the same time that
-many school days later (`ems.datetime_utils.ems_add_school_hours()` with no windows, 24 hours a
-school day): from a Friday at 17:00, one school day ends on Monday at 17:00. Weekends, public
-holidays and school breaks never count, **whatever the way the notice is counted**. A school day is
-a weekday that is no public holiday nor school break (`resource.calendar.leaves._ems_school_days`),
-always on the centre's wall clock.
-
-**The notice** is counted by `_ems_hours_between()` / `_ems_add_hours()`, both reading a **plan**
-built once per calendar by `_ems_plan(groups, rule)` (the rule, each group's class windows, their
-union and the school days, read from the calendar once and cached in the plan):
+**The count.** The phases and the notice are all counted by `_ems_hours_between()` /
+`_ems_add_hours()` (issue #828: one rule for everything), both reading a **plan** built once per
+calendar by `_ems_plan(groups, rule)` (the rule, each group's class windows, their union and the
+school days, read from the calendar once and cached in the plan). A school day is a weekday that is
+no public holiday nor school break (`resource.calendar.leaves._ems_school_days`), always on the
+centre's wall clock:
 
 | Kind | Days without class | Count | Function |
 |------|------|------|------|
@@ -119,12 +117,18 @@ and, for the default, every hour of a school day (the night included).
 | Moment | How it is worked out |
 |--------|------|
 | `vote_start` | `_ems_send_moment(plan, now)`: now when counting real hours from the proposal (`_ems_sends_at_once()`, every email to students and tutor then leaves at once) or during the group's classes; otherwise the start of its next classes (the latest of a split group's halves) |
-| Earliest end of the vote (`vote_min`) | `_ems_add_school_days(vote_start, vote_min_days)` |
-| End of the window | `_ems_notice_end(plan, start, day, notice)`: `start` plus (counted hours from `start` to the walkout's 00:00, minus the notice), to the whole minute. `_ems_window_end()` returns it only if `vote_min` still leaves the joining its minimum (`_ems_join_fits()`: counted from when the joining email would reach the group) |
-| Latest end of the vote | `_ems_vote_max()`: the latest moment that leaves the joining its minimum (`_ems_latest_moment()`, a bisection to the minute) |
-| `vote_until` | What the delegate chose, kept between the earliest and the latest end; the earliest by default |
+| Earliest end of the vote (`vote_min`) | `vote_start` + `walkout_vote_min_hours` |
+| End of the window | `_ems_notice_end(plan, start, day, notice)`: `start` plus (counted hours from `start` to the walkout's 00:00, minus the notice), to the whole minute. `_ems_window_end()` returns it only if `vote_min` still leaves the joining its least (`_ems_join_fits()`: counted from when the joining email would reach the group) |
+| Latest end of the vote (`vote_max`) | `_ems_bound_calendar()`: `vote_start` + `walkout_vote_max_hours`, or earlier, the latest moment that leaves the joining its least (`_ems_latest_moment()`, a bisection to the minute) |
+| Default end of the vote (`vote_default`) | Half of the counted hours of the window (whole hours), kept between `vote_min` and `vote_max` |
+| `vote_until` | What the delegate chose, kept between `vote_min` and `vote_max`; `vote_default` otherwise |
 | `join_start` / `join_until` | When the vote ends (`_ems_end_group_vote`): from when the email reaches the group to the end of the window. Only if the cron ran so late that nothing is left, `MIN_JOINING_MINUTES` (5) |
 | `joining_deadline` (computed) | `join_until`, or the end of the window while the vote is still open: told to the group in the vote email and the portal |
+
+For instance, on a Monday at 18:00, for a walkout on Thursday: with 48 hours of notice the window
+ends on Tuesday 00:00 (6 hours), too little for a joining of 24; with a least joining of 1 hour the
+vote lasts 3 hours by default (1 to 5). With 24 hours of notice the window ends on Wednesday 00:00
+(30 hours): with a least joining of 24 hours the vote lasts 1 to 6 hours.
 
 **Too late.** `_ems_request_calendar()` refuses a day that is not a school day or whose window can no
 longer hold both minimums; the message gives how the notice is counted, **until when the proposal
@@ -132,20 +136,21 @@ could have been made** for that day (`_ems_last_proposal_moment()`, the same bis
 path) and the first day still possible (`_ems_first_walkout_day()`, also the form's minimum date).
 
 **The slider (portal).** Once the delegate picks the day, `/my/vagues/nova/calendari` (JSON, only
-for who may propose) returns `_ems_portal_slider()`: the whole window measured in school hours (24 a
-school day, so weekends take no room), the positions the vote may end at, from the minimum to the
-maximum (one per school hour, spaced out beyond `SLIDER_POSITIONS` = 200), each with its date, and
-when the joining ends. The widget `static/src/js/frontend/walkout_split.js` drives a native
-`<input type="range">` that snaps to those positions and sends the chosen moment as `vote_until`.
-The server keeps it within the limits again, so the minutes spent filling in the form never make a
-proposal fail.
+for who may propose) returns `_ems_portal_slider()`: the positions the vote may end at, from
+`vote_min` to `vote_max` (one per counted hour, spaced out beyond `SLIDER_POSITIONS` = 200), each
+with its date and the hours of both phases, the position it starts at (`vote_default`), the hours of
+the whole window and when the joining ends. The widget `static/src/js/frontend/walkout_split.js`
+drives a native `<input type="range">` over those positions, with a bar showing the split of the
+whole window, and sends the chosen moment as `vote_until`. The server keeps it within the limits
+again, so the minutes spent filling in the form never make a proposal fail.
 
 **The example in the settings** (`res.config.settings.walkout_calendar_example` →
 `_ems_sample_html()`). A read-only text that changes with every control, before saving: a sample
 group with class from 8:00 to 15:00, Monday to Friday, proposing on the next Friday at 17:00 for the
-day a week after the first possible one: the first possible day, the default and latest end of the
-vote and when the joining ends, plus `_ems_count_description()`. `_ems_sample_calendar()` runs the
-very same functions as a real proposal; only the class windows and the school days are the sample's.
+day a week after the first possible one: the first possible day, the default, earliest and latest end
+of the vote and when the joining ends, plus `_ems_count_description()`. `_ems_sample_calendar()`
+runs the very same functions as a real proposal; only the class windows and the school days are the
+sample's.
 
 **The vote ends early** (`_ems_vote_decided()`, after each vote) once the votes still to come cannot
 change the result: everybody voted, more yes than no plus the votes to come, or yes plus the votes
@@ -181,7 +186,7 @@ erDiagram
 | `opener_id` | `Many2one → res.partner` | The delegate or sub-delegate who proposed it |
 | `course_id` | `Many2one → ems.course` | The current course when proposed |
 | `walkout_date` / `walkout_start` | `Date` / `Datetime` (computed) | The walkout day (the only date the delegate gives), and its 00:00 in the centre |
-| `vote_min_days` / `join_min_days` / `notice_hours` | `Integer` | The settings when it was opened |
+| `notice_hours` | `Integer` | The setting when it was opened |
 | `hours_kind` / `count_from` / `count_days_off` | `Selection` / `Selection` / `Boolean` | How its hours are counted, from the settings when it was opened (issue #828) |
 | `vote_start` / `vote_until` / `join_start` / `join_until` | `Datetime` | The calendar above; the joining ones once it starts |
 | `joining_deadline` | `Datetime` (computed) | When the joining ends, known since the proposal |
@@ -300,7 +305,7 @@ flowchart TD
   whose text depends on `ctx['walkout_event']` (`call`, `join`, `closed`, `validated`, `rejected`),
   scheduled for when the group's email reaches it (at once when counting from the proposal). To the users of `group_ids.tutor_id` (co-tutors
   of a split group too; `_ems_tutor_users`); with no tutor, to the Head of Studies. An email, not a
-  daily-summary notice: a phase can be as short as one school day and the tutor must be able to act within it.
+  daily-summary notice: a phase can be as short as an hour and the tutor must be able to act within it.
 - **Group vote** (`_ems_portal_vote(partner, group_vote)`): once per student, yes/no/abstain. When
   it ends (`_ems_end_group_vote`): if the group supports it, `joining` (from when the email reaches
   the group to the end of the window), and each student gets
@@ -435,9 +440,9 @@ walkout lines to check; closing a walkout, two searches on the session lines of 
 call, then one write per line found (a group of 30 with 6 classes: at most 180 writes, once).
 
 The calendar of a proposal reads the school days once per request. Measured on a development copy of
-real data (issue #839, `odoo shell`, cold): the slider 12-45 ms and 6-13 queries for a walkout 2 to
-30 weeks ahead (at most 201 positions), the new proposal form 5 ms, the settings example 12 ms, a
-"too late" refusal 17 ms.
+real data (issue #839, `odoo shell`, cold): the slider 4-21 ms and 4-9 queries for a walkout up to
+30 weeks ahead, the new proposal form 7-8 ms, the settings example 7-12 ms, a "too late" refusal
+17-22 ms.
 
 ---
 

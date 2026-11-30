@@ -36,7 +36,7 @@ class TestPortalStudentWalkout(HttpCase):
         self.assertIn('o_ems_walkout_calendar', form.text)
         self.assertIn('Each phase starts when its email reaches the group', form.text)
         walkout_date = self.today + timedelta(days=7)
-        self.assertIn(f'min="{fields.Date.to_string(walkout_date)}"', form.text)
+        self.assertIn(f'min="{fields.Date.to_string(self.today + timedelta(days=4))}"', form.text)
         self.assertIn('o_ems_walkout_slider', form.text)
         response = self._post('/my/vagues/nova', walkout_date=fields.Date.to_string(walkout_date), notes='Union',
                               files=[('union_call', ('call.pdf', PDF, 'application/pdf'))])
@@ -250,20 +250,20 @@ class TestPortalStudentWalkout(HttpCase):
         day = fields.Date.to_string(self.today + timedelta(days=day_offset))
         return self.make_jsonrpc_request('/my/vagues/nova/calendari', {'walkout_date': day})
 
-    def test_the_delegate_splits_the_time_between_the_phases(self):
+    def test_the_delegate_chooses_how_long_the_group_votes(self):
         """Issue #839: the slider's positions for the chosen day, and the proposal sent with one."""
         self._login(self.delegate)
         refused = self._slider(1)
         self.assertIn('too late', refused['error'])
         slider = self._slider(7)
-        self.assertEqual(slider['positions'][0]['hours'], 24)
-        longest = slider['positions'][-1]
+        self.assertEqual(slider['positions'][0]['hours'], 1)
+        shorter = slider['positions'][5]
         response = self._post('/my/vagues/nova', walkout_date=fields.Date.to_string(self.today + timedelta(days=7)),
-                              notes='Union', vote_until=longest['value'],
+                              notes='Union', vote_until=shorter['value'],
                               files=[('union_call', ('call.pdf', PDF, 'application/pdf'))])
         self.assertIn('opened=1', response.url)
         walkout = self.env['ems.student_walkout'].search([('group_id', '=', self.group.id)])
-        self.assertAlmostEqual(walkout.vote_until, fields.Datetime.to_datetime(longest['value']),
+        self.assertAlmostEqual(walkout.vote_until, fields.Datetime.to_datetime(shorter['value']),
                                delta=timedelta(minutes=1))
         self.assertIn('o_ems_walkout_deadline', response.text)
 

@@ -27,8 +27,9 @@ class ems_settings(models.TransientModel):
    attendance_issue_tutor_default = fields.Float(related="company_id.attendance_issue_tutor_default", readonly=False)
    attendance_manual_justified = fields.Boolean(related="company_id.attendance_manual_justified", readonly=False)
    strike_escalation_threshold = fields.Integer(related="company_id.strike_escalation_threshold", readonly=False)
-   walkout_vote_min_days = fields.Integer(related="company_id.walkout_vote_min_days", readonly=False)
-   walkout_join_min_days = fields.Integer(related="company_id.walkout_join_min_days", readonly=False)
+   walkout_vote_min_hours = fields.Integer(related="company_id.walkout_vote_min_hours", readonly=False)
+   walkout_vote_max_hours = fields.Integer(related="company_id.walkout_vote_max_hours", readonly=False)
+   walkout_join_min_hours = fields.Integer(related="company_id.walkout_join_min_hours", readonly=False)
    walkout_notice_hours = fields.Integer(related="company_id.walkout_notice_hours", readonly=False)
    walkout_hours_kind = fields.Selection(related="company_id.walkout_hours_kind", readonly=False)
    walkout_count_from = fields.Selection(related="company_id.walkout_count_from", readonly=False)
@@ -133,15 +134,16 @@ class ems_settings(models.TransientModel):
    # also wrap it in a <p> and push it out of line).
    ems_version_message = fields.Html(string="Version check", compute="_compute_ems_version_status", sanitize=False)
 
-   @api.depends('walkout_vote_min_days', 'walkout_join_min_days', 'walkout_notice_hours', 'walkout_hours_kind',
-                'walkout_count_from', 'walkout_count_days_off')
+   @api.depends('walkout_vote_min_hours', 'walkout_vote_max_hours', 'walkout_join_min_hours', 'walkout_notice_hours',
+                'walkout_hours_kind', 'walkout_count_from', 'walkout_count_days_off')
    def _compute_walkout_calendar_example(self):
       Walkout = self.env['ems.student_walkout']
       for settings in self:
          settings.walkout_calendar_example = Walkout._ems_sample_html({
             'hours_kind': settings.walkout_hours_kind, 'count_from': settings.walkout_count_from,
             'count_days_off': settings.walkout_count_days_off,
-         }, (settings.walkout_vote_min_days, settings.walkout_join_min_days), settings.walkout_notice_hours)
+         }, (settings.walkout_vote_min_hours, settings.walkout_vote_max_hours, settings.walkout_join_min_hours),
+            settings.walkout_notice_hours)
 
    # Like base_setup's language_count: a compute with no dependency is never computed for the new
    # record the settings form opens (onchange), so the count showed 0 whatever the levels said.

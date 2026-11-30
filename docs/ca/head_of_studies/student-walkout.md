@@ -39,12 +39,12 @@ Els motius surten d'**Assistència dels estudiants > Configuració > Inassistèn
 Un administrador la defineix a **Ajustos > Inassistències col·lectives**:
 
 - **Nivells i cursos**: quins nivells (i, si cal, quins cursos) poden proposar una inassistència col·lectiva. Per defecte, a partir de 3r d'ESO, batxillerat i formació professional.
-- **Calendari**: quants dies lectius duren com a mínim la votació del grup i les adhesions (1 i 1 per defecte) i amb quanta antelació has de rebre l'acta abans de la inassistència col·lectiva (48 hores per defecte). La persona delegada reparteix el temps disponible en proposar-la: pot allargar la votació, però les adhesions conserven el seu mínim i duren fins a l'últim moment que permet el preavís; després ningú no s'hi pot sumar. Els dies lectius de les fases no inclouen mai caps de setmana, festius ni vacances. A més es configura com es compten les hores del preavís:
+- **Calendari**: entre quantes hores pot durar la votació del grup (d'1 a 24 per defecte), quantes hores duren com a mínim les adhesions (24 per defecte) i amb quanta antelació has de rebre l'acta abans de la inassistència col·lectiva (48 hores per defecte). La persona delegada tria quant dura la votació en proposar-la (per defecte, la meitat del temps disponible, dins d'aquests límits); les adhesions es queden la resta i duren fins a l'últim moment que permet el preavís; després ningú no s'hi pot sumar. Totes aquestes hores es compten igual, i també es configura com:
   - **Tipus d'hores**: **hores reals** (qualsevol hora del dia) o **hores lectives** (només les hores que el grup és a classe, segons el seu horari; el calendari s'allarga molt).
   - **El recompte comença** (només amb hores reals): **des del moment de la proposta** (els correus al grup i al tutor surten de seguida, sigui l'hora que sigui) o **quan el grup rep el correu dins del seu horari**.
   - **Comptar els dies que el grup no té classe** (només amb hores reals, desactivat per defecte): desactivat, els caps de setmana, els festius i les vacances no compten (24 hores des de divendres a les 9:00 acaben dilluns a les 9:00); activat, compten com qualsevol altre dia (acaben dissabte a les 9:00).
 
-  Sota els controls, un **exemple** mostra, abans de desar, el primer dia possible de la inassistència col·lectiva d'una proposta de mostra, fins quan dura la votació per defecte i com a màxim, i quan acaben les adhesions. Cada proposta manté els valors amb què es va fer.
+  Sota els controls, un **exemple** mostra, abans de desar, el primer dia possible de la inassistència col·lectiva d'una proposta de mostra, quan acaba la votació per defecte i entre quins moments es pot triar, i quan acaben les adhesions. Els canvis no afecten les propostes ja fetes.
 
 ![Configuració del calendari de les inassistències col·lectives, amb l'exemple](../../assets/head_of_studies/hos-walkout-calendar-settings.png)
 

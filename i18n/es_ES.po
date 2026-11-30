@@ -56235,11 +56235,6 @@ msgid "%(user)s removed the joining of %(student)s marked by hand."
 msgstr "%(user)s ha quitado la adhesión de %(student)s marcada a mano."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid ". It ends earlier if the votes still to come can no longer change the result. Minimum school days of the vote:"
-msgstr ". Termina antes si los votos que faltan ya no pueden cambiar el resultado. Mínimo de días lectivos de la votación:"
-
-#. module: ems
 #: model:mail.template,body_html:ems.email_template_student_walkout_join_closed
 msgid ""
 "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
@@ -56329,60 +56324,9 @@ msgstr "EMS: inasistencia colectiva, adhesiones cerradas"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/settings/company.py:0
-msgid "Each phase of a student walkout lasts at least one school day, and its notice cannot be negative."
-msgstr "Cada fase de una inasistencia colectiva dura como mínimo un día lectivo, y el preaviso no puede ser negativo."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "For a walkout on %(day)s, the group vote ends on %(moment)s, and the delegate may lengthen it until %(latest)s."
-msgstr "Para una inasistencia colectiva el %(day)s, la votación del grupo termina el %(moment)s, y el delegado puede alargarla hasta el %(latest)s."
-
-#. module: ems
-#. odoo-python
 #: code:addons/ems/models/attendance/student_walkout.py:0
 msgid "For that day it could have been proposed until %(until)s."
 msgstr "Para ese día se podía proponer hasta el %(until)s."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "For the notice, only the group's class hours count, according to its timetable: the days without class (weekends, public holidays and school breaks) have none."
-msgstr "Para el preaviso solo cuentan las horas de clase del grupo, según su horario: los días sin clase (fines de semana, festivos y vacaciones escolares) no tienen ninguna."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "For the notice, real hours count, every day, also the days the group has no class."
-msgstr "Para el preaviso cuentan las horas reales, todos los días, también los días en que el grupo no tiene clase."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "For the notice, real hours count, except on the days the group has no class (weekends, public holidays and school breaks), which count nothing."
-msgstr "Para el preaviso cuentan las horas reales, excepto los días en que el grupo no tiene clase (fines de semana, festivos y vacaciones escolares), que no cuentan."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_student_walkout__vote_min_days
-msgid "Group vote, at least (school days)"
-msgstr "Votación del grupo, como mínimo (días lectivos)"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "Group vote: from <span class=\"o_ems_walkout_split_start\"/> to <strong class=\"o_ems_walkout_split_vote_until\"/>"
-msgstr "Votación del grupo: desde el <span class=\"o_ems_walkout_split_start\"/> hasta el <strong class=\"o_ems_walkout_split_vote_until\"/>"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "If it does, each student says whether they join. Joining lasts all the time left, and after it nobody can join. Minimum school days of joining:"
-msgstr "Si la hace, cada alumno dice si se suma. Las adhesiones duran todo el tiempo que queda, y después nadie puede sumarse. Mínimo de días lectivos de las adhesiones:"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "It is too late to propose supporting a student walkout for %(day)s: the Head of Studies must get the minute %(notice)s hours before the walkout, and before that the group vote and the joining must last their minimum, in school days: %(vote)s and %(join)s. %(count)s"
-msgstr "Ya es demasiado tarde para proponer una inasistencia colectiva para el %(day)s: jefatura de estudios debe recibir el acta %(notice)s horas antes, y antes de eso la votación del grupo y las adhesiones deben durar su mínimo, en días lectivos: %(vote)s y %(join)s. %(count)s"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_line__join_manually
@@ -56398,16 +56342,6 @@ msgstr "Límite de adhesiones"
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
 msgid "Joining is no longer possible. An absence that day is an ordinary one, which can be justified the usual way: by your family if you are a minor, by yourself if you are an adult."
 msgstr "Ya no es posible sumarse. Una falta ese día es ordinaria y se puede justificar por la vía habitual: tu familia si eres menor de edad, tú si eres mayor de edad."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_student_walkout__join_min_days
-msgid "Joining, at least (school days)"
-msgstr "Adhesiones, como mínimo (días lectivos)"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "Joining: from the end of the vote until <strong class=\"o_ems_walkout_split_join_until\"/>"
-msgstr "Adhesiones: desde el final de la votación hasta el <strong class=\"o_ems_walkout_split_join_until\"/>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_form
@@ -56430,32 +56364,9 @@ msgid "Remove the joining of this student, marked by hand?"
 msgstr "¿Quieres quitar la adhesión de este alumno, marcada a mano?"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__walkout_vote_min_days
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_vote_min_days
-msgid "Student walkout group vote, at least (school days)"
-msgstr "Inasistencia colectiva: votación del grupo, como mínimo (días lectivos)"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__walkout_join_min_days
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_join_min_days
-msgid "Student walkout joining, at least (school days)"
-msgstr "Inasistencia colectiva: adhesiones, como mínimo (días lectivos)"
-
-#. module: ems
 #: model:mail.template,subject:ems.email_template_student_walkout_join_closed
 msgid "Student walkout on {{ format_date(object.walkout_id.walkout_date) }}: joining is closed"
 msgstr "Inasistencia colectiva del {{ format_date(object.walkout_id.walkout_date) }}: las adhesiones se han cerrado"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "The group vote starts at the moment of the proposal, and the emails leave at once."
-msgstr "La votación del grupo empieza en el momento de la propuesta, y los correos salen al instante."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "The group votes and, if it supports the walkout, each student says whether they join. The delegate may lengthen the vote, but joining always keeps its minimum, and lasts until the Head of Studies must get the minute: the notice before the walkout. The school days of each phase never include weekends, public holidays or school breaks. Each proposal keeps the values it was made with."
-msgstr "El grupo vota y, si la apoya, cada alumno dice si se suma. El delegado puede alargar la votación, pero las adhesiones siempre conservan su mínimo, y duran hasta el momento en que jefatura de estudios debe recibir el acta: el preaviso antes de la inasistencia colectiva. Los días lectivos de cada fase nunca incluyen fines de semana, festivos ni vacaciones escolares. Cada propuesta conserva los valores con los que se hizo."
 
 #. module: ems
 #. odoo-python
@@ -56480,11 +56391,6 @@ msgid ""
 msgstr "El centro solo os informa: sumarse a la decisión colectiva de inasistencia a clase de su grupo es una decisión del alumno, nadie puede revocarla, y las clases de ese día no cuentan como faltas. Responder solo indica al centro que habéis recibido este aviso y si estáis de acuerdo o no; una vez respondido, no tenéis que hacer nada más. Si no indicáis que estáis de acuerdo, se os informará de cada clase a la que no asista ese día, a título informativo. Podéis cambiar la respuesta hasta que termine la adhesión. Después de eso, nadie puede sumarse; la falta de un alumno que no se ha sumado es ordinaria y se puede justificar por la vía habitual."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
-msgid "The vote lasts its minimum unless you lengthen it, and the rest of the time is for joining. Joining always keeps its minimum."
-msgstr "La votación dura el mínimo si no la alargas, y el resto del tiempo es para las adhesiones. Las adhesiones siempre conservan su mínimo."
-
-#. module: ems
 #: model_terms:ir.actions.act_window,help:ems.action_level_walkout_settings
 msgid "Tick the levels whose groups may call a student walkout. Leave the courses empty for every course of the level."
 msgstr "Marca los niveles cuyos grupos pueden proponer una inasistencia colectiva. Deja los cursos vacíos para incluir todos los cursos del nivel."
@@ -56503,15 +56409,105 @@ msgstr "Ahora no puedes quitar la adhesión de %(student)s: solo puede hacerlo e
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "<span class=\"o_form_label me-2\">Group vote, at least</span>"
-msgstr "<span class=\"o_form_label me-2\">Votación del grupo, como mínimo</span>"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "<span class=\"o_form_label me-2\">Individual joining, at least</span>"
 msgstr "<span class=\"o_form_label me-2\">Adhesiones individuales, como mínimo</span>"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid ". It ends earlier if the votes still to come can no longer change the result. Hours the vote may last:"
+msgstr ". Termina antes si los votos que faltan ya no pueden cambiar el resultado. Horas que puede durar la votación:"
+
+#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "<span class=\"ms-2\">school days</span>"
-msgstr "<span class=\"ms-2\">días lectivos</span>"
+msgid "<span class=\"mx-2\">and</span>"
+msgstr "<span class=\"mx-2\">y</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"o_form_label me-2\">Group vote, between</span>"
+msgstr "<span class=\"o_form_label me-2\">Votación del grupo, entre</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "Each phase of a student walkout lasts at least one hour, the most the group vote may last cannot be less than its least, and the notice cannot be negative."
+msgstr "Cada fase de una inasistencia colectiva dura como mínimo una hora, el máximo de la votación del grupo no puede ser inferior a su mínimo, y el preaviso no puede ser negativo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "For a walkout on %(day)s, the group vote ends on %(moment)s unless the delegate chooses another end, from %(earliest)s to %(latest)s."
+msgstr "Para una inasistencia colectiva el %(day)s, la votación del grupo termina el %(moment)s si el delegado no elige otro final, desde el %(earliest)s hasta el %(latest)s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "Group vote (hours: <strong class=\"o_ems_walkout_split_vote_hours\"/>): from <span class=\"o_ems_walkout_split_start\"/> to <strong class=\"o_ems_walkout_split_vote_until\"/>"
+msgstr "Votación del grupo (horas: <strong class=\"o_ems_walkout_split_vote_hours\"/>): desde el <span class=\"o_ems_walkout_split_start\"/> hasta el <strong class=\"o_ems_walkout_split_vote_until\"/>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "If it does, each student says whether they join. Joining lasts all the time left, and after it nobody can join. Minimum hours of joining:"
+msgstr "Si la hace, cada alumno dice si se suma. Las adhesiones duran todo el tiempo que queda, y después nadie puede sumarse. Mínimo de horas de las adhesiones:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "It is too late to propose supporting a student walkout for %(day)s: the Head of Studies must get the minute %(notice)s hours before the walkout, and before that the group vote and the joining must last their minimum, in hours: %(vote)s and %(join)s. %(count)s"
+msgstr "Ya es demasiado tarde para proponer una inasistencia colectiva para el %(day)s: jefatura de estudios debe recibir el acta %(notice)s horas antes, y antes de eso la votación del grupo y las adhesiones deben durar su mínimo, en horas: %(vote)s y %(join)s. %(count)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "Joining (hours: <strong class=\"o_ems_walkout_split_join_hours\"/>): from the end of the vote until <strong class=\"o_ems_walkout_split_join_until\"/>"
+msgstr "Adhesiones (horas: <strong class=\"o_ems_walkout_split_join_hours\"/>): desde el final de la votación hasta el <strong class=\"o_ems_walkout_split_join_until\"/>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "Only the group's class hours count, according to its timetable: the days without class (weekends, public holidays and school breaks) have none."
+msgstr "Solo cuentan las horas de clase del grupo, según su horario: los días sin clase (fines de semana, festivos y vacaciones escolares) no tienen ninguna."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "Real hours count, every day, also the days the group has no class."
+msgstr "Cuentan las horas reales, todos los días, también los días que el grupo no tiene clase."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "Real hours count, except on the days the group has no class (weekends, public holidays and school breaks), which count nothing."
+msgstr "Cuentan las horas reales, excepto los días que el grupo no tiene clase (fines de semana, festivos y vacaciones), que no cuentan."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__walkout_vote_min_hours
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_vote_min_hours
+msgid "Student walkout group vote, at least (hours)"
+msgstr "Inasistencia colectiva: votación del grupo, como mínimo (horas)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__walkout_vote_max_hours
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_vote_max_hours
+msgid "Student walkout group vote, at most (hours)"
+msgstr "Inasistencia colectiva: votación del grupo, como máximo (horas)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__walkout_join_min_hours
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__walkout_join_min_hours
+msgid "Student walkout joining, at least (hours)"
+msgstr "Inasistencia colectiva: adhesiones, como mínimo (horas)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "The count starts at the moment of the proposal, and the emails leave at once."
+msgstr "El recuento empieza en el momento de la propuesta, y los correos salen enseguida."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "The group votes and, if it supports the walkout, each student says whether they join. The delegate chooses how long the vote lasts, between its limits and never leaving joining less than its minimum; joining lasts until the Head of Studies must get the minute: the notice before the walkout. All these hours are counted as set below. Changing them does not change the proposals already made."
+msgstr "El grupo vota y, si la apoya, cada alumno dice si se suma. El delegado elige cuánto dura la votación, entre sus límites y sin dejar nunca las adhesiones por debajo de su mínimo; las adhesiones duran hasta el momento en que jefatura de estudios debe recibir el acta: el preaviso antes de la inasistencia colectiva. Todas estas horas se cuentan como se indica a continuación. Cambiarlas no modifica las propuestas ya hechas."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
+msgid "The rest of the time is for joining, and it always keeps its minimum."
+msgstr "El resto del tiempo es para las adhesiones, que siempre conservan su mínimo."

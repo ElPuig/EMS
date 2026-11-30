@@ -107,8 +107,8 @@ registry.category("web_tour.tours").add("ems_student_walkout_join_by_hand", {
     ],
 });
 
-// Issue #839, on the portal: the delegate chooses the day, lengthens the group vote with the slider
-// and sends the proposal.
+// Issue #839, on the portal: the delegate chooses the day, shortens the group vote with the slider
+// (which leaves more time for joining) and sends the proposal.
 registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
     test: true,
     steps: () => [
@@ -124,14 +124,18 @@ registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
         },
         {
             trigger: ".o_ems_walkout_split:not(.d-none) .o_ems_walkout_slider",
-            content: "The slider appears: drag it to its end, beyond what the joining allows",
+            content: "The slider appears, at the longest vote: drag it to the shortest",
             run() {
-                const label = document.querySelector(".o_ems_walkout_split_vote_until");
-                const shortest = label.textContent;
-                this.anchor.value = this.anchor.max;
+                const text = (name) => document.querySelector(`.o_ems_walkout_split_${name}`).textContent;
+                const before = [text("vote_until"), Number(text("join_hours"))];
+                if (this.anchor.value !== this.anchor.max) {
+                    throw new Error("By default, the longest vote this far ahead");
+                }
+                this.anchor.value = this.anchor.min;
                 this.anchor.dispatchEvent(new Event("input", { bubbles: true }));
-                if (label.textContent === shortest || Number(this.anchor.value) >= Number(this.anchor.max)) {
-                    throw new Error("The vote should be longer, and stop before the end of the window");
+                if (text("vote_until") === before[0] || text("vote_hours") !== this.anchor.min
+                        || Number(text("join_hours")) <= before[1]) {
+                    throw new Error("A shorter vote leaves more time for joining");
                 }
             },
         },

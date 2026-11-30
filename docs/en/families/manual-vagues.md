@@ -28,17 +28,17 @@ Only the groups the centre allows can propose a walkout (from the 3rd year of ES
 
 ## The calendar
 
-The proposal goes in two phases: first the group votes whether it walks out, then each student says whether they join it. All the time available goes from the moment you propose it to the last moment that still lets the Head of Studies get the minute with the notice (**48 hours** before the walkout by default). When proposing it, **you choose how it is split**:
+The proposal goes in two phases: first the group votes whether it walks out, then each student says whether they join it. All the time available goes from the moment you propose it to the last moment that still lets the Head of Studies get the minute with the notice (**48 hours** before the walkout by default). When proposing it, **you choose how long the vote lasts**:
 
-- The vote lasts at least **one school day**, and that by default. You can lengthen it.
-- Joining gets all the rest, always at least **one school day**: it is the phase worth keeping long, since joining is each student's own right.
-- The school days of the phases never include weekends, public holidays or school breaks: a day starting on Friday at 17:00 ends on Monday at 17:00 (you can still answer during the weekend).
+- The vote lasts between **1 and 24 hours** by default. If you choose nothing, it lasts half of the time available, within those limits.
+- Joining gets all the rest, with no maximum, always at least **24 hours** by default: it is the phase worth keeping long, since joining is each student's own right.
+- Usually the hours are real, but the days your group has no class (weekends, public holidays and school breaks) count nothing: 24 hours from Friday at 17:00 end on Monday at 17:00 (you can still answer during the weekend).
 - The vote ends earlier if the votes still to come can no longer change the result, and joining gains that time.
 - **Outside that window nobody can join.**
 
-So, with the default settings, **a walkout has to be proposed at least about four school days ahead**. If the two minimums and the notice no longer fit, it cannot be proposed: the message tells you until when it could have been and the first day still possible.
+For instance, on a Monday at 18:00, with 24 hours of notice and the default limits, a walkout on Thursday can still be proposed: the vote lasts between 1 and 6 hours, and joining until Wednesday at 00:00. If the two minimums and the notice no longer fit, it cannot be proposed: the message tells you until when it could have been and the first day still possible.
 
-The centre decides how many school days each phase lasts at least, how the hours of the notice are counted and when the count starts (**when you propose it**, with the emails sent at once, or **when the email reaches your group**: during classes or at the start of the next ones). The form explains it and shows you the dates before you send it.
+The centre decides these limits, how the hours are counted (it can also count only your group's **class hours**, which makes the calendar longer) and when the count starts (**when you propose it**, with the emails sent at once, or **when the email reaches your group**: during classes or at the start of the next ones). The form explains it and shows you the dates before you send it.
 
 ---
 
@@ -46,7 +46,7 @@ The centre decides how many school days each phase lasts at least, how the hours
 
 1. On the portal, open **Student walkouts** (card on the home page, or in the top bar) and click **Propose a walkout**.
 2. Choose the **Walkout day**. It must be a school day, and no earlier than the first day the form tells you.
-3. Under **How long the group votes**, which appears once you pick the day, move the slider if you want the vote to last longer. Below it you see until when the group votes and until when joining lasts. It does not go under the minimums.
+3. Under **How long the group votes**, which appears once you pick the day, move the slider to make the vote last more or fewer hours. Below it you see the hours and the end of each phase: the shorter the vote, the more time there is to join. It stays within the limits.
 4. Write the **Reason**: why the group does not want to attend class that day (for instance "For an accessible, quality public education for everyone"). It shows in the whole group's banners and emails.
 5. Attach the **Supporting document** (one or more files): the call of a students' union, the minute of the group's assembly or any document that explains the decision.
 

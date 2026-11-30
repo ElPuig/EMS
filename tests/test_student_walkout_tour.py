@@ -60,12 +60,11 @@ class TestStudentWalkoutTour(HttpCase):
         self.assertEqual((line.joins, line.join_manually), (True, True))
 
     def test_delegate_splits_the_time_on_the_portal(self):
-        """Issue #839: the delegate lengthens the group vote with the slider."""
+        """Issue #839: the delegate shortens the group vote with the slider."""
         self.start_tour("/my/vagues/nova", "ems_student_walkout_portal_split", login=self.delegate.user_ids.login)
         walkout = self.env['ems.student_walkout'].search([('group_id', '=', self.group.id)]) - self.walkout - self.voting
         self.assertEqual(len(walkout), 1)
-        self.assertGreater(walkout.vote_until, walkout.vote_start + timedelta(days=1))
-        self.assertGreaterEqual(walkout.ems_school_hours_between(walkout.vote_until, walkout.joining_deadline), 23.9)
+        self.assertAlmostEqual(walkout.vote_until, walkout.vote_start + timedelta(hours=1), delta=timedelta(minutes=5))
 
     def test_student_joins_on_the_portal(self):
         """Issue #844: the form closes on the answer and a pop-up says it is saved."""

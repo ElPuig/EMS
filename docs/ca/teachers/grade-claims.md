@@ -27,11 +27,16 @@ La llista s'obre amb el filtre **Pendent**. Una reclamació nova també és una 
 
 Hi veus les reclamacions dels teus mòduls i, si ets tutor, les dels alumnes que tuteles.
 
+![La llista de reclamacions de notes](../../assets/teachers/reclamacions-01-llista.png)
+
 ---
 
 ## Respondre una reclamació
 
 1. Obre la reclamació. Hi surt l'alumne, el mòdul, el resultat d'aprenentatge (o la nota final), la nota en reclamar i **què no quadra**, amb les paraules de l'alumne.
+
+   ![La fitxa d'una reclamació](../../assets/teachers/reclamacions-02-fitxa.png)
+
 2. Obre **Accions** i tria:
    - **Acceptar**: escriu la **Nota corregida** i prem **Confirmar**. EMS l'escriu a la sessió d'avaluació; la resta de la sessió no es pot modificar. En una reclamació de la **nota final**, la nota corregida substitueix la nota del centre del mòdul (*Sobreescriure centre*).
    - **Denegar**: tria el **Motiu** i, si vols, afegeix-hi **Detalls**. El motiu **Altres** demana detalls. Prem **Confirmar**.

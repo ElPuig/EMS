@@ -27,11 +27,16 @@ La lista se abre con el filtro **Pendiente**. Una reclamación nueva también es
 
 Ves las reclamaciones de tus módulos y, si eres tutor, las de los alumnos que tutorizas.
 
+![La lista de reclamaciones de notas](../../assets/teachers/reclamacions-01-llista.png)
+
 ---
 
 ## Responder una reclamación
 
 1. Abre la reclamación. Aparece el alumno, el módulo, el resultado de aprendizaje (o la nota final), la nota al reclamar y **qué no cuadra**, con las palabras del alumno.
+
+   ![La ficha de una reclamación](../../assets/teachers/reclamacions-02-fitxa.png)
+
 2. Abre **Acciones** y elige:
    - **Aceptar**: escribe la **Nota corregida** y pulsa **Confirmar**. EMS la escribe en la sesión de evaluación; el resto de la sesión no se puede modificar. En una reclamación de la **nota final**, la nota corregida sustituye la nota del centro del módulo (*Sobrescribir centro*).
    - **Denegar**: elige el **Motivo** y, si quieres, añade **Detalles**. El motivo **Otros** pide detalles. Pulsa **Confirmar**.

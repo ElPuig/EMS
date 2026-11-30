@@ -8,7 +8,7 @@ A teacher changes only their own reservations (other people's open read only); t
 
 ## Meetings already scheduled in a room:
 
-A migration (18.0.0.53.0) gives their reservation to the upcoming in-person and hybrid meetings that already have a room, oldest first. One whose room is taken by an earlier meeting or a timetable block is left without it and logged, never failed.
+A migration (18.0.0.54.0) gives their reservation to the upcoming in-person and hybrid meetings that already have a room, oldest first. One whose room is taken by an earlier meeting or a timetable block is left without it and logged, never failed.
 
 ## Warehouse and WC space types:
 

@@ -450,7 +450,7 @@ class TestStudentWalkout(TransactionCase):
             Walkout._ems_portal_slider(self.group, self.today + timedelta(days=1))
 
     def test_the_phase_hours_of_an_upgraded_installation_become_the_limits(self):
-        path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'migrations', '18.0.0.53.0', 'post-migrate.py')
+        path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'migrations', '18.0.0.54.0', 'post-migrate.py')
         spec = importlib.util.spec_from_file_location('ems_post_migrate_18_0_0_53_0', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)

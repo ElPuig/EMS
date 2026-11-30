@@ -468,7 +468,7 @@ flowchart TD
   give a student a study (directly, or through a main group) different from the one of their
   enrollment in force (`_ems_enrollment_in_force()`, non-cancelled). Students without an enrollment
   in EMS are not affected.
-- **Existing data:** `migrations/18.0.0.52.1/post-migrate.py` realigns every confirmed enrollment of
+- **Existing data:** `migrations/18.0.0.54.0/post-migrate.py` realigns every confirmed enrollment of
   the current course whose study differs from the student's main group's study (the group is what
   the student actually attends): header from the group, lines from the student's current subject
   enrollments, renamed after the group's study, no invoice, no change to the student.

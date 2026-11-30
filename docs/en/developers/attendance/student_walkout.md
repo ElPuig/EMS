@@ -94,7 +94,7 @@ and their extension of #838).
 A proposal keeps the notice and the way of counting it was made with, and its dates; the limits of
 the phases are only used when it is made. The `walkout_count_from` field default (`email`) is the
 behaviour from before issue #828; `post_init_hook` sets `proposal` on a new installation. The
-migration `18.0.0.53.0` turns the former phase length in hours into the most the vote lasts and the
+migration `18.0.0.54.0` turns the former phase length in hours into the most the vote lasts and the
 least the joining lasts.
 
 **The count.** The phases and the notice are all counted by `_ems_hours_between()` /

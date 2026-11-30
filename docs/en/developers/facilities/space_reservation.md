@@ -91,7 +91,7 @@ Not reservable: `ems.space_type.reservable` (WC...) decides it for the spaces of
 `ems.space.reservable`, a stored compute that can still be set on one space. A non-reservable space
 is never offered, its type is not offered in the type filter, and a reservation on it is refused
 (except a meeting's, which may hold any room). The catalogue (`data/main/ems.space_type.csv`)
-carries `Warehouse` and `WC` (not reservable) so they translate; `migrations/18.0.0.53.0/pre-migrate.py`
+carries `Warehouse` and `WC` (not reservable) so they translate; `migrations/18.0.0.54.0/pre-migrate.py`
 gives their xmlids to the ones an installation made by hand, before the data loads, so the
 catalogue does not add a second one.
 
@@ -136,7 +136,7 @@ save fail with the reservation's message. Deleting the minute deletes the reserv
 
 ## Existing installations
 
-`migrations/18.0.0.53.0/post-migrate.py` gives a reservation to every meeting already scheduled in a
+`migrations/18.0.0.54.0/post-migrate.py` gives a reservation to every meeting already scheduled in a
 room (in person or hybrid, starting from now), oldest first, so when two of them hold the same room
 at once the earlier one keeps it. A meeting whose room is taken is left without a reservation and
 logged as a warning; the migration never fails on existing data. Past meetings need none. A clean

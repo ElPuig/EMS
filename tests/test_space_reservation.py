@@ -376,7 +376,7 @@ class TestSpaceReservation(TransactionCase):
     # --- Migration -------------------------------------------------------------------------------
 
     def test_migration_reserves_the_rooms_of_upcoming_meetings_and_logs_the_taken_ones(self):
-        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.53.0', 'post-migrate.py')
+        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.54.0', 'post-migrate.py')
         spec = importlib.util.spec_from_file_location('migration_53_0', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)
@@ -398,7 +398,7 @@ class TestSpaceReservation(TransactionCase):
         self.assertFalse(past.space_reservation_ids)         # past meetings need none
 
     def test_migration_gives_the_catalogue_xmlid_to_a_hand_made_type_without_duplicating_it(self):
-        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.53.0', 'pre-migrate.py')
+        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.54.0', 'pre-migrate.py')
         spec = importlib.util.spec_from_file_location('pre_migration_53_0', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)
@@ -412,7 +412,7 @@ class TestSpaceReservation(TransactionCase):
         self.assertEqual(cr.fetchall(), [(wc.id,)])
 
     def test_migration_leaves_the_spaces_section_without_the_action_it_had(self):
-        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.53.0', 'pre-migrate.py')
+        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.54.0', 'pre-migrate.py')
         spec = importlib.util.spec_from_file_location('pre_migration_53_0', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)

@@ -226,7 +226,7 @@ On the portal, the applicant gets one file input per document of the type they m
 `_ems_portal_attach` creates another document per file, named after it and not appended (the
 centre ticks it), and ignores a document the applicant may not attach.
 
-**Migration (`migrations/18.0.0.52.1/post-migrate.py`).** Every document of a type that had the old
+**Migration (`migrations/18.0.0.54.0/post-migrate.py`).** Every document of a type that had the old
 switch ticked, and FCT's agreement whatever it, becomes required before its type's issuing step; a
 document with neither the applicant nor a position ticked (the old "anyone") lets the applicant
 attach it; open requests get the lines of their type's documents; each file of the old other

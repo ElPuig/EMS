@@ -35,12 +35,12 @@ class TestMinuteBoard(TransactionCase):
         self.grade_session.with_user(self.head_of_studies).write({'state': 'open'})
         self.assertEqual(self._to_board(), minute)
 
-    def test_pdf_prints_the_board_but_never_the_family_comment(self):
+    def test_pdf_prints_everything_recorded_at_the_board(self):
         minute = self._to_board()
         minute.board_difficulty_ids.filtered(lambda line: line.area == 'a').write(
             {'tests': 'Initial questionnaire', 'diagnosis': 'fair', 'priority': 'high'})
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
-        line.write({'comments': 'Team comment on the student', 'family_comment': 'Comment for the family'})
+        line.write({'comments': 'Team comment on the student', 'family_comment': 'Comment for the family', 'works': True})
         html = self.env['ir.actions.report']._render_qweb_html('ems.report_minute', minute.ids)[0].decode()
         # The ratings' labels, in whatever language the PDF came out in.
         env = self.env(context=dict(self.env.context, lang=re.search(r'data-oe-lang="(\w+)"', html).group(1)))
@@ -50,7 +50,7 @@ class TestMinuteBoard(TransactionCase):
         self.assertIn(f"<td>{dict(Difficulty._fields['priority']._description_selection(env))['high']}</td>", html)
         self.assertIn('Team comment on the student', html)
         self.assertIn(f'<td>{minute.board_outcomes_passed} / {minute.board_outcomes_evaluated} (', html)
-        self.assertNotIn('Comment for the family', html)
+        self.assertIn('Comment for the family', html)
 
     def test_another_tutor_is_like_any_other_teacher(self):
         """Issue #883: the minute type's approver post (Tutor/a) is held by every tutor; once the

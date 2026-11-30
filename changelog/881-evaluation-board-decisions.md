@@ -7,7 +7,7 @@
 - The decision is proposed from the grades, on creation and every time the grades are read again. 3rd evaluation: only for the students who passed every module (gets the title in the last course, promotes otherwise); the rest are decided in the second sitting. Second sitting: in the last course, gets the title with everything passed and repeats otherwise; before it, promotes when the passed modules' hours reach a percentage the Head of Studies sets (Evaluation management > Evaluation board settings, 60% by default) and repeats otherwise. "Failed" is the academic record's rule (an outcome below 5 or never scored; the work placement never fails a module; convalidated ones pass), now one shared helper, `ems.grade_outcome_line._ems_subjects_passed()`, used by both.
 - "Drops out" is a box apart, not a decision: the student keeps a decision and an enrollment proposal. It records nothing else: the tutor processes the withdrawal as usual.
 - A student who promotes or repeats has a "Generate the enrollment proposal" button on the row: it runs the enrollment proposal wizard for that student (same course with only the modules pending when they repeat; the next course plus the modules pending when they promote) and opens the enrollment in a new tab, where the teaching team adds whatever else the student can take. Once it exists, the button opens it instead.
-- The minute's PDF prints the decision and "Drops out". The decision is not shown in the portal.
+- The minute's PDF adds the decision and "Drops out" to the students' table, each in its own column. The decision is not shown in the portal.
 
 ## Second sitting only for what is pending (issue #881):
 

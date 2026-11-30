@@ -12,3 +12,7 @@
 ## Board minute: students and difficulties cannot be added or removed:
 
 - The students and the four difficulty areas are filled by EMS when it creates the minute: the lists no longer offer "delete", and teachers and the secretary have no create or delete right on those lines (only the administrators keep them).
+
+## Board minute PDF: everything recorded per student:
+
+- The minute's PDF students' table (now titled "Students") prints everything recorded at the board for each student: outcomes passed and evaluated, works, the teaching team's comments and the tutor's comment for the family.

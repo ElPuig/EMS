@@ -42,6 +42,8 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 3. Si las notas han cambiado durante la junta, pulsa **Actualizar los RA a partir de las notas**.
 4. Añade los acuerdos y el seguimiento de los anteriores, como en cualquier acta, y pulsa **Enviar a aprobar**.
 
+El PDF del acta incluye todo lo que se ha registrado de cada alumno: los RA, **Trabaja**, los dos comentarios y, a partir de la 2.ª evaluación, la decisión de la junta y **Abandona**.
+
 ---
 
 ## Las decisiones de la junta

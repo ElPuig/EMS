@@ -18,11 +18,14 @@ This section contains the manuals for **group tutors**.
 | [Academic history of your students](academic-history.md) | Consult the permanent per-course record of your tutees: subjects, grades per learning outcome and attendance |
 | [Grading the work placement (EM)](work-placement-grade.md) | Enter the work placement grade of a student as they finish their internship: it completes the final grade of every module with a placement weight, including the pending finals of previous courses |
 | [Evaluation board: reviewing the grades per student](junta-avaluacio.md) | Review and adjust each group student's grades, subject by subject, for the evaluation board |
+| [Evaluation board minute](board-minute.md) | Complete the minute EMS creates when your group's sessions reach the board: difficulties, statistics, comments per student |
+| [Grade claims: the second instance](../teachers/grade-claims.md) | Answer the claims your students take to you after the teacher denies them (shared manual) |
 | [How to generate enrollment proposals](propostes-matricula.md) | Propose the enrollment for the next course for approved students, including special enrollments |
 | [Authorizations: sending them to your students and following up](authorizations.md) | Send authorizations from the catalogue to your students or your groups, and follow up their answers |
 | [Contact data requests: asking families to update their details](contact-data-requests.md) | Ask students and families to review their contact details from the portal, follow up the answers and approve the changes |
 | [How to manage portal access](acces-portal.md) | Grant, revoke or resend portal access invitations for students and families |
 | [Strikes: Consulting Your Group's Records](strike.md) | Consult the strikes issued to your tutees and the ones you issued yourself |
+| [Convalidations: following your students' requests](convalidations.md) | Read your students' convalidation requests as they see them: the step they have reached and, once official, the outcome |
 | [Managing Your Students' Family Contacts](family-contacts.md) | Add and remove the family members (father, mother, legal guardian…) of the students you tutor |
 | [Your Students' Google Credentials](google-credentials.md) | Download the PDF with the Google account username and password of the students you tutor, one by one or for several students at once in a ZIP, create the account if they have none yet, and reset their password |
 | [AMPA members among your students](ampa.md) | See which of the students you tutor are AMPA members and list the members and the non-members |

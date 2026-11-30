@@ -68,25 +68,143 @@ registry.category("web_tour.tours").add("ems_student_walkout_abort", {
     ],
 });
 
-// Issue #838: the tutor extends the joining of a closed call, which reopens it.
-registry.category("web_tour.tours").add("ems_student_walkout_extend", {
+// Issue #839: while joining lasts, the tutor marks by hand the joining of a student who cannot do it
+// on the portal, and removes it.
+const OFFLINE = ".o_form_view .o_field_widget[name='line_ids'] .o_data_row:contains('WLT Offline')";
+const confirm = (content) => ({ trigger: ".modal .btn-primary:contains('Ok')", content, run: "click" });
+
+registry.category("web_tour.tours").add("ems_student_walkout_join_by_hand", {
     test: true,
     url: "/odoo/action-ems.action_student_walkout",
     steps: () => [
         {
-            trigger: `${ROW} .o_field_badge:contains('Closed')`,
-            content: "Open the closed call",
-            run: "click",
-        },
-        ...clickAction("action_extend_joining", "Extend the joining"),
-        {
-            trigger: ".modal .btn-primary:contains('Ok')",
-            content: "Confirm the extension",
+            trigger: `${ROW} .o_field_badge:contains('Joining')`,
+            content: "Open the call being joined",
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current:contains('Joining')",
-            content: "The call is open to joining again",
+            trigger: `${OFFLINE} button[name='action_mark_join']`,
+            content: "The student without portal access has asked to join",
+            run: "click",
+        },
+        confirm("Confirm"),
+        {
+            trigger: `${OFFLINE} button[name='action_unmark_join']`,
+            content: "Marked: it can be removed",
+            run: "click",
+        },
+        confirm("Remove it"),
+        {
+            trigger: `${OFFLINE} button[name='action_mark_join']`,
+            content: "Back to not having answered: mark it again",
+            run: "click",
+        },
+        confirm("Confirm"),
+        {
+            trigger: `${OFFLINE}:not(:has(button[name='action_mark_join'])) button[name='action_unmark_join']`,
+            content: "The student joins, marked by hand",
+        },
+    ],
+});
+
+// Issue #839, on the portal: the delegate chooses the day, shortens the group vote with the slider
+// (which leaves more time for joining) and sends the proposal.
+registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_ems_portal_walkout_new #walkout_date_picker",
+            content: "Open the calendar",
+            run: "click",
+        },
+        {
+            // A disabled element is never a trigger: the days off are looked up from an allowed one.
+            trigger: ".o_datetime_picker .o_date_item_cell:not([disabled])",
+            content: "Weekends cannot be picked, nor do they look clickable; the days that can, do",
+            run() {
+                const open = document.querySelectorAll(".o_datetime_picker .o_date_item_cell:not([disabled])");
+                const off = document.querySelector(".o_datetime_picker .o_date_item_cell[disabled]");
+                const cursor = (cell) => getComputedStyle(cell).cursor;
+                if (!off || cursor(off) !== "default" || cursor(open[0]) !== "pointer") {
+                    throw new Error(`Cursors: ${off && cursor(off)} on a day off, ${cursor(open[0])} on a day`);
+                }
+                // The seventh possible day: far enough for the longest vote.
+                open[6].click();
+            },
+        },
+        {
+            trigger: ".o_ems_walkout_split:not(.d-none) .o_ems_walkout_slider",
+            content: "The slider appears, at the longest vote: drag it to the shortest",
+            run() {
+                const text = (name) => document.querySelector(`.o_ems_walkout_split_${name}`).textContent;
+                const before = [text("vote_until"), Number(text("join_hours"))];
+                if (this.anchor.value !== "24") {
+                    throw new Error("By default, the longest vote this far ahead");
+                }
+                // To the very beginning of the bar: it stops at the shortest vote.
+                this.anchor.value = 0;
+                this.anchor.dispatchEvent(new Event("input", { bubbles: true }));
+                if (text("vote_until") === before[0] || text("vote_hours") !== "1" || this.anchor.value !== "1"
+                        || Number(text("join_hours")) <= before[1]) {
+                    throw new Error("A shorter vote leaves more time for joining");
+                }
+                // The bar is to scale: the border is where the thumb is.
+                const style = (name) => document.querySelector(`.o_ems_walkout_split_${name}`).style;
+                const width = parseFloat(style("vote").width);
+                if (Math.abs(width - 100 / Number(this.anchor.max)) > 0.01) {
+                    throw new Error(`The yellow part (${width}%) should end at the thumb`);
+                }
+                // The stripes go from there to the mark at the vote's limit, 24 hours.
+                const mark = parseFloat(style("max").left);
+                if (Math.abs(mark - 24 * width) > 0.01 || Math.abs(width + parseFloat(style("stretch").width) - mark) > 0.01) {
+                    throw new Error(`Stripes from ${width}% by ${style("stretch").width} to a mark at ${mark}%`);
+                }
+            },
+        },
+        {
+            trigger: ".o_ems_walkout_step[data-step='-1']:disabled ~ .o_ems_walkout_step[data-step='1']",
+            content: "Nothing less than the shortest; one position more",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_walkout_split_vote_hours:contains('2')",
+            content: "Two hours",
+        },
+        {
+            trigger: ".o_ems_walkout_step[data-step='-1']",
+            content: "And back",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_walkout_split_limit_vote:not(.d-none):contains('24') ~ .o_ems_walkout_split_limit_join.d-none:not(:visible)",
+            content: "It says what limits the vote: its own most this far ahead",
+        },
+        {
+            trigger: ".o_ems_walkout_split_minute:contains('Head of Studies'):contains('48')",
+            content: "It says when the minute goes, and with what notice",
+        },
+        {
+            trigger: "#notes",
+            content: "The reason",
+            run: "edit Union call",
+        },
+        {
+            trigger: "#union_call",
+            content: "The supporting document",
+            run() {
+                const files = new DataTransfer();
+                files.items.add(new File(["%PDF-1.4 test"], "call.pdf", { type: "application/pdf" }));
+                this.anchor.files = files.files;
+            },
+        },
+        {
+            trigger: "button.o_ems_walkout_open",
+            content: "Propose the vote",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_walkout_opened",
+            content: "The proposal is sent",
         },
     ],
 });
@@ -176,10 +294,10 @@ registry.category("web_tour.tours").add("ems_student_walkout_levels", {
     ],
 });
 
-// Issue #828: Settings > Student Walkout Settings > Calendar, as a settings administrator
+// Issue #828: Settings > Student Walkout Settings, the calendar boxes, as a settings administrator
 // (test_student_walkout_tour.py): the kind of hours hides the other two controls when they do not
 // apply, and the example follows every control. Discarded, not saved (see settings_tour.js).
-const walkoutBlock = ".app_settings_block[data-key='ems'] #walkout_calendar";
+const walkoutBlock = ".app_settings_block[data-key='ems']";
 registry.category("web_tour.tours").add("ems_student_walkout_calendar", {
     test: true,
     url: "/odoo/action-base_setup.action_general_configuration",

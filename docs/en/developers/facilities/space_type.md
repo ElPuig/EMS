@@ -17,10 +17,15 @@ The model had a stale `# TODO: config page in facilities to manage this model` c
 | Field | Type | Required | Stored | Description |
 |-------|------|----------|--------|-------------|
 | `name` | `Char` | Yes | Yes | Display name (e.g. "Classroom", "Laboratory") |
+| `reservable` | `Boolean` | No | Yes | Whether its spaces can be reserved (default yes; `WC` is not). `ems.space.reservable` follows it, see [space reservation](space_reservation.md) |
 
 `_order = "name"` (added in this DTON pass).
 
 ---
+
+## Archive and delete
+
+A space type can be archived like a space; deleting one is refused while any space (archived ones included) uses it — see [the in-use guard](../shared/in_use_guard.md).
 
 ## Access Control
 

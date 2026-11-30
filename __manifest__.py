@@ -18,7 +18,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Educational',
-    'version': '18.0.0.52.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
+    'version': '18.0.0.54.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
 
     # any module necessary for this one to work correctly
     # only 'base_setup', 'hr', 'auth_oauth' are needed. The rest are installed sometimes (and sometimes nor) and I don't know why, so I decided to install all manyally in order to avoid errors.
@@ -62,8 +62,10 @@
    'data': [
         'security/groups.xml',
         'security/rules/attendance.xml',
+        'security/rules/facilities.xml',
         'security/rules/quality.xml',
         'security/rules/coexistence.xml',
+        'security/rules/convalidation.xml',
         'security/rules/erasmus.xml',
         'security/rules/communications.xml',
         'security/rules/contacts.xml',
@@ -138,6 +140,7 @@
             'views/community/employee/departure_reason.xml',
 
             'views/community/workgroup/list.xml',
+            'views/community/workgroup/search.xml',
             'views/community/workgroup/form.xml',  
             'views/community/workgroup/menu.xml',  
             
@@ -179,6 +182,7 @@
             'views/community/job/menu.xml',    
 
             'views/community/role/list.xml',
+            'views/community/role/search.xml',
             'views/community/role/form.xml',
             'views/community/role/menu.xml',
                 
@@ -217,6 +221,7 @@
             'views/community/study/menu.xml',        
         
             'views/community/level/list.xml',
+            'views/community/level/search.xml',
             'views/community/level/form.xml',
             'views/community/level/menu.xml',   
 
@@ -225,8 +230,10 @@
             'views/community/space/list.xml',
             'views/community/space/search.xml',
             'views/community/space/form.xml',            
+            'views/community/space_reservation/views.xml',
 
             'views/community/space_type/list.xml',
+            'views/community/space_type/search.xml',
             'views/community/space_type/form.xml',
             'views/community/space_type/menu.xml',    
 
@@ -244,6 +251,9 @@
             'views/planning_grading/grading/search.xml',
             'views/planning_grading/grading/menu.xml',
             'views/planning_grading/grading/wizard.xml',
+            'views/planning_grading/grading/claim.xml',
+            'views/planning_grading/grading/board_difficulty_default.xml',
+            'views/planning_grading/grading/board_settings.xml',
             'views/planning_grading/grading/import_wizard.xml',
             'views/planning_grading/grading/em_wizard.xml',
             'views/planning_grading/grading/year_record/grade_review_wizard.xml',
@@ -355,6 +365,7 @@
             'views/academic_management/enrollment/enrollment_form.xml',
             'views/academic_management/enrollment/enrollment_list.xml',
             'views/academic_management/enrollment/close_unconfirmed_wizard.xml',
+            'views/academic_management/enrollment/study_change_wizard.xml',
             'views/academic_management/enrollment/list_tutor.xml',
             'views/academic_management/enrollment/enrollment_proposal_wizard.xml',
             'views/academic_management/enrollment/enrollment_search.xml',
@@ -378,6 +389,7 @@
             'reports/contacts/report_student_card.xml',
             'reports/facilities/report_space_schedule.xml',
             'reports/grades/report_convalidation_resolution.xml',
+            'reports/grades/report_student_grades.xml',
             'reports/certificates/report_certificate.xml',
         'reports/enrollment/templates/report_enrollment_template.xml',
         'reports/enrollment/enrollment.xml',
@@ -444,6 +456,7 @@
             'views/portal/portal_enrollment_confirmed.xml',
             'views/portal/portal_comms.xml',
             'views/portal/portal_schedule.xml',
+            'views/portal/portal_grades.xml',
             'views/portal/portal_contact_data.xml',
             'views/portal/portal_documentation.xml',
             'views/portal/portal_convalidations.xml',
@@ -451,7 +464,6 @@
             'views/portal/portal_erasmus.xml',
             'views/portal/portal_erasmus_group.xml',
             'views/portal/portal_student_walkout.xml',
-            'views/portal/portal_under_construction.xml',
 
 
         'views/shared/attachment/form.xml',
@@ -470,6 +482,8 @@
         'mails/grades/convalidation_resolved.xml',
         'mails/grades/convalidation_info_request.xml',
         'mails/certificates/certificate.xml',
+        'mails/grades/grades_published.xml',
+        'mails/grades/grade_claim_answered.xml',
         'mails/erasmus/layout.xml',
         'mails/erasmus/application.xml',
         'mails/erasmus/call.xml',
@@ -522,6 +536,7 @@
         'data/main/ems.absence_pending.discard_reason.csv',
         'data/main/ems.attendance_justification_reason.xml',
         'data/main/ems.student_walkout.rejection_reason.xml',
+        'data/main/ems.grade_claim.denial_reason.xml',
         'data/main/ems.attendance_status.csv',
         'data/main/ems.non_teaching_type.csv',
         'data/main/ems.teaching_reduction_type.csv',
@@ -610,6 +625,7 @@
         'data/custom/quality/ems.minute.section.csv',
         'data/custom/quality/ems.minute.type.csv',
         'data/custom/quality/ems.minute.type.section.csv',
+        'data/custom/quality/ems.minute.board.difficulty.default.csv',
 
         # Teacher's data (teaching = subject x teacher x group)
         #'data/custom/hr.employee.csv',        
@@ -688,6 +704,7 @@
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
             'ems/static/tests/tours/quality_tour.js',
+            'ems/static/tests/tours/space_reservation_tour.js',
             'ems/static/tests/tours/minute_tour.js',
             'ems/static/tests/tours/minute_thread_tour.js',
             'ems/static/tests/tours/**/*',

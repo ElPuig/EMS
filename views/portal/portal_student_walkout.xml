@@ -3,7 +3,7 @@
     <!-- Issue #800: student walkout calls on the portal (controllers/portal_student_walkout.py). -->
 
     <!-- Issue #844: what was just saved, in a pop-up (static/src/js/frontend/walkout_saved_modal.js opens
-         it on load), so nobody thinks nothing happened. `saved`: vote, join, extend, ratified, refused. -->
+         it on load), so nobody thinks nothing happened. `saved`: vote, join, ratified, refused. -->
     <template id="portal_student_walkout_saved_modal" name="Student walkout saved">
         <div t-if="saved" class="modal o_ems_walkout_saved_modal" tabindex="-1" role="dialog">
             <div class="modal-dialog modal-dialog-centered" role="document">
@@ -16,7 +16,6 @@
                         <t t-if="saved == 'vote'">Your vote is saved. It is anonymous and cannot be changed. Voting yes does not mean that you join it: if the group votes in favour, you will get an email to say personally whether you join it.</t>
                         <t t-elif="saved == 'join' and line.joins">Your answer is saved: you join the walkout. Your name will appear in the minute. You can change your answer until <t t-esc="walkout.format_local_datetime(walkout.join_until)"/>.</t>
                         <t t-elif="saved == 'join'">Your answer is saved: you do not join the walkout, so you are expected in class that day. You can change your answer until <t t-esc="walkout.format_local_datetime(walkout.join_until)"/>.</t>
-                        <t t-elif="saved == 'extend'">The joining has been extended until <t t-esc="walkout.format_local_datetime(walkout.join_until)"/>. The students of the group are told.</t>
                         <t t-elif="saved == 'ratified'">Thank you: you have acknowledged receipt and said you agree. There is nothing else to do: the rest is automatic.</t>
                         <t t-elif="saved == 'refused'">Your answer is saved. You will be told of each class they do not attend that day, for information only.</t>
                     </div>
@@ -78,22 +77,57 @@
                 <form action="/my/vagues/nova" method="post" enctype="multipart/form-data" class="ems-loading-form">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <div class="mb-3">
-                        <label class="form-label" for="walkout_date">Walkout day</label>
-                        <input type="date" class="form-control w-auto" id="walkout_date" name="walkout_date"
-                               t-att-min="first_day" required="required"/>
-                        <div class="form-text">
-                            If you propose it now, the earliest day the walkout can be on is <span t-esc="first_day" t-options="{'widget': 'date'}"/>.
-                            <t t-if="first_full_day != first_day">Until <span t-esc="first_full_day" t-options="{'widget': 'date'}"/> (not included), the joining phase will be shorter than <t t-esc="calendar['phase_hours']"/> hours, and you will be warned.</t>
+                        <label class="form-label" for="walkout_date_picker">Walkout day</label>
+                        <!-- Odoo's date picker, so that only the days it can be for are clickable
+                             (walkout_split.js); the day travels in the hidden field. -->
+                        <input type="text" class="form-control w-auto cursor-pointer" id="walkout_date_picker"
+                               t-att-data-days="days_json" t-att-disabled="not days" autocomplete="off"
+                               required="required"/>
+                        <input type="hidden" id="walkout_date" name="walkout_date"/>
+                        <div t-if="days" class="form-text o_ems_walkout_days">
+                            If you propose it now, the walkout can be on a school day within these dates: <span t-esc="days[0]" t-options="{'widget': 'date'}"/> - <span t-esc="days[-1]" t-options="{'widget': 'date'}"/>. School days it can be proposed ahead, at most: <t t-esc="calendar['advance_days']"/>.
                         </div>
+                        <div t-else="" class="alert alert-warning mt-2">No day can be proposed now: ask your group's tutor.</div>
                     </div>
                     <div class="alert alert-info o_ems_walkout_calendar">
                         <p class="mb-1"><i class="fa fa-calendar me-1"/> <strong>Calendar if you propose it now</strong>:</p>
                         <ul class="mb-1">
-                            <li>Your group votes whether it walks out from <strong t-esc="calendar['vote_start']"/> to <strong t-esc="calendar['vote_until']"/>, <t t-esc="calendar['phase_hours']"/> hours. It ends earlier if the votes still to come can no longer change the result.</li>
-                            <li>If it does, each student says whether they join, <t t-esc="calendar['phase_hours']"/> more hours: until <strong t-esc="calendar['join_until']"/> at the latest (less if the walkout day is close, see above).</li>
+                            <li>Your group votes whether it walks out from <strong t-esc="vote_start"/>. It ends earlier if the votes still to come can no longer change the result. Hours the vote may last: <t t-esc="calendar['vote_min_hours']"/> - <t t-esc="calendar['vote_max_hours']"/>.</li>
+                            <li>If it does, each student says whether they join. Joining lasts all the time left, and after it nobody can join. Minimum hours of joining: <t t-esc="calendar['join_min_hours']"/>.</li>
                             <li>Then the Head of Studies gets the minute, at least <t t-esc="calendar['notice_hours']"/> hours before the walkout.</li>
                         </ul>
                         <p class="mb-0 small o_ems_walkout_count" t-esc="count_description"/>
+                    </div>
+                    <!-- Issue #839: once the day is chosen, the delegate chooses how long the group votes by moving
+                         the border between both phases on a bar to scale with the whole time, within the
+                         limits (static/src/js/frontend/walkout_split.js, scss/frontend/walkout_split.scss). -->
+                    <div class="alert alert-danger d-none o_ems_walkout_split_error"/>
+                    <div class="card mb-3 d-none o_ems_walkout_split">
+                        <div class="card-body">
+                            <label class="form-label" for="ems_walkout_slider"><strong>How long the group votes</strong></label>
+                            <div class="d-flex align-items-center mb-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm o_ems_walkout_step" data-step="-1"
+                                        title="One step less of group vote">−</button>
+                                <div class="o_ems_walkout_split_track position-relative flex-grow-1 mx-3">
+                                    <div class="progress">
+                                        <div class="progress-bar bg-warning o_ems_walkout_split_vote"/>
+                                        <div class="progress-bar bg-success o_ems_walkout_split_join"/>
+                                    </div>
+                                    <!-- How far the vote can still reach, and its limit. -->
+                                    <div class="o_ems_walkout_split_stretch o_ems_walkout_split_stripes"/>
+                                    <div class="o_ems_walkout_split_max"/>
+                                    <input type="range" class="o_ems_walkout_slider" id="ems_walkout_slider" min="0" step="1"/>
+                                </div>
+                                <button type="button" class="btn btn-outline-secondary btn-sm o_ems_walkout_step" data-step="1"
+                                        title="One step more of group vote">+</button>
+                            </div>
+                            <p class="mb-1"><i class="fa fa-square text-warning me-1"/> Group vote (hours: <strong class="o_ems_walkout_split_vote_hours"/>): from <span class="o_ems_walkout_split_start"/> to <span class="o_ems_walkout_split_vote_until"/></p>
+                            <p class="mb-1 o_ems_walkout_split_limit_vote"><span class="o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1"/> The vote can reach up to the mark (hours: <strong class="o_ems_walkout_split_max_hours"/>, until <span class="o_ems_walkout_split_max_until"/>): it is the most the group vote may last.</p>
+                            <p class="mb-1 o_ems_walkout_split_limit_join"><span class="o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1"/> The vote can reach up to the mark (hours: <strong class="o_ems_walkout_split_max_hours"/>, until <span class="o_ems_walkout_split_max_until"/>): joining needs at least its own time (hours: <strong class="o_ems_walkout_split_join_min"/>).</p>
+                            <p class="mb-1"><i class="fa fa-square text-success me-1"/> Joining (hours: <strong class="o_ems_walkout_split_join_hours"/>): from the end of the vote until <span class="o_ems_walkout_split_join_until"/></p>
+                            <p class="mb-1 o_ems_walkout_split_minute"><i class="fa fa-envelope me-1"/> The minute is sent to the Head of Studies on <span class="o_ems_walkout_split_join_until"/> at the latest, to keep the notice before the walkout (hours: <strong class="o_ems_walkout_split_notice"/>). The time cannot be stretched any further.</p>
+                            <input type="hidden" name="vote_until"/>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="notes">Reason</label>
@@ -137,6 +171,7 @@
                         <p class="mb-1"><strong>Proposed by:</strong> <t t-esc="walkout.opener_id.name"/></p>
                         <p class="mb-1"><strong>Group vote:</strong> <t t-esc="walkout.format_local_datetime(walkout.vote_start)"/> - <t t-esc="walkout.format_local_datetime(walkout.vote_until)"/></p>
                         <p t-if="walkout.join_until" class="mb-1"><strong>Joining:</strong> <t t-esc="walkout.format_local_datetime(walkout.join_start)"/> - <t t-esc="walkout.format_local_datetime(walkout.join_until)"/></p>
+                        <p t-elif="walkout.state == 'voting'" class="mb-1 o_ems_walkout_deadline"><strong>Joining:</strong> if the group votes in favour, from the end of the vote until <t t-esc="walkout.format_local_datetime(walkout.joining_deadline)"/></p>
                         <p class="mb-1"><strong>State:</strong> <t t-esc="state_labels.get(walkout.state)"/></p>
                         <p t-if="walkout.notes" class="mb-1"><strong>Reason:</strong> <t t-esc="walkout.notes"/></p>
                         <p class="mb-0"><strong>Supporting document:</strong>
@@ -184,6 +219,7 @@
                     <div class="card-header bg-ems-primary text-white"><strong>Do you join the walkout?</strong></div>
                     <div t-if="line.join_answered" class="card-body pb-0 o_ems_walkout_join_answer">
                         <p class="mb-2">Your answer: <strong t-if="line.joins">Yes, I join it</strong><strong t-else="">No</strong></p>
+                        <p t-if="line.join_manually" class="small text-muted mb-2">The school marked it for you, as you asked your tutor.</p>
                         <button type="button" class="btn btn-outline-primary btn-sm mb-3 o_ems_walkout_join_change"
                                 data-bs-toggle="collapse" data-bs-target="#ems_walkout_join_form">Change my answer</button>
                     </div>
@@ -200,6 +236,7 @@
                             <li><strong>If you do not join it, or do not answer:</strong> you must go to class that day, and if you do not, the absences count as usual.</li>
                         </ul>
                         <p class="text-muted small">If you are a minor, your family is asked to acknowledge receipt and say whether it agrees, for information only: its answer does not change yours. You can change your answer until <t t-esc="walkout.format_local_datetime(walkout.join_until)"/>.</p>
+                        <p class="small o_ems_walkout_after_window"><strong>After that, nobody can join.</strong> The absence of a student who has not joined is an ordinary one, which can be justified the usual way: by the family if the student is a minor, by the student if adult.</p>
                         <div class="form-check">
                             <input class="form-check-input" type="radio" name="joins" id="joins_yes" value="yes" required="required" t-att-checked="line.join_answered and line.joins"/>
                             <label class="form-check-label" for="joins_yes">Yes, I join it</label>
@@ -240,6 +277,7 @@
                             <t t-elif="line.join_answered">You do not join it: you are expected in class that day.</t>
                             <t t-else="">You did not answer, so you do not join it: you are expected in class that day.</t>
                         </p>
+                        <p class="mb-1 o_ems_walkout_after_window" t-if="walkout.group_supports and line and not line.joins">Joining is no longer possible. An absence that day is an ordinary one, which can be justified the usual way: by your family if you are a minor, by yourself if you are an adult.</p>
                         <p class="mb-0" t-if="walkout.pdf_attachment_id">
                             <a t-attf-href="/my/vagues/#{walkout.id}/fitxer/#{walkout.pdf_attachment_id.id}">
                                 <i class="fa fa-file-pdf-o me-1"/>Minute
@@ -248,24 +286,6 @@
                     </div>
                 </div>
 
-                <!-- Issue #838: the delegates extend the joining once, even when it is over. -->
-                <div t-if="can_extend" class="card shadow-sm mb-4 o_ems_walkout_extend">
-                    <div class="card-header"><strong>Need more time?</strong></div>
-                    <div class="card-body">
-                        <p>You can extend the joining once, until <t t-esc="extension_until"/>. Students will be told.</p>
-                        <span id="ems_walkout_confirm_extend" class="d-none">Extend the joining? You can do it only once.</span>
-                        <form t-attf-action="/my/vagues/#{walkout.id}/amplia" method="post" class="d-inline">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <button type="submit" class="btn btn-outline-primary o_ems_walkout_extend_send"
-                                    onclick="return confirm(document.getElementById('ems_walkout_confirm_extend').textContent)">Extend the joining</button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Issue #838: the joining phase may be cut to keep the notice before the walkout. -->
-                <div t-if="can_manage and join_worst_hours" class="alert alert-warning o_ems_walkout_join_cut">
-                    The individual joining phase will last <t t-esc="join_worst_hours"/> h at most instead of <t t-esc="walkout.phase_hours"/> h. If the group support vote ends earlier because the majority has already decided, the joining phase will be extended with the time gained, up to a maximum of <t t-esc="walkout.phase_hours"/> h.
-                </div>
                 <!-- The delegate: follow the call and cancel it. -->
                 <div t-if="can_manage" class="card shadow-sm mb-4 o_ems_walkout_manage">
                     <div class="card-header"><strong>Manage the proposal</strong></div>
@@ -276,7 +296,7 @@
                         </p>
                         <p t-if="walkout.state == 'joining'">
                             <t t-esc="walkout.joining_count"/> students join it for now
-                            (<t t-esc="walkout.join_answered_count"/> of <t t-esc="walkout.voter_count"/> have answered).
+                            (<t t-esc="walkout.join_answered_count"/> of <t t-esc="len(walkout.line_ids)"/> have answered).
                             Joining ends at <t t-esc="walkout.format_local_datetime(walkout.join_until)"/>.
                         </p>
                         <span id="ems_walkout_confirm_cancel" class="d-none">Cancel this student walkout proposal?</span>
@@ -305,7 +325,8 @@
                     the student's own decision, nobody can revoke it, and the classes of that day do not count as
                     absences. Answering only tells the school that you have received this notice and whether you agree; once answered, you do not
                     need to do anything else. If you do not say that you agree, you will be told of each class they do not attend
-                    that day, for information. You can change your answer until joining ends.
+                    that day, for information. You can change your answer until joining ends. After that, nobody can join; the absence of a
+                    student who has not joined is an ordinary one, which can be justified the usual way.
                 </p>
                 <div t-foreach="lines" t-as="line" class="card shadow-sm mb-3 o_ems_walkout_ratify">
                     <t t-set="walkout" t-value="line.walkout_id"/>

@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from collections import defaultdict
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
@@ -21,7 +23,11 @@ class EmsGradeOutcomeLine(models.Model):
     is_scored = fields.Boolean(string="Scored", default=False, help="Whether the score has been informed (an empty score is excluded from the subject grade).")
     is_locked = fields.Boolean(string="Locked", compute="_compute_is_locked", store=False, help="Whether this outcome was already passed (score >= 5) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated.")
     is_lock_released = fields.Boolean(string="Lock released", default=False, help="Set when the official grade import overwrites this line: the cross-round lock is released for this line only, so the imported grade is shown without the padlock. Earlier rounds are left untouched, preserving their history.")
+    is_provisional = fields.Boolean(string="Provisional", default=False, help="The teacher marks this grade as provisional (e.g. pending a submission); the student sees it as such. Only when the session allows provisional grades.")
     is_auto_generated = fields.Boolean(default=False)
+
+    # Read by the tutors' view, which may show lines of sessions the tutor cannot read (issue #878).
+    allow_provisional = fields.Boolean(string="Provisional grades allowed", related="grade_session_id.allow_provisional")
 
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
@@ -36,41 +42,64 @@ class EmsGradeOutcomeLine(models.Model):
     def _compute_is_locked(self):
         # A passed outcome (score >= 5) from an earlier round of the same group and subject is final: it
         # must not be re-evaluated. This crosses grade sessions, so it is recomputed on read (store=False),
-        # like grade_session.can_edit.
-        for line in self:
-            line.is_locked = False
-            # An official import may release the lock on the line it overwrites (see is_lock_released),
-            # without altering the earlier rounds that would otherwise keep it locked.
-            if line.is_lock_released:
-                continue
-            session = line.grade_session_id
-            if not (line.student_id and line.outcome_id and session.group_id and session.subject_id and session.round):
-                continue
-            line.is_locked = bool(self.search_count([
-                ("student_id", "=", line.student_id.id),
-                ("outcome_id", "=", line.outcome_id.id),
-                ("grade_session_id.group_id", "=", session.group_id.id),
-                ("grade_session_id.subject_id", "=", session.subject_id.id),
-                ("grade_session_id.round", "<", session.round),
+        # like grade_session.can_edit. One query for the whole batch: a search_count per line took 12 s
+        # to open a tutor's view of 1,400 lines (issue #878). sudo: it is a safety lock, so it counts
+        # every earlier grade, not only those the reader may see.
+        to_check = self.filtered(lambda line: not line.is_lock_released and line.student_id and line.outcome_id
+                                 and line.grade_session_id.group_id and line.grade_session_id.subject_id
+                                 and line.grade_session_id.round)
+        passed_rounds = defaultdict(list)
+        if to_check:
+            sessions = to_check.grade_session_id
+            for passed in self.sudo().search([
+                ("student_id", "in", to_check.student_id.ids),
+                ("outcome_id", "in", to_check.outcome_id.ids),
+                ("grade_session_id.group_id", "in", sessions.group_id.ids),
+                ("grade_session_id.subject_id", "in", sessions.subject_id.ids),
+                ("grade_session_id.round", "<", max(sessions.mapped("round"))),
                 ("is_scored", "=", True),
                 ("score", ">=", 5),
-            ]))
+            ]):
+                earlier = passed.grade_session_id
+                passed_rounds[(passed.student_id.id, passed.outcome_id.id, earlier.group_id.id,
+                               earlier.subject_id.id)].append(earlier.round)
+        for line in self:
+            session = line.grade_session_id
+            rounds = passed_rounds.get((line.student_id.id, line.outcome_id.id, session.group_id.id,
+                                        session.subject_id.id), ()) if line in to_check else ()
+            # round is a single-digit selection, so a string comparison orders it.
+            line.is_locked = any(earlier_round < session.round for earlier_round in rounds)
 
     def write(self, vals):
-        # open: scoped teachers/tutors; board: only the group's tutor; final: only admin.
+        # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.
         scoring = "score" in vals or "is_scored" in vals
         # The official grade importer may overwrite a locked outcome: the file is the source of
         # truth. This bypass is set only by ems.grade_import_wizard, never on manual editing.
         bypass_lock = self.env.context.get("ems_grade_import_bypass_lock")
         for line in self:
-            if not line.grade_session_id.can_edit:
-                if line.grade_session_id.state == "final":
-                    raise UserError(_("This evaluation session is final; only administrators can edit the grades."))
-                raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))
+            # An accepted grade claim writes its one grade in a published session (issue #879), in
+            # sudo after checking who answers it: a context flag alone, which any RPC can send, is not enough.
+            if not (self.env.su and self.env.context.get("ems_grade_claim_apply")):
+                line.grade_session_id._ems_check_can_edit(line.student_id)
             # A passed outcome from an earlier round cannot be re-evaluated (no exception, not even for admins).
             if scoring and line.is_locked and not bypass_lock:
                 raise UserError(_("This learning outcome was already passed in an earlier round; its grade cannot be modified."))
-        return super().write(vals)
+            if vals.get("is_provisional") and not line.grade_session_id.allow_provisional:
+                raise UserError(_("This evaluation session does not allow provisional grades."))
+        # An emptied grade is no longer provisional either.
+        if "is_scored" in vals and not vals["is_scored"]:
+            vals = dict(vals, is_provisional=False)
+        result = super().write(vals)
+        if scoring and not bypass_lock:
+            # A grade entered in an outcome the teacher ticked as "Provisional" is provisional too,
+            # whatever was typed (issue #878). Not an official import's grade. sudo: the student's
+            # tutor may grade a session of another group they cannot read.
+            provisional = self.sudo().filtered(lambda line: line.is_scored and not line.is_provisional
+                                        and line.grade_session_id.allow_provisional
+                                        and line.outcome_id in line.grade_session_id.provisional_outcome_ids)
+            if provisional:
+                super(EmsGradeOutcomeLine, provisional).write({"is_provisional": True})
+        return result
 
     @api.constrains("score")
     def _check_score(self):
@@ -82,3 +111,63 @@ class EmsGradeOutcomeLine(models.Model):
     def _compute_display_name(self):
         for line in self:
             line.display_name = "%s | %s" % (line.student_id.display_name or "", line.outcome_id.display_name or "")
+
+    def _ems_scores_by_round(self):
+        """{(student id, subject id, outcome id): {round: score}} over the scored lines of these:
+        what the carry-over into a new round and the claims' "carried over unchanged" both read."""
+        scores = defaultdict(dict)
+        for line in self.filtered("is_scored"):
+            scores[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][line.grade_session_id.round] = line.score
+        return scores
+
+    def _ems_subjects_passed(self):
+        """{(student id, subject id): passed} over these lines: a subject is passed when every one
+        of its outcomes resolves to 5 or more, each outcome's grade being its latest scored round's.
+        Only the outcomes count: a pending or failed work placement never fails a subject (the
+        student repeats the placement). The academic record's subject state and the evaluation
+        board's failed modules share this rule."""
+        scores = self._ems_scores_by_round()
+        passed = {}
+        for line in self:
+            key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
+            by_round = scores.get(key)
+            # round is a single-digit selection, so max() on the string is the latest scored round.
+            outcome_passed = bool(by_round) and by_round[max(by_round)] >= 5
+            passed[key[:2]] = passed.get(key[:2], True) and outcome_passed
+        return passed
+
+    @api.model
+    def _ems_subjects_passed_in(self, domain):
+        """{(student id, subject id): passed} over the outcome lines of `domain`
+        (_ems_subjects_passed), a subject convalidated in any of its subject lines of `domain`
+        counting as passed. `domain` only uses fields both line models have (student_id,
+        grade_session_id...). What the evaluation board and the second sitting's sessions read
+        (issue #881). Two searches. sudo: callers scope the domain to their students."""
+        passed = self.sudo().search(domain)._ems_subjects_passed()
+        for line in self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)]):
+            passed[(line.student_id.id, line.grade_session_id.subject_id.id)] = True
+        return passed
+
+    def _ems_unchanged_from_earlier_round(self):
+        """The scored lines of these whose grade is the one their outcome had in the latest earlier
+        round that scored it (same student and subject): carried over, not evaluated again (issue
+        #879). What the portal marks as coming from an earlier evaluation and what cannot be claimed
+        again; a failed outcome the teacher grades again with another score is a new grade. One
+        search. sudo: callers scope the lines to one student."""
+        scored = self.filtered("is_scored")
+        if not scored:
+            return self.browse()
+        earlier = self.sudo().search([
+            ("student_id", "in", scored.student_id.ids),
+            ("grade_session_id.subject_id", "in", scored.grade_session_id.subject_id.ids),
+            ("grade_session_id.round", "<", max(scored.grade_session_id.mapped("round"))),
+            ("is_scored", "=", True),
+        ])
+        scores = earlier._ems_scores_by_round()
+        unchanged = self.browse()
+        for line in scored:
+            by_round = scores.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})
+            previous = [session_round for session_round in by_round if session_round < line.grade_session_id.round]
+            if previous and by_round[max(previous)] == line.score:
+                unchanged |= line
+        return unchanged

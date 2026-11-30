@@ -6,10 +6,7 @@ them. EMS builds on Odoo's native `hr_holidays` rather than a bespoke model: the
 workflow, approval, hour computation against the employee's `resource.calendar`, attachments,
 calendar event and reporting all come from the framework.
 
-> **Current scope:** the `hr_holidays` dependency, the absence type catalogue, the derived
-> approver, the access model (cycle 1), and the EMS request fields, hour rules and health
-> allowance (cycle 2). The guard-duty integration and the notification rework land in later
-> cycles — see `plans/absence_management.md`.
+> Automatic guard assignation is not implemented (issue #307).
 
 ## Who approves: derived, never configured
 
@@ -492,7 +489,7 @@ reminder they receive (no menu entry), so their "Absences" stays a single click.
 | Reporting, Configuration | native groups | Unchanged |
 | Management > Requested absences | `group_hr_holidays_responsible` | EMS entry on Odoo's own `hr_leave_action_action_approve_department`, replacing `hr_holidays.menu_open_department_leave_approve` ("Time Off"), which is archived: next to the detected absences, the name has to say which of the two kinds it lists. Its group is stated explicitly, since Management itself is now wider |
 | Management > Detected absences | `ems.group_department_chief`, `ems.group_academic_admin`, `base.group_system` | Added by EMS, see *Detected absences* |
-| Reporting > Staff walkouts | `ems.group_director` | Added by EMS, see *The staff walkout report* |
+| Reporting > Staff walkouts | (Reporting's own: Time Off officers) | Added by EMS, see *The staff walkout report* |
 
 The action behind My Time Off also drops Odoo's default `search_default_group_date_from`: the
 centre's own list is short and already sorted by date, so grouping it by month only buries a
@@ -1242,9 +1239,12 @@ report. Nothing fails; the number is just wrong.
 
 ## The staff walkout report
 
-`Absences > Reporting > Staff walkouts` (`ems.action_staff_walkout_report`, issue #813), Director
-only: the figures the Director reports to the Departament about every hour of a walkout day, per
-staff type and contract type. Nobody declares the walkout in EMS; it is inferred.
+`Absences > Reporting > Staff walkouts` (`ems.action_staff_walkout_report`, issue #813), for the Time
+Off officers (`hr_holidays.group_hr_holidays_user`: Heads of Studies, Deputies and Direction; issue #865),
+like every other report under *Reporting*: the figures the Director reports to the
+Departament about every hour of a walkout day, per staff type and contract type, and a control sheet
+to print before the day starts (see *The walkout control sheet* below). Nobody declares the walkout
+in EMS; it is inferred.
 
 ```mermaid
 flowchart LR
@@ -1264,6 +1264,7 @@ flowchart LR
 | Absence requests approved or waiting for approval make their periods no walkout; refused/cancelled don't; detected absences (`ems.absence_pending`) don't | The day of a walkout, a detected absence for a missing check-in is the walkout |
 | Cumulative: a line per period already started (`hour_from <= now`) for everyone expected by then | The Departament's form asks for the walkers so far; today's future periods have no line |
 | Rows: every bound of every scheduled period that day, as the guard duty board does | ESO/BTX and vocational periods start at different times |
+| Each line carries the employee's area (`area_id`, the top-level department of theirs, issue #865), worked out once per department (`_get_department_areas`, shared with the control sheet) | To filter or group the figures by area afterwards, from the search bar or the pivot's headers |
 
 **Why a pivot of transient lines and not a custom table:** the columns (one per contract type)
 depend on the data, and the pivot already gives the names behind each figure (drill-down to the
@@ -1285,11 +1286,64 @@ on top). Named "walkout", never "strike", so it is not confused with `ems.strike
 
 | Role | `ems.staff_walkout_report` | `ems.staff_walkout_report.line` | Menu |
 |---|---|---|---|
-| Director (and `academic_admin`, which implies it) | rwc | rc (the lines are never edited) | yes |
+| Time Off officers (`hr_holidays.group_hr_holidays_user`, implied by `group_head_of_studies` and so by the Director and `academic_admin`) | rwc | rc (the lines are never edited) | yes |
 | Anyone else | - | - | no |
 
 The data is read with `sudo()` inside the helpers; only names, staff type, contract type and the
-two figures leave them.
+two figures leave them (the control sheet adds what each teacher has that day, below).
+
+**Who sees it (issue #865).** The menu has no group of its own: like the other reports under
+*Absences > Reporting* (by Employee, by Type, Monthly totals) it is for whoever sees that header,
+the Time Off officers, and the models' access is granted to the same group. Until #865 it was the
+Director's only.
+
+### The walkout control sheet
+
+The dialog's **Control sheet (xlsx)** button (`action_download_control_sheet`, issue #865): an .xlsx
+to print before a walkout day starts and note down who comes. Any day may be chosen, also a future
+one; a public holiday is refused (`_check_not_public_holiday`, shared with the report).
+
+```mermaid
+flowchart LR
+    B[Control sheet button<br/>date + optional area] --> A[_get_control_sheet_areas]
+    A --> S[_ems_scheduled_slots<br/>the guard duty board's reading]
+    A --> L[_get_guard_duty_leave_intervals]
+    A --> E[_get_expected_students<br/>roll-call list, else main groups]
+    A --> M[_merge_absorbed_periods<br/>a cut-short period folds into its whole one]
+    A --> X[_get_control_sheet_xlsx<br/>xlsxwriter, two sheets per area<br/>+ Total with every area]
+    X --> F[control_sheet Binary, attachment=False<br/>/web/content download]
+```
+
+| Rule | Why |
+|---|---|
+| Areas: top-level departments with `top_level_area = 'academic'` (VET, ESO/BTX); the area field empty = all of them, two sheets each | The sheet is about classes; ASP staff have none. Each area is organised by its own Head of Studies |
+| Teachers: `employee_type` teacher of the area (`department_id` child of it), vacancies left out | Same population as the walkout report's teachers |
+| Each teacher once, in the first period of their schedule that day, with what they do then (several slots at once: one row, joined) | Whoever counts by hand adds up the period totals themselves (developer, 2026-11-26) |
+| Periods per area, a teacher's own shortened period folded into the whole one (`_merge_absorbed_periods`) | Each area keeps its own timetable framework, as on the guard duty board |
+| Expected students: the class's roll-call list (`attendance_schedule_id.student_ids`); with no list and only main groups, those groups' students; otherwise empty | The list is what the teacher calls at that class. ESO/BTX have no enrollments per subject, so no list; a split, optional or Flex group says nowhere who goes to it |
+| An absence request (approved or awaiting approval) covering the first period greys the row and says which; in the grid, per period | The same requests the walkout report takes as justified |
+| Attendance filled in as at the download (`_get_control_sheet_day`): **Attendance** present once checked in at any time, on walkout when the first period has started without a check-in, absence when a request covers it, a box until then (`_get_teacher_status`); **Arrival time** the first check-in (`_ems_first_check_in_hours`) | The walkout report's own rules, so both agree; the box is for whoever notes it by hand before EMS knows |
+| **Students present**: lines of that day's roll call (`ems.attendance_session_header` of the slot's schedule) whose status is in the `assistance` category, students not expected left out (`_get_present_students`); empty with no roll call | What the attendance reports count. A roll call starts with every student as attended until marked, so a started one counts what the teacher has recorded so far |
+| **Remarks** left for hand notes, beside the absence's state | Filled in by hand |
+| Beside each block, from column N and ending on its last row, the figures so far per contract type (on walkout / present / absent) under a **Cumulative figures** heading, as `COUNTIFS` over the Contract and Attendance columns from the sheet's first teacher to the block's last (`_write_control_sheet_summary`); the Attendance cells offer those values as a list (data validation) | Whoever fills the sheet by hand gets the cumulative figures the Departament asks for without counting; the cached values are the ones known at the download, for viewers that do not recalculate. The heading says they add up the earlier periods (developer, 2026-11-27) |
+| With more than one area (the area field empty), a first **Total** sheet (`_write_control_sheet_total`): every period of every area, sorted by start, each with only the cumulative figures table of the whole teaching staff, i.e. the teachers whose first period starts by then (`start[0] <= period[0]`). Each figure adds up one `COUNTIFS` per area over that area's **By period** sheet, from its first teacher to the last block starting by then | The overall view of the walkout per period for the whole staff (developer, 2026-11-27). Formulas over the areas' sheets keep it in step with what is filled in there; the areas' periods differ (VET and ESO/BTX frameworks), so a period counts every block that has started, whatever the area |
+
+**Why a Binary on the transient record and not a controller:** the file is built once, when asked
+for, so an error (a holiday, nobody scheduled) shows in the dialog rather than as a broken download,
+and Odoo's own `/web/content` serves it with the record's access rules. `attachment=False` keeps it in
+the transient table: the staff's data leaves the database with the record when Odoo vacuums it. The
+file is written with `xlsxwriter`, which ships with Odoo and is what EMS's other spreadsheets use
+(Erasmus+ participants and economy); OCA's `report_xlsx` would add a dependency for a single file
+with nothing a report action gives here (the sheet is not tied to a printable record).
+
+**Cost:** one search for the teachers, one for their slots, one for the absence requests, one
+`_read_group` for the first check-ins, the roll-call lists read in one batch (prefetch), one
+`_read_group` for the main groups' students, and one search plus one `_read_group` for the day's
+roll calls, then
+work in memory over the slots of the day. On this dev database's real data (119 teachers, 547
+slots for a Thursday) it takes 0.18 s for the data and 0.08 s for the file, cold, in `odoo shell`. The **Total** sheet adds no query: it is written from what the areas' sheets already computed
+(periods x areas x teachers in memory; 9 periods, 2 areas, 119 teachers on 2026-11-27's copy of
+production, 0.27 s for the whole file).
 
 ## Who gets told
 
@@ -1733,6 +1787,6 @@ the backend half cannot see this bug at all).
 
 ## Related
 
-- `plans/absence_management.md` — full design plan, including the cycles not yet implemented.
+- Issue #307 — automatic guard assignation, not implemented.
 - [department.md](department.md) — the top-level department / Area Manager model this builds on.
 - [role_hierarchy.md](role_hierarchy.md) — how the three approver roles are assigned.

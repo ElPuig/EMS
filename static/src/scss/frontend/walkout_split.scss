@@ -1,0 +1,96 @@
+// Issue #839: the slider of a new student walkout proposal lies over the bar that shows how the time
+// is split, so that dragging it moves the border between both phases (walkout_split.js).
+.o_ems_walkout_split_track {
+    $thumb: 1.75rem;
+
+    // Over the bar, under the thumb: neither catches the pointer.
+    .o_ems_walkout_split_stretch,
+    .o_ems_walkout_split_max {
+        position: absolute;
+        pointer-events: none;
+    }
+
+    .o_ems_walkout_split_stretch {
+        top: 0;
+        height: $thumb;
+    }
+
+    // Taller than the bar, so that it shows with the thumb on it.
+    .o_ems_walkout_split_max {
+        top: -.3rem;
+        width: 3px;
+        height: calc(#{$thumb} + .6rem);
+        margin-left: -1.5px;
+        background: $gray-800;
+    }
+
+    .progress {
+        height: $thumb;
+    }
+
+    // The bar follows the thumb at once.
+    .progress-bar {
+        transition: none;
+    }
+
+    .o_ems_walkout_slider {
+        position: absolute;
+        top: 0;
+        // A thumb's center goes from half its width to the input's width minus half: this much wider,
+        // it goes exactly from one end of the bar to the other.
+        left: -$thumb * .5;
+        width: calc(100% + #{$thumb});
+        height: $thumb;
+        margin: 0;
+        appearance: none;
+        background: transparent;
+
+        &::-webkit-slider-thumb {
+            appearance: none;
+            width: $thumb;
+            height: $thumb;
+            border: 3px solid $gray-800;
+            border-radius: 50%;
+            background: $white;
+            cursor: ew-resize;
+        }
+
+        &::-moz-range-thumb {
+            box-sizing: border-box;
+            width: $thumb;
+            height: $thumb;
+            border: 3px solid $gray-800;
+            border-radius: 50%;
+            background: $white;
+            cursor: ew-resize;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary;
+        }
+    }
+}
+
+// The stretch the group vote can still reach: light yellow stripes over the green of the joining.
+.o_ems_walkout_split_stripes {
+    $stripe: #ffe69c;
+
+    background-image: repeating-linear-gradient(45deg, $stripe 0, $stripe 4px, transparent 4px, transparent 9px);
+}
+
+.o_ems_walkout_split_swatch {
+    display: inline-block;
+    width: .8em;
+    height: .8em;
+}
+
+// Odoo's date picker on the portal (the walkout day): a hand over the days that can be picked, which
+// the frontend assets do not give them, and not over the others.
+.o_datetime_picker .o_date_item_cell {
+    cursor: pointer !important;
+
+    // A div, so no :disabled for it: the attribute.
+    &[disabled] {
+        cursor: default !important;
+    }
+}

@@ -178,7 +178,7 @@ export class EmsGroupedConflictLinesField extends Component {
     // stuck import: "vamos con lo de los colores" - a row can visually look resolved, e.g. two
     // different-looking classroom names, while 'record.data' still disagrees due to an AutoComplete
     // display/data desync bug being tracked separately - see
-    // plans/working_schedule_room_picker_display_desync.md). Reads 'record.data' directly (the
+    // issue #559). Reads 'record.data' directly (the
     // SAME reactive source the row's own template bindings read), never the DOM, so this is immune
     // to that exact desync - if anything, this is what would have caught it immediately instead of
     // needing OWL devtools to diagnose it by hand.

@@ -4,3 +4,5 @@ id,name
 "ems.space_type_laboratory","Laboratory"
 "ems.space_type_office","Office"
 "ems.space_type_workshop","Workshop"
+"ems.space_type_warehouse","Warehouse"
+"ems.space_type_wc","WC"

@@ -1,3 +1,5 @@
+import importlib.util
+import os
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -8,7 +10,7 @@ from markupsafe import escape
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, tagged
-from odoo.tools import mute_logger
+from odoo.tools import format_date, mute_logger
 
 from .common import (ROLE_GROUP_XMLIDS, create_head_of_studies_branch, create_level_study_group,
                      create_role_employee,
@@ -36,8 +38,9 @@ def create_walkout_fixtures(cls, prefix):
     """A 3rd-year group of an allowed level with a tutor below a Head of Studies, its delegate (an
     adult), its sub-delegate and a classmate (minors with a family), all three with portal access,
     and a student without it. The clock on a Monday at 10:00, no holidays and no group schedule
-    (emails sent at once): a call opened now votes until Tuesday 10:00 and joins until Wednesday
-    10:00, so its first walkout day is next Monday. Fictitious data and addresses only (CLAUDE.md,
+    (emails sent at once): a call opened now for next Monday votes until Tuesday 10:00 unless the
+    delegate chooses otherwise (24 hours, the most), and joins until Thursday 00:00, 48 hours before
+    the walkout, the weekend not counted. Its first walkout day is Friday. Fictitious data and addresses only (CLAUDE.md,
     "Email safety")."""
     clear_holidays(cls)
     cls.now = shift_ems_clock(cls, hour=10.0, weekdays=[0])
@@ -49,8 +52,11 @@ def create_walkout_fixtures(cls, prefix):
     cls.group.tutor_id = create_role_employee(cls, cls.tutor)
     create_head_of_studies_branch(cls, prefix, cls.group.tutor_id)
     cls.head_of_studies.email = f'hos.{prefix.lower()}@example.com'
-    cls.env.company.write({'walkout_phase_hours': 24, 'walkout_notice_hours': 48, 'walkout_hours_kind': 'real',
-                           'walkout_count_from': 'email', 'walkout_count_days_off': False})
+    cls.env.company.write({'walkout_vote_min_hours': 1, 'walkout_vote_max_hours': 24, 'walkout_join_min_hours': 24,
+                           'walkout_notice_hours': 48, 'walkout_hours_kind': 'real', 'walkout_count_from': 'email',
+                           'walkout_count_days_off': False,
+                           # Far enough for the tests that need weeks; its own test sets it.
+                           'walkout_max_advance_days': 100})
 
     def student(name, age, portal=True, **vals):
         partner = cls.env['res.partner'].create({
@@ -121,9 +127,9 @@ def end_phase(walkout):
 class TestStudentWalkout(TransactionCase):
     """Issue #800: a student walkout called by the group's delegate with no review first, watched by
     the group's tutor (who may abort it), voted by the group, joined one by one and validated (or
-    not) by the Head of Studies. Each phase lasts its school hours from when the
-    email reaches the students, and the Head of Studies gets the minute at least the notice before
-    the walkout. See docs/en/developers/attendance/student_walkout.md."""
+    not) by the Head of Studies. Issue #839: the delegate chooses how long the group votes, between
+    its least and most hours, the joining gets the rest (at least its own least) and ends when the Head
+    of Studies must get the minute. See docs/en/developers/attendance/student_walkout.md."""
 
     @classmethod
     def setUpClass(cls):
@@ -164,6 +170,22 @@ class TestStudentWalkout(TransactionCase):
     def _calendar(self, now, groups=None):
         return self.env['ems.student_walkout']._ems_projected_calendar(groups or self.group, now)
 
+    def _bounds(self, day_offset, now=None):
+        """The whole calendar of a call proposed `now` for `day_offset` days from today."""
+        return self.env['ems.student_walkout']._ems_request_calendar(
+            self.group, self.today + timedelta(days=day_offset), now)
+
+    def _end(self, calendar, day_offset):
+        """When the joining of a call with `calendar` for `day_offset` days from today ends (False when
+        too late)."""
+        return self.env['ems.student_walkout']._ems_window_end(calendar, self.today + timedelta(days=day_offset))
+
+    def _first_day(self, calendar):
+        return self.env['ems.student_walkout']._ems_first_walkout_day(calendar)
+
+    def _line(self, walkout, student):
+        return walkout.line_ids.filtered(lambda line: line.student_id == student)
+
     # Calling
 
     def test_transferred_students_join_their_tutorship_group(self):
@@ -189,11 +211,12 @@ class TestStudentWalkout(TransactionCase):
         self.assertEqual(walkout.line_ids.filtered('has_portal').student_id,
                          self.delegate | self.subdelegate | self.classmate)
         self.assertEqual(walkout.attachment_ids.mapped('name'), ['union_call.pdf'])
-        self.assertEqual((walkout.phase_hours, walkout.notice_hours), (24, 48))
-        # No group schedule: the email goes now, and the vote lasts 24 school hours from it.
+        self.assertEqual(walkout.notice_hours, 48)
+        # No group schedule: the email goes now, and the vote lasts 24 hours from it, the most.
         self.assertAlmostEqual(walkout.vote_start, fields.Datetime.now(), delta=timedelta(minutes=1))
-        self.assertAlmostEqual(walkout.vote_until, walkout.vote_start + timedelta(hours=24), delta=timedelta(hours=1))
+        self.assertEqual(walkout.vote_until, walkout.vote_start + timedelta(hours=24))
         self.assertFalse(walkout.join_until)
+        self.assertEqual(walkout.joining_deadline, self._local(3, 0.0))
         mails = self._mails(walkout.line_ids)
         self.assertEqual(len(mails), 3, "The group vote email, to each student with portal access.")
         self.assertNotIn(self.offline.student_email, ' '.join(mails.mapped('email_to')))
@@ -237,20 +260,21 @@ class TestStudentWalkout(TransactionCase):
         self.assertFalse(self.offline.sudo()._ems_walkout_portal_visible(),
                          "Somebody with no portal access never sees it.")
 
-    def test_notice_in_school_hours(self):
-        """Opened on Monday at 10:00: vote until Tuesday 10:00, joining until Wednesday 10:00, and the
-        minute 48 school hours before the walkout: Thursday is too soon, Friday (38 hours with a whole
-        joining) is only possible with a shorter joining, the weekend does not count and next Monday is
-        the first day with both phases whole."""
+    def test_the_window_ends_when_the_notice_demands(self):
+        """Opened on Monday at 10:00: the vote at least until 11:00, the joining at least 24 hours after
+        it, and the minute 48 hours before the walkout: Thursday would end it on Tuesday 00:00, too soon;
+        Friday ends it on Wednesday 00:00; the weekend does not count, so next Monday on Thursday 00:00."""
+        calendar = self._calendar(self._local(0, 10.0))
+        self.assertEqual((calendar['vote_start'], calendar['vote_min']), (self._local(0, 10.0), self._local(0, 11.0)))
+        self.assertFalse(self._end(calendar, 3))
+        self.assertEqual(self._end(calendar, 4), self._local(2, 0.0))
+        self.assertEqual(self._end(calendar, 7), self._local(3, 0.0))
+        self.assertEqual(self._first_day(calendar), self.today + timedelta(days=4))
         with self.assertRaisesRegex(UserError, 'too late'):
             open_walkout(self, days=3)
         with self.assertRaisesRegex(UserError, 'school day'):
             open_walkout(self, days=5)  # Saturday
-        Walkout = self.env['ems.student_walkout']
-        calendar = self._calendar(fields.Datetime.now())
-        self.assertEqual(Walkout._ems_first_walkout_day(calendar), self.today + timedelta(days=7))
-        self.assertEqual(Walkout._ems_first_walkout_day(calendar, shortened=True), self.today + timedelta(days=4))
-        self.assertTrue(open_walkout(self, days=7))
+        self.assertTrue(open_walkout(self, days=4))
 
     def test_school_hours_cross_a_break_longer_than_the_search_window(self):
         """A call shown or opened in July while the summer break runs past the first window of days
@@ -268,59 +292,176 @@ class TestStudentWalkout(TransactionCase):
         self.assertGreater(Walkout._ems_local_wall(end).date(), break_end)
         self.assertLess(Walkout._ems_local_wall(end).date(), break_end + timedelta(days=4))
 
-    def test_notice_boundary_is_exact(self):
-        """Opened on Monday at 00:00: the minute on Wednesday at 00:00, exactly 48 school hours before
-        Friday, with the whole joining. Later the joining is cut to keep the notice, down to 5 minutes;
-        a minute less than that, Friday is too soon."""
-        Walkout = self.env['ems.student_walkout']
-        friday = self.today + timedelta(days=4)
-        at_midnight = self._calendar(self._local(0, 0.0))
-        self.assertEqual(at_midnight['join_until'], self._local(2, 0.0))
-        self.assertEqual(Walkout._ems_join_until_for(at_midnight, friday), self._local(2, 0.0))
-        Walkout._ems_check_request_date(friday, at_midnight)
-        late = self._calendar(self._local(0, 0.0) + timedelta(minutes=1))
-        self.assertEqual(Walkout._ems_join_until_for(late, friday), self._local(2, 0.0), "Cut by a minute.")
-        Walkout._ems_check_request_date(friday, late)
-        Walkout._ems_check_request_date(friday, self._calendar(self._local(0, 23.0) + timedelta(minutes=55)))
-        with self.assertRaises(UserError):
-            Walkout._ems_check_request_date(friday, self._calendar(self._local(0, 23.0) + timedelta(minutes=56)))
+    def test_a_walkout_in_three_days_fits_with_short_phases(self):
+        """The developer's cases (issue #839): on a Monday at 18:00, a walkout on Thursday. With 48 hours
+        of notice 6 hours are left: refused while joining needs 24, possible when it needs less. With 24
+        hours of notice, 30 are left: the vote gets up to 6 and joining its 24, until Wednesday 00:00."""
+        monday = self._local(0, 18.0)
+        with self.assertRaisesRegex(UserError, 'too late'):
+            self._bounds(3, monday)
+        self.env.company.walkout_join_min_hours = 1
+        calendar = self._bounds(3, monday)
+        self.assertEqual((calendar['vote_min'], calendar['vote_default'], calendar['vote_max'], calendar['end']),
+                         (self._local(0, 19.0), self._local(0, 21.0), self._local(0, 23.0), self._local(1, 0.0)),
+                         "By default, half of the time available.")
+        self.env.company.write({'walkout_join_min_hours': 24, 'walkout_notice_hours': 24})
+        calendar = self._bounds(3, monday)
+        self.assertEqual((calendar['vote_default'], calendar['vote_max'], calendar['end']),
+                         (self._local(1, 0.0), self._local(1, 0.0), self._local(2, 0.0)),
+                         "Half would leave the joining less than its least.")
+        self.env.company.walkout_join_min_hours = 1
+        calendar = self._bounds(3, monday)
+        self.assertEqual((calendar['vote_default'], calendar['vote_max']), (self._local(1, 9.0), self._local(1, 18.0)))
+        # Far ahead, the vote stops at its most, and so does its default.
+        calendar = self._bounds(14, monday)
+        self.assertEqual((calendar['vote_default'], calendar['vote_max']), (self._local(1, 18.0),) * 2)
 
-    def test_a_shortened_joining_is_warned_and_lengthens_when_the_vote_ends_early(self):
-        """Issue #838: Friday keeps the notice only if the joining is cut: 14 hours instead of 24 when
-        the vote takes its whole phase, the whole 24 when the group decides at once."""
-        walkout = open_walkout(self, days=4)
-        self.assertEqual(walkout._ems_worst_join_hours(), 14.0)
-        self.assertFalse(open_walkout(self, days=7)._ems_worst_join_hours(), "Nothing to warn about.")
-        self._supported(walkout)  # decided now: the joining starts now, 24 hours fit
-        self.assertEqual(walkout.state, 'joining')
-        self.assertAlmostEqual(walkout.join_until, walkout.join_start + timedelta(hours=24), delta=timedelta(hours=1))
+    def test_the_boundary_is_exact_and_the_refusal_says_until_when(self):
+        """For Friday, the latest proposal with an hour to vote and 24 to join is Monday at 23:00. A minute
+        later it is too late, and the message says until when it could have been proposed and the first day
+        still possible."""
+        Walkout = self.env['ems.student_walkout']
+        last = self._bounds(4, self._local(0, 23.0))
+        self.assertEqual((last['vote_min'], last['vote_max'], last['end']),
+                         (self._local(1, 0.0), self._local(1, 0.0), self._local(2, 0.0)))
+        with self.assertRaises(UserError) as refused:
+            self._bounds(4, self._local(0, 23.0) + timedelta(minutes=1))
+        message = str(refused.exception)
+        self.assertIn(f'could have been proposed until {Walkout.format_local_datetime(self._local(0, 23.0))}', message)
+        self.assertIn('at the earliest', message)
+
+    def test_the_delegate_chooses_how_long_the_group_votes(self):
+        """Issue #839: the most by default when there is time; as chosen within the limits; kept within
+        them otherwise. For Friday the joining ends on Wednesday 00:00, so the vote can last until Tuesday
+        00:00 only."""
+        default = open_walkout(self)
+        self.assertEqual(default.vote_until, default.vote_start + timedelta(hours=24))
+        chosen = open_walkout(self, days=8, vote_until=self._local(0, 18.0))
+        self.assertEqual(chosen.vote_until, self._local(0, 18.0))
+        early = open_walkout(self, days=9, vote_until=self._local(0, 10.5))
+        self.assertEqual(early.vote_until, early.vote_start + timedelta(hours=1), "Never below its least.")
+        late = open_walkout(self, days=10, vote_until=self._local(20, 0.0))
+        self.assertEqual(late.vote_until, late.vote_start + timedelta(hours=24), "Never above its most.")
+        short = open_walkout(self, days=4, vote_until=self._local(20, 0.0))
+        self.assertEqual(short.vote_until, self._local(1, 0.0), "On the whole minute.")
+        self.assertGreaterEqual(short.ems_school_hours_between(short.vote_until, short.joining_deadline), 24,
+                                "Joining keeps its least.")
+
+    def test_a_vote_that_ends_early_gives_the_joining_more_time(self):
+        walkout = open_walkout(self)
+        deadline = walkout.joining_deadline
+        self.assertEqual(deadline, self._local(3, 0.0))
+        self._supported(walkout)  # decided now: the joining starts now
+        self.assertAlmostEqual(walkout.join_start, fields.Datetime.now(), delta=timedelta(minutes=1))
+        self.assertEqual((walkout.join_until, walkout.joining_deadline), (deadline, deadline))
+        cron = self.env.ref('ems.ir_cron_student_walkout_deadlines')
+        self.assertTrue(self.env['ir.cron.trigger'].sudo().search([('cron_id', '=', cron.id),
+                                                                   ('call_at', '=', deadline)]))
+
+    def test_a_vote_ended_too_late_still_leaves_a_moment_to_join(self):
+        """Only a safety net, the cron very late: no time is left before the notice."""
+        walkout = open_walkout(self)
+        walkout.sudo().notice_hours = 1000
+        self._supported(walkout)
+        self.assertAlmostEqual(walkout.join_until, walkout.join_start + timedelta(minutes=5),
+                               delta=timedelta(minutes=1))
 
     def test_weekends_and_holidays_do_not_count(self):
-        Walkout = self.env['ems.student_walkout']
-        # Friday 13:00 + 24 school hours = Monday 13:00; joining until Tuesday 13:00.
+        # Friday 13:00: the vote at least until 14:00; for the Monday after next, joining ends on Thursday.
         friday = self._calendar(self._local(4, 13.0))
-        self.assertEqual((friday['vote_until'], friday['join_until']), (self._local(7, 13.0), self._local(8, 13.0)))
-        # A public holiday on Tuesday: Monday 10:00 votes until Wednesday 10:00.
+        self.assertEqual((friday['vote_min'], self._end(friday, 14)), (self._local(4, 14.0), self._local(10, 0.0)))
+        # A public holiday on Tuesday: Monday 10:00 plus 24 hours of joining is Wednesday.
         add_holiday(self, self.today + timedelta(days=1))
         calendar = self._calendar(self._local(0, 10.0))
-        self.assertEqual((calendar['vote_until'], calendar['join_until']), (self._local(2, 10.0), self._local(3, 10.0)))
-        with self.assertRaises(UserError):
-            Walkout._ems_check_request_date(self.today + timedelta(days=1), calendar)  # a holiday
-        self.assertEqual(Walkout._ems_first_walkout_day(calendar), self.today + timedelta(days=8))
+        with self.assertRaisesRegex(UserError, 'school day'):
+            self.env['ems.student_walkout']._ems_request_calendar(self.group, self.today + timedelta(days=1))
+        self.assertEqual(self._first_day(calendar), self.today + timedelta(days=7))
+
+    def test_the_phases_are_counted_like_the_notice(self):
+        """A vote of 24 hours proposed on Friday at 14:00: over the weekend only when the days off count."""
+        self.env.company.walkout_vote_min_hours = 24
+        for rule, end in (({}, self._local(7, 14.0)),
+                          ({'count_days_off': True, 'count_from': 'proposal'}, self._local(5, 14.0)),
+                          ({'hours_kind': 'school'}, self._local(7, 14.0))):  # no timetable: its school days
+            with self.subTest(rule=rule):
+                self._rule(**rule)
+                self.assertEqual(self._calendar(self._local(4, 14.0))['vote_min'], end)
+
+    def test_a_walkout_is_proposed_at_most_some_school_days_ahead(self):
+        """Issue #839: on a Monday, 10 school days ahead reach the Monday two weeks later. Holidays and
+        weekends never use up the advance, and the refusal says from when the day can be proposed."""
+        self.env.company.walkout_max_advance_days = 10
+        Walkout = self.env['ems.student_walkout']
+        calendar = self._calendar(fields.Datetime.now())
+        self.assertEqual(Walkout._ems_last_walkout_day(calendar), self.today + timedelta(days=14))
+        self.assertTrue(self._bounds(14))
+        with self.assertRaises(UserError) as refused:
+            open_walkout(self, days=15)
+        message = str(refused.exception)
+        self.assertIn('at most 10 school days ahead', message)
+        self.assertIn(format_date(self.env, self.today + timedelta(days=1)), message)
+        add_holiday(self, self.today + timedelta(days=1))
+        self.assertTrue(open_walkout(self, days=15))
+        # No day within the advance at all: the refusal promises none.
+        self.env.company.write({'walkout_max_advance_days': 1, 'walkout_notice_hours': 200})
+        with self.assertRaisesRegex(UserError, 'too late') as refused:
+            self._bounds(2)
+        self.assertNotIn('at the earliest', str(refused.exception))
+        with self.assertRaises(Exception):
+            self.env.company.walkout_max_advance_days = 0
 
     def test_calendar_follows_the_settings(self):
-        self.env.company.write({'walkout_phase_hours': 12, 'walkout_notice_hours': 72})
-        calendar = self._calendar(self._local(0, 10.0))
-        self.assertEqual((calendar['vote_until'], calendar['join_until']), (self._local(0, 22.0), self._local(1, 10.0)))
-        # Joining ends Tuesday 10:00; 72 school hours later is Friday 10:00, so Monday is the first day.
-        walkout = open_walkout(self)
-        self.assertEqual((walkout.phase_hours, walkout.notice_hours), (12, 72))
-        self.env.company.write({'walkout_phase_hours': 48})
+        self.env.company.write({'walkout_vote_min_hours': 2, 'walkout_vote_max_hours': 12, 'walkout_notice_hours': 72})
+        calendar = self._bounds(14, self._local(0, 10.0))
+        self.assertEqual((calendar['vote_min'], calendar['vote_default'], calendar['end']),
+                         (self._local(0, 12.0), self._local(0, 22.0), self._local(9, 0.0)))
+        walkout = open_walkout(self, days=14)
+        self.assertEqual((walkout.vote_until - walkout.vote_start, walkout.notice_hours), (timedelta(hours=12), 72))
+        self.env.company.write({'walkout_vote_max_hours': 48, 'walkout_notice_hours': 24})
         self._supported(walkout)
-        self.assertAlmostEqual(walkout.join_until, walkout.join_start + timedelta(hours=12), delta=timedelta(hours=1),
-                               msg="A call keeps the settings it was opened with.")
-        with self.assertRaises(Exception):
-            self.env.company.write({'walkout_phase_hours': 0})
+        self.assertEqual(walkout.join_until, self._local(9, 0.0), "A call keeps the notice it was opened with.")
+        for values in ({'walkout_vote_min_hours': 0}, {'walkout_join_min_hours': 0},
+                       {'walkout_vote_min_hours': 5, 'walkout_vote_max_hours': 4}):
+            with self.assertRaises(Exception):
+                self.env.company.write(values)
+
+    def test_the_slider_goes_from_the_least_to_the_most_the_vote_lasts(self):
+        Walkout = self.env['ems.student_walkout']
+        slider = Walkout._ems_portal_slider(self.group, self.today + timedelta(days=7))
+        # From Monday 10:00 to Thursday 00:00, 62 hours; the vote from 1 to 24 of them.
+        self.assertEqual((slider['total'], slider['notice_hours']), (62, 48))
+        self.assertEqual((slider['max_reason'], slider['join_min_hours']), ('vote', 24))
+        positions = slider['positions']
+        self.assertEqual([position['hours'] for position in positions], list(range(1, 25)))
+        self.assertEqual(slider['default'], 23)
+        values = [fields.Datetime.to_datetime(position['value']) for position in positions]
+        self.assertAlmostEqual(values[0], self._local(0, 11.0), delta=timedelta(minutes=1))
+        self.assertAlmostEqual(values[-1], self._local(1, 10.0), delta=timedelta(minutes=1))
+        self.assertEqual((positions[0]['join_hours'], positions[-1]['join_hours']), (61, 38))
+        self.assertEqual(slider['join_until'], Walkout.format_local_datetime(self._local(3, 0.0)))
+        # Friday: the vote stops where joining would get less than its 24 hours.
+        friday = Walkout._ems_portal_slider(self.group, self.today + timedelta(days=4))
+        self.assertEqual((friday['positions'][-1]['hours'], friday['max_reason']), (14, 'join'))
+        self.env.company.walkout_vote_max_hours = 1000
+        far = Walkout._ems_portal_slider(self.group, self.today + timedelta(days=98))
+        self.assertLessEqual(len(far['positions']), 203)
+        self.assertEqual(far['positions'][far['default']]['hours'], round(far['total'] / 2))
+        with self.assertRaisesRegex(UserError, 'too late'):
+            Walkout._ems_portal_slider(self.group, self.today + timedelta(days=1))
+
+    def test_the_phase_hours_of_an_upgraded_installation_become_the_limits(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'migrations', '18.0.0.54.0', 'post-migrate.py')
+        spec = importlib.util.spec_from_file_location('ems_post_migrate_18_0_0_53_0', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        self.env.flush_all()
+        self.env.cr.execute("ALTER TABLE res_company ADD COLUMN IF NOT EXISTS walkout_phase_hours integer")
+        self.env.cr.execute("UPDATE res_company SET walkout_phase_hours = 48")
+        migration._walkout_phase_hours_to_limits(self.env.cr)
+        self.env.invalidate_all()
+        company = self.env.company
+        self.assertEqual((company.walkout_vote_min_hours, company.walkout_vote_max_hours, company.walkout_join_min_hours),
+                         (1, 48, 48))
 
     def test_a_supporting_document_is_required(self):
         """Issue #844: any document (a union's call, the group's assembly minute...), but always one."""
@@ -382,15 +523,18 @@ class TestStudentWalkout(TransactionCase):
             'name': f'WLK B {day}', 'calendar_id': calendar.id, 'dayofweek': str(day), 'hour_from': 17.0,
             'hour_to': 18.0, 'group_ids': [(6, 0, half.ids)],
         } for day in range(5)])
-        walkout = open_walkout(self, days=8)  # the vote from 17:00: Monday is too soon
+        # The vote from 17:00; an hour later, the joining email only reaches both halves on Tuesday at 17:00:
+        # 24 hours from then, Friday is too soon.
+        self.assertFalse(self._end(self._calendar(self._local(0, 10.0), self.group | half), 4))
+        walkout = open_walkout(self, days=8)
         self.assertEqual((walkout.vote_start, walkout.vote_until), (self._local(0, 17.0), self._local(1, 17.0)))
         self.assertEqual(set(self._mails(walkout).mapped('scheduled_date')), {self._local(0, 17.0)},
                          "The tutor's copy waits for the group too.")
-        # School hours: 15:00 to 18:00 each day, from Monday 17:00: 1 + 3 a day, ending on the second
-        # Thursday at 17:00.
-        self._rule(hours_kind='school')
+        # School hours: the notice counts 15:00 to 18:00 each day.
+        self._rule(hours_kind='school', walkout_join_min_hours=3)
         calendar = self._calendar(self._local(0, 10.0), self.group | half)
-        self.assertEqual((calendar['vote_start'], calendar['vote_until']), (self._local(0, 17.0), self._local(10, 17.0)))
+        self.assertEqual((calendar['vote_start'], calendar['vote_min']), (self._local(0, 17.0), self._local(0, 18.0)))
+        self.assertEqual(self._end(calendar, 28), self._local(3, 18.0))
 
     # Aborting
 
@@ -428,16 +572,12 @@ class TestStudentWalkout(TransactionCase):
         self.assertIn("A dockers", str(notice.body))
 
     def test_the_system_administrator_is_at_the_top(self):
-        """Above Direction, outside the hierarchy: may abort a call, extend its joining and validate another."""
+        """Above Direction, outside the hierarchy: may abort a call and validate another."""
         admin = create_role_user(self, 'settings_admin', 'test_walkout_sysadmin_wlk', name='WLK System Administrator')
         walkout = open_walkout(self)
         self.assertTrue(walkout.with_user(admin).can_abort)
         reject_walkout(walkout, admin, 'ems.student_walkout_rejection_region')
         self.assertEqual((walkout.state, walkout.rejected_by_id), ('rejected', admin))
-        extendable = open_walkout(self, days=14)
-        self._supported(extendable)
-        self.assertTrue(extendable.with_user(admin).can_extend)
-        extendable.with_user(admin).action_extend_joining()
         closed = open_walkout(self, days=8)
         self._supported(closed)
         self._join(closed, self.delegate)
@@ -546,7 +686,7 @@ class TestStudentWalkout(TransactionCase):
         joining_mails = self._mails(walkout.line_ids) - before
         self.assertEqual(len(joining_mails), 3, "Each student is told the result and that they can join.")
         self.assertAlmostEqual(walkout.join_start, fields.Datetime.now(), delta=timedelta(minutes=1))
-        self.assertAlmostEqual(walkout.join_until, walkout.join_start + timedelta(hours=24), delta=timedelta(hours=1))
+        self.assertEqual(walkout.join_until, self._local(3, 0.0), "All the time left is for joining.")
 
     def test_vote_ends_early_once_the_result_is_decided(self):
         """Two yes out of three: the last vote can no longer change it. Two no (or a tie at best):
@@ -668,111 +808,69 @@ class TestStudentWalkout(TransactionCase):
         self.assertFalse(page.xpath("//div[contains(@class, 'o_ems_student_walkout_report')]//tbody//th"),
                          "Row labels are cells: a <th> in a body row gets its own rounded corner.")
 
-    # Extending the joining (issue #838)
+    # Closing the joining, and joining through the tutor (issue #839)
 
-    def test_the_delegate_extends_the_joining_once(self):
-        walkout = open_walkout(self, days=14)
-        self._supported(walkout)
-        until = walkout.join_until
-        self.assertTrue(walkout._ems_extension())
-        walkout._ems_portal_extend(self.delegate)
-        self.assertEqual(walkout.state, 'joining')
-        self.assertAlmostEqual(walkout.join_until, until + timedelta(hours=24), delta=timedelta(hours=1))
-        self.assertTrue(walkout.delegate_extended)
-        self.assertEqual(len(self._tutor_mails(walkout)), 3, "The tutor is told: call, joining, extension.")
-        with self.assertRaises(UserError):  # a delegate extends it once
-            walkout._ems_portal_extend(self.subdelegate)
-        with self.assertRaises(UserError):  # a classmate is not a delegate
-            walkout._ems_portal_extend(self.classmate)
-        cron = self.env.ref('ems.ir_cron_student_walkout_deadlines')
-        self.assertTrue(self.env['ir.cron.trigger'].sudo().search([('cron_id', '=', cron.id),
-                                                                   ('call_at', '=', walkout.join_until)]))
-
-    def test_the_extension_is_a_phase_long(self):
-        self.env.company.walkout_phase_hours = 12
-        walkout = open_walkout(self, days=14)
-        self._supported(walkout)
-        until = walkout.join_until
-        walkout._ems_portal_extend(self.delegate)
-        self.assertAlmostEqual(walkout.join_until, until + timedelta(hours=12), delta=timedelta(hours=1))
-
-    def test_the_tutor_chain_extends_any_time_and_any_number_of_times(self):
-        walkout = open_walkout(self, days=21)
-        self._supported(walkout)
-        for user in (self.tutor, self.head_of_studies):
-            self.assertTrue(walkout.with_user(user).can_extend, user.name)
-        until = walkout.join_until
-        walkout.with_user(self.tutor).action_extend_joining()
-        walkout.with_user(self.head_of_studies).action_extend_joining()
-        self.assertAlmostEqual(walkout.join_until, until + timedelta(hours=48), delta=timedelta(hours=2))
-        self.assertFalse(walkout.delegate_extended, "The delegates' own extension is still theirs.")
-        walkout._ems_portal_extend(self.delegate)
-        with self.assertRaises(Exception):  # outside the chain: they cannot even read it
-            walkout.with_user(self.other_head_of_studies).action_extend_joining()
-
-    def test_an_extension_is_cut_to_what_the_notice_allows(self):
-        walkout = open_walkout(self)  # the vote ended early: one full extension keeps the 48 hours
-        self._supported(walkout)
-        walkout.with_user(self.tutor).action_extend_joining()
-        before = walkout.join_until
-        # A second one would leave 38 hours: it is allowed up to the last end that keeps the 48.
-        latest = walkout._ems_extension()
-        self.assertTrue(latest)
-        self.assertLess(latest - before, timedelta(hours=24))
-        self.assertAlmostEqual(walkout.ems_school_hours_between(latest, walkout.walkout_start), 48, delta=0.05)
-        walkout._ems_portal_extend(self.delegate)
-        self.assertEqual((walkout.join_until, walkout.delegate_extended), (latest, True))
-        # Nothing is left to extend.
-        self.assertFalse(walkout._ems_extension())
-        self.assertFalse(walkout.with_user(self.tutor).can_extend)
-        with self.assertRaises(UserError):
-            walkout.with_user(self.tutor).action_extend_joining()
-
-    def test_a_closed_proposal_reopens_and_the_minute_is_sent_again(self):
-        walkout = open_walkout(self, days=14)
+    def test_closing_tells_every_student_whether_they_join(self):
+        walkout = open_walkout(self)
         self._supported(walkout)
         self._join(walkout, self.delegate)
+        self._line(walkout, self.offline).with_user(self.tutor).action_mark_join()
+        walkout.line_ids.student_id.lang = 'en_US'  # the email goes in the student's language
+        before = self._mails(walkout.line_ids)
         end_phase(walkout)
-        self.assertEqual(walkout.state, 'closed')
-        first_minute = walkout.pdf_attachment_id
-        self.assertTrue(walkout.activity_ids)
-        walkout._ems_portal_extend(self.delegate)
-        self.assertEqual(walkout.state, 'joining')
-        self.assertGreater(walkout.join_until, fields.Datetime.now())
-        self.assertFalse(first_minute.exists(), "The old minute is gone.")
-        self.assertFalse(walkout.activity_ids, "Nothing to validate until it closes again.")
-        self.assertEqual(self._notices(walkout).user_id, self.head_of_studies,
-                         "The Head of Studies is told in the daily summary that the minute is held back.")
-        self._join(walkout, self.classmate)  # joining is open again
-        end_phase(walkout)
-        self.assertEqual(walkout.state, 'closed')
-        self.assertTrue(walkout.pdf_attachment_id)
-        self.assertEqual(len(self._mails(walkout).filtered(lambda mail: self.head_of_studies.email in mail.email_to)), 2,
-                         "A new minute is sent to the Head of Studies.")
-        self.assertEqual(walkout.joining_student_ids, self.delegate | self.classmate)
+        told = (self._mails(walkout.line_ids) - before).filtered(lambda mail: self.family.email not in mail.email_to)
+        self.assertEqual(sorted(told.mapped('email_to')), sorted(
+            (self.delegate | self.subdelegate | self.classmate | self.offline).mapped('student_email')))
+        bodies = {mail.email_to: mail.body_html for mail in told}
+        self.assertIn('appears in the minute', ' '.join(bodies[self.offline.student_email].split()))
+        self.assertIn('Joining is no longer possible', ' '.join(bodies[self.classmate.student_email].split()))
 
-    def test_only_a_supported_open_or_closed_proposal_is_extended(self):
-        walkout = open_walkout(self, days=14)
-        with self.assertRaises(UserError):  # still voting
-            walkout._ems_portal_extend(self.delegate)
-        self.assertFalse(walkout._ems_extension())
+    def test_nobody_is_told_the_joining_closed_when_it_never_opened(self):
+        walkout = open_walkout(self)
         self._vote(walkout, self.delegate, 'no')
+        before = self._mails(walkout.line_ids)
         self._vote(walkout, self.subdelegate, 'no')
-        self.assertEqual((walkout.state, walkout.group_supports), ('closed', False))
-        with self.assertRaises(UserError):  # the group did not support it
-            walkout._ems_portal_extend(self.delegate)
-        other = open_walkout(self, days=15)
-        self._supported(other)
-        reject_walkout(other, self.tutor)
-        with self.assertRaises(UserError):
-            other.with_user(self.tutor).action_extend_joining()
+        self.assertEqual(walkout.state, 'closed')
+        self.assertEqual(len(self._mails(walkout.line_ids) - before), 3, "Only the result.")
 
-    def test_extending_asks_the_students_again(self):
-        walkout = open_walkout(self, days=14)
+    def test_the_tutor_chain_marks_a_joining_while_it_lasts(self):
+        walkout = open_walkout(self)
+        offline = self._line(walkout, self.offline)
+        classmate = self._line(walkout, self.classmate)
+        self.assertFalse(offline.with_user(self.tutor).can_mark_join, "Still voting.")
+        with self.assertRaises(UserError):
+            offline.with_user(self.tutor).action_mark_join()
         self._supported(walkout)
-        sent = len(self._mails(walkout.line_ids))
-        walkout._ems_portal_extend(self.delegate)
-        self.assertEqual(len(self._mails(walkout.line_ids)), sent + 3, "Each student with portal access.")
+        admin = create_role_user(self, 'academic_admin', 'test_walkout_join_admin')
+        for user in (self.tutor, self.department_chief, self.head_of_studies, admin):
+            self.assertTrue(offline.with_user(user).can_mark_join, user.name)
+        self.assertFalse(offline.with_user(self.other_department_chief).can_mark_join)
+        with self.assertRaises(Exception):  # outside the chain: they cannot even read it
+            offline.with_user(self.other_head_of_studies).action_mark_join()
+        offline.with_user(self.tutor).action_mark_join()
+        self.assertEqual((offline.joins, offline.join_answered, offline.join_manually), (True, True, True))
+        self.assertEqual((offline.needs_ratification, offline.ratification), (True, 'pending'), "A minor.")
+        self.assertEqual(len(self._family_mails(walkout)), 0, "This one has no family to ask.")
+        self.assertIn(self.offline.name, str(walkout.message_ids[:1].body))
+        classmate.with_user(self.tutor).action_mark_join()
+        self.assertEqual(len(self._family_mails(walkout)), 1, "A minor's family is asked at once.")
+        self.assertFalse(offline.with_user(self.tutor).can_mark_join)
+        self.assertTrue(offline.with_user(self.tutor).can_unmark_join)
+        offline.with_user(self.tutor).action_unmark_join()
+        self.assertEqual((offline.joins, offline.join_answered, offline.join_manually, offline.ratification),
+                         (False, False, False, False))
+        # The student's own answer takes over, and is never overridden.
+        self._join(walkout, self.classmate, False)
+        self.assertEqual((classmate.joins, classmate.join_manually, classmate.ratification), (False, False, False))
+        for action in ('action_mark_join', 'action_unmark_join'):
+            with self.assertRaises(UserError):
+                getattr(classmate.with_user(self.tutor), action)()
+        offline.with_user(self.tutor).action_mark_join()
+        end_phase(walkout)
+        self.assertIn(self.offline, walkout.joining_student_ids)
+        self.assertFalse(offline.with_user(self.tutor).can_unmark_join, "After the window nothing changes.")
+        with self.assertRaises(UserError):
+            offline.with_user(self.tutor).action_unmark_join()
 
     def test_validate(self):
         """Issue #844: validating justifies nothing (every student who joins is already off the roll-calls
@@ -1035,8 +1133,8 @@ class TestStudentWalkout(TransactionCase):
         # Opened on Friday at 20:00, with classes from 8:00: the vote runs from Monday 8:00 to Tuesday 8:00.
         slot.write({'hour_from': 8.0, 'hour_to': 14.0})
         friday = self._calendar(self._local(4, 20.0))
-        self.assertEqual((friday['vote_start'], friday['vote_until'], friday['join_until']),
-                         (self._local(7, 8.0), self._local(8, 8.0), self._local(9, 8.0)))
+        self.assertEqual((friday['vote_start'], friday['vote_min']), (self._local(7, 8.0), self._local(7, 9.0)))
+        self.assertEqual(self._bounds(14, self._local(4, 20.0))['vote_default'], self._local(8, 8.0))
         # During the group's classes it goes at once.
         walkout2 = open_walkout(self, self.subdelegate, days=8)
         self.assertFalse(any(self._mails(walkout2.line_ids).mapped('scheduled_date')))
@@ -1068,73 +1166,59 @@ class TestStudentWalkout(TransactionCase):
         # The end of the vote starts the joining at that very moment, its emails at once.
         self._supported(walkout)
         self.assertAlmostEqual(walkout.join_start, fields.Datetime.now(), delta=timedelta(minutes=1))
-        self.assertEqual(walkout.join_until, walkout.join_start + timedelta(hours=24))
+        self.assertEqual(walkout.join_until, self._local(3, 0.0))
         self.assertFalse(any(self._mails(walkout.line_ids).mapped('scheduled_date')))
-        # Friday 9:00 ends on Monday 9:00; Saturday 20:00 starts then, and counts from Monday.
-        friday = self._calendar(self._local(4, 9.0))
-        self.assertEqual((friday['vote_start'], friday['vote_until']), (self._local(4, 9.0), self._local(7, 9.0)))
-        saturday = self._calendar(self._local(5, 20.0))
-        self.assertEqual((saturday['vote_start'], saturday['vote_until']), (self._local(5, 20.0), self._local(8, 0.0)))
+        # 24 hours from Friday 9:00 end on Monday 9:00; from Saturday 20:00 they count from Monday.
+        self.assertEqual(self._bounds(14, self._local(4, 9.0))['vote_default'], self._local(7, 9.0))
+        saturday = self._bounds(14, self._local(5, 20.0))
+        self.assertEqual((saturday['vote_start'], saturday['vote_default']), (self._local(5, 20.0), self._local(8, 0.0)))
 
-    def test_monday_proposal_can_be_for_friday_with_24_hours_of_notice(self):
-        """The case that started issue #828: phases of 24 hours and 24 of notice, real hours from the
-        proposal: proposed on Monday at any time of the school day, the walkout can be on Friday."""
+    def test_monday_proposal_with_24_hours_of_notice(self):
+        """The case that started issue #828, with 24 hours of notice and real hours from the proposal: on
+        Monday, a walkout on Thursday while an hour of vote and 24 of joining end before Wednesday 00:00."""
         self._rule(count_from='proposal', walkout_notice_hours=24)
-        Walkout = self.env['ems.student_walkout']
-        for hour in (8.0, 14.0, 23.5):
+        for hour, day in ((8.0, 3), (22.0, 3), (23.5, 4)):
             calendar = self._calendar(self._local(0, hour))
-            self.assertEqual(Walkout._ems_first_walkout_day(calendar), self.today + timedelta(days=4), hour)
-        self.assertEqual(open_walkout(self, days=4).walkout_date, self.today + timedelta(days=4))
+            self.assertEqual(self._first_day(calendar), self.today + timedelta(days=day), hour)
+        self.assertEqual(open_walkout(self, days=3).walkout_date, self.today + timedelta(days=3))
 
     def test_real_hours_counting_the_days_without_class(self):
         self._rule(count_from='proposal', count_days_off=True)
-        Walkout = self.env['ems.student_walkout']
         add_holiday(self, self.today + timedelta(days=1))
-        # Friday 9:00 ends on Saturday 9:00; a public holiday counts as any other day.
-        friday = self._calendar(self._local(4, 9.0))
-        self.assertEqual((friday['vote_until'], friday['join_until']), (self._local(5, 9.0), self._local(6, 9.0)))
+        # Everything counts, the holiday included.
         monday = self._calendar(self._local(0, 10.0))
-        self.assertEqual((monday['vote_until'], monday['join_until']), (self._local(1, 10.0), self._local(2, 10.0)))
-        # The notice too: from Wednesday 10:00, 48 hours reach Friday 10:00, so Saturday's 00:00 is the
-        # first that keeps it, and the walkout day must be a school day: Monday.
-        self.assertEqual(Walkout._ems_first_walkout_day(monday), self.today + timedelta(days=7))
-        self.assertTrue(Walkout._ems_notice_kept(monday, self.today + timedelta(days=5)))
+        self.assertEqual(monday['vote_min'], self._local(0, 11.0))
+        self.assertEqual(self._end(monday, 14), self._local(12, 0.0), "Saturday: 48 hours before Monday.")
+        self.assertEqual(self._first_day(monday), self.today + timedelta(days=4))
 
-    def test_school_hours_count_only_the_class_hours(self):
-        self._rule(hours_kind='school', count_from='proposal', count_days_off=True)
+    def test_school_hours_count_the_class_hours(self):
+        self._rule(hours_kind='school', count_from='proposal', count_days_off=True, walkout_join_min_hours=7)
         self._schedule(8.0, 15.0)
-        Walkout = self.env['ems.student_walkout']
-        # Monday 9:00, 24 class hours: Monday 6, Tuesday 7, Wednesday 7, Thursday 4: Thursday 12:00.
         # "From the proposal" and "days without class" do not apply to school hours.
         monday = self._calendar(self._local(0, 9.0))
-        self.assertEqual((monday['vote_start'], monday['vote_until']), (self._local(0, 9.0), self._local(3, 12.0)))
-        # Joining: Thursday 3, Friday 7, Monday 7, Tuesday 7: Tuesday 15:00 (the end of its class).
-        self.assertEqual(monday['join_until'], self._local(8, 15.0))
-        # Notice, 48 class hours from Tuesday 15:00: seven whole days of class, so the second Friday's
-        # 00:00 has 49 (Wednesday to Thursday) and the Thursday only 42.
-        self.assertEqual(Walkout._ems_first_walkout_day(monday), self.today + timedelta(days=18))
+        self.assertEqual((monday['vote_start'], monday['vote_min']), (self._local(0, 9.0), self._local(0, 10.0)))
+        # 48 class hours before the second Monday: the whole second week (35), Friday (7) and 6 of Thursday.
+        self.assertEqual(self._end(monday, 14), self._local(3, 9.0))
+        # The first day: the second Friday, with exactly 48 class hours from Wednesday 9:00.
+        self.assertEqual(self._first_day(monday), self.today + timedelta(days=11))
+        # The latest vote end leaves 7 class hours of joining before Thursday 9:00.
+        self.assertEqual(self.env['ems.student_walkout']._ems_bound_calendar(monday, self._local(3, 9.0))['vote_max'],
+                         self._local(2, 9.0))
         # Proposed at 17:00, after its classes: the vote starts at its next class, its emails wait.
         evening = self._calendar(self._local(0, 17.0))
-        self.assertEqual((evening['vote_start'], evening['vote_until']), (self._local(1, 8.0), self._local(4, 11.0)))
+        self.assertEqual((evening['vote_start'], evening['vote_min']), (self._local(1, 8.0), self._local(1, 9.0)))
         # Opened now (Monday 10:00, in class): its emails leave at once.
         walkout = open_walkout(self, days=21)
         self.assertEqual(walkout.hours_kind, 'school')
         self.assertFalse(any(self._mails(walkout.line_ids).mapped('scheduled_date')))
 
     def test_school_hours_skip_public_holidays_and_school_breaks(self):
-        self._rule(hours_kind='school')
+        self._rule(hours_kind='school', walkout_vote_min_hours=13)
         self._schedule(8.0, 15.0)
-        # A two-day school break, Tuesday and Wednesday.
+        # A two-day school break, Tuesday and Wednesday: Monday 6 class hours, Thursday 7.
         self.env['resource.calendar.leaves'].sudo().create({
             'name': 'WLK break', 'date_from': self._local(1, 0.0), 'date_to': self._local(3, 0.0)})
-        # Monday 9:00: Monday 6, Thursday 7, Friday 7, next Monday 4: next Monday 12:00.
-        calendar = self._calendar(self._local(0, 9.0))
-        self.assertEqual(calendar['vote_until'], self._local(7, 12.0))
-
-    def test_school_hours_of_a_group_with_no_timetable_count_its_school_days(self):
-        self._rule(hours_kind='school')
-        calendar = self._calendar(self._local(4, 13.0))
-        self.assertEqual(calendar['vote_until'], self._local(7, 13.0))
+        self.assertEqual(self._calendar(self._local(0, 9.0))['vote_min'], self._local(3, 15.0))
 
     def test_a_call_keeps_the_count_it_was_opened_with(self):
         self._schedule(15.0, 16.0)
@@ -1143,6 +1227,7 @@ class TestStudentWalkout(TransactionCase):
         self._rule(count_from='proposal')
         self._supported(walkout)
         self.assertEqual(walkout.join_start, self._local(0, 15.0), "The joining still waits for the class.")
+        self.assertEqual(walkout.join_until, self._local(3, 0.0))
         self.assertEqual(set(self._mails(walkout.line_ids).mapped('scheduled_date')), {self._local(0, 15.0)})
 
     def test_too_late_message_explains_the_count(self):
@@ -1163,34 +1248,55 @@ class TestStudentWalkout(TransactionCase):
 
         proposal = local(0, 17.0)
         cases = [
-            # (rule, vote_until, join_until, first walkout day)
+            # (rule, vote's least end, its default and latest, the joining's end, first walkout day)
             ({'hours_kind': 'real', 'count_from': 'email', 'count_days_off': False},
-             local(4, 8.0), local(5, 8.0), friday + timedelta(days=10)),
+             local(3, 9.0), local(4, 8.0), local(12, 0.0), friday + timedelta(days=7)),
             ({'hours_kind': 'real', 'count_from': 'proposal', 'count_days_off': False},
-             local(3, 17.0), local(4, 17.0), friday + timedelta(days=7)),
+             local(0, 18.0), local(3, 17.0), local(11, 0.0), friday + timedelta(days=6)),
             ({'hours_kind': 'real', 'count_from': 'proposal', 'count_days_off': True},
-             local(1, 17.0), local(2, 17.0), friday + timedelta(days=5)),
+             local(0, 18.0), local(1, 17.0), local(9, 0.0), friday + timedelta(days=4)),
             ({'hours_kind': 'school', 'count_from': 'proposal', 'count_days_off': False},
-             local(6, 11.0), local(11, 14.0), friday + timedelta(days=21)),
+             local(3, 9.0), local(6, 11.0), local(14, 9.0), friday + timedelta(days=18)),
         ]
-        for rule, vote_until, join_until, first_day in cases:
+        for rule, vote_min, vote_max, end, first_day in cases:
             with self.subTest(rule=rule):
-                calendar = Walkout._ems_sample_calendar(rule, 24, 48, proposal)
-                self.assertEqual((calendar['vote_until'], calendar['join_until'], calendar['first_day']),
-                                 (vote_until, join_until, first_day))
-                html = str(Walkout._ems_sample_html(rule, 24, 48, proposal))
-                for value in (calendar['vote_until'], calendar['join_until']):
+                calendar = Walkout._ems_sample_calendar(rule, (1, 24, 24), 48, 20, proposal)
+                self.assertEqual(
+                    (calendar['vote_min'], calendar['vote_default'], calendar['vote_max'], calendar['end'],
+                     calendar['first_day']),
+                    (vote_min, vote_max, vote_max, end, first_day))
+                self.assertEqual(calendar['day'], first_day + timedelta(days=7))
+                html = str(Walkout._ems_sample_html(rule, (1, 24, 24), 48, 20, proposal))
+                for value in (vote_min, vote_max, end):
                     self.assertIn(fields.Datetime.context_timestamp(
                         Walkout.with_context(tz=utils.company_tz_name()), value).strftime('%-d/%-m, %H:%M'), html)
-                self.assertIn(f'{first_day.day}/{first_day.month}', html)
+                for day in (first_day, calendar['day'], calendar['last_day']):
+                    self.assertIn(f'{day.day}/{day.month}', html)
                 self.assertIn(str(escape(Walkout._ems_count_description(rule))), html)
-                # Issue #838: the earliest day, with a shorter joining, when it comes before.
-                earliest = calendar['earliest_day']
-                self.assertLessEqual(earliest, first_day)
-                self.assertEqual('Earliest walkout day' in html, earliest != first_day)
-        self.assertFalse(Walkout._ems_sample_html(cases[0][0], 0, 48), "No example for an invalid phase.")
+        # The maximum advance caps the sample's day, and says so when it leaves none.
+        calendar = Walkout._ems_sample_calendar(cases[0][0], (1, 24, 24), 48, 6, proposal)
+        self.assertEqual((calendar['last_day'], calendar['day']), (friday + timedelta(days=10),) * 2)
+        html = str(Walkout._ems_sample_html(cases[3][0], (1, 24, 24), 48, 10, proposal))
+        self.assertIn('no day could be proposed', html)
+        for limits, advance in (((0, 24, 24), 10), ((5, 4, 24), 10), ((1, 24, 0), 10), ((1, 24, 24), 0)):
+            self.assertFalse(Walkout._ems_sample_html(cases[0][0], limits, 48, advance),
+                             "No example for invalid limits.")
         settings = self.env['res.config.settings'].create({'walkout_hours_kind': 'school'})
         self.assertIn('class hours', settings.walkout_calendar_example)
+
+    def test_settings_that_leave_no_possible_day_are_explained(self):
+        """A least joining no day of the year can fit: the example says so instead of failing, and a
+        calendar with no school day ahead has no later day to offer."""
+        Walkout = self.env['ems.student_walkout']
+        rule = {'hours_kind': 'school', 'count_from': 'proposal', 'count_days_off': False}
+        self.assertIn('no day could ever be proposed', str(Walkout._ems_sample_html(rule, (1, 24, 100000), 48, 10)))
+        self.env.company.write({'walkout_hours_kind': 'school', 'walkout_join_min_hours': 100000})
+        settings = self.env['res.config.settings'].create({})
+        self.assertIn('no day could ever be proposed', settings.walkout_calendar_example)
+        calendar = self._calendar(fields.Datetime.now())
+        self.assertEqual(Walkout._ems_walkout_days(calendar), [])
+        calendar['plan']['school_days'] = lambda date_from, date_to: set()
+        self.assertEqual(Walkout._ems_last_walkout_day(calendar), self.today)
 
     # Permissions and seed
 

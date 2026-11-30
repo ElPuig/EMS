@@ -28,30 +28,32 @@ Only the groups the centre allows can propose a walkout (from the 3rd year of ES
 
 ## The calendar
 
-The proposal goes in two phases: first the group votes whether it walks out, then each student says whether they join it. Each phase lasts **24 hours** by default, and the Head of Studies must get the minute at least **48 hours** before the walkout. So, with the default settings, **a walkout has to be proposed about four school days ahead**.
+The proposal goes in two phases: first the group votes whether it walks out, then each student says whether they join it. All the time available goes from the moment you propose it to the last moment that still lets the Head of Studies get the minute with the notice (**48 hours** before the walkout by default). When proposing it, **you choose how long the vote lasts**:
 
-How the hours count is decided by the centre, and the form explains it to you:
+- The vote lasts between **1 and 24 hours** by default. If you choose nothing, it lasts half of the time available, within those limits.
+- Joining gets all the rest, with no maximum, always at least **24 hours** by default: it is the phase worth keeping long, since joining is each student's own right.
+- Usually the hours are real, but the days your group has no class (weekends, public holidays and school breaks) count nothing: 24 hours from Friday at 17:00 end on Monday at 17:00 (you can still answer during the weekend).
+- The vote ends earlier if the votes still to come can no longer change the result, and joining gains that time.
+- **Outside that window nobody can join.**
 
-- Usually they are **real hours**, but the days your group has no class (weekends, public holidays and school breaks) count nothing: a phase starting on Friday at 9:00 ends on Monday at 9:00 (you can still answer during the weekend).
-- The count starts **when you propose it**, and the emails leave at once, or **when the email reaches your group**: during its classes or, if it is sent outside them, at the start of the next ones.
-- The centre can also count only your group's **class hours**: then the calendar is longer.
-- The vote ends early once the votes still to come can no longer change the result.
+A walkout can be proposed **at most 10 school days ahead** (by default, about two weeks; weekends, public holidays and school breaks do not count). The form does not let you pick a later day.
 
-The form shows you the exact calendar, what the hours count and the first day the walkout can be on before you send it.
+For instance, on a Monday at 18:00, with 24 hours of notice and the default limits, a walkout on Thursday can still be proposed: the vote lasts between 1 and 6 hours, and joining until Wednesday at 00:00. If the two minimums and the notice no longer fit, it cannot be proposed: the message tells you until when it could have been and the first day still possible.
 
-**A walkout closer than that.** If both phases do not fit whole before the notice, but part of the joining does (at least 5 minutes), you can propose it anyway: the form tells you from which day, and **the joining phase will be shorter**. Once proposed, its page warns you: the individual joining phase will last at most so many hours instead of 24. If the group vote ends earlier because the majority has already decided, the joining phase is extended with the time gained, up to the usual 24 hours.
+The centre decides these limits, how the hours are counted (it can also count only your group's **class hours**, which makes the calendar longer) and when the count starts (**when you propose it**, with the emails sent at once, or **when the email reaches your group**: during classes or at the start of the next ones). The form explains it and shows you the dates before you send it.
 
 ---
 
 ## Proposing the vote (delegate or sub-delegate)
 
 1. On the portal, open **Student walkouts** (card on the home page, or in the top bar) and click **Propose a walkout**.
-2. Choose the **Walkout day**. It must be a school day, and no earlier than the first day the form tells you.
-3. Write the **Reason**: why the group does not want to attend class that day (for instance "For an accessible, quality public education for everyone"). It shows in the whole group's banners and emails.
-4. Attach the **Supporting document** (one or more files): the call of a students' union, the minute of the group's assembly or any document that explains the decision.
+2. Choose the **Walkout day**. The calendar only lets you click the days the proposal can be for; the others are greyed out.
+3. Under **How long the group votes**, which appears once you pick the day, the bar shows all the time available: the vote in yellow and joining in green. Drag the border between the two colours (or use the **−** and **+** buttons) to make the vote last more or fewer hours: the shorter it is, the more time there is to join. It stays within the limits: the stripes show how far the vote can still reach, the mark is its limit and a line says why it is there (it is the most the vote may last, or joining needs its minimum). Below you see the hours and the end of each phase, and when the minute is sent to the Head of Studies and with what notice: that deadline cannot be stretched.
+4. Write the **Reason**: why the group does not want to attend class that day (for instance "For an accessible, quality public education for everyone"). It shows in the whole group's banners and emails.
+5. Attach the **Supporting document** (one or more files): the call of a students' union, the minute of the group's assembly or any document that explains the decision.
 
 Both are required: without a reason and a document you cannot propose the vote.
-5. Click **Propose the vote**.
+6. Click **Propose the vote**.
 
 ![Form to propose a walkout, with the calendar if you propose it now](../../assets/families/walkout-portal-new.png)
 
@@ -87,19 +89,9 @@ If the group votes in favour, the second phase starts, a personal one: you get a
 - **If you join it**, your name appears in the minute the Head of Studies gets.
 - The classes of that day do not count as absences for you: you are off the roll-calls. If the walkout is not validated, they do count.
 - **If you do not join it, or do not answer** before joining ends, you must go to class that day, and if you do not, the absences count as usual.
+- **Outside the window it is not possible to join.** The absence of a student who has not joined is an ordinary one, which can be justified the usual way: by the family if the student is a minor, by the student if adult.
+- **If you have no access to the portal, or cannot get in**, ask your tutor, while joining lasts, to mark you. What you answer yourself on the portal always prevails.
 - **If you are a minor**, your family is asked on the portal, while joining lasts, to acknowledge receipt and say whether it agrees that you join. Nobody can revoke your decision. If it does not say that it agrees, it is told of each class you do not attend that day, for information. The page tells you what your family has answered.
-
----
-
-## Extending the joining (delegate or sub-delegate)
-
-If joining is about to end, or has ended, and students still need time, open the proposal's page and click **Extend the joining**. Joining lasts one phase more (the same time as each phase in the centre's settings), or less if the Head of Studies would then not get the minute in time: it is extended as far as possible. It is counted from the end of joining, or from now if it has already ended. Every student is told.
-
-![The delegate's card to extend the joining](../../assets/families/walkout-portal-extend.png)
-
-- **You can do it only once.** The group's tutor, and whoever is above them, can extend it more times.
-- If joining had already ended, the proposal is open again and the minute goes to the Head of Studies when it closes again.
-- It is not always possible: the Head of Studies must still get the minute with the notice before the walkout. The button only appears when it is.
 
 ---
 
@@ -120,7 +112,7 @@ For each walkout, click **I agree** or **I do not agree**. A pop-up confirms you
 
 ## After joining
 
-The minute goes to the Head of Studies, who decides whether to validate the walkout:
+When joining closes, every student gets an email saying whether they are on the list and, if not, that joining is no longer possible. The Head of Studies gets the minute and decides whether to validate the walkout:
 
 - **Validated**: the students who join it stay off the roll-calls of that day. Every student is told, and so is the family of each minor who joins.
 - **Not validated**: the classes of that day of the students who join it count as absences. Every student is told, with the reason.

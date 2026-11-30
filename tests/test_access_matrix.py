@@ -19,12 +19,15 @@ ACCESS_MATRIX = {
     # administrators delete one; everybody else discards it (Discard, for its reviewers).
     'ems.absence_pending': {
         'teacher': 'r', 'department_chief': 'rwc', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
-    # Issue #813: the walkout report is the Director's (and the administrator's, above them), who
-    # reports the figures to the Departament; nobody else sees who is on walkout.
+    # Issue #813: the walkout report, whose figures the Director reports to the Departament. Issue
+    # #865: like the other reports under Absences > Reporting, for the Time Off officers (the Heads
+    # of Studies and Direction).
     'ems.staff_walkout_report': {
-        'teacher': '', 'head_of_studies': '', 'secretary': '', 'director': 'rwc', 'academic_admin': 'rwc'},
+        'teacher': '', 'department_chief': '', 'secretary': '', 'head_of_studies': 'rwc', 'director': 'rwc',
+        'academic_admin': 'rwc'},
     'ems.staff_walkout_report.line': {
-        'teacher': '', 'head_of_studies': '', 'secretary': '', 'director': 'rc', 'academic_admin': 'rc'},
+        'teacher': '', 'department_chief': '', 'secretary': '', 'head_of_studies': 'rc', 'director': 'rc',
+        'academic_admin': 'rc'},
     # Issue #818: Discard asks why, for whoever reviews detected absences; the Heads of Studies
     # and the administrator maintain the reasons, which only the administrator deletes.
     'ems.absence_pending.discard_wizard': {
@@ -44,8 +47,16 @@ ACCESS_MATRIX = {
     'ems.attendance_justification_reason': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.attendance_status': {'teacher': 'r'},
     'ems.content': {'teacher': 'r', 'secretary': 'r'},
+    # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
+    'ems.grade_session_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    'ems.grade_session_state_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    # Issue #879: grade claims are read through record rules and answered by methods that check who
+    # answers; nobody writes them directly but an administrator. The answer wizard is the teachers'.
+    'ems.grade_claim': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.grade_claim.answer_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
+    'ems.grade_claim.denial_reason': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     # Heads of Studies maintain the reasons they pick from, archiving instead of deleting (issue #654).
-    'ems.convalidation.info_reason': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    'ems.convalidation.info_reason': {'teacher': '', 'tutor': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.convalidation.rejection_reason': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     # Issue #835: the administrator configures certificate types and their circuits; whoever
     # takes part in a circuit reads them. The wizard asks for a step's text; whether its user may
@@ -57,7 +68,7 @@ ACCESS_MATRIX = {
     # Lines created by the request itself: its details, written by whoever may write the request,
     # and its documents, by whoever may attach a file (can_upload).
     'ems.certificate.value': {'teacher': 'rw', 'vet_coordinator': 'rw', 'secretary': 'rw', 'director': 'rw', 'academic_admin': 'rwcu'},
-    'ems.certificate.document': {'teacher': 'rw', 'vet_coordinator': 'rw', 'secretary': 'rw', 'director': 'rw', 'academic_admin': 'rwcu'},
+    'ems.certificate.document': {'teacher': 'rwcu', 'vet_coordinator': 'rwcu', 'secretary': 'rwcu', 'director': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.certificate.wizard': {'teacher': 'rwc', 'vet_coordinator': 'rwc', 'secretary': 'rwc', 'academic_admin': 'rwcu'},
     'ems.course': {'teacher': 'r', 'secretary': 'r', 'erasmus': 'r'},
     # Issue #726: who decides a proposal dismisses it; whether they may is checked on confirming
@@ -181,6 +192,9 @@ ACCESS_MATRIX = {
     'ems.previous_curriculum_wizard.line': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.space': {'teacher': 'r', 'secretary': 'r'},
     'ems.space_type': {'teacher': 'r', 'secretary': 'r'},
+    # Issue #475: a teacher's own are limited by the record rule, tested in test_space_reservation.
+    'ems.space_reservation': {'teacher': 'rwcu', 'secretary': 'rwcu'},
+    'ems.space_reservation_wizard': {'teacher': 'rwcu', 'secretary': 'rwcu', 'academic_admin': 'rwcu'},
     # Issue #672: read-only SQL view joining both histories in one list.
     'ems.student.history_line': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'r', 'academic_admin': 'r'},
     # Issue #672: read by the whole teaching staff, like the academic history; written only
@@ -215,6 +229,13 @@ ACCESS_MATRIX = {
     'ems.minute.intervention.wizard': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': ''},
     'ems.minute.intervention.wizard.line': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': ''},
     'ems.minute.member.line': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
+    # Issue #880: an evaluation board minute's lines, as the minute's other lines (rules narrow them to the minute).
+    # Issue #881: the evaluation boards' settings dialog (the promotion rate), the Head of Studies'.
+    'ems.board_settings_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    # Issue #880: the default texts of the four areas (fixed): the Head of Studies edits them.
+    'ems.minute.board.difficulty.default': {'teacher': '', 'secretary': '', 'head_of_studies': 'rw', 'academic_admin': 'rwcu'},
+    'ems.minute.board.difficulty': {'teacher': 'rw', 'secretary': 'rw', 'quality': '', 'quality_admin': 'rwcu'},
+    'ems.minute.board.student': {'teacher': 'rw', 'secretary': 'rw', 'quality': '', 'quality_admin': 'rwcu'},
     'ems.minute.objective.line': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
     'ems.minute.pending.topic': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
     'ems.minute.section.value': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},

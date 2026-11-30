@@ -18,11 +18,14 @@ Esta sección contiene los manuales para los **tutores de grupo**.
 | [Histórico académico de su alumnado](academic-history.md) | Consultar el registro permanente por curso de sus tutorizados: módulos, notas por RA y asistencia |
 | [Poner la nota de las prácticas de empresa (EM)](work-placement-grade.md) | Poner la nota de las prácticas a un estudiante cuando las termina: completa la nota final de todos los módulos con peso de prácticas, incluidas las finales pendientes de cursos anteriores |
 | [Junta de evaluación: revisar las calificaciones por alumno](junta-avaluacio.md) | Revisar y ajustar las calificaciones de cada alumno del grupo, asignatura por asignatura, para la junta de evaluación |
+| [Acta de la junta de evaluación](board-minute.md) | Completar el acta que EMS crea cuando las sesiones del grupo llegan a la junta: dificultades, datos estadísticos, comentarios por alumno |
+| [Reclamaciones de notas: la segunda instancia](../teachers/grade-claims.md) | Responder las reclamaciones que tus alumnos te llevan después de que el profesor las deniegue (manual compartido) |
 | [Cómo generar propuestas de matrícula](propostes-matricula.md) | Proponer la matrícula del curso siguiente para los alumnos aprobados, incluyendo matrículas especiales |
 | [Autorizaciones: enviarlas a vuestro alumnado y hacer el seguimiento](authorizations.md) | Enviar autorizaciones del catálogo a vuestro alumnado o a vuestros grupos y hacer el seguimiento de las respuestas |
 | [Solicitudes de datos de contacto: pedir a las familias que actualicen los datos](contact-data-requests.md) | Pedir al alumnado y a las familias que revisen los datos de contacto desde el portal, hacer el seguimiento de las respuestas y aprobar los cambios |
 | [Cómo gestionar el acceso al portal](acces-portal.md) | Dar de alta, dar de baja o reenviar las invitaciones de acceso al portal para alumnos y familias |
 | [Strikes: consultar los registros de tu grupo](strike.md) | Consultar los strikes puestos a tus alumnos tutorizados y los que has puesto tú mismo/a |
+| [Convalidaciones: seguimiento de las solicitudes de tus alumnos](convalidations.md) | Consultar las solicitudes de convalidación de tus alumnos tal como las ven ellos: el paso en que están y, cuando es oficial, el resultado |
 | [Gestionar los contactos familiares de tu alumnado](family-contacts.md) | Añadir y quitar los familiares (padre, madre, tutor legal…) de los alumnos que tutorizas |
 | [Credenciales de Google de tu alumnado](google-credentials.md) | Descargar el PDF con el usuario y la contraseña de la cuenta de Google de los alumnos que tutorizas, uno a uno o de varios alumnos a la vez en un ZIP, crearles la cuenta si aún no la tienen, y restablecerles la contraseña |
 | [Socios del AMPA de tu alumnado](ampa.md) | Ver qué alumnos que tutorizas son socios del AMPA y sacar la lista de los que lo son y de los que no |

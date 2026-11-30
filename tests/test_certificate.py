@@ -29,9 +29,10 @@ def png_image():
 def create_certificate_fixtures(cls, prefix='TCRT'):
     """A certificate type with the FCT circuit (complete, issue, approve) on positions of its own,
     each held by a fixture user: a VET coordinator, a secretary and a director; a teacher who holds
-    none; a current student of a level that may request it, and a collaborating company. It requires
-    two documents: the agreement, which anyone attaches and is appended to the certificate, and a
-    training report only the first step's position attaches, not appended. Its details are FCT's
+    none; a current student of a level that may request it, and a collaborating company. Its
+    documents (issue #861: each required by a step): the agreement, which the applicant may attach
+    too, required before issuing and appended to the certificate; a training report only the centre
+    attaches, required before issuing, not appended; and an optional photo, never required. Its details are FCT's
     (cls.type_fields by key): the school year, asked to the applicant; the company, the period and
     the hours, optional for the applicant and required by the first step; the agreement number,
     optional."""
@@ -52,11 +53,11 @@ def create_certificate_fixtures(cls, prefix='TCRT'):
     create_role_employee(cls, cls.teacher)
     cls.roles = roles
     cls.certificate_type = cls.env['ems.certificate.type'].create({
-        'name': f'{prefix} FCT', 'requires_documents': True, 'level_ids': [(6, 0, cls.level.ids)],
+        'name': f'{prefix} FCT', 'level_ids': [(6, 0, cls.level.ids)],
         'document_ids': [
-            (0, 0, {'sequence': 10, 'name': 'Agreement', 'append_to_certificate': True}),
-            (0, 0, {'sequence': 20, 'name': 'Training report', 'role_ids': [(6, 0, roles['complete'].ids)],
-                    'append_to_certificate': False}),
+            (0, 0, {'sequence': 10, 'name': 'Agreement', 'applicant_uploads': True, 'append_to_certificate': True}),
+            (0, 0, {'sequence': 20, 'name': 'Training report', 'append_to_certificate': False}),
+            (0, 0, {'sequence': 30, 'name': 'Photo', 'applicant_uploads': True, 'append_to_certificate': True}),
         ],
         'step_ids': [
             (0, 0, {'sequence': 10, 'name': 'Complete', 'role_ids': [(6, 0, roles['complete'].ids)], 'action': 'complete'}),
@@ -65,6 +66,8 @@ def create_certificate_fixtures(cls, prefix='TCRT'):
         ],
     })
     cls.steps = cls.certificate_type.step_ids.sorted('sequence')
+    cls.agreement_document, cls.report_document, cls.photo_document = cls.certificate_type.document_ids.sorted('sequence')
+    (cls.agreement_document | cls.report_document).required_step_id = cls.steps[1]
     complete = cls.steps[0].id
     cls.certificate_type.write({
         'field_ids': [
@@ -85,7 +88,6 @@ def create_certificate_fixtures(cls, prefix='TCRT'):
         "{start} to {end}.\n\nSource: the training agreement[ registered with number {agreement}].")
     cls.type_fields = {field.key: field for field in cls.certificate_type.field_ids}
     cls.type_fields['end'].after_field_id = cls.type_fields['start']
-    cls.agreement_document, cls.report_document = cls.certificate_type.document_ids.sorted('sequence')
     cls.student = cls.env['res.partner'].create({
         'name': f'{prefix} Student', 'contact_type': 'student', 'student_id': next_student_id(),
         'main_group_id': cls.group.id, 'birth_date': '2000-01-01', 'document_id': '12345678Z',
@@ -132,6 +134,12 @@ class TestCertificate(TransactionCase):
         certificate._ems_set_values({'school_year': '2025-2026', **(details or {})})
         certificate._ems_submit()
         return certificate
+
+    def _attestation_label(self):
+        """'Accrediting document' as the PDF prints it, in the centre language."""
+        centre_env = self.env['res.company']._ems_centre_env()
+        field = centre_env['ems.certificate']._fields['document_kind']
+        return dict(field._description_selection(centre_env))['attestation']
 
     def _value(self, certificate, key):
         return certificate.value_ids.filtered(lambda line: line.field_id.key == key)
@@ -191,23 +199,31 @@ class TestCertificate(TransactionCase):
         self.assertEqual(certificate.step_id, self.steps[1])
         self.assertEqual(certificate.activity_ids.user_id, self.secretary, "The previous task closes.")
 
-        # The secretary cannot issue it without the required documents. Anyone attaches the
-        # agreement; only the first step's position the training report.
-        self.assertEqual(certificate.document_ids.type_document_id, self.agreement_document | self.report_document)
-        with self.assertRaises(UserError):
+        # The secretary cannot issue it without the documents the issuing step requires (issue #861:
+        # by step, as the details); the optional photo is never required. Whoever takes part
+        # attaches any of them.
+        self.assertEqual(certificate.document_ids.type_document_id,
+                         self.agreement_document | self.report_document | self.photo_document)
+        with self.assertRaisesRegex(UserError, 'Agreement, Training report'):
             certificate.with_user(self.secretary).action_done_step()
         self._attach(certificate, self.agreement_document, self.secretary, 'agreement.pdf', one_page_pdf('gray'))
         self._attach(certificate, self.agreement_document, self.secretary, 'page2.png', png_image(), 'image/png')
-        with self.assertRaises(UserError):
+        with self.assertRaisesRegex(UserError, 'Training report'):
             certificate.with_user(self.secretary).action_done_step()
-        with self.assertRaises(AccessError):
-            self._attach(certificate, self.report_document, self.secretary, 'report.pdf')
         with self.assertRaises(UserError):
             certificate.document_ids[:1].with_user(self.secretary).write({'type_document_id': self.report_document.id})
+        with self.assertRaises(UserError):
+            certificate.document_ids[:1].with_user(self.secretary).unlink()
         self._attach(certificate, self.report_document, self.coordinator, 'report.pdf')
-        # Optional documentation, never added to the certificate.
-        certificate.with_user(self.secretary).other_attachment_ids = [(0, 0, {
-            'name': 'note.pdf', 'raw': one_page_pdf(), 'mimetype': 'application/pdf'})]
+        # Other documentation (issue #861): each document chooses whether it is added.
+        Document = self.env['ems.certificate.document'].with_user(self.secretary)
+        for name, append, color in (('Note', False, 'red'), ('Extra', True, 'blue')):
+            Document.create({'certificate_id': certificate.id, 'other_name': name, 'append_to_certificate': append,
+                             'attachment_ids': [(0, 0, {'name': f'{name}.pdf', 'raw': one_page_pdf(color),
+                                                        'mimetype': 'application/pdf'})]})
+        self.assertEqual(certificate.other_document_ids.mapped('name'), ['Note', 'Extra'])
+        self.assertEqual(certificate.other_document_ids.attachment_ids.mapped('res_model'),
+                         ['ems.certificate.document'] * 2, "The files follow the request's access rights.")
         certificate.with_user(self.secretary).action_done_step()
         course = self.env['ems.course'].search([('is_current', '=', True)], limit=1)
         self.assertTrue(certificate.name.startswith(f'CERT-{course.start}-'))
@@ -224,10 +240,10 @@ class TestCertificate(TransactionCase):
         self.assertEqual(str(certificate._ems_report_paragraphs()[0]),
                          f"<strong>{self.secretary.name}</strong>, <strong>TCRT issue position</strong> of "
                          f"<strong>{self.env.company.name}</strong>,")
-        # The certificate, then the agreement's PDF page and the image as one more page: neither the
-        # training report (not appended) nor the optional documentation.
+        # The certificate, then the agreement's PDF page, the image as one more page and the other
+        # document marked to be added: neither the training report nor the other one (not appended).
         reader = PdfFileReader(io.BytesIO(certificate.certificate_pdf_id.raw))
-        self.assertEqual(len(reader.pages), 3)
+        self.assertEqual(len(reader.pages), 4)
         self.assertIn(('ems.email_template_certificate_issued', certificate.id, None), sent())
 
     def test_only_the_step_holder_or_the_administrator_acts(self):
@@ -246,7 +262,8 @@ class TestCertificate(TransactionCase):
         technician = create_role_user(self, 'teacher', 'test_tcrt_technician', name='TCRT Technician')
         technician.groups_id = [(3, self.env.ref('ems.group_teacher').id)]
         role = self.env.ref('ems.role_secretary_technician')
-        role.employee_ids = [(4, create_role_employee(self, technician, employee_type='asp').id)]
+        # Only the fixture's technician, whoever holds the post in the database.
+        role.employee_ids = [(6, 0, create_role_employee(self, technician, employee_type='asp').ids)]
         self.assertTrue(technician.has_group('ems.group_secretary'))
         self.steps[0].role_ids = [(4, role.id)]
         with self.assertRaises(ValidationError):
@@ -311,6 +328,158 @@ class TestCertificate(TransactionCase):
         self.assertEqual(certificate.stamp_ids.role_id, self.roles['issue'])
         self.assertTrue(certificate.submission_date)
         self.assertNotIn(self.coordinator, certificate.activity_ids.user_id)
+
+    def test_issuer_never_approves(self):
+        """Issue #861: the same person never issues and approves a certificate, whatever posts they
+        hold, the administrator included: no task, no button, and the server refuses it."""
+        self.steps[1].role_ids = [(4, self.roles['approve'].id)]
+        certificate = self._submitted()
+        self._complete_training(certificate)
+        certificate.with_user(self.coordinator).action_done_step()
+        self._attach_required(certificate)
+        certificate.with_user(self.director).action_done_step()
+        self.assertEqual(certificate.step_id, self.steps[2])
+        self.assertNotIn(self.director, certificate.activity_ids.user_id)
+        self.assertNotIn(self.director, certificate.step_user_ids)
+        mine = certificate.with_user(self.director)
+        self.assertFalse(mine.can_act)
+        self.assertFalse(mine.is_pending_for_me)
+        self.assertNotIn(certificate, self.env['ems.certificate'].with_user(self.director).search(
+            [('is_pending_for_me', '=', True)]))
+        with self.assertRaisesRegex(UserError, 'issued'):
+            mine.action_done_step()
+
+        # The administrator, too.
+        admin = create_role_user(self, 'academic_admin', 'test_tcrt_admin_both')
+        other = self._submitted()
+        self._complete_training(other)
+        self._attach_required(other)
+        other.with_user(admin).action_issue_now()
+        self.assertFalse(other.with_user(admin).can_act)
+        with self.assertRaisesRegex(UserError, 'issued'):
+            other.with_user(admin).action_done_step()
+        self.assertNotIn(other, self.env['ems.certificate'].with_user(admin).search(
+            [('is_pending_for_me', '=', True)]), "Not in the administrator's Pending for me either.")
+        self.assertIn(other, self.env['ems.certificate'].with_user(admin).search(
+            [('is_pending_for_me', '=', False)]))
+        other.with_user(self.director).action_done_step()
+        self.assertEqual(other.state, 'issued')
+
+    def test_other_documents(self):
+        """Issue #861: whoever takes part names, ticks and removes other documents while the request
+        is open, and changes only the files of the type's; a closed request refuses all of it. A
+        write on several lines checks each one by its own kind."""
+        certificate = self._submitted()
+        Document = self.env['ems.certificate.document'].with_user(self.coordinator)
+        other = Document.create({'certificate_id': certificate.id, 'other_name': 'Note'})
+        self.assertFalse(other.append_to_certificate, "Not added unless someone ticks it.")
+        other.write({'other_name': 'Signed note', 'append_to_certificate': True})
+        self.assertEqual((other.name, other.append_to_certificate), ('Signed note', True))
+        with self.assertRaisesRegex(UserError, 'files'):
+            certificate.document_ids[:1].with_user(self.coordinator).write({'append_to_certificate': False})
+        files = {'attachment_ids': [(0, 0, {'name': 'b.pdf', 'raw': one_page_pdf('gray'),
+                                             'mimetype': 'application/pdf'})]}
+        (certificate.document_ids[:1] | other).with_user(self.coordinator).write(files)
+        self.assertTrue(certificate.document_ids[:1].attachment_ids and other.attachment_ids)
+        other.unlink()
+        self.assertFalse(certificate.other_document_ids)
+
+        closed = self._submitted()
+        last = Document.create({'certificate_id': closed.id, 'other_name': 'Kept'})
+        closed.sudo().state = 'cancelled'
+        for attempt in (lambda: Document.create({'certificate_id': closed.id, 'other_name': 'Late'}),
+                        lambda: last.with_user(self.coordinator).write({'other_name': 'Changed'}),
+                        lambda: last.with_user(self.coordinator).unlink()):
+            with self.assertRaisesRegex(UserError, 'closed'):
+                attempt()
+
+    def test_approver_attests(self):
+        """Issue #861: who holds the approving step's post may attest instead of waiting for the
+        certificate to be issued, once every mandatory detail and document is in: an accrediting
+        document (DACR, its own counter) with their only stamp, closing the request."""
+        sent = capture_template_emails(self)
+        certificate = self._submitted()
+        admin = create_role_user(self, 'academic_admin', 'test_tcrt_admin_attest')
+        for user in (self.coordinator, self.secretary, admin):
+            with self.subTest(user=user.name):
+                self.assertFalse(certificate.with_user(user).can_attest)
+                with self.assertRaises(AccessError):
+                    certificate.with_user(user).action_attest()
+        mine = certificate.with_user(self.director)
+        self.assertTrue(mine.can_attest, "Even before the issuing step.")
+        # Every detail any step requires and every required document, before anything moves.
+        with self.assertRaisesRegex(UserError, 'certificate details'):
+            mine.action_attest()
+        self._complete_training(certificate)
+        with self.assertRaisesRegex(UserError, 'required documentation'):
+            mine.action_attest()
+        self.assertEqual((certificate.state, certificate.step_id), ('in_progress', self.steps[0]))
+        self._attach_required(certificate)
+
+        mine.action_attest()
+        course = self.env['ems.course'].search([('is_current', '=', True)], limit=1)
+        self.assertEqual(certificate.state, 'issued')
+        self.assertEqual(certificate.document_kind, 'attestation')
+        self.assertTrue(certificate.name.startswith(f'DACR-{course.start}-'))
+        self.assertEqual(certificate.course_id, course)
+        self.assertFalse(certificate.activity_ids, "The pending tasks close.")
+        self.assertEqual([(stamp.action, stamp.user_id, stamp.role_id) for stamp in certificate.stamp_ids],
+                         [('attest', self.director, self.roles['approve'])])
+        self.assertTrue(certificate.message_ids.filtered(lambda message: 'accrediting document' in (message.body or '')))
+        paragraphs = [str(paragraph) for paragraph in certificate._ems_report_paragraphs()]
+        self.assertEqual(paragraphs[0], f"<strong>{self.director.name}</strong>, <strong>TCRT approve position</strong> "
+                                        f"of <strong>{self.env.company.name}</strong>,")
+        self.assertEqual(paragraphs[1], '<strong>ATTESTS:</strong>')
+        self.assertIn('I sign this accrediting document', paragraphs[-2])
+        self.assertEqual([(signature['stamp'].action, signature['role']) for signature in
+                          certificate._ems_report_signatures()], [('attest', self.roles['approve'])])
+        centre_env = self.env['res.company']._ems_centre_env()
+        self.assertEqual(certificate.certificate_pdf_id.name,
+                         centre_env._("Accrediting document %s.pdf", certificate.name))
+        # The documents marked "Add to the certificate" are appended, as to a certificate: the
+        # agreement's page after the accrediting document's own (the training report is not).
+        reader = PdfFileReader(io.BytesIO(certificate.certificate_pdf_id.raw))
+        self.assertEqual(len(reader.pages), 2)
+        self.assertIn(('ems.email_template_certificate_attested', certificate.id, None), sent())
+        self.assertNotIn(('ems.email_template_certificate_issued', certificate.id, None), sent())
+        self.assertFalse(mine.can_attest, "Once closed, never again.")
+
+        # The certificates' own series is untouched: the next one still gets the first free CERT number.
+        before = self.env['ems.certificate']._ems_next_number(course)
+        self.assertTrue(before.startswith('CERT-'))
+
+        html = self.env['ir.actions.report'].with_context(lang='en_US')._render_qweb_html(
+            'ems.action_report_certificate', certificate.ids)[0].decode()
+        # The PDF is in the centre language: its title is the document kind's label in that language.
+        for text in (self._attestation_label(), certificate.name, self.director.name):
+            self.assertIn(text, html)
+        self.assertEqual(html.count('<div class="o_ems_stamp">'), 1, "One signature: the attester's.")
+
+    def test_no_attestation_once_issued(self):
+        """Issue #861: a certificate already issued (it has its CERT number) is approved, not attested."""
+        certificate = self._submitted()
+        self._complete_training(certificate)
+        self._attach_required(certificate)
+        certificate.with_user(self.secretary).action_issue_now()
+        self.assertFalse(certificate.with_user(self.director).can_attest)
+        with self.assertRaises(AccessError):
+            certificate.with_user(self.director).action_attest()
+
+    def test_draft_attestation(self):
+        """Issue #861: the approver previews the accrediting document as it stands before attesting."""
+        certificate = self._submitted()
+        paragraphs = [str(paragraph) for paragraph in certificate._ems_report_paragraphs(draft=True, attestation=True)]
+        self.assertIn(f"<strong>{self.director.name}</strong>, <strong>TCRT approve position</strong>", paragraphs[0])
+        self.assertEqual(paragraphs[1], '<strong>ATTESTS:</strong>')
+        signatures = certificate._ems_report_signatures(draft=True, attestation=True)
+        self.assertEqual([(signature['stamp'], signature['role'], signature['action']) for signature in signatures],
+                         [(False, self.roles['approve'], 'attest')])
+        action = certificate.with_user(self.director).action_preview_attestation()
+        self.assertEqual(action['report_name'], 'ems.report_certificate_draft')
+        html = self.env['ir.actions.report'].with_user(self.director).with_context(
+            ems_attestation_draft=True)._render_qweb_html('ems.action_report_certificate_draft', certificate.ids)[0].decode()
+        self.assertIn(self._attestation_label(), html)
+        self.assertIn('o_ems_certificate_watermark', html)
 
     def test_return_undoes_the_previous_stamp(self):
         certificate = self._submitted()
@@ -573,17 +742,20 @@ class TestCertificate(TransactionCase):
     # --- configuration --------------------------------------------------------
 
     def test_documents_follow_the_type(self):
-        """Without Required attached documentation ticked the type requires nothing, and it cannot
-        be ticked with no document listed."""
-        self.assertFalse(self.certificate_type.copy({'requires_documents': False})._ems_required_documents())
-        with self.assertRaises(ValidationError):
-            self.env['ems.certificate.type'].create({
-                'name': 'TCRT no documents', 'requires_documents': True,
-                'step_ids': [(0, 0, {'name': 'Issue', 'role_ids': [(6, 0, self.roles['issue'].ids)], 'action': 'issue'})],
-            })
-        self.assertEqual(self._submitted().document_ids.mapped('uploaders'), ['Anyone', 'TCRT complete position'])
+        """Issue #861: every request gets each document of its type, whoever may attach it, and a
+        copy of the type keeps each document required by its own copy of the step."""
+        lines = self._submitted().document_ids
+        self.assertEqual(lines.mapped('uploaders'), ['Applicant or centre', 'Centre', 'Applicant or centre'])
+        self.assertEqual(lines.mapped('is_required'), [True, True, False])
+        copy = self.certificate_type.copy()
+        documents = copy.document_ids.sorted('sequence')
+        self.assertEqual(documents.mapped('name'), ['Agreement', 'Training report', 'Photo'])
+        self.assertEqual(documents[0].required_step_id, copy.step_ids.sorted('sequence')[1])
+        self.assertFalse(documents[2].required_step_id)
 
     def test_circuit_constraints(self):
+        # A step a document is required by cannot be deleted (restrict); free it to check the circuit's rule.
+        self.certificate_type.document_ids.required_step_id = False
         with self.assertRaises(ValidationError):
             self.certificate_type.write({'step_ids': [(2, self.steps[1].id)]})
         with self.assertRaises(ValidationError):

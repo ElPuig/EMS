@@ -187,7 +187,7 @@ Para cambiar el periodo, quita el filtro **Curso actual** y elige el que necesit
 
 ## Huelgas del personal
 
-**Ausencias > Informes > Huelgas**, solo para la directora o el director.
+**Ausencias > Informes > Huelgas**, para el jefe de estudios, el jefe de estudios adjunto y el director, como los otros informes de ese menú.
 
 Un día de huelga, las cifras del formulario del Departament que hay que rellenar aproximadamente cada hora: cuántas personas del personal (docentes y personal de administración y servicios) están en huelga hasta el momento, separadas por tipo de contrato.
 
@@ -199,7 +199,7 @@ Un día de huelga, las cifras del formulario del Departament que hay que rellena
    - **% huelga**: el porcentaje de quien debía trabajar que está en huelga.
 
    La fila **Total** suma todas las franjas y, como cada franja ya incluye las anteriores, no tiene sentido: no le hagas caso. La cifra que hay que informar es la de la última franja.
-3. Haz clic en una cifra para ver los nombres, o cambia a la vista de lista. El botón de descarga exporta la tabla a una hoja de cálculo.
+3. Haz clic en una cifra para ver los nombres, o cambia a la vista de lista. El botón de descarga exporta la tabla a una hoja de cálculo. Para ver solo un área (FP, ESO / BTX, ASP), usa el buscador: escribe el nombre del área y elige la opción de **Área**, o **Agrupar por > Área**; en la tabla, haciendo clic en la cabecera de una fila o de una columna también puedes elegir **Área**.
 
 ![Informe de huelgas: una fila por franja y, para cada colectivo y tipo de contrato, En huelga, No huelga, Debían trabajar y % huelga](../../assets/head_of_studies/hos-staff-walkout-report.png)
 
@@ -212,6 +212,30 @@ Las cifras de hoy son las del momento en que haces clic en **Mostrar**, y el tí
 
 Solo aparece el personal que tiene su horario en EMS. El tipo de contrato es el campo **Tipo de contrato** de la ficha del empleado, junto al tipo de empleado; quien no tiene ninguno aparece en **Ninguno**.
 
+
+### Hoja de control para imprimir
+
+Para apuntar a mano quién viene, antes de que empiece el día o durante el día:
+
+1. En el mismo diálogo, elige el día (cualquiera, también uno que aún no ha llegado) y, si quieres, un **Área** (FP o ESO / BTX). Si la dejas vacía, toma todas las áreas docentes.
+2. Haz clic en **Hoja de control (xlsx)**. Se descarga una hoja de cálculo con dos hojas por área:
+   - **Por franjas**: cada docente una sola vez, en la primera franja de su horario ese día, agrupados por franja. Para cada uno: departamento, contrato, actividad, grupo, código y nombre del aula, alumnos previstos **Alumnos presentes**, **Asistencia**, **Hora de llegada** y **Observaciones**. Junto a cada franja, la tabla **Datos acumulados** da, por tipo de contrato, cuántos docentes están en huelga, presentes o con ausencia hasta esa franja, contando también las anteriores. Las cifras se actualizan solas cuando cambias la columna **Asistencia**.
+   - **Cuadrícula**: cada docente por franjas, como en el tablero de guardias, con el grupo (entre paréntesis los alumnos presentes de los previstos, una vez pasada lista, y el código del aula) o la tarea, y una casilla para marcar.
+
+   Si no has elegido ningún área, la primera hoja, **Total**, es la visión global de la huelga: todas las franjas de todas las áreas, cada una solo con la tabla de datos acumulados de todo el profesorado. Las cifras salen de las hojas **Por franjas** de cada área, así que también se actualizan cuando las rellenas.
+
+![Diálogo de huelgas: Fecha, Área (todas las áreas docentes si está vacía) y los botones Mostrar y Hoja de control (xlsx)](../../assets/head_of_studies/hos-staff-walkout-dialog.png)
+
+Las columnas de asistencia salen rellenadas con lo que EMS sabe en el momento de descargar la hoja (la tercera línea indica cuándo):
+
+- **Asistencia**: **Presente** si el docente ha fichado (a cualquier hora), **En huelga** si su primera franja ha empezado y no ha fichado, **Ausencia** si una solicitud de ausencia la cubre. Vacía, con una casilla, mientras su primera franja no ha empezado. La **Hora de llegada** es su primer fichaje.
+- **Alumnos presentes**: los marcados como asistidos (o con retraso leve) en el pase de lista de esa clase ese día. Vacía si aún no se ha pasado lista.
+
+Para actualizarlas, vuelve a descargar la hoja.
+
+Al lado de cada franja, a partir de la columna N, una pequeña tabla da las cifras hasta el momento para cada tipo de contrato: cuántos docentes están en huelga, presentes o ausentes, contando esa franja y todas las anteriores. Son fórmulas: cuando cambias a mano la **Asistencia** de un docente (elige **Presente**, **En huelga** o **Ausencia** de la lista), las cifras se actualizan.
+
+Los docentes que tienen una solicitud de ausencia que cubre esa franja, aprobada o pendiente de aprobar, salen en gris y en las observaciones se indica cuál. Los **Alumnos previstos** son los de la lista de asistencia de la clase o, si no la tiene, el alumnado del grupo; la columna queda vacía en un desdoble, una optativa o un grupo de refuerzo, porque EMS no tiene su alumnado.
 ---
 
 ## Ausencias detectadas

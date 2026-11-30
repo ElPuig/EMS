@@ -18,7 +18,6 @@ Recibes un correo, a la vez que tu grupo, cada vez que pasa algo:
 |--------|--------------------|
 | El delegado propone la votación | Quién la ha propuesto, para qué día, y hasta cuándo vota el grupo |
 | El grupo la apoya | El recuento de votos, y hasta cuándo cada alumno dice si se suma |
-| Se amplían las adhesiones | Hasta cuándo puede decir ahora cada alumno si se suma; hasta entonces todavía puedes abortar la propuesta |
 | La propuesta se cierra | Si el grupo la apoya y cuántos alumnos se suman |
 | La jefatura de estudios la valida | Que la inasistencia colectiva está validada: quienes se suman siguen sin constar en el pase de lista de ese día |
 | Se aborta o no se valida | Quién lo ha hecho, y el motivo |
@@ -43,6 +42,19 @@ Si la familia de un menor no puede usar el portal y te comunica (a ti o al centr
 
 ---
 
+## Marcar a mano que un alumno se suma
+
+Un alumno sin acceso al portal, o que no puede entrar durante las adhesiones, se suma a través de ti. En la pestaña **Alumnado**, haz clic en el icono de la persona con un **+** de su fila y confírmalo. Hazlo solo cuando el alumno te lo haya pedido.
+
+- Solo mientras duran las adhesiones, y solo para quien **no ha respondido**: nunca anula lo que el alumno ha dicho en el portal, y lo que responda después en el portal siempre manda.
+- El icono con una **×** quita una adhesión marcada a mano mientras duran las adhesiones (el alumno vuelve a no haber respondido).
+- Si el alumno es menor de edad, se pide a su familia que acuse recibo, igual que cuando se suma desde el portal.
+- La columna **Marcado por el centro** lo indica y el cambio queda registrado en el chat.
+- También lo pueden hacer quienes están por encima de ti en la jerarquía y el administrador.
+- Fuera del plazo ya no es posible sumarse.
+
+---
+
 ## Abortar una propuesta
 
 Mientras el grupo vota o hay adhesiones, puedes detener la propuesta: **Acciones > Abortar la propuesta**. Elige un **Motivo** (y explícalo en **Detalles** si el motivo lo pide) y haz clic en **Abortar la propuesta**.
@@ -60,16 +72,6 @@ Se avisa al alumnado del grupo, con el motivo, y la jefatura de estudios recibe 
 También la pueden abortar quienes están por encima de ti en la jerarquía (jefe de departamento o de seminario, jefe de estudios o jefe de estudios adjunto, dirección) y el administrador.
 
 Una propuesta abortada ya no cuenta: el grupo puede hacer otra para el mismo día.
-
----
-
-## Ampliar las adhesiones
-
-Si el alumnado necesita más tiempo para decir si se suma, **Acciones > Amplía las adhesiones** le da una fase más (el tiempo fijado para cada fase en la configuración del centro), o menos si el jefe de estudios no recibiría el acta a tiempo: todo lo posible. Se cuenta desde el final de las adhesiones, o desde ahora si ya han acabado. Puedes hacerlo en cualquier momento y tantas veces como haga falta, mientras el jefe de estudios todavía reciba el acta con la antelación prevista antes de la inasistencia colectiva: cuando no es posible, la acción no aparece. Se avisa a todo el alumnado.
-
-- El delegado y el subdelegado pueden ampliarlas una vez por su cuenta, desde el portal.
-- Si la propuesta ya se había cerrado, se vuelve a abrir: el acta que llegó al jefe de estudios se retira (recibe un aviso en su resumen diario) y se envía una nueva cuando se cierre de nuevo.
-- Solo se pueden ampliar las propuestas que el grupo apoya: una que el grupo no ha apoyado, una abortada o una ya validada no.
 
 ---
 

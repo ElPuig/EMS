@@ -20,6 +20,9 @@ class TestConvalidationTour(HttpCase):
         super().setUpClass()
         mock_outgoing_email(cls)
         create_portal_convalidation_fixtures(cls)
+        # The reason the refusal dialog preselects: first by order whatever reasons the database
+        # already holds (a centre adds its own).
+        cls.env.ref('ems.convalidation_rejection_reason_contents').sequence = 0
         # Issue #657: the request shows both, to the Head of Studies and the secretariat.
         cls.student.document_id = '00000657T'
         cls.env['ems.student.year_record'].create({

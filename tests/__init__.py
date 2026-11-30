@@ -34,6 +34,7 @@ from . import test_enrollment_head_of_studies
 from . import test_enrollment_head_of_studies_tour
 from . import test_portal_convalidation
 from . import test_convalidation_tour
+from . import test_convalidation_tutor_tour
 from . import test_tutor_scope
 from . import test_student_tutorship_transfer
 from . import test_student_tutorship_transfer_tour
@@ -80,6 +81,8 @@ from . import test_group_change_log
 from . import test_space
 from . import test_space_schedule
 from . import test_space_schedule_tour
+from . import test_space_reservation
+from . import test_space_reservation_tour
 from . import test_group_tour
 from . import test_attendance_template
 from . import test_attendance_schedule
@@ -97,6 +100,8 @@ from . import test_attendance_reports
 from . import test_attendance_reports_tour
 from . import test_attendance_issue_tour
 from . import test_grade_session
+from . import test_grade_claim
+from . import test_minute_board
 from . import test_grade_import_wizard
 from . import test_applicant_import_wizard
 from . import test_applicant_import_wizard_tour
@@ -116,6 +121,8 @@ from . import test_data_custom_import_prefix
 from . import test_data_main_cat_prefix
 from . import test_security_group_references
 from . import test_grade_session_tour
+from . import test_grade_claim_tour
+from . import test_minute_board_tour
 from . import test_grade_session_state_wizard_tour
 from . import test_grade_import_wizard_tour
 from . import test_employee_google_workspace
@@ -284,6 +291,7 @@ from . import test_meeting_presence
 from . import test_meeting_presence_tour
 from . import test_docs_screenshots_meeting_presence
 from . import test_docs_screenshots_minutes
+from . import test_docs_screenshots_board_minute
 from . import test_employee_identity_visibility
 from . import test_employee_identity_visibility_tour
 from . import test_timezone
@@ -367,6 +375,7 @@ from . import test_erasmus_call_fewer_fields
 from . import test_erasmus_call_fewer_fields_tour
 from . import test_erasmus_polish_default_data
 from . import test_erasmus_polish_default_data_tour
+from . import test_staff_walkout_control_sheet
 from . import test_staff_walkout_report
 from . import test_staff_walkout_report_tour
 from . import test_docs_screenshots_staff_walkout
@@ -391,3 +400,6 @@ from . import test_erasmus_polish_actions_tour
 from . import test_erasmus_polish_quality_dashboard
 from . import test_portal_shared_email, test_student_family_email, test_portal_email_change
 from . import test_file_compression
+from . import test_in_use_guard
+from . import test_enrollment_study_change
+from . import test_enrollment_study_change_tour

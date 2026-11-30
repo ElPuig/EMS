@@ -1,7 +1,13 @@
+from unittest.mock import patch
+
+from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
-from .common import create_level_study, next_student_id
+from .common import create_level_study, create_role_user, mock_outgoing_email, next_student_id
+
+# The creation wizard requires the claims period (issue #878).
+CLAIMS = {'claim_date_from': '2027-01-10', 'claim_date_to': '2027-01-15'}
 
 
 class TestGradeSession(TransactionCase):
@@ -78,14 +84,14 @@ class TestGradeSession(TransactionCase):
         })
         return user, employee
 
-    def _new_session(self, round="1", user=None, teacher=None):
+    def _new_session(self, grade_round="1", user=None, teacher=None):
         model = self.env['ems.grade_session']
         if user:
             model = model.with_user(user)
         return model.create({
             'group_id': self.group.id,
             'subject_id': self.subject.id,
-            'round': round,
+            'round': grade_round,
             'teacher_id': (teacher or self.teacher_employee).id,
         })
 
@@ -104,9 +110,9 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(session.display_name, "%s %s (1a)" % (self.group.name, self.subject.display_name))
 
     def test_unique_group_subject_round(self):
-        self._new_session(round="1")
+        self._new_session(grade_round="1")
         with self.assertRaises(Exception):
-            self._new_session(round="1")
+            self._new_session(grade_round="1")
 
     def test_fill_students_generates_lines(self):
         session = self._new_session()
@@ -118,7 +124,7 @@ class TestGradeSession(TransactionCase):
 
     def test_passed_outcome_is_locked_in_later_round(self):
         # Student1 passes outcome1 (>= 5) in round 1; fails outcome2.
-        session1 = self._new_session(round="1")
+        session1 = self._new_session(grade_round="1")
         session1.fill_students()
         lines1 = session1.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
         lines1.filtered(lambda line: line.outcome_id == self.outcome1).write({'score': 7, 'is_scored': True})
@@ -126,7 +132,7 @@ class TestGradeSession(TransactionCase):
 
         # Round 2: the passed outcome is locked and carried over; the failed one is carried over too (with
         # its previous score) but stays open and editable.
-        session2 = self._new_session(round="2")
+        session2 = self._new_session(grade_round="2")
         session2.fill_students()
         lines2 = session2.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
         locked = lines2.filtered(lambda line: line.outcome_id == self.outcome1)
@@ -139,13 +145,13 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(reopen.score, 3)
 
     def test_locked_outcome_cannot_be_rewritten(self):
-        session1 = self._new_session(round="1")
+        session1 = self._new_session(grade_round="1")
         session1.fill_students()
         session1.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1
         ).write({'score': 8, 'is_scored': True})
 
-        session2 = self._new_session(round="2")
+        session2 = self._new_session(grade_round="2")
         session2.fill_students()
         locked = session2.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1
@@ -173,13 +179,34 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(subject_line.internal_score, 7)
         self.assertTrue(subject_line.internal_is_complete)
 
+    def test_apply_grade_changes_writes_equal_values_together(self):
+        # A whole grid is saved at once: lines receiving the same values are written in one go
+        # (one write per line took seconds for a session), and each line still gets its own.
+        session = self._new_session()
+        session.fill_students()
+        lines = session.grade_outcome_line_ids
+        scores = {line.id: 8 if line.outcome_id == self.outcome1 else 3 for line in lines}
+        original = type(lines).write
+        writes = []
+
+        def spy(records, vals):
+            writes.append(len(records))
+            return original(records, vals)
+
+        with patch.object(type(lines), 'write', spy):
+            self.env['ems.grade_session'].apply_grade_changes(
+                {str(line_id): {'score': score, 'is_scored': True} for line_id, score in scores.items()}, {})
+        self.assertEqual({line.id: line.score for line in lines}, scores)
+        self.assertEqual(sorted(writes), sorted([len(lines.filtered(lambda line: line.outcome_id == outcome))
+                                                 for outcome in (self.outcome1, self.outcome2)]))
+
     def test_apply_grade_changes_enforces_lock(self):
-        session1 = self._new_session(round="1")
+        session1 = self._new_session(grade_round="1")
         session1.fill_students()
         session1.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1
         ).write({'score': 8, 'is_scored': True})
-        session2 = self._new_session(round="2")
+        session2 = self._new_session(grade_round="2")
         session2.fill_students()
         locked = session2.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1
@@ -193,13 +220,13 @@ class TestGradeSession(TransactionCase):
     def test_failed_outcome_carried_over_but_editable(self):
         # A failed outcome (< 5) does not lock the next round: its previous score is carried over as a
         # starting point, but it can still be re-evaluated.
-        session1 = self._new_session(round="1")
+        session1 = self._new_session(grade_round="1")
         session1.fill_students()
         session1.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1
         ).write({'score': 4, 'is_scored': True})
 
-        session2 = self._new_session(round="2")
+        session2 = self._new_session(grade_round="2")
         session2.fill_students()
         reopen = session2.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1
@@ -499,7 +526,7 @@ class TestGradeSession(TransactionCase):
         self.assertFalse(session.active)
 
     def test_state_wizard_bulk_transition(self):
-        session = self._new_session(round='1')
+        session = self._new_session(grade_round='1')
         wizard = self.env['ems.grade_session_state_wizard'].create({
             'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'round': '1', 'target_state': 'board',
         })
@@ -508,7 +535,7 @@ class TestGradeSession(TransactionCase):
 
     def test_wizard_creates_sessions_by_study(self):
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'round': '1',
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS, 'round': '1',
         })
         wizard.action_create_sessions()
         session = self.env['ems.grade_session'].search([
@@ -527,7 +554,7 @@ class TestGradeSession(TransactionCase):
             'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': tutorship.id,
         })
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'round': '1',
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS, 'round': '1',
         })
         wizard.action_create_sessions()
         self.assertFalse(self.env['ems.grade_session'].search([
@@ -539,7 +566,7 @@ class TestGradeSession(TransactionCase):
             'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id,
         })
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'round': '2',
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS, 'round': '2',
         })
         wizard.action_create_sessions()
         session = self.env['ems.grade_session'].search([
@@ -547,19 +574,266 @@ class TestGradeSession(TransactionCase):
         ])
         self.assertEqual(session.teacher_id, self.teacher_employee)
 
-    def test_wizard_suggests_next_round(self):
-        wizard = self.env['ems.grade_session_wizard'].new({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])]})
-        wizard._onchange_suggest_round()
-        self.assertEqual(wizard.round, '1')
-        self._new_session(round='1')
-        wizard2 = self.env['ems.grade_session_wizard'].new({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])]})
-        wizard2._onchange_suggest_round()
-        self.assertEqual(wizard2.round, '2')
-
     def test_wizard_skips_existing(self):
-        self._new_session(round='1')
+        self._new_session(grade_round='1')
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'round': '1',
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS, 'round': '1',
         })
+        with self.assertRaises(UserError):
+            wizard.action_create_sessions()
+
+    # ------------------------------------------------------------------
+    # Evaluation lifecycle (issue #878)
+    # ------------------------------------------------------------------
+    def _head_of_studies(self):
+        return create_role_user(self, 'head_of_studies', 'test_hos_grade878')
+
+    def test_published_is_read_only_except_admin(self):
+        tutor_user, tutor_employee = self._make_teacher('test_tutor_published', 'Tutor Published')
+        self.group.tutor_id = tutor_employee
+        session = self._new_session()
+        session.fill_students()
+        session.state = 'published'
+        line = session.grade_outcome_line_ids[0]
+        for user in (self.teacher_user, tutor_user):
+            with self.assertRaises(UserError):
+                line.with_user(user).write({'score': 5, 'is_scored': True})
+        line.write({'score': 8, 'is_scored': True})
+        self.assertEqual(line.score, 8)
+
+    def test_head_of_studies_changes_state(self):
+        session = self._new_session()
+        session.with_user(self._head_of_studies()).write({'state': 'board'})
+        self.assertEqual(session.state, 'board')
+
+    def test_claim_dates_must_be_ordered(self):
+        session = self._new_session()
+        with self.assertRaises(ValidationError):
+            session.write({'claim_date_from': '2027-01-20', 'claim_date_to': '2027-01-10'})
+
+    def test_head_of_studies_creates_sessions_with_claim_period(self):
+        wizard = self.env['ems.grade_session_wizard'].with_user(self._head_of_studies()).create({
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+        })
+        wizard.action_create_sessions()
+        session = self.env['ems.grade_session'].search([
+            ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id),
+        ])
+        self.assertEqual(len(session), 1)
+        self.assertEqual(str(session.claim_date_from), '2027-01-10')
+        self.assertEqual(str(session.claim_date_to), '2027-01-15')
+        self.assertEqual(len(session.grade_outcome_line_ids), 4)
+
+    def test_wizard_round_is_incremental(self):
+        first = self.env['ems.grade_session_wizard'].create({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS})
+        self.assertEqual(first.round, '1')
+        self._new_session(grade_round='1')
+        wizard = self.env['ems.grade_session_wizard'].create({
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+        })
+        self.assertEqual(wizard.round, '2')
+        wizard.action_create_sessions()
+        self.assertTrue(self.env['ems.grade_session'].search([
+            ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id), ('round', '=', '2'),
+        ]))
+
+    def test_state_wizard_on_selected_sessions(self):
+        session = self._new_session(grade_round='1')
+        other = self._new_session(grade_round='2')
+        wizard = self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).with_context(
+            active_model='ems.grade_session', active_ids=[session.id],
+        ).create({'target_state': 'board'})
+        wizard.action_apply_state()
+        self.assertEqual(session.state, 'board')
+        self.assertEqual(other.state, 'open')
+
+    def test_state_moves_one_step_both_ways(self):
+        session = self._new_session()
+        session.write(CLAIMS)
+        hos_session = session.with_user(self._head_of_studies())
+        with self.assertRaises(UserError):
+            hos_session.write({'state': 'published'})
+        hos_session.write({'state': 'board'})
+        hos_session.write({'state': 'open'})
+        hos_session.write({'state': 'board'})
+        hos_session.write({'state': 'published'})
+        self.assertEqual(session.state, 'published')
+
+    def test_publish_requires_claim_period(self):
+        session = self._new_session()
+        session.state = 'board'
+        with self.assertRaises(UserError):
+            session.with_user(self._head_of_studies()).write({'state': 'published'})
+
+    def test_publish_warning_lists_ungraded_subjects(self):
+        # Issue #878: only a session with no outcome graded at all is listed (a forgotten subject),
+        # not one with some outcomes still empty, the usual state of a term.
+        session = self._new_session()
+        session.fill_students()
+        wizard = self.env['ems.grade_session_state_wizard'].with_context(
+            active_model='ems.grade_session', active_ids=[session.id],
+        ).create({'target_state': 'published'})
+        self.assertIn(session.display_name, wizard.publish_warning)
+        session.grade_outcome_line_ids[0].write({'score': 6, 'is_scored': True})
+        wizard.invalidate_recordset(['publish_warning'])
+        self.assertFalse(wizard.publish_warning)
+
+    def test_provisional_outcome_allowed_by_default(self):
+        session = self._new_session()
+        session.fill_students()
+        self.assertTrue(session.allow_provisional)
+        line = session.grade_outcome_line_ids[0]
+        line.with_user(self.teacher_user).write({'score': 6, 'is_scored': True, 'is_provisional': True})
+        self.assertTrue(line.is_provisional)
+
+    def test_provisional_outcome_refused_when_not_allowed(self):
+        session = self._new_session()
+        session.fill_students()
+        session.allow_provisional = False
+        line = session.grade_outcome_line_ids[0]
+        with self.assertRaises(UserError):
+            line.with_user(self.teacher_user).write({'is_provisional': True})
+
+    def test_state_wizard_offers_only_adjacent_states(self):
+        # Issue #878: the dropdown lists the previous and the next state, next by default.
+        session = self._new_session()
+        Wizard = self.env['ems.grade_session_state_wizard'].with_context(
+            active_model='ems.grade_session', active_ids=[session.id])
+        wizard = Wizard.create({})
+        self.assertEqual(wizard.allowed_states, 'board')
+        self.assertEqual(wizard.target_state, 'board')
+        session.state = 'board'
+        wizard = Wizard.create({})
+        self.assertEqual(wizard.allowed_states, 'open,published')
+        self.assertEqual(wizard.target_state, 'published')
+        # Mixed states: only what every session can reach.
+        other = self._new_session(grade_round='2')
+        other.state = 'published'
+        wizard = Wizard.with_context(active_ids=[session.id, other.id]).create({})
+        self.assertEqual(wizard.allowed_states, 'board,published')
+
+    def test_provisional_outcome_column_marks_new_grades(self):
+        # Issue #878: a ticked outcome makes every grade entered in it provisional, even typed
+        # without the mark; unticked, grades are entered as typed again.
+        session = self._new_session()
+        session.fill_students()
+        line = session.grade_outcome_line_ids[0]
+        self.env['ems.grade_session'].with_user(self.teacher_user).apply_grade_changes(
+            {line.id: {'score': 6, 'is_scored': True, 'is_provisional': False}}, {},
+            {session.id: [line.outcome_id.id]})
+        self.assertEqual(session.provisional_outcome_ids, line.outcome_id)
+        self.assertTrue(line.is_provisional)
+        session.with_user(self.teacher_user).write({'provisional_outcome_ids': [Command.clear()]})
+        line.with_user(self.teacher_user).write({'score': 7, 'is_scored': True, 'is_provisional': False})
+        self.assertFalse(line.is_provisional)
+
+    def test_provisional_outcome_column_not_applied_to_official_import(self):
+        # Issue #878: the official grade import writes final grades, never provisional ones.
+        session = self._new_session()
+        session.fill_students()
+        line = session.grade_outcome_line_ids[0]
+        session.provisional_outcome_ids = line.outcome_id
+        line.with_context(ems_grade_import_bypass_lock=True).write({'score': 7, 'is_scored': True})
+        self.assertFalse(line.is_provisional)
+
+    def test_provisional_outcome_column_refused_when_not_allowed(self):
+        session = self._new_session()
+        session.fill_students()
+        session.allow_provisional = False
+        with self.assertRaises(UserError):
+            session.with_user(self.teacher_user).write(
+                {'provisional_outcome_ids': [Command.set(session.grade_outcome_line_ids.outcome_id.ids)]})
+
+    def test_portal_grade_rounds_only_published_and_final(self):
+        # Issue #878 (#271): the portal shows published and final sessions, never open or board.
+        session = self._new_session()
+        session.fill_students()
+        lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
+        lines.filtered(lambda line: line.outcome_id == self.outcome1).write({'score': 8, 'is_scored': True, 'is_provisional': True})
+        session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1).write(
+            {'external_score': 6, 'external_is_scored': True})
+        self.assertEqual(self.student1._ems_portal_grade_rounds(), [])
+        session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1).notes = 'Keep it up'
+        session.write(dict(CLAIMS, state='published'))
+        rounds = self.student1._ems_portal_grade_rounds()
+        self.assertEqual(rounds[0]['outcome_columns'], 2)
+        self.assertEqual(rounds[0]['subjects'][0]['notes'], 'Keep it up')
+        self.assertEqual([grade_round['round'] for grade_round in rounds], ['1'])
+        subject = rounds[0]['subjects'][0]
+        self.assertEqual(subject['code'], 'TGSUB1')
+        # RA2 still pending: the internal grade, provisional, as in the grids.
+        self.assertEqual(subject['status'], 'provisional')
+        subject_line = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1)
+        self.assertEqual(subject['score'], subject_line.internal_score)
+        outcomes = {outcome['acronym']: outcome for outcome in subject['outcomes']}
+        self.assertEqual((outcomes['RA1']['score'], outcomes['RA1']['provisional']), (8, True))
+        self.assertIsNone(outcomes['RA2']['score'])
+
+    def test_announce_publication_one_email_per_student_and_round(self):
+        # Issue #878: ticking "Announce the publication" queues one email per student and round,
+        # whatever the number of sessions, with no grades in it.
+        mock_outgoing_email(self)
+        self.student1.email = 'student.one@example.com'
+        self.student2.email = 'student.two@example.com'
+        subject2 = self.env['ems.subject'].create({
+            'code': 'TGSUB2', 'acronym': 'TGS2', 'name': 'Test Grade Subject 2', 'study_ids': [(4, self.study.id)]})
+        self.env['ems.outcome'].create({'code': 'TGSUB2_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject2.id})
+        sessions = self._new_session()
+        for student in (self.student1, self.student2):
+            self.env['ems.enrollment'].create({'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject2.id})
+        sessions |= self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': subject2.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
+        sessions.fill_students()
+        sessions.write(dict(CLAIMS, state='board'))
+        wizard = self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).with_context(
+            active_model='ems.grade_session', active_ids=sessions.ids, queue_job__no_delay=True,
+        ).create({'target_state': 'published', 'announce': True})
+        wizard.action_apply_state()
+        mails = self.env['mail.mail'].search([('email_to', 'in', ['student.one@example.com', 'student.two@example.com'])])
+        self.assertEqual(sorted(mails.mapped('email_to')), ['student.one@example.com', 'student.two@example.com'])
+        self.assertIn('/my/calificaciones', mails[0].body_html)
+        self.assertNotIn('TGSUB1', mails[0].body_html)
+
+    def test_only_head_of_studies_sets_allow_provisional(self):
+        session = self._new_session()
+        with self.assertRaises(UserError):
+            session.with_user(self.teacher_user).write({'allow_provisional': False})
+        session.with_user(self._head_of_studies()).write({'allow_provisional': False})
+        self.assertFalse(session.allow_provisional)
+
+    def test_student_tutor_edits_their_student_in_another_groups_session(self):
+        # Issue #878: a 2nd-year student repeating a 1st-year module is followed by their own
+        # tutor, who edits that grade in the 1st-year group's session; not the other students'.
+        tutor_user, tutor_employee = self._make_teacher('test_tutor_2nd_year', 'Tutor 2nd Year')
+        group2 = self.env['ems.group'].create({
+            'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id,
+            'tutor_id': tutor_employee.id,
+        })
+        repeater = self.env['res.partner'].create({
+            'name': 'Student Repeater', 'contact_type': 'student', 'student_id': next_student_id(),
+            'main_group_id': group2.id,
+        })
+        self.env['ems.enrollment'].create({
+            'student_id': repeater.id, 'group_id': self.group.id, 'subject_id': self.subject.id,
+        })
+        session = self._new_session()
+        session.fill_students()
+        session.state = 'board'
+        lines = session.grade_outcome_line_ids
+        repeater_line = lines.filtered(lambda line: line.student_id == repeater)[0]
+        repeater_line.with_user(tutor_user).write({'score': 7, 'is_scored': True})
+        self.assertEqual(repeater_line.score, 7)
+        other_line = lines.filtered(lambda line: line.student_id == self.student1)[0]
+        with self.assertRaises(AccessError):
+            other_line.with_user(tutor_user).write({'score': 7, 'is_scored': True})
+        # The tutors' view reads the student's lines by their tutor, with the group they follow.
+        subject_lines = self.env['ems.grade_subject_line'].with_user(tutor_user).search_read(
+            [('student_id.tutor_id.user_id', '=', tutor_user.id), ('session_state', 'in', ['open', 'board'])],
+            ['student_id', 'tutorship_group_id'])
+        self.assertEqual([line['student_id'][0] for line in subject_lines], [repeater.id])
+        self.assertEqual(subject_lines[0]['tutorship_group_id'][0], group2.id)
+
+    def test_creation_requires_claim_period(self):
+        wizard = self.env['ems.grade_session_wizard'].create({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])]})
         with self.assertRaises(UserError):
             wizard.action_create_sessions()

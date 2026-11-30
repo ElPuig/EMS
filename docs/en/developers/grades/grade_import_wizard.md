@@ -146,7 +146,7 @@ the one, and two or more means nothing is created.
 `ems.enrollment.create()` already syncs the grade sessions on its own
 (`_ems_sync_grade_session_add`), which is what creates the student's lines — but **only for
 sessions in the `open` state**. Since an administrator can import into a `board` or `final`
-session, the wizard calls `grade_session._ems_add_student_lines()` explicitly; it is idempotent
+session, the wizard calls `grade_session._ems_add_students_lines()` explicitly; it is idempotent
 and leaves every other student's lines untouched. This happens **before** the line indexes are
 built, so the lines created here are picked up by the same import.
 

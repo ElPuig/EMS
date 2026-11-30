@@ -189,7 +189,7 @@ To change the period, remove the **Current Course** filter and pick the one you 
 
 ## Staff walkouts
 
-**Absences > Reporting > Staff walkouts**, only for the Director.
+**Absences > Reporting > Staff walkouts**, for the Head of Studies, the Deputy Head of Studies and the Director, like the other reports in that menu.
 
 On a walkout day, the figures for the Departament's form you fill in about every hour: how many members of staff (teachers and administrative and services staff) are on walkout so far, separately for each contract type.
 
@@ -201,7 +201,7 @@ On a walkout day, the figures for the Departament's form you fill in about every
    - **% on walkout**: the share of those expected to work who are on walkout.
 
    The **Total** row adds up every slot, and since each slot already includes the earlier ones, it means nothing: ignore it. The figure to report is the last slot's.
-3. Click a figure to see the names behind it, or switch to the list. The download button exports the table to a spreadsheet.
+3. Click a figure to see the names behind it, or switch to the list. The download button exports the table to a spreadsheet. To see one area only (VET, ESO / BTX, ASP), use the search bar: type the area's name and choose the **Area** option, or **Group By > Area**; in the table, clicking a row or column header also offers **Area**.
 
 ![Staff walkout report: one row per time slot and, for each staff type and contract type, On walkout, Not on walkout, Expected to work and % on walkout](../../assets/head_of_studies/hos-staff-walkout-report.png)
 
@@ -213,6 +213,30 @@ Not counted as on walkout:
 Today's figures are those at the moment you click **Show**, and the title says that time. Reloading the page shows the same figures again: to update them, open the report again from the menu.
 
 Only staff with their own schedule in EMS appear. The contract type is the **Contract Type** field of the employee's form, next to the employee type; whoever does not have one appears under **None**.
+
+### Control sheet to print
+
+To note down by hand who comes, before the day starts or during it:
+
+1. In the same dialog, choose the day (any day, also a coming one) and, if you want, an **Area** (VET or ESO / BTX). Empty, it takes every teaching area.
+2. Click **Control sheet (xlsx)**. A spreadsheet downloads with two sheets per area:
+   - **By period**: every teacher once, in the first period of their schedule that day, grouped by period. For each one: department, contract, activity, group, classroom code and classroom, expected students, **Students present**, **Attendance**, **Arrival time** and **Remarks**. Beside each period, the **Cumulative figures** table gives, per contract type, how many teachers are on walkout, present or absent up to that period, counting the earlier ones too. The figures update by themselves when you change the **Attendance** column.
+   - **Grid**: every teacher by period, as on the guard duty board, with the group (in brackets the students present out of those expected, once the roll call is taken, and the classroom code) or the duty, and a box to tick.
+
+   If you have not chosen an area, the first sheet, **Total**, is the overall view of the walkout: every period of every area, each with only the cumulative figures table of the whole teaching staff. Its figures come from each area's **By period** sheet, so they also update as you fill those in.
+
+![Staff walkouts dialog: Date, Area (all teaching areas when empty), and the Show and Control sheet (xlsx) buttons](../../assets/head_of_studies/hos-staff-walkout-dialog.png)
+
+The attendance columns come filled in with what EMS knows when you download the sheet (the third line says when):
+
+- **Attendance**: **Present** if the teacher has checked in (at any time), **On walkout** if their first period has started and they have not, **Absence** if an absence request covers it. Empty, with a box, while their first period has not started yet. **Arrival time** is their first check-in.
+- **Students present**: those marked as attended (or with a minor delay) in that class's roll call that day. Empty if the roll call has not been taken yet.
+
+To update them, download the sheet again.
+
+Beside each period, from column N, a small table gives the figures so far for each contract type: how many teachers are on walkout, present or absent, counting that period and every earlier one. They are formulas: when you change a teacher's **Attendance** by hand (pick **Present**, **On walkout** or **Absence** from its list), the figures update.
+
+Teachers with an absence request covering that period, approved or waiting for approval, appear in grey and their remarks say which. The **Expected students** are those on the class's attendance list or, if it has none, its group's students; the column is empty for a split, optional or reinforcement group, whose students are not recorded in EMS.
 
 ---
 

@@ -61,6 +61,14 @@ class EmsStudentYearRecord(models.Model):
         ('repeating', 'Repeating'),
         ('withdrawn', 'Withdrawn'),
     ])
+    # The evaluation board's decision (issue #881: the second sitting's, or the 3rd evaluation's),
+    # copied when the record is generated.
+    # Independent of academic_result, which comes from the destination enrollment and the grades.
+    board_decision = fields.Selection(string="Board decision", selection=[
+        ('promote', 'Promotes'),
+        ('graduate', 'Gets the title'),
+        ('repeat', 'Repeats'),
+    ], help="What the evaluation board decided for the student that course.")
     # Whether the title was obtained this course. Per record (= per study·course):
     # has_graduated alone is a global, permanent mark that does not say which
     # study/course granted the title. Independent of academic_result: a student can
@@ -184,8 +192,10 @@ class EmsStudentYearRecord(models.Model):
         freeze_on_leaving() does when the student is already on its way out.
         """
         records = self.browse()
+        # The evaluation boards' decisions of every student, read once.
+        decisions = self.env['ems.minute.board.student']._ems_final_decisions(students, course)
         for student in students:
-            records |= self._generate_one(student, course, group=group)
+            records |= self._generate_one(student, course, group=group, decisions=decisions)
         return records
 
     @api.model
@@ -217,7 +227,7 @@ class EmsStudentYearRecord(models.Model):
         return self._generate_one(student, course, group=origin_group)
 
     @api.model
-    def _generate_one(self, student, course, group=None):
+    def _generate_one(self, student, course, group=None, decisions=None):
         # sudo() the arguments too, not just the model: every caller already reaches this
         # generator through .sudo() (the operator registering an exit is a secretary, who has
         # no rights over grades or attendance), but that only elevates self - a student passed
@@ -241,6 +251,9 @@ class EmsStudentYearRecord(models.Model):
         # nothing here holds its grades but the record itself.
         if existing and (existing.is_external or not group):
             return existing
+        if decisions is None:
+            decisions = self.env['ems.minute.board.student']._ems_final_decisions(student, course)
+        board_line = decisions.get(student.id)
         attendance_rate, subject_rates = self._attendance_rates(student)
         subject_vals = self._subject_vals(student, subject_rates)
         subject_vals += self._convalidated_subject_vals(
@@ -267,6 +280,7 @@ class EmsStudentYearRecord(models.Model):
             'exit_date': student.exit_date if exited_this_course else False,
             'academic_result': academic_result,
             'title_obtained': title_obtained,
+            'board_decision': board_line.decision if board_line else False,
             'is_provisional': False,
             'subject_record_ids': [(0, 0, vals) for vals in subject_vals],
         }
@@ -423,7 +437,7 @@ class EmsStudentYearRecord(models.Model):
             ('student_id', '=', student.id),
             ('grade_session_id.subject_id', '=', subject.id)])
         vals_list = []
-        state = 'passed' if lines else 'failed'
+        state = 'passed' if lines._ems_subjects_passed().get((student.id, subject.id)) else 'failed'
         for outcome in lines.mapped('outcome_id'):
             outcome_lines = lines.filtered(lambda line: line.outcome_id == outcome).sorted(
                 key=lambda line: line.grade_session_id.round)
@@ -443,8 +457,6 @@ class EmsStudentYearRecord(models.Model):
                     final_score = line.score
                     final_is_scored = True
             vals.update({'final_score': final_score, 'final_is_scored': final_is_scored})
-            if not final_is_scored or final_score < 5:
-                state = 'failed'
             vals_list.append(vals)
         return vals_list, state
 
@@ -603,7 +615,7 @@ class EmsStudentYearRecordSubject(models.Model):
         """An archived subject passed through a convalidation line: no learning outcomes of its
         own, the grade the convalidation was resolved with, and the weights of the study's
         teaching plan so the record reads like any other."""
-        planning = self.env['ems.planning'].sudo().search([
+        planning = self.env['ems.planning'].sudo().with_context(active_test=False).search([
             ('study_id', '=', study.id), ('subject_id', '=', line.subject_id.id)], limit=1)
         return {
             'subject_id': line.subject_id.id,

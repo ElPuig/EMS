@@ -32,9 +32,6 @@
                 <form string="Student walkout" create="0" edit="0" delete="0">
                     <header>
                         <div name="ems_actions" string="Actions">
-                            <button name="action_extend_joining" type="object" string="Extend the joining" icon="fa-clock-o"
-                                    invisible="not can_extend"
-                                    confirm="Joining will last one phase more. Extend it?"/>
                             <button name="action_open_reject_wizard" type="object" string="Abort the proposal" icon="fa-ban"
                                     invisible="not can_abort"/>
                             <button name="action_validate" type="object" string="Validate"
@@ -46,7 +43,6 @@
                         </div>
                         <field name="state" widget="statusbar" statusbar_visible="voting,joining,closed,validated"/>
                         <field name="can_validate" invisible="1"/>
-                        <field name="can_extend" invisible="1"/>
                         <field name="can_abort" invisible="1"/>
                         <field name="can_reject" invisible="1"/>
                     </header>
@@ -92,6 +88,7 @@
                                        decoration-muted="join_phase_state in ('waiting', 'not_opened')"
                                        decoration-info="join_phase_state == 'open'" decoration-success="join_phase_state == 'closed'"
                                        decoration-danger="join_phase_state == 'aborted'"/>
+                                <field name="joining_deadline" invisible="state != 'voting'" options="{'show_seconds': False}"/>
                                 <field name="join_start" invisible="not join_start" options="{'show_seconds': False}"/>
                                 <field name="join_until" invisible="not join_until" options="{'show_seconds': False}"/>
                                 <field name="join_progress" invisible="join_phase_state in ('waiting', 'not_opened')"/>
@@ -122,6 +119,9 @@
                                         <field name="voted"/>
                                         <field name="join_answered"/>
                                         <field name="joins"/>
+                                        <field name="join_manually" optional="show"/>
+                                        <field name="can_mark_join" column_invisible="1"/>
+                                        <field name="can_unmark_join" column_invisible="1"/>
                                         <field name="ratification" optional="show"/>
                                         <field name="ratified_manually" optional="show"/>
                                         <field name="can_ratify_manually" column_invisible="1"/>
@@ -129,6 +129,13 @@
                                                 string="Family agrees (by hand)" title="Mark by hand that the family acknowledges and agrees"
                                                 invisible="not can_ratify_manually"
                                                 confirm="Mark that the family of this student has acknowledged receipt and agrees that they join the walkout? Do it only when the family has told the centre so."/>
+                                        <!-- Issue #839: icons only, with their tooltip, so that the column stays narrow. -->
+                                        <button name="action_mark_join" type="object" icon="fa-user-plus"
+                                                title="Mark by hand that the student joins" invisible="not can_mark_join"
+                                                confirm="Mark that this student joins the walkout? Do it only when the student has asked you to."/>
+                                        <button name="action_unmark_join" type="object" icon="fa-user-times"
+                                                title="Remove the joining marked by hand" invisible="not can_unmark_join"
+                                                confirm="Remove the joining of this student, marked by hand?"/>
                                         <field name="vote_date" optional="hide"/>
                                         <field name="join_date" optional="hide"/>
                                     </list>

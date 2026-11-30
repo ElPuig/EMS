@@ -35,7 +35,7 @@ const SKIP_ACTION_XMLIDS = new Set([
     // can justify student's attendances.") for a non-tutor teacher - same shape, same
     // pre-existing TODO (models/attendance/attendance_justification.py). Found 2026-09-11.
     "ems.action_attendance_justification_tree",
-    // Confirmed real, reproducible hang (not yet root-caused) - see plans/role_smoke_student_kanban_secretary_hang.md.
+    // Confirmed real, reproducible hang (not yet root-caused) - see issue #558.
     // Opening the "Students" kanban (context: active_test=False,
     // search_default_my_students=1) as a secretary consistently hangs the whole 60s step with
     // no further server request ever sent after get_views succeeds - a client-side stall, not
@@ -44,7 +44,7 @@ const SKIP_ACTION_XMLIDS = new Set([
     "ems.action_student_kanban",
     // 4 more confirmed-real, not-yet-root-caused findings on the secretary role, all with the
     // same signature (onWillStart "Odoo Server Error", zero corresponding server-side trace,
-    // zero failed RPC) - see plans/role_smoke_secretary_unexplained_findings.md. Existing
+    // zero failed RPC) - see issue #558. Existing
     // dedicated tours already open ems.attendance_template's and ems.attendance_session's own
     // list/form views successfully for other logins, which points at a crawler-speed/ordering
     // artifact rather than a screen that's actually broken - but that's not yet confirmed.

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_space_reservation_wizard_form" model="ir.ui.view">
+        <field name="name">ems.space_reservation_wizard.form</field>
+        <field name="model">ems.space_reservation_wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reserve a space">
+                <group>
+                    <field name="mode" widget="radio"/>
+                </group>
+
+                <!-- By date -->
+                <group invisible="mode != 'date'">
+                    <group>
+                        <field name="date" required="mode == 'date'" options="{'min_date': 'today'}"/>
+                    </group>
+                    <group>
+                        <field name="space_type_id" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </group>
+                <group invisible="mode != 'date'">
+                    <group>
+                        <field name="start_time" widget="float_time"/>
+                    </group>
+                    <group>
+                        <field name="end_time" widget="float_time"/>
+                    </group>
+                </group>
+                <!-- The free spaces follow what is typed: recomputed at every change, no search button. -->
+                <div class="alert alert-warning" role="alert" invisible="mode != 'date' or duration &gt; 0">
+                    The end must be after the start.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="mode != 'date' or not date or duration &lt;= 0 or free_space_ids">
+                    No space is free at that time.
+                </div>
+                <field name="duration" invisible="1"/>
+                <field name="chosen_space_id" invisible="1"/>
+                <field name="free_space_ids" widget="ems_sorted_x2many" invisible="mode != 'date' or not free_space_ids" nolabel="1">
+                    <list create="false" delete="false" edit="false" no_open="1" limit="10" default_order="name">
+                        <!-- reservable only hosts the radio button column: the choice is chosen_space_id. -->
+                        <field name="reservable" widget="ems_radio_row" options="{'chosen_field': 'chosen_space_id'}"
+                               nolabel="1" width="40px"/>
+                        <field name="name" column_invisible="1"/>
+                        <field name="display_name" string="Space"/>
+                        <field name="space_type_id" width="200px"/>
+                    </list>
+                </field>
+
+                <group invisible="mode != 'date'">
+                    <field name="reason"/>
+                </group>
+
+                <!-- By space -->
+                <group invisible="mode != 'space'">
+                    <field name="space_id" required="mode == 'space'" options="{'no_create': True, 'no_open': True}"/>
+                </group>
+                <field name="show_grid" widget="ems_space_week_grid" nolabel="1" invisible="mode != 'space' or not show_grid"/>
+                <group invisible="mode != 'space' or not show_grid">
+                    <group>
+                        <field name="space_day" string="Day" options="{'min_date': 'today'}"/>
+                    </group>
+                </group>
+                <group invisible="mode != 'space' or not show_grid">
+                    <group>
+                        <field name="space_start" widget="float_time" string="Start"/>
+                    </group>
+                    <group>
+                        <field name="space_end" widget="float_time" string="End"/>
+                    </group>
+                </group>
+                <group invisible="mode != 'space' or not show_grid">
+                    <field name="space_reason" string="Reason"/>
+                </group>
+
+                <footer>
+                    <button name="action_reserve" type="object" string="Reserve" class="btn-primary"
+                            invisible="(mode == 'date' and not chosen_space_id) or (mode == 'space' and (not show_grid or not space_day))"/>
+                    <!-- Looks disabled until there is something to reserve (a view button has no disabled attribute). -->
+                    <button name="action_reserve" type="object" string="Reserve" class="btn-primary disabled"
+                            invisible="(mode == 'date' and chosen_space_id) or (mode == 'space' and show_grid and space_day)"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_space_reservation_wizard" model="ir.actions.act_window">
+        <field name="name">Reserve a space</field>
+        <field name="res_model">ems.space_reservation_wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'large'}</field>
+    </record>
+
+    <record id="view_space_reservation_list" model="ir.ui.view">
+        <field name="name">ems.space_reservation.list</field>
+        <field name="model">ems.space_reservation</field>
+        <field name="arch" type="xml">
+            <list default_order="start_datetime desc" create="false">
+                <header>
+                    <button name="%(action_space_reservation_wizard)d" type="action" string="New"
+                            class="btn-primary" display="always"/>
+                </header>
+                <field name="start_datetime"/>
+                <field name="end_datetime"/>
+                <field name="space_id"/>
+                <field name="reason"/>
+                <field name="user_id"/>
+                <field name="minute_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_space_reservation_form" model="ir.ui.view">
+        <field name="name">ems.space_reservation.form</field>
+        <field name="model">ems.space_reservation</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="minute_id" invisible="not minute_id" readonly="1"/>
+                            <field name="start_datetime" readonly="not can_edit"/>
+                            <field name="duration" widget="float_time" readonly="not can_edit"/>
+                            <field name="end_datetime"/>
+                        </group>
+                        <group>
+                            <field name="available_space_ids" invisible="1"/>
+                            <field name="can_edit" invisible="1"/>
+                            <field name="space_id" options="{'no_create': True, 'no_open': True}"
+                                   domain="[('id', 'in', available_space_ids)]" readonly="not can_edit"/>
+                            <field name="reason" readonly="not can_edit"/>
+                            <field name="user_id" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_space_reservation_search" model="ir.ui.view">
+        <field name="name">ems.space_reservation.search</field>
+        <field name="model">ems.space_reservation</field>
+        <field name="arch" type="xml">
+            <search string="Space reservations">
+                <field name="space_id"/>
+                <field name="reason"/>
+                <field name="user_id"/>
+                <filter name="mine" string="My reservations" domain="[('user_id', '=', uid)]"/>
+                <filter name="upcoming" string="Upcoming" domain="[('end_datetime', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_space" string="Space" context="{'group_by': 'space_id'}"/>
+                    <filter name="group_user" string="Reserved by" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_space_reservation" model="ir.actions.act_window">
+        <field name="name">Space reservations</field>
+        <field name="res_model">ems.space_reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_upcoming': 1}</field>
+    </record>
+
+    <menuitem id="menu_space_reservation" name="Space reservations" sequence="2" parent="menu_spaces" action="action_space_reservation"/>
+</odoo>

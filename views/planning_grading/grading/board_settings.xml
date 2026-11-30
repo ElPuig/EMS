@@ -1,0 +1,29 @@
+<odoo>
+    <data>
+        <!-- Issue #881: the evaluation boards' settings the Head of Studies keeps. -->
+        <record id="view_board_settings_wizard_form" model="ir.ui.view">
+            <field name="name">ems.board_settings_wizard.form</field>
+            <field name="model">ems.board_settings_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Evaluation board settings">
+                    <group>
+                        <field name="promotion_rate"/>
+                    </group>
+                    <footer>
+                        <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_board_settings_wizard" model="ir.actions.act_window">
+            <field name="name">Evaluation board settings</field>
+            <field name="res_model">ems.board_settings_wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem name="Evaluation board settings" sequence="21" id="menu_board_settings_wizard" parent="menu_grade_management" action="action_board_settings_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
+    </data>
+</odoo>

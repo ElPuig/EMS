@@ -16,6 +16,7 @@ Aquesta secció conté els manuals per als **professors**.
 | [Fitxatges: revisar les teves entrades/sortides i sol·licitar correccions](attendance-corrections.md) | Revisar les teves entrades/sortides i sol·licitar correccions |
 | [Iniciar sessió a l'EMS amb el compte corporatiu de Google](acces-ems-google.md) | Accedir a l'EMS amb el botó **Inicia la sessió amb Google** i el teu compte `@elpuig.xeill.net`, sense contrasenya separada |
 | [Avaluació: Introduir qualificacions per RAs](qualificacions.md) | Introduir les qualificacions de cada avaluació per preparar la junta d'avaluació |
+| [Reclamacions de notes: respondre-les](grade-claims.md) | Acceptar o denegar les reclamacions que l'alumnat presenta des del portal contra una nota publicada |
 | [Strikes: notificar una incidència disciplinària](strike.md) | Posar un strike des de la vista de passar llista quan cal deixar constància del comportament d'un alumne |
 | [Certificats de FCT: completar la formació (coordinació d'FP)](certificates.md) | Completar l'empresa, el període, les hores i el conveni de les sol·licituds de certificat de FCT i passar-les a secretaria |
 | [El teu horari setmanal](working-schedules.md) | Consultar les teves assignatures, grups, aules, patis i reunions al teu horari setmanal |
@@ -37,6 +38,7 @@ Aquesta secció conté els manuals per als **professors**.
 | [Valorar plans de mobilitat Erasmus+](erasmus-plan-ratings.md) | Com valora la comissió de la convocatòria del personal els plans de mobilitat amb la rúbrica de la convocatòria |
 | [Acompanyar una mobilitat de grup Erasmus+](erasmus-group-mobility.md) | Què fa el docent responsable (la selecció, els documents, el seguiment, l'EU Survey) i el docent acompanyant |
 | [Actes de reunió](minutes.md) | Redactar actes de departament, claustre, equip docent o equip de millora, amb els assistents i els acords arrossegats automàticament |
+| [Reservar un espai](space-reservation.md) | Reservar una aula o un altre espai lliure durant un temps; l'aula d'una reunió compta com una reserva |
 
 > Ets cap de departament o de seminari? Els teus manuals (organitzar les absències, comunicats als grups del teu departament) són a [Caps de departament i de seminari](../department_chiefs/index.md).
 

@@ -9,7 +9,6 @@ settings (issue #828). Tagged
 Writes the PNGs to /tmp/ems_doc_screenshots (override with EMS_SCREENSHOT_DIR); copy them into
 docs/assets/{families,tutors,head_of_studies}/ by hand afterwards. Fictitious people only.
 """
-from datetime import timedelta
 
 from odoo.tests.common import HttpCase, tagged
 
@@ -56,27 +55,33 @@ class TestDocsScreenshotsStudentWalkout(DocsScreenshotMixin, HttpCase):
         cls.closed._ems_portal_join(cls.classmate, True)
         cls.closed._ems_portal_ratify(cls.family, cls.closed.line_ids.filtered(
             lambda line: line.student_id == cls.classmate), True)
+        deadline = cls.closed.join_until
         end_phase(cls.closed)
         # end_phase() moves the end to a second ago; show the phase it really had.
-        cls.closed.join_until = cls.closed.join_start + timedelta(days=1)
+        cls.closed.join_until = deadline
+        # The calls above are made, whatever the advance: the screens show the default one.
+        cls.env.company.walkout_max_advance_days = 10
 
     def _login(self, partner):
         return self.env['res.users'].search([('partner_id', '=', partner.id)]).login
 
     def test_capture_portal(self):
+        # Issue #839: with a day chosen, so that the slider that splits the time shows.
+        shown = '.o_ems_walkout_split:not(.d-none)'
         self._capture('/my/vagues/nova', '.o_ems_portal_walkout_new', 'walkout-portal-new.png',
-                      login=self._login(self.delegate))
+                      login=self._login(self.delegate), wait_for='#walkout_date_picker',
+                      run=["document.querySelector('#walkout_date_picker').click()",
+                           "document.querySelectorAll('.o_datetime_picker .o_date_item_cell:not([disabled])')[6].click()",
+                           # A shorter vote, so that the bar shows how far it can still reach.
+                           "const s = document.querySelector('.o_ems_walkout_slider'); s.value = 8; "
+                           "s.dispatchEvent(new Event('input', {bubbles: true}))"],
+                      wait_after=['.o_datetime_picker .o_date_item_cell', shown, shown])
         self._capture(f'/my/vagues/{self.voting.id}', '.o_ems_portal_walkout', 'walkout-portal-vote.png',
                       login=self._login(self.classmate))
         self._capture(f'/my/vagues/{self.joining.id}', '.o_ems_portal_walkout', 'walkout-portal-join.png',
                       login=self._login(self.subdelegate))
         self._capture('/my/vagues', '.o_ems_portal_walkout_family', 'walkout-portal-family.png',
                       login='doc_shot_walkout_family')
-
-    def test_capture_delegate_extend(self):
-        """Issue #838: the delegate extends the joining of a closed call, once."""
-        self._capture(f'/my/vagues/{self.closed.id}', '.o_ems_walkout_extend', 'walkout-portal-extend.png',
-                      login=self._login(self.delegate))
 
     def test_capture_tutor_abort(self):
         self._capture(f'/odoo/action-ems.action_student_walkout/{self.voting.id}', '.modal-content',
@@ -106,11 +111,12 @@ class TestDocsScreenshotsStudentWalkout(DocsScreenshotMixin, HttpCase):
                       beyond_viewport=False, max_height=860)
 
     def test_capture_settings_calendar(self):
-        """Issue #828: Settings > Student Walkout Settings > Calendar, with its example."""
+        """Issue #828: Settings > Student Walkout Settings: its boxes and the example of the calendar."""
         admin = create_role_user(self, 'settings_admin', 'doc_shot_walkout_settings', lang='ca_ES')
-        self._capture('/odoo/action-base_setup.action_general_configuration', '#walkout_calendar',
+        box = '.o_settings_container:has(#walkout_phases)'
+        self._capture('/odoo/action-base_setup.action_general_configuration', box,
                       'hos-walkout-calendar-settings.png', login=admin.login,
                       wait_for=".settings_tab a.tab[data-key='ems']",
                       run=["document.querySelector(\".settings_tab a.tab[data-key='ems']\").click()",
-                           "document.querySelector('#walkout_calendar').scrollIntoView()"],
-                      wait_after='#walkout_calendar .o_ems_walkout_calendar_example li', beyond_viewport=False)
+                           "document.querySelector('#walkout_phases').scrollIntoView()"],
+                      wait_after='#walkout_example .o_ems_walkout_calendar_example li', beyond_viewport=False)

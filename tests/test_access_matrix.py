@@ -228,8 +228,8 @@ ACCESS_MATRIX = {
     'ems.board_settings_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     # Issue #880: the default texts of the four areas (fixed): the Head of Studies edits them.
     'ems.minute.board.difficulty.default': {'teacher': '', 'secretary': '', 'head_of_studies': 'rw', 'academic_admin': 'rwcu'},
-    'ems.minute.board.difficulty': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
-    'ems.minute.board.student': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
+    'ems.minute.board.difficulty': {'teacher': 'rw', 'secretary': 'rw', 'quality': '', 'quality_admin': 'rwcu'},
+    'ems.minute.board.student': {'teacher': 'rw', 'secretary': 'rw', 'quality': '', 'quality_admin': 'rwcu'},
     'ems.minute.objective.line': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
     'ems.minute.pending.topic': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
     'ems.minute.section.value': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},

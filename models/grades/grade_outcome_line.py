@@ -132,6 +132,18 @@ class EmsGradeOutcomeLine(models.Model):
             passed[key] = passed.get(key, True) and session_round is not None and score >= 5
         return passed
 
+    @api.model
+    def _ems_subjects_passed_in(self, domain):
+        """{(student id, subject id): passed} over the outcome lines of `domain`
+        (_ems_subjects_passed), a subject convalidated in any of its subject lines of `domain`
+        counting as passed. `domain` only uses fields both line models have (student_id,
+        grade_session_id...). What the evaluation board and the second sitting's sessions read
+        (issue #881). Two searches. sudo: callers scope the domain to their students."""
+        passed = self.sudo().search(domain)._ems_subjects_passed()
+        for line in self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)]):
+            passed[(line.student_id.id, line.grade_session_id.subject_id.id)] = True
+        return passed
+
     def _ems_unchanged_from_earlier_round(self):
         """The scored lines of these whose grade is the one their outcome had in the latest earlier
         round that scored it (same student and subject): carried over, not evaluated again (issue

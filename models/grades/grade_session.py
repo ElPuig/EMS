@@ -227,11 +227,10 @@ class EmsGradeSession(models.Model):
         subject counts as passed), by the academic record's rule: they do not sit the second
         sitting of it. Two searches."""
         self.ensure_one()
-        domain = [("student_id", "in", students.ids), ("grade_session_id.subject_id", "=", self.subject_id.id),
-                  ("grade_session_id.round", "<", self.round)]
-        passed = self.env["ems.grade_outcome_line"].sudo().search(domain)._ems_subjects_passed()
-        convalidated = self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)]).student_id
-        return students.filtered(lambda student: passed.get((student.id, self.subject_id.id)) or student in convalidated)
+        passed = self.env["ems.grade_outcome_line"]._ems_subjects_passed_in([
+            ("student_id", "in", students.ids), ("grade_session_id.subject_id", "=", self.subject_id.id),
+            ("grade_session_id.round", "<", self.round)])
+        return students.filtered(lambda student: passed.get((student.id, self.subject_id.id)))
 
     @api.model
     def _ems_has_scored_grades(self, student_id, group_id, subject_id):

@@ -1,7 +1,7 @@
 import re
 from datetime import date, timedelta
 
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 from .common import create_role_employee, create_role_user, next_student_id
@@ -234,6 +234,18 @@ class TestMinuteBoardDecisions(TransactionCase):
         session.with_user(self.head_of_studies).write({'state': 'board'})
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '4')])
         self.assertFalse(minute.board_student_ids)
+
+    def test_the_wizard_leaves_no_second_sitting_nobody_sits(self):
+        self._pass_everything()
+        self.final_session.unlink()
+        wizard = self.env['ems.grade_session_wizard'].with_user(self.head_of_studies).create({
+            'mode': 'study', 'study_ids': [(6, 0, self.study.ids)],
+            'claim_date_from': date.today(), 'claim_date_to': date.today()})
+        wizard.round = '4'
+        # The only module was passed by its only student: no session, nothing created.
+        with self.assertRaises(UserError):
+            wizard.action_create_sessions()
+        self.assertFalse(self.env['ems.grade_session'].search([('group_id', '=', self.group.id), ('round', '=', '4')]))
 
     def test_a_module_not_sat_counts_nothing_but_still_fails(self):
         # The student did not sit the second sitting (no outcome graded in it): the board counts

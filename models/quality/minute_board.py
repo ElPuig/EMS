@@ -272,15 +272,13 @@ class EmsMinute(models.Model):
         below 5 or never scored fails the subject); a convalidated subject counts as passed. Two
         searches for every student."""
         self.ensure_one()
-        domain = [("student_id", "in", students.ids), ("grade_session_id.round", "<=", self.grade_round)]
-        passed = self.env["ems.grade_outcome_line"].sudo().search(domain)._ems_subjects_passed()
-        convalidated = {(line.student_id.id, line.grade_session_id.subject_id.id)
-                        for line in self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)])}
+        passed = self.env["ems.grade_outcome_line"]._ems_subjects_passed_in([
+            ("student_id", "in", students.ids), ("grade_session_id.round", "<=", self.grade_round)])
         Subject = self.env["ems.subject"]
         subjects = defaultdict(lambda: (Subject, Subject))
         for (student_id, subject_id), is_passed in passed.items():
             ok, ko = subjects[student_id]
-            if is_passed or (student_id, subject_id) in convalidated:
+            if is_passed:
                 subjects[student_id] = (ok | Subject.browse(subject_id), ko)
             else:
                 subjects[student_id] = (ok, ko | Subject.browse(subject_id))

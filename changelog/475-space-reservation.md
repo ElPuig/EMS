@@ -18,6 +18,10 @@ Both join the catalogue so they translate (Warehouse was shown untranslated); an
 
 The manuals now give the student list and the space list by their full menu path (Students > Student list, Spaces > Space list), and the admin manuals point at the right menus for spaces and space types.
 
+## After deploying, mark the spaces that are not to be reserved:
+
+Every existing space starts as reservable. Types can be marked as not reservable (the WC type already is, and so are its spaces); any other space that is a service must be unticked by hand in its form.
+
 # Internal changes
 
 ## Single availability check for spaces:

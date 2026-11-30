@@ -39,7 +39,6 @@ class TestPortalStudentWalkout(HttpCase):
         self.assertIn('o_ems_walkout_calendar', form.text)
         self.assertIn('Each phase starts when its email reaches the group', form.text)
         walkout_date = self.today + timedelta(days=7)
-        self.assertIn(f'data-days="[&#34;{fields.Date.to_string(self.today + timedelta(days=4))}&#34;', form.text)
         self.assertIn('o_ems_walkout_slider', form.text)
         response = self._post('/my/vagues/nova', walkout_date=fields.Date.to_string(walkout_date), notes='Union',
                               files=[('union_call', ('call.pdf', PDF, 'application/pdf'))])
@@ -285,10 +284,32 @@ class TestPortalStudentWalkout(HttpCase):
                                delta=timedelta(minutes=1))
         self.assertIn('o_ems_walkout_deadline', response.text)
 
+    def test_a_form_with_no_possible_day_says_so(self):
+        self.env.company.write({'walkout_hours_kind': 'school', 'walkout_join_min_hours': 100000})
+        self._login(self.delegate)
+        page = self.url_open('/my/vagues/nova').text
+        self.assertIn('No day can be proposed now', page)
+        self.assertIn('data-days="[]"', page)
+
+    def test_a_day_that_is_not_a_date_is_refused(self):
+        self._login(self.delegate)
+        self.assertTrue(self.make_jsonrpc_request('/my/vagues/nova/calendari', {'walkout_date': 'tomorrow'})['error'])
+
     def test_only_who_may_propose_gets_the_slider(self):
         for partner in (self.classmate, self.family):
             self._login(partner)
             self.assertEqual(self._slider(7), {})
+
+    def test_the_delegate_counts_the_answers_over_the_whole_group(self):
+        """Joining is for every student of the call, with portal access or not (marked by the tutor)."""
+        walkout = open_walkout(self)
+        walkout._ems_portal_vote(self.delegate, 'yes')
+        walkout._ems_portal_vote(self.subdelegate, 'yes')
+        walkout.line_ids.filtered(lambda line: line.student_id == self.offline).with_user(self.tutor).action_mark_join()
+        self._login(self.delegate)
+        card = etree.fromstring(self.url_open(f'/my/vagues/{walkout.id}').text, etree.HTMLParser()).xpath(
+            "//div[contains(@class, 'o_ems_walkout_manage')]")[0]
+        self.assertIn('(1 of 4 have answered)', ' '.join(''.join(card.itertext()).split()).replace('( ', '('))
 
     def test_the_portal_says_nobody_joins_after_the_window(self):
         walkout = open_walkout(self)

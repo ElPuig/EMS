@@ -2,6 +2,7 @@
 
 import logging
 import math
+from bisect import bisect_left
 from datetime import timedelta
 
 from dateutil.relativedelta import relativedelta
@@ -596,7 +597,8 @@ class EmsStudentWalkout(models.Model):
     def _ems_join_fits(self, calendar, vote_end, end):
         """Whether a group vote ending at `vote_end` leaves the joining its least before `end`."""
         join_start = self._ems_send_moment(calendar['plan'], vote_end)
-        return self._ems_add_hours(calendar['plan'], join_start, calendar['join_min_hours']) <= end
+        # Counted up to `end`, never beyond: a least no day can fit costs no more than one that fits.
+        return self._ems_hours_between(calendar['plan'], join_start, end) >= calendar['join_min_hours'] - 1e-9
 
     @api.model
     def _ems_window_end(self, calendar, day):
@@ -624,18 +626,21 @@ class EmsStudentWalkout(models.Model):
 
     @api.model
     def _ems_first_walkout_day(self, calendar):
-        """The first school day a proposal with this calendar can be for."""
+        """The first school day a proposal with this calendar can be for, or False."""
         first = self.utc_to_local_date(calendar['vote_min'])
         school_days = sorted(calendar['plan']['school_days'](first, first + timedelta(days=366)))
-        return next((day for day in school_days if self._ems_window_end(calendar, day)), False)
+        # A later day only has more time, so a bisection finds the first one that fits.
+        index = bisect_left(school_days, True, key=lambda day: bool(self._ems_window_end(calendar, day)))
+        return school_days[index] if index < len(school_days) else False
 
     @api.model
     def _ems_last_walkout_day(self, calendar):
         """The latest day a proposal with this calendar can be for (issue #839): at most advance_days
-        school days ahead, so that weekends, holidays and breaks never use up the advance."""
+        school days ahead, so that weekends, holidays and breaks never use up the advance; today when
+        there is no school day ahead."""
         today = self.utc_to_local_date(calendar['now'])
         ahead = sorted(calendar['plan']['school_days'](today + timedelta(days=1), today + timedelta(days=366)))
-        return ahead[:calendar['advance_days']][-1] if ahead else False
+        return ahead[:calendar['advance_days']][-1] if ahead else today
 
     @api.model
     def _ems_walkout_days(self, calendar):
@@ -751,7 +756,7 @@ class EmsStudentWalkout(models.Model):
         calendar = self._ems_projected_calendar(self.env['ems.group'], now, plan, limits, notice, advance)
         calendar['first_day'] = self._ems_first_walkout_day(calendar)
         calendar['last_day'] = self._ems_last_walkout_day(calendar)
-        if calendar['first_day'] > calendar['last_day']:
+        if not calendar['first_day'] or calendar['first_day'] > calendar['last_day']:
             return calendar
         calendar['day'] = min(calendar['first_day'] + timedelta(days=7), calendar['last_day'])
         return self._ems_bound_calendar(calendar, self._ems_window_end(calendar, calendar['day']))
@@ -782,9 +787,11 @@ class EmsStudentWalkout(models.Model):
                 _("The joining ends, and the minute reaches the Head of Studies: %(moment)s",
                   moment=moment(calendar['end'])),
             ]
-        else:
+        elif calendar['first_day']:
             lines = [_("With these settings no day could be proposed: the first possible one, %(day)s, is more than "
                        "%(days)s school days ahead.", day=day(calendar['first_day']), days=advance)]
+        else:
+            lines = [_("With these settings no day could ever be proposed.")]
         intro = _("A group with class from 8:00 to 15:00, Monday to Friday, proposes a walkout on %(moment)s, after "
                   "its classes.", moment=moment(calendar['now']))
         return Markup('<p class="mb-1">%s</p><ul class="mb-1">%s</ul><p class="mb-0">%s</p>') % (

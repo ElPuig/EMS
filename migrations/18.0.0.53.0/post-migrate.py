@@ -12,7 +12,7 @@ def migrate(cr, version):
 
 def _walkout_phase_hours_to_limits(cr):
     """Issue #839: the hours each phase of a student walkout lasted become the most the group vote may
-    last and the least the joining lasts (its own minimum keeps the default, one hour). The old column
+    last and the least the joining lasts (the least of the vote keeps its default). The old column
     still exists at this point (Odoo drops it after the migration). A clean install, and an installation
     older than the walkouts, have none: the defaults apply."""
     if not column_exists(cr, 'res_company', 'walkout_phase_hours'):

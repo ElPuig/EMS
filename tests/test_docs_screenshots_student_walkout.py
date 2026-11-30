@@ -9,7 +9,6 @@ settings (issue #828). Tagged
 Writes the PNGs to /tmp/ems_doc_screenshots (override with EMS_SCREENSHOT_DIR); copy them into
 docs/assets/{families,tutors,head_of_studies}/ by hand afterwards. Fictitious people only.
 """
-from datetime import timedelta
 
 from odoo.tests.common import HttpCase, tagged
 
@@ -56,20 +55,27 @@ class TestDocsScreenshotsStudentWalkout(DocsScreenshotMixin, HttpCase):
         cls.closed._ems_portal_join(cls.classmate, True)
         cls.closed._ems_portal_ratify(cls.family, cls.closed.line_ids.filtered(
             lambda line: line.student_id == cls.classmate), True)
+        deadline = cls.closed.join_until
         end_phase(cls.closed)
         # end_phase() moves the end to a second ago; show the phase it really had.
-        cls.closed.join_until = cls.closed.join_start + timedelta(days=1)
+        cls.closed.join_until = deadline
+        # The calls above are made, whatever the advance: the screens show the default one.
+        cls.env.company.walkout_max_advance_days = 10
 
     def _login(self, partner):
         return self.env['res.users'].search([('partner_id', '=', partner.id)]).login
 
     def test_capture_portal(self):
         # Issue #839: with a day chosen, so that the slider that splits the time shows.
+        shown = '.o_ems_walkout_split:not(.d-none)'
         self._capture('/my/vagues/nova', '.o_ems_portal_walkout_new', 'walkout-portal-new.png',
                       login=self._login(self.delegate), wait_for='#walkout_date_picker',
-                      run="document.querySelector('#walkout_date_picker').click(); setTimeout(() => document"
-                          ".querySelectorAll('.o_datetime_picker .o_date_item_cell:not([disabled])')[6].click(), 1000)",
-                      wait_after='.o_ems_walkout_split:not(.d-none)')
+                      run=["document.querySelector('#walkout_date_picker').click()",
+                           "document.querySelectorAll('.o_datetime_picker .o_date_item_cell:not([disabled])')[6].click()",
+                           # A shorter vote, so that the bar shows how far it can still reach.
+                           "const s = document.querySelector('.o_ems_walkout_slider'); s.value = 8; "
+                           "s.dispatchEvent(new Event('input', {bubbles: true}))"],
+                      wait_after=['.o_datetime_picker .o_date_item_cell', shown, shown])
         self._capture(f'/my/vagues/{self.voting.id}', '.o_ems_portal_walkout', 'walkout-portal-vote.png',
                       login=self._login(self.classmate))
         self._capture(f'/my/vagues/{self.joining.id}', '.o_ems_portal_walkout', 'walkout-portal-join.png',

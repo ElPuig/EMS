@@ -112,8 +112,11 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
         if not groups:
             return {}
         try:
-            return request.env['ems.student_walkout'].sudo()._ems_portal_slider(
-                groups, fields.Date.to_date(walkout_date))
+            day = fields.Date.to_date(walkout_date)
+        except ValueError:
+            day = None  # not a date: refused as a missing day
+        try:
+            return request.env['ems.student_walkout'].sudo()._ems_portal_slider(groups, day)
         except UserError as error:
             return {'error': error.args[0]}
 

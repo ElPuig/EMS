@@ -56644,3 +56644,9 @@ msgstr "Una propuesta de muestra con los valores de la pantalla. Cambiarlos no m
 #: code:addons/ems/models/attendance/student_walkout.py:0
 msgid "A group with class from 8:00 to 15:00, Monday to Friday, proposes a walkout on %(moment)s, after its classes."
 msgstr "Un grupo con clase de 8:00 a 15:00, de lunes a viernes, propone una inasistencia colectiva el %(moment)s, después de las clases."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "With these settings no day could ever be proposed."
+msgstr "Con esta configuración no se podría proponer nunca ningún día."

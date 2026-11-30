@@ -26,6 +26,13 @@
 - The walkout day is picked on Odoo's calendar, where only the days that can be proposed are clickable.
 - The delegate drags the border between the vote and the joining on a bar to scale, with buttons for phones, and sees how far the vote can reach, and when the minute goes to the Head of Studies and with what notice.
 
+# Fixes
+
+## Student walkout and settings:
+
+- The delegate's page counted the joining answers over the students who could vote, not over the whole group, and could show more answers than students.
+- Several texts of the Settings screen had no Catalan or Spanish translation.
+
 # Internal changes
 
 ## Design plans moved to their issues:

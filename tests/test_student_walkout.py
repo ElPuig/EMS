@@ -1284,6 +1284,20 @@ class TestStudentWalkout(TransactionCase):
         settings = self.env['res.config.settings'].create({'walkout_hours_kind': 'school'})
         self.assertIn('class hours', settings.walkout_calendar_example)
 
+    def test_settings_that_leave_no_possible_day_are_explained(self):
+        """A least joining no day of the year can fit: the example says so instead of failing, and a
+        calendar with no school day ahead has no later day to offer."""
+        Walkout = self.env['ems.student_walkout']
+        rule = {'hours_kind': 'school', 'count_from': 'proposal', 'count_days_off': False}
+        self.assertIn('no day could ever be proposed', str(Walkout._ems_sample_html(rule, (1, 24, 100000), 48, 10)))
+        self.env.company.write({'walkout_hours_kind': 'school', 'walkout_join_min_hours': 100000})
+        settings = self.env['res.config.settings'].create({})
+        self.assertIn('no day could ever be proposed', settings.walkout_calendar_example)
+        calendar = self._calendar(fields.Datetime.now())
+        self.assertEqual(Walkout._ems_walkout_days(calendar), [])
+        calendar['plan']['school_days'] = lambda date_from, date_to: set()
+        self.assertEqual(Walkout._ems_last_walkout_day(calendar), self.today)
+
     # Permissions and seed
 
     def test_hierarchy_scope(self):

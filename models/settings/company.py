@@ -41,7 +41,8 @@ class ems_company(models.Model):
     strike_escalation_threshold = fields.Integer(default=3)
     # Issue #800: a student walkout call's calendar. Issue #839: the delegate chooses how long the group
     # votes between these two limits, and the joining gets the rest, at least its own minimum; the Head of
-    # Studies gets the minute this long before the walkout. Each call keeps the values it was opened with.
+    # Studies gets the minute this long before the walkout. Each call keeps the notice, the count and the
+    # dates it was opened with.
     # Issue #828: how all those hours are counted (ems.student_walkout._ems_plan). The defaults of the
     # count keep the count of an installation upgrading into this version (real hours from when the
     # group receives the email, days without class not counted); a new installation counts from the

@@ -66,6 +66,8 @@ the roll-call and its notice; in `contacts/` because it extends `_ems_not_expect
 `_ems_class_windows`, `_ems_school_send_time`), `models/shared/datetime_utils.py` (counting hours over school days),
 `models/curriculum/level.py` (which levels may propose one), `models/settings/company.py` (the calendar settings),
 `controllers/portal_student_walkout.py`, `views/portal/portal_student_walkout.xml`,
+`static/src/js/frontend/walkout_split.js` and `static/src/scss/frontend/walkout_split.scss` (the
+new proposal's calendar and split bar),
 `views/attendance/student_walkout/`, `views/settings/walkout_levels.xml`,
 `reports/attendance/report_student_walkout.xml`, `mails/attendance/student_walkout.xml`.
 
@@ -149,6 +151,10 @@ path) and the first day still possible (`_ems_first_walkout_day()`, also the for
 the browser's native one, which cannot be styled nor grey days out: only the days of
 `_ems_walkout_days()` (school days from the first possible one to the maximum advance) are enabled and
 clickable; the chosen one travels in a hidden `walkout_date` field.
+
+**Why a widget of its own.** Odoo offers no slider that splits a time between two stretches, on the
+portal or elsewhere: the bar is Bootstrap's progress bar, the control the browser's range input, and
+the widget only draws what the server computes.
 
 **The slider (portal).** Once the delegate picks the day, `/my/vagues/nova/calendari` (JSON, only
 for who may propose) returns `_ems_portal_slider()`: the positions the vote may end at, from

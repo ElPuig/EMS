@@ -296,7 +296,7 @@
                         </p>
                         <p t-if="walkout.state == 'joining'">
                             <t t-esc="walkout.joining_count"/> students join it for now
-                            (<t t-esc="walkout.join_answered_count"/> of <t t-esc="walkout.voter_count"/> have answered).
+                            (<t t-esc="walkout.join_answered_count"/> of <t t-esc="len(walkout.line_ids)"/> have answered).
                             Joining ends at <t t-esc="walkout.format_local_datetime(walkout.join_until)"/>.
                         </p>
                         <span id="ems_walkout_confirm_cancel" class="d-none">Cancel this student walkout proposal?</span>

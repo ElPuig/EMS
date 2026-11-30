@@ -1197,7 +1197,7 @@ circunstancia."* The loop:
   push lands. Every push starts a new run of this workflow, a docs-only one included (never
   skipped, so the required check can't hang on "pending"), and older runs are not cancelled (no
   `concurrency` in the workflow) but no longer count: the PR only shows the newest head's checks.
-  A push touching only `changelog/`, `docs/`, `plans/` or root-level `.md` files makes its run wait
+  A push touching only `changelog/`, `docs/` or root-level `.md` files makes its run wait
   for the previous head's run and inherit it (skip the tests if it passed, run the full suite
   otherwise), so a long wait there is expected, not a hang.
 - On a failure: read the failed jobs' logs, fix, verify locally (a scoped `./test.sh`, or a clean
@@ -1408,7 +1408,7 @@ CI pieces work together:
   commit pushed to the PR's own branch, right before merging.
 - `.github/workflows/ci-unit-testing.yml`: detects when a push only touched paths that can
   never affect runtime behaviour — `changelog/` (the cleanup commit above), `docs/` (technical
-  + trilingual user manuals and their `docs/assets/` images), `plans/`, or a root-level `.md`
+  + trilingual user manuals and their `docs/assets/` images), or a root-level `.md`
   file — and skips its own expensive install/test steps for that run, so a docs-only or
   changelog-cleanup push doesn't trigger a full ~6-minute re-run — while still actually running
   (fast) and reporting a real result, deliberately not using `[skip ci]` or a path-filtered

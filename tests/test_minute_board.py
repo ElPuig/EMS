@@ -40,7 +40,9 @@ class TestMinuteBoard(TransactionCase):
             {'tests': 'Initial questionnaire', 'diagnosis': 'fair', 'priority': 'high'})
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
         line.write({'comments': 'Team comment on the student', 'family_comment': 'Comment for the family'})
-        html = str(self.env['ir.actions.report']._render_qweb_html('ems.report_minute', minute.ids)[0])
+        # In English whatever this database's users speak, so the labels below are the source ones.
+        report = self.env['ir.actions.report'].with_context(lang='en_US')
+        html = str(report._render_qweb_html('ems.report_minute', minute.ids)[0])
         self.assertIn('Initial questionnaire', html)
         self.assertIn('<td>F</td>', html)
         self.assertIn('<td>High</td>', html)

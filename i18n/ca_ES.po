@@ -10490,6 +10490,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_ranking_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_ranking_common_list
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/static/src/js/backend/board_students_field.js:0
 msgid "Total"
 msgstr "Total"
 
@@ -57686,3 +57687,9 @@ msgstr "RA aprovats sobre RA avaluats, de tot el grup."
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Outcomes passed / evaluated"
 msgstr "RA aprovats / avaluats"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_students_field.js:0
+msgid "%(rate)s passed"
+msgstr "%(rate)s aprovats"

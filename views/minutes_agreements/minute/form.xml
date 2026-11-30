@@ -426,7 +426,7 @@
                             <h3>Students</h3>
                             <button name="action_board_refresh_grades" type="object" string="Update the outcomes from the grades"
                                     class="btn btn-secondary btn-sm mb-2" invisible="state == 'approved'"/>
-                            <field name="board_student_ids" readonly="state == 'approved'">
+                            <field name="board_student_ids" widget="ems_board_students" class="o_ems_board_students" readonly="state == 'approved'">
                                 <list editable="bottom" create="0">
                                     <field name="student_id" readonly="1"/>
                                     <field name="passed_count" readonly="1" sum="Total"/>

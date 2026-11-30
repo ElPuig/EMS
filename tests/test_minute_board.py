@@ -1,3 +1,4 @@
+import re
 from datetime import date, timedelta
 
 from odoo.tests.common import TransactionCase
@@ -39,12 +40,13 @@ class TestMinuteBoard(TransactionCase):
             {'tests': 'Initial questionnaire', 'diagnosis': 'fair', 'priority': 'high'})
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
         line.write({'comments': 'Team comment on the student', 'family_comment': 'Comment for the family'})
-        # In English whatever this database's users speak, so the labels below are the source ones.
-        report = self.env['ir.actions.report'].with_context(lang='en_US')
-        html = str(report._render_qweb_html('ems.report_minute', minute.ids)[0])
+        html = self.env['ir.actions.report']._render_qweb_html('ems.report_minute', minute.ids)[0].decode()
+        # The ratings' labels, in whatever language the PDF came out in.
+        env = self.env(context=dict(self.env.context, lang=re.search(r'data-oe-lang="(\w+)"', html).group(1)))
+        Difficulty = env['ems.minute.board.difficulty']
         self.assertIn('Initial questionnaire', html)
-        self.assertIn('<td>F</td>', html)
-        self.assertIn('<td>High</td>', html)
+        self.assertIn(f"<td>{dict(Difficulty._fields['diagnosis']._description_selection(env))['fair']}</td>", html)
+        self.assertIn(f"<td>{dict(Difficulty._fields['priority']._description_selection(env))['high']}</td>", html)
         self.assertIn('Team comment on the student', html)
         self.assertNotIn('Comment for the family', html)
 

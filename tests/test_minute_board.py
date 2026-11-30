@@ -59,7 +59,7 @@ class TestMinuteBoard(TransactionCase):
         other_user = create_role_user(self, 'tutor', 'board_other_tutor', name='Board Other Tutor')
         other = create_role_employee(self, other_user)
         if minute.approver_role_id:
-            minute.approver_role_id.sudo().write({'unipersonal': False, 'employee_ids': [(4, other.id)]})
+            minute.approver_role_id.sudo().with_context(ems_syncing_roles=True).write({'employee_ids': [(4, other.id)]})
         self.assertTrue(minute.approver_employee_id)
         self.assertFalse(self.Minute.with_user(other_user).search([('id', '=', minute.id)]))
         self.assertFalse(self.env['ems.minute.board.student'].with_user(other_user).search([('minute_id', '=', minute.id)]))

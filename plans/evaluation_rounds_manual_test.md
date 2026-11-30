@@ -130,6 +130,13 @@ comes first. C2-C9 (3rd evaluation and second sitting) are deferred and can be f
   23173485) and, from the 2nd evaluation, Decisió de la junta and Abandona in their own columns (#881).
   Minute 707's forecasts and Abandona boxes were lost when the Claude session upgraded the dev database on
   branch 880 (no such fields there); restored from Juan's PDF.
+- [ ] **C1c Portal: current evaluation apart.** Student: portal → **Qualificacions** (DAM2A: 2nd evaluation
+  published with its claims period running, 3rd back in Junta). *Expected:* a block **Avaluació actual** (2a) with
+  its table, the tutor's comment, and **Reclamacions de notes** inside it, offering only 2nd evaluation grades;
+  below, **Avaluacions anteriors** with the 1st evaluation's table and its two claims (accepted, denied),
+  read-only (no "Porta-la al tutor"). The PDF still lists every evaluation.
+  **Asked** by Juan after C1b: the page mixed every evaluation and the claim form offered the 1st evaluation's
+  grades while the 2nd was the last published. Fixed in #879 (374f2445, 6100db0a): server and portal.
 - [ ] **C2 3rd evaluation board.** *(deferred)* Tutor opens the 3rd evaluation minute. *Expected:* column "Decisió de la
   junta" with only **Titula / Repeteix** (last course); **Titula** proposed for the three who passed
   everything, nothing for the rest (they go to the second sitting); RA counts of the 3rd evaluation; no

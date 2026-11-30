@@ -14,6 +14,6 @@
 
 - The portal's grades page shows the current evaluation (the latest published) in its own block, with its grades, the claim form and its claims; the earlier evaluations go below, each with the claims resolved in it, read-only.
 - Each answer in the portal says who gave it, e.g. "Teacher (name): reason", since the Head of Studies can answer for the teacher.
-- What an earlier evaluation already graded (an outcome, passed or not, or a module's final grade) cannot be claimed again in a later one: only what the new evaluation grades for the first time.
+- Each evaluation can claim, once, every outcome with a new grade in it (graded for the first time, or a failed one graded again with another score) and the module's final grade if it changed; a grade carried over unchanged from an earlier evaluation cannot be claimed again, and the portal and PDF mark it with ↺ (passed ones keep their ✓).
 - The non-official grades PDF prints every evaluation on its own page, with the claims of that evaluation.
 - Only the current evaluation can be claimed or taken to the tutor, checked on the server too: once a later evaluation is published, the earlier one is history even inside its claims period.

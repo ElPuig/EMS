@@ -50,6 +50,7 @@ class ResPartner(models.Model):
             ("student_id", "=", self.id),
             ("grade_session_id", "in", subject_lines.grade_session_id.ids),
         ])
+        unchanged = set(outcome_lines._ems_unchanged_from_earlier_round().ids)
         outcomes_by_session = defaultdict(list)
         # Natural order (RA2 before RA10): the table puts each subject's outcomes in columns.
         for line in outcome_lines.sorted(lambda line: [int(part) if part.isdigit() else part
@@ -61,6 +62,8 @@ class ResPartner(models.Model):
                 "provisional": line.is_provisional,
                 # Passed in an earlier round of the same subject: carried over, not re-evaluated.
                 "carried": line.is_locked,
+                # Failed in an earlier round and not evaluated again: the same grade (issue #879).
+                "previous": not line.is_locked and line.id in unchanged,
             })
 
         labels = dict(self.env["ems.grade_session"]._fields["round"]._description_selection(self.env))

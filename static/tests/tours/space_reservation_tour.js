@@ -335,6 +335,44 @@ registry.category("web_tour.tours").add("ems_space_reservation_now_line", {
                     throw new Error("A time typed in the past must not stay chosen");
                 }
             },
+        },        {
+            trigger: ".modal .o_ems_week_grid_column .o_ems_week_grid_now",
+            content: "Choose a free time again (14:00, an hour)",
+            run() {
+                const column = document.querySelector(".modal .o_ems_week_grid_column:has(.o_ems_week_grid_now)");
+                const rect = column.getBoundingClientRect();
+                const at = (y) => ({ bubbles: true, button: 0, clientX: rect.left + 10, clientY: rect.top + y });
+                column.dispatchEvent(new MouseEvent("mousedown", at(40 * 6)));
+                document.dispatchEvent(new MouseEvent("mouseup", at(40 * 6)));
+            },
+        },
+        {
+            trigger: ".modal .o_ems_week_grid_chosen",
+            content: "The time is chosen",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='space_end'] input",
+            content: "Type by hand an end (15:30) that runs over the reservation held from 15:00",
+            run: "edit 15:30 && press Tab",
+        },
+        {
+            trigger: ".modal:not(:has(.o_form_view)) .modal-footer .btn-primary",
+            content: "The wizard says the space is not free then (a dialog): close it",
+            run() {
+                if (!document.querySelector(".modal:not(:has(.o_form_view)) .modal-body").textContent.includes("reserved by")) {
+                    throw new Error("The warning must say what holds the space");
+                }
+                document.querySelector(".modal:not(:has(.o_form_view)) .modal-footer .btn-primary").click();
+            },
+        },
+        {
+            trigger: ".modal-footer button.disabled[name='action_reserve']",
+            content: "The day is cleared: nothing is chosen and Reserve is disabled",
+            run() {
+                if (document.querySelector(".modal .o_ems_week_grid_chosen")) {
+                    throw new Error("A time typed over a held one must not stay chosen");
+                }
+            },
         },
     ],
 });

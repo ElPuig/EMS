@@ -330,6 +330,23 @@ class TestSpaceReservation(TransactionCase):
             self.assertIsNone(wizard._onchange_slot_not_past())  # ahead: kept
             self.assertEqual(wizard[day_field], self.monday)
 
+    def test_a_slot_typed_over_a_held_time_is_refused_on_the_spot(self):
+        self._reserve(12.0, 1.0, user_id=self.env.user.id)
+        wizard = self.env['ems.space_reservation_wizard'].new({
+            'mode': 'space', 'space_id': self.space.id, 'space_day': self.monday, 'space_start': 8.0, 'space_end': 10.0})
+        warning = wizard._onchange_slot_free()['warning']['message']      # over the 9-11 class
+        self.assertIn('weekly schedule', warning)
+        self.assertFalse(wizard.space_day)                                # cleared: Reserve stays disabled
+        for start, end in ((11.0, 12.0), (13.0, 14.0)):                   # touching a held time is free
+            wizard.write({'space_day': self.monday, 'space_start': start, 'space_end': end})
+            self.assertIsNone(wizard._onchange_slot_free())
+            self.assertEqual(wizard.space_day, self.monday)
+        wizard.write({'space_start': 11.5, 'space_end': 12.5})            # over the reservation
+        self.assertIn('reserved by', wizard._onchange_slot_free()['warning']['message'])
+        wizard.mode = 'date'
+        wizard.space_day = self.monday
+        self.assertIsNone(wizard._onchange_slot_free())                   # only by space
+
     def test_late_in_the_day_the_wizard_opens_tomorrow_at_ten(self):
         Wizard = self.env['ems.space_reservation_wizard']
         today = self.env['ems.datetime_utils'].get_local_today()

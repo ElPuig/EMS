@@ -41,7 +41,12 @@ class TestSpaceReservationTour(HttpCase):
         self.env['ems.space'].create({'code': 'TSRT-N', 'name': '000 Tour Free Space'})
         # 12:00 company time of a school day, so today's column is on the grid with the line in the
         # middle of it (the clock keeps running from there).
-        shift_ems_clock(self, hour=12.0, weekdays=(0, 1, 2, 3, 4))
+        now = shift_ems_clock(self, hour=12.0, weekdays=(0, 1, 2, 3, 4))
+        # Held from 15:00 to 16:00 today: a time typed over it is refused.
+        self.env['ems.space_reservation'].create({
+            'space_id': self.env['ems.space'].search([('code', '=', 'TSRT-N')]).id, 'user_id': teacher.id,
+            'reason': 'Tour held', 'duration': 1.0,
+            'start_datetime': self.env['ems.datetime_utils'].local_datetime_to_utc(now + timedelta(hours=3)).replace(tzinfo=None)})
         # The tour ends on the wizard with a time chosen and nothing reserved, on purpose.
         self.allow_end_on_form = True
         self.start_tour("/odoo", "ems_space_reservation_now_line", login="test_teacher_space_reservation_now")

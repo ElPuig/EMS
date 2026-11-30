@@ -94,6 +94,21 @@ class EmsSpaceReservationWizard(models.TransientModel):
         self[day_field] = False
         return {'warning': {'title': _("Reserve a space"), 'message': self._past_message()}}
 
+    @api.onchange('mode', 'space_id', 'space_day', 'space_start', 'space_end')
+    def _onchange_slot_free(self):
+        """By space: a slot typed by hand over a time the space is already held (a class, a duty, a
+        reservation) is refused on the spot, like the grid does when dragging: the day is cleared, so
+        nothing stays chosen and Reserve is disabled. The server refuses it too when reserving."""
+        if self.mode != 'space' or not self.space_id or not self.space_day or not 0 <= self.space_start < self.space_end <= 24:
+            return None
+        conflicts = self.space_id._get_space_conflicts(*self._slot(self.space_day, self.space_start, self.space_end))
+        if not conflicts.get(self.space_id.id):
+            return None
+        self.space_day = False
+        return {'warning': {'title': _("Reserve a space"), 'message': _(
+            "%(space)s is not free:\n%(conflicts)s",
+            space=self.space_id.display_name, conflicts="\n".join(conflicts[self.space_id.id]))}}
+
     @api.model
     def _past_message(self):
         return _("A reservation cannot start in the past.")

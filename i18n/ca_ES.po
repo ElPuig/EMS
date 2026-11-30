@@ -771,7 +771,7 @@ msgstr "<span class=\"ms-2\">minuts</span>"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form_hr_attendance_ems
 msgid "<span class=\"ms-4 me-2\">Retry until</span>"
-msgstr ""
+msgstr "<span class=\"ms-4 me-2\">Reintenta fins a les</span>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
@@ -8914,6 +8914,7 @@ msgstr "Signatura dels correus dels comunicats"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_company__notice_email_signature model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+#: model:ir.model.fields,help:ems.field_res_config_settings__notice_email_signature
 msgid "Default sign-off appended to every Notice email. Copied onto each new notice as its own editable signature - editing it here only affects notices created afterward."
 msgstr "Comiat per defecte que s'afegeix a tots els correus dels comunicats. Es copia a cada comunicat nou com a signatura pròpia editable - modificar-lo aquí només afecta els comunicats creats a partir d'ara."
 
@@ -56517,3 +56518,50 @@ msgstr "El grup vota i, si hi dona suport, cada alumne diu si s'hi suma. El dele
 #: code:addons/ems/models/attendance/student_walkout.py:0
 msgid "With these settings no day could be proposed: the first possible one, %(day)s, is more than %(days)s school days ahead."
 msgstr "Amb aquesta configuració no es podria proposar cap dia: el primer possible, el %(day)s, queda a més de %(days)s dies lectius."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"ms-2\">school days</span>"
+msgstr "<span class=\"ms-2\">dies lectius</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Every time a student's cumulative strike count reaches a multiple of this number, the matching coexistence coordinator(s) are notified by email (in addition to the usual student/family/tutor notification sent on every strike)."
+msgstr "Cada cop que el nombre acumulat d'amonestacions d'un alumne arriba a un múltiple d'aquest número, s'avisa per correu el coordinador o coordinadors de convivència corresponents (a més de l'avís habitual a l'alumne, la família i el tutor que s'envia en cada amonestació)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__google_ws_ou_asp
+#: model:ir.model.fields,help:ems.field_res_config_settings__google_ws_ou_asp
+msgid "OU where Administrative and Services Personnel accounts are created."
+msgstr "Unitat organitzativa on es creen els comptes del personal d'administració i serveis."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__google_ws_ou_teacher
+#: model:ir.model.fields,help:ems.field_res_config_settings__google_ws_ou_teacher
+msgid "OU where teacher accounts are created."
+msgstr "Unitat organitzativa on es creen els comptes del professorat."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Organizational Unit path where Administrative and Services Personnel accounts are created."
+msgstr "Ruta de la unitat organitzativa on es creen els comptes del personal d'administració i serveis."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Organizational Unit path where suspended (former) staff accounts are moved. Must be manageable by the service account role."
+msgstr "Ruta de la unitat organitzativa on es mouen els comptes suspesos del personal donat de baixa. El rol del compte de servei l'ha de poder gestionar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Organizational Unit path where teacher accounts are created."
+msgstr "Ruta de la unitat organitzativa on es creen els comptes del professorat."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Paste here the full JSON key of the Google Cloud service account. It is stored encrypted. The service account must have a custom admin role scoped to the managed OUs (students and staff)."
+msgstr "Enganxa aquí la clau JSON completa del compte de servei de Google Cloud. Es desa xifrada. El compte de servei ha de tenir un rol d'administrador personalitzat limitat a les unitats organitzatives gestionades (alumnat i personal)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Which strikes notify the family (minors, or authorized adults). The student and tutor are always notified."
+msgstr "Quines amonestacions s'avisen a la família (menors, o majors d'edat que ho autoritzen). L'alumne i el tutor sempre reben l'avís."

@@ -99,6 +99,8 @@ During the claims period, students can claim a published grade from the portal. 
 
 The reasons teachers and tutors choose when denying a claim are in **Evaluation management → Claim denial reasons**: you can add, rename and reorder them, and archive the ones you do not use. Tick **Requires details** for a reason that needs an explanation, like **Others**.
 
+The texts every new evaluation board minute starts with in **Group difficulties** (the **Tests** and the **Teaching team's objectives** of each area) are in **Evaluation management → Evaluation board default texts**. If you change them, new minutes take them; existing ones keep their own, which the tutor adapts to each group.
+
 ---
 
 [← Back to the Head of Studies index](index.md)

@@ -27,7 +27,7 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 ## Què ja conté
 
 - **Assistència**: l'equip docent del grup, com en una acta d'equip docent.
-- **Dificultats del grup**: les quatre àrees (A. Coneixements previs i competències bàsiques, B. Expectatives i interessos, C. Tècniques i hàbits d'estudi, D. Comportament), perquè les omplis.
+- **Dificultats del grup**: les quatre àrees (A. Coneixements previs i competències bàsiques, B. Expectatives i interessos, C. Tècniques i hàbits d'estudi, D. Comportament), amb les **Proves** i els **Objectius de l'equip docent** habituals del centre ja escrits, perquè els adaptis al grup i completis la resta.
 - **Dades estadístiques**, calculades sobre el trimestre (des de la junta anterior, o des de l'inici de curs): l'alumnat que ha causat baixa, amb el motiu registrat; quants alumnes falten més del 25% de les seves hores, i quants tenen faltes injustificades per sobre del 5% de les seves hores. Es calculen un cop, en crear l'acta: corregeix-les si cal.
 - **Alumnes**: tots els alumnes que tuteles, amb els **RA aprovats** i els **RA avaluats** en aquesta avaluació, a partir de les notes. Al peu de la taula hi ha el total del grup, i a **Dades estadístiques**, els **RA aprovats**, els **RA avaluats** i el **% de RA aprovats** de tot el grup, que segueixen sempre la taula.
 

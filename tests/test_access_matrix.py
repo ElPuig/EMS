@@ -224,6 +224,8 @@ ACCESS_MATRIX = {
     'ems.minute.intervention.wizard.line': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': ''},
     'ems.minute.member.line': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
     # Issue #880: an evaluation board minute's lines, as the minute's other lines (rules narrow them to the minute).
+    # Issue #880: the default texts of the four areas (fixed): the Head of Studies edits them.
+    'ems.minute.board.difficulty.default': {'teacher': '', 'secretary': '', 'head_of_studies': 'rw', 'academic_admin': 'rwcu'},
     'ems.minute.board.difficulty': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
     'ems.minute.board.student': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},
     'ems.minute.objective.line': {'teacher': 'rwcu', 'secretary': 'rwcu', 'quality': '', 'quality_admin': 'rwcu'},

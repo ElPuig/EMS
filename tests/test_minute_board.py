@@ -34,6 +34,19 @@ class TestMinuteBoard(TransactionCase):
         self.grade_session.with_user(self.head_of_studies).write({'state': 'open'})
         self.assertEqual(self._to_board(), minute)
 
+    def test_pdf_prints_the_board_but_never_the_family_comment(self):
+        minute = self._to_board()
+        minute.board_difficulty_ids.filtered(lambda line: line.area == 'a').write(
+            {'tests': 'Initial questionnaire', 'diagnosis': 'fair', 'priority': 'high'})
+        line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
+        line.write({'comments': 'Team comment on the student', 'family_comment': 'Comment for the family'})
+        html = str(self.env['ir.actions.report']._render_qweb_html('ems.report_minute', minute.ids)[0])
+        self.assertIn('Initial questionnaire', html)
+        self.assertIn('<td>F</td>', html)
+        self.assertIn('<td>High</td>', html)
+        self.assertIn('Team comment on the student', html)
+        self.assertNotIn('Comment for the family', html)
+
     def test_refresh_reads_the_grades_again(self):
         minute = self._to_board()
         self.line2.sudo().write({'score': 7, 'is_scored': True})

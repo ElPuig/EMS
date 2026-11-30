@@ -57821,3 +57821,28 @@ msgid ""
 msgstr ""
 "Lo que decidió la junta de evaluación extraordinaria para el alumno ese "
 "curso."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__diagnosis__poor
+msgid "P"
+msgstr "M"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__diagnosis__fair
+msgid "F"
+msgstr "R"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__diagnosis__good
+msgid "G"
+msgstr "B"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__diagnosis__very_good
+msgid "VG"
+msgstr "MB"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_board_difficulty__diagnosis
+msgid "P: poor, F: fair, G: good, VG: very good."
+msgstr "M: mal, R: regular, B: bien, MB: muy bien."

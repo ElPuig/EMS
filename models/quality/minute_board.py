@@ -40,7 +40,10 @@ class EmsMinuteBoardDifficulty(models.Model):
         ("d", "D. Behaviour"),
     ])
     tests = fields.Text(string="Tests", help="How the difficulty was detected: an initial questionnaire, an interview, observation...")
-    diagnosis = fields.Text(string="Group result or diagnosis")
+    # A rating, as in the tutor's spreadsheet (developer, issue #880): the column stays narrow.
+    diagnosis = fields.Selection(string="Group result or diagnosis", selection=[
+        ("poor", "P"), ("fair", "F"), ("good", "G"), ("very_good", "VG"),
+    ], help="P: poor, F: fair, G: good, VG: very good.")
     objectives = fields.Text(string="Teaching team's objectives")
     priority = fields.Selection(string="Priority", selection=[("high", "High"), ("medium", "Medium"), ("low", "Low")])
 

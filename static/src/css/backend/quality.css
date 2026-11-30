@@ -152,3 +152,11 @@
     outline: 2px dashed var(--primary, #714B67);
     outline-offset: 2px;
 }
+
+/* Evaluation board minute's difficulties (issue #880): the narrow rating columns wrap their titles
+   instead of truncating them. */
+.o_ems_board_difficulties thead th,
+.o_ems_board_difficulties thead th span.text-truncate {
+    white-space: normal;
+    overflow: visible;
+}

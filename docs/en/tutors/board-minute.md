@@ -35,7 +35,7 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 
 ## Completing it
 
-1. In **Group difficulties**, write for each area the **Tests** that detected it, the **Group result or diagnosis**, the **Teaching team's objectives** and the **Priority**.
+1. In **Group difficulties**, write for each area the **Tests** that detected it and the **Teaching team's objectives**, and choose the **Group result or diagnosis** (P: poor, F: fair, G: good, VG: very good) and the **Priority**.
 2. In **Students**, tick **Works** for the students who work (the statistics count them) and write:
    - **Teaching team's comments**: what the board says about the student. They stay in the minute and are never shown to the student or the family.
    - **Tutor's comment for the family**: your general comment for the student and the family.

@@ -211,7 +211,7 @@
                                         <tr t-foreach="doc.board_difficulty_ids" t-as="difficulty">
                                             <td t-out="dict(difficulty._fields['area']._description_selection(difficulty.env)).get(difficulty.area)"/>
                                             <td t-out="difficulty.tests or ''"/>
-                                            <td t-out="difficulty.diagnosis or ''"/>
+                                            <td t-out="dict(difficulty._fields['diagnosis']._description_selection(difficulty.env)).get(difficulty.diagnosis) or ''"/>
                                             <td t-out="difficulty.objectives or ''"/>
                                             <td t-out="dict(difficulty._fields['priority']._description_selection(difficulty.env)).get(difficulty.priority) or ''"/>
                                         </tr>

@@ -49928,11 +49928,6 @@ msgid "% on walkout"
 msgstr "% huelga"
 
 #. module: ems
-#: model:ems.attendance_justification_reason,name:ems.attendance_justification_reason_walkout
-msgid "Student walkout"
-msgstr "Huelga"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
 msgid "<i class=\"fa fa-file-pdf-o me-1\"/>Minute"
 msgstr "<i class=\"fa fa-file-pdf-o me-1\"/>Acta"

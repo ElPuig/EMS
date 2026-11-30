@@ -36,6 +36,9 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 ## Completing it
 
 1. In **Group difficulties**, write for each area the **Tests** that detected it and the **Teaching team's objectives**, and choose the **Group result or diagnosis** (P: poor, F: fair, G: good, VG: very good) and the **Priority**.
+
+   ![The group's difficulties in the minute](../../assets/tutors/acta-junta-01-dificultats.png)
+
 2. In **Students**, tick **Works** for the students who work (the statistics count them) and write:
    - **Teaching team's comments**: what the board says about the student. They stay in the minute and are never shown to the student or the family.
    - **Tutor's comment for the family**: your general comment for the student and the family.
@@ -57,6 +60,9 @@ From the 2nd evaluation on, the **Students** table has a **Board decision** colu
 | 2nd | A forecast: **Possible repeater** or **Moves up to the 2nd year** (in the study's last course, **Can graduate**). |
 | 3rd and second sitting | The decision: **Promotes** (in the study's last course, **Gets the title**) or **Repeats**. |
 
+![The students' table in the 2nd evaluation: forecast, Drops out and comments](../../assets/tutors/acta-junta-02-alumnes.png)
+
+
 EMS proposes the decision from the grades when the minute is created and every time you press **Update the outcomes from the grades**:
 
 - **3rd evaluation:** only for the students who passed every module: **Gets the title** in the study's last course, **Promotes** in the other courses. The others have no decision: they go to the second sitting, where it is decided.
@@ -68,12 +74,15 @@ A student with no module graded gets no proposal. You can change the decision, b
 
 ### The enrollment proposal
 
-In the 3rd evaluation and in the second sitting, a student who **Promotes** or **Repeats** has the **Generate the enrollment proposal** button on their row. It creates the student's enrollment for the next course and opens it in a new tab:
+In the 3rd evaluation and in the second sitting, a student who **Promotes** or **Repeats** has a button with a document icon on their row (hovering it reads **Generate the enrollment proposal**). It creates the student's enrollment for the next course and opens it in a new tab:
 
 - **Repeats:** the same course, only with the modules pending, plus the tutorship and the fees.
 - **Promotes:** the whole next course, plus the modules pending.
 
-In the enrollment that opens, the teaching team adds the other modules the student can take next course. Once it exists, the button becomes **Open the enrollment proposal**. The same rules apply when you propose the enrollment from **Enrollment proposals** (see [Enrollment proposals](propostes-matricula.md)).
+![The 3rd evaluation's decisions, with the enrollment proposal button](../../assets/tutors/acta-junta-03-decisions.png)
+
+
+In the enrollment that opens, the teaching team adds the other modules the student can take next course. Once it exists, the icon becomes an arrow (**Open the enrollment proposal**). The same rules apply when you propose the enrollment from **Enrollment proposals** (see [Enrollment proposals](propostes-matricula.md)).
 
 The decision of the student's last board (the second sitting's, or the 3rd evaluation's if they did not reach it) is kept in the student's academic record. It is printed in the minute's PDF, together with **Drops out**. It is not shown in the portal.
 

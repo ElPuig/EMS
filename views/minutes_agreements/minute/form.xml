@@ -440,12 +440,13 @@
                                     <field name="decision" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_decisions'}"
                                            column_invisible="parent.grade_round not in ('2', '3', '4')"/>
                                     <field name="dropout" column_invisible="parent.grade_round not in ('2', '3', '4')"/>
-                                    <button name="action_board_enrollment_proposal" type="object" string="Generate the enrollment proposal"
-                                            icon="fa-file-text-o" title="Generate the student's enrollment proposal and open it in a new tab"
+                                    <!-- Icons only, the action in the tooltip: a label would push the table past the screen's width. -->
+                                    <button name="action_board_enrollment_proposal" type="object"
+                                            icon="fa-file-text-o" title="Generate the enrollment proposal"
                                             column_invisible="parent.grade_round not in ('3', '4')"
                                             invisible="enrollment_order_id or decision not in ('promote', 'repeat')"/>
-                                    <button name="action_board_enrollment_proposal" type="object" string="Open the enrollment proposal"
-                                            icon="fa-external-link" title="Open the student's enrollment proposal in a new tab"
+                                    <button name="action_board_enrollment_proposal" type="object"
+                                            icon="fa-external-link" title="Open the enrollment proposal"
                                             column_invisible="parent.grade_round not in ('3', '4')"
                                             invisible="not enrollment_order_id"/>
                                 </list>

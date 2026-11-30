@@ -57885,18 +57885,8 @@ msgstr "Genera la proposta de matrícula"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
-msgid "Generate the student's enrollment proposal and open it in a new tab"
-msgstr "Genera la proposta de matrícula de l'alumne i obre-la en una pestanya nova"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Open the enrollment proposal"
 msgstr "Obre la proposta de matrícula"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
-msgid "Open the student's enrollment proposal in a new tab"
-msgstr "Obre la proposta de matrícula de l'alumne en una pestanya nova"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__enrollment_order_id

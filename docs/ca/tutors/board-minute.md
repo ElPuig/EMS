@@ -36,7 +36,10 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 ## Completar-la
 
 1. A **Dificultats del grup**, escriu per a cada àrea les **Proves** que l'han detectada i els **Objectius de l'equip docent**, i tria el **Resultat o diagnòstic del grup** (M: malament, R: regular, B: bé, MB: molt bé) i la **Prioritat**.
-2. A **Alumnes**, marca **Treballa** per als alumnes que treballen (les dades estadístiques els compten) i escriu:
+
+   ![Les dificultats del grup a l'acta](../../assets/tutors/acta-junta-01-dificultats.png)
+
+2. A **Alumnat**, marca **Treballa** per als alumnes que treballen (les dades estadístiques els compten) i escriu:
    - **Comentaris de l'equip docent**: el que diu la junta de l'alumne. Queden a l'acta i mai no es mostren a l'alumne ni a la família.
    - **Comentari del tutor per a la família**: el teu comentari general per a l'alumne i la família.
 3. Si les notes han canviat durant la junta, prem **Actualitza els RA a partir de les notes**.
@@ -50,12 +53,15 @@ El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Treb
 
 La 1a, la 2a i la 3a avaluació són l'avaluació contínua (la primera convocatòria del curs). A la segona convocatòria només hi arriben els alumnes que tenen algun mòdul pendent a la 3a avaluació, i només per als mòduls que tenen pendents.
 
-A partir de la 2a avaluació, la taula **Alumnes** té la columna **Decisió de la junta**. El desplegable només ofereix les opcions d'aquella avaluació:
+A partir de la 2a avaluació, la taula **Alumnat** té la columna **Decisió de la junta**. El desplegable només ofereix les opcions d'aquella avaluació:
 
 | Avaluació | Opcions |
 |---|---|
 | 2a | Una previsió: **Possible repetidor** o **Passa a 2n** (a l'últim curs de l'estudi, **Pot titular**). |
 | 3a i segona convocatòria | La decisió: **Promociona** (a l'últim curs de l'estudi, **Titula**) o **Repeteix**. |
+
+![La taula d'alumnes a la 2a avaluació: previsió, Abandona i comentaris](../../assets/tutors/acta-junta-02-alumnes.png)
+
 
 EMS proposa la decisió a partir de les notes en crear l'acta i cada cop que prems **Actualitza els RA a partir de les notes**:
 
@@ -68,12 +74,15 @@ Si l'alumne no té cap mòdul avaluat, no se li proposa res. Pots canviar la dec
 
 ### La proposta de matrícula
 
-A la 3a avaluació i a la segona convocatòria, un alumne que **Promociona** o **Repeteix** té a la seva fila el botó **Genera la proposta de matrícula**. Crea la matrícula de l'alumne per al curs següent i l'obre en una pestanya nova:
+A la 3a avaluació i a la segona convocatòria, un alumne que **Promociona** o **Repeteix** té a la seva fila un botó amb la icona d'un document (en passar-hi el ratolí diu **Genera la proposta de matrícula**). Crea la matrícula de l'alumne per al curs següent i l'obre en una pestanya nova:
 
 - **Repeteix:** el mateix curs, només amb els mòduls pendents, més la tutoria i les quotes.
 - **Promociona:** tot el curs següent, més els mòduls pendents.
 
-A la matrícula que s'obre, l'equip docent hi afegeix els altres mòduls que l'alumne pot cursar el curs vinent. Un cop creada, el botó passa a ser **Obre la proposta de matrícula**. Les mateixes regles s'apliquen quan proposes la matrícula des de **Propostes de matrícula** (vegeu [Propostes de matrícula](propostes-matricula.md)).
+![Les decisions de la 3a avaluació, amb el botó de la proposta de matrícula](../../assets/tutors/acta-junta-03-decisions.png)
+
+
+A la matrícula que s'obre, l'equip docent hi afegeix els altres mòduls que l'alumne pot cursar el curs vinent. Un cop creada, la icona passa a ser una fletxa (**Obre la proposta de matrícula**). Les mateixes regles s'apliquen quan proposes la matrícula des de **Propostes de matrícula** (vegeu [Propostes de matrícula](propostes-matricula.md)).
 
 La decisió de l'última junta de l'alumne (la de la segona convocatòria, o la de la 3a avaluació si no hi ha arribat) queda a l'expedient acadèmic de l'alumne. S'imprimeix al PDF de l'acta, juntament amb **Abandona**. No es mostra al portal.
 

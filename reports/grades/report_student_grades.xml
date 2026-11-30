@@ -7,56 +7,67 @@
         <!-- The grade badges carry their colours inline: wkhtmltopdf ignores Bootstrap 5's text-bg-*. -->
         <template id="student_grades_tables">
             <t t-foreach="rounds" t-as="grade_round">
-                <div class="o_ems_grades_round mb-4">
-                    <h4 class="mb-1" t-out="grade_round['label']"/>
-                    <t t-set="claim_subject" t-value="[subject for subject in grade_round['subjects'] if subject['published'] and subject['claim_to']][:1]"/>
-                    <p t-if="claim_subject" class="text-muted small mb-2">
-                        Claims period: <span t-out="claim_subject[0]['claim_from']" t-options="{'widget': 'date'}"/> - <span t-out="claim_subject[0]['claim_to']" t-options="{'widget': 'date'}"/>
-                    </p>
-                    <t t-set="columns" t-value="grade_round['outcome_columns']"/>
-                    <table class="table table-sm table-bordered o_ems_grades_table">
-                        <thead>
-                            <tr>
-                                <th style="width: 24%;">Module</th>
-                                <th class="text-center" style="width: 60px;">Grade</th>
-                                <th t-foreach="range(columns)" t-as="column" class="text-center" style="width: 38px;">RA<t t-out="column + 1"/></th>
-                                <th style="width: 30%;">Comments</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr t-foreach="grade_round['subjects']" t-as="subject">
-                                <td style="height: 3.2em;"><t t-out="subject['code']"/> - <t t-out="subject['name']"/></td>
-                                <td class="text-center">
-                                    <t t-if="subject['status'] == 'convalidated'">
-                                        <span class="badge" style="background-color: #0dcaf0; color: #000;"><t t-if="subject['score']" t-out="subject['score']"/> CV</span>
-                                    </t>
-                                    <t t-elif="subject['status'] == 'pending'">
-                                        <span class="badge" style="background-color: #f8f9fa; color: #000;">Pending</span>
-                                    </t>
-                                    <t t-elif="subject['status'] == 'provisional'">
-                                        <span class="badge" style="background-color: #ffc107; color: #000;"><t t-out="subject['score']"/>*</span>
-                                    </t>
-                                    <t t-else="">
-                                        <span t-attf-class="badge o_ems_grade_{{ subject['status'] }}" t-attf-style="background-color: {{ '#198754' if subject['status'] == 'pass' else '#dc3545' }}; color: #fff;" t-out="subject['score']"/>
-                                    </t>
-                                </td>
-                                <t t-foreach="range(columns)" t-as="column">
-                                    <t t-set="outcome" t-value="subject['outcomes'][column] if column &lt; len(subject['outcomes']) else None"/>
-                                    <!-- An outcome this subject does not have: greyed out, as in the tutors' view. -->
-                                    <td t-if="not outcome" class="o_ems_grades_no_outcome" style="background-color: #e9ecef;"/>
-                                    <!-- Barely a hint of green (passed) or red (failed): a student's page, not the board's grid. -->
-                                    <td t-else="" class="text-center" t-att-title="'%s: %s' % (outcome['acronym'], outcome['name'])"
-                                        t-att-style="'background-color: #f3faf6;' if outcome['score'] is not None and outcome['score'] &gt;= 5 else ('background-color: #fdf3f4;' if outcome['score'] is not None else None)">
-                                        <t t-if="outcome['score'] is None">-</t>
-                                        <t t-else=""><t t-out="outcome['score']"/><t t-if="outcome['provisional']">*</t><t t-if="outcome['carried']"> ✓</t></t>
-                                    </td>
-                                </t>
-                                <td class="small"><t t-out="subject['notes'] or ''"/></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <t t-call="ems.student_grades_round"/>
             </t>
+            <t t-call="ems.student_grades_legend"/>
+        </template>
+
+        <!-- One round's table (grade_round: an entry of res.partner._ems_portal_grade_rounds()), also
+             called on its own by the portal, which separates the current evaluation from the earlier
+             ones (issue #879). -->
+        <template id="student_grades_round">
+            <div class="o_ems_grades_round mb-4">
+                <h4 class="mb-1" t-out="grade_round['label']"/>
+                <t t-set="claim_subject" t-value="[subject for subject in grade_round['subjects'] if subject['published'] and subject['claim_to']][:1]"/>
+                <p t-if="claim_subject" class="text-muted small mb-2">
+                    Claims period: <span t-out="claim_subject[0]['claim_from']" t-options="{'widget': 'date'}"/> - <span t-out="claim_subject[0]['claim_to']" t-options="{'widget': 'date'}"/>
+                </p>
+                <t t-set="columns" t-value="grade_round['outcome_columns']"/>
+                <table class="table table-sm table-bordered o_ems_grades_table">
+                    <thead>
+                        <tr>
+                            <th style="width: 24%;">Module</th>
+                            <th class="text-center" style="width: 60px;">Grade</th>
+                            <th t-foreach="range(columns)" t-as="column" class="text-center" style="width: 38px;">RA<t t-out="column + 1"/></th>
+                            <th style="width: 30%;">Comments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="grade_round['subjects']" t-as="subject">
+                            <td style="height: 3.2em;"><t t-out="subject['code']"/> - <t t-out="subject['name']"/></td>
+                            <td class="text-center">
+                                <t t-if="subject['status'] == 'convalidated'">
+                                    <span class="badge" style="background-color: #0dcaf0; color: #000;"><t t-if="subject['score']" t-out="subject['score']"/> CV</span>
+                                </t>
+                                <t t-elif="subject['status'] == 'pending'">
+                                    <span class="badge" style="background-color: #f8f9fa; color: #000;">Pending</span>
+                                </t>
+                                <t t-elif="subject['status'] == 'provisional'">
+                                    <span class="badge" style="background-color: #ffc107; color: #000;"><t t-out="subject['score']"/>*</span>
+                                </t>
+                                <t t-else="">
+                                    <span t-attf-class="badge o_ems_grade_{{ subject['status'] }}" t-attf-style="background-color: {{ '#198754' if subject['status'] == 'pass' else '#dc3545' }}; color: #fff;" t-out="subject['score']"/>
+                                </t>
+                            </td>
+                            <t t-foreach="range(columns)" t-as="column">
+                                <t t-set="outcome" t-value="subject['outcomes'][column] if column &lt; len(subject['outcomes']) else None"/>
+                                <!-- An outcome this subject does not have: greyed out, as in the tutors' view. -->
+                                <td t-if="not outcome" class="o_ems_grades_no_outcome" style="background-color: #e9ecef;"/>
+                                <!-- Barely a hint of green (passed) or red (failed): a student's page, not the board's grid. -->
+                                <td t-else="" class="text-center" t-att-title="'%s: %s' % (outcome['acronym'], outcome['name'])"
+                                    t-att-style="'background-color: #f3faf6;' if outcome['score'] is not None and outcome['score'] &gt;= 5 else ('background-color: #fdf3f4;' if outcome['score'] is not None else None)">
+                                    <t t-if="outcome['score'] is None">-</t>
+                                    <t t-else=""><t t-out="outcome['score']"/><t t-if="outcome['provisional']">*</t><t t-if="outcome['carried']"> ✓</t></t>
+                                </td>
+                            </t>
+                            <td class="small"><t t-out="subject['notes'] or ''"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+
+        <template id="student_grades_legend">
             <p class="text-muted small mb-0">
                 * Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. CV: convalidated. Grey: the module has no such outcome.
             </p>

@@ -9,7 +9,7 @@ registry.category("web_tour.tours").add("ems_grade_claim_portal", {
     url: "/my/calificaciones",
     steps: () => [
         {
-            trigger: ".o_ems_grade_claim_form select[name='item']:has(option)",
+            trigger: ".o_ems_portal_current_round .o_ems_grade_claim_form select[name='item']:has(option)",
             content: "The graded outcome can be claimed",
         },
         {
@@ -27,7 +27,7 @@ registry.category("web_tour.tours").add("ems_grade_claim_portal", {
             content: "Sent to the teacher",
         },
         {
-            trigger: ".o_ems_grade_claims_table tbody tr .badge.text-bg-info",
+            trigger: ".o_ems_portal_current_round .o_ems_grade_claims_table tbody tr .badge.text-bg-info",
             content: "Listed as pending",
         },
     ],

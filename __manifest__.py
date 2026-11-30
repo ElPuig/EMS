@@ -140,6 +140,7 @@
             'views/community/employee/departure_reason.xml',
 
             'views/community/workgroup/list.xml',
+            'views/community/workgroup/search.xml',
             'views/community/workgroup/form.xml',  
             'views/community/workgroup/menu.xml',  
             
@@ -181,6 +182,7 @@
             'views/community/job/menu.xml',    
 
             'views/community/role/list.xml',
+            'views/community/role/search.xml',
             'views/community/role/form.xml',
             'views/community/role/menu.xml',
                 
@@ -219,6 +221,7 @@
             'views/community/study/menu.xml',        
         
             'views/community/level/list.xml',
+            'views/community/level/search.xml',
             'views/community/level/form.xml',
             'views/community/level/menu.xml',   
 
@@ -230,6 +233,7 @@
             'views/community/space_reservation/views.xml',
 
             'views/community/space_type/list.xml',
+            'views/community/space_type/search.xml',
             'views/community/space_type/form.xml',
             'views/community/space_type/menu.xml',    
 

@@ -17,3 +17,9 @@
 - Each evaluation can claim, once, every outcome with a new grade in it (graded for the first time, or a failed one graded again with another score) and the module's final grade if it changed; a grade carried over unchanged from an earlier evaluation cannot be claimed again, and the portal and PDF mark it with ↺ (passed ones keep their ✓).
 - The non-official grades PDF prints every evaluation on its own page, with the claims of that evaluation.
 - Only the current evaluation can be claimed or taken to the tutor, checked on the server too: once a later evaluation is published, the earlier one is history even inside its claims period.
+
+# Internal changes
+
+## Grades: one helper for "the latest grade of each outcome per round":
+
+- The carry-over into a new round and the claims' "carried over unchanged" check read the same helper (`ems.grade_outcome_line._ems_scores_by_round()`), instead of two loops of their own.

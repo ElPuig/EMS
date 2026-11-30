@@ -62,7 +62,7 @@ EMS proposa la decisió a partir de les notes en crear l'acta i cada cop que pre
 
 Si l'alumne no té cap mòdul avaluat, no se li proposa res. Pots canviar la decisió, però en tornar a actualitzar les notes la proposta es torna a calcular i substitueix el que hagis triat.
 
-**Abandona** és una casella a part: marca-la quan sàpigues que l'alumne deixa els estudis. L'alumne conserva la decisió i la proposta de matrícula. Aleshores la fila mostra el botó **Baixa prevista**: prem-lo si vols marcar ara la baixa prevista de l'alumne (vegeu [Baixa prevista](withdrawal-expected.md)). EMS no la marca pel seu compte.
+**Abandona** és una casella a part: marca-la quan sàpigues que l'alumne deixa els estudis. L'alumne conserva la decisió i la proposta de matrícula. No registra res més: la baixa la tramites com sempre (vegeu [Baixa prevista](withdrawal-expected.md)).
 
 ### La proposta de matrícula
 

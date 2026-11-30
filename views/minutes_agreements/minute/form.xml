@@ -436,16 +436,10 @@
                                     <field name="comments" widget="text"/>
                                     <field name="family_comment" widget="text"/>
                                     <field name="allowed_decisions" column_invisible="1"/>
-                                    <field name="student_withdrawal_expected" column_invisible="1"/>
-                                    <field name="can_mark_withdrawal_expected" column_invisible="1"/>
                                     <field name="enrollment_order_id" column_invisible="1"/>
                                     <field name="decision" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_decisions'}"
                                            column_invisible="parent.grade_round not in ('2', '3', '4')"/>
                                     <field name="dropout" column_invisible="parent.grade_round not in ('2', '3', '4')"/>
-                                    <button name="action_mark_withdrawal_expected" type="object" string="Expected withdrawal"
-                                            icon="fa-sign-out" title="Mark the student's expected withdrawal"
-                                            column_invisible="parent.grade_round not in ('2', '3', '4')"
-                                            invisible="not dropout or student_withdrawal_expected or not can_mark_withdrawal_expected"/>
                                     <button name="action_board_enrollment_proposal" type="object" string="Generate the enrollment proposal"
                                             icon="fa-file-text-o" title="Generate the student's enrollment proposal and open it in a new tab"
                                             column_invisible="parent.grade_round not in ('3', '4')"

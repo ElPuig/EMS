@@ -30502,7 +30502,6 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__can_mark_withdrawal_expected
 #: model:ir.model.fields,field_description:ems.field_res_users__can_mark_withdrawal_expected
-#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_mark_withdrawal_expected
 msgid "Can mark an expected withdrawal"
 msgstr "Puede marcar una baja prevista"
 
@@ -30512,8 +30511,6 @@ msgstr "Puede marcar una baja prevista"
 #: model:ir.model.fields,field_description:ems.field_res_users__withdrawal_expected
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__not_expected_reason__withdrawal
 #: code:addons/ems/models/contacts/contact.py:0
-#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__student_withdrawal_expected
-#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Expected withdrawal"
 msgstr "Baja prevista"
 
@@ -57754,11 +57751,6 @@ msgid "Gets the title"
 msgstr "Titula"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
-msgid "Mark the student's expected withdrawal"
-msgstr "Marca la baja prevista del alumno"
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_student__decision__next_course
 msgid "Moves up to the 2nd year"
 msgstr "Pasa a 2.º"
@@ -57949,5 +57941,5 @@ msgstr "La matrícula del alumno para el curso que se está matriculando, una ve
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__dropout
-msgid "The tutor knows the student is leaving the studies. The student still gets an enrollment proposal; the expected withdrawal is marked apart."
-msgstr "El tutor sabe que el alumno deja los estudios. El alumno igualmente recibe una propuesta de matrícula; la baja prevista se marca aparte."
+msgid "The tutor knows the student is leaving the studies. The student still gets an enrollment proposal; the withdrawal is processed as usual."
+msgstr "El tutor sabe que el alumno deja los estudios. El alumno igualmente recibe una propuesta de matrícula; la baja se tramita como siempre."

@@ -62,7 +62,7 @@ EMS proposes the decision from the grades when the minute is created and every t
 
 A student with no module graded gets no proposal. You can change the decision, but updating the grades again calculates the proposal again and replaces your choice.
 
-**Drops out** is a box apart: tick it when you know the student is leaving the studies. The student keeps their decision and their enrollment proposal. The row then shows the **Expected withdrawal** button: press it if you want to mark the student's expected withdrawal now (see [Expected withdrawal](withdrawal-expected.md)). EMS does not mark it on its own.
+**Drops out** is a box apart: tick it when you know the student is leaving the studies. The student keeps their decision and their enrollment proposal. It records nothing else: you process the withdrawal as usual (see [Expected withdrawal](withdrawal-expected.md)).
 
 ### The enrollment proposal
 

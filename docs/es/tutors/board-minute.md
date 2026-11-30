@@ -62,7 +62,7 @@ EMS propone la decisión a partir de las notas al crear el acta y cada vez que p
 
 Si el alumno no tiene ningún módulo evaluado, no se le propone nada. Puedes cambiar la decisión, pero al volver a actualizar las notas la propuesta se vuelve a calcular y sustituye lo que hayas elegido.
 
-**Abandona** es una casilla aparte: márcala cuando sepas que el alumno deja los estudios. El alumno conserva la decisión y la propuesta de matrícula. Entonces la fila muestra el botón **Baja prevista**: púlsalo si quieres marcar ya la baja prevista del alumno (ver [Baja prevista](withdrawal-expected.md)). EMS no la marca por su cuenta.
+**Abandona** es una casilla aparte: márcala cuando sepas que el alumno deja los estudios. El alumno conserva la decisión y la propuesta de matrícula. No registra nada más: la baja la tramitas como siempre (ver [Baja prevista](withdrawal-expected.md)).
 
 ### La propuesta de matrícula
 

@@ -1,7 +1,7 @@
 import re
 from datetime import date, timedelta
 
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase
 
 from .common import create_role_employee, create_role_user, next_student_id
@@ -281,17 +281,13 @@ class TestMinuteBoardDecisions(TransactionCase):
         with self.assertRaises(ValidationError):
             self.env['ems.board_settings_wizard'].with_user(self.head_of_studies).create({'promotion_rate': 120})
 
-    def test_dropout_offers_the_expected_withdrawal(self):
+    def test_dropout_is_a_mark_apart(self):
         line = self._board_line(self.final_session)
         line.dropout = True
-        # Dropping out is a mark apart: the decision, and so the enrollment proposal, stay.
-        self.assertEqual(line.decision, 'repeat')
-        self.assertTrue(line.with_user(self.tutor_user).can_mark_withdrawal_expected)
-        self.assertFalse(line.with_user(self.other_teacher_user).can_mark_withdrawal_expected)
-        action = line.with_user(self.tutor_user).action_mark_withdrawal_expected()
-        self.assertEqual(action['res_model'], 'ems.withdrawal_expected_wizard')
-        with self.assertRaises(UserError):
-            line.with_user(self.other_teacher_user).action_mark_withdrawal_expected()
+        # Not a decision: the decision, and so the enrollment proposal, stay; reading the grades
+        # again keeps the mark.
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual((line.decision, line.dropout), ('repeat', True))
 
     def test_academic_record_keeps_the_decision(self):
         self._board_line(self.final_session).decision = 'repeat'

@@ -98,22 +98,12 @@ class EmsMinuteBoardStudent(models.Model):
     ], help="A forecast in the 2nd evaluation; the decision in the 3rd evaluation and in the second sitting, which "
             "the enrollment proposal and the course transition use and the academic record keeps.")
     dropout = fields.Boolean(string="Drops out", help="The tutor knows the student is leaving the studies. The "
-                             "student still gets an enrollment proposal; the expected withdrawal is marked apart.")
+                             "student still gets an enrollment proposal; the withdrawal is processed as usual.")
     allowed_decisions = fields.Char(string="Allowed decisions", compute="_compute_allowed_decisions",
                                     help="The decisions this student's board offers, comma-separated (none in the 1st evaluation).")
     enrollment_order_id = fields.Many2one(string="Enrollment proposal", comodel_name="sale.order",
                                           compute="_compute_enrollment_order_id",
                                           help="The student's enrollment for the course being enrolled in, once proposed.")
-    student_withdrawal_expected = fields.Boolean(related="student_id.withdrawal_expected")
-    can_mark_withdrawal_expected = fields.Boolean(string="Can mark an expected withdrawal", compute="_compute_can_mark_withdrawal_expected")
-
-    @api.depends("student_id")
-    @api.depends_context("uid")
-    def _compute_can_mark_withdrawal_expected(self):
-        """The student's own permission (their tutor and the chain above, whoever registers exits):
-        the minute's other writers do not get the button."""
-        for line in self:
-            line.can_mark_withdrawal_expected = line.student_id.can_mark_withdrawal_expected
 
     @api.depends("student_id")
     def _compute_enrollment_order_id(self):
@@ -163,12 +153,6 @@ class EmsMinuteBoardStudent(models.Model):
         for line in lines.sorted(lambda line: line.minute_id.grade_round):
             decisions[line.student_id.id] = line
         return decisions
-
-    def action_mark_withdrawal_expected(self):
-        """The student's "Expected withdrawal" (issue #881): offered when the tutor marks that the
-        student drops out. The student's own action, with its own permission check."""
-        self.ensure_one()
-        return self.student_id.action_withdrawal_expected_wizard()
 
     def action_board_enrollment_proposal(self):
         """The student's enrollment proposal for the next course, generated from the board's

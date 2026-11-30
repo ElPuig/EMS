@@ -72,10 +72,8 @@ The study's last course is the group's course when no group of the same study ha
 `ems_selection_allowed` dropdown, and `_check_decision` refuses any other value on the server.
 
 `dropout` ("Drops out") is the tutor's mark that the student is leaving the studies (developer): it is not
-a decision, so the student keeps a decision and still gets an enrollment proposal. Ticked, the row shows a
-button that opens the student's own "Expected withdrawal" wizard
-(`res.partner.action_withdrawal_expected_wizard`, with its permission check): nothing is marked
-automatically.
+a decision, so the student keeps a decision and still gets an enrollment proposal. It records nothing
+else: the tutor processes the withdrawal as usual (developer, 2026-11-30).
 
 The decision is **proposed** by `_ems_board_propose_decisions`, run at the end of
 `action_board_refresh_grades` (so on creation and on every refresh, replacing whatever the tutor chose, by

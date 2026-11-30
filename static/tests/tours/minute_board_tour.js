@@ -48,7 +48,7 @@ registry.category("web_tour.tours").add("ems_minute_board", {
 
 // Issue #881: in the second sitting's minute the dropdown offers only that round's decisions; a
 // student who repeats gets the button that generates the enrollment proposal (one who gets the
-// title does not), and marking that a student drops out offers the expected withdrawal.
+// title does not); the tutor can mark that a student drops out, and cannot remove a student.
 const BOARD_ROW = ".o_form_view div[name='block_board_students'] .o_data_row";
 registry.category("web_tour.tours").add("ems_minute_board_decision", {
     test: true,
@@ -85,8 +85,8 @@ registry.category("web_tour.tours").add("ems_minute_board_decision", {
             run: "click",
         },
         {
-            trigger: `${BOARD_ROW} button[name='action_mark_withdrawal_expected']`,
-            content: "The expected withdrawal is offered",
+            trigger: `${BOARD_ROW}:not(:has(.o_list_record_remove))`,
+            content: "The students cannot be removed from the minute",
         },
         {
             trigger: ".o_form_view .o_form_button_save",

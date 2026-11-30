@@ -15,6 +15,31 @@ UNJUSTIFIED_THRESHOLD = 0.05
 BOARD_KINDS = ("board_difficulties", "board_statistics", "board_students")
 
 
+# The four areas of the group's difficulties, as in the tutor's spreadsheet.
+DIFFICULTY_AREAS = [
+    ("a", "A. Prior knowledge and basic competences"),
+    ("b", "B. Expectations and interests"),
+    ("c", "C. Study techniques and habits"),
+    ("d", "D. Behaviour"),
+]
+
+
+class EmsMinuteBoardDifficultyDefault(models.Model):
+    """The texts a new evaluation board minute starts with for each difficulty area (developer,
+    issue #880): the tests and the teaching team's objectives the tutor's spreadsheet came with.
+    The centre's data (data/custom), maintained by the Head of Studies; each minute keeps its own
+    copy, which the tutor adapts."""
+    _name = "ems.minute.board.difficulty.default"
+    _description = "Default texts of an evaluation board's difficulty area."
+    _order = "area"
+    _rec_name = "area"
+    _sql_constraints = [("area_unique", "unique(area)", "Each difficulty area has a single set of default texts.")]
+
+    area = fields.Selection(string="Difficulty", required=True, selection=DIFFICULTY_AREAS)
+    tests = fields.Text(string="Tests")
+    objectives = fields.Text(string="Teaching team's objectives")
+
+
 class EmsMinuteBoardDifficulty(models.Model):
     """One of the four areas of the group's difficulties an evaluation board reviews (issue #880),
     as in the tutor's spreadsheet: how they were detected, the group's diagnosis, the teaching
@@ -24,12 +49,7 @@ class EmsMinuteBoardDifficulty(models.Model):
     _order = "minute_id, area"
 
     minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete="cascade", index=True)
-    area = fields.Selection(string="Difficulty", required=True, selection=[
-        ("a", "A. Prior knowledge and basic competences"),
-        ("b", "B. Expectations and interests"),
-        ("c", "C. Study techniques and habits"),
-        ("d", "D. Behaviour"),
-    ])
+    area = fields.Selection(string="Difficulty", required=True, selection=DIFFICULTY_AREAS)
     tests = fields.Text(string="Tests", help="How the difficulty was detected: an initial questionnaire, an interview, observation...")
     # A rating, as in the tutor's spreadsheet (developer, issue #880): the column stays narrow.
     diagnosis = fields.Selection(string="Group result or diagnosis", selection=[
@@ -114,6 +134,12 @@ class EmsMinute(models.Model):
             return self.browse()
         Minute = self.sudo()
         created = Minute
+        defaults = {default.area: default for default in self.env["ems.minute.board.difficulty.default"].sudo().search([])}
+        difficulties = [(0, 0, {
+            "area": area,
+            "tests": defaults[area].tests if area in defaults else False,
+            "objectives": defaults[area].objectives if area in defaults else False,
+        }) for area, _label in DIFFICULTY_AREAS]
         for group, grade_round in {(session.group_id, session.round) for session in sessions}:
             if Minute.search_count([("type_id", "=", board_type.id), ("group_id", "=", group.id),
                                     ("grade_round", "=", grade_round)]):
@@ -124,7 +150,7 @@ class EmsMinute(models.Model):
                 "group_id": group.id,
                 "grade_round": grade_round,
                 "redactor_employee_id": tutor.id or False,
-                "board_difficulty_ids": [(0, 0, {"area": area}) for area in ("a", "b", "c", "d")],
+                "board_difficulty_ids": difficulties,
             })
             minute._ems_board_prefill()
             created |= minute

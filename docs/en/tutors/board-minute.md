@@ -26,7 +26,7 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 ## What it already contains
 
 - **Attendance**: the group's teaching team, as in a teaching team minute.
-- **Group difficulties**: the four areas (A. Prior knowledge and basic competences, B. Expectations and interests, C. Study techniques and habits, D. Behaviour), for you to fill in.
+- **Group difficulties**: the four areas (A. Prior knowledge and basic competences, B. Expectations and interests, C. Study techniques and habits, D. Behaviour), with the centre's usual **Tests** and **Teaching team's objectives** already written, for you to adapt to the group and complete the rest.
 - **Statistics**, calculated over the term (from the previous board, or from the start of the course): the students who withdrew, with the reason registered; how many students missed more than 25% of their hours; and how many have unjustified absences above 5% of their hours. They are calculated once, when the minute is created: correct them if needed.
 - **Students**: every student you tutor, with the **Outcomes passed** and **Outcomes evaluated** in this evaluation, from the grades. The table's footer shows the group's total, and **Statistics** shows the group's **Outcomes passed**, **Outcomes evaluated** and **Outcomes passed (%)**, always in step with the table.
 

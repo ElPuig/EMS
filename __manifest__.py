@@ -245,6 +245,7 @@
             'views/planning_grading/grading/menu.xml',
             'views/planning_grading/grading/wizard.xml',
             'views/planning_grading/grading/claim.xml',
+            'views/planning_grading/grading/board_difficulty_default.xml',
             'views/planning_grading/grading/import_wizard.xml',
             'views/planning_grading/grading/em_wizard.xml',
             'views/planning_grading/grading/year_record/grade_review_wizard.xml',
@@ -615,6 +616,7 @@
         'data/custom/quality/ems.minute.section.csv',
         'data/custom/quality/ems.minute.type.csv',
         'data/custom/quality/ems.minute.type.section.csv',
+        'data/custom/quality/ems.minute.board.difficulty.default.csv',
 
         # Teacher's data (teaching = subject x teacher x group)
         #'data/custom/hr.employee.csv',        

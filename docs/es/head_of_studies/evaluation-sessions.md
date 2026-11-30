@@ -99,6 +99,8 @@ Durante el plazo de reclamaciones, el alumnado puede reclamar una nota publicada
 
 Los motivos que eligen el profesorado y los tutores al denegar una reclamación están en **Gestión de evaluaciones → Motivos de denegación de reclamaciones**: puedes añadir, cambiar el nombre y el orden, y archivar los que no uses. Marca **Pide detalles** en un motivo que necesite una explicación, como **Otros**.
 
+Los textos con los que empieza cada acta de junta de evaluación nueva en **Dificultades del grupo** (las **Pruebas** y los **Objetivos del equipo docente** de cada área) están en **Gestión de evaluaciones → Textos por defecto de la junta**. Si los cambias, las actas nuevas los toman; las que ya existen conservan los suyos, que el tutor adapta a cada grupo.
+
 ---
 
 [← Volver al índice del jefe de estudios](index.md)

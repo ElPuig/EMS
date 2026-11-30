@@ -51,6 +51,17 @@ class TestMinuteBoard(TransactionCase):
         self.assertIn(f'<td>{minute.board_outcomes_passed} / {minute.board_outcomes_evaluated} (', html)
         self.assertNotIn('Comment for the family', html)
 
+    def test_difficulties_start_with_the_default_texts(self):
+        Default = self.env['ems.minute.board.difficulty.default']
+        default = Default.search([('area', '=', 'b')]) or Default.create({'area': 'b'})
+        default.write({'tests': 'Default tests', 'objectives': 'Default objectives'})
+        minute = self._to_board()
+        area_b = minute.board_difficulty_ids.filtered(lambda line: line.area == 'b')
+        self.assertEqual((area_b.tests, area_b.objectives), ('Default tests', 'Default objectives'))
+        # Each minute keeps its own copy.
+        default.tests = 'Changed later'
+        self.assertEqual(area_b.tests, 'Default tests')
+
     def test_group_outcome_totals_follow_the_students(self):
         minute = self._to_board()
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)

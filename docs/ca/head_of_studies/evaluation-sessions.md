@@ -99,6 +99,8 @@ Durant el termini de reclamacions, l'alumnat pot reclamar una nota publicada des
 
 Els motius que trien el professorat i els tutors en denegar una reclamació són a **Gestió d'avaluacions → Motius de denegació de reclamacions**: en pots afegir, canviar el nom i l'ordre, i arxivar els que no facis servir. Marca **Demana detalls** en un motiu que necessiti una explicació, com **Altres**.
 
+Els textos amb què comença cada acta de junta d'avaluació nova a **Dificultats del grup** (les **Proves** i els **Objectius de l'equip docent** de cada àrea) són a **Gestió d'avaluacions → Textos per defecte de la junta**. Si els canvies, les actes noves els agafen; les que ja existeixen conserven els seus, que el tutor adapta a cada grup.
+
 ---
 
 [← Tornar a l'índex del cap d'estudis](index.md)

@@ -62,8 +62,10 @@ the published and final ones: the comment appears with the grades, never before.
 
 ## Access
 
-The two line models have the minutes' lines' access (teachers, secretary, quality administrator and
-academic administrator), narrowed by record rules that repeat, through `minute_id`, the minute's own
+The two line models are read and written by teachers, the secretary, the quality administrator and the
+academic administrator; only the two administrators create or delete them (developer, 2026-11-30): EMS
+fills the four difficulty areas and the group's students when it creates the minute (with sudo), and the
+lists offer neither "add" nor "delete". Reading and writing are narrowed by record rules that repeat, through `minute_id`, the minute's own
 read and write rules (`security/rules/quality.xml`). Repeated on purpose: a record rule's domain is
 evaluated without the related model's rules, so `('minute_id.id', '!=', False)` would let any teacher
 read every student comment.

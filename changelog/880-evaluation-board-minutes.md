@@ -8,3 +8,7 @@
 - The difficulties table mirrors the spreadsheet: the group result is an M/R/B/MB rating and the priority a High/Medium/Low choice, both in narrow columns with wrapped titles, and the tests and the teaching team's objectives start with the centre's usual texts, which the Head of Studies maintains in Evaluation management > Evaluation board default texts (each minute keeps its own copy).
 - The students' table ends with the group's totals (outcomes passed and evaluated, and the pass rate), also shown in the statistics.
 - The minute's PDF prints the difficulties, the statistics (with the group's outcome totals) and the teaching team's comments, never the comments for the families.
+
+## Board minute: students and difficulties cannot be added or removed:
+
+- The students and the four difficulty areas are filled by EMS when it creates the minute: the lists no longer offer "delete", and teachers and the secretary have no create or delete right on those lines (only the administrators keep them).

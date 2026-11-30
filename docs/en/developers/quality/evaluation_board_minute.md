@@ -84,7 +84,7 @@ every refresh, replacing whatever the tutor chose, by the developer's decision):
 course `graduate` with no failed module, `repeat` otherwise; before it `promote` when the hours
 (`ems.subject.total_hours`) of the passed modules reach `res.company.ems_board_promotion_rate` percent of
 the hours of the student's modules (convalidated ones count as passed), `repeat` otherwise; with the failed
-modules as `recommended_subject_ids`. The rate (60 by default) is set by the Head of Studies in
+modules as `recommended_subject_ids`. A student with no module graded in the course gets no proposal. The rate (60 by default) is set by the Head of Studies in
 `ems.board_settings_wizard` (Evaluation management → Evaluation board settings), a dialog that writes the
 company with sudo after `_ems_user_manages_sessions()`, since the general Settings are the administrators'
 alone. Two searches for the minute (`_ems_board_subjects`).

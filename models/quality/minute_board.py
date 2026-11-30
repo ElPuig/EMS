@@ -296,7 +296,11 @@ class EmsMinute(models.Model):
             last_course = minute._ems_board_last_course()
             subjects = minute._ems_board_subjects(lines.student_id)
             for line in lines:
-                passed, failed = subjects.get(line.student_id.id, (self.env["ems.subject"], self.env["ems.subject"]))
+                if line.student_id.id not in subjects:
+                    # No module graded in the course: nothing to propose from.
+                    line.write({"decision": False, "recommended_subject_ids": [(5, 0, 0)]})
+                    continue
+                passed, failed = subjects[line.student_id.id]
                 if last_course:
                     decision = "repeat" if failed else "graduate"
                 else:

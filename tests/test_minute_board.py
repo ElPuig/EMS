@@ -206,6 +206,12 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.assertEqual(line.decision, 'graduate')
         self.assertFalse(line.recommended_subject_ids)
 
+    def test_no_proposal_without_grades(self):
+        self.final_session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student).sudo().unlink()
+        self.line1.sudo().unlink()
+        self.line2.sudo().unlink()
+        self.assertFalse(self._board_line(self.final_session).decision)
+
     def test_promotion_proposed_from_the_hours_passed(self):
         self._second_year()
         self.subject.sudo().internal_hours = 60

@@ -41,6 +41,8 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 3. Si les notes han canviat durant la junta, prem **Actualitza els RA a partir de les notes**.
 4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i prem **Enviar a aprovar**.
 
+El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Treballa** i els dos comentaris.
+
 ---
 
 ## Què veuen les famílies

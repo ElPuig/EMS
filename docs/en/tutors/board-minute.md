@@ -41,6 +41,8 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 3. If grades changed during the board, press **Update the outcomes from the grades**.
 4. Add the agreements and the follow-up of earlier ones, as in any minute, and press **Send for approval**.
 
+The minute's PDF includes everything recorded for each student: outcomes, **Works** and both comments.
+
 ---
 
 ## What the families see

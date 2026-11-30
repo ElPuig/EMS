@@ -30,7 +30,8 @@ sequenceDiagram
 
 `board_kinds` (non-stored) says which of the three the minute's type has: the form shows each block,
 and `grade_round`, only then. The PDF (`reports/minute_report.xml`) prints the difficulties, the
-statistics and the teaching team's comments; never the family comments.
+statistics and everything recorded per student (outcomes, works, the teaching team's comments and the
+family comment): the minute records the whole board (developer, 2026-11-30).
 
 ## Creation
 

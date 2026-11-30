@@ -252,11 +252,13 @@ class EmsGradeClaim(models.Model):
         return self.env["res.users"]
 
     def _ems_sync_answer_task(self):
-        # A quiet task (the daily summary tells its owner), due on the last day of the claims period.
+        # A quiet task (the daily summary tells its owner), due the day the instance reaches them:
+        # Odoo's activity counter only counts what is due today or overdue, and a claim is to be
+        # answered at once, not at the end of the claims period. Called when the claim is filed,
+        # taken to the tutor or answered, so "today" is that day.
+        today = self.env["ems.datetime_utils"].get_local_today()
         for claim in self.sudo():
-            deadline = max(claim.session_id.claim_date_to or claim.create_date.date(),
-                           self.env["ems.datetime_utils"].get_local_today())
-            claim._ems_sync_user_tasks(self.env.ref(ANSWER_TASK), claim._ems_answer_users(), deadline,
+            claim._ems_sync_user_tasks(self.env.ref(ANSWER_TASK), claim._ems_answer_users(), today,
                                        done=claim.state not in PENDING_STATES)
 
     def ems_accept(self, new_score):

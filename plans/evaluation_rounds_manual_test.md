@@ -138,6 +138,10 @@ comes first. C2-C9 (3rd evaluation and second sitting) are deferred and can be f
   **Asked** by Juan after C1b: the page mixed every evaluation and the claim form offered the 1st evaluation's
   grades while the 2nd was the last published. Fixed in #879 (374f2445, 6100db0a): server and portal.
   **Added** (Juan): each answer says who gave it, "Professor/a (Fernando Porrino): ..." (#879, d5f55ad3).
+  **FAIL:** the 2nd evaluation offered RAs already graded (and even claimed) in the 1st, e.g. 0490 RA3 (4).
+  Fixed (Juan's rule): what an earlier evaluation graded is not claimable again, only what the new one grades
+  for the first time (#879, 5cc7f920).
+  **Changed** (Juan): the grades PDF prints every evaluation on its own page, with its claims (#879).
 - [ ] **C2 3rd evaluation board.** *(deferred)* Tutor opens the 3rd evaluation minute. *Expected:* column "Decisió de la
   junta" with only **Titula / Repeteix** (last course); **Titula** proposed for the three who passed
   everything, nothing for the rest (they go to the second sitting); RA counts of the 3rd evaluation; no

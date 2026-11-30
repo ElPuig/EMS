@@ -143,6 +143,8 @@ Podéis reclamar cada resultado de aprendizaje evaluado en esa evaluación y, cu
 2. Explicad **qué no cuadra con el cálculo compartido**.
 3. Pulsad **Enviar la reclamación**.
 
+![El bloque de reclamaciones de la evaluación actual en el portal](../../assets/families/reclamacions-portal.png)
+
 El profesor la responde y recibís un correo con la respuesta. La fila de la reclamación muestra cada respuesta con quién la ha dado. Si la deniega y la nota sigue sin cuadrar, la fila de la reclamación muestra un cuadro para **llevarla al tutor**, hasta la fecha que indica: explicad por qué y pulsad **Llevarla al tutor**. La respuesta del tutor cierra la reclamación. Cuando se publica una nueva evaluación, las reclamaciones quedan bajo su evaluación, en **Evaluaciones anteriores**.
 
 Las reclamaciones de un alumno menor de edad las presenta la familia; un alumno mayor de edad las presenta él mismo, y también su familia si ha autorizado compartir con ella la información.

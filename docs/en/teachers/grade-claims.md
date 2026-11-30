@@ -27,11 +27,16 @@ The list opens with the **Pending** filter. A new claim is also a task in your d
 
 You see the claims of your subjects and, if you are a tutor, those of the students you tutor.
 
+![The list of grade claims](../../assets/teachers/reclamacions-01-llista.png)
+
 ---
 
 ## Answering a claim
 
 1. Open the claim. It shows the student, the subject, the learning outcome (or the final grade), the grade when it was claimed and **what does not match**, in the student's words.
+
+   ![A grade claim's form](../../assets/teachers/reclamacions-02-fitxa.png)
+
 2. Open **Actions** and choose:
    - **Accept**: type the **Corrected grade** and press **Confirm**. EMS writes it in the evaluation session; nothing else of the session can be modified. For a claim about the **final grade**, the corrected grade replaces the subject's centre grade (*Override Internal*).
    - **Deny**: choose the **Reason** and, if you want, add **Details**. The reason **Others** requires details. Press **Confirm**.

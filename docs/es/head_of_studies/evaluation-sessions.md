@@ -35,7 +35,7 @@ Las sesiones están en **Planificación y calificación → Calificaciones → E
 
 1. Abre **Crear sesiones de evaluación**.
 2. Elige el **Modo**: **Por estudio** (uno o más estudios) o **Por nivel** (todos los estudios de un nivel), y selecciónalos.
-3. La **Evaluación** ya aparece rellenada: la siguiente a la última creada para esos estudios. La cuarta es la **evaluación extraordinaria**.
+3. La **Evaluación** ya aparece rellenada: la siguiente a la última creada para esos estudios. La cuarta es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación), y un módulo que no tiene pendiente nadie no tiene sesión.
 4. Rellena **Reclamaciones desde** y **Reclamaciones hasta**: los días en que el alumnado puede reclamar una nota una vez publicada. Las dos fechas son obligatorias.
 5. Pulsa **Crear sesiones**.
 
@@ -101,7 +101,7 @@ Los motivos que eligen el profesorado y los tutores al denegar una reclamación 
 
 Los textos con los que empieza cada acta de junta de evaluación nueva en **Dificultades del grupo** (las **Pruebas** y los **Objetivos del equipo docente** de cada área) están en **Gestión de evaluaciones → Textos por defecto de la junta**. Si los cambias, las actas nuevas los toman; las que ya existen conservan los suyos, que el tutor adapta a cada grupo.
 
-En **Gestión de evaluaciones → Ajustes de la junta de evaluación** está el porcentaje de **Horas aprobadas para promocionar** (por defecto, el 60%): en la junta de evaluación extraordinaria, EMS propone que un alumno de un curso que no es el último promocione cuando las horas de los módulos que ha aprobado llegan a este porcentaje de las horas de sus módulos, y que repita si no llegan.
+En **Gestión de evaluaciones → Ajustes de la junta de evaluación** está el porcentaje de **Horas aprobadas para promocionar** (por defecto, el 60%): en la junta de la segunda convocatoria, EMS propone que un alumno de un curso que no es el último promocione cuando las horas de los módulos que ha aprobado llegan a este porcentaje de las horas de sus módulos, y que repita si no llegan.
 
 ---
 

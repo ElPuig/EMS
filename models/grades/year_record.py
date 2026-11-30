@@ -61,14 +61,14 @@ class EmsStudentYearRecord(models.Model):
         ('repeating', 'Repeating'),
         ('withdrawn', 'Withdrawn'),
     ])
-    # The extraordinary evaluation board's decision (issue #881), copied when the record is generated.
+    # The evaluation board's decision (issue #881: the second sitting's, or the 3rd evaluation's),
+    # copied when the record is generated.
     # Independent of academic_result, which comes from the destination enrollment and the grades.
     board_decision = fields.Selection(string="Board decision", selection=[
         ('promote', 'Promotes'),
         ('graduate', 'Gets the title'),
         ('repeat', 'Repeats'),
-        ('dropout', 'Drops out'),
-    ], help="What the extraordinary evaluation board decided for the student that course.")
+    ], help="What the evaluation board decided for the student that course.")
     # Whether the title was obtained this course. Per record (= per study·course):
     # has_graduated alone is a global, permanent mark that does not say which
     # study/course granted the title. Independent of academic_result: a student can

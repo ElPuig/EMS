@@ -35,9 +35,8 @@ class EmsEnrollmentProposalWizard(models.TransientModel):
 
     board_decision_info = fields.Char(
         string='Evaluation board', compute='_compute_board_decision_info',
-        help="The extraordinary evaluation board's decisions for the selected students: a student who repeats "
-             "is enrolled only in the recommended modules; one who promotes gets the next course's template plus "
-             "the recommended modules it lacks.")
+        help="The evaluation board's decisions for the selected students: a student who repeats is enrolled "
+             "only in the modules pending; one who promotes gets the next course's template plus the modules pending.")
 
     @api.depends('student_ids')
     def _compute_board_decision_info(self):
@@ -50,7 +49,7 @@ class EmsEnrollmentProposalWizard(models.TransientModel):
 
     @api.model
     def _ems_board_decisions(self, students):
-        """{student id: board line} with the decision of this course's extraordinary evaluation board."""
+        """{student id: board line} with this course's evaluation board decision (3rd evaluation or second sitting)."""
         course = self.env.company.current_course_id
         if not students or not course:
             return {}
@@ -114,7 +113,7 @@ class EmsEnrollmentProposalWizard(models.TransientModel):
             target = templates.filtered(
                 lambda t: t.study_year == int(next(iter(courses))))[:1]
         if not target:
-            # The extraordinary evaluation board's decision (issue #881): the same course's template
+            # The evaluation board's decision (issue #881): the same course's template
             # for those who repeat, the next one's for those who promote, when they all agree.
             decisions = self._ems_board_decisions(students)
             years = {self._ems_board_target_year(student, decisions.get(student.id)) for student in students}
@@ -223,23 +222,40 @@ class EmsEnrollmentProposalWizard(models.TransientModel):
         return matches if len(matches) == 1 else Group
 
     def _ems_apply_board_recommendation(self, order, student, line):
-        """The board's recommended enrollment (issue #881), when the template is the course the board
-        sends the student to: a student who repeats keeps only the recommended modules (plus the
-        tutorship and the non-module lines, such as the fee); one who promotes keeps the next course's
-        template. Either way, a recommended module the template lacks is added."""
+        """The board's enrollment (issue #881), when the template is the course the board sends the
+        student to: a student who repeats keeps only the modules pending (plus the tutorship and the
+        non-module lines, such as the fee); one who promotes keeps the next course's template. Either
+        way, a pending module the template lacks is added. The teaching team adds whatever else the
+        student can take in the enrollment itself."""
         year = self._ems_board_target_year(student, line)
         if not year or year != self.template_id.study_year:
             return
-        recommended = line.recommended_subject_ids
+        pending = line.minute_id._ems_board_failed_subjects(student)[student.id]
         if line.decision == 'repeat':
             dropped = order.order_line.filtered(
                 lambda order_line: order_line.product_id.product_tmpl_id.ems_subject_ids
-                and not order_line.product_id.product_tmpl_id.ems_subject_ids & recommended
+                and not order_line.product_id.product_tmpl_id.ems_subject_ids & pending
                 and not any(order_line.product_id.product_tmpl_id.ems_subject_ids.mapped('is_tutorship')))
             order.order_line = [Command.unlink(order_line.id) for order_line in dropped]
-        # Both add what the template lacks: a module pending from an earlier course.
-        missing = recommended.product_id - order.order_line.product_id
+        missing = pending.product_id - order.order_line.product_id
         order.order_line = [Command.create({'product_id': product.id}) for product in missing]
+
+    @api.model
+    def _ems_enrollment_course(self):
+        """The course enrollments are being made for: the enrollment default, or the current one."""
+        Course = self.env['ems.course']
+        return Course.search([('is_enrollment_default', '=', True)], limit=1) \
+            or Course.search([('is_current', '=', True)], limit=1)
+
+    @api.model
+    def _ems_existing_enrollments(self, students):
+        """{student id: enrollment} the students already have for the course being enrolled in
+        (not cancelled). One search."""
+        course = self._ems_enrollment_course()
+        orders = self.env['sale.order'].search([
+            ('partner_id', 'in', students.ids), ('ems_course_id', '=', course.id),
+            ('state', '!=', 'cancel')], order='id desc')
+        return {order.partner_id.id: order for order in orders}
 
     def action_create_enrollments(self):
         self.ensure_one()
@@ -258,24 +274,13 @@ class EmsEnrollmentProposalWizard(models.TransientModel):
                     students=', '.join(crossing.mapped('name')),
                 ))
 
-        current_course = self.env['ems.course'].search(
-            [('is_enrollment_default', '=', True)], limit=1
-        )
-        if not current_course:
-            current_course = self.env['ems.course'].search(
-                [('is_current', '=', True)], limit=1
-            )
-
+        current_course = self._ems_enrollment_course()
         decisions = self._ems_board_decisions(self.student_ids)
+        existing = self._ems_existing_enrollments(self.student_ids)
         created = 0
         skipped = 0
         for student in self.student_ids:
-            existing = self.env['sale.order'].search([
-                ('partner_id', '=', student.id),
-                ('ems_course_id', '=', current_course.id if current_course else False),
-                ('state', 'not in', ['cancel']),
-            ], limit=1)
-            if existing:
+            if student.id in existing:
                 skipped += 1
                 continue
 

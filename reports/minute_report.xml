@@ -242,9 +242,7 @@
                                             <td t-out="board_student.evaluated_count"/>
                                             <td t-if="with_decision">
                                                 <span t-field="board_student.decision"/>
-                                                <t t-if="board_student.recommended_subject_ids">
-                                                    <br/><span t-out="', '.join(board_student.recommended_subject_ids.mapped('acronym'))"/>
-                                                </t>
+                                                <div t-if="board_student.dropout">Drops out</div>
                                             </td>
                                             <td t-out="board_student.comments or ''"/>
                                         </tr>

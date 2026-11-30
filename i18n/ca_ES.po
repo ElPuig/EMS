@@ -4411,6 +4411,7 @@ msgstr "Tràmit de matrícula {{ object.name }} curs {{ object.ems_course_id.nam
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact.py:0 model:ir.ui.menu,name:ems.menu_students_tutor model_terms:ir.ui.view,arch_db:ems.view_contact_list_tutor model_terms:ir.ui.view,arch_db:ems.view_applicant_list model_terms:ir.ui.view,arch_db:ems.view_enrollment_proposal_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__enrollment_order_id
 msgid "Enrollment proposal"
 msgstr "Propostes de matrícula"
 
@@ -56710,8 +56711,8 @@ msgstr "Estat de l'avaluació"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__4
-msgid "Extraordinary evaluation"
-msgstr "Avaluació extraordinària"
+msgid "Second sitting"
+msgstr "Segona convocatòria"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_session__claim_date_from
@@ -57675,25 +57676,13 @@ msgstr "Redacta l'acta de la junta d'avaluació"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/settings/course_transition_wizard.py:0
-msgid ""
-"%(count)s student(s) have an enrollment for the incoming course that does "
-"not match the extraordinary evaluation board's decision; the enrollment is "
-"what is applied: %(students)s."
-msgstr ""
-"%(count)s alumne(s) tenen una matrícula per al curs entrant que no "
-"coincideix amb la decisió de la junta d'avaluació extraordinària; s'aplica "
-"la matrícula: %(students)s."
+msgid "%(count)s student(s) have an enrollment for the incoming course that does not match the evaluation board's decision; the enrollment is what is applied: %(students)s."
+msgstr "%(count)s alumne(s) tenen una matrícula per al curs entrant que no coincideix amb la decisió de la junta d'avaluació; s'aplica la matrícula: %(students)s."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__decision
-msgid ""
-"A forecast in the 2nd and 3rd evaluations; the decision in the extraordinary"
-" evaluation, which the enrollment proposal and the course transition use and"
-" the academic record keeps."
-msgstr ""
-"Una previsió a la 2a i la 3a avaluació; la decisió a l'avaluació "
-"extraordinària, que fan servir la proposta de matrícula i la transició de "
-"curs i que guarda l'expedient."
+msgid "A forecast in the 2nd evaluation; the decision in the 3rd evaluation and in the second sitting, which the enrollment proposal and the course transition use and the academic record keeps."
+msgstr "Una previsió a la 2a avaluació; la decisió a la 3a avaluació i a la segona convocatòria, que fan servir la proposta de matrícula i la transició de curs i que guarda l'expedient."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__allowed_decisions
@@ -57713,8 +57702,8 @@ msgid "Can graduate"
 msgstr "Pot titular"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_student__decision__dropout
-#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__board_decision__dropout
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__dropout
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Drops out"
 msgstr "Abandona"
 
@@ -57751,11 +57740,6 @@ msgid "Promotes"
 msgstr "Promociona"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__recommended_subject_ids
-msgid "Recommended enrollment"
-msgstr "Matrícula recomanada"
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_student__decision__repeat
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__board_decision__repeat
 msgid "Repeats"
@@ -57780,37 +57764,13 @@ msgstr ""
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_enrollment_proposal_wizard__board_decision_info
-msgid ""
-"The extraordinary evaluation board's decisions for the selected students: a "
-"student who repeats is enrolled only in the recommended modules; one who "
-"promotes gets the next course's template plus the recommended modules it "
-"lacks."
-msgstr ""
-"Les decisions de la junta d'avaluació extraordinària per als alumnes "
-"seleccionats: un alumne que repeteix es matricula només dels mòduls "
-"recomanats; un que promociona rep la plantilla del curs següent més els "
-"mòduls recomanats que no hi són."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_minute_board_student__recommended_subject_ids
-msgid ""
-"The modules to enrol in again: filled with the failed ones when the board "
-"decides that the student promotes or repeats, and editable. The enrollment "
-"proposal adds them to the next course (promotes) or enrols only in them "
-"(repeats)."
-msgstr ""
-"Els mòduls dels quals s'ha de tornar a matricular: s'omplen amb els suspesos"
-" quan la junta decideix que l'alumne promociona o repeteix, i es poden "
-"editar. La proposta de matrícula els afegeix al curs següent (promociona) o "
-"matricula només d'aquests (repeteix)."
+msgid "The evaluation board's decisions for the selected students: a student who repeats is enrolled only in the modules pending; one who promotes gets the next course's template plus the modules pending."
+msgstr "Les decisions de la junta d'avaluació per als alumnes seleccionats: un alumne que repeteix es matricula només dels mòduls pendents; un que promociona rep la plantilla del curs següent més els mòduls pendents."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_student_year_record__board_decision
-msgid ""
-"What the extraordinary evaluation board decided for the student that course."
-msgstr ""
-"El que va decidir la junta d'avaluació extraordinària per a l'alumne aquell "
-"curs."
+msgid "What the evaluation board decided for the student that course."
+msgstr "El que va decidir la junta d'avaluació per a l'alumne aquell curs."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__diagnosis__poor
@@ -57906,11 +57866,53 @@ msgstr "Només el cap d'estudis o un administrador poden canviar els ajustos de 
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_board_settings_wizard__promotion_rate
-msgid "The extraordinary evaluation board proposes that a student of a course other than the study's last one promotes when the hours of the modules they passed reach this share of the hours of their modules, and that they repeat otherwise."
-msgstr "La junta d'avaluació extraordinària proposa que un alumne d'un curs que no és l'últim dels estudis promocioni quan les hores dels mòduls que ha aprovat arriben a aquest percentatge de les hores dels seus mòduls, i que repeteixi si no hi arriben."
+msgid "The second sitting's board proposes that a student of a course other than the study's last one promotes when the hours of the modules they passed reach this share of the hours of their modules, and that they repeat otherwise."
+msgstr "La junta de la segona convocatòria proposa que un alumne d'un curs que no és l'últim dels estudis promocioni quan les hores dels mòduls que ha aprovat arriben a aquest percentatge de les hores dels seus mòduls, i que repeteixi si no hi arriben."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/quality/board_settings_wizard.py:0
 msgid "The percentage must be between 0 and 100."
 msgstr "El percentatge ha d'estar entre 0 i 100."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "%(study)s has no enrollment template for course %(course)s."
+msgstr "%(study)s no té cap plantilla de matrícula per al curs %(course)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "Only a student who promotes or repeats gets an enrollment proposal."
+msgstr "Només es genera una proposta de matrícula per a un alumne que promociona o repeteix."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "Generate the enrollment proposal"
+msgstr "Genera la proposta de matrícula"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "Generate the student's enrollment proposal and open it in a new tab"
+msgstr "Genera la proposta de matrícula de l'alumne i obre-la en una pestanya nova"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "Open the enrollment proposal"
+msgstr "Obre la proposta de matrícula"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "Open the student's enrollment proposal in a new tab"
+msgstr "Obre la proposta de matrícula de l'alumne en una pestanya nova"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_board_student__enrollment_order_id
+msgid "The student's enrollment for the course being enrolled in, once proposed."
+msgstr "La matrícula de l'alumne per al curs que s'està matriculant, un cop proposada."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_board_student__dropout
+msgid "The tutor knows the student is leaving the studies. The student still gets an enrollment proposal; the expected withdrawal is marked apart."
+msgstr "El tutor sap que l'alumne deixa els estudis. L'alumne igualment rep una proposta de matrícula; la baixa prevista es marca a part."

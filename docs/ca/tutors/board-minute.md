@@ -29,7 +29,7 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 - **Assistència**: l'equip docent del grup, com en una acta d'equip docent.
 - **Dificultats del grup**: les quatre àrees (A. Coneixements previs i competències bàsiques, B. Expectatives i interessos, C. Tècniques i hàbits d'estudi, D. Comportament), amb les **Proves** i els **Objectius de l'equip docent** habituals del centre ja escrits, perquè els adaptis al grup i completis la resta.
 - **Dades estadístiques**, calculades sobre el trimestre (des de la junta anterior, o des de l'inici de curs): l'alumnat que ha causat baixa, amb el motiu registrat; quants alumnes falten més del 25% de les seves hores, i quants tenen faltes injustificades per sobre del 5% de les seves hores. Es calculen un cop, en crear l'acta: corregeix-les si cal.
-- **Alumnes**: tots els alumnes que tuteles, amb els **RA aprovats** i els **RA avaluats** en aquesta avaluació, a partir de les notes. Al peu de la taula hi ha el total del grup, i a **Dades estadístiques**, els **RA aprovats**, els **RA avaluats** i el **% de RA aprovats** de tot el grup, que segueixen sempre la taula.
+- **Alumnes**: tots els alumnes que tuteles (a la segona convocatòria, només els que s'hi presenten, és a dir, els que tenen algun mòdul pendent), amb els **RA aprovats** i els **RA avaluats** en aquesta avaluació, a partir de les notes. A la segona convocatòria només compta allò a què l'alumne s'ha presentat: un mòdul al qual no s'ha presentat no hi suma res. Al peu de la taula hi ha el total del grup, i a **Dades estadístiques**, els **RA aprovats**, els **RA avaluats** i el **% de RA aprovats** de tot el grup, que segueixen sempre la taula.
 
 ---
 
@@ -46,23 +46,34 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 
 ## Les decisions de la junta
 
+La 1a, la 2a i la 3a avaluació són l'avaluació contínua (la primera convocatòria del curs). A la segona convocatòria només hi arriben els alumnes que tenen algun mòdul pendent a la 3a avaluació, i només per als mòduls que tenen pendents.
+
 A partir de la 2a avaluació, la taula **Alumnes** té la columna **Decisió de la junta**. El desplegable només ofereix les opcions d'aquella avaluació:
 
 | Avaluació | Opcions |
 |---|---|
-| 2a i 3a | Una previsió: **Possible repetidor**, **Passa a 2n** (a l'últim curs de l'estudi, **Pot titular**) o **Abandona**. |
-| Extraordinària (2a convocatòria) | La decisió: **Promociona** (a l'últim curs de l'estudi, **Titula**), **Repeteix** o **Abandona**. |
+| 2a | Una previsió: **Possible repetidor** o **Passa a 2n** (a l'últim curs de l'estudi, **Pot titular**). |
+| 3a i segona convocatòria | La decisió: **Promociona** (a l'últim curs de l'estudi, **Titula**) o **Repeteix**. |
 
-- A l'avaluació extraordinària, EMS proposa la decisió a partir de les notes, en crear l'acta i cada cop que prems **Actualitza els RA a partir de les notes**: a l'últim curs de l'estudi, **Titula** si l'alumne ho té tot aprovat i **Repeteix** si no; als altres cursos, **Promociona** si les hores dels mòduls aprovats arriben al percentatge que fixa el cap d'estudis (per defecte, el 60%) i **Repeteix** si no. Si l'alumne no té cap mòdul avaluat, no en proposa cap. Pots canviar-la, però en tornar a actualitzar les notes la proposta es torna a calcular i substitueix el que hagis triat, també **Abandona**.
-- Quan tries **Promociona** o **Repeteix**, la columna **Matrícula recomanada** s'omple amb els mòduls que l'alumne té suspesos. Treu-ne o afegeix-ne si la junta acorda una matrícula diferent.
-- Quan tries **Abandona**, la fila mostra el botó **Baixa prevista**. Prem-lo si vols marcar ara la baixa prevista de l'alumne (vegeu [Baixa prevista](withdrawal-expected.md)). EMS no la marca pel seu compte.
+EMS proposa la decisió a partir de les notes en crear l'acta i cada cop que prems **Actualitza els RA a partir de les notes**:
 
-La decisió de l'avaluació extraordinària es fa servir després:
+- **3a avaluació:** només per als alumnes que ho tenen tot aprovat: **Titula** a l'últim curs de l'estudi, **Promociona** als altres cursos. La resta no tenen decisió: van a la segona convocatòria, on es decideix.
+- **Segona convocatòria:** a l'últim curs de l'estudi, **Titula** si l'alumne ho té tot aprovat i **Repeteix** si no; als altres cursos, **Promociona** si les hores dels mòduls aprovats arriben al percentatge que fixa el cap d'estudis (per defecte, el 60%) i **Repeteix** si no. Un mòdul al qual l'alumne no s'ha presentat continua pendent.
 
-- Quan proposes la matrícula de l'alumne (vegeu [Propostes de matrícula](propostes-matricula.md)), EMS suggereix la plantilla del curs on l'envia la decisió i ajusta els mòduls: un alumne que repeteix es matricula només dels mòduls recomanats, i un que promociona rep també els mòduls recomanats del curs anterior.
-- Queda a l'expedient acadèmic de l'alumne.
+Si l'alumne no té cap mòdul avaluat, no se li proposa res. Pots canviar la decisió, però en tornar a actualitzar les notes la proposta es torna a calcular i substitueix el que hagis triat.
 
-La decisió s'imprimeix al PDF de l'acta. No es mostra al portal.
+**Abandona** és una casella a part: marca-la quan sàpigues que l'alumne deixa els estudis. L'alumne conserva la decisió i la proposta de matrícula. Aleshores la fila mostra el botó **Baixa prevista**: prem-lo si vols marcar ara la baixa prevista de l'alumne (vegeu [Baixa prevista](withdrawal-expected.md)). EMS no la marca pel seu compte.
+
+### La proposta de matrícula
+
+A la 3a avaluació i a la segona convocatòria, un alumne que **Promociona** o **Repeteix** té a la seva fila el botó **Genera la proposta de matrícula**. Crea la matrícula de l'alumne per al curs següent i l'obre en una pestanya nova:
+
+- **Repeteix:** el mateix curs, només amb els mòduls pendents, més la tutoria i les quotes.
+- **Promociona:** tot el curs següent, més els mòduls pendents.
+
+A la matrícula que s'obre, l'equip docent hi afegeix els altres mòduls que l'alumne pot cursar el curs vinent. Un cop creada, el botó passa a ser **Obre la proposta de matrícula**. Les mateixes regles s'apliquen quan proposes la matrícula des de **Propostes de matrícula** (vegeu [Propostes de matrícula](propostes-matricula.md)).
+
+La decisió de l'última junta de l'alumne (la de la segona convocatòria, o la de la 3a avaluació si no hi ha arribat) queda a l'expedient acadèmic de l'alumne. S'imprimeix al PDF de l'acta, juntament amb **Abandona**. No es mostra al portal.
 
 ---
 

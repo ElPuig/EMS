@@ -531,8 +531,8 @@ class ems_course_transition_wizard(models.TransientModel):
         return warnings
 
     def _board_mismatches(self, order_index):
-        """Students whose enrollment for the incoming course contradicts the extraordinary
-        evaluation board's decision (issue #881). A warning, never a blocker: the confirmed
+        """Students whose enrollment for the incoming course contradicts the evaluation board's
+        decision (issue #881: the second sitting's, or the 3rd evaluation's). A warning, never a blocker: the confirmed
         enrollment is what the transition executes."""
         self.ensure_one()
         students = self._scope_students()
@@ -545,14 +545,13 @@ class ems_course_transition_wizard(models.TransientModel):
             group = student.main_group_id
             same_study = order and order.ems_study_id == group.study_id
             year = order and (order.ems_group_id.course or order.sale_order_template_id.study_year)
-            if decision == 'dropout' and order \
-                    or decision == 'repeat' and order and (not same_study or year and year != group.course) \
+            if decision == 'repeat' and order and (not same_study or year and year != group.course) \
                     or decision in ('promote', 'graduate') and same_study and year == group.course:
                 mismatched.append(f"{student.display_name} ({labels[decision]})")
         if not mismatched:
             return []
         return [_("%(count)s student(s) have an enrollment for the incoming course that does not match "
-                  "the extraordinary evaluation board's decision; the enrollment is what is applied: %(students)s.",
+                  "the evaluation board's decision; the enrollment is what is applied: %(students)s.",
                   count=len(mismatched), students=", ".join(mismatched[:10]))]
 
     def _as_html(self, messages):

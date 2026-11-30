@@ -4,9 +4,9 @@ from collections import defaultdict
 from datetime import date
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
-from ..grades.grade_session import grade_round_selection
+from ..grades.grade_session import SECOND_SITTING, grade_round_selection
 
 BOARD_TYPE_XMLID = "__import__.minute_type_board"
 WRITE_TASK = "ems.mail_activity_board_minute_write"
@@ -14,14 +14,16 @@ WRITE_TASK = "ems.mail_activity_board_minute_write"
 ABSENCE_THRESHOLD = 0.25
 UNJUSTIFIED_THRESHOLD = 0.05
 BOARD_KINDS = ("board_difficulties", "board_statistics", "board_students")
-FINAL_ROUND = "4"
-# What the board decides for each student (issue #881): a forecast in the 2nd and 3rd evaluations,
-# the decision in the extraordinary one (2a convocatòria). "Promotes" only exists before the
-# study's last course, "Gets the title" only in it.
-FORECASTS = ("repeat_risk", "next_course", "graduate_expected", "dropout")
-DECISIONS = ("promote", "graduate", "repeat", "dropout")
-# The decisions that come with a recommended enrollment: the modules to enrol in again.
-WITH_ENROLLMENT = ("promote", "repeat")
+FINAL_ROUND = SECOND_SITTING
+# What the board decides for each student (issue #881). The 1st, 2nd and 3rd evaluations are the
+# continuous evaluation (the course's first sitting) and the last round is the second sitting, which
+# only the students with something pending reach. The 2nd evaluation forecasts; the 3rd evaluation
+# and the second sitting decide. "Promotes" only exists before the study's last course, "Gets the
+# title" only in it. Dropping out is a separate mark: the student still gets an enrollment proposal.
+FORECAST_ROUND = "2"
+DECISION_ROUNDS = ("3", FINAL_ROUND)
+FORECASTS = ("repeat_risk", "next_course", "graduate_expected")
+DECISIONS = ("promote", "graduate", "repeat")
 
 
 # The four areas of the group's difficulties, as in the tutor's spreadsheet.
@@ -93,17 +95,15 @@ class EmsMinuteBoardStudent(models.Model):
         ("promote", "Promotes"),
         ("graduate", "Gets the title"),
         ("repeat", "Repeats"),
-        ("dropout", "Drops out"),
-    ], help="A forecast in the 2nd and 3rd evaluations; the decision in the extraordinary evaluation, which the "
-            "enrollment proposal and the course transition use and the academic record keeps.")
+    ], help="A forecast in the 2nd evaluation; the decision in the 3rd evaluation and in the second sitting, which "
+            "the enrollment proposal and the course transition use and the academic record keeps.")
+    dropout = fields.Boolean(string="Drops out", help="The tutor knows the student is leaving the studies. The "
+                             "student still gets an enrollment proposal; the expected withdrawal is marked apart.")
     allowed_decisions = fields.Char(string="Allowed decisions", compute="_compute_allowed_decisions",
                                     help="The decisions this student's board offers, comma-separated (none in the 1st evaluation).")
-    recommended_subject_ids = fields.Many2many(
-        string="Recommended enrollment", comodel_name="ems.subject", relation="ems_minute_board_student_subject_rel",
-        compute="_compute_recommended_subject_ids", store=True, readonly=False,
-        help="The modules to enrol in again: filled with the failed ones when the board decides that the student "
-             "promotes or repeats, and editable. The enrollment proposal adds them to the next course (promotes) or "
-             "enrols only in them (repeats).")
+    enrollment_order_id = fields.Many2one(string="Enrollment proposal", comodel_name="sale.order",
+                                          compute="_compute_enrollment_order_id",
+                                          help="The student's enrollment for the course being enrolled in, once proposed.")
     student_withdrawal_expected = fields.Boolean(related="student_id.withdrawal_expected")
     can_mark_withdrawal_expected = fields.Boolean(string="Can mark an expected withdrawal", compute="_compute_can_mark_withdrawal_expected")
 
@@ -115,28 +115,26 @@ class EmsMinuteBoardStudent(models.Model):
         for line in self:
             line.can_mark_withdrawal_expected = line.student_id.can_mark_withdrawal_expected
 
+    @api.depends("student_id")
+    def _compute_enrollment_order_id(self):
+        """The student's enrollment for the course being enrolled in, as the enrollment proposal
+        finds it. One search for the whole minute. sudo: only its id is read, opening it follows
+        the reader's own rights."""
+        wizard = self.env["ems.enrollment_proposal_wizard"]
+        orders = wizard.sudo()._ems_existing_enrollments(self.student_id) if self.student_id else {}
+        for line in self:
+            line.enrollment_order_id = orders.get(line.student_id.id, False)
+
     @api.depends("minute_id.grade_round", "minute_id.group_id")
     def _compute_allowed_decisions(self):
         for minute, lines in self.grouped("minute_id").items():
-            if minute.grade_round in ("2", "3"):
+            if minute.grade_round == FORECAST_ROUND:
                 options = [key for key in FORECASTS if key != ("next_course" if minute._ems_board_last_course() else "graduate_expected")]
-            elif minute.grade_round == FINAL_ROUND:
+            elif minute.grade_round in DECISION_ROUNDS:
                 options = [key for key in DECISIONS if key != ("promote" if minute._ems_board_last_course() else "graduate")]
             else:
                 options = []
             lines.allowed_decisions = ",".join(options)
-
-    @api.depends("decision")
-    def _compute_recommended_subject_ids(self):
-        """The modules failed in the course, when the decision comes with an enrollment; empty
-        otherwise. Recomputed only when the decision changes, so the tutor's edits stay. One
-        search per minute."""
-        for minute, lines in self.grouped("minute_id").items():
-            with_enrollment = lines.filtered(lambda line: line.decision in WITH_ENROLLMENT)
-            failed = minute._ems_board_failed_subjects(with_enrollment.student_id) if with_enrollment else {}
-            for line in lines:
-                line.recommended_subject_ids = failed.get(line.student_id.id, self.env["ems.subject"]) \
-                    if line in with_enrollment else False
 
     @api.constrains("decision")
     def _check_decision(self):
@@ -154,19 +152,48 @@ class EmsMinuteBoardStudent(models.Model):
 
     @api.model
     def _ems_final_decisions(self, students, course):
-        """{student id: board line} with the decision of the extraordinary evaluation board of
-        `course`: what the enrollment proposal, the course transition and the academic record read.
-        One search. sudo: the reader (the secretary) need not see the minute."""
+        """{student id: board line} with the board's decision of `course` (issue #881): the second
+        sitting's when the student reached it, the 3rd evaluation's otherwise. What the enrollment
+        proposal, the course transition and the academic record read. One search. sudo: the reader
+        (the secretary) need not see the minute."""
         lines = self.sudo().search([
             ("student_id", "in", students.ids), ("decision", "in", DECISIONS),
-            ("minute_id.grade_round", "=", FINAL_ROUND), ("minute_id.course_id", "=", course.id)])
-        return {line.student_id.id: line for line in lines}
+            ("minute_id.grade_round", "in", DECISION_ROUNDS), ("minute_id.course_id", "=", course.id)])
+        decisions = {}
+        for line in lines.sorted(lambda line: line.minute_id.grade_round):
+            decisions[line.student_id.id] = line
+        return decisions
 
     def action_mark_withdrawal_expected(self):
-        """The student's "Expected withdrawal" (issue #881): offered on a "Drops out" decision, for
-        the tutor to mark if they see fit. The student's own action, with its own permission check."""
+        """The student's "Expected withdrawal" (issue #881): offered when the tutor marks that the
+        student drops out. The student's own action, with its own permission check."""
         self.ensure_one()
         return self.student_id.action_withdrawal_expected_wizard()
+
+    def action_board_enrollment_proposal(self):
+        """The student's enrollment proposal for the next course, generated from the board's
+        decision (developer, issue #881) and opened in a new tab for the teaching team to complete:
+        the same course with only the pending modules when they repeat, the next course's template
+        plus the pending modules when they promote. An enrollment the student already has is opened
+        instead. Built by the enrollment proposal wizard, with the user's own rights."""
+        self.ensure_one()
+        order = self.enrollment_order_id
+        if not order:
+            if self.decision not in ("promote", "repeat"):
+                raise UserError(_("Only a student who promotes or repeats gets an enrollment proposal."))
+            student = self.student_id
+            wizard = self.env["ems.enrollment_proposal_wizard"].with_context(active_ids=student.ids).create({})
+            year = wizard._ems_board_target_year(student, self)
+            template = wizard.available_template_ids.filtered(lambda template: template.study_year == year)[:1]
+            if not template:
+                raise UserError(_("%(study)s has no enrollment template for course %(course)s.",
+                                  study=student.study_id.name, course=year))
+            wizard.template_id = template
+            wizard.action_create_enrollments()
+            self.invalidate_recordset(["enrollment_order_id"])
+            order = self.enrollment_order_id
+        return {"type": "ir.actions.act_url", "target": "new",
+                "url": f"/odoo/action-ems.action_ems_enrollments/{order.id}"}
 
 
 class EmsMinute(models.Model):
@@ -282,38 +309,43 @@ class EmsMinute(models.Model):
                                               in self._ems_board_subjects(students).items()})
 
     def _ems_board_propose_decisions(self):
-        """The extraordinary evaluation board's decision, proposed from the grades (developer, issue
-        #881), every time the grades are read (on creation and on request: the tutor's choice is
-        replaced too). In the study's last course: graduates with every module passed, repeats
-        otherwise. Before it: promotes when the hours of the passed modules reach the centre's
-        rate (res.company.ems_board_promotion_rate, 60% by default), repeats otherwise. With the
-        failed modules as the recommended enrollment. Two searches for the whole minute."""
+        """The board's decision, proposed from the grades (developer, issue #881) every time the
+        grades are read (on creation and on request: the tutor's choice is replaced too).
+        3rd evaluation: only for the students who passed every module, who finish the course: they
+        get the title in the study's last course and promote otherwise; the rest are decided by the
+        second sitting. Second sitting: in the last course, gets the title with every module passed
+        and repeats otherwise; before it, promotes when the hours of the passed modules reach the
+        centre's rate (res.company.ems_board_promotion_rate, 60% by default) and repeats otherwise.
+        Two searches for the whole minute."""
         rate = self.env.company.ems_board_promotion_rate
-        for minute in self.filtered(lambda minute: minute.grade_round == FINAL_ROUND):
+        for minute in self.filtered(lambda minute: minute.grade_round in DECISION_ROUNDS):
             lines = minute.board_student_ids
             if not lines:
                 continue
             last_course = minute._ems_board_last_course()
             subjects = minute._ems_board_subjects(lines.student_id)
             for line in lines:
-                if line.student_id.id not in subjects:
-                    # No module graded in the course: nothing to propose from.
-                    line.write({"decision": False, "recommended_subject_ids": [(5, 0, 0)]})
-                    continue
-                passed, failed = subjects[line.student_id.id]
-                if last_course:
-                    decision = "repeat" if failed else "graduate"
-                else:
+                decision = False
+                if line.student_id.id in subjects:
+                    passed, failed = subjects[line.student_id.id]
                     hours = sum((passed | failed).mapped("total_hours"))
                     passed_hours = sum(passed.mapped("total_hours"))
-                    decision = "promote" if not failed or (hours and passed_hours * 100 >= rate * hours) else "repeat"
-                line.write({"decision": decision, "recommended_subject_ids": [(6, 0, failed.ids)]})
+                    if not failed:
+                        decision = "graduate" if last_course else "promote"
+                    elif minute.grade_round == FINAL_ROUND:
+                        decision = "repeat" if last_course or not (hours and passed_hours * 100 >= rate * hours) else "promote"
+                line.decision = decision
 
     def _ems_board_students(self):
-        """The group's students: those it tutors (tutorship_group_id), the ones the board talks about."""
+        """The group's students: those it tutors (tutorship_group_id), the ones the board talks about.
+        The second sitting's board only those who reached it, with a grade line in its sessions."""
         self.ensure_one()
-        return self.env["res.partner"].sudo().search([
+        students = self.env["res.partner"].sudo().search([
             ("tutorship_group_id", "=", self.group_id.id), ("contact_type", "=", "student")])
+        if self.grade_round == FINAL_ROUND and students:
+            students = self.env["ems.grade_subject_line"].sudo().search([
+                ("student_id", "in", students.ids), ("grade_session_id.round", "=", FINAL_ROUND)]).student_id
+        return students
 
     def _ems_board_prefill(self):
         """Fill the students and the statistics, once: the tutor corrects them by hand afterwards

@@ -7,9 +7,11 @@ from odoo.exceptions import UserError, ValidationError
 from ..shared import base
 from psycopg2 import IntegrityError
 
-# The three ordinary evaluations and the extraordinary one (2a convocatòria), the last round:
-# it carries over the outcomes passed in the ordinary ones (issue #878).
-grade_round_selection = [("1", "1a"), ("2", "2a"), ("3", "3a"), ("4", "Extraordinary evaluation")]
+# The three evaluations of the continuous evaluation (the course's first sitting) and the second
+# sitting, the last round (issue #878): only the modules a student has not passed by then, with the
+# outcomes passed kept (issue #881).
+SECOND_SITTING = "4"
+grade_round_selection = [("1", "1a"), ("2", "2a"), ("3", "3a"), (SECOND_SITTING, "Second sitting")]
 grade_state_selection = [("open", "Open"), ("board", "Board"), ("published", "Published"), ("final", "Finalised")]
 # Fields only the Head of Studies (or an administrator) may change on a session: its place in the
 # evaluation calendar and what teachers may do in it (issue #878).
@@ -164,6 +166,8 @@ class EmsGradeSession(models.Model):
         one student at a time made each write recompute the whole session (issue #878)."""
         self.ensure_one()
         students = students - self.grade_subject_line_ids.student_id
+        if self.round == SECOND_SITTING:
+            students -= self._ems_students_passed_before(students)
         if not students:
             return
 
@@ -190,6 +194,10 @@ class EmsGradeSession(models.Model):
                 if key not in best_round or line_round > best_round[key]:
                     best_round[key] = line_round
                     previous_scores[key] = line.score
+            if self.round == SECOND_SITTING:
+                # A failed outcome is graded again from scratch: one the student does not sit stays
+                # unscored, and the board counts only what was sat (developer, issue #881).
+                previous_scores = {key: score for key, score in previous_scores.items() if score >= 5}
 
         outcome_cmds = []
         subject_cmds = []
@@ -213,6 +221,17 @@ class EmsGradeSession(models.Model):
                 "convalidation_grade": convalidation_grade or 0,
             }))
         self.write({"grade_subject_line_ids": subject_cmds, "grade_outcome_line_ids": outcome_cmds})
+
+    def _ems_students_passed_before(self, students):
+        """Those of `students` who passed this session's subject before its round (a convalidated
+        subject counts as passed), by the academic record's rule: they do not sit the second
+        sitting of it. Two searches."""
+        self.ensure_one()
+        domain = [("student_id", "in", students.ids), ("grade_session_id.subject_id", "=", self.subject_id.id),
+                  ("grade_session_id.round", "<", self.round)]
+        passed = self.env["ems.grade_outcome_line"].sudo().search(domain)._ems_subjects_passed()
+        convalidated = self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)]).student_id
+        return students.filtered(lambda student: passed.get((student.id, self.subject_id.id)) or student in convalidated)
 
     @api.model
     def _ems_has_scored_grades(self, student_id, group_id, subject_id):

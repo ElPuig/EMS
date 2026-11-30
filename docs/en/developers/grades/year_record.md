@@ -67,7 +67,7 @@ flowchart LR
   - graduated that course (`has_graduated` + `exit_course_id` = course) → `full` + `title_obtained`
   - confirmed enrollment (`sale.order`, state `sale`) for the next course, same study & same year → `repeating`; otherwise promotes → `full` if every subject `passed`, else `partial`
   - no confirmed enrollment: study `uses_enrollment_flow` → `repeating` (suspicious, listed in the transition preview); no flow → empty (filled by the September re-import if applicable)
-- **`board_decision`** is the extraordinary evaluation board's decision for the student that course (issue #881: promotes, gets the title, repeats, drops out), copied from the board minute's student line; read-only, independent of `academic_result`. See [evaluation board minutes](../quality/evaluation_board_minute.md).
+- **`board_decision`** is the evaluation board's decision for the student that course (issue #881: the second sitting's, or the 3rd evaluation's; promotes, gets the title, repeats), copied from the board minute's student line; read-only, independent of `academic_result`. See [evaluation board minutes](../quality/evaluation_board_minute.md).
 - **`title_obtained`** is per record (= per study·course): `has_graduated` alone is global and does not say which study/course; the record's `exit_course_id` match provides that dimension.
 
 ## Grade reviews (post-closure corrections)

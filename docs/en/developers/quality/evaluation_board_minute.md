@@ -56,48 +56,71 @@ sent for approval. Going back to open and to the board again does not create a s
 
 ## The board's decisions (issue #881)
 
-Each `ems.minute.board.student` line carries a `decision`:
+Rounds `1`-`3` are the continuous evaluation (the course's first sitting); round `4` is the **second
+sitting** (`SECOND_SITTING` in `grade_session.py`), which only the students with a module pending reach,
+and only for that module (see "Second sitting" below). Each `ems.minute.board.student` line carries a
+`decision`, and a separate `dropout` box:
 
 | Minute's round | Decisions offered | Meaning |
 |---|---|---|
 | 1st | none (the column is hidden) | |
-| 2nd and 3rd | `repeat_risk`, `next_course` (or `graduate_expected` in the study's last course), `dropout` | a forecast |
-| Extraordinary (`4`) | `promote` (or `graduate` in the study's last course), `repeat`, `dropout` | the decision |
+| 2nd (`FORECAST_ROUND`) | `repeat_risk`, `next_course` (or `graduate_expected` in the study's last course) | a forecast |
+| 3rd and second sitting (`DECISION_ROUNDS`) | `promote` (or `graduate` in the study's last course), `repeat` | the decision |
 
 The study's last course is the group's course when no group of the same study has a higher one
 (`_ems_board_last_course`). `allowed_decisions` (non-stored) gives the line's options to the
 `ems_selection_allowed` dropdown, and `_check_decision` refuses any other value on the server.
 
-`recommended_subject_ids` is a stored editable compute on `decision`: for `promote` and `repeat` it is
-filled with the modules failed in the course up to the minute's round (`_ems_board_failed_subjects`), and
-emptied for every other decision. "Failed" is the academic record's own rule,
-`ems.grade_outcome_line._ems_subjects_passed()`: a module passes when every outcome's latest scored grade
-is 5 or more; the work placement (external part) never fails it, and a convalidated module is left out.
-Two searches for the minute. It only recomputes when the decision
-changes, so the tutor's edits stay. A `dropout` decision shows a button that opens the student's own
-"Expected withdrawal" wizard (`res.partner.action_withdrawal_expected_wizard`, with its permission check):
-nothing is marked automatically.
+`dropout` ("Drops out") is the tutor's mark that the student is leaving the studies (developer): it is not
+a decision, so the student keeps a decision and still gets an enrollment proposal. Ticked, the row shows a
+button that opens the student's own "Expected withdrawal" wizard
+(`res.partner.action_withdrawal_expected_wizard`, with its permission check): nothing is marked
+automatically.
 
-In the extraordinary evaluation the decision is also **proposed** (developer, issue #881) by
-`_ems_board_propose_decisions`, run at the end of `action_board_refresh_grades` (so on creation and on
-every refresh, replacing whatever the tutor chose, by the developer's decision): in the study's last
-course `graduate` with no failed module, `repeat` otherwise; before it `promote` when the hours
-(`ems.subject.total_hours`) of the passed modules reach `res.company.ems_board_promotion_rate` percent of
-the hours of the student's modules (convalidated ones count as passed), `repeat` otherwise; with the failed
-modules as `recommended_subject_ids`. A student with no module graded in the course gets no proposal. The rate (60 by default) is set by the Head of Studies in
-`ems.board_settings_wizard` (Evaluation management → Evaluation board settings), a dialog that writes the
-company with sudo after `_ems_user_manages_sessions()`, since the general Settings are the administrators'
-alone. Two searches for the minute (`_ems_board_subjects`).
+The decision is **proposed** by `_ems_board_propose_decisions`, run at the end of
+`action_board_refresh_grades` (so on creation and on every refresh, replacing whatever the tutor chose, by
+the developer's decision), from `_ems_board_subjects`: the modules passed and failed in the course up to
+the minute's round, by the academic record's own rule (`ems.grade_outcome_line._ems_subjects_passed()`: a
+module passes when every outcome's latest scored grade is 5 or more; the work placement never fails it; a
+convalidated module counts as passed). Two searches for the minute.
 
-`_ems_final_decisions(students, course)` (one search, sudo) returns the extraordinary board's line per
-student for a course. Three readers use it:
+- **3rd evaluation:** only a student with every module passed gets one: `graduate` in the last course,
+  `promote` otherwise. The others get none: the second sitting decides.
+- **Second sitting:** in the last course `graduate` with no failed module, `repeat` otherwise; before it
+  `promote` when the hours (`ems.subject.total_hours`) of the passed modules reach
+  `res.company.ems_board_promotion_rate` percent of the hours of the student's modules, `repeat`
+  otherwise. A module not sat keeps its 3rd evaluation grade (the latest scored one), so it stays failed.
+
+A student with no outcome line in the course gets no proposal. The rate (60 by default) is set by the Head
+of Studies in `ems.board_settings_wizard` (Evaluation management → Evaluation board settings), a dialog
+that writes the company with sudo after `_ems_user_manages_sessions()`, since the general Settings are
+the administrators' alone.
+
+### Second sitting
+
+- **Sessions:** `ems.grade_session._ems_add_students_lines()` skips, in round `4`, the students who passed
+  the session's module before it (`_ems_students_passed_before`, same rule, convalidation included), and
+  carries over only the passed outcomes: a failed one starts unscored, so a module the student does not sit
+  stays unscored (an Esfera "NP" does the same). The creation wizard drops a round `4` session left with
+  no student.
+- **Minute:** `_ems_board_students()` lists, in round `4`, only the tutored students with a subject line in
+  a round `4` session. Its outcome counts (`action_board_refresh_grades`) are the round's scored lines, so
+  only what the student sat (developer).
+
+### Where the decision goes
+
+`_ems_final_decisions(students, course)` (one search, sudo) returns, per student, the line of the latest
+deciding board of the course: the second sitting's when the student reached it, the 3rd evaluation's
+otherwise. Three readers use it:
 
 ```mermaid
 flowchart LR
-    line["ems.minute.board.student<br/>decision + recommended modules<br/>(extraordinary board)"]
-    proposal["Enrollment proposal wizard<br/>template + modules"]
+    line["ems.minute.board.student<br/>decision<br/>(3rd evaluation or second sitting)"]
+    proposal["Enrollment proposal wizard<br/>template + pending modules"]
+    button["Board line button<br/>Generate the enrollment proposal"]
     transition["Course transition preview<br/>warning on mismatch"]
     record["ems.student.year_record<br/>board_decision"]
+    button --> proposal
     line --> proposal
     line --> transition
     line --> record
@@ -106,20 +129,26 @@ flowchart LR
 - **Enrollment proposal** (`ems.enrollment_proposal_wizard`): when no template is chosen by the
   pre-enrollment course, the decision selects it (same course for `repeat`, next one for `promote`) if
   every selected student agrees. On creation, when the template is the course the decision sends the
-  student to and the study is the student's own: `repeat` drops the template's module lines that are not
-  recommended (the tutorship and the non-module lines stay), and both decisions add the recommended
-  modules the template lacks. `board_decision_info` summarises the decisions in the dialog. In the
-  centre the proposal comes after the board: a student still being evaluated has none yet.
+  student to and the study is the student's own, `_ems_apply_board_recommendation` reads the pending
+  modules from the minute (`_ems_board_failed_subjects`): `repeat` drops the template's module lines that
+  are not pending (the tutorship and the non-module lines stay), and both decisions add the pending modules
+  the template lacks. The teaching team adds whatever else the student can take in the enrollment form.
+  `board_decision_info` summarises the decisions in the dialog.
+- **Generate the enrollment proposal** (the board line's button, developer): for a `promote`/`repeat`
+  line, `action_board_enrollment_proposal` runs that same wizard for the one student with the user's own
+  rights (template of the course the decision sends them to) and returns an `ir.actions.act_url` to the
+  enrollment form in a new tab. `enrollment_order_id` (non-stored, one search for the minute through
+  `ems.enrollment_proposal_wizard._ems_existing_enrollments`) finds the enrollment the student already has
+  for the enrollment course; then the button opens it instead of creating another.
 - **Course transition** (`_board_mismatches`): a warning listing the students whose incoming-course
-  enrollment contradicts the decision (an enrollment for a student who drops out; another course or study
-  for one who repeats; the same course for one who promotes or gets the title). The enrollment is still
-  what the transition applies.
+  enrollment contradicts the decision (another course or study for one who repeats; the same course for
+  one who promotes or gets the title). The enrollment is still what the transition applies.
 - **Academic record**: `ems.student.year_record.board_decision`, copied when the record is generated.
   It is independent of `academic_result`, which keeps coming from the destination enrollment and the
   grades.
 
-The minute's PDF prints the decision and the recommended modules' acronyms in the students' table. The
-decision is never shown in the portal.
+The minute's PDF prints the decision and "Drops out" in the students' table. The decision is never shown
+in the portal.
 
 ## The family comment in the portal
 

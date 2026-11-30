@@ -74,7 +74,10 @@ flowchart TD
 
 A carried-over score that was **passed** (≥5) becomes `is_locked` (see below) — the student
 doesn't re-sit an outcome they already cleared. A carried-over **failed** score is not
-locked — editable, but starts from the previous attempt's score rather than blank.
+locked — editable, but starts from the previous attempt's score rather than blank. The second sitting
+(round `4`) is the exception: a failed outcome starts blank, so one the student does not sit stays
+unscored, and a student who already passed the module is not added at all (`_ems_students_passed_before`,
+issue #881).
 
 `_ems_has_scored_grades(student, group, subject)` is the read-only check
 [`ems.enrollment`](../contacts/enrollment.md) uses to block deleting the underlying
@@ -226,7 +229,7 @@ stateDiagram-v2
 | Claims period | `claim_date_from` / `claim_date_to` (Date) on the session, required by the creation wizard (form and `action_create_sessions()`, not NOT NULL: old wizard rows), editable on the form and in bulk from the list (`multi_edit`); `from <= to` constraint. |
 | Who manages sessions | `ems.group_head_of_studies` (and the administrator), `MANAGED_FIELDS` in `write()`, `can_manage` for the views: create sessions (the wizard writes with `sudo()` after checking it), change states, set the claims period and the provisional switch. A rule gives the Head of Studies write access to every session; the grades stay with the line rules. |
 | State changes from the list (#354) | The state wizard, bound to the list (`action_grade_session_state_wizard_selection`); the form's Actions dropdown runs it on its record (`action_open_state_wizard`). From the menu it keeps acting on a level or study and round. |
-| Rounds (#354) | Not asked: the creation wizard computes the round after the highest existing one in its scope. Round `4` is the extraordinary evaluation (2a convocatòria), the last one, so it carries over the outcomes passed in the ordinary ones. |
+| Rounds (#354) | Not asked: the creation wizard computes the round after the highest existing one in its scope. Round `4` is the second sitting, the last one: only the students who have not passed the module in the continuous evaluation (rounds 1-3), with the passed outcomes carried over and the failed ones unscored; a module nobody has pending gets no session (issue #881). |
 | Provisional outcomes (#314) | `allow_provisional` on the session (default on); `is_provisional` on `ems.grade_outcome_line`, refused when the session doesn't allow it, cleared with the grade. In the grids, typed as `6*` or `6p` (`static/src/js/backend/grade_input.js`, shared by both grids), or by ticking an outcome's column in the session's grid: the tick is kept on the session (`provisional_outcome_ids`, set by whoever may grade it) and every grade entered later in that outcome is provisional too, whatever was typed (enforced in the line's `write()`, so the tutors' view follows it; an official import does not). |
 | Who edits a line | `can_edit` mirrors the line rules: open, the session's teacher and the group's tutor scope; board, the group's tutor scope. The tutor who follows the student (`student_id.tutor_id`) may edit that student's lines in open and board too (`_ems_check_can_edit(student)`), whatever group the session is; the line rules let them read and write those lines. |
 | Tutors' view | Students by their tutor (`student_id.tutor_id`), grouped by their tutorship group, with every subject they take in open/board sessions of any group. Filters on the stored `session_state` of the subject line: a search through `grade_session_id.state` would apply the session's rules and drop the other groups' sessions. |

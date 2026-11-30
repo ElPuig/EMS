@@ -6,7 +6,7 @@ from odoo.exceptions import AccessError, ValidationError
 
 class EmsBoardSettingsWizard(models.TransientModel):
     """The evaluation boards' settings the Head of Studies keeps (issue #881): the share of a
-    course's hours a student must pass for the extraordinary evaluation board to propose that they
+    course's hours a student must pass for the second sitting's board to propose that they
     promote. Stored on the company; this dialog is how the Head of Studies reaches it, since the
     general Settings are the administrators' alone."""
     _name = "ems.board_settings_wizard"
@@ -14,7 +14,7 @@ class EmsBoardSettingsWizard(models.TransientModel):
 
     promotion_rate = fields.Integer(string="Hours passed to promote (%)", required=True,
                                     default=lambda self: self.env.company.ems_board_promotion_rate,
-                                    help="The extraordinary evaluation board proposes that a student of a course other than the "
+                                    help="The second sitting's board proposes that a student of a course other than the "
                                          "study's last one promotes when the hours of the modules they passed reach this share "
                                          "of the hours of their modules, and that they repeat otherwise.")
 

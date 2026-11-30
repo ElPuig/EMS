@@ -100,58 +100,66 @@ RAs graded per module, some provisional, invented comments. Its claims period is
 
 ## C. Board decisions (#881)
 
-- [ ] **C1 Extraordinary sessions.** HoS: **Crea sessions d'avaluació**, DAM2A, round *Avaluació
-  extraordinària*, claim dates. *Expected:* 7 sessions, grades carried over from the 1st evaluation.
-  Then move them to **Junta d'avaluació**. *Expected:* a second minute, extraordinary evaluation.
-  **Script error:** the wizard always creates the next round (#354), so after the 1st comes the 2nd. The
-  Claude session created the extraordinary sessions with the same wizard as the HoS, forcing round 4, and
-  removed the DAM1A/DAM2B ones; it then simulated every missing RA grade of DAM2A's extraordinary sessions.
-  **Added** at Juan's request (#881, dec8fc3a + fix): the extraordinary board proposes each decision from the
-  grades (last course: Titula / Repeteix; other courses: Promociona when the passed hours reach the HoS's
-  rate, 60% by default, in **Gestió d'avaluacions → Ajustos de la junta d'avaluació**), recalculated on every
-  "Actualitza els RA"; none for a student with no module graded.
-- [ ] **C2 Options.** Tutor opens it. *Expected:* column "Decisió de la junta" with only
-  **Titula / Repeteix / Abandona** (DAM2A is the study's last course; a 1st-year group would show
-  Promociona instead of Titula).
-- [ ] **C3 Repeteix.** Student → **Repeteix**. *Expected:* **Matrícula recomanada** fills with the modules
-  he has failed (an RA below 5 or ungraded; the work placement never fails a module); editable; changing the
-  decision away empties it, coming back refills it.
-- [ ] **C4 Abandona.** Another student → **Abandona**. *Expected:* a **Baixa prevista** button on the row
-  (only for the tutor and the chain above, the secretary, admin); it opens the usual wizard (cancel it, or
-  confirm and undo it afterwards from the student's form). Nothing is marked on its own.
-- [ ] **C5 Titula** on a third student. Save; print the minute's PDF. *Expected:* decision + recommended
-  modules' acronyms in the students' table. Nothing of it in the portal.
-- [ ] **C6 Enrollment proposal.** Admin: **Configuració → Gestió EMS → Ajustos de gestió de cursos**: set
-  **Curs de matriculació** to 2027-2028 and a **Període de preinscripció** that includes today (note the
-  current values to restore them). Tutor: **Gestió acadèmica → Matrícula → Propostes de
-  matrícula**, select Student → the list button **Propostes de matrícula**. *Expected:* "Junta d'avaluació:
-  Repeteix (1)"; the 2nd-year DAM template preselected; the created enrollment holds only the recommended
-  modules plus the tutorship and the fee lines.
-- [ ] **C7 Transition warning.** Change Student's decision to **Titula**. Admin: **Configuració → Gestió EMS →
+**Redesigned 2026-11-30 (Juan), before C2:** rounds 1-3 are the continuous evaluation (first sitting); round
+4 is the **second sitting** ("Segona convocatòria"), only for the modules each student has pending. The 3rd
+evaluation and the second sitting decide (Titula / Promociona / Repeteix); **Abandona** is a box apart; the
+"Matrícula recomanada" column is gone: a **Genera la proposta de matrícula** button per row creates the
+enrollment (repeats: same course, pending modules only; promotes: next course + pending) and opens it in a new
+tab. In the second sitting, RA aprovats / avaluats count only what the student sat.
+
+- [x] **C1 Extraordinary sessions (old design).** Superseded: the Claude session deleted DAM2A's round 4
+  sessions and minute 554, created DAM2A's **3rd evaluation** (carried over from the 1st, simulated grades:
+  Isaac Moran, Jordi Navarro and Martí Pérez de Tudela pass everything; Student fails 0488 and 0489; every
+  other student fails one to three modules) and moved it to **Junta** as HoS: minute 664.
+- [ ] **C2 3rd evaluation board.** Tutor opens the 3rd evaluation minute. *Expected:* column "Decisió de la
+  junta" with only **Titula / Repeteix** (last course); **Titula** proposed for the three who passed
+  everything, nothing for the rest (they go to the second sitting); RA counts of the 3rd evaluation; no
+  "Matrícula recomanada" column; no proposal button on a Titula row.
+- [ ] **C3 Abandona.** Tick **Abandona** on a student. *Expected:* the **Baixa prevista** button appears
+  (only for the tutor and the chain above, the secretary, admin); the decision does not change; nothing is
+  marked on its own (cancel the wizard).
+- [ ] **C4 Second sitting sessions.** The Claude session creates DAM2A's round 4 (the wizard would also create
+  DAM1A/DAM2B's). Teacher A opens 0488's. *Expected:* only the students with 0488 pending (Student, Ahmad
+  Mustafa, Neifer Florian); the failed RAs empty, the passed ones locked with their grade. Session list:
+  "Segona convocatòria".
+- [ ] **C5 Second sitting board.** Grades: Student passes 0488 and does not sit 0489 (left empty); the Claude
+  session simulates the rest. HoS moves the sessions to **Junta d'avaluació**. *Expected:* a minute for the
+  second sitting listing only the 10 students with something pending (not the three graduates, nor the student
+  with no module); Student's RA aprovats / avaluats count only 0488's RAs; Student's decision **Repeteix**
+  (0489 still pending).
+- [ ] **C6 Enrollment proposal from the minute.** Admin: **Configuració → Gestió EMS → Ajustos de gestió de
+  cursos**: set **Curs de matriculació** to 2027-2028 and a **Període de preinscripció** that includes today
+  (note the current values to restore them). Tutor: Student's row → **Genera la proposta de matrícula**.
+  *Expected:* a new tab with Student's enrollment: 2nd-year DAM, only 0489 plus the tutorship and the fee
+  lines; add another module there (the teaching team's choice) and save. Back in the minute, the button reads
+  **Obre la proposta de matrícula** and opens the same one.
+- [ ] **C7 PDF.** Print the second sitting's minute. *Expected:* decision and "Abandona" in the students'
+  table. Nothing of it in the portal.
+- [ ] **C8 Transition warning.** Change Student's decision to **Titula**. Admin: **Configuració → Gestió EMS →
   Preparar el curs següent**, outgoing 2026-2027, incoming 2027-2028, study DAM, **preview only** (never
-  apply). *Expected:* the warning "... enrollment ... does not match the extraordinary evaluation board's
-  decision ..." naming Student. With **Repeteix** back, the warning goes away.
-- [ ] **C8 Academic record (optional).** The decision is copied when the record is generated (transition
-  apply or an exit). Register a withdrawal of the "Abandona" student, check **Històric acadèmic →
-  Decisió de la junta**, then **Desfés la baixa**.
+  apply). *Expected:* the warning "... does not match the evaluation board's decision ..." naming Student.
+  With **Repeteix** back, the warning goes away.
+- [ ] **C9 Academic record (optional).** The decision is copied when the record is generated (transition apply
+  or an exit). Register a withdrawal of the "Abandona" student, check **Històric acadèmic → Decisió de la
+  junta**, then **Desfés la baixa**.
 
 ## To review (Juan, 2026-11-30), before going on with C2
 
-- [ ] How the **Matrícula recomanada** column is filled (Juan wants to review the approach).
-- [ ] Students who already graduated in the 3rd evaluation must not appear in the extraordinary evaluation
-  (neither its sessions nor its minute).
-- [ ] Students with no grade in the extraordinary evaluation (they did not sit it): every calculation (passed /
-  evaluated, failed modules, proposed decision, recommended enrollment) must use their 3rd evaluation grades.
+- [x] How the **Matrícula recomanada** column is filled: replaced by the proposal button (see the redesign
+  above).
+- [x] Students who already passed everything in the 3rd evaluation do not appear in the second sitting (neither
+  its sessions nor its minute): sessions only for the modules pending.
+- [x] Students who do not sit the second sitting: the module keeps its 3rd evaluation grade for the decision and
+  the enrollment; RA aprovats / avaluats count only what was sat (Juan's choice).
 
-**Where the session stopped (2026-11-30):** C1 done (extraordinary sessions of DAM2A created and simulated,
-minute 554 in Junta with proposals). Next: these three reviews, then C2-C8. DAM1A extraordinary sessions
-offered (to see Promociona) but not created.
+**Where the session stopped (2026-11-30):** redesign done on branch 881 (scoped tests green); 3rd evaluation
+of DAM2A prepared (minute 664 in Junta). Next: C2.
 
 ## Cleanup
 
 - [ ] Restore **Curs de matriculació** and the **Període de preinscripció**; cancel/delete the test
   enrollment of C6.
-- [ ] Leave the extraordinary sessions or delete them, as Juan prefers.
+- [ ] Leave the 3rd evaluation and second sitting sessions or delete them, as Juan prefers.
 - [ ] Report each FAIL fixed (issue, commit) and push the affected branches.
 - [ ] Close #883: final commit with "Closes #883", closing checklist table (permission audit of Meetings per
   role with 0 mismatches, user manuals on who sees minutes), then Juan moves it to Ready to merge.

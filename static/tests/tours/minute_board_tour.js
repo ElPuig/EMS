@@ -46,33 +46,47 @@ registry.category("web_tour.tours").add("ems_minute_board", {
     ],
 });
 
-// Issue #881: in the extraordinary evaluation's minute the tutor records that a student repeats;
-// the dropdown offers only that round's decisions and the failed module fills the recommended
-// enrollment.
+// Issue #881: in the second sitting's minute the dropdown offers only that round's decisions; a
+// student who repeats gets the button that generates the enrollment proposal (one who gets the
+// title does not), and marking that a student drops out offers the expected withdrawal.
+const BOARD_ROW = ".o_form_view div[name='block_board_students'] .o_data_row";
 registry.category("web_tour.tours").add("ems_minute_board_decision", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view div[name='block_board_students'] .o_data_row td[name='decision']",
+            trigger: `${BOARD_ROW} button[name='action_board_enrollment_proposal']`,
+            content: "The proposed decision (repeats) offers the enrollment proposal",
+        },
+        {
+            trigger: `${BOARD_ROW} td[name='decision']`,
             content: "Edit the first student's decision",
             run: "click",
         },
         {
-            trigger: ".o_form_view div[name='block_board_students'] .o_data_row .o_field_widget[name='decision'] select:has(option)",
-            content: "Only the extraordinary evaluation's decisions are offered: choose Repeats",
+            trigger: `${BOARD_ROW} .o_field_widget[name='decision'] select:has(option)`,
+            content: "Only the second sitting's decisions are offered: choose Gets the title",
             run() {
                 const select = this.anchor;
                 const values = [...select.options].map((option) => option.value).filter((value) => value !== "false");
-                if (values.length !== 3 || !values.includes('"repeat"') || values.includes('"repeat_risk"')) {
+                if (values.length !== 2 || !values.includes('"graduate"') || values.includes('"repeat_risk"')) {
                     throw new Error(`Unexpected decisions offered: ${values}`);
                 }
-                select.value = '"repeat"';
+                select.value = '"graduate"';
                 select.dispatchEvent(new Event("change"));
             },
         },
         {
-            trigger: ".o_form_view div[name='block_board_students'] .o_data_row .o_field_widget[name='recommended_subject_ids'] .o_tag",
-            content: "The failed module fills the recommended enrollment",
+            trigger: `${BOARD_ROW}:not(:has(button[name='action_board_enrollment_proposal']))`,
+            content: "A student who gets the title has no enrollment proposal",
+        },
+        {
+            trigger: `${BOARD_ROW} .o_field_widget[name='dropout'] input`,
+            content: "Mark that the student drops out",
+            run: "click",
+        },
+        {
+            trigger: `${BOARD_ROW} button[name='action_mark_withdrawal_expected']`,
+            content: "The expected withdrawal is offered",
         },
         {
             trigger: ".o_form_view .o_form_button_save",

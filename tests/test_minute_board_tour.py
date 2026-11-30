@@ -27,4 +27,4 @@ class TestMinuteBoardTour(HttpCase):
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '4')])
         self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_minute_board_decision", login="test_claim_tutor")
         line = minute.board_student_ids[:1]
-        self.assertEqual((line.decision, line.recommended_subject_ids), ('repeat', self.subject))
+        self.assertEqual((line.decision, line.dropout), ('graduate', True))

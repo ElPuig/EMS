@@ -158,7 +158,7 @@ class ems_company(models.Model):
     convalidation_attendance_notice = fields.Html(translate=True, sanitize=True)
 
     current_course_id = fields.Many2one(comodel_name="ems.course")
-    # Issue #881: the share of a course's hours a student must pass for the extraordinary evaluation
+    # Issue #881: the share of a course's hours a student must pass for the second sitting's
     # board to propose that they promote; below it, they repeat. The Head of Studies sets it
     # (Evaluation management > Evaluation board settings).
     ems_board_promotion_rate = fields.Integer(string="Hours passed to promote (%)", default=60)

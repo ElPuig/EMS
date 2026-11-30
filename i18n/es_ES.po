@@ -58832,3 +58832,8 @@ msgstr "Puede proponer la matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_open_enrollment
 msgid "Can open the enrollment"
 msgstr "Puede abrir la matrícula"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.convalidation_request_summary
+msgid "<i class=\"fa fa-times-circle me-1\"/>Reason for cancelling"
+msgstr "<i class=\"fa fa-times-circle me-1\"/>Motivo de la cancelación"

@@ -21,6 +21,12 @@
 - Course transition: a new preview warning lists the students whose incoming-course enrollment contradicts the decision (another course for one who repeats, the same course for one who promotes or gets the title). The confirmed enrollment is still what the transition applies.
 - Academic record: `ems.student.year_record.board_decision` keeps the decision, copied when the record is generated, independent of the academic result.
 
+# Internal changes
+
+## Grades: one rule for "module passed":
+
+- The academic record, the evaluation board and the second sitting's sessions read the same helpers (`ems.grade_outcome_line._ems_subjects_passed()` and `_ems_subjects_passed_in()`, convalidations included), built on the shared scores-by-round helper.
+
 # Related with
 
 - Closes #881

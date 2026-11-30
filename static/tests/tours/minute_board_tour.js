@@ -17,6 +17,14 @@ registry.category("web_tour.tours").add("ems_minute_board", {
             content: "The statistics are there",
         },
         {
+            trigger: ".o_form_view .o_ems_board_students tfoot td.o_ems_board_total_label + td.o_list_number:not(:empty)",
+            content: "The students' table ends with the group's totals",
+        },
+        {
+            trigger: ".o_form_view .o_ems_board_students tfoot td.o_ems_board_total_rate:contains('%')",
+            content: "... and the group's pass rate",
+        },
+        {
             trigger: ".o_form_view div[name='block_board_students'] .o_data_row td[name='family_comment']",
             content: "Edit the first student's comment for the family",
             run: "click",

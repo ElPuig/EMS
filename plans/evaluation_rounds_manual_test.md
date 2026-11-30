@@ -137,6 +137,7 @@ comes first. C2-C9 (3rd evaluation and second sitting) are deferred and can be f
   read-only (no "Porta-la al tutor"). The PDF still lists every evaluation.
   **Asked** by Juan after C1b: the page mixed every evaluation and the claim form offered the 1st evaluation's
   grades while the 2nd was the last published. Fixed in #879 (374f2445, 6100db0a): server and portal.
+  **Added** (Juan): each answer says who gave it, "Professor/a (Fernando Porrino): ..." (#879, d5f55ad3).
 - [ ] **C2 3rd evaluation board.** *(deferred)* Tutor opens the 3rd evaluation minute. *Expected:* column "Decisió de la
   junta" with only **Titula / Repeteix** (last course); **Titula** proposed for the three who passed
   everything, nothing for the rest (they go to the second sitting); RA counts of the 3rd evaluation; no

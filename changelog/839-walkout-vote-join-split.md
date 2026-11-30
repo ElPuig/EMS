@@ -20,6 +20,11 @@
 
 - A new email says whether they are on the list and, if not, that joining is no longer possible and the absence is an ordinary one. Emails, portal and manuals say so before the deadline too.
 
+## Student walkout: maximum advance and clearer split:
+
+- A walkout can be proposed at most 10 school days ahead (setting).
+- The delegate drags the border between the vote and the joining on a bar to scale, with buttons for phones, and sees when the minute goes to the Head of Studies and with what notice.
+
 # Internal changes
 
 ## Design plans moved to their issues:

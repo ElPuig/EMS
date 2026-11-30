@@ -36,6 +36,8 @@ La proposta té dues fases: primer el grup vota si fa la inassistència col·lec
 - La votació acaba abans si els vots que falten ja no poden canviar el resultat, i les adhesions guanyen aquest temps.
 - **Fora d'aquest termini ningú no s'hi pot sumar.**
 
+Una inassistència col·lectiva es pot proposar **com a màxim 10 dies lectius abans** (per defecte, unes dues setmanes; els caps de setmana, els festius i les vacances no compten). El formulari no deixa triar un dia més llunyà.
+
 Per exemple, un dilluns a les 18:00, amb 24 hores de preavís i els límits per defecte, encara es pot proposar una inassistència col·lectiva per a dijous: la votació dura entre 1 i 6 hores, i les adhesions, fins dimecres a les 00:00. Si ja no hi caben els dos mínims i el preavís, no es pot proposar: el missatge et diu fins quan s'hauria pogut fer i el primer dia encara possible.
 
 El centre decideix aquests límits, com es compten les hores (també pot comptar només les **hores de classe** del teu grup, i llavors el calendari és més llarg) i quan comença el recompte (**quan la proposes**, amb els correus enviats de seguida, o **quan el correu arriba al teu grup**: durant les classes o a l'inici de les següents). El formulari t'ho explica i et mostra les dates abans d'enviar-la.
@@ -46,7 +48,7 @@ El centre decideix aquests límits, com es compten les hores (també pot comptar
 
 1. Al portal, obre **Inassistències col·lectives** (targeta de la pàgina d'inici, o a la barra superior) i fes clic a **Proposar una inassistència col·lectiva**.
 2. Tria el **Dia de la inassistència col·lectiva**. Ha de ser un dia lectiu, i no abans del primer dia que t'indica el formulari.
-3. A **Quant dura la votació del grup**, que apareix en triar el dia, mou el control perquè la votació duri més o menys hores. A sota veus les hores i la data final de cada fase: com més curta és la votació, més temps hi ha per sumar-s'hi. No deixa sortir dels límits.
+3. A **Quant dura la votació del grup**, que apareix en triar el dia, la barra mostra tot el temps disponible: en groc la votació i en verd les adhesions. Arrossega la frontera entre els dos colors (o fes servir els botons **−** i **+**) perquè la votació duri més o menys hores: com més curta és, més temps hi ha per sumar-s'hi. No deixa sortir dels límits. A sota veus les hores i el final de cada fase, i quan s'envia l'acta al cap d'estudis i amb quin preavís: aquest termini no es pot allargar.
 4. Escriu el **Motiu**: per què el grup no vol assistir a classe aquell dia (per exemple «Per una educació pública accessible i de qualitat per a tota la ciutadania»). Surt als avisos i als correus de tot el grup.
 5. Adjunta el **Document que la justifica** (un o més fitxers): la convocatòria d'un sindicat d'estudiants, l'acta de l'assemblea del grup o qualsevol document que expliqui la decisió.
 

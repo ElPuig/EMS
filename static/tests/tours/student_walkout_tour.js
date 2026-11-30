@@ -128,16 +128,40 @@ registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
             run() {
                 const text = (name) => document.querySelector(`.o_ems_walkout_split_${name}`).textContent;
                 const before = [text("vote_until"), Number(text("join_hours"))];
-                if (this.anchor.value !== this.anchor.max) {
+                if (this.anchor.value !== "24") {
                     throw new Error("By default, the longest vote this far ahead");
                 }
-                this.anchor.value = this.anchor.min;
+                // To the very beginning of the bar: it stops at the shortest vote.
+                this.anchor.value = 0;
                 this.anchor.dispatchEvent(new Event("input", { bubbles: true }));
-                if (text("vote_until") === before[0] || text("vote_hours") !== this.anchor.min
+                if (text("vote_until") === before[0] || text("vote_hours") !== "1" || this.anchor.value !== "1"
                         || Number(text("join_hours")) <= before[1]) {
                     throw new Error("A shorter vote leaves more time for joining");
                 }
+                // The bar is to scale: the border is where the thumb is.
+                const width = parseFloat(document.querySelector(".o_ems_walkout_split_vote").style.width);
+                if (Math.abs(width - 100 / Number(this.anchor.max)) > 0.01) {
+                    throw new Error(`The yellow part (${width}%) should end at the thumb`);
+                }
             },
+        },
+        {
+            trigger: ".o_ems_walkout_step[data-step='-1']:disabled ~ .o_ems_walkout_step[data-step='1']",
+            content: "Nothing less than the shortest; one position more",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_walkout_split_vote_hours:contains('2')",
+            content: "Two hours",
+        },
+        {
+            trigger: ".o_ems_walkout_step[data-step='-1']",
+            content: "And back",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_walkout_split_minute:contains('Head of Studies'):contains('48')",
+            content: "It says when the minute goes, and with what notice",
         },
         {
             trigger: "#notes",

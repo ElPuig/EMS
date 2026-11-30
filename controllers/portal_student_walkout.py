@@ -95,6 +95,7 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
             'calendar': calendar,
             'vote_start': Walkout.format_local_datetime(calendar['vote_start']),
             'first_day': fields.Date.to_string(Walkout._ems_first_walkout_day(calendar)),
+            'last_day': fields.Date.to_string(Walkout._ems_last_walkout_day(calendar)),
             'count_description': Walkout._ems_count_description(calendar['plan']['rule']),
         }, **kwargs)
 

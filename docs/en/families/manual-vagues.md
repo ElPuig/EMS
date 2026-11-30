@@ -36,6 +36,8 @@ The proposal goes in two phases: first the group votes whether it walks out, the
 - The vote ends earlier if the votes still to come can no longer change the result, and joining gains that time.
 - **Outside that window nobody can join.**
 
+A walkout can be proposed **at most 10 school days ahead** (by default, about two weeks; weekends, public holidays and school breaks do not count). The form does not let you pick a later day.
+
 For instance, on a Monday at 18:00, with 24 hours of notice and the default limits, a walkout on Thursday can still be proposed: the vote lasts between 1 and 6 hours, and joining until Wednesday at 00:00. If the two minimums and the notice no longer fit, it cannot be proposed: the message tells you until when it could have been and the first day still possible.
 
 The centre decides these limits, how the hours are counted (it can also count only your group's **class hours**, which makes the calendar longer) and when the count starts (**when you propose it**, with the emails sent at once, or **when the email reaches your group**: during classes or at the start of the next ones). The form explains it and shows you the dates before you send it.
@@ -46,7 +48,7 @@ The centre decides these limits, how the hours are counted (it can also count on
 
 1. On the portal, open **Student walkouts** (card on the home page, or in the top bar) and click **Propose a walkout**.
 2. Choose the **Walkout day**. It must be a school day, and no earlier than the first day the form tells you.
-3. Under **How long the group votes**, which appears once you pick the day, move the slider to make the vote last more or fewer hours. Below it you see the hours and the end of each phase: the shorter the vote, the more time there is to join. It stays within the limits.
+3. Under **How long the group votes**, which appears once you pick the day, the bar shows all the time available: the vote in yellow and joining in green. Drag the border between the two colours (or use the **−** and **+** buttons) to make the vote last more or fewer hours: the shorter it is, the more time there is to join. It stays within the limits. Below you see the hours and the end of each phase, and when the minute is sent to the Head of Studies and with what notice: that deadline cannot be stretched.
 4. Write the **Reason**: why the group does not want to attend class that day (for instance "For an accessible, quality public education for everyone"). It shows in the whole group's banners and emails.
 5. Attach the **Supporting document** (one or more files): the call of a students' union, the minute of the group's assembly or any document that explains the decision.
 

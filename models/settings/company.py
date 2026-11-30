@@ -50,6 +50,7 @@ class ems_company(models.Model):
     walkout_vote_max_hours = fields.Integer(string="Student walkout group vote, at most (hours)", default=24)
     walkout_join_min_hours = fields.Integer(string="Student walkout joining, at least (hours)", default=24)
     walkout_notice_hours = fields.Integer(string="Student walkout notice (hours)", default=48)
+    walkout_max_advance_days = fields.Integer(string="Student walkout maximum advance (school days)", default=10)
     walkout_hours_kind = fields.Selection(string="Student walkout kind of hours", selection=[
         ('real', "Real hours"),
         ('school', "School hours"),
@@ -239,13 +240,15 @@ class ems_company(models.Model):
                     raise ValidationError(_("%(email)s is not a valid email address.", email=email))
 
     @api.constrains('walkout_vote_min_hours', 'walkout_vote_max_hours', 'walkout_join_min_hours',
-                    'walkout_notice_hours')
+                    'walkout_notice_hours', 'walkout_max_advance_days')
     def _check_walkout_calendar(self):
         for company in self:
             if min(company.walkout_vote_min_hours, company.walkout_join_min_hours) < 1 \
-                    or company.walkout_vote_max_hours < company.walkout_vote_min_hours or company.walkout_notice_hours < 0:
+                    or company.walkout_vote_max_hours < company.walkout_vote_min_hours or company.walkout_notice_hours < 0 \
+                    or company.walkout_max_advance_days < 1:
                 raise ValidationError(_("Each phase of a student walkout lasts at least one hour, the most the group vote "
-                                        "may last cannot be less than its least, and the notice cannot be negative."))
+                                        "may last cannot be less than its least, the notice cannot be negative and the "
+                                        "maximum advance is at least one school day."))
 
     @api.constrains('convalidation_start_day', 'convalidation_start_month', 'convalidation_start_time',
                     'convalidation_end_day', 'convalidation_end_month', 'convalidation_end_time')

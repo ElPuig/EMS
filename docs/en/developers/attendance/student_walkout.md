@@ -84,6 +84,7 @@ and their extension of #838).
 | `walkout_vote_max_hours` | — | 24 | The most the group vote lasts |
 | `walkout_join_min_hours` | — | 24 | The least the joining lasts; it gets all the time the vote leaves, with no most |
 | `walkout_notice_hours` | `notice_hours` | 48 | How long before the walkout (its 00:00) the Head of Studies gets the minute |
+| `walkout_max_advance_days` | — | 10 | The most school days ahead a proposal can be for |
 | `walkout_hours_kind` | `hours_kind` | `real` | How every hour above is counted. `real`: 60 real minutes, any time of the day. `school`: only the group's class hours |
 | `walkout_count_from` | `count_from` | `email` (upgrade), `proposal` (new installation) | Real hours only. `proposal`: the vote starts at the proposal, emails sent at once. `email`: each phase starts when the group receives the email within its schedule |
 | `walkout_count_days_off` | `count_days_off` | off | Real hours only. On: the days the group has no class count like any other |
@@ -130,6 +131,15 @@ ends on Tuesday 00:00 (6 hours), too little for a joining of 24; with a least jo
 vote lasts 3 hours by default (1 to 5). With 24 hours of notice the window ends on Wednesday 00:00
 (30 hours): with a least joining of 24 hours the vote lasts 1 to 6 hours.
 
+**Maximum advance.** A proposal can be for a day at most `walkout_max_advance_days` **school days**
+ahead (`_ems_last_walkout_day()`: that school day after today). School days, not natural ones, on
+purpose: with 14 natural days, the first three or four school days after the Christmas break could
+never be proposed (by the time they were within reach, no school day was left to vote and join).
+Farther days are refused by `_ems_request_calendar()` saying from when they can be proposed
+(`_ems_first_proposal_date()`), and the form's date picker stops at the last one. If the settings
+leave no possible day within it (e.g. many class hours of joining with school hours), the form says
+so, no refusal promises another day and the example in the settings warns about it.
+
 **Too late.** `_ems_request_calendar()` refuses a day that is not a school day or whose window can no
 longer hold both minimums; the message gives how the notice is counted, **until when the proposal
 could have been made** for that day (`_ems_last_proposal_moment()`, the same bisection, only on this
@@ -138,17 +148,23 @@ path) and the first day still possible (`_ems_first_walkout_day()`, also the for
 **The slider (portal).** Once the delegate picks the day, `/my/vagues/nova/calendari` (JSON, only
 for who may propose) returns `_ems_portal_slider()`: the positions the vote may end at, from
 `vote_min` to `vote_max` (one per counted hour, spaced out beyond `SLIDER_POSITIONS` = 200), each
-with its date and the hours of both phases, the position it starts at (`vote_default`), the hours of
-the whole window and when the joining ends. The widget `static/src/js/frontend/walkout_split.js`
-drives a native `<input type="range">` over those positions, with a bar showing the split of the
-whole window, and sends the chosen moment as `vote_until`. The server keeps it within the limits
-again, so the minutes spent filling in the form never make a proposal fail.
+with its date and the hours of both phases, the position it starts at (`vote_default`), the hours of the
+whole window, the notice and when the joining ends. The widget
+`static/src/js/frontend/walkout_split.js` shows a bar **to scale** with the whole window, with a
+native `<input type="range">` lying over it (`scss/frontend/walkout_split.scss`, widened by a thumb
+so that its center runs from one end of the bar to the other): dragging it moves the border between
+the group vote and the joining, snapping to those positions; a − and a + button move one position,
+for a finger. Below, the hours and end of each phase, and when the minute goes to the Head of Studies
+and with what notice, so that it is clear the time cannot be stretched. It sends the chosen moment as
+`vote_until`; the server keeps it within the limits again, so the minutes spent filling in the form
+never make a proposal fail.
 
 **The example in the settings** (`res.config.settings.walkout_calendar_example` →
 `_ems_sample_html()`). A read-only text that changes with every control, before saving: a sample
 group with class from 8:00 to 15:00, Monday to Friday, proposing on the next Friday at 17:00 for the
-day a week after the first possible one: the first possible day, the default, earliest and latest end
-of the vote and when the joining ends, plus `_ems_count_description()`. `_ems_sample_calendar()`
+day a week after the first possible one (or the latest the maximum advance allows): the possible
+days, the default, earliest and latest end of the vote and when the joining ends, plus
+`_ems_count_description()`; only a warning when no day is possible. `_ems_sample_calendar()`
 runs the very same functions as a real proposal; only the class windows and the school days are the
 sample's.
 

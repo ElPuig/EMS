@@ -10,7 +10,7 @@ from markupsafe import escape
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, tagged
-from odoo.tools import mute_logger
+from odoo.tools import format_date, mute_logger
 
 from .common import (ROLE_GROUP_XMLIDS, create_head_of_studies_branch, create_level_study_group,
                      create_role_employee,
@@ -54,7 +54,9 @@ def create_walkout_fixtures(cls, prefix):
     cls.head_of_studies.email = f'hos.{prefix.lower()}@example.com'
     cls.env.company.write({'walkout_vote_min_hours': 1, 'walkout_vote_max_hours': 24, 'walkout_join_min_hours': 24,
                            'walkout_notice_hours': 48, 'walkout_hours_kind': 'real', 'walkout_count_from': 'email',
-                           'walkout_count_days_off': False})
+                           'walkout_count_days_off': False,
+                           # Far enough for the tests that need weeks; its own test sets it.
+                           'walkout_max_advance_days': 100})
 
     def student(name, age, portal=True, **vals):
         partner = cls.env['res.partner'].create({
@@ -385,6 +387,29 @@ class TestStudentWalkout(TransactionCase):
                 self._rule(**rule)
                 self.assertEqual(self._calendar(self._local(4, 14.0))['vote_min'], end)
 
+    def test_a_walkout_is_proposed_at_most_some_school_days_ahead(self):
+        """Issue #839: on a Monday, 10 school days ahead reach the Monday two weeks later. Holidays and
+        weekends never use up the advance, and the refusal says from when the day can be proposed."""
+        self.env.company.walkout_max_advance_days = 10
+        Walkout = self.env['ems.student_walkout']
+        calendar = self._calendar(fields.Datetime.now())
+        self.assertEqual(Walkout._ems_last_walkout_day(calendar), self.today + timedelta(days=14))
+        self.assertTrue(self._bounds(14))
+        with self.assertRaises(UserError) as refused:
+            open_walkout(self, days=15)
+        message = str(refused.exception)
+        self.assertIn('at most 10 school days ahead', message)
+        self.assertIn(format_date(self.env, self.today + timedelta(days=1)), message)
+        add_holiday(self, self.today + timedelta(days=1))
+        self.assertTrue(open_walkout(self, days=15))
+        # No day within the advance at all: the refusal promises none.
+        self.env.company.write({'walkout_max_advance_days': 1, 'walkout_notice_hours': 200})
+        with self.assertRaisesRegex(UserError, 'too late') as refused:
+            self._bounds(2)
+        self.assertNotIn('at the earliest', str(refused.exception))
+        with self.assertRaises(Exception):
+            self.env.company.walkout_max_advance_days = 0
+
     def test_calendar_follows_the_settings(self):
         self.env.company.write({'walkout_vote_min_hours': 2, 'walkout_vote_max_hours': 12, 'walkout_notice_hours': 72})
         calendar = self._bounds(14, self._local(0, 10.0))
@@ -404,7 +429,7 @@ class TestStudentWalkout(TransactionCase):
         Walkout = self.env['ems.student_walkout']
         slider = Walkout._ems_portal_slider(self.group, self.today + timedelta(days=7))
         # From Monday 10:00 to Thursday 00:00, 62 hours; the vote from 1 to 24 of them.
-        self.assertEqual(slider['total'], 62)
+        self.assertEqual((slider['total'], slider['notice_hours']), (62, 48))
         positions = slider['positions']
         self.assertEqual([position['hours'] for position in positions], list(range(1, 25)))
         self.assertEqual(slider['default'], 23)
@@ -1234,21 +1259,27 @@ class TestStudentWalkout(TransactionCase):
         ]
         for rule, vote_min, vote_max, end, first_day in cases:
             with self.subTest(rule=rule):
-                calendar = Walkout._ems_sample_calendar(rule, (1, 24, 24), 48, proposal)
+                calendar = Walkout._ems_sample_calendar(rule, (1, 24, 24), 48, 20, proposal)
                 self.assertEqual(
                     (calendar['vote_min'], calendar['vote_default'], calendar['vote_max'], calendar['end'],
                      calendar['first_day']),
                     (vote_min, vote_max, vote_max, end, first_day))
                 self.assertEqual(calendar['day'], first_day + timedelta(days=7))
-                html = str(Walkout._ems_sample_html(rule, (1, 24, 24), 48, proposal))
+                html = str(Walkout._ems_sample_html(rule, (1, 24, 24), 48, 20, proposal))
                 for value in (vote_min, vote_max, end):
                     self.assertIn(fields.Datetime.context_timestamp(
                         Walkout.with_context(tz=utils.company_tz_name()), value).strftime('%-d/%-m, %H:%M'), html)
-                for day in (first_day, calendar['day']):
+                for day in (first_day, calendar['day'], calendar['last_day']):
                     self.assertIn(f'{day.day}/{day.month}', html)
                 self.assertIn(str(escape(Walkout._ems_count_description(rule))), html)
-        for limits in ((0, 24, 24), (5, 4, 24), (1, 24, 0)):
-            self.assertFalse(Walkout._ems_sample_html(cases[0][0], limits, 48), "No example for invalid limits.")
+        # The maximum advance caps the sample's day, and says so when it leaves none.
+        calendar = Walkout._ems_sample_calendar(cases[0][0], (1, 24, 24), 48, 6, proposal)
+        self.assertEqual((calendar['last_day'], calendar['day']), (friday + timedelta(days=10),) * 2)
+        html = str(Walkout._ems_sample_html(cases[3][0], (1, 24, 24), 48, 10, proposal))
+        self.assertIn('no day could be proposed', html)
+        for limits, advance in (((0, 24, 24), 10), ((5, 4, 24), 10), ((1, 24, 0), 10), ((1, 24, 24), 0)):
+            self.assertFalse(Walkout._ems_sample_html(cases[0][0], limits, 48, advance),
+                             "No example for invalid limits.")
         settings = self.env['res.config.settings'].create({'walkout_hours_kind': 'school'})
         self.assertIn('class hours', settings.walkout_calendar_example)
 

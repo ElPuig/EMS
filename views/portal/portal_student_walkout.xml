@@ -79,10 +79,11 @@
                     <div class="mb-3">
                         <label class="form-label" for="walkout_date">Walkout day</label>
                         <input type="date" class="form-control w-auto" id="walkout_date" name="walkout_date"
-                               t-att-min="first_day" required="required"/>
-                        <div class="form-text">
-                            If you propose it now, the earliest day the walkout can be on is <span t-esc="first_day" t-options="{'widget': 'date'}"/>.
+                               t-att-min="first_day" t-att-max="last_day" required="required"/>
+                        <div t-if="first_day &lt;= last_day" class="form-text o_ems_walkout_days">
+                            If you propose it now, the walkout can be on a school day within these dates: <span t-esc="first_day" t-options="{'widget': 'date'}"/> - <span t-esc="last_day" t-options="{'widget': 'date'}"/>. School days it can be proposed ahead, at most: <t t-esc="calendar['advance_days']"/>.
                         </div>
+                        <div t-else="" class="alert alert-warning mt-2">No day can be proposed now: ask your group's tutor.</div>
                     </div>
                     <div class="alert alert-info o_ems_walkout_calendar">
                         <p class="mb-1"><i class="fa fa-calendar me-1"/> <strong>Calendar if you propose it now</strong>:</p>
@@ -93,20 +94,29 @@
                         </ul>
                         <p class="mb-0 small o_ems_walkout_count" t-esc="count_description"/>
                     </div>
-                    <!-- Issue #839: once the day is chosen, the delegate chooses how long the group votes, within
-                         the limits; the bar shows the split of the whole time between the two phases
-                         (static/src/js/frontend/walkout_split.js). -->
+                    <!-- Issue #839: once the day is chosen, the delegate chooses how long the group votes by moving
+                         the border between both phases on a bar to scale with the whole time, within the
+                         limits (static/src/js/frontend/walkout_split.js, scss/frontend/walkout_split.scss). -->
                     <div class="alert alert-danger d-none o_ems_walkout_split_error"/>
                     <div class="card mb-3 d-none o_ems_walkout_split">
                         <div class="card-body">
                             <label class="form-label" for="ems_walkout_slider"><strong>How long the group votes</strong></label>
-                            <div class="progress mb-1">
-                                <div class="progress-bar bg-warning text-dark o_ems_walkout_split_vote">Group vote</div>
-                                <div class="progress-bar bg-success o_ems_walkout_split_join">Joining</div>
+                            <div class="d-flex align-items-center mb-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm o_ems_walkout_step" data-step="-1"
+                                        title="One step less of group vote">−</button>
+                                <div class="o_ems_walkout_split_track position-relative flex-grow-1 mx-3">
+                                    <div class="progress">
+                                        <div class="progress-bar bg-warning o_ems_walkout_split_vote"/>
+                                        <div class="progress-bar bg-success o_ems_walkout_split_join"/>
+                                    </div>
+                                    <input type="range" class="o_ems_walkout_slider" id="ems_walkout_slider" min="0" step="1"/>
+                                </div>
+                                <button type="button" class="btn btn-outline-secondary btn-sm o_ems_walkout_step" data-step="1"
+                                        title="One step more of group vote">+</button>
                             </div>
-                            <input type="range" class="form-range o_ems_walkout_slider" id="ems_walkout_slider" min="0" step="1"/>
-                            <p class="mb-1">Group vote (hours: <strong class="o_ems_walkout_split_vote_hours"/>): from <span class="o_ems_walkout_split_start"/> to <strong class="o_ems_walkout_split_vote_until"/></p>
-                            <p class="mb-1">Joining (hours: <strong class="o_ems_walkout_split_join_hours"/>): from the end of the vote until <strong class="o_ems_walkout_split_join_until"/></p>
+                            <p class="mb-1"><i class="fa fa-square text-warning me-1"/> Group vote (hours: <strong class="o_ems_walkout_split_vote_hours"/>): from <span class="o_ems_walkout_split_start"/> to <strong class="o_ems_walkout_split_vote_until"/></p>
+                            <p class="mb-1"><i class="fa fa-square text-success me-1"/> Joining (hours: <strong class="o_ems_walkout_split_join_hours"/>): from the end of the vote until <strong class="o_ems_walkout_split_join_until"/></p>
+                            <p class="mb-1 o_ems_walkout_split_minute"><i class="fa fa-envelope me-1"/> The minute is sent to the Head of Studies on <strong class="o_ems_walkout_split_join_until"/> at the latest, to keep the notice before the walkout (hours: <strong class="o_ems_walkout_split_notice"/>). The time cannot be stretched any further.</p>
                             <div class="form-text">The rest of the time is for joining, and it always keeps its minimum.</div>
                             <input type="hidden" name="vote_until"/>
                         </div>

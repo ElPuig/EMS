@@ -45,6 +45,17 @@ class TestPortalStudentWalkout(HttpCase):
         self.assertEqual((walkout.walkout_date, walkout.state), (walkout_date, 'voting'))
         self.assertEqual(walkout.attachment_ids.mapped('name'), ['call.pdf'])
 
+    def test_the_form_limits_how_far_ahead(self):
+        """Issue #839: the date picker stops at the maximum advance, and the server keeps it."""
+        self.env.company.walkout_max_advance_days = 10
+        self._login(self.delegate)
+        form = self.url_open('/my/vagues/nova').text
+        self.assertIn(f'max="{fields.Date.to_string(self.today + timedelta(days=14))}"', form)
+        response = self._post('/my/vagues/nova', walkout_date=fields.Date.to_string(self.today + timedelta(days=15)),
+                              notes='Union', files=[('union_call', ('call.pdf', PDF, 'application/pdf'))])
+        self.assertIn('error=1', response.url)
+        self.assertIn('at most 10 school days ahead', response.text)
+
     def test_refused_call_shows_why(self):
         self._login(self.delegate)
         response = self._post('/my/vagues/nova', walkout_date=fields.Date.to_string(self.today + timedelta(days=3)),

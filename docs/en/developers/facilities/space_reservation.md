@@ -57,7 +57,9 @@ wizard instead of the form. The first field is `mode`:
   reservations, hours as floats in the company's timezone) and the hours the grid covers (the school
   day of the default schedule framework, widened to take in anything held outside it). It only draws:
   the server decides what is held. Dragging over a free time (or a click, for an hour) writes the
-  slot into `space_day`/`space_start`/`space_end`, which can also be typed; a held time or a day
+  slot into `space_day`/`space_start`/`space_end`, which can also be typed (`_onchange_slot_free` refuses a
+  typed slot over a held time with `ems.space._not_free_message()`, the same message the reservation's
+  constraint raises, and clears the day); a held time or a day
   gone by cannot be chosen. Typed by hand, a day and start that have already begun are refused on the spot
   (see below). The weekend is hidden unless ticked. A dotted red line marks the current time in today's column (the company's `serverNow()`, moved every minute); what is above it is shaded and cannot be chosen. Each mode has its own slot fields
   (`date`/`start_time`/`end_time`/`reason` by date, `space_*` by space) so each lays out its own form.

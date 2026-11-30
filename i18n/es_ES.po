@@ -56624,8 +56624,7 @@ msgstr "La duración de una reserva debe ser mayor que cero."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/facilities/space_reservation.py:0
-#: code:addons/ems/models/facilities/space_reservation_wizard.py:0
+#: code:addons/ems/models/facilities/space_availability.py:0
 msgid "%(space)s is not free:\n%(conflicts)s"
 msgstr "%(space)s no está libre:\n%(conflicts)s"
 

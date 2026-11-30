@@ -2,7 +2,6 @@
 
 from datetime import datetime, time, timedelta
 
-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import format_date
@@ -101,13 +100,11 @@ class EmsSpaceReservationWizard(models.TransientModel):
         nothing stays chosen and Reserve is disabled. The server refuses it too when reserving."""
         if self.mode != 'space' or not self.space_id or not self.space_day or not 0 <= self.space_start < self.space_end <= 24:
             return None
-        conflicts = self.space_id._get_space_conflicts(*self._slot(self.space_day, self.space_start, self.space_end))
-        if not conflicts.get(self.space_id.id):
+        message = self.space_id._not_free_message(*self._slot(self.space_day, self.space_start, self.space_end))
+        if not message:
             return None
         self.space_day = False
-        return {'warning': {'title': _("Reserve a space"), 'message': _(
-            "%(space)s is not free:\n%(conflicts)s",
-            space=self.space_id.display_name, conflicts="\n".join(conflicts[self.space_id.id]))}}
+        return {'warning': {'title': _("Reserve a space"), 'message': message}}
 
     @api.model
     def _past_message(self):
@@ -199,7 +196,7 @@ class EmsSpaceReservationWizard(models.TransientModel):
             hour_from = min(hour_from, int(block['start']))
             hour_to = max(hour_to, -int(-block['end'] // 1))
         return {
-            'monday': fields.Date.to_string(first), 'today': fields.Date.to_string(today),
+            'monday': fields.Date.to_string(first),
             'days': [{'date': fields.Date.to_string(first + timedelta(days=offset)),
                       'label': format_date(self.env, first + timedelta(days=offset), date_format='EEE d/M')}
                      for offset in range(7)],

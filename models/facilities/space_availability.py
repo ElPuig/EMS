@@ -81,3 +81,11 @@ class EmsSpaceAvailability(models.Model):
                 _("reserved by %(who)s on %(day)s from %(start)s to %(end)s", **args) if holder['is_reservation']
                 else _("in the weekly schedule of %(who)s on %(day)s from %(start)s to %(end)s", **args))
         return conflicts
+
+    def _not_free_message(self, start, end, exclude_reservations=None):
+        """What holds this space between `start` and `end`, as one message; '' when it is free (the
+        reservation and the reservation wizard refuse a slot with it)."""
+        self.ensure_one()
+        conflicts = self._get_space_conflicts(start, end, exclude_reservations).get(self.id)
+        return _("%(space)s is not free:\n%(conflicts)s",
+                 space=self.display_name, conflicts="\n".join(conflicts)) if conflicts else ""

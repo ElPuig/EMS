@@ -83,13 +83,10 @@ class EmsSpaceReservation(models.Model):
     @api.constrains('space_id', 'start_datetime', 'duration')
     def _check_space_is_free(self):
         for reservation in self:
-            conflicts = reservation.space_id._get_space_conflicts(
+            message = reservation.space_id._not_free_message(
                 reservation.start_datetime, reservation.end_datetime, exclude_reservations=reservation)
-            if conflicts.get(reservation.space_id.id):
-                raise ValidationError(_(
-                    "%(space)s is not free:\n%(conflicts)s",
-                    space=reservation.space_id.display_name,
-                    conflicts="\n".join(conflicts[reservation.space_id.id])))
+            if message:
+                raise ValidationError(message)
 
     def unlink(self):
         # Clear messages instead of the record rules' generic access error. The minute removes its

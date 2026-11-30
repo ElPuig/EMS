@@ -161,6 +161,11 @@ class EmsMinute(models.Model):
     board_absence_count = fields.Integer(string="Students missing more than 25% of the hours")
     board_unjustified_count = fields.Integer(string="Students with unjustified absences above 5% of the hours")
     board_working_count = fields.Integer(string="Students who work", compute="_compute_board_working_count")
+    # The group's totals of the students' table, always in step with it (the refresh button included).
+    board_outcomes_passed = fields.Integer(string="Outcomes passed", compute="_compute_board_outcomes")
+    board_outcomes_evaluated = fields.Integer(string="Outcomes evaluated", compute="_compute_board_outcomes")
+    board_outcomes_passed_rate = fields.Float(string="Outcomes passed (%)", compute="_compute_board_outcomes",
+                                              help="Outcomes passed over outcomes evaluated, for the whole group.")
     board_period_from = fields.Date(string="Term from", readonly=True)
     board_period_to = fields.Date(string="Term until", readonly=True)
     board_kinds = fields.Char(compute="_compute_board_kinds",
@@ -170,6 +175,15 @@ class EmsMinute(models.Model):
     def _compute_board_working_count(self):
         for minute in self:
             minute.board_working_count = len(minute.board_student_ids.filtered("works"))
+
+    @api.depends("board_student_ids.passed_count", "board_student_ids.evaluated_count")
+    def _compute_board_outcomes(self):
+        for minute in self:
+            passed = sum(minute.board_student_ids.mapped("passed_count"))
+            evaluated = sum(minute.board_student_ids.mapped("evaluated_count"))
+            minute.board_outcomes_passed = passed
+            minute.board_outcomes_evaluated = evaluated
+            minute.board_outcomes_passed_rate = passed / evaluated if evaluated else 0.0
 
     @api.depends("type_id.section_ids.kind")
     def _compute_board_kinds(self):

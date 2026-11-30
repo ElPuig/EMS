@@ -413,6 +413,9 @@
                                     <field name="board_working_count"/>
                                 </group>
                                 <group>
+                                    <field name="board_outcomes_passed"/>
+                                    <field name="board_outcomes_evaluated"/>
+                                    <field name="board_outcomes_passed_rate" widget="percentage"/>
                                     <field name="board_period_from"/>
                                     <field name="board_period_to"/>
                                 </group>
@@ -426,8 +429,8 @@
                             <field name="board_student_ids" readonly="state == 'approved'">
                                 <list editable="bottom" create="0">
                                     <field name="student_id" readonly="1"/>
-                                    <field name="passed_count" readonly="1"/>
-                                    <field name="evaluated_count" readonly="1"/>
+                                    <field name="passed_count" readonly="1" sum="Total"/>
+                                    <field name="evaluated_count" readonly="1" sum="Total"/>
                                     <field name="works"/>
                                     <field name="comments" widget="text"/>
                                     <field name="family_comment" widget="text"/>

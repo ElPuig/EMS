@@ -785,8 +785,8 @@ class EmsStudentWalkout(models.Model):
         else:
             lines = [_("With these settings no day could be proposed: the first possible one, %(day)s, is more than "
                        "%(days)s school days ahead.", day=day(calendar['first_day']), days=advance)]
-        intro = _("Example: a group with class from 8:00 to 15:00, Monday to Friday, proposes a walkout on "
-                  "%(moment)s, after its classes.", moment=moment(calendar['now']))
+        intro = _("A group with class from 8:00 to 15:00, Monday to Friday, proposes a walkout on %(moment)s, after "
+                  "its classes.", moment=moment(calendar['now']))
         return Markup('<p class="mb-1">%s</p><ul class="mb-1">%s</ul><p class="mb-0">%s</p>') % (
             intro, Markup('').join(Markup('<li>%s</li>') % line for line in lines),
             self._ems_count_description(rule))

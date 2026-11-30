@@ -48550,7 +48550,6 @@ msgstr "%(later)s és anterior a: %(earlier)s"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Calendar"
 msgstr "Calendari"
 
@@ -52094,12 +52093,6 @@ msgstr "Compta els dies sense classe"
 #: code:addons/ems/models/attendance/student_walkout.py:0
 msgid "Each phase starts when its email reaches the group: during its classes, or at the start of the next ones."
 msgstr "Cada fase comença quan el seu correu arriba al grup: durant les classes, o a l'inici de les següents."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "Example: a group with class from 8:00 to 15:00, Monday to Friday, proposes a walkout on %(moment)s, after its classes."
-msgstr "Exemple: un grup amb classe de 8:00 a 15:00, de dilluns a divendres, proposa una inassistència col·lectiva el %(moment)s, després de les classes."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_walkout__count_from__proposal
@@ -56509,11 +56502,6 @@ msgid "Student walkout maximum advance (school days)"
 msgstr "Inassistència col·lectiva: antelació màxima (dies lectius)"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "The group votes and, if it supports the walkout, each student says whether they join. The delegate chooses how long the vote lasts, between its limits and never leaving joining less than its minimum; joining lasts until the Head of Studies must get the minute: the notice before the walkout. All these hours are counted as set below. A walkout can be proposed at most the maximum advance ahead. Changing them does not change the proposals already made."
-msgstr "El grup vota i, si hi dona suport, cada alumne diu si s'hi suma. El delegat tria quant dura la votació, entre els seus límits i sense deixar mai les adhesions per sota del seu mínim; les adhesions duren fins al moment en què el cap d'estudis ha de rebre l'acta: el preavís abans de la inassistència col·lectiva. Totes aquestes hores es compten com s'indica a continuació. Una inassistència col·lectiva es pot proposar, com a màxim, amb l'antelació màxima indicada. Canviar aquests valors no modifica les propostes ja fetes."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/student_walkout.py:0
 msgid "With these settings no day could be proposed: the first possible one, %(day)s, is more than %(days)s school days ahead."
@@ -56575,3 +56563,49 @@ msgstr "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_new
 msgid "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> The vote can reach up to the mark (hours: <strong class=\"o_ems_walkout_split_max_hours\"/>, until <span class=\"o_ems_walkout_split_max_until\"/>): joining needs at least its own time (hours: <strong class=\"o_ems_walkout_split_join_min\"/>)."
 msgstr "<span class=\"o_ems_walkout_split_swatch o_ems_walkout_split_stripes bg-success me-1\"/> La votació pot arribar fins a la marca (hores: <strong class=\"o_ems_walkout_split_max_hours\"/>, fins al <span class=\"o_ems_walkout_split_max_until\"/>): les adhesions necessiten com a mínim el seu temps (hores: <strong class=\"o_ems_walkout_split_join_min\"/>)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Duration of the phases"
+msgstr "Durada de les fases"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Deadlines"
+msgstr "Terminis"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Counting of the hours"
+msgstr "Còmput de les hores"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Example"
+msgstr "Exemple"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "The group votes and, if it supports the walkout, each student says whether they join. The delegate chooses how long the vote lasts, within these limits; joining gets all the rest, never less than its minimum."
+msgstr "El grup vota i, si hi dona suport, cada alumne diu si s'hi suma. El delegat tria quant dura la votació, dins d'aquests límits; les adhesions es queden tota la resta, mai menys que el seu mínim."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "The Head of Studies gets the minute at least the notice before the walkout, and nobody can join after that. A walkout can be proposed at most the maximum advance ahead."
+msgstr "El cap d'estudis rep l'acta com a mínim amb el preavís abans de la inassistència col·lectiva, i després ningú no s'hi pot sumar. Una inassistència col·lectiva es pot proposar, com a màxim, amb l'antelació màxima indicada."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "How all the hours of a student walkout are counted: its phases and the notice."
+msgstr "Com es compten totes les hores d'una inassistència col·lectiva: les seves fases i el preavís."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "A sample proposal with the values on screen. Changing them does not change the proposals already made."
+msgstr "Una proposta de mostra amb els valors de la pantalla. Canviar-los no modifica les propostes ja fetes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "A group with class from 8:00 to 15:00, Monday to Friday, proposes a walkout on %(moment)s, after its classes."
+msgstr "Un grup amb classe de 8:00 a 15:00, de dilluns a divendres, proposa una inassistència col·lectiva el %(moment)s, després de les classes."

@@ -294,10 +294,10 @@ registry.category("web_tour.tours").add("ems_student_walkout_levels", {
     ],
 });
 
-// Issue #828: Settings > Student Walkout Settings > Calendar, as a settings administrator
+// Issue #828: Settings > Student Walkout Settings, the calendar boxes, as a settings administrator
 // (test_student_walkout_tour.py): the kind of hours hides the other two controls when they do not
 // apply, and the example follows every control. Discarded, not saved (see settings_tour.js).
-const walkoutBlock = ".app_settings_block[data-key='ems'] #walkout_calendar";
+const walkoutBlock = ".app_settings_block[data-key='ems']";
 registry.category("web_tour.tours").add("ems_student_walkout_calendar", {
     test: true,
     url: "/odoo/action-base_setup.action_general_configuration",

@@ -105,11 +105,12 @@ class TestDocsScreenshotsStudentWalkout(DocsScreenshotMixin, HttpCase):
                       beyond_viewport=False, max_height=860)
 
     def test_capture_settings_calendar(self):
-        """Issue #828: Settings > Student Walkout Settings > Calendar, with its example."""
+        """Issue #828: Settings > Student Walkout Settings: its boxes and the example of the calendar."""
         admin = create_role_user(self, 'settings_admin', 'doc_shot_walkout_settings', lang='ca_ES')
-        self._capture('/odoo/action-base_setup.action_general_configuration', '#walkout_calendar',
+        box = '.o_settings_container:has(#walkout_phases)'
+        self._capture('/odoo/action-base_setup.action_general_configuration', box,
                       'hos-walkout-calendar-settings.png', login=admin.login,
                       wait_for=".settings_tab a.tab[data-key='ems']",
                       run=["document.querySelector(\".settings_tab a.tab[data-key='ems']\").click()",
-                           "document.querySelector('#walkout_calendar').scrollIntoView()"],
-                      wait_after='#walkout_calendar .o_ems_walkout_calendar_example li', beyond_viewport=False)
+                           "document.querySelector('#walkout_phases').scrollIntoView()"],
+                      wait_after='#walkout_example .o_ems_walkout_calendar_example li', beyond_viewport=False)

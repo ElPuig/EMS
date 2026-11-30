@@ -39,12 +39,12 @@ The reasons come from **Student's Attendances > Configuration > Student walkouts
 An administrator sets it in **Settings > Student Walkout Settings**:
 
 - **Levels and courses**: which levels (and, optionally, which courses of them) may propose supporting a walkout. By default, from the 3rd year of ESO, baccalaureate and vocational training.
-- **Calendar**: between how many hours the group vote may last (1 to 24 by default), how many hours joining lasts at least (24 by default) and how long before the walkout you must get the minute (48 hours by default). The delegate chooses how long the vote lasts when proposing (by default, half of the time available, within those limits); joining gets the rest and lasts until the last moment the notice allows; after that nobody can join. The **maximum advance** limits how many school days ahead it can be proposed (10 by default). All these hours are counted the same way, which is set too:
+- **Duration of the phases**, **Deadlines** and **Counting of the hours**: between how many hours the group vote may last (1 to 24 by default), how many hours joining lasts at least (24 by default) and how long before the walkout you must get the minute (48 hours by default). The delegate chooses how long the vote lasts when proposing (by default, half of the time available, within those limits); joining gets the rest and lasts until the last moment the notice allows; after that nobody can join. The **maximum advance** limits how many school days ahead it can be proposed (10 by default). All these hours are counted the same way, which is set too:
   - **Kind of hours**: **real hours** (any time of the day) or **school hours** (only the hours the group is in class, according to its timetable; the calendar gets much longer).
   - **The count starts** (real hours only): **from the moment of the proposal** (the emails to the group and the tutor leave at once, whatever the time) or **when the group receives the email within its schedule**.
   - **Count the days the group has no class** (real hours only, off by default): off, weekends, public holidays and school breaks count nothing (24 hours from Friday at 9:00 end on Monday at 9:00); on, they count like any other day (they end on Saturday at 9:00).
 
-  Below the controls, an **example** shows, before saving, the possible walkout days of a sample proposal (or warns that there would be none), when its vote ends by default and between which moments it can be chosen, and when joining ends. Changes do not affect the proposals already made.
+  The **Example** box shows, before saving, the possible walkout days of a sample proposal (or warns that there would be none), when its vote ends by default and between which moments it can be chosen, and when joining ends. Changes do not affect the proposals already made.
 
 ![Calendar settings of the student walkouts, with the example](../../assets/head_of_studies/hos-walkout-calendar-settings.png)
 

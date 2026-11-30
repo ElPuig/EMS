@@ -183,16 +183,23 @@
 
                          <!-- Issue #800: student walkouts called from the portal by a group's delegate. -->
                          <block title="Student Walkout Settings" name="ems_walkout_settings">
-                            <setting string="Calendar" help="The group votes and, if it supports the walkout, each student says whether they join. The delegate chooses how long the vote lasts, between its limits and never leaving joining less than its minimum; joining lasts until the Head of Studies must get the minute: the notice before the walkout. All these hours are counted as set below. A walkout can be proposed at most the maximum advance ahead. Changing them does not change the proposals already made." id="walkout_calendar">
+                            <setting string="Duration of the phases" help="The group votes and, if it supports the walkout, each student says whether they join. The delegate chooses how long the vote lasts, within these limits; joining gets all the rest, never less than its minimum." id="walkout_phases">
                                 <div class="content-group mt8">
                                     <div><span class="o_form_label me-2">Group vote, between</span><field name="walkout_vote_min_hours" class="text-center" style="width: 6ch;"/><span class="mx-2">and</span><field name="walkout_vote_max_hours" class="text-center" style="width: 6ch;"/><span class="ms-2">hours</span></div>
                                     <div><span class="o_form_label me-2">Individual joining, at least</span><field name="walkout_join_min_hours" class="text-center" style="width: 6ch;"/><span class="ms-2">hours</span></div>
+                                </div>
+                            </setting>
+                            <setting string="Deadlines" help="The Head of Studies gets the minute at least the notice before the walkout, and nobody can join after that. A walkout can be proposed at most the maximum advance ahead." id="walkout_deadlines">
+                                <div class="content-group mt8">
                                     <div><span class="o_form_label me-2">Notice</span><field name="walkout_notice_hours" class="text-center" style="width: 6ch;"/><span class="ms-2">hours</span></div>
                                     <div><span class="o_form_label me-2">Maximum advance</span><field name="walkout_max_advance_days" class="text-center" style="width: 6ch;"/><span class="ms-2">school days</span></div>
-                                    <div class="mt8"><span class="o_form_label me-2">Kind of hours</span><field name="walkout_hours_kind" class="w-auto"/></div>
+                                </div>
+                            </setting>
+                            <setting string="Counting of the hours" help="How all the hours of a student walkout are counted: its phases and the notice." id="walkout_count">
+                                <div class="content-group mt8">
+                                    <div><span class="o_form_label me-2">Kind of hours</span><field name="walkout_hours_kind" class="w-auto"/></div>
                                     <div invisible="walkout_hours_kind == 'school'"><span class="o_form_label me-2">The count starts</span><field name="walkout_count_from" class="w-auto"/></div>
                                     <div invisible="walkout_hours_kind == 'school'" class="d-flex align-items-center"><field name="walkout_count_days_off"/><label for="walkout_count_days_off" string="Count the days the group has no class (weekends, public holidays and school breaks)" class="ms-1"/></div>
-                                    <div class="text-muted mt8 o_ems_walkout_calendar_example"><field name="walkout_calendar_example" class="w-100"/></div>
                                 </div>
                             </setting>
                             <setting string="Levels and courses" help="The groups whose delegate or sub-delegate may propose supporting a student walkout. By law, from the 3rd year of ESO." id="walkout_levels">
@@ -200,6 +207,12 @@
                                     <span><field name="walkout_level_count" class="d-inline"/> levels allowed</span>
                                     <button name="%(ems.action_level_walkout_settings)d" type="action"
                                             string="Levels and courses" class="btn-link" icon="fa-arrow-right"/>
+                                </div>
+                            </setting>
+                            <!-- Full width: it reads the values of the four boxes above. -->
+                            <setting class="col-lg-12" string="Example" help="A sample proposal with the values on screen. Changing them does not change the proposals already made." id="walkout_example">
+                                <div class="content-group mt8">
+                                    <div class="text-muted o_ems_walkout_calendar_example"><field name="walkout_calendar_example" class="w-100"/></div>
                                 </div>
                             </setting>
                         </block>

@@ -183,6 +183,24 @@ class TestQualityMinuteRules(MinuteRulesFixtures, TransactionCase):
         self.assertFalse(minute.with_user(self.user_a).can_approve)
         self.assertTrue(minute.with_user(self.user_b).can_approve)
 
+    def test_a_post_holder_reaches_only_the_minutes_with_nobody_named(self):
+        """Issue #883: a post held by many (Tutor/a, Cap de departament) approves the minutes of
+        each holder's own scope; once the minute names its approver, the other holders of the
+        post are like any other teacher: they neither read nor write it."""
+        public_a = self.env['hr.employee.public'].browse(self.employee_a.id)
+        role = self.env['ems.role'].create({'name': 'Rules Shared Post', 'employee_type': 'teacher', 'unipersonal': False,
+                                            'employee_ids': [(6, 0, [self.employee_a.id, self.employee_b.id])]})
+        minute = self._minute(self.dep_a, attendee_ids=[(6, 0, [])], redactor_employee_id=public_a.id,
+                              approver_role_id=role.id, approver_employee_id=public_a.id)
+        as_b = self.env['ems.minute'].with_user(self.user_b)
+        self.assertFalse(as_b.search([('id', '=', minute.id)]))
+        with self.assertRaises(AccessError):
+            minute.with_user(self.user_b).write({'abstract': 'not my minute'})
+        # With nobody named yet, the holders of the post are who approves it.
+        minute.approver_employee_id = False
+        self.assertTrue(as_b.search([('id', '=', minute.id)]))
+        minute.with_user(self.user_b).write({'abstract': 'mine to approve'})
+
     def test_the_secretariat_sees_only_its_own_scopes(self):
         """The secretariat no longer oversees every minute: it goes by its own scopes, like the
         rest of the staff. It needs a rule of its own - in none, it would see them all."""

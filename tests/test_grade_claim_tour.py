@@ -54,3 +54,5 @@ class TestGradeClaimTour(HttpCase):
         self.assertFalse(current.cssselect('.o_ems_grade_claims_table'))
         self.assertEqual(len(previous.cssselect('.o_ems_grade_claims_table tbody tr')), 1)
         self.assertFalse(previous.cssselect('.o_ems_grade_claim_escalate'))
+        # Who answered each instance (Juan, 2026-11-30).
+        self.assertIn('(Claim Teacher):', previous.cssselect('.o_ems_grade_claims_table tbody')[0].text_content())

@@ -10038,6 +10038,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.attendance_template_detail_section
 #: model_terms:ir.ui.view,arch_db:ems.attendance_template_details_table
 #: model:ir.model.fields.selection,name:ems.selection__ems_staff_walkout_report_line__employee_type__teacher
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "Teacher"
 msgstr "Profesor"
 
@@ -10549,6 +10550,7 @@ msgstr "Martes"
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__tutor_id
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal_step__responsible__tutor
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "Tutor"
 msgstr "Tutor/a"
 
@@ -57040,18 +57042,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 msgid "<strong>A claim is not asking for a higher grade.</strong>"
 msgstr "<strong>Reclamar no es pedir más nota.</strong>"
-
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
-msgid "<strong>Teacher:</strong>"
-msgstr "<strong>Profesor:</strong>"
-
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
-msgid "<strong>Tutor:</strong>"
-msgstr "<strong>Tutor:</strong>"
 
 
 #. module: ems

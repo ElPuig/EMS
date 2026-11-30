@@ -77,7 +77,10 @@ class EmsGradeOutcomeLine(models.Model):
         # truth. This bypass is set only by ems.grade_import_wizard, never on manual editing.
         bypass_lock = self.env.context.get("ems_grade_import_bypass_lock")
         for line in self:
-            line.grade_session_id._ems_check_can_edit(line.student_id)
+            # An accepted grade claim writes its one grade in a published session (issue #879), in
+            # sudo after checking who answers it: a context flag alone, which any RPC can send, is not enough.
+            if not (self.env.su and self.env.context.get("ems_grade_claim_apply")):
+                line.grade_session_id._ems_check_can_edit(line.student_id)
             # A passed outcome from an earlier round cannot be re-evaluated (no exception, not even for admins).
             if scoring and line.is_locked and not bypass_lock:
                 raise UserError(_("This learning outcome was already passed in an earlier round; its grade cannot be modified."))
@@ -108,3 +111,35 @@ class EmsGradeOutcomeLine(models.Model):
     def _compute_display_name(self):
         for line in self:
             line.display_name = "%s | %s" % (line.student_id.display_name or "", line.outcome_id.display_name or "")
+
+    def _ems_scores_by_round(self):
+        """{(student id, subject id, outcome id): {round: score}} over the scored lines of these:
+        what the carry-over into a new round and the claims' "carried over unchanged" both read."""
+        scores = defaultdict(dict)
+        for line in self.filtered("is_scored"):
+            scores[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][line.grade_session_id.round] = line.score
+        return scores
+
+    def _ems_unchanged_from_earlier_round(self):
+        """The scored lines of these whose grade is the one their outcome had in the latest earlier
+        round that scored it (same student and subject): carried over, not evaluated again (issue
+        #879). What the portal marks as coming from an earlier evaluation and what cannot be claimed
+        again; a failed outcome the teacher grades again with another score is a new grade. One
+        search. sudo: callers scope the lines to one student."""
+        scored = self.filtered("is_scored")
+        if not scored:
+            return self.browse()
+        earlier = self.sudo().search([
+            ("student_id", "in", scored.student_id.ids),
+            ("grade_session_id.subject_id", "in", scored.grade_session_id.subject_id.ids),
+            ("grade_session_id.round", "<", max(scored.grade_session_id.mapped("round"))),
+            ("is_scored", "=", True),
+        ])
+        scores = earlier._ems_scores_by_round()
+        unchanged = self.browse()
+        for line in scored:
+            by_round = scores.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})
+            previous = [session_round for session_round in by_round if session_round < line.grade_session_id.round]
+            if previous and by_round[max(previous)] == line.score:
+                unchanged |= line
+        return unchanged

@@ -176,20 +176,16 @@ class EmsGradeSession(models.Model):
         # score as a starting point. One search for every student.
         previous_scores = {}
         if self.group_id and self.subject_id and self.round:
-            best_round = {}
-            for line in self.env["ems.grade_outcome_line"].search([
+            earlier = self.env["ems.grade_outcome_line"].search([
                 ("student_id", "in", students.ids),
                 ("grade_session_id.group_id", "=", self.group_id.id),
                 ("grade_session_id.subject_id", "=", self.subject_id.id),
                 ("grade_session_id.round", "<", self.round),
                 ("is_scored", "=", True),
-            ]):
-                key = (line.student_id.id, line.outcome_id.id)
-                line_round = line.grade_session_id.round
-                # round is a single-digit selection, so a string comparison is enough to keep the latest.
-                if key not in best_round or line_round > best_round[key]:
-                    best_round[key] = line_round
-                    previous_scores[key] = line.score
+            ])
+            # round is a single-digit selection, so max() on the string keeps the latest.
+            previous_scores = {(student_id, outcome_id): by_round[max(by_round)]
+                               for (student_id, __, outcome_id), by_round in earlier._ems_scores_by_round().items()}
 
         outcome_cmds = []
         subject_cmds = []
@@ -287,6 +283,13 @@ class EmsGradeSession(models.Model):
             if new_state == "published" and not (session.claim_date_from and session.claim_date_to):
                 raise UserError(_("%(session)s has no claims period: set it before publishing the grades.",
                                   session=session.display_name))
+        if new_state == "final":
+            # Grade claims are answered while the grades are published (issue #879).
+            pending = self.env["ems.grade_claim"].sudo().search_count([
+                ("session_id", "in", self.ids), ("state", "in", ("teacher", "tutor"))])
+            if pending:
+                raise UserError(_("%(count)s grade claim(s) of these sessions are still unanswered: answer them before finalising.",
+                                  count=pending))
 
     def _ems_empty_grades_summary(self):
         """One line per session with no outcome grade at all, for the warning shown before

@@ -1557,13 +1557,47 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture(form_url, '.o_form_statusbar .o_statusbar_status', 'teachers-07-estat.png',
                       login='doc_shot_teacher', wait_for='.o_form_statusbar .o_statusbar_status')
 
-        student = students[0]
+        # Issue #879: the 2nd evaluation is the current one, its claims period running. The student
+        # claimed an outcome of the 1st evaluation, which the teacher denied (it stays under that
+        # evaluation), and one graded in the 2nd, still waiting for an answer.
+        student = next(partner for partner in students if second_round.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == partner and line.outcome_id.acronym == 'RA3' and line.is_scored))
+        # An adult, who files the claims himself.
+        student.birth_date = '2000-01-01'
+        today = self.env['ems.datetime_utils'].get_local_today()
+        second_round.write({'claim_date_from': today - timedelta(days=1), 'claim_date_to': today + timedelta(days=3)})
+        first_round = fixture['first_round']
+        earlier = first_round.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == student and line.outcome_id.acronym == 'RA2')
+        Claim = self.env['ems.grade_claim'].sudo()
+        Claim.create({
+            'session_id': first_round.id, 'student_id': student.id, 'kind': 'outcome', 'outcome_line_id': earlier.id,
+            'subject_line_id': first_round.grade_subject_line_ids.filtered(lambda line: line.student_id == student).id,
+            'claimed_score': earlier.score, 'reason': "La pràctica 2 no hi és comptada.", 'filed_by_id': student.id,
+            'state': 'teacher_denied', 'teacher_reason_id': self.env.ref('ems.grade_claim_denial_matches').id,
+            'teacher_answered_by_id': self.teacher_user.id, 'teacher_answer_date': today - timedelta(days=40),
+        })
+        current = second_round.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == student and line.outcome_id.acronym == 'RA3')
+        claim = Claim.ems_file_from_portal(student, student, f'outcome-{current.id}',
+                                           "L'examen de la UF2 no surt a la nota del RA3.")
+        # RA4 graded too, still claimable: the form offers it.
+        second_round.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == student and line.outcome_id.acronym == 'RA4').with_context(
+            ems_grade_claim_apply=True).write({'score': 6, 'is_scored': True})
         self.env['res.users'].with_context(no_reset_password=True).create({
             'name': student.name, 'login': 'doc_shot_grades_student', 'password': 'doc_shot_grades_student',
             'partner_id': student.id, 'lang': 'ca_ES', 'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])],
         })
         self._capture('/my/calificaciones', '#grades_content', 'qualificacions-portal.png',
-                      login='doc_shot_grades_student', wait_for='.o_ems_grades_table')
+                      login='doc_shot_grades_student', wait_for='.o_ems_portal_previous_rounds .o_ems_grade_claims_table')
+        self._capture('/my/calificaciones', '.o_ems_portal_grade_claims', 'reclamacions-portal.png',
+                      login='doc_shot_grades_student', wait_for='.o_ems_grade_claim_form select')
+        # The teacher answers it from Grade claims.
+        self._capture('/odoo/action-ems.action_grade_claim', '.o_list_renderer', 'reclamacions-01-llista.png',
+                      login='doc_shot_teacher', wait_for='.o_list_renderer .o_data_row')
+        self._capture('/odoo/action-ems.action_grade_claim/%d' % claim.id, '.o_form_view .o_form_sheet_bg',
+                      'reclamacions-02-fitxa.png', login='doc_shot_teacher', wait_for='.o_form_view .o_form_sheet')
 
     def test_capture_absences_menu(self):
         # The apps menu opened (a trusted mouse click: it ignores a synthetic one), with

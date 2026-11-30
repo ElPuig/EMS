@@ -56955,14 +56955,14 @@ msgstr "Notas publicadas: {{ ctx.get('ems_round_label') }} - {{ object.name }}"
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.report_student_grades
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_pdf_heading
 msgid "Grades report, not an official document."
 msgstr "Informe de calificaciones, no es un documento oficial."
 
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.report_student_grades
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.report_student_grades
 msgid "No grades published yet."
 msgstr "Todavía no hay notas publicadas."
 
@@ -57224,6 +57224,7 @@ msgstr "Reclamación de nota: un alumno pide que se revise una nota publicada."
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_grade_claim model:ir.ui.menu,name:ems.menu_grade_claims model_terms:ir.ui.view,arch_db:ems.view_grade_claim_list
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.report_student_grades
 msgid "Grade claims"
 msgstr "Reclamaciones de notas"
 

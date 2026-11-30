@@ -9,3 +9,8 @@
 - Teachers and tutors get the claim as a quiet task, due the day it reaches them (so it shows in the top bar's activity counter at once) and listed in their daily summary; the student (and the family of a minor) gets an email with each answer.
 - An evaluation cannot be finalised while any claim is unanswered.
 - The publication announcement email now tells how to claim a grade.
+
+## Portal grades: current evaluation apart, claims per evaluation:
+
+- The portal's grades page shows the current evaluation (the latest published) in its own block, with its grades, the claim form and its claims; the earlier evaluations go below, each with the claims resolved in it, read-only.
+- Only the current evaluation can be claimed or taken to the tutor, checked on the server too: once a later evaluation is published, the earlier one is history even inside its claims period.

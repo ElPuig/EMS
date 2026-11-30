@@ -115,7 +115,7 @@ Once answered, the **Document** column holds a PDF certificate of your answer. C
 
 The **Grades** card shows the student's grades once the school **publishes** an evaluation; when it does, you may receive an email saying so, with a button to the portal. It shows nothing before: the grades are still being prepared by the teaching team.
 
-Each evaluation, the most recent first, has a table with one row per module:
+The page has two blocks: **Current evaluation**, the last one published, with its table and its claims; and **Previous evaluations**, each one with its table and the claims resolved in it. Each table has one row per module:
 
 * **Grade:** the module's grade, **green** when passed and **red** when failed. In **yellow with an asterisk** (`*`) it is a **provisional** grade: some learning outcomes have not been evaluated yet, so it may change. **Pending** means it has no grade yet, and **CV** that the module is convalidated.
 * **RA1, RA2…:** the grade of each **learning outcome** (RA) of the module. Hover over a cell to see the outcome's name. An asterisk (`*`) marks a provisional grade, a dash (`-`) an outcome not evaluated yet and a tick (`✓`) one already passed in an earlier evaluation. The cells in **grey** are outcomes the module does not have.
@@ -135,15 +135,15 @@ Families see the grades of the student they have selected, also when they can on
 
 ## Claiming a grade
 
-During an evaluation's **claims period**, the **Grades** page lets you claim a grade. Claiming is not asking for a higher grade: claim a grade when it **does not match the calculation the teacher shared** (a mark that was left out, something that was not taken into account, a mistake when adding up).
+During the **claims period** of the current evaluation, its block lets you claim a grade. The earlier evaluations can no longer be claimed. Claiming is not asking for a higher grade: claim a grade when it **does not match the calculation the teacher shared** (a mark that was left out, something that was not taken into account, a mistake when adding up).
 
 You can claim each learning outcome graded in that evaluation and, once every outcome is evaluated, the module's final grade, once each.
 
-1. Under **Grade claims**, choose the **Grade**.
+1. Under **Grade claims**, in the **Current evaluation** block, choose the **Grade**.
 2. Explain **what does not match the shared calculation**.
 3. Press **Send the claim**.
 
-The teacher answers it, and you receive an email with the answer. If the teacher denies it and the grade still does not match, the claim's row shows a box to **take it to the tutor**, until the date it says: explain why and press **Take it to the tutor**. The tutor's answer closes the claim.
+The teacher answers it, and you receive an email with the answer. If the teacher denies it and the grade still does not match, the claim's row shows a box to **take it to the tutor**, until the date it says: explain why and press **Take it to the tutor**. The tutor's answer closes the claim. Once a new evaluation is published, the claims stay under their evaluation in **Previous evaluations**.
 
 A minor's claims are filed by the family; an adult student files them himself, and his family too if he authorized sharing his information with it.
 

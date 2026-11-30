@@ -16,6 +16,15 @@ class ResPartner(models.Model):
     def _ems_grades_portal_url(self):
         return f"{self.get_base_url()}/my/calificaciones"
 
+    def _ems_portal_current_round(self):
+        """The student's current evaluation on the portal (issue #879): the latest round with a
+        published or final session. The only one that can be claimed; the earlier ones are history.
+        One search (a student has a few dozen lines). sudo: scoped to this student."""
+        self.ensure_one()
+        lines = self.env["ems.grade_subject_line"].sudo().search(
+            [("student_id", "=", self.id), ("session_state", "in", PORTAL_GRADE_STATES)])
+        return max(lines.grade_session_id.mapped("round"), default=False)
+
     def _ems_portal_grade_rounds(self):
         """The student's grades shown on the portal and in the non-official PDF (issue #878): one
         entry per round with a published or final session, newest first, each with its subjects

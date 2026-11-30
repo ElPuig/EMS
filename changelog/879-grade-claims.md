@@ -13,4 +13,5 @@
 ## Portal grades: current evaluation apart, claims per evaluation:
 
 - The portal's grades page shows the current evaluation (the latest published) in its own block, with its grades, the claim form and its claims; the earlier evaluations go below, each with the claims resolved in it, read-only.
+- Each answer in the portal says who gave it, e.g. "Teacher (name): reason", since the Head of Studies can answer for the teacher.
 - Only the current evaluation can be claimed or taken to the tutor, checked on the server too: once a later evaluation is published, the earlier one is history even inside its claims period.

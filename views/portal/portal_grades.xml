@@ -114,9 +114,19 @@
                               t-out="dict(claim._fields['state']._description_selection(claim.env)).get(claim.state)"/>
                     </td>
                     <td class="small">
-                        <t t-if="claim.state == 'accepted'">New grade: <strong t-out="claim.new_score"/></t>
-                        <t t-if="claim.teacher_reason_id"><div><strong>Teacher:</strong> <t t-out="claim.teacher_reason_id.name"/><t t-if="claim.teacher_details">. <t t-out="claim.teacher_details"/></t></div></t>
-                        <t t-if="claim.tutor_reason_id"><div><strong>Tutor:</strong> <t t-out="claim.tutor_reason_id.name"/><t t-if="claim.tutor_details">. <t t-out="claim.tutor_details"/></t></div></t>
+                        <!-- Each instance's answer with who gave it (Juan, 2026-11-30): the Head of Studies can
+                             answer for the teacher. The labels are set apart so the names stay out of the terms. -->
+                        <t t-set="teacher_label">Teacher</t>
+                        <t t-set="tutor_label">Tutor</t>
+                        <t t-foreach="[(teacher_label, claim.teacher_answered_by_id, claim.teacher_reason_id, claim.teacher_details, claim.state == 'accepted' and not claim.tutor_answered_by_id),
+                                       (tutor_label, claim.tutor_answered_by_id, claim.tutor_reason_id, claim.tutor_details, claim.state == 'accepted' and claim.tutor_answered_by_id)]"
+                           t-as="answer">
+                            <div t-if="answer[1]">
+                                <strong><t t-out="answer[0]"/> (<t t-out="answer[1].name"/>):</strong>
+                                <t t-if="answer[4]">New grade: <strong t-out="claim.new_score"/></t>
+                                <t t-else=""><t t-out="answer[2].name"/><t t-if="answer[3]">. <t t-out="answer[3]"/></t></t>
+                            </div>
+                        </t>
                         <form t-if="current and can_claim and claim.state == 'teacher_denied' and claim.session_id.state == 'published' and claim.escalation_deadline and today &lt;= claim.escalation_deadline"
                               t-attf-action="/my/calificaciones/reclamar/{{ claim.id }}/tutor" method="post" class="mt-2 o_ems_grade_claim_escalate">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

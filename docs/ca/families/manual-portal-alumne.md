@@ -141,7 +141,7 @@ Podeu reclamar cada resultat d'aprenentatge avaluat en aquella avaluació i, qua
 2. Expliqueu **què no quadra amb el càlcul compartit**.
 3. Premeu **Envia la reclamació**.
 
-El professor la respon i rebeu un correu amb la resposta. Si la denega i la nota continua sense quadrar, la fila de la reclamació mostra un quadre per **portar-la al tutor**, fins a la data que hi diu: expliqueu per què i premeu **Porta-la al tutor**. La resposta del tutor tanca la reclamació. Quan es publica una nova avaluació, les reclamacions queden sota la seva avaluació, a **Avaluacions anteriors**.
+El professor la respon i rebeu un correu amb la resposta. La fila de la reclamació mostra cada resposta amb qui l'ha donada. Si la denega i la nota continua sense quadrar, la fila de la reclamació mostra un quadre per **portar-la al tutor**, fins a la data que hi diu: expliqueu per què i premeu **Porta-la al tutor**. La resposta del tutor tanca la reclamació. Quan es publica una nova avaluació, les reclamacions queden sota la seva avaluació, a **Avaluacions anteriors**.
 
 Les reclamacions d'un alumne menor d'edat les presenta la família; un alumne major d'edat les presenta ell mateix, i també la seva família si ha autoritzat compartir-hi la informació.
 

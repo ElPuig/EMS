@@ -141,7 +141,7 @@ You can claim each learning outcome graded in that evaluation and, once every ou
 2. Explain **what does not match the shared calculation**.
 3. Press **Send the claim**.
 
-The teacher answers it, and you receive an email with the answer. If the teacher denies it and the grade still does not match, the claim's row shows a box to **take it to the tutor**, until the date it says: explain why and press **Take it to the tutor**. The tutor's answer closes the claim. Once a new evaluation is published, the claims stay under their evaluation in **Previous evaluations**.
+The teacher answers it, and you receive an email with the answer. The claim's row shows each answer with who gave it. If the teacher denies it and the grade still does not match, the claim's row shows a box to **take it to the tutor**, until the date it says: explain why and press **Take it to the tutor**. The tutor's answer closes the claim. Once a new evaluation is published, the claims stay under their evaluation in **Previous evaluations**.
 
 A minor's claims are filed by the family; an adult student files them himself, and his family too if he authorized sharing his information with it.
 

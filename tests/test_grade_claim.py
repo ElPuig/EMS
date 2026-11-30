@@ -94,6 +94,9 @@ class TestGradeClaim(TransactionCase):
         self.assertEqual(claim.state, 'teacher')
         self.assertEqual(claim.claimed_score, 4)
         self.assertEqual(claim.activity_ids.user_id, self.teacher_user)
+        # Due the day it is filed (not at the end of the claims period), so Odoo's activity
+        # counter shows it at once.
+        self.assertEqual(claim.activity_ids.date_deadline, self.today)
         with self.assertRaises(UserError):
             self._file()
 
@@ -116,6 +119,7 @@ class TestGradeClaim(TransactionCase):
         claim.ems_escalate_from_portal(self.student, 'The shared sheet says 6')
         self.assertEqual(claim.state, 'tutor')
         self.assertEqual(claim.activity_ids.user_id, self.tutor_user)
+        self.assertEqual(claim.activity_ids.date_deadline, self.today)
         with self.assertRaises(AccessError):
             claim.with_user(self.teacher_user).ems_deny(reason, '')
         claim.with_user(self.tutor_user).ems_deny(reason, '')

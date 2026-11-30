@@ -88,19 +88,32 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
         if not group:
             return request.redirect(WALKOUTS)
         Walkout = request.env['ems.student_walkout'].sudo()
-        # The calendar of a call opened now does not depend on its day: shown before sending it.
+        # What does not depend on the walkout day; the split of its phases is asked for once it is chosen.
         calendar = Walkout._ems_projected_calendar(partner._ems_walkout_opener_groups())
         return self._ems_render('ems.portal_student_walkout_new', {
             'group': group,
-            'calendar': {key: Walkout.format_local_datetime(value) if key.endswith(('_start', '_until')) else value
-                         for key, value in calendar.items()},
-            'first_day': fields.Date.to_string(Walkout._ems_first_walkout_day(calendar, shortened=True)),
-            'first_full_day': fields.Date.to_string(Walkout._ems_first_walkout_day(calendar)),
+            'calendar': calendar,
+            'vote_start': Walkout.format_local_datetime(calendar['vote_start']),
+            'first_day': fields.Date.to_string(Walkout._ems_first_walkout_day(calendar)),
             'count_description': Walkout._ems_count_description(calendar['plan']['rule']),
         }, **kwargs)
 
+    @http.route(f'{WALKOUTS}/nova/calendari', type='json', auth='user', website=True)
+    def portal_walkout_calendar(self, walkout_date=None):
+        """Issue #839: the slider that splits the time of a proposal for `walkout_date` between its two
+        phases, or why that day cannot be proposed. Only for who may propose one."""
+        partner = self._ems_partner()
+        groups = partner and partner._ems_walkout_opener_groups()
+        if not groups:
+            return {}
+        try:
+            return request.env['ems.student_walkout'].sudo()._ems_portal_slider(
+                groups, fields.Date.to_date(walkout_date))
+        except UserError as error:
+            return {'error': error.args[0]}
+
     @http.route(f'{WALKOUTS}/nova', type='http', auth='user', methods=['POST'], website=True)
-    def portal_walkout_open(self, walkout_date=None, notes=None, **post):
+    def portal_walkout_open(self, walkout_date=None, notes=None, vote_until=None, **post):
         partner = self._ems_partner()
         if not partner:
             return request.redirect('/my/home')
@@ -109,7 +122,8 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
         Walkout = request.env['ems.student_walkout'].sudo()
         try:
             walkout = Walkout._ems_portal_open(partner, {
-                'walkout_date': fields.Date.to_date(walkout_date) if walkout_date else None, 'notes': notes}, files)
+                'walkout_date': fields.Date.to_date(walkout_date) if walkout_date else None, 'notes': notes,
+                'vote_until': fields.Datetime.to_datetime(vote_until or None)}, files)
         except (UserError, ValueError) as error:
             return self._ems_error_redirect(f'{WALKOUTS}/nova', error)
         return request.redirect(f'{WALKOUTS}/{walkout.id}?opened=1')
@@ -129,12 +143,6 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
             # proposal (issue #830); the vote only for who had it then.
             'can_join': bool(line) and walkout._ems_phase_open('joining'),
             'can_manage': walkout.state in ('voting', 'joining') and walkout._ems_is_manager(partner),
-            # The delegates extend the joining once, also when it is over (issue #838).
-            'can_extend': walkout._ems_is_manager(partner) and not walkout.delegate_extended and
-            bool(walkout._ems_extension()),
-            # Issue #838: the joining may be shorter than a phase to keep the notice.
-            'join_worst_hours': walkout.state == 'voting' and walkout._ems_worst_join_hours(),
-            'extension_until': walkout.format_local_datetime(walkout._ems_extension() or walkout.join_until),
             'state_labels': dict(walkout._fields['state']._description_selection(request.env)),
             'opened': kwargs.get('opened'),
             'saved': kwargs.get('saved'),
@@ -143,8 +151,8 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
     @http.route(f'{WALKOUTS}/<int:walkout_id>/<string:step>', type='http', auth='user', methods=['POST'],
                 website=True)
     def portal_walkout_step(self, walkout_id, step, **post):
-        """Vote, say whether one joins, extend the joining, or cancel the proposal. Issue #844: the page
-        then pops up what was saved (`saved`: vote, join, extend)."""
+        """Vote, say whether one joins, or cancel the proposal. Issue #844: the page then pops up what was
+        saved (`saved`: vote, join)."""
         walkout = self._ems_walkout(walkout_id)
         if not walkout:
             return request.redirect(WALKOUTS)
@@ -157,9 +165,6 @@ class EmsPortalStudentWalkoutController(CustomerPortal):
             elif step == 'suma':
                 walkout._ems_portal_join(partner, post.get('joins') == 'yes')
                 saved = 'join'
-            elif step == 'amplia':
-                walkout._ems_portal_extend(partner)
-                saved = 'extend'
             elif step == 'anulla':
                 walkout._ems_portal_cancel(partner)
                 return request.redirect(WALKOUTS)

@@ -32,13 +32,12 @@ class TestPortalStudentWalkout(HttpCase):
         self.assertIn('/my/vagues/nova', self.url_open('/my/vagues').text)
         form = self.url_open('/my/vagues/nova')
         self.assertEqual(form.status_code, 200)
-        # The calendar of a call opened now, and the first day it can be for (next Monday).
+        # The calendar of a proposal made now, and the first day it can be for (next Monday).
         self.assertIn('o_ems_walkout_calendar', form.text)
         self.assertIn('Each phase starts when its email reaches the group', form.text)
         walkout_date = self.today + timedelta(days=7)
-        # The earliest day needs a shorter joining; the first one with both phases whole is next Monday.
-        self.assertIn(f'min="{fields.Date.to_string(self.today + timedelta(days=4))}"', form.text)
-        self.assertIn('the joining phase will be shorter', form.text)
+        self.assertIn(f'min="{fields.Date.to_string(walkout_date)}"', form.text)
+        self.assertIn('o_ems_walkout_slider', form.text)
         response = self._post('/my/vagues/nova', walkout_date=fields.Date.to_string(walkout_date), notes='Union',
                               files=[('union_call', ('call.pdf', PDF, 'application/pdf'))])
         self.assertIn('opened=1', response.url)
@@ -247,37 +246,42 @@ class TestPortalStudentWalkout(HttpCase):
         self._assert_student_mode()
         self.assertEqual(self._google_login(self.delegate.student_email), user.login)
 
-    def test_delegate_extends_the_joining_once_from_the_portal(self):
-        """Issue #838: also once it is closed; a classmate never."""
-        walkout = open_walkout(self, days=14)
-        walkout._ems_portal_vote(self.delegate, 'yes')
-        walkout._ems_portal_vote(self.subdelegate, 'yes')
-        walkout._ems_close()
-        self._login(self.classmate)
-        self.assertNotIn('o_ems_walkout_extend', self.url_open(f'/my/vagues/{walkout.id}').text)
-        self._post(f'/my/vagues/{walkout.id}/amplia')
-        self.assertEqual(walkout.state, 'closed')
-        self._login(self.delegate)
-        self.assertIn('o_ems_walkout_extend_send', self.url_open(f'/my/vagues/{walkout.id}').text)
-        response = self._post(f'/my/vagues/{walkout.id}/amplia')
-        self.assertIn('saved=extend', response.url)
-        self.assertEqual((walkout.state, walkout.delegate_extended), ('joining', True))
-        self.assertNotIn('o_ems_walkout_extend_send', self.url_open(f'/my/vagues/{walkout.id}').text,
-                         "Only once.")
-        response = self._post(f'/my/vagues/{walkout.id}/amplia')
-        self.assertIn('error=1', response.url)
+    def _slider(self, day_offset):
+        day = fields.Date.to_string(self.today + timedelta(days=day_offset))
+        return self.make_jsonrpc_request('/my/vagues/nova/calendari', {'walkout_date': day})
 
-    def test_a_shortened_joining_warns_the_delegate(self):
-        """Issue #838: Friday is only possible with a shorter joining phase: it is created, with a warning."""
+    def test_the_delegate_splits_the_time_between_the_phases(self):
+        """Issue #839: the slider's positions for the chosen day, and the proposal sent with one."""
         self._login(self.delegate)
-        friday = fields.Date.to_string(self.today + timedelta(days=4))
-        response = self._post('/my/vagues/nova', walkout_date=friday, notes='Union',
+        refused = self._slider(1)
+        self.assertIn('too late', refused['error'])
+        slider = self._slider(7)
+        self.assertEqual(slider['positions'][0]['hours'], 24)
+        longest = slider['positions'][-1]
+        response = self._post('/my/vagues/nova', walkout_date=fields.Date.to_string(self.today + timedelta(days=7)),
+                              notes='Union', vote_until=longest['value'],
                               files=[('union_call', ('call.pdf', PDF, 'application/pdf'))])
         self.assertIn('opened=1', response.url)
-        self.assertIn('o_ems_walkout_join_cut', response.text)
-        self.assertIn('14.0 h at most instead of 24 h', response.text)
-        self.assertIn('up to a maximum of 24 h', response.text)
-        self._login(self.classmate)
         walkout = self.env['ems.student_walkout'].search([('group_id', '=', self.group.id)])
-        self.assertNotIn('o_ems_walkout_join_cut', self.url_open(f'/my/vagues/{walkout.id}').text,
-                         "Only the delegates are warned.")
+        self.assertAlmostEqual(walkout.vote_until, fields.Datetime.to_datetime(longest['value']),
+                               delta=timedelta(minutes=1))
+        self.assertIn('o_ems_walkout_deadline', response.text)
+
+    def test_only_who_may_propose_gets_the_slider(self):
+        for partner in (self.classmate, self.family):
+            self._login(partner)
+            self.assertEqual(self._slider(7), {})
+
+    def test_the_portal_says_nobody_joins_after_the_window(self):
+        walkout = open_walkout(self)
+        walkout._ems_portal_vote(self.delegate, 'yes')
+        walkout._ems_portal_vote(self.subdelegate, 'yes')
+        walkout.line_ids.filtered(lambda line: line.student_id == self.classmate).with_user(
+            self.tutor).action_mark_join()
+        self._login(self.classmate)
+        page = self.url_open(f'/my/vagues/{walkout.id}').text
+        self.assertIn('After that, nobody can join', page)
+        self.assertIn('The school marked it for you', page)
+        walkout._ems_close()
+        self._login(self.subdelegate)
+        self.assertIn('Joining is no longer possible', self.url_open(f'/my/vagues/{walkout.id}').text)

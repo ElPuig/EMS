@@ -39,13 +39,15 @@ class ems_company(models.Model):
     # the roll-call can't (issue #587). Read through ems.attendance_status.roll_call_selectable.
     attendance_manual_justified = fields.Boolean(default=False)
     strike_escalation_threshold = fields.Integer(default=3)
-    # Issue #800: a student walkout call's calendar: the group vote and the joining last a phase each,
-    # and the Head of Studies gets the minute this long before the walkout. Each call keeps the values
-    # it was opened with. Issue #828: how those hours are counted (ems.student_walkout._ems_plan). The
+    # Issue #800: a student walkout call's calendar. Issue #839: the group vote lasts at least these
+    # school days (the delegate may lengthen it) and the joining gets the rest, at least its own; the
+    # Head of Studies gets the minute this long before the walkout. Each call keeps the values it was
+    # opened with. Issue #828: how those hours are counted (ems.student_walkout._ems_plan). The
     # defaults keep the count of an installation upgrading into this version (real hours from when the
     # group receives the email, days without class not counted); a new installation counts from the
     # proposal, set by post_init_hook (see __init__.py).
-    walkout_phase_hours = fields.Integer(string="Student walkout phase (hours)", default=24)
+    walkout_vote_min_days = fields.Integer(string="Student walkout group vote, at least (school days)", default=1)
+    walkout_join_min_days = fields.Integer(string="Student walkout joining, at least (school days)", default=1)
     walkout_notice_hours = fields.Integer(string="Student walkout notice (hours)", default=48)
     walkout_hours_kind = fields.Selection(string="Student walkout kind of hours", selection=[
         ('real', "Real hours"),
@@ -235,12 +237,12 @@ class ems_company(models.Model):
                 if email and not email_normalize(email):
                     raise ValidationError(_("%(email)s is not a valid email address.", email=email))
 
-    @api.constrains('walkout_phase_hours', 'walkout_notice_hours')
+    @api.constrains('walkout_vote_min_days', 'walkout_join_min_days', 'walkout_notice_hours')
     def _check_walkout_calendar(self):
         for company in self:
-            if company.walkout_phase_hours < 1 or company.walkout_notice_hours < 0:
-                raise ValidationError(_("A student walkout phase lasts at least one hour, and its notice cannot be "
-                                        "negative."))
+            if min(company.walkout_vote_min_days, company.walkout_join_min_days) < 1 or company.walkout_notice_hours < 0:
+                raise ValidationError(_("Each phase of a student walkout lasts at least one school day, and its notice "
+                                        "cannot be negative."))
 
     @api.constrains('convalidation_start_day', 'convalidation_start_month', 'convalidation_start_time',
                     'convalidation_end_day', 'convalidation_end_month', 'convalidation_end_time')

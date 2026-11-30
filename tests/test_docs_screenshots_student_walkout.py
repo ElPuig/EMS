@@ -11,6 +11,7 @@ docs/assets/{families,tutors,head_of_studies}/ by hand afterwards. Fictitious pe
 """
 from datetime import timedelta
 
+from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
 from .common import DocsScreenshotMixin, create_role_user, mock_outgoing_email
@@ -64,19 +65,19 @@ class TestDocsScreenshotsStudentWalkout(DocsScreenshotMixin, HttpCase):
         return self.env['res.users'].search([('partner_id', '=', partner.id)]).login
 
     def test_capture_portal(self):
+        # Issue #839: with a day chosen, so that the slider that splits the time shows.
+        day = fields.Date.to_string(self.today + timedelta(days=14))
         self._capture('/my/vagues/nova', '.o_ems_portal_walkout_new', 'walkout-portal-new.png',
-                      login=self._login(self.delegate))
+                      login=self._login(self.delegate), wait_for='#walkout_date',
+                      run=f"const day = document.querySelector('#walkout_date'); day.value = '{day}'; "
+                          "day.dispatchEvent(new Event('change', {bubbles: true}))",
+                      wait_after='.o_ems_walkout_split:not(.d-none)')
         self._capture(f'/my/vagues/{self.voting.id}', '.o_ems_portal_walkout', 'walkout-portal-vote.png',
                       login=self._login(self.classmate))
         self._capture(f'/my/vagues/{self.joining.id}', '.o_ems_portal_walkout', 'walkout-portal-join.png',
                       login=self._login(self.subdelegate))
         self._capture('/my/vagues', '.o_ems_portal_walkout_family', 'walkout-portal-family.png',
                       login='doc_shot_walkout_family')
-
-    def test_capture_delegate_extend(self):
-        """Issue #838: the delegate extends the joining of a closed call, once."""
-        self._capture(f'/my/vagues/{self.closed.id}', '.o_ems_walkout_extend', 'walkout-portal-extend.png',
-                      login=self._login(self.delegate))
 
     def test_capture_tutor_abort(self):
         self._capture(f'/odoo/action-ems.action_student_walkout/{self.voting.id}', '.modal-content',

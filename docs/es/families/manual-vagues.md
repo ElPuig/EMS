@@ -28,18 +28,17 @@ Solo pueden proponer una inasistencia colectiva los grupos que el centro permite
 
 ## El calendario
 
-La propuesta tiene dos fases: primero el grupo vota si hace la inasistencia colectiva y después cada alumno dice si se suma. Cada fase dura **24 horas** por defecto, y la jefatura de estudios debe recibir el acta como mínimo **48 horas** antes de la inasistencia colectiva. Por tanto, con la configuración por defecto, **una inasistencia colectiva se tiene que proponer con unos cuatro días lectivos de antelación**.
+La propuesta tiene dos fases: primero el grupo vota si hace la inasistencia colectiva y después cada alumno dice si se suma. Todo el tiempo disponible va desde que la propones hasta el último momento que permite que la jefatura de estudios reciba el acta con el preaviso (**48 horas** antes de la inasistencia colectiva por defecto). Al proponerla, **eliges cómo se reparte**:
 
-El centro decide cómo se cuentan las horas, y el formulario te lo explica:
+- La votación dura, como mínimo, **un día lectivo**, y por defecto eso. Puedes alargarla.
+- Las adhesiones se quedan con todo el resto, y siempre como mínimo **un día lectivo**: es la fase que más conviene que sea larga, porque es el derecho de cada alumno.
+- Los días lectivos de las fases nunca incluyen fines de semana, festivos ni vacaciones: un día que empieza el viernes a las 17:00 acaba el lunes a las 17:00 (durante el fin de semana también puedes responder).
+- La votación acaba antes si los votos que faltan ya no pueden cambiar el resultado, y las adhesiones ganan ese tiempo.
+- **Fuera de ese plazo nadie puede sumarse.**
 
-- Normalmente, son **horas reales**, pero los días que tu grupo no tiene clase (fines de semana, festivos y vacaciones) no cuentan: una fase que empieza el viernes a las 9:00 acaba el lunes a las 9:00 (durante el fin de semana también puedes responder).
-- El recuento empieza **cuando la propones**, y los correos salen enseguida, o **cuando el correo llega a tu grupo**: durante las clases o, si se envía fuera del horario, al inicio de las siguientes.
-- El centro también puede contar solo las **horas de clase** de tu grupo: entonces el calendario es más largo.
-- La votación acaba antes si los votos que faltan ya no pueden cambiar el resultado.
+Por tanto, con la configuración por defecto, **una inasistencia colectiva se tiene que proponer como mínimo unos cuatro días lectivos antes**. Si ya no caben los dos mínimos y el preaviso, no se puede proponer: el mensaje te dice hasta cuándo se podía haber hecho y el primer día todavía posible.
 
-Antes de enviarla, el formulario te muestra el calendario exacto, cómo se cuentan las horas y el primer día posible de la inasistencia colectiva.
-
-**Un día más cercano.** Si las dos fases no caben enteras antes del preaviso, pero sí una parte de la adhesión (al menos 5 minutos), puedes proponerla igualmente: el formulario te indica a partir de qué día, y **la fase de adhesión será más corta**. Una vez propuesta, su página te avisa: la fase de adhesión individual durará como máximo tantas horas en lugar de 24. Si la votación del grupo termina antes porque la mayoría ya ha decidido, la fase de adhesión se alarga con el tiempo ganado, hasta las 24 horas habituales.
+El centro decide cuántos días lectivos dura como mínimo cada fase, cómo se cuentan las horas del preaviso y cuándo empieza el recuento (**cuando la propones**, con los correos enviados enseguida, o **cuando el correo llega a tu grupo**: durante las clases o al inicio de las siguientes). El formulario te lo explica y te muestra las fechas antes de enviarla.
 
 ---
 
@@ -47,11 +46,12 @@ Antes de enviarla, el formulario te muestra el calendario exacto, cómo se cuent
 
 1. En el portal, abre **Inasistencias colectivas** (tarjeta de la página de inicio, o en la barra superior) y haz clic en **Proponer una inasistencia colectiva**.
 2. Elige el **Día de la inasistencia colectiva**. Tiene que ser un día lectivo, y no antes del primer día que te indica el formulario.
-3. Escribe el **Motivo**: por qué el grupo no quiere asistir a clase ese día (por ejemplo «Por una educación pública accesible y de calidad para toda la ciudadanía»). Sale en los avisos y en los correos de todo el grupo.
-4. Adjunta el **Documento que la justifica** (uno o más archivos): la convocatoria de un sindicato de estudiantes, el acta de la asamblea del grupo o cualquier documento que explique la decisión.
+3. En **Cuánto dura la votación del grupo**, que aparece al elegir el día, mueve el control si quieres que la votación dure más. Debajo ves hasta cuándo vota el grupo y hasta cuándo duran las adhesiones. No deja bajar de los mínimos.
+4. Escribe el **Motivo**: por qué el grupo no quiere asistir a clase ese día (por ejemplo «Por una educación pública accesible y de calidad para toda la ciudadanía»). Sale en los avisos y en los correos de todo el grupo.
+5. Adjunta el **Documento que la justifica** (uno o más archivos): la convocatoria de un sindicato de estudiantes, el acta de la asamblea del grupo o cualquier documento que explique la decisión.
 
 Los dos son obligatorios: sin un motivo y un documento no puedes proponer la votación.
-5. Haz clic en **Propón la votación**.
+6. Haz clic en **Propón la votación**.
 
 ![Formulario para proponer una inasistencia colectiva, con el calendario si la propones ahora](../../assets/families/walkout-portal-new.png)
 
@@ -87,19 +87,9 @@ Si el grupo vota a favor, empieza la segunda fase, personal: recibes un correo q
 - **Si te sumas**, tu nombre sale en el acta que recibe la jefatura de estudios.
 - Las clases de ese día no te cuentan como faltas: no constan en el pase de lista. Si la inasistencia colectiva no se valida, sí cuentan.
 - **Si no te sumas, o no respondes** antes de que acaben las adhesiones, ese día tienes que ir a clase, y si no vas las faltas cuentan con normalidad.
+- **Fuera del plazo no es posible sumarse.** La falta de quien no se ha sumado es ordinaria y se puede justificar por la vía habitual: la familia si el alumno es menor de edad, el propio alumno si es mayor.
+- **Si no tienes acceso al portal, o no puedes entrar**, pide a tu tutor, mientras duren las adhesiones, que te marque. Lo que respondas tú en el portal siempre manda.
 - **Si eres menor de edad**, se pide a tu familia que acuse recibo en el portal y diga si está de acuerdo en que te sumes, mientras duren las adhesiones. Nadie puede revocar tu decisión. Si no dice que está de acuerdo, se le informa de cada clase a la que no asistas ese día, a título informativo. La página te dice qué ha respondido tu familia.
-
----
-
-## Ampliar las adhesiones (delegado o subdelegado)
-
-Si las adhesiones están a punto de acabar, o ya han acabado, y el alumnado necesita más tiempo, abre la página de la propuesta y haz clic en **Amplía las adhesiones**. Las adhesiones duran una fase más (el mismo tiempo que cada fase en la configuración del centro), o menos si jefatura de estudios no recibiría el acta a tiempo: se amplían todo lo posible. Se cuenta desde el final de las adhesiones, o desde ahora si ya han acabado. Se avisa a todo el alumnado.
-
-![La tarjeta del delegado para ampliar las adhesiones](../../assets/families/walkout-portal-extend.png)
-
-- **Solo puedes hacerlo una vez.** El tutor del grupo, y quien tiene por encima, pueden ampliarlas más veces.
-- Si las adhesiones ya habían acabado, la propuesta vuelve a estar abierta y el acta llega a jefatura de estudios cuando se cierre de nuevo.
-- No siempre es posible: jefatura de estudios debe recibir el acta con la antelación prevista antes de la inasistencia colectiva. El botón solo aparece cuando lo es.
 
 ---
 
@@ -120,7 +110,7 @@ Para cada inasistencia colectiva, haced clic en **Estoy de acuerdo** o **No esto
 
 ## Después de las adhesiones
 
-El acta llega a la jefatura de estudios, que decide si valida la inasistencia colectiva:
+Cuando se cierran las adhesiones, cada alumno recibe un correo que le dice si consta como adherido y, si no, que ya no es posible sumarse. El acta llega a la jefatura de estudios, que decide si valida la inasistencia colectiva:
 
 - **Validada**: los alumnos que se suman siguen sin constar en el pase de lista de ese día. Se avisa a todo el alumnado, y también a la familia de cada alumno menor que se suma.
 - **No validada**: las clases de ese día de los alumnos que se suman cuentan como faltas. Se avisa a todo el alumnado, con el motivo.

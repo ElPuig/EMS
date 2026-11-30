@@ -15,7 +15,6 @@ No s'ha de confondre amb els **Strikes** (Convivència), el registre disciplinar
 - **Res quan es fa una proposta**: hi vetlla el tutor.
 - **Un avís al teu resum diari** quan un tutor (o algú per sobre seu) avorta una proposta, amb el motiu.
 - **L'acta, per correu**, quan la proposta es tanca: com a mínim 48 hores abans de la inassistència col·lectiva (per defecte), amb el recompte de vots, els alumnes que s'hi sumen i un enllaç per baixar el document que la justifica (si t'ho demana, inicia la sessió a l'EMS). Si algú s'hi suma, també reps la tasca **Validar la inassistència col·lectiva**.
-- **Un avís al teu resum diari** quan es torna a obrir una proposta tancada perquè se n'han ampliat les adhesions: l'acta que tenies es retira i en rep una de nova quan es tanqui de nou.
 
 L'acta arriba al cap d'estudis o al cap d'estudis adjunt per sobre del tutor del grup; d'un grup sense tutor, a tots els caps d'estudis i caps d'estudis adjunts.
 
@@ -40,12 +39,12 @@ Els motius surten d'**Assistència dels estudiants > Configuració > Inassistèn
 Un administrador la defineix a **Ajustos > Inassistències col·lectives**:
 
 - **Nivells i cursos**: quins nivells (i, si cal, quins cursos) poden proposar una inassistència col·lectiva. Per defecte, a partir de 3r d'ESO, batxillerat i formació professional.
-- **Calendari**: quant dura cada fase i amb quanta antelació has de rebre l'acta abans de la inassistència col·lectiva (24 i 48 hores per defecte), i com es compten aquestes hores:
+- **Calendari**: quants dies lectius duren com a mínim la votació del grup i les adhesions (1 i 1 per defecte) i amb quanta antelació has de rebre l'acta abans de la inassistència col·lectiva (48 hores per defecte). La persona delegada reparteix el temps disponible en proposar-la: pot allargar la votació, però les adhesions conserven el seu mínim i duren fins a l'últim moment que permet el preavís; després ningú no s'hi pot sumar. Els dies lectius de les fases no inclouen mai caps de setmana, festius ni vacances. A més es configura com es compten les hores del preavís:
   - **Tipus d'hores**: **hores reals** (qualsevol hora del dia) o **hores lectives** (només les hores que el grup és a classe, segons el seu horari; el calendari s'allarga molt).
   - **El recompte comença** (només amb hores reals): **des del moment de la proposta** (els correus al grup i al tutor surten de seguida, sigui l'hora que sigui) o **quan el grup rep el correu dins del seu horari**.
   - **Comptar els dies que el grup no té classe** (només amb hores reals, desactivat per defecte): desactivat, els caps de setmana, els festius i les vacances no compten (24 hores des de divendres a les 9:00 acaben dilluns a les 9:00); activat, compten com qualsevol altre dia (acaben dissabte a les 9:00).
 
-  Sota els controls, un **exemple** mostra, abans de desar, quan acabarien la votació i l'adhesió d'una proposta de mostra i el primer dia possible de la inassistència col·lectiva amb els valors de la pantalla. Cada proposta manté els valors amb què es va fer.
+  Sota els controls, un **exemple** mostra, abans de desar, el primer dia possible de la inassistència col·lectiva d'una proposta de mostra, fins quan dura la votació per defecte i com a màxim, i quan acaben les adhesions. Cada proposta manté els valors amb què es va fer.
 
 ![Configuració del calendari de les inassistències col·lectives, amb l'exemple](../../assets/head_of_studies/hos-walkout-calendar-settings.png)
 

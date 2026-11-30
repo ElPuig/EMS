@@ -68,25 +68,95 @@ registry.category("web_tour.tours").add("ems_student_walkout_abort", {
     ],
 });
 
-// Issue #838: the tutor extends the joining of a closed call, which reopens it.
-registry.category("web_tour.tours").add("ems_student_walkout_extend", {
+// Issue #839: while joining lasts, the tutor marks by hand the joining of a student who cannot do it
+// on the portal, and removes it.
+const OFFLINE = ".o_form_view .o_field_widget[name='line_ids'] .o_data_row:contains('WLT Offline')";
+const confirm = (content) => ({ trigger: ".modal .btn-primary:contains('Ok')", content, run: "click" });
+
+registry.category("web_tour.tours").add("ems_student_walkout_join_by_hand", {
     test: true,
     url: "/odoo/action-ems.action_student_walkout",
     steps: () => [
         {
-            trigger: `${ROW} .o_field_badge:contains('Closed')`,
-            content: "Open the closed call",
-            run: "click",
-        },
-        ...clickAction("action_extend_joining", "Extend the joining"),
-        {
-            trigger: ".modal .btn-primary:contains('Ok')",
-            content: "Confirm the extension",
+            trigger: `${ROW} .o_field_badge:contains('Joining')`,
+            content: "Open the call being joined",
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current:contains('Joining')",
-            content: "The call is open to joining again",
+            trigger: `${OFFLINE} button[name='action_mark_join']`,
+            content: "The student without portal access has asked to join",
+            run: "click",
+        },
+        confirm("Confirm"),
+        {
+            trigger: `${OFFLINE} button[name='action_unmark_join']`,
+            content: "Marked: it can be removed",
+            run: "click",
+        },
+        confirm("Remove it"),
+        {
+            trigger: `${OFFLINE} button[name='action_mark_join']`,
+            content: "Back to not having answered: mark it again",
+            run: "click",
+        },
+        confirm("Confirm"),
+        {
+            trigger: `${OFFLINE}:not(:has(button[name='action_mark_join'])) button[name='action_unmark_join']`,
+            content: "The student joins, marked by hand",
+        },
+    ],
+});
+
+// Issue #839, on the portal: the delegate chooses the day, lengthens the group vote with the slider
+// and sends the proposal.
+registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_ems_portal_walkout_new #walkout_date",
+            content: "A week after the first possible day",
+            run() {
+                const day = new Date(`${this.anchor.min}T12:00:00Z`);
+                day.setUTCDate(day.getUTCDate() + 7);
+                this.anchor.value = day.toISOString().slice(0, 10);
+                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+            },
+        },
+        {
+            trigger: ".o_ems_walkout_split:not(.d-none) .o_ems_walkout_slider",
+            content: "The slider appears: drag it to its end, beyond what the joining allows",
+            run() {
+                const label = document.querySelector(".o_ems_walkout_split_vote_until");
+                const shortest = label.textContent;
+                this.anchor.value = this.anchor.max;
+                this.anchor.dispatchEvent(new Event("input", { bubbles: true }));
+                if (label.textContent === shortest || Number(this.anchor.value) >= Number(this.anchor.max)) {
+                    throw new Error("The vote should be longer, and stop before the end of the window");
+                }
+            },
+        },
+        {
+            trigger: "#notes",
+            content: "The reason",
+            run: "edit Union call",
+        },
+        {
+            trigger: "#union_call",
+            content: "The supporting document",
+            run() {
+                const files = new DataTransfer();
+                files.items.add(new File(["%PDF-1.4 test"], "call.pdf", { type: "application/pdf" }));
+                this.anchor.files = files.files;
+            },
+        },
+        {
+            trigger: "button.o_ems_walkout_open",
+            content: "Propose the vote",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_walkout_opened",
+            content: "The proposal is sent",
         },
     ],
 });

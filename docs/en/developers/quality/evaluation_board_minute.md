@@ -24,7 +24,7 @@ sequenceDiagram
 
 | Kind | Data | Notes |
 |---|---|---|
-| `board_difficulties` | `ems.minute.board.difficulty`: `area` (A prior knowledge and basic competences, B expectations and interests, C study techniques and habits, D behaviour), `tests`, `diagnosis`, `objectives`, `priority` | The four rows are created with the minute. |
+| `board_difficulties` | `ems.minute.board.difficulty`: `area` (A prior knowledge and basic competences, B expectations and interests, C study techniques and habits, D behaviour), `tests`, `diagnosis` (P/F/G/VG rating, as in the spreadsheet), `objectives`, `priority` | The four rows are created with the minute. |
 | `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_period_from/to` | Computed **once**, when the minute is created; the tutor corrects them by hand (developer, issue #880). |
 | `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works`, `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
 

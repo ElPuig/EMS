@@ -392,13 +392,15 @@
                              created as the group's sessions reach the board. -->
                         <div class="o_ems_minute_block" name="block_board_difficulties" invisible="'board_difficulties' not in (board_kinds or '')">
                             <h3>Group difficulties</h3>
-                            <field name="board_difficulty_ids" readonly="state == 'approved'">
+                            <!-- The two ratings are narrow, with their titles wrapped; the free texts
+                                 take the width (developer, issue #880). -->
+                            <field name="board_difficulty_ids" class="o_ems_board_difficulties" readonly="state == 'approved'">
                                 <list editable="bottom" create="0" delete="0">
-                                    <field name="area" readonly="1"/>
+                                    <field name="area" readonly="1" width="200px"/>
                                     <field name="tests" widget="text"/>
-                                    <field name="diagnosis" widget="text"/>
+                                    <field name="diagnosis" width="110px"/>
                                     <field name="objectives" widget="text"/>
-                                    <field name="priority"/>
+                                    <field name="priority" width="100px"/>
                                 </list>
                             </field>
                         </div>

@@ -34,7 +34,7 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 
 ## Completar-la
 
-1. A **Dificultats del grup**, escriu per a cada àrea les **Proves** que l'han detectada, el **Resultat o diagnòstic del grup**, els **Objectius de l'equip docent** i la **Prioritat**.
+1. A **Dificultats del grup**, escriu per a cada àrea les **Proves** que l'han detectada i els **Objectius de l'equip docent**, i tria el **Resultat o diagnòstic del grup** (M: malament, R: regular, B: bé, MB: molt bé) i la **Prioritat**.
 2. A **Alumnes**, marca **Treballa** per als alumnes que treballen (les dades estadístiques els compten) i escriu:
    - **Comentaris de l'equip docent**: el que diu la junta de l'alumne. Queden a l'acta i mai no es mostren a l'alumne ni a la família.
    - **Comentari del tutor per a la família**: el teu comentari general per a l'alumne i la família.

@@ -34,7 +34,7 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 
 ## Completarla
 
-1. En **Dificultades del grupo**, escribe para cada área las **Pruebas** que la han detectado, el **Resultado o diagnóstico del grupo**, los **Objetivos del equipo docente** y la **Prioridad**.
+1. En **Dificultades del grupo**, escribe para cada área las **Pruebas** que la han detectado y los **Objetivos del equipo docente**, y elige el **Resultado o diagnóstico del grupo** (M: mal, R: regular, B: bien, MB: muy bien) y la **Prioridad**.
 2. En **Alumnos**, marca **Trabaja** para los alumnos que trabajan (los datos estadísticos los cuentan) y escribe:
    - **Comentarios del equipo docente**: lo que dice la junta del alumno. Quedan en el acta y nunca se muestran al alumno ni a la familia.
    - **Comentario del tutor para la familia**: tu comentario general para el alumno y la familia.

@@ -140,7 +140,9 @@ comes first. C2-C9 (3rd evaluation and second sitting) are deferred and can be f
   **Added** (Juan): each answer says who gave it, "Professor/a (Fernando Porrino): ..." (#879, d5f55ad3).
   **FAIL:** the 2nd evaluation offered RAs already graded (and even claimed) in the 1st, e.g. 0490 RA3 (4).
   Fixed (Juan's rule): what an earlier evaluation graded is not claimable again, only what the new one grades
-  for the first time (#879, 5cc7f920).
+  for the first time (#879, 5cc7f920). Refined (Juan): every outcome with a new grade in the evaluation can be
+  claimed once, including a failed one graded again with another score; one carried over unchanged cannot,
+  and the table marks it ↺ (#879, 90a7572c).
   **Changed** (Juan): the grades PDF prints every evaluation on its own page, with its claims (#879).
 - [ ] **C2 3rd evaluation board.** *(deferred)* Tutor opens the 3rd evaluation minute. *Expected:* column "Decisió de la
   junta" with only **Titula / Repeteix** (last course); **Titula** proposed for the three who passed

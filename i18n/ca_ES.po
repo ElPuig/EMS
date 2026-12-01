@@ -59321,7 +59321,7 @@ msgstr "Jornada completa"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "e.g. Sales Manager"
-msgstr "p. ex. Professor/a"
+msgstr "p. ex. professor/a"
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_minute_line_mixin

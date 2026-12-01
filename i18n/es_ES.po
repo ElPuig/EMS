@@ -58844,3 +58844,8 @@ msgstr "<i class=\"fa fa-times-circle me-1\"/>Motivo de la cancelación"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__can_edit_board
 msgid "Can edit the board sections"
 msgstr "Puede editar las secciones de la junta"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_minute_line_mixin
+msgid "Line of a minute"
+msgstr "Línea de un acta"

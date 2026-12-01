@@ -437,7 +437,7 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
 
     def test_capture_staff_schedules(self):
         """docs/*/secretary/staff-schedules.md (issue #899): a staff member's Schedule tab, its
-        summer week in edit mode, and the summer periods list. Run it with LANGUAGE=ca in the
+        summer week in edit mode, a staff template's form, and the summer periods list. Run it with LANGUAGE=ca in the
         environment (e.g. `as_odoo.sh env LANGUAGE=ca odoo ...`): Chrome draws the native time inputs
         in its process language, and in English they show 12-hour times with AM/PM."""
         self.secretary_user.groups_id = [(4, self.env.ref('ems.group_asp_schedule_manager').id)]
@@ -463,6 +463,12 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
             wait_after=['%s .o_schedule_grid_toolbar' % grid, ".o_asp_season_toggle button[data-season='summer'].active",
                         '.o_asp_copy_winter'],
         )
+        template = self.env['resource.calendar'].with_context(
+            default_is_framework=True, default_is_asp_schedule=True).create({'name': 'PAS: horari estàndard'})
+        template.summer_attendance_ids = [(0, 0, {'dayofweek': str(day), 'hour_from': 8.0, 'hour_to': 14.0})
+                                          for day in range(5)]
+        self._capture('/odoo/action-ems.action_schedule_frameworks_tree/%d' % template.id, '.o_form_sheet',
+                      'horari-pas-04-plantilla.png', login=login, wait_for="[name='winter_attendance_ids'] .o_data_row")
         self._capture('/odoo/action-ems.action_summer_period_list', '.o_list_renderer',
                       'horari-pas-03-periodes-estiu.png', login=login, wait_for='.o_data_row',
                       viewport_width=900)

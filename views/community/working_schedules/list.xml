@@ -16,7 +16,7 @@
                     <field name="employee_id" optional="hide"/>
                     <field name="course_id" optional="hide"/>
                     <!-- Issue #899: which list a template belongs to, when both are shown. -->
-                    <field name="is_asp_schedule" optional="show"/>
+                    <field name="schedule_audience" optional="show"/>
                 </xpath>
             </field>
         </record>

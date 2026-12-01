@@ -74,8 +74,10 @@ A template is a staff schedule that nobody works, used as a starting point for *
 Staff templates and teachers' frameworks share one list, **Schedule frameworks**. It opens with the **Administration and services staff** filter applied, so you only see the staff's templates; remove the filter (or choose **Teachers**) to consult the teachers' frameworks, which you can't change.
 
 1. Go to **Educational Community → Configuration → Schedules → Schedule frameworks** and click **New**.
-2. Give it a name: it is already a staff schedule (**Staff schedule** ticked).
-3. It starts with the staff's standard week, 37.5 hours: 8:00 to 15:30 from Monday to Friday, in winter, with **Company Full Time** at 37.5. Adjust the blocks on the **Working Hours** tab and add the summer ones, each with its **Season** (winter or summer), and save.
+2. Give it a name: **Applies to** is already **Administration and services staff**.
+3. It starts with the staff's standard week, 37.5 hours: 8:00 to 15:30 from Monday to Friday on the **Winter** tab, with **Full-time hours** at 37.5. Adjust them, add the summer hours on the **Summer** tab (each line is just a day and its hours) and save.
+
+![A staff template: Applies to, Full-time hours, and the Winter and Summer tabs](../../assets/secretary/horari-pas-04-plantilla.png)
 
 ---
 

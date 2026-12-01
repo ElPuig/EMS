@@ -10703,6 +10703,7 @@ msgstr "Tutorías"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_payment_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_satisfaction_list
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_type_id
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
 msgid "Type"
 msgstr "Tipo"
 
@@ -58885,6 +58886,7 @@ msgstr "Añada el primer periodo de verano"
 #: model:ir.model.fields,field_description:ems.field_hr_employee_public__is_asp_staff
 #: model:ir.model.fields,field_description:ems.field_res_users__is_asp_staff
 #: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_search_ems
+#: model:ir.model.fields.selection,name:ems.selection__resource_calendar__schedule_audience__staff
 msgid "Administration and services staff"
 msgstr "Personal de administración y servicios"
 
@@ -58975,6 +58977,8 @@ msgstr "Plantillas del PAS"
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/asp_schedule_grid_field.js:0
 #: model:ir.model.fields.selection,name:ems.selection__resource_calendar_attendance__schedule_season__summer
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__summer_attendance_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
 msgid "Summer"
 msgstr "Verano"
 
@@ -59011,6 +59015,8 @@ msgstr "El periodo de verano %s se solapa con otro."
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/asp_schedule_grid_field.js:0
 #: model:ir.model.fields.selection,name:ems.selection__resource_calendar_attendance__schedule_season__winter
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__winter_attendance_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
 msgid "Winter"
 msgstr "Invierno"
 
@@ -59054,3 +59060,23 @@ msgstr "Horarios"
 #: model:ir.model.fields,field_description:ems.field_resource_calendar__can_switch_asp_schedule
 msgid "Can switch the staff schedule flag"
 msgstr "Puede cambiar la marca de horario del PAS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__schedule_audience
+msgid "Applies to"
+msgstr "Destinatario"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__resource_calendar__schedule_audience__teachers
+msgid "Teaching staff"
+msgstr "Profesorado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
+msgid "Working time"
+msgstr "Jornada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__full_time_required_hours
+msgid "Full-time hours"
+msgstr "Jornada completa"

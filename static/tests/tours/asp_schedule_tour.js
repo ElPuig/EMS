@@ -119,14 +119,40 @@ registry.category("web_tour.tours").add("ems_schedule_frameworks_secretary", {
             content: "A new template can be filled in (the form isn't locked)",
             run: "edit ASP Tour New Template",
         },
+        {
+            trigger: ".o_field_widget[name='winter_attendance_ids'] .o_data_row:nth-child(5):contains('15:30')",
+            content: "The Winter tab holds the standard week",
+        },
+        { trigger: ".o_notebook .nav-link[name='summer_hours']", content: "Summer tab", run: "click" },
+        {
+            trigger: ".o_field_widget[name='summer_attendance_ids'] .o_field_x2many_list_row_add a",
+            content: "Add a summer line",
+            run: "click",
+        },
+        {
+            trigger: ".o_field_widget[name='summer_attendance_ids'] .o_selected_row .o_field_widget[name='dayofweek'] select",
+            content: "Monday",
+            run: "selectByLabel Monday",
+        },
+        {
+            trigger: ".o_field_widget[name='summer_attendance_ids'] .o_selected_row .o_field_widget[name='hour_from'] input",
+            content: "From 8:00",
+            run: "edit 08:00",
+        },
+        {
+            trigger: ".o_field_widget[name='summer_attendance_ids'] .o_selected_row .o_field_widget[name='hour_to'] input",
+            content: "To 14:00",
+            run: "edit 14:00",
+        },
         { trigger: ".o_form_button_save", content: "Save", run: "click" },
         { trigger: ".o_form_view .o_form_saved", content: "Saved" },
     ],
 });
 
 // A framework created as a teachers' one (prefilled with the company's 60 one-hour periods) and
-// ticked as a staff schedule takes the staff's standard week instead: 8:00-15:30, Monday to Friday.
+// switched to the staff takes the staff's standard week instead: 8:00-15:30, Monday to Friday.
 const LINES = ".o_field_widget[name='attendance_ids']";
+const WINTER_LINES = ".o_field_widget[name='winter_attendance_ids']";
 registry.category("web_tour.tours").add("ems_asp_new_framework_switch", {
     test: true,
     steps: () => [
@@ -141,13 +167,13 @@ registry.category("web_tour.tours").add("ems_asp_new_framework_switch", {
             run: "edit ASP Tour Switched Template",
         },
         {
-            trigger: ".o_field_widget[name='is_asp_schedule'] input",
-            content: "Tick Staff schedule",
+            trigger: ".o_field_widget[name='schedule_audience'] input[data-value='staff']",
+            content: "Applies to: administration and services staff",
             run: "click",
         },
         {
-            trigger: `${LINES}:not(:has(.o_data_row:nth-child(6))) .o_data_row:nth-child(5):contains('15:30')`,
-            content: "Only the staff's five days remain, 8:00-15:30",
+            trigger: `${WINTER_LINES}:not(:has(.o_data_row:nth-child(6))) .o_data_row:nth-child(5):contains('15:30')`,
+            content: "Only the staff's five days remain, 8:00-15:30, in the Winter tab",
         },
         { trigger: ".o_form_button_save", content: "Save", run: "click" },
         { trigger: ".o_form_view .o_form_saved", content: "Saved" },

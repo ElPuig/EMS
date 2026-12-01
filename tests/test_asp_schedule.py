@@ -355,14 +355,14 @@ class TestAspSchedulePermissions(AspScheduleCommon):
         form = Form(Calendar)
         teacher_blocks = len(form.attendance_ids)
         form.name = 'Test Switched Template'
-        form.is_asp_schedule = True
+        form.schedule_audience = 'staff'
         template = form.save()
 
         self._assert_standard_week(template)
         with Form(Calendar) as other:
             other.name = 'Test Switched Back'
-            other.is_asp_schedule = True
-            other.is_asp_schedule = False
+            other.schedule_audience = 'staff'
+            other.schedule_audience = 'teachers'
             self.assertEqual(len(other.attendance_ids), teacher_blocks)
 
     def _assert_standard_week(self, calendar):

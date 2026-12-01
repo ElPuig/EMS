@@ -74,8 +74,10 @@ Una plantilla és un horari del PAS que no fa ningú i que serveix de punt de pa
 Les plantilles del PAS i els marcs horaris del professorat comparteixen una sola llista, **Marcs horaris**. S'obre amb el filtre **Personal d'administració i serveis** aplicat, de manera que només hi veieu les plantilles del PAS; traieu el filtre (o trieu **Professors**) per consultar els marcs del professorat, que no podeu canviar.
 
 1. Aneu a **Comunitat Educativa → Configuració → Horaris → Marcs horaris** i feu clic a **Nou**.
-2. Poseu-li un nom: ja és un horari del PAS (**Horari del PAS** marcat).
-3. Comença amb la setmana tipus del PAS, 37,5 hores: de 8:00 a 15:30 de dilluns a divendres, a l'hivern, amb la jornada completa a 37,5. Ajusteu els blocs a la pestanya **Horari Laboral** i afegiu-hi els d'estiu, cadascun amb la seva **Temporada** (hivern o estiu), i deseu.
+2. Poseu-li un nom: **Destinatari** ja és **Personal d'administració i serveis**.
+3. Comença amb la setmana tipus del PAS, 37,5 hores: de 8:00 a 15:30 de dilluns a divendres a la pestanya **Hivern**, amb la **Jornada completa** a 37,5. Ajusteu-les, afegiu les hores d'estiu a la pestanya **Estiu** (cada línia és només un dia i les seves hores) i deseu.
+
+![Una plantilla del PAS: Destinatari, Jornada completa i les pestanyes Hivern i Estiu](../../assets/secretary/horari-pas-04-plantilla.png)
 
 ---
 

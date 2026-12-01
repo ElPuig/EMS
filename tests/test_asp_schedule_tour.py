@@ -65,7 +65,7 @@ class TestAspScheduleTour(HttpCase):
 
         created = Calendar.search([('name', '=', 'ASP Tour New Template')])
         self.assertTrue(created.is_framework and created.is_asp_schedule)
-        self.assertEqual(created.get_schedule_season_hours(), {'winter': 37.5})
+        self.assertEqual(created.get_schedule_season_hours(), {'winter': 37.5, 'summer': 6.0})
 
     def test_director_ticks_staff_schedule_on_a_new_framework(self):
         """As the developer did by hand: a new framework (prefilled with the teachers' 60 periods)

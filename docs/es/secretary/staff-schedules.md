@@ -74,8 +74,10 @@ Una plantilla es un horario del PAS que no hace nadie y que sirve de punto de pa
 Las plantillas del PAS y los marcos horarios del profesorado comparten una sola lista, **Marcos horarios**. Se abre con el filtro **Personal de administración y servicios** aplicado, de modo que solo ve las plantillas del PAS; quite el filtro (o elija **Profesores**) para consultar los marcos del profesorado, que no puede cambiar.
 
 1. Vaya a **Comunidad educativa → Configuración → Horarios → Marcos horarios** y haga clic en **Nuevo**.
-2. Póngale un nombre: ya es un horario del PAS (**Horario del PAS** marcado).
-3. Empieza con la semana tipo del PAS, 37,5 horas: de 8:00 a 15:30 de lunes a viernes, en invierno, con la jornada completa a 37,5. Ajuste los bloques en la pestaña **Horas laborables** y añada los de verano, cada uno con su **Temporada** (invierno o verano), y guarde.
+2. Póngale un nombre: **Destinatario** ya es **Personal de administración y servicios**.
+3. Empieza con la semana tipo del PAS, 37,5 horas: de 8:00 a 15:30 de lunes a viernes en la pestaña **Invierno**, con la **Jornada completa** a 37,5. Ajústelas, añada las horas de verano en la pestaña **Verano** (cada línea es solo un día y sus horas) y guarde.
+
+![Una plantilla del PAS: Destinatario, Jornada completa y las pestañas Invierno y Verano](../../assets/secretary/horari-pas-04-plantilla.png)
 
 ---
 

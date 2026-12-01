@@ -59076,6 +59076,8 @@ msgstr "quitado de %s"
 #: code:addons/ems/models/shared/google_workspace_mixin.py:0
 msgid "Google answers the same for a group that does not exist and for one this account may not manage."
 msgstr "Google responde igual para un grupo que no existe y para uno que esta cuenta no puede gestionar."
+
+#. module: ems
 #: model:ir.model.fields,help:ems.field_resource_calendar__is_asp_schedule
 msgid "A schedule or schedule template of the administration and services staff, with winter and summer hours."
 msgstr "Un horario o una plantilla de horario del personal de administración y servicios, con horas de invierno y de verano."

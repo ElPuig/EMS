@@ -154,6 +154,15 @@ class EmsStudy(models.Model):
         positive = (operator == '=' and value) or (operator == '!=' and not value)
         return [('id', 'in' if positive else 'not in', study_ids)]
 
+    def write(self, vals):
+        result = super().write(vals)
+        if 'managing_department_id' in vals:
+            # Issue #708: whoever teaches this study's groups follows its department's Google groups.
+            self.env['hr.employee']._gw_enqueue_group_changes(
+                ['|', ('teaching_ids.group_id.study_id', 'in', self.ids),
+                 ('teaching_ids.group_id.parent_group_ids.study_id', 'in', self.ids)])
+        return result
+
     @api.model
     def _backfill_managing_department(self):
         """One-off (post_init_hook and migration 18.0.0.36.2): a study with no managing

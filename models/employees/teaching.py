@@ -47,6 +47,20 @@ class EmsTeaching(models.Model):
 			if self.search_count(domain) > 0:
 				raise ValidationError(_("There's another active entry for the same 'teacher / group / subject' ternary. Archive it first."))
 
+	@api.model_create_multi
+	def create(self, vals_list):
+		teachings = super().create(vals_list)
+		teachings.teacher_id._gw_enqueue_managed_groups()
+		return teachings
+
+	def write(self, vals):
+		moved = {'teacher_id', 'group_id'} & vals.keys()
+		previous = self.teacher_id if moved else self.env['hr.employee']
+		result = super().write(vals)
+		if moved:
+			(previous | self.teacher_id)._gw_enqueue_managed_groups()
+		return result
+
 	def unlink(self):
 		"""Clears a group's stale 'tutor_id' whenever the teaching that backed it goes away -
 		the single choke point every removal path already goes through (_sync_from_schedule()'s
@@ -62,7 +76,10 @@ class EmsTeaching(models.Model):
 			(teaching.group_id, teaching.teacher_id)
 			for teaching in self.filtered(lambda teaching: teaching.subject_id.is_tutorship)
 		}
+		teachers = self.teacher_id
 		result = super().unlink()
+		# Issue #708: their Google groups follow the departments they teach for.
+		teachers._gw_enqueue_managed_groups()
 		for group, teacher in stale_tutorships:
 			if group.tutor_id == teacher:
 				group.tutor_id = False

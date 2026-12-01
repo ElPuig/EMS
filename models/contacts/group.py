@@ -477,6 +477,9 @@ class EmsGroup(models.Model):
 		mirror = 'joinable_group_ids' in vals and not skip_mirror
 		shared = [] if skip_mirror else [field for field in JOINABLE_SHARED_FIELDS if field in vals]
 		old_halves = {group.id: group.joinable_group_ids for group in self} if mirror else {}
+		# Issue #708: the groups whose managing departments may change with this write.
+		departments_affecting = vals.keys() & {"study_id", "parent_group_ids", "subgroup_ids"}
+		affected = self | self.subgroup_ids if departments_affecting else self.browse()
 		with self.env.cr.savepoint():
 			res = super(EmsGroup, self).write(vals)
 			if name_affecting:
@@ -487,6 +490,9 @@ class EmsGroup(models.Model):
 			self.filtered('joinable_group_ids')._fill_joinable_blanks(shared)
 		new_tutor = self.tutor_id
 
+		if departments_affecting:
+			self.env['hr.employee']._gw_enqueue_group_changes(
+				[('teaching_ids.group_id', 'in', (affected | self.subgroup_ids).ids)])
 		if 'tutor_id' in vals:
 			# NOTE: tutor_id field changes when the tutor is assigned from the teacher form, but the old tutor's role
 			# should be updated and must be done from here once changed.

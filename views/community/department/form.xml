@@ -60,6 +60,9 @@
                 <group invisible="not is_top_level">
                     <field name="top_level_role" string="Area Role" required="is_top_level"/>
                 </group>
+                <group groups="hr.group_hr_user,ems.group_academic_admin">
+                    <field name="google_group_ids" widget="many2many_tags" options="{'no_quick_create': True}"/>
+                </group>
             </field>
             <field name="custom_color" position="replace">
                 <group>$0</group>

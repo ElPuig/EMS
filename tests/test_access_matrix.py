@@ -55,6 +55,14 @@ ACCESS_MATRIX = {
     'ems.grade_claim': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.grade_claim.answer_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     'ems.grade_claim.denial_reason': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    # Issue #708: departments are written by whoever manages employees only (a database installed
+    # with an older 'hr' let every internal user write them).
+    'hr.department': {
+        'teacher': 'r', 'department_chief': 'r', 'secretary': 'rwcu', 'head_of_studies': 'rwcu',
+        'academic_admin': 'rwcu'},
+    # Issue #708: whoever manages employees (the Time Off officers and the secretariat included)
+    # maintains the Google groups staff belong to.
+    'ems.google_group': {'teacher': 'r', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     # Heads of Studies maintain the reasons they pick from, archiving instead of deleting (issue #654).
     'ems.convalidation.info_reason': {'teacher': '', 'tutor': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.convalidation.rejection_reason': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},

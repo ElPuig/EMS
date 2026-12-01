@@ -68,6 +68,7 @@ Technical reference for developers working on the EMS module.
 | [ems.tracking](employees/tracking.md) | Free-form student follow-up notes; flags a possible access-scope mismatch (teachers described as able to "add" notes but only granted read access) |
 | [Teacher working schedules & schedule frameworks](employees/working_schedule.md) | The "Schedule" tab widget, schedule frameworks, the empty-slot rule, employee lifecycle hooks, the XML import wizard |
 | [Google Workspace staff integration & EMS user auto-creation](employees/google_workspace_staff.md) | Corporate Google account creation (Directory API), automatic `res.users` with OAuth pre-link, lifecycle sync (archive ↔ suspend), required-fields chain |
+| [Staff Google groups](employees/google_workspace_groups.md) | Catalog of Google groups, department membership rules, removal on suspension, non-production safeguards |
 | [Profile picture disable switch](employees/photo_visibility.md) | The `res.users.image_disabled` toggle, keeping `hr.employee`/`res.users` photos in sync, and the `write_photo()` mimetype-safety helper |
 
 ---

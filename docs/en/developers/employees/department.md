@@ -74,10 +74,15 @@ flowchart LR
 | Model | Group | Access |
 |-------|-------|--------|
 | `hr.department` | `group_academic_admin` | Full CRUD |
-| `hr.department` | `group_teacher`, `group_secretary` | Read-only |
+| `hr.department` | `group_teacher`, `group_secretary`, any internal user | Read-only |
+| `hr.department` | `hr.group_hr_user` (includes the secretariat and the Heads of Studies) | Full CRUD |
 | `hr.employee` | `group_academic_admin` | Full CRUD |
 | `hr.employee` | `group_teacher` | Read-only |
 | `res.company.director_id` (via Settings) | `base.group_system` (reached here only through `ems.group_settings_admin`/root) | Read/write |
+
+`security/groups.xml` sets the native `hr.access_hr_department_employee` to read-only (#708): a
+database installed with an older `hr` let every internal user write departments, and nothing
+upgrades `hr` itself (`upgrade.sh` only runs `-u` on EMS and the OCA modules).
 
 `group_academic_admin` can set the department-level fields, so that part of the feature has a single operating role (see the admin user manual, `docs/en/admin/teacher-roles.md`). **`director_id` is a deliberate exception:** it lives on `res.config.settings`/`res.company`, gated by Odoo's native Settings access (`base.group_system`, granted in this module only via `ems.group_settings_admin` or root/admin) — a *different*, independent permission from `group_academic_admin`. Someone with full academic control is not guaranteed Settings access; this mismatch was raised with and accepted by the developer rather than widening either group's `implied_ids` as part of this feature.
 
@@ -88,6 +93,13 @@ flowchart LR
 ## Job position (`job_id`) and applicable manager
 
 `hr.department.job_id` (`hr.job`, `employee_type = asp`) is the job position of the department's ASP staff, shown on the form only in the ASP area (`is_asp_area`, a recursive non-stored compute from the top-level department's `top_level_area`). `hr.department._apply_job_to_members()` writes it onto every ASP member of the department through the employee's own `write()`, so the security groups the job carries (`hr.job.group_id`) stay synced; it runs when the department's `job_id` is written, and from the employee's `create()`/`write()` when an ASP employee is created in, or moved to, a department. The field is restricted to `hr.group_hr_user` and `ems.group_academic_admin`: the job carries a security group that every member gets, and Odoo's own ACL lets any internal user write a department. The job is hidden on the employee form for ASP (issue #815). A department without a job leaves its members untouched. `effective_manager_id` (non-stored) is `_effective_manager()`, used by the departments list so a department sharing its Manager with its parent shows that Manager instead of an empty cell.
+
+## Google groups (`google_group_ids`)
+
+The department's Google groups (#708), restricted to `hr.group_hr_user` and
+`ems.group_academic_admin`. They apply to its staff, to whoever teaches for it and to the
+departments below it. A change of these groups or of the parent department queues the sync of the
+accounts affected. See [Staff Google groups](google_workspace_groups.md).
 
 ## Known limitations
 

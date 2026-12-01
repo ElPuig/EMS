@@ -10,6 +10,9 @@ ems.access_resource_calendar_attendance_tac,ems.access_resource_calendar_attenda
 ems.access_hr_department_admin,ems.access_hr_department_admin,hr.model_hr_department,ems.group_academic_admin,1,1,1,1
 ems.access_hr_department_teacher,ems.access_hr_department_teacher,hr.model_hr_department,ems.group_teacher,1,0,0,0
 ems.access_hr_department_secretary,ems.access_hr_department_secretary,hr.model_hr_department,ems.group_secretary,1,0,0,0
+ems.access_ems_google_group_user,ems.access_ems_google_group_user,ems.model_ems_google_group,base.group_user,1,0,0,0
+ems.access_ems_google_group_hr,ems.access_ems_google_group_hr,ems.model_ems_google_group,hr.group_hr_user,1,1,1,1
+ems.access_ems_google_group_academic_admin,ems.access_ems_google_group_academic_admin,ems.model_ems_google_group,ems.group_academic_admin,1,1,1,1
 
 ems.access_hr_job_admin,ems.access_hr_job_admin,ems.model_hr_job,ems.group_academic_admin,1,1,1,1
 ems.access_hr_job_teacher,ems.access_hr_job_teacher,ems.model_hr_job,ems.group_teacher,1,0,0,0

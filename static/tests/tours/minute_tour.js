@@ -459,3 +459,67 @@ registry.category("web_tour.tours").add("ems_minute_undo_approval", {
         },
     ],
 });
+
+// Issues #906 and #907: an improvement team is constituted. Its members come from the workgroup
+// and the writer marks the facilitator; its objectives are a table the form offers before it has
+// any row, its meeting calendar is written like any text, and the minute is approved.
+registry.category("web_tour.tours").add("ems_minute_team_constitution", {
+    test: true,
+    steps: () => [
+        {
+            trigger: "div[name='block_team'] .o_field_widget[name='member_line_ids'] .o_data_row:contains('Team Tour Member') td[name='team_role']",
+            content: "The workgroup's member is already there: open their post",
+            run: "click",
+        },
+        {
+            trigger: ".o_field_widget[name='member_line_ids'] .o_selected_row .o_field_widget[name='team_role'] select",
+            content: "Mark them as the facilitator",
+            run: "selectByLabel Facilitator",
+        },
+        {
+            trigger: "div[name='block_team'] .o_field_widget[name='objective_line_ids'] .o_field_x2many_list_row_add a",
+            content: "Add an objective",
+            run: "click",
+        },
+        {
+            trigger: ".o_field_widget[name='objective_line_ids'] .o_selected_row .o_field_widget[name='name'] input",
+            content: "State the objective",
+            run: "edit Staff check in with EMS",
+        },
+        {
+            // The section names are the centre's own data, the same in every language.
+            trigger: ".o_ems_text_block:has(.o_ems_text_block_title:contains('Calendari')) .o_ems_text_block_body .odoo-editor-editable",
+            content: "Write the meeting calendar",
+            run: "editor Releases every week or fortnight.",
+        },
+        {
+            trigger: ".o_form_button_save",
+            content: "Save",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "Saved",
+        },
+        ...clickAction("action_open_submit_dialog", "Send it for approval"),
+        {
+            trigger: ".o_dialog .modal-footer .btn-primary[name='action_confirm']",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='state'] .o_arrow_button_current[data-value='to_approve']",
+            content: "Waiting for approval",
+        },
+        ...clickAction("action_approve", "Approve it"),
+        {
+            trigger: ".o_dialog .modal-footer .btn-primary",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='state'] .o_arrow_button_current[data-value='approved']",
+            content: "Approved",
+        },
+    ],
+});

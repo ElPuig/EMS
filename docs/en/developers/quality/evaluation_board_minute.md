@@ -28,8 +28,8 @@ sequenceDiagram
 | `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the minute is created; the tutor corrects them by hand (developer, issue #880). |
 | `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works`, `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
 
-`board_kinds` (non-stored) says which of the three the minute's type has: the form shows each block,
-and `grade_round`, only then. The PDF (`reports/minute_report.xml`) prints the difficulties, the
+The form shows each block, and `grade_round`, only when the minute's type has that section
+(`section_kinds`, see [quality_overview.md](quality_overview.md)). The PDF (`reports/minute_report.xml`) prints the difficulties, the
 statistics and everything recorded per student (outcomes, works, the teaching team's comments and the
 family comment): the minute records the whole board (developer, 2026-11-30).
 
@@ -163,14 +163,9 @@ the published and final ones: the comment appears with the grades, never before.
 The two line models are read and written by teachers, the secretary, the quality administrator and the
 academic administrator; only the two administrators create or delete them (developer, 2026-11-30): EMS
 fills the four difficulty areas and the group's students when it creates the minute (with sudo), and the
-lists offer neither "add" nor "delete". Reading and writing are narrowed by record rules that repeat, through `minute_id`, the minute's own
-read and write rules (`security/rules/quality.xml`). Repeated on purpose: a record rule's domain is
-evaluated without the related model's rules, so `('minute_id.id', '!=', False)` would let any teacher
-read every student comment. As for the minute itself (`rule_minute_oversight`), the quality
-committee, the quality coordination and the academic administrator get an unrestricted rule on both
-line models (`rule_minute_board_difficulty_oversight`, `rule_minute_board_student_oversight`): without
-it the teacher rules would cut them down to their own scopes, and a minute they open would fail on its
-lines.
+lists offer neither "add" nor "delete". Beyond that, each line follows its minute, as every line of a
+minute does (`ems.minute.line.mixin`, see [quality_overview.md](quality_overview.md)): read by whoever
+reads the minute, written by whoever may write it.
 
 Whoever reads the minute without writing it (a teacher who only attends the board) gets the board's
 sections read-only and no "Update the outcomes from the grades" button (`ems.minute.can_edit_board`,

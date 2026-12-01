@@ -24,12 +24,14 @@ This section contains the manuals for **administrators**.
 - [Spaces and Space Types](facilities.md) — Physical rooms and their types, used across sessions/groups/minutes/schedules.
 - [Teacher Roles and Permission Levels](teacher-roles.md) — How to assign roles (Tutor, Department Chief, Head of Studies, Director...) to grant permission levels.
 - [Onboarding a Teacher and Creating Their Corporate Email Account (Google Workspace)](alta-professor-compte-google.md) — How to onboard a teacher or ASP staff member and how their corporate account is generated.
+- [Staff Google groups](google-groups.md) — List the groups, assign them to departments and understand who joins and leaves them.
 - [Managing a Student's Google Account](student-google-account.md) — Create, suspend or reset the password of a student's Google account and download its credentials (administration and TAC coordination).
 - [Setting up the student card](student-card-settings.md) — Upload the centre's stamp and change each level's colour on the card.
 - [Strikes: Managing Reasons and Escalation Threshold](strike.md) — Configuring the strike reasons list and the coexistence escalation threshold.
 - [Attendance Statuses: Managing the Passlist Options](attendance-status.md) — Adding, reordering or retiring the statuses teachers can pick from in the roll-call view.
 - [Justification Reasons](attendance-justification-reasons.md) — The reasons tutors pick when justifying absences: order, default, details and full-day reasons.
 - [Teacher Working Schedules & Schedule Frameworks](working-schedules.md) — Setting up bell-schedule templates, the default framework, and editing/importing a teacher's weekly schedule.
+- [Administration and services staff schedules (winter and summer)](../secretary/staff-schedules.md) — Summer periods, staff winter and summer hours and staff templates (shared manual with the Secretariat).
 - [Task Assignment: Who Handles the Tasks EMS Creates](task-assignment.md) — Choosing who reviews the documents students upload and the comments families write, independently of roles and permissions.
 - [Groups](groups.md) — Creating and managing Main/Reinforcement groups, tutors, delegates and switching group type.
 - [A Group's Weekly Schedule](group-schedule.md) — Viewing a group's aggregated timetable (subjects, teachers, classrooms, breaks) and exporting it to PDF.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="view_summer_period_list">
+            <field name="name">ems.summer_period.list</field>
+            <field name="model">ems.summer_period</field>
+            <field name="arch" type="xml">
+                <list editable="top">
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </list>
+            </field>
+        </record>
+    </data>
+</odoo>

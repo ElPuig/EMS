@@ -79,6 +79,10 @@ def post_init_hook(env):
     env['ems.level']._ems_seed_walkout_levels()
     # Issue #828: a new installation counts a student walkout's hours from the moment of the proposal.
     env['res.company'].search([]).write({'walkout_count_from': 'proposal'})
+    # Issue #904: EMS's .po files also rename native 'hr' terms (job positions, work locations), but
+    # installing a module never overwrites a translation that already exists. An upgrade does
+    # (upgrade.sh, '--i18n-overwrite'); a fresh install needs it once, here.
+    env['ir.module.module'].search([('name', '=', 'ems')])._update_translations(overwrite=True)
 
 
 def _seed_declaration_codes(env):

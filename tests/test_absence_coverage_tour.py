@@ -1,10 +1,10 @@
-from datetime import date, timedelta
+from datetime import date
 
 from odoo.tests import HttpCase, tagged
 
 from .common import (
     allow_every_absence_change, create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user,
-    mock_outgoing_email, next_student_id,
+    mock_outgoing_email, next_open_monday, next_student_id,
 )
 
 
@@ -68,9 +68,7 @@ class TestAbsenceCoverageTour(HttpCase):
 
         # Away for the first two lessons of next Monday: the group could start at 10:00. The board
         # opens on this week, so the tour moves one week forward to reach it.
-        day = self.env['ems.datetime_utils'].get_local_today() + timedelta(days=1)
-        while day.weekday() != 0:
-            day += timedelta(days=1)
+        day = next_open_monday(self.env)
         self._leave(teacher, day, *away)
         return teacher, guard, group
 
@@ -112,7 +110,7 @@ class TestAbsenceCoverageTour(HttpCase):
 
         self.start_tour("/odoo", "ems_guard_support", login=self.department_chief.login)
 
-        cover = self.env['ems.absence_cover'].search([('cover_type', '=', 'support')])
+        cover = self.env['ems.absence_cover'].search([('cover_type', '=', 'support'), ('group_id', '=', group.id)])
         self.assertEqual((cover.absent_employee_id, cover.guard_employee_id, cover.group_id), (teacher, guard, group))
         self.assertEqual((cover.hour_from, cover.hour_to, cover.message, cover.state), (8, 9, 'Help with the practical', 'released'))
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_google_group_search" model="ir.ui.view">
+        <field name="name">ems.google_group.search</field>
+        <field name="model">ems.google_group</field>
+        <field name="arch" type="xml">
+            <search string="Google groups">
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('email', 'ilike', self)]"/>
+                <filter string="Not found in Google" name="missing" domain="[('google_state', '=', 'missing')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+</odoo>

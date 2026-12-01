@@ -571,3 +571,45 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
                            tag_cards + self._union_clip_js(['#ems-card-0', '#ems-card-1'])],
                       wait_after=['.o_schedule_grid_toolbar button',
                                   '.o_schedule_grid_card_date', '#ems-clip'])
+
+    def test_capture_google_groups(self):
+        """Issue #708. Everything is made up, and Google is never reached."""
+        self.env.company.google_ws_enabled = False
+        staff, vet, computing = self.env['ems.google_group'].create([
+            {'name': 'Claustre (proves)', 'email': 'claustre@example.com', 'google_state': 'found'},
+            {'name': 'Cicles formatius (proves)', 'email': 'cicles@example.com', 'google_state': 'found'},
+            {'name': 'Informàtica (proves)', 'email': 'informatica@example.com'},
+        ])
+        computing.write({
+            'google_state': 'missing',
+            'google_state_message': self.env(context={'lang': 'ca_ES'})._(
+                "Google answers the same for a group that does not exist and for one this account may not manage."),
+        })
+        parent = self.env['hr.department'].create({
+            'name': 'Formació Professional (proves)', 'google_group_ids': [(6, 0, (staff | vet).ids)]})
+        department = self.env['hr.department'].create({
+            'name': 'Informàtica i comunicacions (proves)', 'parent_id': parent.id,
+            'google_group_ids': [(6, 0, computing.ids)]})
+        employee = self.env['hr.employee'].create({
+            'name': 'Laia Mostra Riera', 'employee_type': 'teacher', 'department_id': department.id,
+            'work_email': 'laia.mostra@example.com', 'google_ws_groups_managed': True,
+            'google_ws_group_ids': [(6, 0, (staff | vet | computing).ids)]})
+        self.env.company.google_ws_enabled = True
+        action = self.env.ref('ems.action_google_group_tree')
+        self._capture(
+            '/odoo/action-%d' % action.id, '.o_list_table', 'admin-google-groups-list.png',
+            login='doc_shot_admin', wait_for='.o_data_row')
+        self._capture(
+            self._form_url('ems.google_group', computing), '#ems-clip', 'admin-google-groups-create.png',
+            login='doc_shot_admin', wait_for='.o_ems_actions_toggle',
+            run=["document.querySelector('.o_ems_actions_toggle').click();",
+                 self._union_clip_js(['.o_form_statusbar', '.o_ems_actions_menu', '.o_form_sheet'])],
+            wait_after=['.o_ems_actions_menu', '#ems-clip'], beyond_viewport=False)
+        self._capture(
+            self._form_url('hr.department', department), '.o_form_sheet', 'admin-google-groups-department.png',
+            login='doc_shot_admin', wait_for=".o_field_widget[name='google_group_ids'] .o_tag")
+        tab = ".o_notebook .nav-link[name='hr_settings']"
+        self._capture(
+            self._form_url('hr.employee', employee), '.o_notebook', 'admin-google-groups-employee.png',
+            login='doc_shot_admin', wait_for=tab, click=tab,
+            wait_after=".o_field_widget[name='google_ws_group_ids'] .o_tag", max_height=420)

@@ -261,6 +261,8 @@ class EmsMinute(models.Model):
     objective_line_ids = fields.One2many(string="Objectives", comodel_name="ems.minute.objective.line", inverse_name="minute_id")
     team_date_from = fields.Date(string="Team starts")
     team_date_to = fields.Date(string="Team ends")
+    section_kinds = fields.Char(compute="_compute_section_kinds",
+                                help="The kinds of section the minute's type has, comma-separated: which blocks the form shows.")
 
     abstract = fields.Char(string="Abstract or main topic", size=255)
     # Superseded by type_id; kept only so the existing NOT NULL column stays populated, and
@@ -316,6 +318,11 @@ class EmsMinute(models.Model):
                 sub_list = Markup("<ol>%s</ol>") % Markup().join(Markup("<li>%s</li>") % item for item in items) if items else Markup()
                 points += Markup("<li>%s%s</li>") % (title, sub_list)
             minute.agenda_html = Markup("<ol>%s</ol>") % points if points else False
+
+    @api.depends('type_id.section_ids.kind')
+    def _compute_section_kinds(self):
+        for minute in self:
+            minute.section_kinds = ",".join(minute.type_id.section_ids.mapped('kind'))
 
     @api.depends('code', 'type_id', 'department_id', 'workgroup_id', 'group_id', 'is_centre', 'scope_choice', 'course_id')
     def _compute_code_preview(self):
@@ -453,6 +460,7 @@ class EmsMinute(models.Model):
         if self.type_id:
             self._ems_preload_attendees()
             self._ems_preload_previous()
+            self._ems_preload_team()
             self.approver_employee_id = self._ems_approver_candidates()[:1]
 
     @api.model
@@ -501,6 +509,8 @@ class EmsMinute(models.Model):
             minute._ems_sync_leaves()
             if not minute.previous_minute_id:
                 minute._ems_preload_previous()
+            if not minute.member_line_ids:
+                minute._ems_preload_team()
             if not minute.code:
                 minute.code = minute._ems_next_code()
         minutes._ems_sync_presence()
@@ -742,6 +752,32 @@ class EmsMinute(models.Model):
                 'on_leave_ids': [(4, employee.id) for employee in moved] + [(3, employee.id) for employee in released],
                 'absence_notes': "; ".join(notes) or False,
             })
+
+    def _ems_preload_team(self):
+        """Fill the members of an improvement team (issue #907): those of the team's latest minute
+        this course that has them (the closing minute takes them from the constitution), or else
+        the workgroup's members, so that only marking the facilitator is left."""
+        self.ensure_one()
+        if 'team_constitution' not in (self.section_kinds or '').split(',') or not self.workgroup_id:
+            return
+        domain = [('workgroup_id', '=', self.workgroup_id.id), ('member_line_ids', '!=', False), ('id', '!=', self._origin.id or 0)]
+        if self.course_id:
+            domain.append(('course_id', '=', self.course_id.id))
+        source = self.search(domain, order="date desc, id desc", limit=1)
+        if source:
+            lines = [{'sequence': line.sequence, 'employee_id': line.employee_id.id, 'team_role': line.team_role,
+                      'speciality': line.speciality} for line in source.member_line_ids]
+        else:
+            lines = [{'employee_id': employee.id} for employee in self.workgroup_id.employee_ids]
+        self.member_line_ids = [(5, 0, 0)] + [(0, 0, vals) for vals in lines]
+
+    def _ems_check_team(self):
+        """A minute with a team block names its facilitator (issue #907): it is how the team is
+        registered in AGAI at the end of the course."""
+        for minute in self:
+            if 'team_constitution' in (minute.section_kinds or '').split(',') \
+                    and 'facilitator' not in minute.member_line_ids.mapped('team_role'):
+                raise UserError(_("Mark who facilitates the team among its members before sending the minute for approval."))
 
     def _ems_preload_previous(self):
         """Point at the previous minute of the same type and scope, and pull its still-open
@@ -996,6 +1032,7 @@ class EmsMinute(models.Model):
         straight away (action_submit)."""
         self.ensure_one()
         self.check_access('write')
+        self._ems_check_team()
         staff, guests = self._ems_draft_recipients()
         return {
             'type': 'ir.actions.act_window',
@@ -1338,6 +1375,7 @@ class EmsMinute(models.Model):
         return result
 
     def action_submit(self):
+        self._ems_check_team()
         self._ems_sync_attendance()
         held = self.filtered(lambda minute: minute.state == 'meeting')
         for minute in held:
@@ -1363,10 +1401,11 @@ class EmsMinute(models.Model):
         self.ensure_one()
         if not self.redactor_employee_id:
             raise UserError(_("A minute needs to say who wrote it before it can be approved."))
-        missing = self.section_value_ids.filtered(lambda value: value.required and not value.content)
+        missing = self.section_value_ids.filtered(lambda value: value.required and not value._ems_is_filled())
         if missing:
             raise UserError(_("These sections are required by this type of minute and are still empty: %s",
                               ", ".join(missing.mapped('section_id.name'))))
+        self._ems_check_team()
         return True
 
     def action_approve(self):

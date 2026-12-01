@@ -245,6 +245,16 @@
             <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         </record>
 
+        <!-- Issue #899: changing the staff's (ASP) schedules and summer periods. Not group_secretary,
+             which the secretariat staff hold too: the Secretary role grants it on top of its own
+             group (hr.employee._ems_role_job_groups), while the Director and the administrator are
+             listed beside it wherever it is checked. No implied_ids, so that losing the role takes
+             it away. No category_id: never picked by hand. -->
+        <record model="res.groups" id="group_asp_schedule_manager">
+            <field name="name">Staff schedules manager</field>
+            <field name="comment">Can change the administration and services staff's schedules and summer periods.</field>
+        </record>
+
         <!-- The quality committee: the Quality menu and the Surveys section (EMS's own LimeSurvey
              integration, not to be confused with Odoo's native "Surveys" app, hidden - see
              group.py). Given by hand in the user form, or by being a member of the committee
@@ -477,6 +487,14 @@
 
         <record model="ir.ui.menu" id="utm.menu_link_tracker_root">
             <field name="active">false</field>
+        </record>
+
+        <!-- Issue #708: only who manages employees writes departments (the org chart, and the Google
+             groups inherited through it, follow them). Odoo's own hr file already says so, but a
+             database installed with an older 'hr' keeps write access for every internal user,
+             since nothing upgrades 'hr' itself. -->
+        <record id="hr.access_hr_department_employee" model="ir.model.access">
+            <field name="perm_write" eval="False"/>
         </record>
 
         <record id="base.menu_apps" model="ir.ui.menu">

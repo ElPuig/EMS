@@ -272,9 +272,10 @@ class ems_employee_base(models.AbstractModel):
             employee.read_only = employee not in writable
 
     def _compute_can_edit_schedule(self):
-        can_edit = self.env.user.has_group('ems.group_department_chief')
+        can_edit_teachers = self.env.user.has_group('ems.group_department_chief')
+        can_edit_staff = self.env.user._ems_manages_asp_schedules()
         for employee in self:
-            employee.can_edit_schedule = can_edit
+            employee.can_edit_schedule = can_edit_staff if employee.sudo().employee_type == 'asp' else can_edit_teachers
 
     def get_derived_break_attendance_data(self):
         """RPC-friendly version of '_get_derived_break_entries()', meant to be fetched
@@ -328,6 +329,8 @@ class ems_employee_base(models.AbstractModel):
         break. Two frameworks defining the exact same break (same day and hours) collapse into
         one result, not a visually-duplicated stack."""
         self.ensure_one()
+        if self.sudo().employee_type == 'asp':
+            return self.env['resource.calendar.attendance']
         weekday_entries = self.resource_calendar_id.attendance_ids.filtered(lambda attendance: attendance.dayofweek in WEEKDAYS)
         levels = self.teaching_ids.group_id.level_id
         frameworks = self.env['resource.calendar'].search([
@@ -335,6 +338,7 @@ class ems_employee_base(models.AbstractModel):
         ]) if levels else self.env['resource.calendar']
         candidate_domain = [('dayofweek', 'in', list(WEEKDAYS)), ('non_teaching.is_break', '=', True)]
         candidate_domain.append(('calendar_id', 'in', frameworks.ids) if frameworks else ('calendar_id.is_framework', '=', True))
+        candidate_domain.append(('calendar_id.is_asp_schedule', '=', False))
         candidate_breaks = self.env['resource.calendar.attendance'].search(candidate_domain)
 
         period_spans = {}
@@ -425,7 +429,8 @@ class ems_employee_base(models.AbstractModel):
         calls this, never checks the flag itself, so there is exactly one spot to reason about."""
         if self.env.context.get(EMS_SKIP_AUTO_SCHEDULE_SYNC):
             return
-        for teacher in self:
+        # The staff teach nothing (issue #899), and whoever edits their hours can't write teachings.
+        for teacher in self.filtered(lambda employee: employee.sudo().employee_type != 'asp'):
             teacher._ems_sync_schedule_from_calendar()
 
     def _get_new_employee_type(self):
@@ -670,7 +675,12 @@ class ems_employee_base(models.AbstractModel):
     def _ems_role_job_groups(self):
         """Security groups granted by this employee's current roles and job position."""
         self.ensure_one()
-        return self.role_ids.group_id | self.job_id.group_id
+        groups = self.role_ids.group_id | self.job_id.group_id
+        # Issue #899: a role grants a single group, and the Secretary also manages the staff's
+        # schedules, which the secretariat staff holding 'group_secretary' must not.
+        if self.env.ref('ems.role_secretary', raise_if_not_found=False) in self.role_ids:
+            groups |= self.env.ref('ems.group_asp_schedule_manager')
+        return groups
 
     def _sync_security_groups(self, previous_groups=None):
         """Grant the security groups this employee's roles/job carry, and revoke only the ones a
@@ -1216,7 +1226,7 @@ class ems_employee(models.AbstractModel):
                 [('resource_calendar_id', 'in', calendars.ids)]
             ).resource_calendar_id
             orphaned = (calendars - still_used).filtered(lambda calendar: calendar.id not in company_calendar_ids)
-            orphaned.unlink()
+            orphaned.sudo().unlink()
         return result
 
     @api.model
@@ -1242,7 +1252,8 @@ class ems_employee(models.AbstractModel):
         for employee in self:
             calendar = employee.resource_calendar_id
             if calendar.employee_id == employee and calendar.active:
-                calendar.action_archive()
+                # sudo: the schedule follows the employee, whoever may archive them (issue #899).
+                calendar.sudo().action_archive()
         return result
 
     def action_unarchive(self):
@@ -1254,8 +1265,8 @@ class ems_employee(models.AbstractModel):
         for employee in self:
             calendar = employee.resource_calendar_id
             if calendar.employee_id == employee and not calendar.active:
-                calendar.action_unarchive()
-                calendar._restore_blocks_archived_with_calendar()
+                calendar.sudo().action_unarchive()
+                calendar.sudo()._restore_blocks_archived_with_calendar()
         self.filtered('substitute_of_id')._ems_end_substitution()
         return result
 

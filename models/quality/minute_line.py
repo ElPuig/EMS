@@ -2,11 +2,43 @@
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.osv import expression
 from odoo.tools import email_normalize
+
+
+class EmsMinuteLineMixin(models.AbstractModel):
+    """A line of a minute (its sections, items, guests, team...): read by whoever reads the minute,
+    and created, written or deleted by whoever may write it (issue #907).
+
+    Checked on the minute itself, the way mail.activity defers to its document, so the lines follow
+    the minute's own record rules (its readers, its writers, the approval that closes it, the
+    people who see every minute) without repeating them: a record rule written through minute_id
+    would be evaluated without the minute's rules, so it would have to copy their domains."""
+    _name = "ems.minute.line.mixin"
+    _description = "Line of a minute"
+
+    def _check_access(self, operation):
+        result = super()._check_access(operation)
+        if result or not any(self._ids):
+            return result
+        minutes = self.sudo().minute_id.sudo(False)
+        denied = minutes._check_access('read' if operation == 'read' else 'write')
+        if not denied:
+            return None
+        forbidden = self.sudo().filtered(lambda line: line.minute_id in denied[0]).sudo(False)
+        return forbidden, denied[1]
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None):
+        # Only the lines of the minutes the user reads, as the record rules would do.
+        if not self.env.su:
+            domain = expression.AND([domain, [('minute_id', 'in', self.env['ems.minute']._search([]))]])
+        return super()._search(domain, offset, limit, order)
 
 
 class EmsMinuteAgenda(models.Model):
     _name = "ems.minute.agenda"
+    _inherit = "ems.minute.line.mixin"
     _description = "Agenda item of a minute."
     _order = "minute_id, sequence, id"
 
@@ -18,6 +50,7 @@ class EmsMinuteAgenda(models.Model):
 
 class EmsMinuteSectionValue(models.Model):
     _name = "ems.minute.section.value"
+    _inherit = "ems.minute.line.mixin"
     _description = "Section of a minute, with whatever was written in it."
     _order = "minute_id, sequence, id"
 
@@ -39,7 +72,16 @@ class EmsMinuteSectionValue(models.Model):
     def _compute_is_written(self):
         for value in self:
             has_items = 'agenda' in value.minute_id.type_id.section_ids.mapped('section_id.kind')
-            value.is_written = value.kind in ('text', 'requests') or (value.kind == 'development' and not has_items)
+            value.is_written = value.kind in ('text', 'requests', 'meeting_calendar') or (value.kind == 'development' and not has_items)
+
+    def _ems_is_filled(self):
+        """Whether the section says something: the sections that carry a table of their own are
+        filled in by its rows, not by a text (issue #906)."""
+        self.ensure_one()
+        tables = {'team_constitution': 'member_line_ids', 'objectives': 'objective_line_ids'}
+        if self.kind in tables:
+            return bool(self.minute_id[tables[self.kind]])
+        return bool(self.content)
 
     @api.depends('minute_id.type_id', 'section_id')
     def _compute_required(self):
@@ -53,6 +95,7 @@ class EmsMinuteGuest(models.Model):
     a speaker): no employee record, so the minute keeps their name, surname and email itself."""
 
     _name = "ems.minute.guest"
+    _inherit = "ems.minute.line.mixin"
     _description = "Person from outside EMS at a meeting."
     _order = "minute_id, sequence, id"
 
@@ -89,6 +132,7 @@ class EmsMinuteGuest(models.Model):
 
 class EmsMinutePendingTopic(models.Model):
     _name = "ems.minute.pending.topic"
+    _inherit = "ems.minute.line.mixin"
     _description = "Pending topic of a minute, carried over until somebody deals with it."
     _order = "minute_id, sequence, id"
 
@@ -105,6 +149,7 @@ class EmsMinuteAgreementReview(models.Model):
     meeting finds it up to date."""
 
     _name = "ems.minute.agreement.review"
+    _inherit = "ems.minute.line.mixin"
     _description = "Review of an open agreement in a minute: what was said, a new deadline, whether it is closed."
     _order = "minute_id, action_id"
     _sql_constraints = [
@@ -161,6 +206,7 @@ class EmsMinuteAgreementReview(models.Model):
 
 class EmsMinuteMemberLine(models.Model):
     _name = "ems.minute.member.line"
+    _inherit = "ems.minute.line.mixin"
     _description = "Member of a team being constituted, with the post held inside it."
     _order = "minute_id, sequence, id"
 
@@ -169,7 +215,9 @@ class EmsMinuteMemberLine(models.Model):
     employee_id = fields.Many2one(string="Member", comodel_name="hr.employee.public", required=True)
     team_role = fields.Selection(
         string="Post in the team",
-        selection=[('facilitator', "Facilitator"), ('secretary', "Secretary"), ('member', "Member")],
+        # Issue #907: an improvement team has a facilitator and its members (the collaborators), the
+        # posts it is registered with in AGAI at the end of the course.
+        selection=[('facilitator', "Facilitator"), ('member', "Member")],
         required=True,
         default='member',
     )
@@ -195,6 +243,7 @@ class EmsMinuteMemberLine(models.Model):
 
 class EmsMinuteObjectiveLine(models.Model):
     _name = "ems.minute.objective.line"
+    _inherit = "ems.minute.line.mixin"
     _description = "Objective and its indicator, as stated when a team is constituted."
     _order = "minute_id, sequence, id"
 
@@ -203,4 +252,4 @@ class EmsMinuteObjectiveLine(models.Model):
     name = fields.Char(string="Objective", required=True)
     indicator = fields.Text(string="Indicator", help="What is measured, as a single objective fact.")
     acceptance_value = fields.Char(string="Acceptance", help="The minimum value that counts as achieved.")
-    target_value = fields.Char(string="Target", help="The value aimed for in future iterations.")
+    target_value = fields.Char(string="Target value", help="The value aimed for in future iterations.")

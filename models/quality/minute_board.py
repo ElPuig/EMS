@@ -14,7 +14,6 @@ WRITE_TASK = "ems.mail_activity_board_minute_write"
 # The statistics' thresholds, as a share of the group's hours in the term (the tutor's spreadsheet).
 ABSENCE_THRESHOLD = 0.25
 UNJUSTIFIED_THRESHOLD = 0.05
-BOARD_KINDS = ("board_difficulties", "board_statistics", "board_students")
 FINAL_ROUND = SECOND_SITTING
 # What the board decides for each student (issue #881). The 1st, 2nd and 3rd evaluations are the
 # continuous evaluation (the course's first sitting) and the last round is the second sitting, which
@@ -57,6 +56,7 @@ class EmsMinuteBoardDifficulty(models.Model):
     as in the tutor's spreadsheet: how they were detected, the group's diagnosis, the teaching
     team's objectives and their priority."""
     _name = "ems.minute.board.difficulty"
+    _inherit = "ems.minute.line.mixin"
     _description = "Group difficulty reviewed by an evaluation board."
     _order = "minute_id, area"
 
@@ -77,6 +77,7 @@ class EmsMinuteBoardStudent(models.Model):
     stay in the minute, and the tutor's comment for the student and the family, which the portal and
     the grades' PDF show once the round's grades are published."""
     _name = "ems.minute.board.student"
+    _inherit = "ems.minute.line.mixin"
     _description = "Student reviewed by an evaluation board."
     _order = "minute_id, student_lastname, student_id"
 
@@ -220,8 +221,6 @@ class EmsMinute(models.Model):
     can_edit_board = fields.Boolean(string="Can edit the board sections", compute="_compute_can_edit_board",
                                     help="Whether the current user writes this minute: whoever only reads it gets "
                                          "the evaluation board's sections read-only.")
-    board_kinds = fields.Char(compute="_compute_board_kinds",
-                              help="The evaluation board sections the minute's type has, comma-separated: which blocks the form shows.")
 
     @api.depends("board_student_ids.works")
     def _compute_board_working_count(self):
@@ -244,11 +243,6 @@ class EmsMinute(models.Model):
         writable = self._origin._filtered_access("write")
         for minute in self:
             minute.can_edit_board = not minute._origin or minute._origin in writable
-
-    @api.depends("type_id.section_ids.kind")
-    def _compute_board_kinds(self):
-        for minute in self:
-            minute.board_kinds = ",".join(kind for kind in BOARD_KINDS if kind in minute.type_id.section_ids.mapped("kind"))
 
     # --- creation, when a group's sessions reach the board ------------------------------------------
 

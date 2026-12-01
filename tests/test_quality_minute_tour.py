@@ -140,3 +140,25 @@ class TestQualityMinuteTour(HttpCase):
         self.assertEqual(minute.state, 'approved')
         self.assertEqual(minute.absence_notes, 'Corrected after undoing the approval')
         self.assertNotEqual(minute.pdf_attachment_id, first_pdf, "a new PDF, with the change")
+
+    def test_team_constitution_tour(self):
+        """Issues #906 and #907: an improvement team's constitution is filled in from the form
+        (facilitator among the workgroup's members, objectives, meeting calendar) and approved."""
+        member = create_role_employee(self, create_role_user(self, 'teacher', 'team.tour.member@example.com', name='Team Tour Member'))
+        writer = self.env['hr.employee.public'].browse(self.user.employee_id.id)
+        minute = self.env['ems.minute'].create({
+            'type_id': self.env.ref('__import__.minute_type_team_const').id,
+            'workgroup_id': self.env['ems.workgroup'].create({'name': '0000 Minute Tour Team', 'employee_ids': [(6, 0, member.ids)]}).id,
+            'attendance_mode': 'manual',
+            'attendee_ids': [(6, 0, writer.ids)],
+            'redactor_employee_id': writer.id,
+            'approver_employee_id': writer.id,
+        })
+        minute.action_start_meeting()
+        self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_minute_team_constitution", login="minute.tour@example.com")
+        self.assertEqual(minute.state, 'approved')
+        self.assertEqual(minute.member_line_ids.employee_id.name, '0000 Team Tour Member')
+        self.assertEqual(minute.member_line_ids.team_role, 'facilitator')
+        self.assertEqual(minute.objective_line_ids.name, 'Staff check in with EMS')
+        self.assertIn('Releases every week or fortnight.',
+                      minute.section_value_ids.filtered(lambda value: value.kind == 'meeting_calendar').content)

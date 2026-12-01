@@ -30,6 +30,7 @@ Esta sección contiene los manuales para **Jefatura de Estudios, Jefatura de Est
 - [Strikes: menú Convivencia y correos de escalado](strike.md)
 - [El horario semanal de un grupo](../admin/group-schedule.md)
 - [Horarios de los docentes y marcos horarios](../admin/working-schedules.md)
+- [Horarios del personal de administración y servicios (invierno y verano)](../secretary/staff-schedules.md) — El director o la directora los puede configurar como la secretaría; el jefe de estudios solo los puede consultar.
 - [Informes de asistencia](attendance-reports.md)
 - [Gestionar las ausencias del personal](absences.md) — Aprobar las ausencias de tu área, ajustar su cómputo, la aprobación de Dirección y los dos informes.
 - [Crear y editar profesorado](staff-management.md)

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.actions.act_window" id="action_google_group_tree">
+        <field name="name">Google groups</field>
+        <field name="res_model">ems.google_group</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem name="Google groups" sequence="6" id="menu_google_groups" parent="menu_community_config_hhrr"
+              action="action_google_group_tree" groups="ems.group_academic_admin,hr.group_hr_user"/>
+</odoo>

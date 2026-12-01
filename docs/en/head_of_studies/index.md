@@ -30,6 +30,7 @@ This section contains the manuals for **Head of Studies, Deputy Head of Studies 
 - [Strikes: Convivencia Menu and Escalation Emails](strike.md)
 - [A Group's Weekly Schedule](../admin/group-schedule.md)
 - [Teacher Working Schedules & Schedule Frameworks](../admin/working-schedules.md)
+- [Administration and services staff schedules (winter and summer)](../secretary/staff-schedules.md) — The Director can set them up like the Secretary; the Head of Studies can only consult them.
 - [Attendance Reports](attendance-reports.md)
 - [Managing staff absences](absences.md)
 - [Creating and Editing Teachers](staff-management.md)

@@ -21,7 +21,7 @@ Id a: **Comunidad Educativa → Profesorado**
 1. Id a **Comunidad Educativa → Profesorado**.
 2. Haced clic en **Nuevo**.
 3. Dejad **Tipo de alta** en **Docente nominal**, y rellenad el nombre y, en la columna de la derecha bajo **Gestor**, el **Correo electrónico privado**. Este es obligatorio, y el apartado siguiente explica por qué.
-4. Haced clic en **Guardar**. El resto de datos (puesto de trabajo, departamento, horario) se pueden completar ahora o más adelante.
+4. Haced clic en **Guardar**. El resto de datos (categoría profesional, departamento, horario) se pueden completar ahora o más adelante.
 
 Al guardar también se crea el horario semanal propio del profesor o profesora, precargado a partir del marco horario del centro. No hace falta crearlo a mano: abrid la pestaña **Horario** de la ficha para ajustarlo.
 
@@ -88,7 +88,7 @@ Las acciones que gestionan la cuenta corporativa están arriba de la ficha, agru
 | **Reactivar cuenta de Google** | La cuenta está suspendida | La vuelve a activar |
 | **Restablecer contraseña de Google** | La cuenta existe y no está suspendida | Asigna a la cuenta una contraseña temporal nueva, que hay que cambiar en el primer inicio de sesión, y entrega credenciales nuevas (ver más abajo). Para quien ha olvidado la contraseña |
 
-![El botón Crear cuenta de Google en una ficha de profesorado sin cuenta todavía](../../assets/head_of_studies/hos-staff-management-create-account.png)
+![El menú Acciones de una ficha de profesorado sin cuenta todavía, con Crear cuenta de Google](../../assets/head_of_studies/hos-staff-management-create-account.png)
 
 Cuando la cuenta se crea, o se restablece su contraseña, las credenciales viajan por dos vías: se guarda un PDF en la ficha, en el bloque **Cuenta de Google** de la pestaña **Recursos humanos**, y se envía un correo con la contraseña a la dirección personal. La ficha solo conserva el último PDF, y solo lo ven los roles que gestionan la cuenta. Si la cuenta no se puede crear porque faltan datos obligatorios, se publica una nota en el historial de mensajes de la ficha indicando exactamente qué campos faltan.
 

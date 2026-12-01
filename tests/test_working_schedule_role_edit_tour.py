@@ -34,6 +34,11 @@ class TestWorkingScheduleRoleEditTour(HttpCase):
         }])
         cls.chief = create_role_user(cls, 'department_chief', 'test_twsre_chief')
         create_role_employee(cls, cls.chief)
+        # Issue #899: the staff's "Working day" type is never offered on a teacher's card. A name
+        # the tour can look for in any language.
+        languages = [code for code, _name in cls.env['res.lang'].get_installed()]
+        cls.env.ref('ems.non_teaching_work').update_field_translations(
+            'name', dict.fromkeys(languages, 'TWSRE staff hours'))
 
     def test_department_chief_removes_a_class(self):
         self.assertTrue(self.teacher.teaching_ids)

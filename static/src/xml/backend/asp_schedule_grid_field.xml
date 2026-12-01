@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.AspScheduleGridField">
+        <div class="o_schedule_grid o_asp_schedule_grid">
+            <div class="o_schedule_grid_toolbar">
+                <div class="btn-group me-3 o_asp_season_toggle">
+                    <t t-foreach="seasons" t-as="item" t-key="item.value">
+                        <button type="button" class="btn btn-sm" t-att-data-season="item.value"
+                                t-att-class="season.value === item.value ? 'btn-primary active' : 'btn-secondary'"
+                                t-on-click="() => this.showSeason(item.value)">
+                            <t t-esc="item.label"/>
+                            <t t-if="!editing.value and seasonHours[item.value]"> (<t t-esc="seasonHours[item.value]"/> h)</t>
+                        </button>
+                    </t>
+                </div>
+                <t t-if="!editing.value">
+                    <t t-if="canEdit">
+                        <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.startEdit()">
+                            <i class="fa fa-pencil me-1"/>Edit
+                        </button>
+                        <button type="button" class="btn btn-sm btn-secondary ms-2" t-on-click="() => this.openNewPanel()">
+                            <i class="fa fa-plus me-1"/>New
+                        </button>
+                    </t>
+                    <button t-if="canPrint" type="button" class="btn btn-sm btn-secondary ms-2" t-on-click="() => this.onPdfClick()">
+                        <i class="fa fa-file-pdf-o me-1"/>PDF
+                    </button>
+                    <t t-call="ems.ScheduleGridNewPanel"/>
+                </t>
+                <t t-else="">
+                    <button type="button" class="btn btn-sm btn-primary" t-on-click="() => this.save()">
+                        <i class="fa fa-check me-1"/>Save
+                    </button>
+                    <button type="button" class="btn btn-sm btn-secondary ms-2" t-on-click="() => this.cancelEdit()">
+                        Cancel
+                    </button>
+                    <button t-if="season.value === 'summer'" type="button" class="btn btn-sm btn-secondary ms-2 o_asp_copy_winter"
+                            t-on-click="() => this.copyWinterToSummer()">
+                        <i class="fa fa-copy me-1"/>Copy winter to summer
+                    </button>
+                </t>
+            </div>
+
+            <div t-if="!editing.value and !hasOwnSchedule" class="alert alert-info o_asp_no_schedule" role="alert">
+                No schedule of their own yet: the centre's default one applies.
+            </div>
+            <div t-if="season.value === 'summer'" class="text-muted mb-2">
+                Summer hours apply on the days inside a summer period. Without any, the winter ones apply all year.
+            </div>
+
+            <t t-if="!editing.value" t-call="ems.ScheduleGridWeek"/>
+
+            <div t-else="" class="o_schedule_grid_cards_edit">
+                <t t-foreach="days" t-as="day" t-key="day.index">
+                    <div class="o_schedule_grid_day_column" t-att-data-day="day.index">
+                        <div class="o_schedule_grid_day_header" t-esc="day.label"/>
+                        <t t-foreach="cardsForDay(day.index)" t-as="card" t-key="card.id">
+                            <div class="o_schedule_grid_card" t-att-data-day="day.index" t-att-data-card="card.id">
+                                <button type="button" class="btn btn-sm o_schedule_grid_card_remove"
+                                        title="Remove card" t-on-click="() => this.removeCard(day.index, card.id)">
+                                    <i class="fa fa-trash-o"/>
+                                </button>
+                                <div class="o_schedule_grid_card_row">
+                                    <input type="time" class="o_schedule_grid_card_time o_asp_hour_from"
+                                           t-att-value="hourToTimeInput(card.hourFrom)"
+                                           t-on-change="(ev) => this.onCardTimeChange(day.index, card.id, 'hourFrom', ev)"/>
+                                    <span class="mx-1">–</span>
+                                    <input type="time" class="o_schedule_grid_card_time o_asp_hour_to"
+                                           t-att-value="hourToTimeInput(card.hourTo)"
+                                           t-on-change="(ev) => this.onCardTimeChange(day.index, card.id, 'hourTo', ev)"/>
+                                </div>
+                            </div>
+                        </t>
+                        <button type="button" class="btn btn-sm btn-link o_schedule_grid_add_card"
+                                t-on-click="() => this.addCard(day.index)">
+                            <i class="fa fa-plus me-1"/>Add
+                        </button>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

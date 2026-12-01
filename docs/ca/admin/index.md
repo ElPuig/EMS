@@ -24,12 +24,14 @@ Aquesta secció conté els manuals per a **administradors**.
 - [Espais i tipus d'espai](facilities.md) — Aules físiques i els seus tipus, usats en sessions/grups/actes/horaris.
 - [Rols de professorat i nivells de permisos](teacher-roles.md) — Com assignar rols (Tutor, cap de departament, cap d'estudis, director...) per concedir nivells de permisos.
 - [Alta d'un professor i creació del compte de correu corporatiu (Google Workspace)](alta-professor-compte-google.md) — Com donar d'alta un professor o membre del PAS i com es genera el seu compte corporatiu.
+- [Grups de Google del professorat i del PAS](google-groups.md) — Donar d'alta els grups, assignar-los als departaments i entendre qui hi entra i en surt.
 - [Gestionar el compte de Google d'un alumne](student-google-account.md) — Crear, suspendre o restablir la contrasenya del compte de Google d'un alumne i descarregar-ne les credencials (administració i coordinació TAC).
 - [Configurar el carnet d'estudiant](student-card-settings.md) — Pujar el segell del centre i canviar el color de cada nivell al carnet.
 - [Strikes: gestionar motius i llindar d'escalat](strike.md) — Configurar la llista de motius de strike i el llindar d'escalat de convivència.
 - [Estats d'assistència: gestionar les opcions de passar llista](attendance-status.md) — Afegir, reordenar o retirar els estats que els professors poden triar a la vista de passar llista.
 - [Motius de justificació](attendance-justification-reasons.md) — Els motius que trien els tutors en justificar faltes: ordre, motiu per defecte, detalls i motius de dia complet.
 - [Horaris dels docents i marcs horaris](working-schedules.md) — Configurar les plantilles d'horari, el marc predeterminat, i editar/importar l'horari setmanal d'un docent.
+- [Horaris del personal d'administració i serveis (hivern i estiu)](../secretary/staff-schedules.md) — Els períodes d'estiu, les hores d'hivern i d'estiu del PAS i les plantilles (manual compartit amb la secretaria).
 - [Assignació de tasques: qui gestiona les tasques que crea l'EMS](task-assignment.md) — Triar qui revisa els documents que pugen els alumnes i els comentaris de les famílies, amb independència dels rols i els permisos.
 - [Grups](groups.md) — Crear i gestionar grups Principals/de Reforç, tutors, delegats i canvi de tipus de grup.
 - [L'horari setmanal d'un grup](group-schedule.md) — Consultar l'horari agregat d'un grup (assignatures, docents, aules, patis) i exportar-lo a PDF.

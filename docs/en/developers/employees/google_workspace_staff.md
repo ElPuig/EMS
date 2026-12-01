@@ -13,6 +13,8 @@ Both live in `models/employees/google_workspace_integration.py`
 (`HrEmployeeGoogleWorkspace`, `_inherit = 'hr.employee'`), with shared helpers in
 [`google.workspace.mixin`](../shared/google_workspace_mixin.md).
 
+The Google groups of these accounts are covered in [Staff Google groups](google_workspace_groups.md).
+
 ## Flow
 
 ```mermaid

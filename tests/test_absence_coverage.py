@@ -6,7 +6,7 @@ from odoo.addons.ems.models.shared.datetime_utils import EmsDatetimeUtils
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .common import (
-    allow_every_absence_change, create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user, next_student_id)
+    allow_every_absence_change, create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user, next_open_monday, next_student_id)
 from .test_guard_duty_board import GuardDutyBoardCase
 
 
@@ -49,15 +49,8 @@ class AbsenceCoverageCase(GuardDutyBoardCase):
 
     def setUp(self):
         super().setUp()
-        self.day = self._next_monday()
+        self.day = next_open_monday(self.env)
 
-    def _next_monday(self):
-        """Absences are managed from today on (a past day is over), so these fixtures need a real
-        upcoming Monday rather than _monday()'s one inside the course."""
-        day = self.env['ems.datetime_utils'].get_local_today() + timedelta(days=1)
-        while day.weekday() != 0:
-            day += timedelta(days=1)
-        return day
 
     def _guards(self, *guards, periods=((8, 9), (9, 10), (10, 11)), non_teaching=None):
         for guard in guards:

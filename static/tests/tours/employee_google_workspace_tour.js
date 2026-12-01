@@ -69,7 +69,7 @@ registry.category("web_tour.tours").add("ems_employee_google_workspace_state", {
         ...checkActions(
             {
                 offered: ["action_suspend_google_account", "action_reset_google_password"],
-                notOffered: ["action_create_google_account", "action_create_ems_user", "action_relink_google_signin", "action_reactivate_google_account"],
+                notOffered: ["action_create_google_account", "action_create_ems_user", "action_relink_google_signin", "action_reactivate_google_account", "action_sync_google_groups"],
             },
             "Only 'Suspend Google account' is visible: this user's Google "
                 + "sign-in is linked, so no repair is offered",
@@ -113,10 +113,10 @@ registry.category("web_tour.tours").add("ems_employee_google_workspace_state", {
         },
         ...checkActions(
             {
-                offered: ["action_reactivate_google_account"],
+                offered: ["action_reactivate_google_account", "action_sync_google_groups"],
                 notOffered: ["action_create_google_account", "action_create_ems_user", "action_suspend_google_account", "action_reset_google_password"],
             },
-            "Only 'Reactivate Google account' is visible",
+            "'Reactivate Google account', plus the retry of leaving its Google groups (#708)",
         ),
         {
             trigger: ".o_breadcrumb a",

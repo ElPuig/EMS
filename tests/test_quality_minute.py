@@ -172,6 +172,67 @@ class TestQualityMinute(TransactionCase):
         with self.assertRaises(UserError):
             minute.action_approve()  # the 'development' section is required by this type
 
+    def _team_constitution_minute(self, workgroup=None, type_xmlid='__import__.minute_type_team_const'):
+        workgroup = workgroup or self.env['ems.workgroup'].create({'name': 'Minute Test Improvement Team'})
+        return self._minute(type_id=self.env.ref(type_xmlid).id, department_id=False, workgroup_id=workgroup.id)
+
+    def test_team_constitution_is_filled_by_its_members(self):
+        """Issues #906 and #907: the constitution of the team is a table of members, not a text,
+        and it names the team's facilitator: until then the minute is neither sent nor approved."""
+        minute = self._team_constitution_minute()
+        self.assertIn('team_constitution', minute.section_kinds.split(','))
+        self.assertIn('objectives', minute.section_kinds.split(','))
+        with self.assertRaises(UserError):
+            minute.action_submit()
+        minute.member_line_ids = [(0, 0, {'employee_id': self.employee.id})]
+        with self.assertRaises(UserError):
+            minute.action_open_submit_dialog()
+        with self.assertRaises(UserError):
+            minute.action_approve()
+        minute.member_line_ids.team_role = 'facilitator'
+        minute.action_submit()
+        minute.action_approve()
+        self.assertEqual(minute.state, 'approved')
+
+    def test_team_members_come_from_the_workgroup_and_then_from_the_constitution(self):
+        """Issue #907: the constitution starts with the workgroup's members, and the closing
+        minute with the team as the constitution left it (facilitator, speciality), printing
+        each member's identification number for AGAI."""
+        colleague = self.env['hr.employee'].create({'name': 'Minute Test Collaborator', 'identification_id': '00000000T'})
+        self.env.flush_all()  # hr.employee.public is an SQL view: it only sees what is written
+        workgroup = self.env['ems.workgroup'].create({'name': 'Minute Test Improvement Team',
+                                                      'employee_ids': [(6, 0, [self.employee.id, colleague.id])]})
+        constitution = self._team_constitution_minute(workgroup)
+        self.assertEqual(set(constitution.member_line_ids.mapped('team_role')), {'member'})
+        self.assertEqual(constitution.member_line_ids.employee_id.ids, workgroup.employee_ids.ids)
+        constitution.member_line_ids.filtered(lambda line: line.employee_id.id == self.employee.id).write(
+            {'team_role': 'facilitator', 'speciality': 'Informàtica'})
+        closing = self._team_constitution_minute(workgroup, '__import__.minute_type_team_end')
+        self.assertIn('team_constitution', closing.section_kinds.split(','))
+        self.assertEqual(
+            sorted(closing.member_line_ids.mapped(lambda line: (line.employee_id.id, line.team_role, line.speciality or ''))),
+            sorted(constitution.member_line_ids.mapped(lambda line: (line.employee_id.id, line.team_role, line.speciality or ''))))
+        html = self.env['ir.actions.report']._render_qweb_html('ems.action_report_minute', closing.ids)[0].decode()
+        for text in ('00000000T', 'Informàtica', 'Facilitator', 'Minute Test Collaborator'):
+            self.assertIn(text, html)
+
+    def test_team_constitution_pdf_carries_the_team(self):
+        """Issue #906: the meeting calendar is written like any text, and the PDF prints it with
+        the team's members, its dates and its objectives."""
+        minute = self._team_constitution_minute()
+        calendar = minute.section_value_ids.filtered(lambda value: value.kind == 'meeting_calendar')
+        self.assertTrue(calendar.is_written)
+        calendar.content = "<p>Coordinated through the team's channel.</p>"
+        minute.write({
+            'team_date_from': '2026-09-03',
+            'member_line_ids': [(0, 0, {'employee_id': self.employee.id, 'team_role': 'facilitator', 'speciality': 'Informàtica'})],
+            'objective_line_ids': [(0, 0, {'name': 'Staff check in with EMS', 'indicator': 'Share of staff checking in',
+                                           'acceptance_value': '90 %', 'target_value': '100 %'})],
+        })
+        html = self.env['ir.actions.report']._render_qweb_html('ems.action_report_minute', minute.ids)[0].decode()
+        for text in ("Coordinated through the team's channel.", 'Informàtica', 'Staff check in with EMS', '90 %', 'Team starts'):
+            self.assertIn(text, html)
+
     def test_approval_renders_the_pdf(self):
         minute = self._minute()
         self.assertEqual(minute.template_document_id, self.type.template_document_id,

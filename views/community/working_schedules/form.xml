@@ -6,10 +6,94 @@
             <field name="model">resource.calendar</field>
             <field name="inherit_id" ref="resource.resource_calendar_form"/>
             <field name="arch" type="xml">
-                <group name="resource_working_hours" position="inside">
-                    <field name="is_framework"/>
-                    <field name="level_id" invisible="not is_framework"/>
+                <!-- Issue #899: two titled blocks, Type first, then Working time; what EMS never
+                     uses is hidden (flexible hours, the timezone, which is always the company's,
+                     the two-week calendar, the technical resources button on a framework). -->
+                <xpath expr="//group[@name='resource_working_hours']" position="before">
+                    <xpath expr="//group[@name='resource_company']" position="move"/>
+                </xpath>
+                <group name="resource_company" position="attributes">
+                    <attribute name="string">Type</attribute>
                 </group>
+                <group name="resource_company" position="inside">
+                    <field name="can_edit" invisible="1"/>
+                    <field name="can_switch_asp_schedule" invisible="1"/>
+                    <field name="is_framework" invisible="1"/>
+                    <field name="is_asp_schedule" invisible="1"/>
+                    <field name="schedule_audience" widget="radio" options="{'horizontal': true}"
+                           readonly="not can_switch_asp_schedule"/>
+                    <field name="level_id" invisible="not is_framework or is_asp_schedule" readonly="not can_edit"/>
+                </group>
+                <group name="resource_working_hours" position="attributes">
+                    <attribute name="string">Working time</attribute>
+                </group>
+                <field name="tz" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </field>
+                <field name="flexible_hours" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </field>
+                <button name="%(resource.resource_resource_action_from_calendar)d" position="attributes">
+                    <attribute name="invisible">is_framework</attribute>
+                </button>
+                <!-- Plain reading for whoever the record rules won't let save it (a teacher's
+                     schedule for the Secretary, a staff one for the Head of Studies). -->
+                <field name="name" position="attributes">
+                    <attribute name="readonly">not can_edit</attribute>
+                </field>
+                <field name="full_time_required_hours" position="attributes">
+                    <attribute name="readonly">not can_edit</attribute>
+                </field>
+                <!-- Each kind saves only its own lines: the whole list for a teachers' schedule,
+                     the season tabs for the staff's. The form keeps the two apart (a line added in a
+                     tab is also put in the whole list), and a readonly x2many is not sent on save. -->
+                <field name="attendance_ids" position="attributes">
+                    <attribute name="readonly">not can_edit or is_asp_schedule</attribute>
+                </field>
+                <xpath expr="//button[@name='switch_calendar_type'][1]" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@name='switch_calendar_type'][2]" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <!-- A staff schedule's blocks in one tab per season, with only the day and the
+                     hours: the tab gives the season, and the rest is filled in when they are saved
+                     (resource.calendar.attendance.create). -->
+                <page name="working_hours" position="attributes">
+                    <attribute name="invisible">flexible_hours or is_asp_schedule</attribute>
+                </page>
+                <page name="working_hours" position="after">
+                    <page string="Winter" name="winter_hours" invisible="not is_asp_schedule">
+                        <field name="winter_attendance_ids" readonly="not can_edit or not is_asp_schedule">
+                            <list editable="bottom" default_order="dayofweek, hour_from">
+                                <field name="dayofweek"/>
+                                <field name="hour_from" widget="float_time"/>
+                                <field name="hour_to" widget="float_time"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Summer" name="summer_hours" invisible="not is_asp_schedule">
+                        <field name="summer_attendance_ids" readonly="not can_edit or not is_asp_schedule">
+                            <list editable="bottom" default_order="dayofweek, hour_from">
+                                <field name="dayofweek"/>
+                                <field name="hour_from" widget="float_time"/>
+                                <field name="hour_to" widget="float_time"/>
+                            </list>
+                        </field>
+                    </page>
+                </page>
+            </field>
+        </record>
+
+        <!-- Issue #899: a staff schedule's blocks say which season they belong to. -->
+        <record model="ir.ui.view" id="view_resource_calendar_attendance_list_ems">
+            <field name="name">ems.resource_calendar_attendance.list</field>
+            <field name="model">resource.calendar.attendance</field>
+            <field name="inherit_id" ref="resource.view_resource_calendar_attendance_tree"/>
+            <field name="arch" type="xml">
+                <field name="hour_to" position="after">
+                    <field name="schedule_season" column_invisible="not parent.is_asp_schedule"/>
+                </field>
             </field>
         </record>
     </data>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_google_group_list" model="ir.ui.view">
+        <field name="name">ems.google_group.list</field>
+        <field name="model">ems.google_group</field>
+        <field name="arch" type="xml">
+            <list duplicate="0">
+                <field name="name"/>
+                <field name="email"/>
+                <field name="department_ids" widget="many2many_tags"/>
+                <field name="google_state" widget="badge" decoration-success="google_state == 'found'"
+                       decoration-warning="google_state == 'missing'" decoration-danger="google_state == 'error'"/>
+            </list>
+        </field>
+    </record>
+</odoo>

@@ -153,6 +153,29 @@ pantalla, mostra el PDF tal com quedaria, marcat com a esborrany, mentre l'acta 
 d'aprovar. Si cal tornar a canviar la data o els convocats, **Accions → Torna
 a la preparació**.
 
+### Actes de constitució i de finalització d'un equip de millora
+
+L'acta de constitució d'equip de millora té, a més dels apartats de text, un bloc **Equip**:
+
+- **L'equip comença** i **L'equip acaba**: les dates en què treballa l'equip.
+- **Membres**: ja hi surten els membres de l'equip de treball. Marqueu qui és el **facilitador** a
+  **Càrrec a l'equip**; la resta queden com a **membre** (els col·laboradors). Afegiu o traieu línies si
+  l'equip no és exactament l'equip de treball, i escriviu l'especialitat docent de cada persona. El
+  número d'identificació (DNI) es llegeix de la fitxa de cada persona i surt al PDF, perquè cal per
+  donar d'alta l'equip a l'AGAI i demanar el crèdit d'innovació.
+- **Objectius i indicadors**: una línia per objectiu, amb l'indicador que el mesura, el valor
+  d'acceptació (el mínim que es considera assolit) i la meta.
+
+![Bloc Equip d'una acta de constitució d'equip de millora, amb les dates, els membres i els objectius](../../assets/teachers/actes-15-equip-millora.png)
+
+El **Calendari de reunions previst** s'escriu en el seu quadre, com els altres apartats de text.
+L'acta no es pot enviar a aprovar, ni aprovar, fins que l'equip té un facilitador.
+
+L'acta de finalització d'equip de millora, a final de curs, té la mateixa taula de **Membres**, amb els
+mateixos números d'identificació al PDF. Ja hi surt l'equip tal com el va deixar l'acta de constitució
+(facilitador, membres i especialitats): actualitzeu-lo si algú s'hi ha incorporat o n'ha marxat durant
+el curs. També necessita un facilitador abans d'enviar-la a aprovar.
+
 ## Aprovar
 
 A **Signatures**, el camp **Vistiplau** indica qui aprovarà l'acta. Ve proposat el responsable de l'àmbit que es

@@ -1,3 +1,5 @@
+from . import test_asp_schedule
+from . import test_asp_schedule_tour
 from . import test_absence
 from . import test_absence_tour
 from . import test_absence_detection
@@ -126,6 +128,9 @@ from . import test_minute_board_tour
 from . import test_grade_session_state_wizard_tour
 from . import test_grade_import_wizard_tour
 from . import test_employee_google_workspace
+from . import test_employee_google_groups
+from . import test_google_group
+from . import test_google_group_tour
 from . import test_employee_google_workspace_tour
 from . import test_employee_google_password_reset_tour
 from . import test_student_google_workspace_tour
@@ -403,3 +408,4 @@ from . import test_file_compression
 from . import test_in_use_guard
 from . import test_enrollment_study_change
 from . import test_enrollment_study_change_tour
+from . import test_hr_naming_translations

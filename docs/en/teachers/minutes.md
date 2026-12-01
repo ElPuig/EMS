@@ -152,6 +152,29 @@ at the bottom of the screen, shows the PDF as it would come out, marked as a dra
 the meeting or waiting for approval. To change the date or the people convened again, **Actions → Back to preparing
 the meeting**.
 
+### Constitution and closing minutes of an improvement team
+
+The constitution minute of an improvement team has, besides its text sections, a **Team** block:
+
+- **Team starts** and **Team ends**: the dates the team works.
+- **Members**: they come already filled in with the workgroup's members. Mark who is the
+  **facilitator** in **Post in the team**; everybody else stays as **member** (the collaborators). Add or
+  remove lines if the team is not exactly the workgroup, and write each person's teaching speciality.
+  The identification number (DNI) is read from each person's record and printed in the PDF, since it
+  is needed to register the team in AGAI and claim the innovation credit.
+- **Objectives and indicators**: a line per objective, with the indicator that measures it, the
+  acceptance value (the minimum that counts as achieved) and the target.
+
+![Team block of an improvement team's constitution minute, with its dates, members and objectives](../../assets/teachers/actes-15-equip-millora.png)
+
+The **Calendari de reunions previst** is written in its own box, like the other text sections.
+The minute cannot be sent for approval, nor approved, until the team has a facilitator.
+
+The closing minute of an improvement team, at the end of the course, has the same **Members** table,
+with the same identification numbers in the PDF. It comes filled in with the team as the constitution
+minute left it (facilitator, members and specialities): update it if anybody joined or left the team
+during the course. It also needs a facilitator before it is sent for approval.
+
 ## Approving
 
 Under **Signatures**, the **Approved by** field says who will approve the minute. Whoever answers for the

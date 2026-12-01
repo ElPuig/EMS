@@ -8,7 +8,7 @@ from datetime import datetime, time, timedelta
 
 from pytz import timezone
 
-from odoo import _, api, fields, models
+from odoo import _, api, Command, fields, models
 from odoo.addons.resource.models.utils import Intervals
 from odoo.exceptions import AccessError, ValidationError
 from odoo.osv import expression
@@ -16,6 +16,10 @@ from odoo.osv import expression
 from .employee import DAY_PERIOD_SPLIT_HOUR, WEEKDAYS
 
 SEASONS = [('winter', 'Winter'), ('summer', 'Summer')]
+# The staff's standard week (developer, 2026-12-01): 37.5 hours, 8:00-15:30 Monday to Friday, which
+# a new staff template or schedule starts from.
+STAFF_DEFAULT_HOURS = (8.0, 15.5)
+STAFF_FULL_TIME_HOURS = 37.5
 
 
 class EmsAspScheduleUsers(models.Model):
@@ -62,16 +66,48 @@ class EmsSeasonalCalendar(models.Model):
         return user._ems_manages_asp_schedules() and user._ems_edits_teacher_schedules()
 
     # Odoo prefills a new calendar with the company's blocks, which here are the teachers' periods
-    # (default_get, and the compute when the company changes): a staff schedule starts empty.
+    # (default_get, and the compute when the company changes): a staff schedule starts from the
+    # staff's standard week instead.
     @api.model
     def default_get(self, fields_list):
         defaults = super().default_get(fields_list)
         # Same as can_edit (see the mixin): no compute runs on a new record's first onchange.
         if 'can_switch_asp_schedule' in fields_list:
             defaults['can_switch_asp_schedule'] = self._ems_user_switches_asp_schedule()
-        if 'attendance_ids' in fields_list and defaults.get('is_asp_schedule'):
-            defaults['attendance_ids'] = []
+        if defaults.get('is_asp_schedule'):
+            defaults.update({key: value for key, value in self._ems_staff_defaults().items() if key in fields_list})
         return defaults
+
+    @api.onchange('is_asp_schedule')
+    def _onchange_is_asp_schedule(self):
+        """A schedule being created that is switched between staff and teacher takes the other
+        kind's starting week: Odoo prefilled it with the company's (the teachers') periods."""
+        if self._origin:
+            return
+        if self.is_asp_schedule:
+            self.update(self._ems_staff_defaults())
+        else:
+            company_calendar = self.company_id.resource_calendar_id
+            self.update({
+                'attendance_ids': [Command.clear()] + [
+                    Command.create(attendance._copy_attendance_vals())
+                    for attendance in company_calendar.attendance_ids if not attendance.resource_id],
+                'full_time_required_hours': company_calendar.full_time_required_hours,
+            })
+
+    @api.model
+    def _ems_staff_defaults(self):
+        """The staff's standard week, winter only: the summer hours are added on purpose."""
+        work = self.env.ref('ems.non_teaching_work')
+        hour_from, hour_to = STAFF_DEFAULT_HOURS
+        return {
+            'full_time_required_hours': STAFF_FULL_TIME_HOURS,
+            'attendance_ids': [Command.clear()] + [Command.create({
+                'name': work.name, 'dayofweek': str(day), 'hour_from': hour_from, 'hour_to': hour_to,
+                'day_period': 'morning' if hour_from < DAY_PERIOD_SPLIT_HOUR else 'afternoon',
+                'non_teaching': work.id, 'schedule_season': 'winter',
+            }) for day in range(5)],
+        }
 
     @api.depends('company_id')
     def _compute_attendance_ids(self):
@@ -218,6 +254,7 @@ class EmsAspScheduleEmployee(models.AbstractModel):
         if calendar.employee_id != employee:
             calendar = self.env['resource.calendar'].sudo().create({
                 'employee_id': employee.id, 'is_asp_schedule': True, 'attendance_ids': [],
+                'full_time_required_hours': STAFF_FULL_TIME_HOURS,
             })
             employee.resource_calendar_id = calendar
         name = self.env.ref('ems.non_teaching_work').name

@@ -75,7 +75,7 @@ Staff templates and teachers' frameworks share one list, **Schedule frameworks**
 
 1. Go to **Educational Community → Configuration → Schedules → Schedule frameworks** and click **New**.
 2. Give it a name: it is already a staff schedule (**Staff schedule** ticked).
-3. Add its blocks on the **Working Hours** tab, each with its **Season** (winter or summer), and save.
+3. It starts with the staff's standard week, 37.5 hours: 8:00 to 15:30 from Monday to Friday, in winter, with **Company Full Time** at 37.5. Adjust the blocks on the **Working Hours** tab and add the summer ones, each with its **Season** (winter or summer), and save.
 
 ---
 

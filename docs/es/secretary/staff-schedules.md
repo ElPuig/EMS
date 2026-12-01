@@ -75,7 +75,7 @@ Las plantillas del PAS y los marcos horarios del profesorado comparten una sola 
 
 1. Vaya a **Comunidad educativa → Configuración → Horarios → Marcos horarios** y haga clic en **Nuevo**.
 2. Póngale un nombre: ya es un horario del PAS (**Horario del PAS** marcado).
-3. Añada sus bloques en la pestaña **Horas laborables**, cada uno con su **Temporada** (invierno o verano), y guarde.
+3. Empieza con la semana tipo del PAS, 37,5 horas: de 8:00 a 15:30 de lunes a viernes, en invierno, con la jornada completa a 37,5. Ajuste los bloques en la pestaña **Horas laborables** y añada los de verano, cada uno con su **Temporada** (invierno o verano), y guarde.
 
 ---
 

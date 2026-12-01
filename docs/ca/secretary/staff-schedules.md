@@ -75,7 +75,7 @@ Les plantilles del PAS i els marcs horaris del professorat comparteixen una sola
 
 1. Aneu a **Comunitat Educativa → Configuració → Horaris → Marcs horaris** i feu clic a **Nou**.
 2. Poseu-li un nom: ja és un horari del PAS (**Horari del PAS** marcat).
-3. Afegiu-ne els blocs a la pestanya **Horari Laboral**, cadascun amb la seva **Temporada** (hivern o estiu), i deseu.
+3. Comença amb la setmana tipus del PAS, 37,5 hores: de 8:00 a 15:30 de dilluns a divendres, a l'hivern, amb la jornada completa a 37,5. Ajusteu els blocs a la pestanya **Horari Laboral** i afegiu-hi els d'estiu, cadascun amb la seva **Temporada** (hivern o estiu), i deseu.
 
 ---
 

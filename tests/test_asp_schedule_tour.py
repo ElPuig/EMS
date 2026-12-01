@@ -65,3 +65,4 @@ class TestAspScheduleTour(HttpCase):
 
         created = Calendar.search([('name', '=', 'ASP Tour New Template')])
         self.assertTrue(created.is_framework and created.is_asp_schedule)
+        self.assertEqual(created.get_schedule_season_hours(), {'winter': 37.5})

@@ -8,6 +8,7 @@ import pytz
 
 from odoo import fields
 from odoo.exceptions import AccessError, ValidationError
+from odoo.tests import Form
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools.safe_eval import safe_eval
 
@@ -337,12 +338,40 @@ class TestAspSchedulePermissions(AspScheduleCommon):
                 context = Calendar.with_user(user).action_open_schedule_frameworks()['context']
                 self.assertFalse([key for key in context if key.startswith('search_default_')])
 
-    def test_a_new_staff_template_starts_empty(self):
+    def test_a_new_staff_template_starts_from_the_standard_week(self):
+        """37.5 hours, 8:00-15:30 Monday to Friday, winter only (developer, 2026-12-01)."""
         context = self.env['resource.calendar'].with_user(self.managers[0]).action_open_schedule_frameworks()['context']
         template = self.env['resource.calendar'].with_user(self.managers[0]).with_context(**context).create(
-            {'name': 'Test Empty ASP Template'})
+            {'name': 'Test Standard ASP Template'})
 
-        self.assertFalse(template.attendance_ids)
+        self._assert_standard_week(template)
+
+    def test_ticking_staff_schedule_on_a_new_framework_swaps_the_week(self):
+        """Created as a teachers' framework (prefilled with the company's periods) and then ticked as a
+        staff schedule, it takes the staff's standard week; unticked again, the periods come back."""
+        director = self.managers[1]
+        Calendar = self.env['resource.calendar'].with_user(director).with_context(
+            **self.env['resource.calendar'].with_user(director).action_open_schedule_frameworks()['context'])
+        form = Form(Calendar)
+        teacher_blocks = len(form.attendance_ids)
+        form.name = 'Test Switched Template'
+        form.is_asp_schedule = True
+        template = form.save()
+
+        self._assert_standard_week(template)
+        with Form(Calendar) as other:
+            other.name = 'Test Switched Back'
+            other.is_asp_schedule = True
+            other.is_asp_schedule = False
+            self.assertEqual(len(other.attendance_ids), teacher_blocks)
+
+    def _assert_standard_week(self, calendar):
+        self.assertEqual(calendar.full_time_required_hours, 37.5)
+        self.assertEqual(
+            sorted((block.dayofweek, block.hour_from, block.hour_to, block.schedule_season)
+                   for block in calendar.attendance_ids),
+            [(str(day), 8.0, 15.5, 'winter') for day in range(5)])
+        self.assertEqual(calendar.get_schedule_season_hours(), {'winter': 37.5})
 
     def test_summer_periods_are_changed_by_managers_only(self):
         for index, user in enumerate(self.managers):

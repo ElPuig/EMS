@@ -28,8 +28,8 @@ sequenceDiagram
 | `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the minute is created; the tutor corrects them by hand (developer, issue #880). |
 | `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works`, `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
 
-`board_kinds` (non-stored) says which of the three the minute's type has: the form shows each block,
-and `grade_round`, only then. The PDF (`reports/minute_report.xml`) prints the difficulties, the
+The form shows each block, and `grade_round`, only when the minute's type has that section
+(`section_kinds`, see [quality_overview.md](quality_overview.md)). The PDF (`reports/minute_report.xml`) prints the difficulties, the
 statistics and everything recorded per student (outcomes, works, the teaching team's comments and the
 family comment): the minute records the whole board (developer, 2026-11-30).
 

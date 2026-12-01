@@ -48,23 +48,28 @@ class TestGoogleGroupGuard(TransactionCase):
 
     def test_simulated_never_calls_google(self):
         with patch.object(type(self.gw), '_gw_groups_mode', return_value='simulated'):
-            self.assertFalse(self.gw._gw_group_add_member('claustre@example.com', 'ada@example.com'))
-            self.assertFalse(self.gw._gw_group_remove_member('claustre@example.com', 'ada@example.com'))
-            self.assertFalse(self.gw._gw_group_create('claustre@example.com', 'Claustre'))
+            self.assertEqual(self.gw._gw_group_add_member('claustre@example.com', 'ada@example.com'), (True, False))
+            self.assertEqual(self.gw._gw_group_remove_member('claustre@example.com', 'ada@example.com'), (True, False))
+            self.assertEqual(self.gw._gw_group_create('claustre@example.com', 'Claustre'), (True, False))
             self.assertEqual(self.gw._gw_group_lookup('claustre@example.com'), (False, False))
-            self.assertIsNone(self.gw._gw_account_group_emails('ada@example.com'))
         self.assertFalse(self.service.mock_calls)
 
     def test_test_mode_only_reaches_test_groups_and_test_accounts(self):
+        refused = [
+            lambda: self.gw._gw_group_add_member('claustre@example.com', 'test.account@example.com'),
+            lambda: self.gw._gw_group_add_member('ems-test-claustre@example.com', 'ada@example.com'),
+            lambda: self.gw._gw_group_remove_member('claustre@example.com', 'test.account@example.com'),
+            lambda: self.gw._gw_group_create('claustre@example.com', 'Claustre'),
+        ]
         with patch.object(type(self.gw), '_gw_groups_mode', return_value='test'):
-            self.assertTrue(self.gw._gw_group_add_member('claustre@example.com', 'test.account@example.com'))
-            self.assertTrue(self.gw._gw_group_add_member('ems-test-claustre@example.com', 'ada@example.com'))
-            self.assertTrue(self.gw._gw_group_remove_member('claustre@example.com', 'test.account@example.com'))
-            self.assertTrue(self.gw._gw_group_create('claustre@example.com', 'Claustre'))
+            for call in refused:
+                changed, error = call()
+                self.assertFalse(changed)
+                self.assertTrue(error)
             self.assertEqual(self.gw._gw_group_lookup('claustre@example.com')[0], 'error')
-            self.assertIsNone(self.gw._gw_account_group_emails('ada@example.com'))
             self.assertFalse(self.service.mock_calls)
-            self.assertFalse(self.gw._gw_group_add_member('ems-test-claustre@example.com', 'test.account@example.com'))
+            self.assertEqual(self.gw._gw_group_add_member(
+                'ems-test-claustre@example.com', 'test.account@example.com'), (True, False))
         self.service.members.return_value.insert.assert_called_once_with(
             groupKey='ems-test-claustre@example.com',
             body={'email': 'test.account@example.com', 'role': 'MEMBER'})
@@ -75,33 +80,28 @@ class TestGoogleGroupGuard(TransactionCase):
         delete = self.service.members.return_value.delete.return_value.execute
         with patch.object(type(self.gw), '_gw_groups_mode', return_value='live'):
             insert.side_effect = google_error(409)
-            self.assertFalse(self.gw._gw_group_add_member('a@example.com', 'ada@example.com'))
+            self.assertEqual(self.gw._gw_group_add_member('a@example.com', 'ada@example.com'), (False, False))
             delete.side_effect = google_error(404)
-            self.assertFalse(self.gw._gw_group_remove_member('a@example.com', 'ada@example.com'))
+            self.assertEqual(self.gw._gw_group_remove_member('a@example.com', 'ada@example.com'), (False, False))
             insert.side_effect = google_error(403)
-            self.assertTrue(self.gw._gw_group_add_member('a@example.com', 'ada@example.com'))
+            changed, error = self.gw._gw_group_add_member('a@example.com', 'ada@example.com')
+            self.assertFalse(changed)
+            self.assertTrue(error)
             insert.side_effect = google_error(500)
             with self.assertRaises(HttpError):
                 self.gw._gw_group_add_member('a@example.com', 'ada@example.com')
 
     @mute_logger(MIXIN_LOGGER)
-    def test_lookup_and_account_groups(self):
+    def test_lookup(self):
         get = self.service.groups.return_value.get.return_value.execute
-        listing = self.service.groups.return_value.list.return_value.execute
         with patch.object(type(self.gw), '_gw_groups_mode', return_value='live'):
             self.assertEqual(self.gw._gw_group_lookup('a@example.com'), ('found', False))
-            get.side_effect = google_error(404)
-            self.assertEqual(self.gw._gw_group_lookup('a@example.com'), ('missing', False))
-            get.side_effect = google_error(403)
+            # Google answers 403, not 404, for a group that does not exist.
+            for status in (403, 404):
+                get.side_effect = google_error(status)
+                self.assertEqual(self.gw._gw_group_lookup('a@example.com')[0], 'missing')
+            get.side_effect = google_error(500)
             self.assertEqual(self.gw._gw_group_lookup('a@example.com')[0], 'error')
-            listing.side_effect = [
-                {'groups': [{'email': 'A@example.com'}], 'nextPageToken': 'next'},
-                {'groups': [{'email': 'b@example.com'}]},
-            ]
-            self.assertEqual(self.gw._gw_account_group_emails('ada@example.com'),
-                             {'a@example.com', 'b@example.com'})
-            listing.side_effect = google_error(404)
-            self.assertEqual(self.gw._gw_account_group_emails('ada@example.com'), set())
 
 
 class TestGoogleGroup(TransactionCase):
@@ -159,10 +159,10 @@ class TestGoogleGroup(TransactionCase):
         with patch.object(type(self.gw), '_gw_group_lookup', return_value=('missing', False)):
             group.action_check_in_google()
         self.assertEqual(group.google_state, 'missing')
-        with patch.object(type(self.gw), '_gw_group_create', return_value='refused'):
+        with patch.object(type(self.gw), '_gw_group_create', return_value=(False, 'refused')):
             with self.assertRaises(UserError):
                 group.action_create_in_google()
-        with patch.object(type(self.gw), '_gw_group_create', return_value=False) as create, \
+        with patch.object(type(self.gw), '_gw_group_create', return_value=(True, False)) as create, \
                 patch.object(type(self.gw), '_gw_groups_mode', return_value='live'):
             group.action_create_in_google()
         create.assert_called_once_with('staff708@example.com', 'Staff')
@@ -178,7 +178,6 @@ class TestGoogleGroup(TransactionCase):
     def test_only_who_manages_employees_sets_a_department_groups(self):
         group = self._group()
         department = self.env['hr.department'].create({'name': 'Dept 708'})
-        # Odoo's own ACL lets any internal user write a department.
         internal = create_role_user(self, 'teacher', 'internal_708_group')
         with self.assertRaises(AccessError):
             department.with_user(internal).write({'google_group_ids': [(4, group.id)]})

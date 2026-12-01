@@ -75,7 +75,7 @@ class EmsGoogleGroup(models.Model):
         if not self.env.company.google_ws_enabled:
             raise UserError(_("The Google Workspace integration is not enabled."))
         gw = self.env['google.workspace.mixin']
-        error = gw._gw_group_create(self.email, self.name)
+        _created, error = gw._gw_group_create(self.email, self.name)
         if error:
             raise UserError(_("Google could not create the group %(email)s: %(error)s",
                               email=self.email, error=error))

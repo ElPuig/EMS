@@ -6,11 +6,16 @@
 - Suspending any staff account removes it from the listed groups; reactivating it adds it back.
 - Outside production no real group is touched: calls are simulated unless a test mode is switched on, which only reaches `ems-test-` groups and listed test accounts.
 
+# Fixes:
+
+## Departments could be edited by any internal user:
+- Only who manages employees can now change departments. Installations created with an older version of Odoo's Employees module still let every internal user write them.
+
 # Internal changes:
 
 ## Google group safeguards for development machines:
 - `devel.sh` turns the test mode off and renames the listed groups with the `ems-test-` prefix.
-- Deployment needs the Google service account to get the Groups admin privilege, the groups listed in EMS and assigned to the departments, and each calendar shared with its group.
+- After deploying: list the groups in EMS, assign them to the departments and share each calendar with its group. The centre's Google service account already has the rights on groups.
 
 # Related with:
 - Closes #708

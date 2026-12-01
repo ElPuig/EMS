@@ -59062,3 +59062,9 @@ msgstr "no es un grupo de prueba: fuera de producción solo se tocan los grupos 
 #: code:addons/ems/models/employees/google_workspace_groups.py:0
 msgid "removed from %s"
 msgstr "quitado de %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/google_workspace_mixin.py:0
+msgid "Google answers the same for a group that does not exist and for one this account may not manage."
+msgstr "Google responde igual para un grupo que no existe y para uno que esta cuenta no puede gestionar."

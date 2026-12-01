@@ -153,32 +153,33 @@ class GoogleWorkspaceMixin(models.AbstractModel):
 
     @api.model
     def _gw_group_call(self, description, group_email, account, request, accepted_statuses=()):
-        """Run `request(service)` on one group, honouring the mode. Returns False when Google
-        has the change (or it is only simulated), else why this group could not be changed.
+        """Run `request(service)` on one group, honouring the mode. Returns (changed, error):
+        `changed` is True when Google made the change (or it is only simulated), False when there
+        was nothing to do (`accepted_statuses`) or this group could not be changed, in which case
+        `error` says why.
 
-        `accepted_statuses` are answers meaning there was nothing to do. A refusal about this one
-        group (unknown, not allowed, invalid) is returned so the others still go through; any
-        other error is raised, so the job shows as failed."""
+        A refusal about this one group (unknown, not allowed, invalid) is returned so the others
+        still go through; any other error is raised, so the job shows as failed."""
         mode = self._gw_groups_mode()
         if mode == 'simulated':
             _logger.info("[GW simulated] %s", description)
-            return False
+            return True, False
         if mode == 'test':
             refusal = self._gw_group_test_refusal(group_email, account)
             if refusal:
-                return refusal
+                return False, refusal
         try:
             request(self._gw_get_group_service()).execute()
         except HttpError as e:
             status = self._gw_http_status(e)
             if status in accepted_statuses:
-                return False
+                return False, False
             if status in (400, 403, 404):
                 _logger.warning("Google Workspace: %s failed: %s", description, e)
-                return str(e)[:200]
+                return False, str(e)[:200]
             _logger.exception("Google Workspace: %s failed", description)
             raise
-        return False
+        return True, False
 
     @api.model
     def _gw_group_add_member(self, group_email, account):
@@ -191,7 +192,7 @@ class GoogleWorkspaceMixin(models.AbstractModel):
 
     @api.model
     def _gw_group_remove_member(self, group_email, account):
-        # 404: not a member.
+        # 404: not a member (an unknown group answers 403).
         return self._gw_group_call(
             f"remove {account} from {group_email}", group_email, account,
             lambda service: service.members().delete(groupKey=group_email, memberKey=account),
@@ -208,7 +209,11 @@ class GoogleWorkspaceMixin(models.AbstractModel):
     @api.model
     def _gw_group_lookup(self, group_email):
         """(state, detail) of a group in Google: 'found', 'missing', 'error', or False when the
-        mode is 'simulated' and nothing can be known."""
+        mode is 'simulated' and nothing can be known.
+
+        For a group that does not exist Google answers 403 "Not Authorized", not 404 (checked
+        against the real API), so it cannot be told apart from a group this account may not
+        manage; creating one that does exist is harmless (409)."""
         mode = self._gw_groups_mode()
         if mode == 'simulated':
             return False, False
@@ -219,35 +224,12 @@ class GoogleWorkspaceMixin(models.AbstractModel):
         try:
             self._gw_get_group_service().groups().get(groupKey=group_email).execute()
         except HttpError as e:
-            if self._gw_http_status(e) == 404:
-                return 'missing', False
+            if self._gw_http_status(e) in (403, 404):
+                return 'missing', _("Google answers the same for a group that does not exist and for one "
+                                    "this account may not manage.")
             _logger.warning("Google Workspace: could not look up the group %s: %s", group_email, e)
             return 'error', str(e)[:200]
         return 'found', False
-
-    @api.model
-    def _gw_account_group_emails(self, account):
-        """The groups `account` is a direct member of, as lowercase addresses. None when that
-        cannot be asked here (simulated, or an account the test mode does not allow); an account
-        Google does not know has none."""
-        mode = self._gw_groups_mode()
-        if mode == 'simulated':
-            return None
-        if mode == 'test' and self._gw_group_test_refusal(GW_TEST_GROUP_PREFIX, account):
-            return None
-        service = self._gw_get_group_service()
-        emails, token = set(), None
-        try:
-            while True:
-                page = service.groups().list(userKey=account, maxResults=200, pageToken=token).execute()
-                emails.update(group['email'].lower() for group in page.get('groups', []))
-                token = page.get('nextPageToken')
-                if not token:
-                    return emails
-        except HttpError as e:
-            if self._gw_http_status(e) == 404:
-                return set()
-            raise
 
     @api.model
     def _gw_domain(self):

@@ -19,8 +19,8 @@ class ems_department(models.Model):
 
     job_id = fields.Many2one(
         string="Job Position", comodel_name="hr.job", domain="[('employee_type', '=', 'asp')]",
-        # The job carries a security group that every member gets, and Odoo's own ACL lets any
-        # internal user write a department: only who already manages employees may set it.
+        # The job carries a security group that every member gets: only who already manages
+        # employees may set it.
         groups="hr.group_hr_user,ems.group_academic_admin",
         help="The job position of the ASP staff of this department: every member takes it, so it "
              "is not chosen on each employee's form.")
@@ -34,8 +34,7 @@ class ems_department(models.Model):
     google_group_ids = fields.Many2many(
         string="Google groups", comodel_name="ems.google_group", relation="hr_department_ems_google_group_rel",
         column1="department_id", column2="group_id",
-        # Membership of these groups follows this field, and Odoo's own ACL lets any internal
-        # user write a department.
+        # Membership of these groups follows this field.
         groups="hr.group_hr_user,ems.group_academic_admin",
         help="The Google groups of this department's staff, of whoever teaches for it and of the departments "
              "below it. Applied to the corporate accounts EMS creates.")

@@ -43,14 +43,16 @@ sequenceDiagram
     participant Q as queue_job
     participant G as Google
     E->>Q: action_suspend_google_account() -> _gw_enqueue_groups()
-    Q->>G: groups.list(userKey)
-    Q->>G: members.delete for each group that is in the catalog
+    Q->>G: members.delete on every catalog group ("not a member" = nothing to do)
     Q->>E: google_ws_removed_group_ids
     E->>Q: action_reactivate_google_account() -> _gw_enqueue_groups()
     Q->>G: members.insert for each removed group
     Q->>E: managed account: then _gw_sync_groups()
 ```
 
+- The service account cannot ask Google which groups an account is in (`groups.list(userKey)`
+  answers 404 "Domain not found"), so every catalog group is tried. While only simulated, the ones
+  EMS added are used.
 - Groups not listed in the catalog are never touched, so a group that no department uses still has
   to be listed to be cleaned up.
 - A removed owner leaves the group without them; the service account manages it anyway through
@@ -79,8 +81,8 @@ others; it is retried on the next run or with **Sync Google groups**. Other erro
 
 ## Outside production
 
-Every group call goes through `google.workspace.mixin._gw_group_call()` (and the two reads,
-`_gw_group_lookup()` and `_gw_account_group_emails()`), which follow `_gw_groups_mode()`:
+Every group change goes through `google.workspace.mixin._gw_group_call()` (and the only read,
+`_gw_group_lookup()`), which follow `_gw_groups_mode()`:
 
 | Mode | When | Effect |
 |---|---|---|
@@ -105,6 +107,26 @@ created or suspended. A database that never declared its environment counts as n
    simulated, groups are real). Leaving: an employee whose work email is the test account, added by
    hand to a test group; suspend, check it left, reactivate, check it is back.
 5. Delete `ems.dev_google_groups_live` when done.
+
+## What Google answers
+
+Checked against the real API on 2026-12-01 with temporary `ems-test-708-...` groups (one of them
+as the member of the other, so nobody was involved), deleted afterwards. The centre's service
+account already has the rights to create, read and delete groups and to manage their members.
+
+| Call | Answer |
+|---|---|
+| `groups.get`, `members.insert`, `members.delete` on a group that does not exist | 403 "Not Authorized" (not 404) |
+| `groups.insert` of an existing group | 409 "Entity already exists" |
+| `members.insert` of a member | 409 "Member already exists" |
+| `members.delete` of a non-member | 404 "Resource Not Found: memberKey" |
+| `groups.list(userKey=...)` | 404 "Domain not found", member or not |
+| `groups.delete` right after creating | may answer 404 for a few seconds |
+
+The whole flow of `hr.employee` was then run against Google the same way: check, create, join,
+leave on suspension, return on reactivation and leave when the department drops the group.
+
+Not checked: the same calls with a user account as the member (only a group was used).
 
 ## Google side
 

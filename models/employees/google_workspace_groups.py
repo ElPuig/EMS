@@ -109,30 +109,32 @@ class HrEmployeeGoogleGroups(models.Model):
         employee._gw_post_group_changes(changes)
 
     def _gw_change_membership(self, group, changes, join):
-        """Add the employee to `group` or remove them, noting it in `changes`. True if done."""
+        """Add the employee to `group` or remove them, noting it in `changes`. Returns
+        (changed, error), as 'google.workspace.mixin._gw_group_call'."""
         gw = self.env['google.workspace.mixin']
         method = gw._gw_group_add_member if join else gw._gw_group_remove_member
-        error = method(group.email, self.work_email)
+        changed, error = method(group.email, self.work_email)
         if error:
             changes['failed'].append(f"{group.email}: {error}")
-            return False
-        changes['added' if join else 'removed'].append(group.email)
-        return True
+        elif changed:
+            changes['added' if join else 'removed'].append(group.email)
+        return changed, error
 
     def _gw_leave_groups(self, changes):
-        if not self._gw_group_catalog(limit=1):
-            return
-        emails = self.env['google.workspace.mixin']._gw_account_group_emails(self.work_email)
-        # None: Google cannot be asked here, so only what EMS itself added is known.
-        current = (self.google_ws_group_ids - self.google_ws_removed_group_ids if emails is None
-                   else self._gw_group_catalog([('email', 'in', list(emails))]))
-        for group in current:
-            if self._gw_change_membership(group, changes, join=False):
+        # The service account cannot ask Google which groups an account is in, so every listed
+        # group is tried and "not a member" tells them apart. While only simulated, just the
+        # ones EMS itself added are known.
+        simulated = self.env['google.workspace.mixin']._gw_groups_mode() == 'simulated'
+        candidates = self.google_ws_group_ids if simulated else self._gw_group_catalog()
+        for group in candidates - self.google_ws_removed_group_ids:
+            changed, _error = self._gw_change_membership(group, changes, join=False)
+            if changed:
                 self.write({'google_ws_removed_group_ids': [(4, group.id)]})
 
     def _gw_restore_groups(self, changes):
         for group in self.google_ws_removed_group_ids:
-            if self._gw_change_membership(group, changes, join=True):
+            _changed, error = self._gw_change_membership(group, changes, join=True)
+            if not error:
                 self.write({'google_ws_removed_group_ids': [(3, group.id)]})
 
     def _gw_sync_groups(self, changes):
@@ -142,11 +144,13 @@ class HrEmployeeGoogleGroups(models.Model):
         desired = self._gw_desired_groups()
         applied = self.google_ws_group_ids
         for group in desired - applied:
-            if self._gw_change_membership(group, changes, join=True):
+            _changed, error = self._gw_change_membership(group, changes, join=True)
+            if not error:
                 self.write({'google_ws_group_ids': [(4, group.id)]})
         # Only what EMS added, and an archived group is left as it is.
         for group in (applied - desired).filtered('active'):
-            if self._gw_change_membership(group, changes, join=False):
+            _changed, error = self._gw_change_membership(group, changes, join=False)
+            if not error:
                 self.write({'google_ws_group_ids': [(3, group.id)]})
 
     def _gw_desired_groups(self):

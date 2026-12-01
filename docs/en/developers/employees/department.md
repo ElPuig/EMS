@@ -74,10 +74,15 @@ flowchart LR
 | Model | Group | Access |
 |-------|-------|--------|
 | `hr.department` | `group_academic_admin` | Full CRUD |
-| `hr.department` | `group_teacher`, `group_secretary` | Read-only |
+| `hr.department` | `group_teacher`, `group_secretary`, any internal user | Read-only |
+| `hr.department` | `hr.group_hr_user` (includes the secretariat and the Heads of Studies) | Full CRUD |
 | `hr.employee` | `group_academic_admin` | Full CRUD |
 | `hr.employee` | `group_teacher` | Read-only |
 | `res.company.director_id` (via Settings) | `base.group_system` (reached here only through `ems.group_settings_admin`/root) | Read/write |
+
+`security/groups.xml` sets the native `hr.access_hr_department_employee` to read-only (#708): a
+database installed with an older `hr` let every internal user write departments, and nothing
+upgrades `hr` itself (`upgrade.sh` only runs `-u` on EMS and the OCA modules).
 
 `group_academic_admin` can set the department-level fields, so that part of the feature has a single operating role (see the admin user manual, `docs/en/admin/teacher-roles.md`). **`director_id` is a deliberate exception:** it lives on `res.config.settings`/`res.company`, gated by Odoo's native Settings access (`base.group_system`, granted in this module only via `ems.group_settings_admin` or root/admin) — a *different*, independent permission from `group_academic_admin`. Someone with full academic control is not guaranteed Settings access; this mismatch was raised with and accepted by the developer rather than widening either group's `implied_ids` as part of this feature.
 

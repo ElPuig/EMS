@@ -479,6 +479,14 @@
             <field name="active">false</field>
         </record>
 
+        <!-- Issue #708: only who manages employees writes departments (the org chart, and the Google
+             groups inherited through it, follow them). Odoo's own hr file already says so, but a
+             database installed with an older 'hr' keeps write access for every internal user,
+             since nothing upgrades 'hr' itself. -->
+        <record id="hr.access_hr_department_employee" model="ir.model.access">
+            <field name="perm_write" eval="False"/>
+        </record>
+
         <record id="base.menu_apps" model="ir.ui.menu">
             <field name="groups_id" eval="[(6, 0, [ref('ems.group_academic_admin')])]"/>
         </record>

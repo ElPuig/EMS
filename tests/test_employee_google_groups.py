@@ -51,29 +51,30 @@ class TestEmployeeGoogleGroups(TransactionCase):
 
         def add(model, group, account):
             if group in self.refused:
-                return 'refused'
-            self.members.setdefault(group, set()).add(account)
-            return False
+                return False, 'refused'
+            accounts = self.members.setdefault(group, set())
+            changed = account not in accounts
+            accounts.add(account)
+            return changed, False
 
         def remove(model, group, account):
             if group in self.refused:
-                return 'refused'
-            self.members.setdefault(group, set()).discard(account)
-            return False
-
-        def account_groups(model, account):
-            return {group for group, accounts in self.members.items() if account in accounts}
+                return False, 'refused'
+            accounts = self.members.setdefault(group, set())
+            changed = account in accounts
+            accounts.discard(account)
+            return changed, False
 
         self.refused = set()
-        for name, function in (('_gw_group_add_member', add), ('_gw_group_remove_member', remove),
-                               ('_gw_account_group_emails', account_groups)):
+        for name, function in (('_gw_group_add_member', add), ('_gw_group_remove_member', remove)):
             patcher = patch.object(gw, name, autospec=True, side_effect=function)
             patcher.start()
             self.addCleanup(patcher.stop)
-        patcher = patch.object(gw, '_gw_get_group_service',
-                               side_effect=AssertionError("a test must never reach Google"))
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for name, kwargs in (('_gw_groups_mode', {'return_value': 'live'}),
+                             ('_gw_get_group_service', {'side_effect': AssertionError("a test must never reach Google")})):
+            patcher = patch.object(gw, name, **kwargs)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     # --- helpers ---------------------------------------------------------
     def _teacher(self, managed=True, department=None, **vals):
@@ -209,12 +210,12 @@ class TestEmployeeGoogleGroups(TransactionCase):
         teacher.write({'google_ws_suspended': False, 'department_id': self.dep_computing.id})
         self.assertEqual(self._apply(teacher), self.computing | self.vet | self.staff | self.business)
 
-    def test_suspending_while_google_cannot_be_asked_uses_what_ems_added(self):
+    def test_suspending_while_only_simulated_uses_what_ems_added(self):
         teacher = self._teacher()
         self._apply(teacher)
         teacher.google_ws_suspended = True
-        with patch.object(type(self.env['google.workspace.mixin']), '_gw_account_group_emails',
-                          return_value=None):
+        with patch.object(type(self.env['google.workspace.mixin']), '_gw_groups_mode',
+                          return_value='simulated'):
             self.assertFalse(self._apply(teacher))
         self.assertEqual(teacher.google_ws_removed_group_ids, self.languages | self.compulsory | self.staff)
 

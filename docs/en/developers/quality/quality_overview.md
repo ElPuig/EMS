@@ -182,7 +182,7 @@ that has one (so the closing minute starts from the constitution, facilitator an
 included), or else the workgroup's `employee_ids` as members. One search per minute created, nothing
 per line. `_ems_check_team()` refuses to open the sending dialog, to send (`action_submit`) and to
 approve a minute with that section and no facilitator. The former "secretary" post was folded into
-"member" (`migrations/18.0.0.54.1/pre-migrate.py`).
+"member" (`migrations/18.0.0.55.1/pre-migrate.py`).
 
 ## `ems.minute` — lifecycle
 

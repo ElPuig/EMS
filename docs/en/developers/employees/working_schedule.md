@@ -1880,7 +1880,7 @@ Teachers' frameworks and staff templates share one list (`action_schedule_framew
 | Create, change or delete a summer period | ✅ | ✅ | ❌ | ❌ |
 | Read summer periods and their own schedule | ✅ | ✅ | ✅ | ✅ |
 
-`ems.group_secretary` is held by the secretariat staff too, so it grants none of this: the Secretary role adds `ems.group_asp_schedule_manager` (`hr.employee._ems_role_job_groups()`, no `implied_ids`, so losing the role takes it away). The split is enforced by two global record rules (`security/rules/employees.xml`) on `resource.calendar` and `resource.calendar.attendance`, which read `res.users._ems_manages_asp_schedules()` / `_ems_edits_teacher_schedules()`. The employee's own cascades (rename, archive, unarchive, delete) write the calendar with `sudo()`. Migration `18.0.0.55.0` grants the group to the current Secretary.
+`ems.group_secretary` is held by the secretariat staff too, so it grants none of this: the Secretary role adds `ems.group_asp_schedule_manager` (`hr.employee._ems_role_job_groups()`, no `implied_ids`, so losing the role takes it away). The split is enforced by two global record rules (`security/rules/employees.xml`) on `resource.calendar` and `resource.calendar.attendance`, which read `res.users._ems_manages_asp_schedules()` / `_ems_edits_teacher_schedules()`. The employee's own cascades (rename, archive, unarchive, delete) write the calendar with `sudo()`. Migration `18.0.0.55.1` grants the group to the current Secretary.
 
 ## Access control
 

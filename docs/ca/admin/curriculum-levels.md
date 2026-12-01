@@ -41,7 +41,7 @@ En obrir el menú es mostra una llista de tots els nivells ordenada alfabèticam
 ## Editar un nivell
 
 1. Obre el nivell des de la llista.
-2. Fes clic sobre qualsevol camp per editar-lo en línia, o fes clic a **Modificar** si és necessari.
+2. Fes clic sobre qualsevol camp per editar-lo en línia, o fes clic a **Modificar** si cal.
 3. Fes els canvis necessaris.
 4. Fes clic a **Desa**.
 

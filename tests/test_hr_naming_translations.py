@@ -8,7 +8,7 @@ EXPECTED = {
     'ca_ES': {
         'job': 'Categoria professional', 'jobs': 'Categories professionals',
         'location': 'Ubicació', 'locations': 'Ubicacions', 'schedules': 'Horaris',
-        'placeholder': 'p. ex. Professor/a',
+        'placeholder': 'p. ex. professor/a',
         'old': ('Lloc de treball', 'Llocs de treball', 'Ubicació de la feina'),
     },
     'es_ES': {

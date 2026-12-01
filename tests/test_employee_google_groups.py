@@ -98,9 +98,12 @@ class TestEmployeeGoogleGroups(TransactionCase):
         return self._groups_of(teacher)
 
     def _jobs(self, teacher):
+        # Changes queue the sync when the transaction is committed.
+        self.env.cr.precommit.run()
         return self.env['queue.job'].sudo().search([('identity_key', '=', ENQUEUE_KEY % teacher.id)])
 
     def _forget_jobs(self):
+        self.env.cr.precommit.run()
         self.env['queue.job'].sudo().search([('identity_key', '=like', 'gw_emp_groups_%')]).unlink()
 
     # --- which groups ----------------------------------------------------
@@ -227,6 +230,20 @@ class TestEmployeeGoogleGroups(TransactionCase):
         teacher.action_reactivate_google_account()
         self.assertEqual(self._groups_of(teacher), self.staff)
 
+    def test_a_group_refused_on_reactivation_stays_pending(self):
+        teacher = self._teacher(managed=False)
+        for group in (self.staff.email, self.business.email):
+            self.members.setdefault(group, set()).add(teacher.work_email)
+        teacher.google_ws_suspended = True
+        self._apply(teacher)
+        teacher.google_ws_suspended = False
+        self.refused = {self.business.email}
+        self.assertEqual(self._apply(teacher), self.staff)
+        self.assertEqual(teacher.google_ws_removed_group_ids, self.business)
+        self.refused = set()
+        self.assertEqual(self._apply(teacher), self.staff | self.business)
+        self.assertFalse(teacher.google_ws_removed_group_ids)
+
     def test_deleting_the_record_leaves_the_groups_at_once(self):
         teacher = self._teacher(managed=False)
         email = teacher.work_email
@@ -275,6 +292,23 @@ class TestEmployeeGoogleGroups(TransactionCase):
                       'groups removed from a department')
         assert_queued(lambda: both.teaching_ids.unlink(), 'teaching removed')
         assert_queued(lambda: self._teach(teacher, self.group_business), 'teaching added')
+        reinforcement = self.env['ems.group'].create({'group_type': 'reinforcement', 'name': 'Reinforcement 708'})
+        self._teach(teacher, reinforcement)
+        assert_queued(lambda: reinforcement.write(
+            {'parent_group_ids': [(6, 0, self.group_computing.ids)]}), 'main groups of a reinforcement group')
+        assert_queued(lambda: self.group_computing.write(
+            {'subgroup_ids': [(3, reinforcement.id)]}), 'subgroup taken from a main group')
+
+    def test_many_changes_in_one_transaction_queue_once(self):
+        teacher = self._teacher()
+        self._forget_jobs()
+        with patch.object(type(teacher), '_gw_enqueue_groups', autospec=True) as enqueue:
+            for group in (self.group_computing, self.group_business):
+                self._teach(teacher, group)
+            teacher.department_id = self.dep_computing
+            self.env.cr.precommit.run()
+        enqueue.assert_called_once()
+        self.assertEqual(enqueue.call_args.args[0], teacher)
 
     def test_nothing_is_queued_without_the_integration_or_a_catalog(self):
         self.env.company.google_ws_enabled = False
@@ -284,7 +318,7 @@ class TestEmployeeGoogleGroups(TransactionCase):
         self.env.company.google_ws_enabled = True
         with patch.object(type(teacher), '_gw_group_catalog', return_value=self.env['ems.google_group']):
             teacher.department_id = self.dep_business
-        self.assertFalse(self._jobs(teacher))
+            self.assertFalse(self._jobs(teacher))
 
     def test_sync_button(self):
         teacher = self._teacher()
@@ -292,8 +326,25 @@ class TestEmployeeGoogleGroups(TransactionCase):
         with self.assertRaises(AccessError):
             teacher.with_user(user).action_sync_google_groups()
         head = create_role_user(self, 'head_of_studies', 'head_708_sync')
-        teacher.work_email = 'sync708@elpuig.xeill.net'
         teacher.with_user(head).action_sync_google_groups()
         self.assertTrue(self._groups_of(teacher))
+        # An active account EMS does not keep, with nothing pending, has nothing to sync.
         with self.assertRaises(UserError):
             self._teacher(managed=False).action_sync_google_groups()
+
+    def test_sync_button_retries_a_suspension_and_a_return(self):
+        teacher = self._teacher(managed=False)
+        self.members.setdefault(self.staff.email, set()).add(teacher.work_email)
+        self.refused = {self.staff.email}
+        teacher.google_ws_suspended = True
+        self._apply(teacher)
+        self.assertEqual(self._groups_of(teacher), self.staff)
+        self.refused = set()
+        teacher.action_sync_google_groups()
+        self.assertFalse(self._groups_of(teacher))
+        self.refused = {self.staff.email}
+        teacher.google_ws_suspended = False
+        self._apply(teacher)
+        self.refused = set()
+        teacher.action_sync_google_groups()
+        self.assertEqual(self._groups_of(teacher), self.staff)

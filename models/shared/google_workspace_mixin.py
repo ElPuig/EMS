@@ -232,6 +232,13 @@ class GoogleWorkspaceMixin(models.AbstractModel):
         return 'found', False
 
     @api.model
+    def _gw_user_manages_staff_accounts(self):
+        """Whether the current user may act on the staff's Google accounts and groups: the
+        buttons' groups only hide them, so each action re-checks it."""
+        user = self.env.user
+        return user.has_group('ems.group_academic_admin') or user.has_group('hr.group_hr_user')
+
+    @api.model
     def _gw_domain(self):
         """The centre's configured Google Workspace domain (res.company.google_ws_domain),
         raising if it hasn't been set - every account/email flow needs a real domain, so

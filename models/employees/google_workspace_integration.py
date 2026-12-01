@@ -549,8 +549,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
         account's (issue #595). Same groups as every other Google action on the form: the
         button's groups only hide it, so they are re-checked here."""
         self.ensure_one()
-        user = self.env.user
-        if not (user.has_group('ems.group_academic_admin') or user.has_group('hr.group_hr_user')):
+        if not self._gw()._gw_user_manages_staff_accounts():
             raise AccessError(_("You are not allowed to reset Google passwords of the staff."))
         if self.sudo().google_ws_state not in ('active', 'pending_user'):
             raise UserError(_("%s has no active Google account.") % self.name)

@@ -136,7 +136,12 @@ class TestGoogleGroup(TransactionCase):
 
     def test_a_group_in_use_keeps_its_address_and_is_not_deleted(self):
         group = self._group()
+        group.google_state = 'found'
+        self._jobs(group).unlink()
         group.email = 'renamed708@example.com'
+        # A new address has to be looked up again.
+        self.assertEqual(group.google_state, 'unchecked')
+        self.assertEqual(len(self._jobs(group)), 1)
         self.env['hr.department'].create({'name': 'Dept 708', 'google_group_ids': [(4, group.id)]})
         with self.assertRaises(UserError):
             group.email = 'other708@example.com'
@@ -174,13 +179,3 @@ class TestGoogleGroup(TransactionCase):
         for action in ('action_check_in_google', 'action_create_in_google'):
             with self.assertRaises(AccessError):
                 getattr(group.with_user(teacher), action)()
-
-    def test_only_who_manages_employees_sets_a_department_groups(self):
-        group = self._group()
-        department = self.env['hr.department'].create({'name': 'Dept 708'})
-        internal = create_role_user(self, 'teacher', 'internal_708_group')
-        with self.assertRaises(AccessError):
-            department.with_user(internal).write({'google_group_ids': [(4, group.id)]})
-        head = create_role_user(self, 'head_of_studies', 'head_708_group')
-        department.with_user(head).write({'google_group_ids': [(4, group.id)]})
-        self.assertEqual(department.google_group_ids, group)

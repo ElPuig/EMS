@@ -46,31 +46,44 @@ class HrEmployeeGoogleGroups(models.Model):
         return result
 
     def action_sync_google_groups(self):
-        """"Sync Google groups": run now what the background job does, e.g. after fixing a group."""
+        """"Sync Google groups": run now what the background job does, e.g. after fixing a group.
+        Offered whenever that job has something to keep: a suspended account (leaving its
+        groups), or an active one that EMS keeps or that still has groups to go back to."""
         self.ensure_one()
-        user = self.env.user
-        if not (user.has_group('ems.group_academic_admin') or user.has_group('hr.group_hr_user')):
+        if not self._gw()._gw_user_manages_staff_accounts():
             raise AccessError(_("You are not allowed to change the Google groups of the staff."))
         if not self.env.company.google_ws_enabled:
             raise UserError(_("The Google Workspace integration is not enabled."))
         employee = self.sudo()
-        if not employee.google_ws_groups_managed or employee.google_ws_state not in ('active', 'pending_user'):
+        pending = employee.google_ws_groups_managed or employee.google_ws_removed_group_ids
+        if not (employee.google_ws_state == 'suspended'
+                or (employee.google_ws_state in ('active', 'pending_user') and pending)):
             raise UserError(_("EMS does not keep the Google groups of %s.", self.name))
         self._gw_apply_groups()
 
     @api.model
     def _gw_enqueue_group_changes(self, domain):
         """Queue the sync of the managed employees matching `domain`, after a configuration change."""
-        if not self.env.company.google_ws_enabled:
-            return
-        self.sudo().search([('google_ws_groups_managed', '=', True)] + domain)._gw_enqueue_groups(
-            GW_GROUP_SYNC_DELAY)
+        if self.env.company.google_ws_enabled:
+            self.sudo().search([('google_ws_groups_managed', '=', True)] + domain)._gw_enqueue_managed_groups()
 
     def _gw_enqueue_managed_groups(self):
-        """Queue the sync of those among these employees whose groups EMS keeps."""
+        """Queue the sync of those among these employees whose groups EMS keeps, once per
+        transaction: a schedule import writes hundreds of teaching rows one by one, and queuing
+        on each cost a dozen queries (the job reads the final state anyway)."""
         if not self.env.company.google_ws_enabled:
             return
-        self.sudo().filtered('google_ws_groups_managed')._gw_enqueue_groups(GW_GROUP_SYNC_DELAY)
+        managed = self.sudo().filtered('google_ws_groups_managed')
+        if not managed:
+            return
+        data = self.env.cr.precommit.data
+        pending = data.get('ems.google_groups_pending')
+        if pending is None:
+            pending = data['ems.google_groups_pending'] = set()
+            employees = self.env['hr.employee'].sudo()
+            self.env.cr.precommit.add(
+                lambda: employees.browse(sorted(pending)).exists()._gw_enqueue_groups(GW_GROUP_SYNC_DELAY))
+        pending.update(managed.ids)
 
     def _gw_enqueue_groups(self, delay=None):
         """Queue '_gw_apply_groups' for these employees. Nothing to do until the catalog has a group."""

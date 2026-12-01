@@ -37,6 +37,20 @@ registry.category("web_tour.tours").add("ems_google_group", {
             content: "The form says why it was not checked",
         },
         {
+            trigger: ".o_cp_action_menus button",
+            content: "Open the record's menu",
+            run: "click",
+        },
+        {
+            trigger: ".o-dropdown--menu:contains('Delete'):not(:contains('Duplicate'))",
+            content: "A group cannot be duplicated: its address would be missing",
+        },
+        {
+            trigger: ".o_cp_action_menus button",
+            content: "Close the menu",
+            run: "click",
+        },
+        {
             trigger: ".o_breadcrumb a",
             content: "Back to the list",
             run: "click",

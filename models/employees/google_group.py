@@ -57,7 +57,7 @@ class EmsGoogleGroup(models.Model):
                 "The address of a Google group in use cannot be changed. Create a new group instead."))
         result = super().write(vals)
         if renamed:
-            super(EmsGoogleGroup, renamed).write({'google_state': 'unchecked', 'google_state_message': False})
+            renamed.write({'google_state': 'unchecked', 'google_state_message': False})
             renamed._gw_enqueue_check()
         return result
 
@@ -86,9 +86,7 @@ class EmsGoogleGroup(models.Model):
         })
 
     def _gw_check_manage_rights(self):
-        """The buttons' groups only hide them, so the roles are checked here too."""
-        user = self.env.user
-        if not (user.has_group('ems.group_academic_admin') or user.has_group('hr.group_hr_user')):
+        if not self.env['google.workspace.mixin']._gw_user_manages_staff_accounts():
             raise AccessError(_("You are not allowed to manage Google groups."))
 
     def _gw_enqueue_check(self):

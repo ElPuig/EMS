@@ -21,6 +21,7 @@
                     <field name="google_ws_creation_pending" invisible="1"/>
                     <field name="pending_identification" invisible="1"/>
                     <field name="google_ws_groups_managed" invisible="1"/>
+                    <field name="google_ws_removed_group_ids" invisible="1"/>
                     <div name="ems_actions" string="Actions">
                         <button name="action_create_google_account" type="object"
                                 string="Create Google account"
@@ -45,11 +46,12 @@
                                 invisible="google_ws_state not in ('active', 'pending_user')"
                                 confirm="This gives the teacher's Google account a new password: the current one stops working and new credentials are generated. Continue?"
                                 groups="ems.group_academic_admin,hr.group_hr_user"/>
-                        <!-- Issue #708: only for the accounts whose groups EMS keeps;
-                             action_sync_google_groups() re-checks the groups. -->
+                        <!-- Issue #708: a suspended account (to retry leaving its groups), or an
+                             active one that EMS keeps or with groups still to go back to;
+                             action_sync_google_groups() re-checks it all. -->
                         <button name="action_sync_google_groups" type="object"
                                 string="Sync Google groups"
-                                invisible="not google_ws_groups_managed or google_ws_state not in ('active', 'pending_user')"
+                                invisible="google_ws_state != 'suspended' and (google_ws_state not in ('active', 'pending_user') or not (google_ws_groups_managed or google_ws_removed_group_ids))"
                                 groups="ems.group_academic_admin,hr.group_hr_user"/>
                         <!-- Repair, not a state of its own: the account is active and
                              fully set up, only its user lost the OAuth data needed to

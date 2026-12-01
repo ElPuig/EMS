@@ -4,7 +4,8 @@
         <field name="name">ems.google_group.form</field>
         <field name="model">ems.google_group</field>
         <field name="arch" type="xml">
-            <form string="Google group">
+            <!-- No duplicate: the address, required and unique, is not copied. -->
+            <form string="Google group" duplicate="0">
                 <header>
                     <div name="ems_actions" string="Actions">
                         <button name="action_check_in_google" type="object" string="Check in Google"

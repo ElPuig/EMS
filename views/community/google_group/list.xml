@@ -4,7 +4,7 @@
         <field name="name">ems.google_group.list</field>
         <field name="model">ems.google_group</field>
         <field name="arch" type="xml">
-            <list>
+            <list duplicate="0">
                 <field name="name"/>
                 <field name="email"/>
                 <field name="department_ids" widget="many2many_tags"/>

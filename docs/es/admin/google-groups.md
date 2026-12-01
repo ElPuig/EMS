@@ -17,11 +17,17 @@ EMS puede mantener al profesorado y al PAS en los grupos de Google del centro, p
 
 En **Comunidad educativa → Configuración → Recursos humanos → Grupos de Google**, pulse **Nuevo** e indique el nombre y la dirección del grupo.
 
+![Lista de grupos de Google con la dirección, los departamentos y el estado en Google](../../assets/admin/admin-google-groups-list.png)
+
 EMS comprueba si el grupo existe en Google. Si el estado es **No existe en Google**, elija **Crear en Google** en el menú **Acciones**. Un grupo creado así tiene la configuración por defecto de Google (quién puede escribir, quién lo ve): revísela en Google.
+
+![Menú Acciones de un grupo que no existe en Google, con la opción Crear en Google](../../assets/admin/admin-google-groups-create.png)
 
 ## 2. Asignar los grupos a los departamentos
 
 En el formulario de cada departamento, en el campo **Grupos de Google**, puede poner varios grupos. Los departamentos que dependen de él también los reciben. Por ejemplo, ponga el grupo del claustro y el de ciclos en el departamento de formación profesional.
+
+![Formulario de un departamento con el campo Grupos de Google](../../assets/admin/admin-google-groups-department.png)
 
 ## Qué hace EMS
 
@@ -29,7 +35,9 @@ En el formulario de cada departamento, en el campo **Grupos de Google**, puede p
 - **Personal que ya tenía cuenta:** EMS no lo añade ni lo cambia de grupo.
 - **Suspensión de una cuenta (todo el personal):** se le saca de los grupos dados de alta en EMS. Al reactivarla, vuelve a ellos. Dé de alta también los grupos que no cuelguen de ningún departamento si quiere que se limpien.
 
-La ficha del profesor muestra los grupos en la pestaña **Recursos humanos**, y cualquier problema queda en el historial de mensajes. Una vez corregido, elija **Sincronizar grupos de Google** en el menú **Acciones** (solo en las cuentas que ha creado EMS).
+La ficha del profesor muestra los grupos en la pestaña **Recursos humanos**, y cualquier problema queda en el historial de mensajes. Una vez corregido, elija **Sincronizar grupos de Google** en el menú **Acciones**. Aparece en las cuentas que ha creado EMS, en las suspendidas y en las reactivadas que aún tengan grupos pendientes de recuperar.
+
+![Pestaña Recursos humanos de un profesor con los grupos de Google de los que es miembro](../../assets/admin/admin-google-groups-employee.png)
 
 EMS no cambia el nombre de los grupos ni los borra en Google.
 

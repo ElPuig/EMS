@@ -10,6 +10,15 @@ reach the right people.
 | Google calls and the non-production guard | `models/shared/google_workspace_mixin.py` |
 | `google_group_ids` on `hr.department` | `models/employees/department.py` |
 
+## Why not an existing module
+
+Odoo's `google_account`, `google_calendar` and `google_gmail` connect a user's own account (OAuth)
+and `mail_group` is a mailing list inside Odoo; none manages Google Workspace groups, and neither
+does any installed OCA module (nor did a search on 2026-12-01 find one). The pieces that do exist
+are reused: the Directory API client of `google.workspace.mixin`, `queue_job`, `cr.precommit` and
+`ems.in_use_guard.mixin`. Google's `groups.list(userKey)` would avoid keeping track of memberships,
+but it does not work for this service account (see below).
+
 ## Who gets which groups
 
 ```mermaid
@@ -63,8 +72,9 @@ sequenceDiagram
 ## When it runs
 
 `_gw_apply_groups()` reads the employee as they are and is queued with
-`identity_key='gw_emp_groups_<id>'`; changes of configuration wait `GW_GROUP_SYNC_DELAY`
-(5 minutes), so a schedule import ends in one job per teacher. Nothing is queued while the catalog
+`identity_key='gw_emp_groups_<id>'`. Changes of department, teaching or configuration are
+collected and queued once, when the transaction is committed (`cr.precommit`), and wait
+`GW_GROUP_SYNC_DELAY` (5 minutes), so a schedule import ends in one job per teacher. Nothing is queued while the catalog
 is empty or the integration is disabled.
 
 | Trigger | Where |
@@ -77,7 +87,12 @@ is empty or the integration is disabled.
 | Department's groups or parent | `department.py` |
 
 A refusal about one group (400, 403, 404) is noted on the employee's history and does not stop the
-others; it is retried on the next run or with **Sync Google groups**. Other errors fail the job.
+others; it is retried on the next run or with **Sync Google groups**, offered on a suspended
+account and on an active one that EMS keeps or that still has groups to go back to. Other errors
+fail the job.
+
+Teaching rows removed by the database itself (a group deleted with its teaching) trigger nothing:
+the next run of that employee corrects it.
 
 ## Outside production
 

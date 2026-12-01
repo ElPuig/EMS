@@ -88,7 +88,7 @@ Les accions que gestionen el compte corporatiu són a dalt de la fitxa, agrupade
 | **Reactiva el compte de Google** | El compte està suspès | El torna a activar |
 | **Restablir la contrasenya de Google** | El compte existeix i no està suspès | Assigna al compte una contrasenya temporal nova, que cal canviar en el primer inici de sessió, i lliura credencials noves (vegeu més avall). Per a qui ha oblidat la contrasenya |
 
-![El botó Crear compte de Google en una fitxa de professorat sense compte encara](../../assets/head_of_studies/hos-staff-management-create-account.png)
+![El menú Accions d'una fitxa de professorat sense compte encara, amb Crear compte de Google](../../assets/head_of_studies/hos-staff-management-create-account.png)
 
 Quan el compte es crea, o se'n restableix la contrasenya, les credencials viatgen per dues vies: es desa un PDF a la fitxa, al bloc **Compte de Google** de la pestanya **Recursos Humans**, i s'envia un correu amb la contrasenya a l'adreça personal. La fitxa només conserva l'últim PDF, i només el veuen els rols que gestionen el compte. Si el compte no es pot crear perquè falten dades obligatòries, es publica una nota a l'historial de missatges de la fitxa que indica exactament quins camps falten.
 

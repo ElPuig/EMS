@@ -88,7 +88,7 @@ The actions that manage the teacher's corporate account are at the top of their 
 | **Reactivate Google account** | The account is suspended | Reactivates it |
 | **Reset Google password** | The account exists and is not suspended | Gives the account a new temporary password, to be changed on first login, and delivers new credentials (see below). For a teacher who has forgotten their password |
 
-![The Create Google account button on a teacher's record with no account yet](../../assets/head_of_studies/hos-staff-management-create-account.png)
+![The Actions menu on a teacher's record with no account yet, with Create Google account](../../assets/head_of_studies/hos-staff-management-create-account.png)
 
 When the account is created, or its password is reset, the credentials travel two ways: a PDF is saved on the teacher's record, in the **Google account** block of the **Human Resources** tab, and an email with the password is sent to their personal address. The record only keeps the latest PDF, and only the roles that manage the account can see it. If the account cannot be created because some required data is missing, a note is posted in the record's message history explaining exactly which fields are missing.
 

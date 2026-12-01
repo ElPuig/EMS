@@ -22,6 +22,9 @@
 - New group `ems.group_asp_schedule_manager`, granted with the Secretary role (migration `18.0.0.55.0`), and two global record rules on working schedules.
 - New non-teaching type `ems.non_teaching_work` ("Working day"), flagged with the new technical field `is_staff_work` so a teacher's schedule card never offers it; the Schedule tab widget was split so the staff one extends it.
 
+## Profile tours independent of the database's default home action:
+- The staff and limited-role My Profile tours create their users without a home action: a database can give every new account the roll call (an ir.default), which those users can't open, and the access error hid the page.
+
 ## Guard duty board tests independent of the box's holidays:
 - The absence coverage tests and tours take next Monday through a shared helper that removes, inside the test, any public holiday the database has on it, and the support-cover tour only looks at its own group: they failed on a database with a real "festa de lliure disposició" next Monday or real covers.
 

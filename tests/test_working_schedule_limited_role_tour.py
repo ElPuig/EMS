@@ -35,6 +35,9 @@ class TestWorkingScheduleLimitedRoleTour(HttpCase):
 
     def test_limited_role_opens_my_profile(self):
         user = create_role_user(self, 'quality', 'test_twslr_tour', name='Limited Role Tour User')
+        # No home action: a database can give new users the roll call (an ir.default), which this
+        # role can't open.
+        user.action_id = False
         create_role_employee(self, user, name='Limited Role Tour User')
 
         self.start_tour("/odoo", "ems_working_schedule_limited_role_profile", login=user.login)

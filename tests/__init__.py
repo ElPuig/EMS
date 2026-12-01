@@ -408,3 +408,4 @@ from . import test_file_compression
 from . import test_in_use_guard
 from . import test_enrollment_study_change
 from . import test_enrollment_study_change_tour
+from . import test_hr_naming_translations

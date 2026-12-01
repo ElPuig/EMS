@@ -25,7 +25,7 @@
 
 `ems.space_type.name` is translatable (`translate=True`) — the seeded types (Classroom, Equipment, Laboratory, Office, Workshop) have real Catalan/Spanish translations, not just English.
 
-`hr.work.location.name` (native Odoo `hr` module field, non-translatable by default) is made translatable too, via a plain field-redeclaration extension: `models/facilities/work_location.py` (`_inherit = 'hr.work.location'`). "Main building" (`ems.work_location_main`, `data/main/hr.work.location.csv`) has real Catalan/Spanish translations; the 3 other, vestigial `hr.work.location` seed rows shipped by core Odoo itself (Home/Office/Other) are not used by any real `ems.space` record on this box and were left untranslated.
+`hr.work.location.name` (native Odoo `hr` module field, non-translatable by default) is made translatable too, via a plain field-redeclaration extension: `models/facilities/work_location.py` (`_inherit = 'hr.work.location'`). "Main building" (`ems.work_location_main`, `data/main/hr.work.location.csv`) has real Catalan/Spanish translations; the 3 other, vestigial `hr.work.location` seed rows shipped by core Odoo itself (Home/Office/Other) are not used by any real `ems.space` record on this box and were left untranslated. In Catalan and Spanish the model is shown as "Ubicació" / "Ubicación" (see [Names in Catalan and Spanish](../employees/job.md#names-in-catalan-and-spanish)).
 
 ---
 

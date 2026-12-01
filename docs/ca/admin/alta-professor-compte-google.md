@@ -40,7 +40,7 @@ Al menú superior, feu clic a **Professors (1)** i, a continuació, al botó **N
 Al formulari d'alta:
 
 1. Escriviu el **Nom del professor/a (1)**.
-2. Ompliu les dades laborals a **Departament / Lloc de treball (2)**.
+2. Ompliu les dades laborals a **Departament / Categoria professional (2)**.
 3. Opcionalment, indiqueu un **Nom d'usuari de Google suggerit (3)**: només la part abans del domini (p. ex. `jdoe`), que es mostra al costat de `@elpuig.xeill.net`. Si es deixa buit, el sistema en generarà un automàticament a partir del nom.
 
 ![Formulari d'alta amb nom, departament i usuari de Google suggerit](../../assets/admin/alta-professor-02-dades-formulari.png)

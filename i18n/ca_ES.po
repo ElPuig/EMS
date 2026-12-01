@@ -6172,19 +6172,19 @@ msgid "Item '%(name)s' is already enrolled in this record."
 msgstr "L'element '%(name)s' ja està matriculat en aquest registre."
 
 #. module: ems
-#: model:ir.model,name:ems.model_hr_job model:ir.model.fields,field_description:ems.field_hr_employee__job_id model:ir.model.fields,field_description:ems.field_hr_employee_base__job_id model:ir.model.fields,field_description:ems.field_hr_employee_public__job_id model:ir.model.fields,field_description:ems.field_hr_department__job_id model_terms:ir.ui.view,arch_db:ems.view_employee_form
+#: model:ir.model,name:ems.model_hr_job model:ir.model.fields,field_description:ems.field_hr_employee__job_id model:ir.model.fields,field_description:ems.field_hr_employee_base__job_id model:ir.model.fields,field_description:ems.field_hr_employee_public__job_id model:ir.model.fields,field_description:ems.field_hr_department__job_id model_terms:ir.ui.view,arch_db:ems.view_employee_form model:ir.model.fields,field_description:hr.field_hr_job__name model_terms:ir.ui.view,arch_db:hr.res_users_view_form_profile model_terms:ir.ui.view,arch_db:hr.view_employee_filter model_terms:ir.ui.view,arch_db:hr.view_job_filter
 msgid "Job Position"
-msgstr "Lloc de treball"
+msgstr "Categoria professional"
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_job_tree
+#: model:ir.actions.act_window,name:ems.action_job_tree model:ir.actions.act_window,name:hr.action_hr_job model:ir.ui.menu,name:hr.menu_view_hr_job
 msgid "Job Positions"
-msgstr "Llocs de treball"
+msgstr "Categories professionals"
 
 #. module: ems
 #: model:ir.ui.menu,name:ems.menu_job
 msgid "Job positions"
-msgstr "Llocs de treball"
+msgstr "Categories professionals"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__attendance_justification_id
@@ -11205,9 +11205,9 @@ msgid "Work Detail"
 msgstr "Detall del treball"
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_work_location_tree
+#: model:ir.actions.act_window,name:ems.action_work_location_tree model:ir.actions.act_window,name:hr.hr_work_location_action model:ir.ui.menu,name:hr.menu_hr_work_location_tree
 msgid "Work Locations"
-msgstr "Llocs de treball"
+msgstr "Ubicacions"
 
 #. module: ems
 #: model:hr.work.location,name:ems.work_location_main
@@ -22554,9 +22554,9 @@ msgid "Color field"
 msgstr "Camp de color"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_hr_work_location__name
+#: model:ir.model.fields,field_description:ems.field_hr_work_location__name model:ir.model.fields,field_description:hr.field_hr_employee__work_location_id model:ir.model.fields,field_description:hr.field_hr_employee_base__work_location_id model:ir.model.fields,field_description:hr.field_hr_employee_public__work_location_id model:ir.model.fields,field_description:hr.field_res_users__work_location_id model:ir.model,name:hr.model_hr_work_location model_terms:ir.ui.view,arch_db:hr.hr_work_location_form_view model_terms:ir.ui.view,arch_db:hr.hr_work_location_tree_view
 msgid "Work Location"
-msgstr "Ubicació de la feina"
+msgstr "Ubicació"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__student_domain
@@ -55782,7 +55782,7 @@ msgstr "Gestor/a aplicable"
 #. module: ems
 #: model:ir.model.fields,help:ems.field_hr_department__job_id
 msgid "The job position of the ASP staff of this department: every member takes it, so it is not chosen on each employee's form."
-msgstr "El lloc de treball del personal PAS d'aquest departament: tots els membres l'adopten, per això no es tria a la fitxa de cada empleat."
+msgstr "La categoria professional del personal PAS d'aquest departament: tots els membres l'adopten, per això no es tria a la fitxa de cada empleat."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_hr_department__is_asp_area
@@ -59239,6 +59239,66 @@ msgid "Working hours of an administration and services employee: never offered o
 msgstr "Hores de treball d'un membre del personal d'administració i serveis: mai no s'ofereix a l'horari d'un docent."
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form model_terms:ir.ui.view,arch_db:hr.view_hr_job_tree model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__job_id
+msgid "Job"
+msgstr "Categoria professional"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
+msgid "Job Summary"
+msgstr "Descripció de la categoria professional"
+
+#. module: ems
+#: model:ir.model.fields,field_description:hr.field_hr_job__description
+msgid "Job Description"
+msgstr "Descripció de la categoria professional"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:hr.action_hr_job
+msgid "Let's create a job position."
+msgstr "Creem una categoria professional."
+
+#. module: ems
+#: model:ir.model.fields,help:hr.field_hr_job__no_of_employee
+msgid "Number of employees currently occupying this job position."
+msgstr "Nombre d'empleats que tenen actualment aquesta categoria professional."
+
+#. module: ems
+#: model:ir.model.fields,help:hr.field_hr_job__expected_employees
+msgid "Expected number of employees for this job position after new recruitment."
+msgstr "Nombre previst d'empleats d'aquesta categoria professional després de les noves contractacions."
+
+#. module: ems
+#: model:ir.model.constraint,message:hr.constraint_hr_job_name_company_uniq
+msgid "The name of the job position must be unique per department in company!"
+msgstr "El nom de la categoria professional ha de ser únic a cada departament de l'empresa."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_job__group_id
+msgid "If set, employees with this job position will be automatically added to this security group."
+msgstr "Si s'informa, els empleats amb aquesta categoria professional s'afegiran automàticament a aquest grup de seguretat."
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_hr_work_locations
+msgid "Work locations"
+msgstr "Ubicacions"
+
+#. module: ems
+#: model:ir.model.fields,field_description:hr.field_hr_employee__work_location_name model:ir.model.fields,field_description:hr.field_hr_employee_base__work_location_name model:ir.model.fields,field_description:hr.field_hr_employee_public__work_location_name model:ir.model.fields,field_description:hr.field_res_users__work_location_name
+msgid "Work Location Name"
+msgstr "Nom de la ubicació"
+
+#. module: ems
+#: model:ir.model.fields,field_description:hr.field_hr_employee__work_location_type model:ir.model.fields,field_description:hr.field_hr_employee_base__work_location_type model:ir.model.fields,field_description:hr.field_hr_employee_public__work_location_type model:ir.model.fields,field_description:hr.field_res_users__work_location_type
+msgid "Work Location Type"
+msgstr "Tipus d'ubicació"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:hr.hr_work_location_action
+msgid "Create a new work location"
+msgstr "Crea una ubicació nova"
+
+#. module: ems
 #: model:ir.ui.menu,name:ems.menu_community_config_schedules
 msgid "Schedules"
 msgstr "Horaris"
@@ -59267,3 +59327,8 @@ msgstr "Jornada"
 #: model:ir.model.fields,field_description:ems.field_resource_calendar__full_time_required_hours
 msgid "Full-time hours"
 msgstr "Jornada completa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
+msgid "e.g. Sales Manager"
+msgstr "p. ex. Professor/a"

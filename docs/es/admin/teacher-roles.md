@@ -87,9 +87,9 @@ La cuenta de usuario del profesor se actualiza de inmediato: se concede el grupo
 
 ---
 
-## Puesto de trabajo de un departamento (PAS)
+## Categoría profesional de un departamento (PAS)
 
-En el formulario de un departamento PAS (**Empleados → Departamentos**), elija su **Puesto de trabajo** (solo pueden quienes gestionan empleados) (p. ej. Secretaría para Secretariat). Todo el personal PAS del departamento lo adopta y no se muestra en la ficha del empleado. Si cambia el puesto del departamento, o mueve a un empleado a otro departamento, se actualiza. El puesto sigue concediendo su grupo de seguridad (p. ej. Secretaría). El listado de departamentos muestra el gestor que se aplica, también el que el departamento comparte con su padre.
+En el formulario de un departamento PAS (**Empleados → Departamentos**), elija su **Categoría profesional** (solo pueden quienes gestionan empleados) (p. ej. Secretaría para Secretariat). Todo el personal PAS del departamento la adopta y no se muestra en la ficha del empleado. Si cambia la categoría del departamento, o mueve a un empleado a otro departamento, se actualiza. La categoría sigue concediendo su grupo de seguridad (p. ej. Secretaría). El listado de departamentos muestra el gestor que se aplica, también el que el departamento comparte con su padre.
 
 ## Quitar un rol
 

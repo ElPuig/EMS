@@ -87,6 +87,8 @@ Les plantilles del PAS i els marcs horaris del professorat comparteixen una sola
 
 A **El meu perfil**, la pestanya **Horari** mostra les seves setmanes d'hivern i d'estiu i li permet imprimir el PDF. No el pot canviar.
 
+Quan entra a l'EMS, s'obre **Discussió** (els seus missatges i notificacions), no el passi de llista del professorat.
+
 ---
 
 ## Qui pot fer què

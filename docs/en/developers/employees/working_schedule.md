@@ -1855,6 +1855,10 @@ Code reading blocks directly uses `calendar._ems_blocks_on(day)` (the correction
 
 **Efficiency (estimated from the algorithm, measured figures in the issue's changelog):** a calendar without summer blocks costs one stored boolean read. One with them runs core's computation twice (one block query each) over the ranges of `ems.summer_period`, cached with `ormcache`.
 
+### Home page
+
+A staff member is not a teacher, so the roll call every new account gets as its home (copied from `base.default_user`) would give them an access error on logging in: `ir.http._ems_home_action` (`models/shared/ir_http.py`) sends anybody who is not a teacher, and whose home is still the roll call, to Discuss (the Erasmus+ team to its calls). A home chosen on purpose is kept. A stopgap until the default home is configurable per type of user (issue #909).
+
 ### Saving
 
 The Schedule tab calls `hr.employee.ems_apply_asp_schedule(cells, source_framework_id)` with both seasons at once; a cell only needs day, hours and season (the type `ems.non_teaching_work` and `day_period` are filled in). That type carries `is_staff_work = True`, set by its data row, and a teacher's Schedule tab leaves out every type with it from the card's dropdown. The personal calendar is created on that first save, without a course: until then the person stays on the calendar they had, so nothing changes for anybody who isn't given a schedule. `apply_schedule_changes()` skips the teaching sync for staff.

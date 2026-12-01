@@ -36,8 +36,6 @@ class TestAspScheduleTour(HttpCase):
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'ASP Schedule Tour Reader', 'login': 'test_asp_tour_reader', 'password': 'test_asp_tour_reader',
             'lang': 'en_US', 'groups_id': [(6, 0, self.env.ref('base.group_user').ids)],
-            # No home action: a database can give new users one (an ir.default) this user can't open.
-            'action_id': False,
         })
         self.asp.user_id = user
         # Every weekday, so the grid shows a block whatever the day.

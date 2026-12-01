@@ -87,6 +87,8 @@ Staff templates and teachers' frameworks share one list, **Schedule frameworks**
 
 On **My Profile**, the **Schedule** tab shows their own winter and summer weeks and lets them print the PDF. They can't change it.
 
+When they log in, EMS opens **Discuss** (their messages and notifications), not the teachers' roll call.
+
 ---
 
 ## Who Can Do What

@@ -87,6 +87,8 @@ Las plantillas del PAS y los marcos horarios del profesorado comparten una sola 
 
 En **Mi perfil**, la pestaña **Horario** muestra sus semanas de invierno y de verano y le permite imprimir el PDF. No lo puede cambiar.
 
+Al entrar en EMS, se abre **Conversaciones** (sus mensajes y notificaciones), no el pase de lista del profesorado.
+
 ---
 
 ## Quién puede hacer qué

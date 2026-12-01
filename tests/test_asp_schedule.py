@@ -312,6 +312,25 @@ class TestAspSchedulePermissions(AspScheduleCommon):
                 self.assertTrue(values['can_edit'])
                 self.assertEqual(values['can_switch_asp_schedule'], switches)
 
+    def test_who_is_not_a_teacher_never_lands_on_the_roll_call(self):
+        """Every new account's home is the roll call, which only teachers can open: a staff member
+        lands on Discuss, the Erasmus+ team on its calls, a teacher keeps it, and a home chosen on
+        purpose is never changed."""
+        roll_call = self.env['ir.actions.actions'].browse(self.env.ref('ems.action_attendance_passlist').id)
+        staff = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Test Home Staff', 'login': 'test_home_staff',
+            'groups_id': [(6, 0, self.env.ref('base.group_user').ids)], 'action_id': roll_call.id,
+        })
+        erasmus = create_role_user(self, 'erasmus', 'test_home_erasmus')
+        teacher = create_role_user(self, 'teacher', 'test_home_teacher')
+        (erasmus | teacher).action_id = roll_call
+        Http = self.env['ir.http']
+        self.assertEqual(Http._ems_home_action(staff), self.env.ref('mail.action_discuss').id)
+        self.assertEqual(Http._ems_home_action(erasmus), self.env.ref('ems.action_erasmus_call').id)
+        self.assertIsNone(Http._ems_home_action(teacher))
+        staff.action_id = self.env['ir.actions.actions'].browse(self.env.ref('ems.action_summer_period_list').id)
+        self.assertIsNone(Http._ems_home_action(staff))
+
     def test_secretary_creates_a_staff_template(self):
         """Configuration > Schedules > Schedule frameworks opens on the staff's templates for the
         Secretary, and what they create there is a staff template."""

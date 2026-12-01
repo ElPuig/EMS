@@ -298,24 +298,35 @@ class TestAspSchedulePermissions(AspScheduleCommon):
         self.assertTrue(self.calendar.with_user(self.managers[1]).can_switch_asp_schedule)
 
     def test_secretary_creates_a_staff_template(self):
-        """A template created from Configuration > Schedules > Staff templates is a staff one, shown
-        there and not among the teachers' frameworks."""
+        """Configuration > Schedules > Schedule frameworks opens on the staff's templates for the
+        Secretary, and what they create there is a staff template."""
         secretary = self.managers[0]
-        templates = self.env.ref('ems.action_asp_schedule_templates')
-        frameworks = self.env.ref('ems.action_schedule_frameworks_tree')
-        template = self.env['resource.calendar'].with_user(secretary).with_context(
-            **safe_eval(templates.context)).create({
-                'name': 'Test ASP Template', 'attendance_ids': [(0, 0, self._cell('summer', 0, 8.0, 14.0))],
-            })
+        action = self.env['resource.calendar'].with_user(secretary).action_open_schedule_frameworks()
+        self.assertTrue(action['context'].get('search_default_staff_schedules'))
+        template = self.env['resource.calendar'].with_user(secretary).with_context(**action['context']).create({
+            'name': 'Test ASP Template', 'attendance_ids': [(0, 0, self._cell('summer', 0, 8.0, 14.0))],
+        })
 
         self.assertTrue(template.is_asp_schedule and template.is_framework)
-        calendars = self.env['resource.calendar'].with_context(active_test=False)
-        self.assertIn(template, calendars.search(safe_eval(templates.domain)))
-        self.assertNotIn(template, calendars.search(safe_eval(frameworks.domain)))
+        self.assertIn(template, self.env['resource.calendar'].search(safe_eval(action['domain'])))
+
+    def test_schedule_frameworks_open_on_what_each_role_works_with(self):
+        """Every other role starts on the teachers' frameworks; whoever changes both kinds sees all."""
+        Calendar = self.env['resource.calendar']
+        for user in self.others:
+            with self.subTest(user=user.login):
+                context = Calendar.with_user(user).action_open_schedule_frameworks()['context']
+                self.assertTrue(context.get('search_default_teacher_schedules'))
+                self.assertNotIn('default_is_asp_schedule', context)
+        for user in self.managers[1:]:
+            with self.subTest(user=user.login):
+                context = Calendar.with_user(user).action_open_schedule_frameworks()['context']
+                self.assertFalse([key for key in context if key.startswith('search_default_')])
 
     def test_a_new_staff_template_starts_empty(self):
-        template = self.env['resource.calendar'].with_user(self.managers[0]).with_context(
-            default_is_framework=True, default_is_asp_schedule=True).create({'name': 'Test Empty ASP Template'})
+        context = self.env['resource.calendar'].with_user(self.managers[0]).action_open_schedule_frameworks()['context']
+        template = self.env['resource.calendar'].with_user(self.managers[0]).with_context(**context).create(
+            {'name': 'Test Empty ASP Template'})
 
         self.assertFalse(template.attendance_ids)
 

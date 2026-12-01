@@ -91,3 +91,27 @@ registry.category("web_tour.tours").add("ems_summer_period", {
         },
     ],
 });
+
+// One list for every schedule template: the Secretary's opens on the staff's ones only.
+registry.category("web_tour.tours").add("ems_schedule_frameworks_secretary", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_searchview_facet",
+            content: "A filter is already applied",
+        },
+        {
+            trigger: ".o_list_view:not(:has(.o_data_row:contains('ASP Tour Teacher Framework'))) .o_data_row:contains('ASP Tour Staff Template')",
+            content: "The staff's template is listed, the teachers' framework is not",
+        },
+        {
+            trigger: ".o_data_row:contains('ASP Tour Staff Template') .o_data_cell[name='name']",
+            content: "Open the template",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='name']:contains('ASP Tour Staff Template'), .o_form_view .o_field_widget[name='name'] input",
+            content: "Its form opens",
+        },
+    ],
+});

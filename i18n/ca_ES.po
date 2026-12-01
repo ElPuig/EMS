@@ -1698,6 +1698,7 @@ msgstr "Elimina la franja"
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_schedule_frameworks_tree
+#: model:ir.actions.server,name:ems.action_server_schedule_frameworks
 msgid "Schedule Frameworks"
 msgstr "Marcs horaris"
 
@@ -10146,6 +10147,7 @@ msgstr "Drets d'accés del professorat."
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_employee_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__teacher_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__teacher_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__teachers model:ir.ui.menu,name:ems.menu_community_config_teachers model:ir.ui.menu,name:ems.menu_teachers
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_search_ems
 msgid "Teachers"
 msgstr "Professors"
 
@@ -58847,6 +58849,7 @@ msgstr "Afegiu el primer període d'estiu"
 #: model:ir.model.fields,field_description:ems.field_hr_employee_base__is_asp_staff
 #: model:ir.model.fields,field_description:ems.field_hr_employee_public__is_asp_staff
 #: model:ir.model.fields,field_description:ems.field_res_users__is_asp_staff
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_search_ems
 msgid "Administration and services staff"
 msgstr "Personal d'administració i serveis"
 
@@ -58930,8 +58933,6 @@ msgstr "Gestió d'horaris del PAS"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/asp_schedule_grid_field.js:0
-#: model:ir.actions.act_window,name:ems.action_asp_schedule_templates
-#: model:ir.ui.menu,name:ems.menu_asp_schedule_templates
 msgid "Staff templates"
 msgstr "Plantilles del PAS"
 

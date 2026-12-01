@@ -14,7 +14,7 @@ Cada miembro del personal de administración y servicios (PAS) puede tener su pr
 
 - Periodos de verano: **Comunidad educativa → Configuración → Horarios → Periodos de verano**
 - El horario de una persona del PAS: **Comunidad educativa → PAS → [abrir la persona] → pestaña Horario**
-- Plantillas del PAS: **Comunidad educativa → Configuración → Horarios → Plantillas del PAS**
+- Plantillas del PAS: **Comunidad educativa → Configuración → Horarios → Marcos horarios**
 - Su propio horario: su avatar, arriba a la derecha → **Mi perfil** → pestaña **Horario**
 
 ---
@@ -71,11 +71,11 @@ El botón **PDF** imprime el horario, con las dos semanas.
 
 Una plantilla es un horario del PAS que no hace nadie y que sirve de punto de partida para **Nuevo**.
 
-1. Vaya a **Comunidad educativa → Configuración → Horarios → Plantillas del PAS** y haga clic en **Nuevo**.
-2. Póngale un nombre: creado desde esta lista, ya es un horario del PAS (**Horario del PAS** marcado).
-3. Añada sus bloques en la pestaña **Horas laborables**, cada uno con su **Temporada** (invierno o verano), y guarde.
+Las plantillas del PAS y los marcos horarios del profesorado comparten una sola lista, **Marcos horarios**. Se abre con el filtro **Personal de administración y servicios** aplicado, de modo que solo ve las plantillas del PAS; quite el filtro (o elija **Profesores**) para consultar los marcos del profesorado, que no puede cambiar.
 
-Los marcos horarios del profesorado están en **Marcos horarios**: la secretaría los puede consultar, pero no cambiar.
+1. Vaya a **Comunidad educativa → Configuración → Horarios → Marcos horarios** y haga clic en **Nuevo**.
+2. Póngale un nombre: ya es un horario del PAS (**Horario del PAS** marcado).
+3. Añada sus bloques en la pestaña **Horas laborables**, cada uno con su **Temporada** (invierno o verano), y guarde.
 
 ---
 
@@ -91,5 +91,5 @@ En **Mi perfil**, la pestaña **Horario** muestra sus semanas de invierno y de v
 |---|---|---|---|---|
 | Periodos de verano | ✔ | ✔ | — | — |
 | Horarios del PAS | ✔ | ✔ | Solo lectura | El suyo, solo lectura |
-| Plantillas del PAS | ✔ | ✔ | — | — |
+| Plantillas del PAS | ✔ | ✔ | Solo lectura | — |
 | Horarios y marcos horarios del profesorado | Solo lectura | ✔ | ✔ (TAC, solo desde las listas de marcos y de horarios) | — |

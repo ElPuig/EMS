@@ -14,7 +14,7 @@ Cada membre del personal d'administració i serveis (PAS) pot tenir el seu propi
 
 - Períodes d'estiu: **Comunitat Educativa → Configuració → Horaris → Períodes d'estiu**
 - L'horari d'una persona del PAS: **Comunitat Educativa → PAS → [obrir la persona] → pestanya Horari**
-- Plantilles del PAS: **Comunitat Educativa → Configuració → Horaris → Plantilles del PAS**
+- Plantilles del PAS: **Comunitat Educativa → Configuració → Horaris → Marcs horaris**
 - El vostre propi horari: el vostre avatar, a dalt a la dreta → **El meu perfil** → pestanya **Horari**
 
 ---
@@ -71,11 +71,11 @@ El botó **PDF** imprimeix l'horari, amb les dues setmanes.
 
 Una plantilla és un horari del PAS que no fa ningú i que serveix de punt de partida per a **Nou**.
 
-1. Aneu a **Comunitat Educativa → Configuració → Horaris → Plantilles del PAS** i feu clic a **Nou**.
-2. Poseu-li un nom: creat des d'aquesta llista, ja és un horari del PAS (**Horari del PAS** marcat).
-3. Afegiu-ne els blocs a la pestanya **Horari Laboral**, cadascun amb la seva **Temporada** (hivern o estiu), i deseu.
+Les plantilles del PAS i els marcs horaris del professorat comparteixen una sola llista, **Marcs horaris**. S'obre amb el filtre **Personal d'administració i serveis** aplicat, de manera que només hi veieu les plantilles del PAS; traieu el filtre (o trieu **Professors**) per consultar els marcs del professorat, que no podeu canviar.
 
-Els marcs horaris del professorat són a **Marcs horaris**: la secretaria els pot consultar, però no canviar.
+1. Aneu a **Comunitat Educativa → Configuració → Horaris → Marcs horaris** i feu clic a **Nou**.
+2. Poseu-li un nom: ja és un horari del PAS (**Horari del PAS** marcat).
+3. Afegiu-ne els blocs a la pestanya **Horari Laboral**, cadascun amb la seva **Temporada** (hivern o estiu), i deseu.
 
 ---
 
@@ -91,5 +91,5 @@ A **El meu perfil**, la pestanya **Horari** mostra les seves setmanes d'hivern i
 |---|---|---|---|---|
 | Períodes d'estiu | ✔ | ✔ | — | — |
 | Horaris del PAS | ✔ | ✔ | Només lectura | El seu, només lectura |
-| Plantilles del PAS | ✔ | ✔ | — | — |
+| Plantilles del PAS | ✔ | ✔ | Només lectura | — |
 | Horaris i marcs horaris del professorat | Només lectura | ✔ | ✔ (TAC, només des de les llistes de marcs i d'horaris) | — |

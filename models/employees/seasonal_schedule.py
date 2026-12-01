@@ -75,6 +75,23 @@ class EmsSeasonalCalendar(models.Model):
         for calendar in self:
             calendar.has_summer_blocks = 'summer' in calendar.attendance_ids.mapped('schedule_season')
 
+    @api.model
+    def action_open_schedule_frameworks(self):
+        """The schedule frameworks list (Configuration > Schedules), filtered on what the user
+        works with: the staff's templates for whoever may only change those (the Secretary, whose
+        new templates are staff ones), the teachers' frameworks for everybody else; nothing for
+        whoever changes both (the Director, the administrator)."""
+        action = self.env['ir.actions.act_window']._for_xml_id('ems.action_schedule_frameworks_tree')
+        user = self.env.user
+        staff_only = user._ems_manages_asp_schedules() and not user._ems_edits_teacher_schedules()
+        context = {'default_is_framework': True}
+        if staff_only:
+            context.update(search_default_staff_schedules=1, default_is_asp_schedule=True)
+        elif not user._ems_manages_asp_schedules():
+            context['search_default_teacher_schedules'] = 1
+        action['context'] = context
+        return action
+
     # --- Odoo's own computations, made aware of the season ----------------------------------
 
     def _attendance_intervals_batch(self, start_dt, end_dt, resources=None, domain=None, tz=None, lunch=False):

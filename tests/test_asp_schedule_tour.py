@@ -50,3 +50,15 @@ class TestAspScheduleTour(HttpCase):
                         login=self.secretary.login)
 
         self.assertEqual(self.env['ems.summer_period'].search([]).mapped('date_to'), [date(2031, 9, 5)])
+
+    def test_secretary_opens_the_schedule_frameworks(self):
+        """Configuration > Schedules > Schedule frameworks: one list for both kinds, which opens on
+        the staff's templates for the Secretary (a server action deciding by role, which the
+        role-smoke crawlers don't open)."""
+        Calendar = self.env['resource.calendar']
+        Calendar.create({'name': 'ASP Tour Staff Template', 'is_framework': True, 'is_asp_schedule': True,
+                         'attendance_ids': []})
+        Calendar.create({'name': 'ASP Tour Teacher Framework', 'is_framework': True})
+
+        self.start_tour("/odoo/action-ems.action_server_schedule_frameworks",
+                        "ems_schedule_frameworks_secretary", login=self.secretary.login)

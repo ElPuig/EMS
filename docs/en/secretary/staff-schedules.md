@@ -14,7 +14,7 @@ Each member of the administration and services staff (ASP) can have their own we
 
 - Summer periods: **Educational Community → Configuration → Schedules → Summer periods**
 - A staff member's schedule: **Educational Community → ASP → [open the person] → Schedule tab**
-- Staff templates: **Educational Community → Configuration → Schedules → Staff templates**
+- Staff templates: **Educational Community → Configuration → Schedules → Schedule frameworks**
 - Your own schedule: your avatar, top right → **My Profile** → **Schedule** tab
 
 ---
@@ -71,11 +71,11 @@ The **PDF** button prints the schedule, with both weeks.
 
 A template is a staff schedule that nobody works, used as a starting point for **New**.
 
-1. Go to **Educational Community → Configuration → Schedules → Staff templates** and click **New**.
-2. Give it a name: created from this list, it is already a staff schedule (**Staff schedule** ticked).
-3. Add its blocks on the **Working Hours** tab, each with its **Season** (winter or summer), and save.
+Staff templates and teachers' frameworks share one list, **Schedule frameworks**. It opens with the **Administration and services staff** filter applied, so you only see the staff's templates; remove the filter (or choose **Teachers**) to consult the teachers' frameworks, which you can't change.
 
-Teachers' frameworks are under **Schedule frameworks**: the Secretary can consult them, but not change them.
+1. Go to **Educational Community → Configuration → Schedules → Schedule frameworks** and click **New**.
+2. Give it a name: it is already a staff schedule (**Staff schedule** ticked).
+3. Add its blocks on the **Working Hours** tab, each with its **Season** (winter or summer), and save.
 
 ---
 
@@ -91,5 +91,5 @@ On **My Profile**, the **Schedule** tab shows their own winter and summer weeks 
 |---|---|---|---|---|
 | Summer periods | ✔ | ✔ | — | — |
 | Staff schedules | ✔ | ✔ | Read only | Their own, read only |
-| Staff templates | ✔ | ✔ | — | — |
+| Staff templates | ✔ | ✔ | Read only | — |
 | Teachers' schedules and frameworks | Read only | ✔ | ✔ (TAC only from the frameworks and schedules lists) | — |

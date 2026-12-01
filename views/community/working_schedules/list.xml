@@ -15,6 +15,8 @@
                 <xpath expr="//field[@name='name']" position="after">
                     <field name="employee_id" optional="hide"/>
                     <field name="course_id" optional="hide"/>
+                    <!-- Issue #899: which list a template belongs to, when both are shown. -->
+                    <field name="is_asp_schedule" optional="show"/>
                 </xpath>
             </field>
         </record>

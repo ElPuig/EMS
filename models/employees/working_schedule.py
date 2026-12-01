@@ -132,7 +132,9 @@ class ems_working_schedule(models.Model):
 			if not employee:
 				continue
 			course = calendar.course_id
-			calendar.name = "%s (%s)" % (employee.name, course.name) if course else employee.name
+			# sudo: the name follows the employee for whoever renames them, even without rights
+			# over their schedule (a staff calendar, issue #899).
+			calendar.sudo().name = "%s (%s)" % (employee.name, course.name) if course else employee.name
 
 	def seed_from_framework(self, framework):
 		"""Point this calendar at 'framework' as its reference bell schedule and clear any existing
@@ -169,7 +171,7 @@ class ems_working_schedule(models.Model):
 			self.source_framework_id = source_framework_id
 
 		teacher = self.get_employee()
-		if teacher:
+		if teacher and teacher.sudo().employee_type != 'asp':
 			teacher._ems_sync_schedule_from_calendar()
 
 	def _ems_schedule_cells(self):
@@ -192,6 +194,7 @@ class ems_working_schedule(models.Model):
 			'non_teaching': block.non_teaching.id,
 			'level_id': block.level_id.id,
 			'attention_type': block.attention_type,
+			'schedule_season': block.schedule_season,
 		} for block in self.attendance_ids if block.dayofweek in ('0', '1', '2', '3', '4')]
 
 	def get_employee(self):
@@ -224,7 +227,7 @@ class ems_working_schedule(models.Model):
 		grid (issue #723)."""
 		return attendance.dayofweek, round(attendance.hour_from * 60), round(attendance.hour_to * 60)
 
-	def get_schedule_report_lines(self):
+	def get_schedule_report_lines(self, season=None):
 		"""Weekly schedule rows (one per distinct Mon-Fri period, one column per weekday) for the
 		working schedule PDF report. Unassigned slots are never stored (see apply_schedule_changes),
 		so every attendance row here is a real subject or non-teaching commitment. Each cell carries
@@ -232,9 +235,12 @@ class ems_working_schedule(models.Model):
 		always gets the same color, even across different days, to make the printed grid easier to
 		scan at a glance. A break the teacher's own calendar has no real saved row for yet is filled
 		in from 'hr.employee._get_derived_break_entries()' (level-framework-derived, see that
-		method), skipped for any slot a real entry already occupies."""
+		method), skipped for any slot a real entry already occupies. 'season' keeps only that season's
+		blocks, for a staff schedule (issue #899)."""
 		self.ensure_one()
 		weekday_entries = self.attendance_ids.filtered(lambda attendance: attendance.dayofweek in ('0', '1', '2', '3', '4'))
+		if season:
+			weekday_entries = weekday_entries.filtered(lambda attendance: attendance.schedule_season == season)
 		employee = self.get_employee()
 		if employee:
 			occupied = {self._report_slot_key(attendance) for attendance in weekday_entries}

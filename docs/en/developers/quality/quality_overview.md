@@ -90,7 +90,7 @@ link is changed from its own form. A constraint keeps a single one marked. Seede
 
 The three models inherit `ems.quality.edit.mode` (`models/quality/edit_mode.py`): a non-stored
 `edit_mode` that always loads False (True for a record being created) and, through
-`ems.quality.can.edit`, `can_edit` (`has_access('write')`, non-stored, `@api.depends_context('uid')`). Every field of their forms is `readonly="not edit_mode"`, and the header shows
+`ems.quality.can.edit` (`models/shared/can_edit_mixin.py`, shared with the working schedule form), `can_edit` (`has_access('write')`, non-stored, `@api.depends_context('uid')`). Every field of their forms is `readonly="not edit_mode"`, and the header shows
 an **Edit** button (field widget `ems_quality_edit_mode`) only when `can_edit`. Pressing it sets
 `edit_mode` on the client; saving or discarding reloads the record, so it comes back read-only. Record
 access is unchanged: this is only about not presenting every field as editable by default.

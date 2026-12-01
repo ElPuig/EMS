@@ -81,6 +81,8 @@ class ems_users(models.Model):
     # against every teacher in this dev DB. Only 'can_edit_schedule' and
     # 'schedule_attendance_ids' are genuinely new fields.
     can_edit_schedule = fields.Boolean(related="employee_id.can_edit_schedule")
+    is_asp_staff = fields.Boolean(related="employee_id.is_asp_staff")
+    has_own_schedule = fields.Boolean(related="employee_id.has_own_schedule")
     # Issue #846: My Profile's view is built as superuser (hr's res.users.get_views()), so 'groups' on
     # its Schedule tab has no effect. A role that can't read what the tab loads gets no blocks, or
     # reading them would make the whole form fail, and the tab stays hidden.
@@ -90,11 +92,13 @@ class ems_users(models.Model):
         string="Schedule", comodel_name="resource.calendar.attendance",
         compute="_compute_schedule_tab", compute_sudo=True)
 
-    @api.depends('employee_id.schedule_attendance_ids')
+    @api.depends('employee_id.schedule_attendance_ids', 'employee_id.employee_type')
     @api.depends_context('uid')
     def _compute_schedule_tab(self):
-        can_view = any(self.env.user.has_group(group) for group in SCHEDULE_TAB_GROUPS)
+        has_group = any(self.env.user.has_group(group) for group in SCHEDULE_TAB_GROUPS)
         for user in self:
+            # Issue #899: any staff member sees their own schedule, which holds only working hours.
+            can_view = has_group or (user == self.env.user and user.employee_id.employee_type == 'asp')
             user.can_view_schedule = can_view
             user.schedule_attendance_ids = user.employee_id.schedule_attendance_ids if can_view else False
 
@@ -106,7 +110,7 @@ class ems_users(models.Model):
     def SELF_READABLE_FIELDS(self):
         return super().SELF_READABLE_FIELDS + [
             'image_disabled', 'resource_calendar_id', 'can_edit_schedule', 'can_view_schedule',
-            'schedule_attendance_ids',
+            'schedule_attendance_ids', 'is_asp_staff', 'has_own_schedule',
         ]
 
     def write(self, vals):

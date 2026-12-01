@@ -31,6 +31,7 @@ This section contains the manuals for **administrators**.
 - [Attendance Statuses: Managing the Passlist Options](attendance-status.md) — Adding, reordering or retiring the statuses teachers can pick from in the roll-call view.
 - [Justification Reasons](attendance-justification-reasons.md) — The reasons tutors pick when justifying absences: order, default, details and full-day reasons.
 - [Teacher Working Schedules & Schedule Frameworks](working-schedules.md) — Setting up bell-schedule templates, the default framework, and editing/importing a teacher's weekly schedule.
+- [Administration and services staff schedules (winter and summer)](../secretary/staff-schedules.md) — Summer periods, staff winter and summer hours and staff templates (shared manual with the Secretariat).
 - [Task Assignment: Who Handles the Tasks EMS Creates](task-assignment.md) — Choosing who reviews the documents students upload and the comments families write, independently of roles and permissions.
 - [Groups](groups.md) — Creating and managing Main/Reinforcement groups, tutors, delegates and switching group type.
 - [A Group's Weekly Schedule](group-schedule.md) — Viewing a group's aggregated timetable (subjects, teachers, classrooms, breaks) and exporting it to PDF.

@@ -411,6 +411,10 @@
                     <attribute name="invisible">1</attribute>
                 </xpath>
 
+                <xpath expr="//notebook" position="before">
+                    <field name="is_asp_staff" invisible="1"/>
+                </xpath>
+
                 <xpath expr="//notebook" position="inside">
                     <!-- Issue #846: only the roles that can read what this tab loads (groups, subjects, rooms...).
                          Without them the whole form fails with an access error. -->
@@ -434,6 +438,36 @@
                                 <field name="space_id"/>
                                 <field name="level_id"/>
                                 <field name="attention_type"/>
+                                <field name="schedule_season"/>
+                            </list>
+                        </field>
+                    </page>
+
+                    <!-- Issue #899: the same tab for the administration and services staff, whose
+                         schedule is just their winter and summer hours. -->
+                    <page string="Schedule" name="asp_schedule" invisible="not is_asp_staff"
+                          groups="ems.group_teacher,ems.group_secretary,ems.group_asp_schedule_manager">
+                        <field name="resource_calendar_id" invisible="1"/>
+                        <field name="can_edit_schedule" invisible="1"/>
+                        <field name="has_own_schedule" invisible="1"/>
+                        <field name="schedule_attendance_ids" widget="asp_schedule_grid" nolabel="1">
+                            <list limit="200">
+                                <field name="name"/>
+                                <field name="dayofweek"/>
+                                <field name="hour_from"/>
+                                <field name="hour_to"/>
+                                <field name="day_period"/>
+                                <field name="subject_id"/>
+                                <field name="topic"/>
+                                <field name="group_ids"/>
+                                <field name="non_teaching"/>
+                                <field name="non_teaching_is_break"/>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="space_id"/>
+                                <field name="level_id"/>
+                                <field name="attention_type"/>
+                                <field name="schedule_season"/>
                             </list>
                         </field>
                     </page>
@@ -473,6 +507,9 @@
                      My Profile screen (user_profile_form.xml). -->
                 <xpath expr="//notebook/page[1]" position="before">
                     <xpath expr="//page[@name='schedule']" position="move"/>
+                </xpath>
+                <xpath expr="//page[@name='schedule']" position="after">
+                    <xpath expr="//page[@name='asp_schedule']" position="move"/>
                 </xpath>
             </field>
         </record>  

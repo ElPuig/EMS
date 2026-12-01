@@ -21,7 +21,7 @@ Gestiona el horario semanal de cada docente desde su propia ficha de empleado, y
 
 ## Acceso
 
-- Marcos horarios: **Configuración → Profesorado → Marcos horarios**
+- Marcos horarios: **Configuración → Horarios → Marcos horarios**
 - Ajuste del marco predeterminado: **Configuración → Empleados → "Marco horario predeterminado"**
 - El horario de un docente: **Empleados → [abrir el docente] → pestaña Horario**
 - Importación de horarios desde un archivo: **Configuración → Profesorado → Horarios de trabajo** → menú ⚙️ (engranaje) → **Importar datos del planificador (XML)**
@@ -32,7 +32,7 @@ Gestiona el horario semanal de cada docente desde su propia ficha de empleado, y
 
 ## Configurar un marco horario
 
-1. Ve a **Configuración → Profesorado → Marcos horarios** y crea uno nuevo (o abre uno existente).
+1. Ve a **Configuración → Horarios → Marcos horarios** y crea uno nuevo (o abre uno existente).
 2. Establece su **Nombre** y, si es específico de un nivel de estudios, su **Nivel**.
 3. Añade sus franjas semanales en las líneas de asistencia de abajo: día, hora de inicio/fin y, opcionalmente, un nombre. Usa horas exactas — las franjas no necesitan estar alineadas a la hora en punto (p. ej. `10:25–11:25`).
 4. Para los patios y las reuniones de coordinación, usa el campo **no lectiva** de esa línea (p. ej. "Patio", "Reunión de coordinación") en lugar de dejarla en blanco — son compromisos reales que heredará cualquier docente que siga ese marco.
@@ -67,7 +67,7 @@ Este campo es obligatorio — el módulo trae un marco predeterminado genérico 
 
 La lista de motivos no lectivos (Patio, Guardia, Reunión de coordinación...) que se muestra allí donde una franja no es una asignatura es configurable, así que puedes añadir uno nuevo tú mismo si el planificador externo de tu centro empieza a enviar un código que EMS todavía no conoce — sin necesidad de ningún desarrollador.
 
-1. Ve a **Configuración → Profesorado → Tipos de hora no lectiva**.
+1. Ve a **Configuración → Horarios → Tipos de hora no lectiva**.
 2. Haz clic en **Nuevo**, establece un **Código** corto (debe coincidir exactamente con el que usa el planificador externo para esa actividad) y un **Nombre** (lo que verán los docentes y los informes).
 3. Opcionalmente, márcalo como **Es un descanso** (se descarta por completo del resumen de horas semanales, igual que el patio) o **Siempre es un compromiso de horario fijo** (siempre se cuenta en la columna "Otras horas en horario fijo", como una guardia).
    Si es una guardia, marca **Es una guardia** (aparece en el cuadrante de guardias) y, si quien la hace puede ir a cubrir clases y otras guardias, también **Guardia ordinaria**. Déjala desmarcada en una guardia que es un puesto fijo, como la de WC o la de patio: a quien la hace no se le envía a cubrir nada, y cuando falta, su guardia es la que hay que cubrir.
@@ -277,6 +277,16 @@ Una vez creado, un grupo de refuerzo se utiliza en el horario de un docente exac
 
 ---
 
+## Horarios del personal de administración y servicios
+
+El personal de administración y servicios (PAS) tiene su propio tipo de horario: solo horas de trabajo, con una semana de invierno y una de verano, que se aplica los días de los **periodos de verano** del centro (**Configuración → Horarios → Periodos de verano**). El secretario o la secretaria, el director o la directora y el administrador los configuran desde la pestaña **Horario** de la ficha de cada persona del PAS; el procedimiento completo está en [Horarios del personal de administración y servicios](../secretary/staff-schedules.md).
+
+- Las plantillas de horario del PAS son marcos horarios con **Destinatario** en **Personal de administración y servicios**, en la misma lista **Marcos horarios**; en lugar de la pestaña **Horas laborables**, su formulario tiene una pestaña **Invierno** y otra pestaña **Verano**, cada una solo con el día y las horas. Una nueva empieza con la semana tipo del PAS (37,5 horas, de 8:00 a 15:30 de lunes a viernes, igual en invierno y en verano), también cuando se cambia el **Destinatario** de un marco que se está creando. Los filtros **Profesores** y **Personal de administración y servicios** de la lista las separan, y la lista se abre filtrada según con qué trabaja cada uno: las plantillas del PAS para la secretaría, los marcos del profesorado para el resto, y ambos para la dirección y el administrador. Solo el director o la directora y el administrador pueden cambiar el **Destinatario**. El formulario solo muestra lo que usa EMS: las horas flexibles, la zona horaria (siempre la del centro) y el calendario de dos semanas quedan ocultos.
+- Cada bloque de un horario del PAS tiene el tipo de hora no lectiva **Jornada laboral** (código `WD`), que se rellena automáticamente. Nunca se ofrece en el horario de un docente.
+- El jefe de departamento, el jefe de estudios y el equipo TAC pueden consultar los horarios del PAS, pero no cambiarlos; la secretaría puede consultar los horarios y los marcos horarios del profesorado, pero no cambiarlos. Los formularios se abren solo de lectura para quien no los puede guardar.
+
+---
+
 ## Imprimir la declaración horaria oficial
 
 EMS imprime la declaración horaria del Departament d'Educació i FP ("Horari professor/a", de los *Annexos Dades anuals*) lista para firmar, siempre en catalán, una página por docente. La pueden imprimir los jefes de estudios y los jefes de estudios adjuntos, la dirección y los administradores:
@@ -300,7 +310,7 @@ Solo los grupos principales tienen una (sus desdobles y optativas ya salen dentr
 - Una clase cuenta en la fila del **nivel** de su grupo: el **Código en la declaración horaria** del nivel (**Comunidad Educativa → Configuración → Currículum → Niveles**). EMS lo fija para los niveles oficiales (ESO, BTX, CFGB, CFGM, CFGS, EFPS, PFI), tal como lo define el Departament, y por eso no se puede cambiar en el formulario. Un desdoble o una optativa sin nivel propio toma el nivel de sus grupos principales. Un nivel sin código (por ejemplo, uno creado por el centro) va a *Altres*.
 - Una tutoría (una asignatura de tutoría, o un tipo no lectivo con el código de tutoría: por defecto *Tutoría*) cuenta en T-ESO, T-BAT o T-FP (o PFI) según el nivel del grupo tutorizado. Si el docente no es tutor de ningún grupo, según el nivel donde da más horas de clase. Un bloque de tutoría también puede indicar su propio **Nivel** en la tarjeta de la pestaña Horario y entonces cuenta en la fila de ese nivel, sea cual sea la tutoría o la docencia del docente.
 - Un tipo no lectivo con el código **Nivel o tutoría** (por defecto *Atención al alumnado*) encuentra su nivel de la misma manera, y el **tipo de atención** de cada bloque indica dónde cuenta: como **Soporte** (la opción por defecto), en la fila propia de ese nivel (ESO, BAT, CFGM...) o en *Altres* si no se puede deducir ningún nivel; como **Tutoría**, en la fila de tutoría de ese nivel. No añade ninguna fila al cuadro resumen.
-- Cualquier otra hora no lectiva cuenta en la fila elegida en el **Código en la declaración horaria** de su tipo (**Configuración → Profesorado → Tipos de hora no lectiva**); vacío significa que no se declara.
+- Cualquier otra hora no lectiva cuenta en la fila elegida en el **Código en la declaración horaria** de su tipo (**Configuración → Horarios → Tipos de hora no lectiva**); vacío significa que no se declara.
 - Las reducciones lectivas solo aparecen como horas, en "Si disposeu de reducció de jornada", y se suman al TOTAL de lectivas.
 
 ![El código en la declaración horaria en el formulario de un nivel](../../assets/admin/admin-declaracio-horaria-nivell.png)

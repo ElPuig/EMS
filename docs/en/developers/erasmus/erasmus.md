@@ -366,10 +366,10 @@ _ems_call_action`, an action narrowed to the call): Applications, Ranking, Inter
 or Plan ratings (staff), Resolutions, Claims, Place offers and Mobilities. Interviews and Plan
 ratings have no menu entry: they are only reached from their call.
 
-`session_info` (`models/erasmus/ir_http.py`) gives a member of the Erasmus team who is not a teacher the
-calls (`action_erasmus_call`) as home when theirs is still the roll call every new account copies
-from `base.default_user`, which they cannot open (`_ems_erasmus_home_action`); a home chosen on
-purpose is kept.
+`session_info` (`models/shared/ir_http.py`, `_ems_home_action`) gives a member of the Erasmus team who
+is not a teacher the calls (`action_erasmus_call`) as home when theirs is still the roll call every
+new account copies from `base.default_user`, which they cannot open; anybody else who is not a
+teacher gets Discuss (issue #899); a home chosen on purpose is kept.
 
 A new call shows its defaults before it is saved: `default_get()` and the `audience` onchange (on an
 unsaved call) fill them from `_ems_audience_defaults()`, the same dict `create()` uses for whatever

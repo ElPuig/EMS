@@ -1459,6 +1459,7 @@ msgstr "Icono de tipo de actividad"
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_recipient_add_student_popup
 #: code:addons/ems/static/src/js/backend/record_cards_field.js:0
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 msgid "Add"
 msgstr "Añadir"
 
@@ -1664,6 +1665,7 @@ msgstr "Marco horario predeterminado"
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0 code:addons/ems/static/src/xml/backend/schedule_grid_readonly_field.xml:0 model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form
 #: code:addons/ems/static/src/xml/backend/quality_document_fields.xml:0
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 msgid "Edit"
 msgstr "Editar"
 
@@ -1684,6 +1686,7 @@ msgstr "Cargar"
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_authorization_list
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_list
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_list
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 msgid "New"
 msgstr "Nuevo"
 
@@ -1695,6 +1698,7 @@ msgstr "Eliminar franja"
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_schedule_frameworks_tree
+#: model:ir.actions.server,name:ems.action_server_schedule_frameworks
 msgid "Schedule Frameworks"
 msgstr "Marcos horarios"
 
@@ -2448,6 +2452,7 @@ msgstr "Puede cancelarse"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_quality_can_edit__can_edit
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_edit_mode__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_procedure__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_process__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__can_edit
@@ -2510,6 +2515,7 @@ msgstr "Puede editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_enrollment_study_change_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_answer_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -3254,6 +3260,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_summer_period__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3440,6 +3447,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_summer_period__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -3956,6 +3964,7 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_summer_period__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5614,6 +5623,7 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__id
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__id
+#: model:ir.model.fields,field_description:ems.field_ems_summer_period__id
 msgid "ID"
 msgstr "ID"
 
@@ -6402,6 +6412,7 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_summer_period__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -6588,6 +6599,7 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_summer_period__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -8959,6 +8971,7 @@ msgstr "Sábado"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_bank_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_walkout_levels_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 msgid "Save"
 msgstr "Guardar"
 
@@ -10144,6 +10157,7 @@ msgstr "Derechos de acceso del profesor."
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_employee_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__teacher_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__teacher_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__teachers model:ir.ui.menu,name:ems.menu_community_config_teachers model:ir.ui.menu,name:ems.menu_teachers
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_search_ems
 msgid "Teachers"
 msgstr "Profesores"
 
@@ -10699,6 +10713,7 @@ msgstr "Tutorías"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_payment_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_satisfaction_list
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_type_id
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
 msgid "Type"
 msgstr "Tipo"
 
@@ -14024,6 +14039,7 @@ msgstr "Asignatura → Docente(s)"
 #: code:addons/ems/static/src/xml/backend/schedule_grid_readonly_field.xml:0 code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0 code:addons/ems/static/src/xml/backend/guard_duty_board_field.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_minute__pdf_attachment_id model:ir.model.fields,field_description:ems.field_ems_signed_record__pdf_attachment_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_form
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 msgid "PDF"
 msgstr "PDF"
 
@@ -16050,6 +16066,7 @@ msgstr ""
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 msgid "Remove card"
 msgstr "Eliminar tarjeta"
 
@@ -23112,6 +23129,7 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_can_edit__can_edit
+#: model:ir.model.fields,help:ems.field_resource_calendar__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_document__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_edit_mode__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_procedure__can_edit
@@ -48726,6 +48744,7 @@ msgstr "Subvención"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_support_rate_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_to_validate_list
+#: model:ir.model.fields,field_description:ems.field_ems_summer_period__date_from
 msgid "From"
 msgstr "Desde"
 
@@ -48886,6 +48905,7 @@ msgstr "Equipo y participante"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_to_validate_list
+#: model:ir.model.fields,field_description:ems.field_ems_summer_period__date_to
 msgid "To"
 msgstr "Hasta"
 
@@ -59068,3 +59088,217 @@ msgstr "quitado de %s"
 #: code:addons/ems/models/shared/google_workspace_mixin.py:0
 msgid "Google answers the same for a group that does not exist and for one this account may not manage."
 msgstr "Google responde igual para un grupo que no existe y para uno que esta cuenta no puede gestionar."
+#: model:ir.model.fields,help:ems.field_resource_calendar__is_asp_schedule
+msgid "A schedule or schedule template of the administration and services staff, with winter and summer hours."
+msgstr "Un horario o una plantilla de horario del personal de administración y servicios, con horas de invierno y de verano."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_summer_period_dates_order
+msgid "A summer period can't end before it starts."
+msgstr "Un periodo de verano no puede terminar antes de empezar."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_summer_period_list
+msgid "Add the first summer period"
+msgstr "Añada el primer periodo de verano"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__is_asp_staff
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__is_asp_staff
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__is_asp_staff
+#: model:ir.model.fields,field_description:ems.field_res_users__is_asp_staff
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_search_ems
+#: model:ir.model.fields.selection,name:ems.selection__resource_calendar__schedule_audience__staff
+msgid "Administration and services staff"
+msgstr "Personal de administración y servicios"
+
+#. module: ems
+#: model:res.groups,comment:ems.group_asp_schedule_manager
+msgid "Can change the administration and services staff's schedules and summer periods."
+msgstr "Puede cambiar los horarios del personal de administración y servicios y los periodos de verano."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/asp_schedule_grid_field.js:0
+msgid "Copy from a colleague"
+msgstr "Copiar de otra persona"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
+msgid "Copy winter to summer"
+msgstr "Copiar el invierno al verano"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__has_own_schedule
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__has_own_schedule
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__has_own_schedule
+#: model:ir.model.fields,field_description:ems.field_res_users__has_own_schedule
+msgid "Has own schedule"
+msgstr "Tiene horario propio"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__has_summer_blocks
+msgid "Has summer hours"
+msgstr "Tiene horario de verano"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
+msgid "No schedule of their own yet: the centre's default one applies."
+msgstr "Todavía no tiene horario propio: se le aplica el predeterminado del centro."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_summer_period_list
+msgid "On these days the staff work their summer hours; the rest of the year, their winter ones."
+msgstr "Estos días el personal hace el horario de verano; el resto del año, el de invierno."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/seasonal_schedule.py:0
+#: code:addons/ems/models/employees/seasonal_schedule.py:0
+msgid "Only a staff schedule can have summer hours, and never a class."
+msgstr "Solo un horario del personal de administración y servicios puede tener horario de verano, y nunca una clase."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/seasonal_schedule.py:0
+#: code:addons/ems/models/employees/seasonal_schedule.py:0
+msgid "Only administration and services staff have a staff schedule."
+msgstr "Solo el personal de administración y servicios tiene este tipo de horario."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/seasonal_schedule.py:0
+#: code:addons/ems/models/employees/seasonal_schedule.py:0
+msgid "Only the Secretary, the Director and the administrator can change a staff schedule."
+msgstr "Solo el secretario, el director y el administrador pueden cambiar un horario del personal de administración y servicios."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar_attendance__schedule_season
+msgid "Season"
+msgstr "Temporada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__is_asp_schedule
+msgid "Staff schedule"
+msgstr "Horario del PAS"
+
+#. module: ems
+#: model:res.groups,name:ems.group_asp_schedule_manager
+msgid "Staff schedules manager"
+msgstr "Gestión de horarios del PAS"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/asp_schedule_grid_field.js:0
+msgid "Staff templates"
+msgstr "Plantillas del PAS"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/asp_schedule_grid_field.js:0
+#: model:ir.model.fields.selection,name:ems.selection__resource_calendar_attendance__schedule_season__summer
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__summer_attendance_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
+msgid "Summer"
+msgstr "Verano"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
+msgid "Summer hours apply on the days inside a summer period. Without any, the winter ones apply all year."
+msgstr "El horario de verano se aplica los días de un periodo de verano. Si no lo hay, se aplica el de invierno todo el año."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_summer_period
+msgid "Summer period: the days the staff's summer working schedule applies."
+msgstr "Periodo de verano: los días en que se aplica el horario de verano del personal."
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_summer_period_list
+#: model:ir.ui.menu,name:ems.menu_summer_periods
+msgid "Summer periods"
+msgstr "Periodos de verano"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_working_schedule
+msgid "Summer:"
+msgstr "Verano:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/summer_period.py:0
+#: code:addons/ems/models/employees/summer_period.py:0
+msgid "The summer period %s overlaps another one."
+msgstr "El periodo de verano %s se solapa con otro."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/asp_schedule_grid_field.js:0
+#: model:ir.model.fields.selection,name:ems.selection__resource_calendar_attendance__schedule_season__winter
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__winter_attendance_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
+msgid "Winter"
+msgstr "Invierno"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_working_schedule
+msgid "Winter:"
+msgstr "Invierno:"
+
+#. module: ems
+#: model:ems.non_teaching_type,name:ems.non_teaching_work
+msgid "Working day"
+msgstr "Jornada laboral"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_working_schedule
+msgid "h per week"
+msgstr "h semanales"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
+msgid "h)"
+msgstr "h)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_non_teaching_type__is_staff_work
+msgid "Staff working hours"
+msgstr "Horas de trabajo del PAS"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_non_teaching_type__is_staff_work
+msgid "Working hours of an administration and services employee: never offered on a teacher's schedule."
+msgstr "Horas de trabajo de un miembro del personal de administración y servicios: nunca se ofrece en el horario de un docente."
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_community_config_schedules
+msgid "Schedules"
+msgstr "Horarios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__can_switch_asp_schedule
+msgid "Can switch the staff schedule flag"
+msgstr "Puede cambiar la marca de horario del PAS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__schedule_audience
+msgid "Applies to"
+msgstr "Destinatario"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__resource_calendar__schedule_audience__teachers
+msgid "Teaching staff"
+msgstr "Profesorado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
+msgid "Working time"
+msgstr "Jornada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__full_time_required_hours
+msgid "Full-time hours"
+msgstr "Jornada completa"

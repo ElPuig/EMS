@@ -1,3 +1,5 @@
+from . import test_asp_schedule
+from . import test_asp_schedule_tour
 from . import test_absence
 from . import test_absence_tour
 from . import test_absence_detection

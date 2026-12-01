@@ -17,6 +17,10 @@
                 </field>
                 <filter name="inactive" position="after">
                     <separator/>
+                    <!-- Issue #899: teachers' schedules and frameworks, or the staff's (ASP). -->
+                    <filter string="Teachers" name="teacher_schedules" domain="[('is_asp_schedule', '=', False)]"/>
+                    <filter string="Administration and services staff" name="staff_schedules" domain="[('is_asp_schedule', '=', True)]"/>
+                    <separator/>
                     <filter string="Course" name="group_by_course" context="{'group_by': 'course_id'}"/>
                 </filter>
             </field>

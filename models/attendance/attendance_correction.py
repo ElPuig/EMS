@@ -157,8 +157,8 @@ class ems_attendance_correction(models.Model):
         if not calendar:
             return False
         reference = attendance.check_in or fields.Datetime.now()
-        weekday = str(self.utc_datetime_to_local(reference).weekday())
-        lines = calendar.attendance_ids.filtered(lambda line: line.dayofweek == weekday)
+        day = self.utc_datetime_to_local(reference).date()
+        lines = calendar._ems_blocks_on(day).filtered(lambda line: line.dayofweek == str(day.weekday()))
         if not lines:
             return False
         return min(lines.mapped("hour_from")) if kind == "check_in" else max(lines.mapped("hour_to"))

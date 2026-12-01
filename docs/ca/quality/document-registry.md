@@ -18,7 +18,7 @@ direcció, a més, la poden canviar.
 Cada procés, procediment i document s'obre **només en lectura**. Per canviar-lo (coordinació de
 qualitat i direcció):
 
-1. Feu clic a **Edita** a la capçalera. Els camps es poden modificar.
+1. Feu clic a **Modificar** a la capçalera. Els camps es poden modificar.
 2. Feu els canvis i deseu (icona del núvol), o descarteu-los (icona de la creu).
 
 En desar o descartar, el registre torna a quedar només en lectura.
@@ -32,13 +32,13 @@ Obriu un procés per veure, a les seves pestanyes:
 
 - **Document** — la fitxa del procés, que es mostra dins de la pantalla. **Obre el document** l'obre a
   Google en una pestanya nova, per editar-la allà.
-- **Procediments** i **Documents** — el que depèn del procés. Amb **Edita** els podeu afegir o canviar des
+- **Procediments** i **Documents** — el que depèn del procés. Amb **Modificar** els podeu afegir o canviar des
   d'allà mateix.
 
 Per anar a un dels seus procediments o documents, feu clic a la seva fila: s'obre a la seva pròpia fitxa, i les molles de pa us tornen al procés. Cada procés, procediment i document s'obre a
 la pestanya **Document**.
 
-L'enllaç de la fitxa del procés es posa amb **Edita**, al camp **Enllaç**.
+L'enllaç de la fitxa del procés es posa amb **Modificar**, al camp **Enllaç**.
 
 ## Procediments
 

@@ -172,7 +172,7 @@ class ems_company(models.Model):
         help="The course new enrollments are created for. Keeps ems.course.is_enrollment_default "
              "in sync, the same way current_course_id keeps is_current.")
     default_schedule_framework_id = fields.Many2one(
-        comodel_name="resource.calendar", domain="[('is_framework', '=', True)]", required=True,
+        comodel_name="resource.calendar", domain="[('is_framework', '=', True), ('is_asp_schedule', '=', False)]", required=True,
         default=lambda self: self.env.ref('ems.schedule_framework_default', raise_if_not_found=False))
 
     director_id = fields.Many2one(

@@ -45,7 +45,7 @@ En obrir el menú es mostra una llista de tots els estudis ordenada per codi. Ca
 ## Editar un estudi
 
 1. Obre l'estudi des de la llista.
-2. Fes clic sobre qualsevol camp per editar-lo en línia, o fes clic a **Edita** si és necessari.
+2. Fes clic sobre qualsevol camp per editar-lo en línia, o fes clic a **Modificar** si cal.
 3. Fes els canvis necessaris.
 4. Fes clic a **Desa**.
 

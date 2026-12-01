@@ -247,7 +247,7 @@ fix needed.
 
 ## Schedule frameworks & the default-framework setting
 
-A **framework** is just a `resource.calendar` with `is_framework=True` and an optional `level_id` — reusing the model rather than inventing a parallel one. Frameworks are managed like any other working schedule (**Configuration → Teachers → Schedule frameworks**, `views/community/working_schedules/menu.xml`), editing their `attendance_ids` with the same base Odoo list Odoo already ships for `resource.calendar`.
+A **framework** is just a `resource.calendar` with `is_framework=True` and an optional `level_id` — reusing the model rather than inventing a parallel one. Frameworks are managed like any other working schedule (**Configuration → Schedules → Schedule frameworks**, `views/community/working_schedules/menu.xml`), editing their `attendance_ids` with the same base Odoo list Odoo already ships for `resource.calendar`.
 
 `res.company.default_schedule_framework_id` (`models/settings/company.py`, required, domain `is_framework=True`) is the framework every new teacher is seeded from. Exposed in **Settings → Employees** as `res.config.settings.schedule_framework_id` — note the settings-side field can't be named `default_*`, since `res.config.settings` treats that prefix as a special "set an `ir.default` value" field (requiring a `default_model` attribute), not a plain related field.
 
@@ -1824,6 +1824,63 @@ A reinforcement group still appears in a teacher's schedule exactly like a main 
 - `get_schedule_hours_summary()` can't bucket a reinforcement group's teaching hours by `level_id` (there isn't one) — it buckets by the group itself instead, so those hours still show up as their own row in the "Weekly teaching hours" column.
 
 Student membership in a reinforcement group is via `ems.enrollment` (`group_id` pointing at the reinforcement group, same mechanism as any other group's per-subject enrollment — see [`group.md`](../contacts/group.md)'s "`reinforcement_student_ids` removed" note) — it does not touch `res.partner.main_group_id`, which keeps pointing at the student's real group.
+
+## Staff (ASP) schedules: winter and summer (issue #899)
+
+An administration and services employee (`employee_type = 'asp'`) has a personal calendar whose blocks are plain working hours, in one of two seasons. Code: `models/employees/seasonal_schedule.py` and `summer_period.py`.
+
+```mermaid
+graph TD
+    P["ems.summer_period (date_from, date_to)"] -.read by date.-> C
+    C["resource.calendar, is_asp_schedule"] -->|attendance_ids| A["resource.calendar.attendance, schedule_season = winter / summer"]
+    E["hr.employee (asp)"] -->|resource_calendar_id| C
+    T["resource.calendar, is_framework + is_asp_schedule (staff template)"] -->|source_framework_id| C
+```
+
+- **Blocks hold a season, never dates.** Summer is every day inside an `ems.summer_period` (one list for the whole centre, a new range each year, past ones kept as history; ranges can't overlap); winter is every other day. A calendar without summer blocks keeps its winter ones all year. Core's `date_from`/`date_to` stay what they were (the teachers' date-split blocks below).
+- Only a staff calendar can hold summer blocks, and a summer block never has a subject (`_check_summer_block`): attendance templates know nothing about seasons.
+- **Why not copy the period's dates onto each block:** core filters blocks by their own dates, but a block holds a single range and every new year would rewrite it, reinterpreting past days.
+- **Why not OCA's `hr_employee_calendar_planning`:** it plans calendars per employee by date ranges and builds the result by copying those dates onto the blocks (the approach above, ruled out), and it would need a planning line per staff member every year instead of one centre-wide summer period. Odoo itself has no seasonal schedule (only the two-week calendar).
+
+### Core methods made aware of the season
+
+| Method | Behaviour with `has_summer_blocks` (otherwise untouched) |
+|---|---|
+| `resource.calendar._attendance_intervals_batch` | winter intervals minus the summer periods, plus summer intervals inside them. Every working-time computation goes through it: expected hours, absences, automatic check-out, detected absences, presence, daily summary |
+| `resource.calendar._check_overlap` | checked per season |
+| `resource.calendar._get_global_attendances` | winter only, so `hours_per_day` doesn't add both seasons up |
+| `hr.leave._get_hour_from_to` | the hours of the season of the first and last day |
+
+Code reading blocks directly uses `calendar._ems_blocks_on(day)` (the correction request's proposed times) or a season argument (`get_schedule_report_lines(season)`, `get_schedule_season_hours()`). Staff calendars are left out of the guard duty board and of the teachers' derived breaks.
+
+**Efficiency (estimated from the algorithm, measured figures in the issue's changelog):** a calendar without summer blocks costs one stored boolean read. One with them runs core's computation twice (one block query each) over the ranges of `ems.summer_period`, cached with `ormcache`.
+
+### Home page
+
+A staff member is not a teacher, so the roll call every new account gets as its home (copied from `base.default_user`) would give them an access error on logging in: `ir.http._ems_home_action` (`models/shared/ir_http.py`) sends anybody who is not a teacher, and whose home is still the roll call, to Discuss (the Erasmus+ team to its calls). A home chosen on purpose is kept. A stopgap until the default home is configurable per type of user (issue #909).
+
+### Saving
+
+The Schedule tab calls `hr.employee.ems_apply_asp_schedule(cells, source_framework_id)` with both seasons at once; a cell only needs day, hours and season (the type `ems.non_teaching_work` and `day_period` are filled in). That type carries `is_staff_work = True`, set by its data row, and a teacher's Schedule tab leaves out every type with it from the card's dropdown. The personal calendar is created on that first save, without a course: until then the person stays on the calendar they had, so nothing changes for anybody who isn't given a schedule. `apply_schedule_changes()` skips the teaching sync for staff.
+
+The calendar form (`views/community/working_schedules/form.xml`) is organised in two titled blocks, **Type** (`schedule_audience`, a radio "Applies to": teaching staff / administration and services staff, non-stored, computed from `is_asp_schedule` with an inverse, so rules, filters and code keep reading the boolean; `level_id` for teachers' frameworks) and **Working time** (`full_time_required_hours`, relabelled "Full-time hours", and the computed average per day). Flexible hours, the timezone (always the company's), the two-week switch buttons and, on a framework, the Work Resources button are hidden: no calendar uses them. On a staff member's Schedule tab, **New** loads both seasons of the source (template or colleague) as they are; a source without summer blocks leaves the summer empty (the **Copy winter to summer** button fills it). A staff schedule replaces the Working Hours tab with a **Winter** and a **Summer** tab, `winter_attendance_ids` / `summer_attendance_ids` (one2many over the same lines with a season domain and a `default_schedule_season` field context, which the ORM applies to its own creates too), each showing only day and hours; `resource.calendar.attendance.create` fills in the name and the day period for staff lines. Writing one season's field on a record being created marks the lines' `calendar_id` as modified, which drops the other season's lines from the form's cache (`fields._X2many.write_new`), so `_onchange_schedule_audience` writes winter, then summer, and puts the winter lines back in the cache. Each kind saves only its own list: `attendance_ids` is readonly on a staff schedule and the season tabs on a teachers' one, because the form puts a line added in a tab in the whole list too and would save it twice; and `create` gives a staff calendar created without `attendance_ids` an empty list, or Odoo's `default_get` would add the company's (teachers') periods. `default_get` sets `schedule_audience` only when `is_asp_schedule` itself takes its default, so a create that gives the flag isn't overwritten by the inverse.
+
+Teachers' frameworks and staff templates share one list (`action_schedule_frameworks_tree`, domain `is_framework`), told apart by `is_asp_schedule` (a list column and the search filters `teacher_schedules` / `staff_schedules`). The menu opens it through `action_server_schedule_frameworks` → `resource.calendar.action_open_schedule_frameworks()`, because an act_window's context can't depend on the user's groups: the Secretary (staff only) gets `search_default_staff_schedules` and `default_is_asp_schedule`, whoever can't change staff schedules gets `search_default_teacher_schedules`, the Director and the administrator get no filter. With the filter removed, Odoo 18's cog menu still offers Archive (and Delete to the Secretary, who may unlink) on records the rules refuse, since a form's `delete`/archive offer is static, not per record: the save is refused with an access error, and the form itself is plain reading (`can_edit`). `can_edit` (the mixin) and `can_switch_asp_schedule` also set their value in `default_get`: a form's first onchange of a new record takes every field from the defaults and never runs a compute that depends on no field, so without it a new framework opened locked for everybody. A new staff schedule or template starts from the staff's standard week (`STAFF_DEFAULT_HOURS` 8:00-15:30 Monday to Friday, the same in winter and summer, `full_time_required_hours` = `STAFF_FULL_TIME_HOURS` 37.5, developer 2026-12-01): `default_get` when the context already makes it a staff one, and `_onchange_schedule_audience` when **Applies to** is changed on a record being created (switching back restores the company calendar's periods, which Odoo prefills every new calendar with). Since that menu entry is a server action, the role-smoke crawlers don't open it; `TestAspScheduleTour.test_secretary_opens_the_schedule_frameworks` does.
+
+### Screen
+
+`asp_schedule_grid` (`asp_schedule_grid_field.js`) extends `schedule_grid`: same week grid, a Winter/Summer switch, cards holding only their hours, "Copy winter to summer", and "New" from a staff template or a colleague, copying the hours as they are. It loads no teaching catalog, so any staff member can read their own on My Profile. The employee form and My Profile show it on a second page (`asp_schedule`) instead of the teachers' one, driven by `is_asp_staff` / `has_own_schedule`.
+
+### Access control (staff schedules and summer periods)
+
+| Action | Secretary (`ems.group_asp_schedule_manager`) | Director, administrator | Department Chief, Head of Studies, TAC | Anybody else |
+|---|---|---|---|---|
+| Change a staff calendar, its blocks or a staff template | ✅ | ✅ | ❌ | ❌ |
+| Change a teacher's calendar or a level framework | ❌ | ✅ | ✅ (as before) | ❌ |
+| Create, change or delete a summer period | ✅ | ✅ | ❌ | ❌ |
+| Read summer periods and their own schedule | ✅ | ✅ | ✅ | ✅ |
+
+`ems.group_secretary` is held by the secretariat staff too, so it grants none of this: the Secretary role adds `ems.group_asp_schedule_manager` (`hr.employee._ems_role_job_groups()`, no `implied_ids`, so losing the role takes it away). The split is enforced by two global record rules (`security/rules/employees.xml`) on `resource.calendar` and `resource.calendar.attendance`, which read `res.users._ems_manages_asp_schedules()` / `_ems_edits_teacher_schedules()`. The employee's own cascades (rename, archive, unarchive, delete) write the calendar with `sudo()`. Migration `18.0.0.55.0` grants the group to the current Secretary.
 
 ## Access control
 

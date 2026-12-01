@@ -297,6 +297,20 @@ class TestAspSchedulePermissions(AspScheduleCommon):
         self.assertFalse(teacher_calendar.with_user(chief).can_switch_asp_schedule)
         self.assertTrue(self.calendar.with_user(self.managers[1]).can_switch_asp_schedule)
 
+    def test_a_new_schedule_form_is_editable_for_who_may_create(self):
+        """The form's first onchange of a new record fills it from the defaults without running
+        computes: can_edit and can_switch_asp_schedule must come from default_get, or the whole new
+        form is locked (found by the developer as administrator)."""
+        spec = {'can_edit': {}, 'can_switch_asp_schedule': {}}
+        for user, switches in ((self.env.ref('base.user_admin'), True), (self.managers[1], True),
+                               (self.managers[0], False), (self.others[2], False)):
+            with self.subTest(user=user.login):
+                context = self.env['resource.calendar'].with_user(user).action_open_schedule_frameworks()['context']
+                values = self.env['resource.calendar'].with_user(user).with_context(**context).onchange(
+                    {}, [], spec)['value']
+                self.assertTrue(values['can_edit'])
+                self.assertEqual(values['can_switch_asp_schedule'], switches)
+
     def test_secretary_creates_a_staff_template(self):
         """Configuration > Schedules > Schedule frameworks opens on the staff's templates for the
         Secretary, and what they create there is a staff template."""

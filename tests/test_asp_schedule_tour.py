@@ -62,3 +62,6 @@ class TestAspScheduleTour(HttpCase):
 
         self.start_tour("/odoo/action-ems.action_server_schedule_frameworks",
                         "ems_schedule_frameworks_secretary", login=self.secretary.login)
+
+        created = Calendar.search([('name', '=', 'ASP Tour New Template')])
+        self.assertTrue(created.is_framework and created.is_asp_schedule)

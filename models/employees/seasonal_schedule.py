@@ -54,14 +54,21 @@ class EmsSeasonalCalendar(models.Model):
 
     @api.depends_context('uid')
     def _compute_can_switch_asp_schedule(self):
+        self.can_switch_asp_schedule = self._ems_user_switches_asp_schedule()
+
+    @api.model
+    def _ems_user_switches_asp_schedule(self):
         user = self.env.user
-        self.can_switch_asp_schedule = user._ems_manages_asp_schedules() and user._ems_edits_teacher_schedules()
+        return user._ems_manages_asp_schedules() and user._ems_edits_teacher_schedules()
 
     # Odoo prefills a new calendar with the company's blocks, which here are the teachers' periods
     # (default_get, and the compute when the company changes): a staff schedule starts empty.
     @api.model
     def default_get(self, fields_list):
         defaults = super().default_get(fields_list)
+        # Same as can_edit (see the mixin): no compute runs on a new record's first onchange.
+        if 'can_switch_asp_schedule' in fields_list:
+            defaults['can_switch_asp_schedule'] = self._ems_user_switches_asp_schedule()
         if 'attendance_ids' in fields_list and defaults.get('is_asp_schedule'):
             defaults['attendance_ids'] = []
         return defaults

@@ -18,3 +18,12 @@ class EmsQualityCanEdit(models.AbstractModel):
     def _compute_can_edit(self):
         for record in self:
             record.can_edit = record.has_access('write') if record.id else self.has_access('create')
+
+    @api.model
+    def default_get(self, fields_list):
+        # A form's first onchange fills a new record from the defaults and never runs a compute
+        # that depends on no field, so can_edit would be False and the new record locked.
+        defaults = super().default_get(fields_list)
+        if 'can_edit' in fields_list:
+            defaults['can_edit'] = self.has_access('create')
+        return defaults

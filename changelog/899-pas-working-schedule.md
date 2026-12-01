@@ -16,7 +16,7 @@
 
 ## Seasonal working schedules:
 - New model `ems.summer_period`, field `schedule_season` on `resource.calendar.attendance` and `is_asp_schedule` / `has_summer_blocks` on `resource.calendar`; core's interval, overlap, average-hours and leave-hours methods only change for calendars with summer blocks.
-- The working schedule form is plain reading for whoever the record rules won't let save it (non-stored `can_edit`, from the generic write-access mixin, moved to `models/shared/can_edit_mixin.py` with its model name unchanged), and its "Staff schedule" checkbox can only be switched by whoever may save both kinds (Director, administrator).
+- The working schedule form is plain reading for whoever the record rules won't let save it (non-stored `can_edit`, from the generic write-access mixin, moved to `models/shared/can_edit_mixin.py` with its model name unchanged), and its "Staff schedule" checkbox can only be switched by whoever may save both kinds (Director, administrator). Both flags also come from `default_get`: a form's first onchange of a new record fills it from the defaults without running computes that depend on no field, which left every new schedule form locked.
 - New group `ems.group_asp_schedule_manager`, granted with the Secretary role (migration `18.0.0.55.0`), and two global record rules on working schedules.
 - New non-teaching type `ems.non_teaching_work` ("Working day"), flagged with the new technical field `is_staff_work` so a teacher's schedule card never offers it; the Schedule tab widget was split so the staff one extends it.
 

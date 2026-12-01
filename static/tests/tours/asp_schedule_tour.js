@@ -110,8 +110,16 @@ registry.category("web_tour.tours").add("ems_schedule_frameworks_secretary", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='name']:contains('ASP Tour Staff Template'), .o_form_view .o_field_widget[name='name'] input",
-            content: "Its form opens",
+            trigger: ".o_form_view .o_field_widget[name='name'] input",
+            content: "Its form opens, editable",
         },
+        { trigger: ".o_form_button_create", content: "New template", run: "click" },
+        {
+            trigger: ".o_form_view .o_field_widget[name='name'] input:not([readonly])",
+            content: "A new template can be filled in (the form isn't locked)",
+            run: "edit ASP Tour New Template",
+        },
+        { trigger: ".o_form_button_save", content: "Save", run: "click" },
+        { trigger: ".o_form_view .o_form_saved", content: "Saved" },
     ],
 });

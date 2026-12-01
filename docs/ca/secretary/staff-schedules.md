@@ -27,6 +27,8 @@ Les dates d'estiu es configuren una sola vegada per a tothom. Els dies d'un per�
 2. Feu clic a **Nou** i empleneu **Des de** i **Fins a** (tots dos dies inclosos).
 3. Deseu.
 
+![La llista de períodes d'estiu, amb un període del 23/06 al 05/09](../../assets/secretary/horari-pas-03-periodes-estiu.png)
+
 Afegiu un període nou cada any i conserveu els anteriors: són els que serveixen per calcular les dates passades. Dos períodes no es poden encavalcar, i un període no pot acabar abans de començar.
 
 ---
@@ -53,7 +55,11 @@ Per començar de zero, feu clic a **Edita** i afegiu els blocs a mà.
 4. A la setmana d'estiu, **Copiar l'hivern a l'estiu** substitueix les hores d'estiu per una còpia de les d'hivern, per ajustar-les a partir d'aquí.
 5. Feu clic a **Desar** (les dues setmanes es desen alhora) o a **Cancel·la** per sortir sense canvis.
 
+![La setmana d'estiu en mode d'edició: els blocs de cada dia amb l'hora d'inici i la de fi, Afegir i Copiar l'hivern a l'estiu](../../assets/secretary/horari-pas-02-edicio-estiu.png)
+
 Fora del mode d'edició, els botons **Hivern** i **Estiu** mostren el total d'hores de cada setmana.
+
+![La pestanya Horari d'una persona del PAS: els botons Hivern i Estiu amb les hores de cada setmana, Edita, Nou i PDF, i la setmana d'hivern](../../assets/secretary/horari-pas-01-hivern.png)
 
 ### Imprimir-lo
 

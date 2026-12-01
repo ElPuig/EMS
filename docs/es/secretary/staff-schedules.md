@@ -27,6 +27,8 @@ Las fechas de verano se configuran una sola vez para todo el mundo. Los días de
 2. Haga clic en **Nuevo** y rellene **Desde** y **Hasta** (ambos días incluidos).
 3. Guarde.
 
+![La lista de periodos de verano, con un periodo del 23/06 al 05/09](../../assets/secretary/horari-pas-03-periodes-estiu.png)
+
 Añada un periodo nuevo cada año y conserve los anteriores: son los que sirven para calcular las fechas pasadas. Dos periodos no se pueden solapar, y un periodo no puede terminar antes de empezar.
 
 ---
@@ -53,7 +55,11 @@ Para empezar de cero, haga clic en **Editar** y añada los bloques a mano.
 4. En la semana de verano, **Copiar el invierno al verano** sustituye las horas de verano por una copia de las de invierno, para ajustarlas a partir de ahí.
 5. Haga clic en **Guardar** (las dos semanas se guardan a la vez) o en **Cancelar** para salir sin cambios.
 
+![La semana de verano en modo de edición: los bloques de cada día con su hora de inicio y la de fin, Añadir y Copiar el invierno al verano](../../assets/secretary/horari-pas-02-edicio-estiu.png)
+
 Fuera del modo de edición, los botones **Invierno** y **Verano** muestran el total de horas de cada semana.
+
+![La pestaña Horario de una persona del PAS: los botones Invierno y Verano con las horas de cada semana, Editar, Nuevo y PDF, y la semana de invierno](../../assets/secretary/horari-pas-01-hivern.png)
 
 ### Imprimirlo
 

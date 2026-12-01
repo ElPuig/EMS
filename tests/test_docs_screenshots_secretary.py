@@ -434,3 +434,35 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
             click=['.o_form_statusbar .o_ems_actions_toggle', reapply], wait_after=[reapply, '.modal-content'],
         )
 
+
+    def test_capture_staff_schedules(self):
+        """docs/*/secretary/staff-schedules.md (issue #899): a staff member's Schedule tab, its
+        summer week in edit mode, and the summer periods list. Run it with LANGUAGE=ca in the
+        environment (e.g. `as_odoo.sh env LANGUAGE=ca odoo ...`): Chrome draws the native time inputs
+        in its process language, and in English they show 12-hour times with AM/PM."""
+        self.secretary_user.groups_id = [(4, self.env.ref('ems.group_asp_schedule_manager').id)]
+        self.env['ems.summer_period'].search([]).unlink()
+        self.env['ems.summer_period'].create({'date_from': date(2031, 6, 23), 'date_to': date(2031, 9, 5)})
+        work = self.env.ref('ems.non_teaching_work')
+        staff = self.env['hr.employee'].create({'name': 'Conserge Exemple', 'employee_type': 'asp'})
+        staff.ems_apply_asp_schedule([
+            {'dayofweek': str(day), 'hour_from': hour_from, 'hour_to': hour_to, 'non_teaching': work.id,
+             'schedule_season': season}
+            for season, hour_from, hour_to in (('winter', 8.0, 15.0), ('summer', 8.0, 14.0))
+            for day in range(5)
+        ])
+        login = 'doc_shot_secretary'
+        staff_url = '/odoo/action-ems.action_asp_kanban/%d' % staff.id
+        tab = ".o_notebook .nav-link[name='asp_schedule']"
+        grid = '.o_asp_schedule_grid'
+        self._capture(staff_url, grid, 'horari-pas-01-hivern.png', login=login,
+                      wait_for=tab, click=tab, wait_after='%s .o_schedule_grid_toolbar' % grid)
+        self._capture(
+            staff_url, grid, 'horari-pas-02-edicio-estiu.png', login=login, wait_for=tab,
+            click=[tab, ".o_asp_season_toggle button[data-season='summer']", '.o_schedule_grid_toolbar .fa-pencil'],
+            wait_after=['%s .o_schedule_grid_toolbar' % grid, ".o_asp_season_toggle button[data-season='summer'].active",
+                        '.o_asp_copy_winter'],
+        )
+        self._capture('/odoo/action-ems.action_summer_period_list', '.o_list_renderer',
+                      'horari-pas-03-periodes-estiu.png', login=login, wait_for='.o_data_row',
+                      viewport_width=900)

@@ -27,6 +27,8 @@ The summer dates are set once for everybody. On the days inside a summer period,
 2. Click **New** and fill in **From** and **To** (both days included).
 3. Save.
 
+![The summer periods list, with one period from 23/06 to 05/09](../../assets/secretary/horari-pas-03-periodes-estiu.png)
+
 Add a new period each year and keep the past ones: they are what earlier dates are worked out with. Two periods can't overlap, and a period can't end before it starts.
 
 ---
@@ -53,7 +55,11 @@ To start from scratch, click **Edit** instead and add the blocks by hand.
 4. On the summer week, **Copy winter to summer** replaces the summer hours with a copy of the winter ones, to adjust from there.
 5. Click **Save** (both weeks are saved together) or **Cancel** to leave without changes.
 
+![The summer week in edit mode: each day's blocks with their start and end times, Add, and Copy winter to summer](../../assets/secretary/horari-pas-02-edicio-estiu.png)
+
 Outside edit mode, the **Winter** and **Summer** buttons show each week's total hours.
+
+![A staff member's Schedule tab: the Winter and Summer buttons with each week's hours, Edit, New and PDF, and the winter week](../../assets/secretary/horari-pas-01-hivern.png)
 
 ### Print it
 

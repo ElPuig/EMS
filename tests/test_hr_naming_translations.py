@@ -8,11 +8,13 @@ EXPECTED = {
     'ca_ES': {
         'job': 'Categoria professional', 'jobs': 'Categories professionals',
         'location': 'Ubicació', 'locations': 'Ubicacions', 'schedules': 'Horaris',
+        'placeholder': 'p. ex. Professor/a',
         'old': ('Lloc de treball', 'Llocs de treball', 'Ubicació de la feina'),
     },
     'es_ES': {
         'job': 'Categoría profesional', 'jobs': 'Categorías profesionales',
         'location': 'Ubicación', 'locations': 'Ubicaciones', 'schedules': 'Horarios',
+        'placeholder': 'p. ej. Profesor/a',
         'old': ('Puesto de trabajo', 'Puestos de trabajo', 'Ubicación de trabajo', 'Lugares de trabajo'),
     },
 }
@@ -68,3 +70,11 @@ class TestHrNamingTranslations(TransactionCase):
                     arch = self.env.ref(xmlid).with_context(lang=lang).arch_db
                     for old in EXPECTED[lang]['old']:
                         self.assertNotIn(old, arch)
+
+    def test_job_example(self):
+        # The empty field's example: Odoo's own ("a sales manager") is no category of a school.
+        for lang in self._installed_languages():
+            for xmlid in ('hr.view_employee_form', 'hr.view_hr_job_form'):
+                with self.subTest(lang=lang, view=xmlid):
+                    arch = self.env.ref(xmlid).with_context(lang=lang).arch_db
+                    self.assertIn(f'placeholder="{EXPECTED[lang]["placeholder"]}"', arch)

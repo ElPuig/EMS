@@ -28,7 +28,7 @@ Odoo's own translations call both `hr.job` and `hr.work.location` almost the sam
 | `hr.job` | Job Position | Categoria professional | Categoría profesional |
 | `hr.work.location` | Work Location | Ubicació | Ubicación |
 
-The renaming covers EMS's screens and the Employees app's own ones (menus, actions, field labels, search filters, help texts and the unique-name error). It is done in `i18n/{ca,es}_ES.po` alone: an entry's reference may point at a native record or view (`model:ir.ui.menu,name:hr.menu_view_hr_job`), and EMS's file then provides that translation.
+The renaming covers EMS's screens and the Employees app's own ones (menus, actions, field labels, search filters, help texts, the unique-name error and the empty field's example, "p. ex. Professor/a" / "p. ej. Profesor/a"). It is done in `i18n/{ca,es}_ES.po` alone: an entry's reference may point at a native record or view (`model:ir.ui.menu,name:hr.menu_view_hr_job`), and EMS's file then provides that translation.
 
 Loading a `.po` file never overwrites a translation that already exists, except with `--i18n-overwrite` (`upgrade.sh`). A fresh install therefore ends its `post_init_hook` by reloading EMS's translations with `overwrite=True`; without it the native records would keep `hr`'s names. A native screen that shows one of these terms and is added later needs its reference in the `.po` entry too (`tests/test_hr_naming_translations.py`).
 

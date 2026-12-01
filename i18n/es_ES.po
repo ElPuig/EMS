@@ -58909,3 +58909,8 @@ msgstr "Crear una ubicación nueva"
 #: model:ir.ui.menu,name:ems.menu_community_config_schedules
 msgid "Schedules"
 msgstr "Horarios"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
+msgid "e.g. Sales Manager"
+msgstr "p. ej. Profesor/a"

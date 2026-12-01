@@ -9,6 +9,7 @@ import pytz
 from odoo import fields
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .common import create_role_employee, create_role_user, mock_outgoing_email
 
@@ -297,16 +298,24 @@ class TestAspSchedulePermissions(AspScheduleCommon):
         self.assertTrue(self.calendar.with_user(self.managers[1]).can_switch_asp_schedule)
 
     def test_secretary_creates_a_staff_template(self):
+        """A template created from Configuration > Schedules > Staff templates is a staff one, shown
+        there and not among the teachers' frameworks."""
         secretary = self.managers[0]
-        template = self.env['resource.calendar'].with_user(secretary).with_context(default_is_framework=True).create({
-            'name': 'Test ASP Template', 'attendance_ids': [(0, 0, self._cell('summer', 0, 8.0, 14.0))],
-        })
+        templates = self.env.ref('ems.action_asp_schedule_templates')
+        frameworks = self.env.ref('ems.action_schedule_frameworks_tree')
+        template = self.env['resource.calendar'].with_user(secretary).with_context(
+            **safe_eval(templates.context)).create({
+                'name': 'Test ASP Template', 'attendance_ids': [(0, 0, self._cell('summer', 0, 8.0, 14.0))],
+            })
 
-        self.assertTrue(template.is_asp_schedule)
+        self.assertTrue(template.is_asp_schedule and template.is_framework)
+        calendars = self.env['resource.calendar'].with_context(active_test=False)
+        self.assertIn(template, calendars.search(safe_eval(templates.domain)))
+        self.assertNotIn(template, calendars.search(safe_eval(frameworks.domain)))
 
     def test_a_new_staff_template_starts_empty(self):
         template = self.env['resource.calendar'].with_user(self.managers[0]).with_context(
-            default_is_framework=True).create({'name': 'Test Empty ASP Template'})
+            default_is_framework=True, default_is_asp_schedule=True).create({'name': 'Test Empty ASP Template'})
 
         self.assertFalse(template.attendance_ids)
 

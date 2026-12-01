@@ -1859,6 +1859,8 @@ Code reading blocks directly uses `calendar._ems_blocks_on(day)` (the correction
 
 The Schedule tab calls `hr.employee.ems_apply_asp_schedule(cells, source_framework_id)` with both seasons at once; a cell only needs day, hours and season (the type `ems.non_teaching_work` and `day_period` are filled in). That type carries `is_staff_work = True`, set by its data row, and a teacher's Schedule tab leaves out every type with it from the card's dropdown. The personal calendar is created on that first save, without a course: until then the person stays on the calendar they had, so nothing changes for anybody who isn't given a schedule. `apply_schedule_changes()` skips the teaching sync for staff.
 
+Staff templates have their own action and menu (`action_asp_schedule_templates`, Configuration > Schedules > Staff templates, managers only, context `default_is_asp_schedule`); `action_schedule_frameworks_tree` lists only the teachers' frameworks. That way the Secretary, who may write and delete `resource.calendar`, works on a list where every record is theirs: Odoo 18's form `delete` attribute is static, so the cog menu can't hide Delete/Archive per record. The working schedule form itself is plain reading (`can_edit`) where the record rules refuse the save.
+
 ### Screen
 
 `asp_schedule_grid` (`asp_schedule_grid_field.js`) extends `schedule_grid`: same week grid, a Winter/Summer switch, cards holding only their hours, "Copy winter to summer", and "New" from a staff template or a colleague, copying the hours as they are. It loads no teaching catalog, so any staff member can read their own on My Profile. The employee form and My Profile show it on a second page (`asp_schedule`) instead of the teachers' one, driven by `is_asp_staff` / `has_own_schedule`.

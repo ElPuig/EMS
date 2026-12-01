@@ -281,7 +281,7 @@ Una vez creado, un grupo de refuerzo se utiliza en el horario de un docente exac
 
 El personal de administración y servicios (PAS) tiene su propio tipo de horario: solo horas de trabajo, con una semana de invierno y una de verano, que se aplica los días de los **periodos de verano** del centro (**Configuración → Horarios → Periodos de verano**). El secretario o la secretaria, el director o la directora y el administrador los configuran desde la pestaña **Horario** de la ficha de cada persona del PAS; el procedimiento completo está en [Horarios del personal de administración y servicios](../secretary/staff-schedules.md).
 
-- Una plantilla de horario del PAS es un marco horario con **Horario del PAS** marcado; sus bloques tienen una **Temporada**. Solo el director o la directora y el administrador pueden marcar o desmarcar **Horario del PAS** en un marco que ya existe.
+- Las plantillas de horario del PAS tienen su propia lista, **Configuración → Horarios → Plantillas del PAS** (secretaría, dirección y administrador), separada de los **Marcos horarios** del profesorado; sus bloques tienen una **Temporada**. Solo el director o la directora y el administrador pueden marcar o desmarcar **Horario del PAS** en un marco que ya existe.
 - Cada bloque de un horario del PAS tiene el tipo de hora no lectiva **Jornada laboral** (código `WD`), que se rellena automáticamente. Nunca se ofrece en el horario de un docente.
 - El jefe de departamento, el jefe de estudios y el equipo TAC pueden consultar los horarios del PAS, pero no cambiarlos; la secretaría puede consultar los horarios y los marcos horarios del profesorado, pero no cambiarlos. Los formularios se abren solo de lectura para quien no los puede guardar.
 

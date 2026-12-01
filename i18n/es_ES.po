@@ -58965,6 +58965,8 @@ msgstr "Gestión de horarios del PAS"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/asp_schedule_grid_field.js:0
+#: model:ir.actions.act_window,name:ems.action_asp_schedule_templates
+#: model:ir.ui.menu,name:ems.menu_asp_schedule_templates
 msgid "Staff templates"
 msgstr "Plantillas del PAS"
 

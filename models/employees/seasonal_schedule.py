@@ -43,7 +43,7 @@ class EmsSeasonalCalendar(models.Model):
     _inherit = ['resource.calendar', 'ems.quality.can.edit']
 
     is_asp_schedule = fields.Boolean(
-        string="Staff schedule", default=lambda self: self._default_is_asp_schedule(),
+        string="Staff schedule",
         help="A schedule or schedule template of the administration and services staff, with winter "
              "and summer hours.")
     has_summer_blocks = fields.Boolean(string="Has summer hours", compute='_compute_has_summer_blocks', store=True)
@@ -57,18 +57,12 @@ class EmsSeasonalCalendar(models.Model):
         user = self.env.user
         self.can_switch_asp_schedule = user._ems_manages_asp_schedules() and user._ems_edits_teacher_schedules()
 
-    def _default_is_asp_schedule(self):
-        # A template created by somebody who may only touch the staff's calendars (the Secretary).
-        user = self.env.user
-        return bool(self.env.context.get('default_is_framework')) \
-            and user._ems_manages_asp_schedules() and not user._ems_edits_teacher_schedules()
-
     # Odoo prefills a new calendar with the company's blocks, which here are the teachers' periods
     # (default_get, and the compute when the company changes): a staff schedule starts empty.
     @api.model
     def default_get(self, fields_list):
         defaults = super().default_get(fields_list)
-        if 'attendance_ids' in fields_list and defaults.get('is_asp_schedule', self._default_is_asp_schedule()):
+        if 'attendance_ids' in fields_list and defaults.get('is_asp_schedule'):
             defaults['attendance_ids'] = []
         return defaults
 

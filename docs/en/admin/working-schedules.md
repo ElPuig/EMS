@@ -281,7 +281,7 @@ Once created, a reinforcement group is used in a teacher's schedule exactly like
 
 The administration and services staff (ASP) have their own kind of schedule: plain working hours, with a winter week and a summer week, applied on the days of the centre's **summer periods** (**Configuration → Schedules → Summer periods**). The Secretary, the Director and the administrator set them up from the **Schedule** tab of each ASP record; the full procedure is in [Administration and services staff schedules](../secretary/staff-schedules.md).
 
-- A staff schedule template is a schedule framework with **Staff schedule** ticked; its blocks carry a **Season**. Only the Director and the administrator can tick or untick **Staff schedule** on an existing framework.
+- Staff schedule templates have their own list, **Configuration → Schedules → Staff templates** (Secretary, Director and administrator), apart from the teachers' **Schedule frameworks**; their blocks carry a **Season**. Only the Director and the administrator can tick or untick **Staff schedule** on an existing framework.
 - Every block of a staff schedule has the non-teaching type **Working day** (code `WD`), filled in automatically. It is never offered on a teacher's schedule.
 - The Department Chief, the Head of Studies and the TAC team can consult staff schedules but not change them; the Secretary can consult teachers' schedules and frameworks but not change them. Their forms open as plain reading for whoever can't save them.
 

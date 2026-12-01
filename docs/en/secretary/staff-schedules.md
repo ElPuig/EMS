@@ -14,7 +14,7 @@ Each member of the administration and services staff (ASP) can have their own we
 
 - Summer periods: **Educational Community → Configuration → Schedules → Summer periods**
 - A staff member's schedule: **Educational Community → ASP → [open the person] → Schedule tab**
-- Staff templates: **Educational Community → Configuration → Schedules → Schedule frameworks**
+- Staff templates: **Educational Community → Configuration → Schedules → Staff templates**
 - Your own schedule: your avatar, top right → **My Profile** → **Schedule** tab
 
 ---
@@ -65,11 +65,11 @@ The **PDF** button prints the schedule, with both weeks.
 
 A template is a staff schedule that nobody works, used as a starting point for **New**.
 
-1. Go to **Educational Community → Configuration → Schedules → Schedule frameworks** and click **New**.
-2. Give it a name. If you are the Secretary, the new framework is already a staff schedule (**Staff schedule** ticked).
+1. Go to **Educational Community → Configuration → Schedules → Staff templates** and click **New**.
+2. Give it a name: created from this list, it is already a staff schedule (**Staff schedule** ticked).
 3. Add its blocks on the **Working Hours** tab, each with its **Season** (winter or summer), and save.
 
-Teachers' frameworks show in the same list: the Secretary can consult them, but not change them.
+Teachers' frameworks are under **Schedule frameworks**: the Secretary can consult them, but not change them.
 
 ---
 
@@ -84,5 +84,6 @@ On **My Profile**, the **Schedule** tab shows their own winter and summer weeks 
 | Action | Secretary | Director / Administrator | Head of Studies, Department Chief, TAC | Staff member |
 |---|---|---|---|---|
 | Summer periods | ✔ | ✔ | — | — |
-| Staff schedules and templates | ✔ | ✔ | Read only | Their own, read only |
+| Staff schedules | ✔ | ✔ | Read only | Their own, read only |
+| Staff templates | ✔ | ✔ | — | — |
 | Teachers' schedules and frameworks | Read only | ✔ | ✔ (TAC only from the frameworks and schedules lists) | — |

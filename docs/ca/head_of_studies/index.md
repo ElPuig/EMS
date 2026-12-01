@@ -30,6 +30,7 @@ Aquesta secció conté els manuals per a **cap d'estudis, cap d'estudis adjunt/a
 - [Strikes: menú Convivència i correus d'escalat](strike.md)
 - [L'horari setmanal d'un grup](../admin/group-schedule.md)
 - [Horaris dels docents i marcs horaris](../admin/working-schedules.md)
+- [Horaris del personal d'administració i serveis (hivern i estiu)](../secretary/staff-schedules.md) — El director o la directora els pot configurar com la secretaria; el cap d'estudis només els pot consultar.
 - [Informes d'assistència](attendance-reports.md)
 - [Gestionar les absències del personal](absences.md) — Aprovar les absències de la teva àrea, ajustar-ne el còmput, l'aprovació de Direcció i els dos informes.
 - [Crear i editar professorat](staff-management.md)

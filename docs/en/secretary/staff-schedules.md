@@ -1,0 +1,88 @@
+[Català](../../ca/secretary/staff-schedules.md) | [Castellano](../../es/secretary/staff-schedules.md) | [English](staff-schedules.md)
+
+---
+
+# Administration and Services Staff Schedules (Winter and Summer)
+
+Each member of the administration and services staff (ASP) can have their own weekly schedule, with **winter** hours and **summer** hours. EMS uses it to know when they are expected at work: expected hours, absences, the automatic check-out, check-in correction requests, the presence screens and the daily summary all follow the season of each date.
+
+**Required role:** Secretary, Director or Administrator to set up schedules and summer periods. Every staff member can read their own schedule on **My Profile**.
+
+---
+
+## Access
+
+- Summer periods: **Educational Community → Configuration → Schedules → Summer periods**
+- A staff member's schedule: **Educational Community → ASP → [open the person] → Schedule tab**
+- Staff templates: **Educational Community → Configuration → Schedules → Schedule frameworks**
+- Your own schedule: your avatar, top right → **My Profile** → **Schedule** tab
+
+---
+
+## Summer Periods
+
+The summer dates are set once for everybody. On the days inside a summer period, whoever has summer hours works them; every other day is winter. Somebody without summer hours keeps their winter hours all year.
+
+1. Go to **Educational Community → Configuration → Schedules → Summer periods**.
+2. Click **New** and fill in **From** and **To** (both days included).
+3. Save.
+
+Add a new period each year and keep the past ones: they are what earlier dates are worked out with. Two periods can't overlap, and a period can't end before it starts.
+
+---
+
+## A Staff Member's Schedule
+
+Until their first schedule is saved, a staff member stays on the centre's default schedule, and the tab says so: nothing changes for anybody who isn't given a schedule.
+
+### Create it
+
+1. Open the person: **Educational Community → ASP → [open the person]** → **Schedule** tab.
+2. Click **New** and choose where to start from:
+   - **Staff templates**: a template's hours are copied as they are.
+   - **Copy from a colleague**: the winter and summer hours of another staff member.
+3. Adjust the hours (see "Edit it" below) and click **Save**.
+
+To start from scratch, click **Edit** instead and add the blocks by hand.
+
+### Edit it
+
+1. On the **Schedule** tab, click **Edit**.
+2. Use the **Winter** and **Summer** buttons to choose which week you are editing.
+3. For each day, click **Add** to add a block and type its start and end times. The bin icon removes a block.
+4. On the summer week, **Copy winter to summer** replaces the summer hours with a copy of the winter ones, to adjust from there.
+5. Click **Save** (both weeks are saved together) or **Cancel** to leave without changes.
+
+Outside edit mode, the **Winter** and **Summer** buttons show each week's total hours.
+
+### Print it
+
+The **PDF** button prints the schedule, with both weeks.
+
+---
+
+## Staff Templates
+
+A template is a staff schedule that nobody works, used as a starting point for **New**.
+
+1. Go to **Educational Community → Configuration → Schedules → Schedule frameworks** and click **New**.
+2. Give it a name. If you are the Secretary, the new framework is already a staff schedule (**Staff schedule** ticked).
+3. Add its blocks on the **Working Hours** tab, each with its **Season** (winter or summer), and save.
+
+Teachers' frameworks show in the same list: the Secretary can consult them, but not change them.
+
+---
+
+## What a Staff Member Sees
+
+On **My Profile**, the **Schedule** tab shows their own winter and summer weeks and lets them print the PDF. They can't change it.
+
+---
+
+## Who Can Do What
+
+| Action | Secretary | Director / Administrator | Head of Studies, Department Chief, TAC | Staff member |
+|---|---|---|---|---|
+| Summer periods | ✔ | ✔ | — | — |
+| Staff schedules and templates | ✔ | ✔ | Read only | Their own, read only |
+| Teachers' schedules and frameworks | Read only | ✔ | ✔ (TAC only from the frameworks and schedules lists) | — |

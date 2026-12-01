@@ -247,7 +247,7 @@ fix needed.
 
 ## Schedule frameworks & the default-framework setting
 
-A **framework** is just a `resource.calendar` with `is_framework=True` and an optional `level_id` — reusing the model rather than inventing a parallel one. Frameworks are managed like any other working schedule (**Configuration → Teachers → Schedule frameworks**, `views/community/working_schedules/menu.xml`), editing their `attendance_ids` with the same base Odoo list Odoo already ships for `resource.calendar`.
+A **framework** is just a `resource.calendar` with `is_framework=True` and an optional `level_id` — reusing the model rather than inventing a parallel one. Frameworks are managed like any other working schedule (**Configuration → Schedules → Schedule frameworks**, `views/community/working_schedules/menu.xml`), editing their `attendance_ids` with the same base Odoo list Odoo already ships for `resource.calendar`.
 
 `res.company.default_schedule_framework_id` (`models/settings/company.py`, required, domain `is_framework=True`) is the framework every new teacher is seeded from. Exposed in **Settings → Employees** as `res.config.settings.schedule_framework_id` — note the settings-side field can't be named `default_*`, since `res.config.settings` treats that prefix as a special "set an `ir.default` value" field (requiring a `default_model` attribute), not a plain related field.
 
@@ -1840,6 +1840,7 @@ graph TD
 - **Blocks hold a season, never dates.** Summer is every day inside an `ems.summer_period` (one list for the whole centre, a new range each year, past ones kept as history; ranges can't overlap); winter is every other day. A calendar without summer blocks keeps its winter ones all year. Core's `date_from`/`date_to` stay what they were (the teachers' date-split blocks below).
 - Only a staff calendar can hold summer blocks, and a summer block never has a subject (`_check_summer_block`): attendance templates know nothing about seasons.
 - **Why not copy the period's dates onto each block:** core filters blocks by their own dates, but a block holds a single range and every new year would rewrite it, reinterpreting past days.
+- **Why not OCA's `hr_employee_calendar_planning`:** it plans calendars per employee by date ranges and builds the result by copying those dates onto the blocks (the approach above, ruled out), and it would need a planning line per staff member every year instead of one centre-wide summer period. Odoo itself has no seasonal schedule (only the two-week calendar).
 
 ### Core methods made aware of the season
 

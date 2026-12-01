@@ -13,10 +13,9 @@ from odoo.addons.resource.models.utils import Intervals
 from odoo.exceptions import AccessError, ValidationError
 from odoo.osv import expression
 
-from .employee import DAY_PERIOD_SPLIT_HOUR
+from .employee import DAY_PERIOD_SPLIT_HOUR, WEEKDAYS
 
 SEASONS = [('winter', 'Winter'), ('summer', 'Summer')]
-WEEKDAYS = ('0', '1', '2', '3', '4')
 
 
 class EmsAspScheduleUsers(models.Model):

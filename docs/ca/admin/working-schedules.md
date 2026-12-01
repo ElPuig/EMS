@@ -21,7 +21,7 @@ Gestiona l'horari setmanal de cada docent des de la seva pròpia fitxa d'empleat
 
 ## Accés
 
-- Marcs horaris: **Configuració → Professorat → Marcs horaris**
+- Marcs horaris: **Configuració → Horaris → Marcs horaris**
 - Ajust del marc predeterminat: **Configuració → Empleats → "Marc horari predeterminat"**
 - L'horari d'un docent: **Empleats → [obrir el docent] → pestanya Horari**
 - Importació d'horaris des d'un fitxer: **Configuració → Professorat → Horaris de treball** → menú ⚙️ (engranatge) → **Importar dades del planificador (XML)**
@@ -32,7 +32,7 @@ Gestiona l'horari setmanal de cada docent des de la seva pròpia fitxa d'empleat
 
 ## Configurar un marc horari
 
-1. Ves a **Configuració → Professorat → Marcs horaris** i crea'n un de nou (o obre'n un existent).
+1. Ves a **Configuració → Horaris → Marcs horaris** i crea'n un de nou (o obre'n un existent).
 2. Estableix el seu **Nom** i, si és específic d'un nivell d'estudis, el seu **Nivell**.
 3. Afegeix les seves franges setmanals a les línies d'assistència de sota: dia, hora d'inici/fi i, opcionalment, un nom. Fes servir hores exactes — les franges no cal que estiguin alineades a l'hora en punt (p. ex. `10:25–11:25`).
 4. Per als patis i les reunions de coordinació, fes servir el camp **no lectiva** d'aquesta línia (p. ex. "Pati", "Reunió de coordinació") en lloc de deixar-la en blanc — són compromisos reals que heretarà qualsevol docent que segueixi aquest marc.
@@ -67,7 +67,7 @@ Aquest camp és obligatori — el mòdul ja porta un marc predeterminat genèric
 
 La llista de motius no lectius (Pati, Guàrdia, Reunió de coordinació...) que es mostra allà on una franja no és una assignatura és configurable, així que pots afegir-ne un de nou tu mateix si el planificador extern del teu centre comença a enviar un codi que l'EMS encara no coneix — sense necessitat de cap desenvolupador.
 
-1. Ves a **Configuració → Professorat → Tipus d'hora no lectiva**.
+1. Ves a **Configuració → Horaris → Tipus d'hora no lectiva**.
 2. Fes clic a **Nou**, estableix un **Codi** curt (ha de coincidir exactament amb el que utilitza el planificador extern per a aquesta activitat) i un **Nom** (el que veuran els docents i els informes).
 3. Opcionalment, marca'l com **És un pati** (es descarta completament del resum d'hores setmanals, igual que el pati) o **Sempre és un compromís d'horari fix** (sempre es compta a la columna "Altres hores en horari fix", com una guàrdia).
    Si és una guàrdia, marca **És una guàrdia** (apareix al quadrant de guàrdies) i, si qui la fa pot anar a cobrir classes i altres guàrdies, també **Guàrdia ordinària**. Deixa-la desmarcada en una guàrdia que és un lloc fix, com la de WC o la de pati: qui la fa no s'envia a cobrir res, i quan falta, la seva guàrdia és la que s'ha de cobrir.
@@ -277,6 +277,16 @@ Un cop creat, un grup de reforç s'utilitza a l'horari d'un docent exactament ig
 
 ---
 
+## Horaris del personal d'administració i serveis
+
+El personal d'administració i serveis (PAS) té el seu propi tipus d'horari: només hores de treball, amb una setmana d'hivern i una d'estiu, que s'aplica els dies dels **períodes d'estiu** del centre (**Configuració → Horaris → Períodes d'estiu**). El secretari o la secretària, el director o la directora i l'administrador els configuren des de la pestanya **Horari** de la fitxa de cada persona del PAS; el procediment complet és a [Horaris del personal d'administració i serveis](../secretary/staff-schedules.md).
+
+- Una plantilla d'horari del PAS és un marc horari amb **Horari del PAS** marcat; els seus blocs tenen una **Temporada**. Només el director o la directora i l'administrador poden marcar o desmarcar **Horari del PAS** en un marc que ja existeix.
+- Cada bloc d'un horari del PAS té el tipus d'hora no lectiva **Jornada laboral** (codi `WD`), que s'omple automàticament. Mai no s'ofereix a l'horari d'un docent.
+- El cap de departament, el cap d'estudis i l'equip TAC poden consultar els horaris del PAS, però no canviar-los; la secretaria pot consultar els horaris i els marcs horaris del professorat, però no canviar-los. Els formularis s'obren només de lectura per a qui no els pot desar.
+
+---
+
 ## Imprimir la declaració horària oficial
 
 L'EMS imprimeix la declaració horària del Departament d'Educació i FP ("Horari professor/a", dels *Annexos Dades anuals*) a punt per signar, sempre en català, una pàgina per docent. La poden imprimir els caps d'estudis i els caps d'estudis adjunts, la direcció i els administradors:
@@ -300,7 +310,7 @@ Només els grups principals en tenen (els desdoblaments i les optatives ja surte
 - Una classe compta a la fila del **nivell** del seu grup: el **Codi a la declaració horària** del nivell (**Comunitat Educativa → Configuració → Currículum → Nivells**). EMS el fixa per als nivells oficials (ESO, BTX, CFGB, CFGM, CFGS, EFPS, PFI), tal com el defineix el Departament, i per això no es pot canviar al formulari. Un desdoblament o una optativa sense nivell propi pren el nivell dels seus grups principals. Un nivell sense codi (per exemple, un de creat pel centre) va a *Altres*.
 - Una tutoria (una assignatura de tutoria, o un tipus no lectiu amb el codi de tutoria: per defecte *Tutoria*) compta a T-ESO, T-BAT o T-FP (o PFI) segons el nivell del grup tutoritzat. Si el docent no és tutor de cap grup, segons el nivell on fa més hores de classe. Un bloc de tutoria també pot indicar el seu propi **Nivell** a la targeta de la pestanya Horari i aleshores compta a la fila d'aquest nivell, sigui quina sigui la tutoria o la docència del docent.
 - Un tipus no lectiu amb el codi **Nivell o tutoria** (per defecte *Atenció a l'alumnat*) troba el seu nivell de la mateixa manera, i el **tipus d'atenció** de cada bloc indica on compta: com a **Suport** (l'opció per defecte), a la fila pròpia d'aquest nivell (ESO, BAT, CFGM...) o a *Altres* si no es pot deduir cap nivell; com a **Tutoria**, a la fila de tutoria d'aquest nivell. No afegeix cap fila al quadre resum.
-- Qualsevol altra hora no lectiva compta a la fila triada al **Codi a la declaració horària** del seu tipus (**Configuració → Professorat → Tipus d'hora no lectiva**); buit vol dir que no es declara.
+- Qualsevol altra hora no lectiva compta a la fila triada al **Codi a la declaració horària** del seu tipus (**Configuració → Horaris → Tipus d'hora no lectiva**); buit vol dir que no es declara.
 - Les reduccions lectives només hi surten com a hores, a "Si disposeu de reducció de jornada", i se sumen al TOTAL de lectives.
 
 ![El codi a la declaració horària al formulari d'un nivell](../../assets/admin/admin-declaracio-horaria-nivell.png)

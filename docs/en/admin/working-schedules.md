@@ -21,7 +21,7 @@ Manage each teacher's weekly timetable from their own employee record, and set u
 
 ## Access
 
-- Schedule frameworks: **Configuration → Teachers → Schedule frameworks**
+- Schedule frameworks: **Configuration → Schedules → Schedule frameworks**
 - Default framework setting: **Settings → Employees → "Default schedule framework"**
 - A teacher's own schedule: **Employees → [open the teacher] → Schedule** tab
 - Batch import from a file: **Configuration → Teachers → Working schedules** → ⚙️ (cog) menu → **Import planner data (XML)**
@@ -32,7 +32,7 @@ Manage each teacher's weekly timetable from their own employee record, and set u
 
 ## Set Up a Schedule Framework
 
-1. Go to **Configuration → Teachers → Schedule frameworks** and create a new one (or open an existing one).
+1. Go to **Configuration → Schedules → Schedule frameworks** and create a new one (or open an existing one).
 2. Set its **Name** and, if it's specific to one level of studies, its **Level**.
 3. Add its weekly periods in the attendance lines below: day, start/end time, and optionally a name. Use exact times — periods don't need to be aligned to the hour (e.g. `10:25–11:25`).
 4. For breaks and coordination meetings, use the **non-teaching** field on that line (e.g. `Break`, `Coordination Meeting`) instead of leaving it blank — these are real commitments every teacher following the framework will inherit.
@@ -67,7 +67,7 @@ This field is required — the module ships with a generic default framework so 
 
 The list of non-teaching reasons (Break, Guard, Coordination Meeting...) shown wherever a period isn't a subject is configurable, so you can add a new one yourself if your centre's external planner starts sending a code EMS doesn't recognise yet — no developer needed.
 
-1. Go to **Configuration → Teachers → Non-teaching types**.
+1. Go to **Configuration → Schedules → Non-teaching types**.
 2. Click **New**, set a short **Code** (must match exactly what the external planner uses for that activity) and a **Name** (what teachers and reports will show).
 3. Optionally mark it **Is a break** (dropped from the weekly hours summary entirely, like the patio break) or **Always a fixed-schedule commitment** (always counted in the "Other fixed-schedule hours" column, like a guard duty).
    If it is a guard duty, tick **Is guard duty** (it shows on the guard duty schedule) and, if whoever does it can be sent to cover classes and other guard duties, **Regular guard** too. Leave it unticked for a guard duty that is a fixed post, like the WC or break guard: whoever does it is never sent to cover anything, and when they are away, their guard duty is what needs covering.
@@ -277,6 +277,16 @@ Once created, a reinforcement group is used in a teacher's schedule exactly like
 
 ---
 
+## Administration and Services Staff Schedules
+
+The administration and services staff (ASP) have their own kind of schedule: plain working hours, with a winter week and a summer week, applied on the days of the centre's **summer periods** (**Configuration → Schedules → Summer periods**). The Secretary, the Director and the administrator set them up from the **Schedule** tab of each ASP record; the full procedure is in [Administration and services staff schedules](../secretary/staff-schedules.md).
+
+- A staff schedule template is a schedule framework with **Staff schedule** ticked; its blocks carry a **Season**. Only the Director and the administrator can tick or untick **Staff schedule** on an existing framework.
+- Every block of a staff schedule has the non-teaching type **Working day** (code `WD`), filled in automatically. It is never offered on a teacher's schedule.
+- The Department Chief, the Head of Studies and the TAC team can consult staff schedules but not change them; the Secretary can consult teachers' schedules and frameworks but not change them. Their forms open as plain reading for whoever can't save them.
+
+---
+
 ## Print the Official Schedule Declaration
 
 The Departament d'Educació i FP's schedule declaration ("Horari professor/a", from the *Annexos Dades anuals*) is printed by EMS ready to sign, always in Catalan, one page per teacher. Heads and Deputy Heads of Studies, the Director and the administrators can print it:
@@ -300,7 +310,7 @@ Only main groups have one (their splits and optatives already appear in their sc
 - A class counts in the row of its group's **level**: the level's **Schedule declaration code** (**Educational Community → Configuration → Curriculum → Levels**). EMS sets it for the official levels (ESO, BTX, CFGB, CFGM, CFGS, EFPS, PFI), as the Departament defines it, so it can't be changed on the form. A split or optative group with no level of its own takes the level of its main groups. A level with no code (e.g. one created by the centre) goes to *Altres*.
 - A tutorship (a tutorship subject, or a non-teaching type coded as tutoring: *Tutorship Time* by default) counts in T-ESO, T-BAT or T-FP (or PFI) by the tutored group's level. A teacher who tutors no group: by the level where they teach the most hours. A tutoring block can also name its own **Level** on its card of the Schedule tab, and then counts in that level's row, whatever the teacher tutors or teaches.
 - A non-teaching type coded **Level or tutoring** (*Student support* by default) finds its level the same way, and each block's **attention type** says where it counts: as **Support** (the default) in that level's own row (ESO, BAT, CFGM...), or in *Altres* if no level can be worked out; as **Tutoring** in that level's tutoring row. It adds no row to the summary table.
-- Any other non-teaching hour counts in the row set in its type's **Schedule declaration code** (**Configuration → Teachers → Non-teaching types**); empty means not declared.
+- Any other non-teaching hour counts in the row set in its type's **Schedule declaration code** (**Configuration → Schedules → Non-teaching types**); empty means not declared.
 - Teaching-hour reductions appear only as their hours, in "Si disposeu de reducció de jornada", and are added to the lective TOTAL.
 
 ![The schedule declaration code on a level's form](../../assets/admin/admin-declaracio-horaria-nivell.png)

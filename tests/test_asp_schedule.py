@@ -282,6 +282,20 @@ class TestAspSchedulePermissions(AspScheduleCommon):
         self.teacher.resource_calendar_id.with_user(chief).write({'attendance_ids': [
             (0, 0, self._cell('winter', 0, 8.0, 9.0))]})
 
+    def test_schedule_form_is_plain_reading_without_write_access(self):
+        """The working schedule form offers editing only where the record rules let it save."""
+        secretary, chief = self.managers[0], self.others[1]
+        teacher_calendar = self.teacher.resource_calendar_id
+        self.assertTrue(self.calendar.with_user(secretary).can_edit)
+        self.assertFalse(teacher_calendar.with_user(secretary).can_edit)
+        self.assertFalse(self.calendar.with_user(chief).can_edit)
+        self.assertTrue(teacher_calendar.with_user(chief).can_edit)
+        self.assertFalse(self.calendar.with_user(self.others[0]).can_edit)
+        # Switching a schedule between staff and teacher: only whoever may save both kinds.
+        self.assertFalse(self.calendar.with_user(secretary).can_switch_asp_schedule)
+        self.assertFalse(teacher_calendar.with_user(chief).can_switch_asp_schedule)
+        self.assertTrue(self.calendar.with_user(self.managers[1]).can_switch_asp_schedule)
+
     def test_secretary_creates_a_staff_template(self):
         secretary = self.managers[0]
         template = self.env['resource.calendar'].with_user(secretary).with_context(default_is_framework=True).create({

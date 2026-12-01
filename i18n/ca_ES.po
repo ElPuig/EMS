@@ -2449,6 +2449,7 @@ msgstr "Pot cancel·lar-se"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_quality_can_edit__can_edit
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_edit_mode__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_procedure__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_process__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__can_edit
@@ -23107,6 +23108,7 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_can_edit__can_edit
+#: model:ir.model.fields,help:ems.field_resource_calendar__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_document__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_edit_mode__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_procedure__can_edit
@@ -59004,3 +59006,13 @@ msgstr "Hores de treball del PAS"
 #: model:ir.model.fields,help:ems.field_ems_non_teaching_type__is_staff_work
 msgid "Working hours of an administration and services employee: never offered on a teacher's schedule."
 msgstr "Hores de treball d'un membre del personal d'administració i serveis: mai no s'ofereix a l'horari d'un docent."
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_community_config_schedules
+msgid "Schedules"
+msgstr "Horaris"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar__can_switch_asp_schedule
+msgid "Can switch the staff schedule flag"
+msgstr "Pot canviar la marca d'horari del PAS"

@@ -38,13 +38,25 @@ class EmsAspScheduleUsers(models.Model):
 
 
 class EmsSeasonalCalendar(models.Model):
-    _inherit = 'resource.calendar'
+    # can_edit: the form is plain reading for whoever the staff-schedule record rules won't let
+    # save it (the same generic check the quality forms use).
+    _name = 'resource.calendar'
+    _inherit = ['resource.calendar', 'ems.quality.can.edit']
 
     is_asp_schedule = fields.Boolean(
         string="Staff schedule", default=lambda self: self._default_is_asp_schedule(),
         help="A schedule or schedule template of the administration and services staff, with winter "
              "and summer hours.")
     has_summer_blocks = fields.Boolean(string="Has summer hours", compute='_compute_has_summer_blocks', store=True)
+    # Only whoever may save both kinds (the Director, the administrator) may switch a schedule from
+    # one kind to the other: anybody else's save would be refused by the record rules.
+    can_switch_asp_schedule = fields.Boolean(
+        string="Can switch the staff schedule flag", compute='_compute_can_switch_asp_schedule')
+
+    @api.depends_context('uid')
+    def _compute_can_switch_asp_schedule(self):
+        user = self.env.user
+        self.can_switch_asp_schedule = user._ems_manages_asp_schedules() and user._ems_edits_teacher_schedules()
 
     def _default_is_asp_schedule(self):
         # A template created by somebody who may only touch the staff's calendars (the Secretary).

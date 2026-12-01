@@ -7,10 +7,38 @@
             <field name="inherit_id" ref="resource.resource_calendar_form"/>
             <field name="arch" type="xml">
                 <group name="resource_working_hours" position="inside">
-                    <field name="is_framework"/>
-                    <field name="level_id" invisible="not is_framework or is_asp_schedule"/>
-                    <field name="is_asp_schedule"/>
+                    <field name="can_edit" invisible="1"/>
+                    <field name="is_framework" readonly="not can_edit"/>
+                    <field name="level_id" invisible="not is_framework or is_asp_schedule" readonly="not can_edit"/>
+                    <field name="can_switch_asp_schedule" invisible="1"/>
+                    <field name="is_asp_schedule" readonly="not can_switch_asp_schedule"/>
                 </group>
+                <!-- Issue #899: plain reading for whoever the record rules won't let save it (a
+                     teacher's schedule for the Secretary, a staff one for the Head of Studies). -->
+                <field name="name" position="attributes">
+                    <attribute name="readonly">not can_edit</attribute>
+                </field>
+                <field name="flexible_hours" position="attributes">
+                    <attribute name="readonly">not can_edit</attribute>
+                </field>
+                <field name="full_time_required_hours" position="attributes">
+                    <attribute name="readonly">not can_edit</attribute>
+                </field>
+                <field name="hours_per_day" position="attributes">
+                    <attribute name="readonly">not flexible_hours or not can_edit</attribute>
+                </field>
+                <field name="tz" position="attributes">
+                    <attribute name="readonly">not can_edit</attribute>
+                </field>
+                <field name="attendance_ids" position="attributes">
+                    <attribute name="readonly">not can_edit</attribute>
+                </field>
+                <xpath expr="//button[@name='switch_calendar_type'][1]" position="attributes">
+                    <attribute name="invisible">two_weeks_calendar or flexible_hours or not can_edit</attribute>
+                </xpath>
+                <xpath expr="//button[@name='switch_calendar_type'][2]" position="attributes">
+                    <attribute name="invisible">not two_weeks_calendar or not can_edit</attribute>
+                </xpath>
             </field>
         </record>
 

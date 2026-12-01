@@ -40,7 +40,7 @@ En el menú superior, haz clic en **Profesores (1)** y, a continuación, en el b
 En el formulario de alta:
 
 1. Escribe el **Nombre del profesor/a (1)**.
-2. Rellena los datos laborales en **Departamento / Puesto de trabajo (2)**.
+2. Rellena los datos laborales en **Departamento / Categoría profesional (2)**.
 3. Opcionalmente, indica un **Nombre de usuario de Google sugerido (3)**: solo la parte anterior al dominio (p. ej. `jdoe`), que se muestra junto a `@elpuig.xeill.net`. Si se deja vacío, el sistema generará uno automáticamente a partir del nombre.
 
 ![Formulario de alta con nombre, departamento y usuario de Google sugerido](../../assets/admin/alta-professor-02-dades-formulari.png)

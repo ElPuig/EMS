@@ -21,7 +21,7 @@ Id a: **Comunidad Educativa → Profesorado**
 1. Id a **Comunidad Educativa → Profesorado**.
 2. Haced clic en **Nuevo**.
 3. Dejad **Tipo de alta** en **Docente nominal**, y rellenad el nombre y, en la columna de la derecha bajo **Gestor**, el **Correo electrónico privado**. Este es obligatorio, y el apartado siguiente explica por qué.
-4. Haced clic en **Guardar**. El resto de datos (puesto de trabajo, departamento, horario) se pueden completar ahora o más adelante.
+4. Haced clic en **Guardar**. El resto de datos (categoría profesional, departamento, horario) se pueden completar ahora o más adelante.
 
 Al guardar también se crea el horario semanal propio del profesor o profesora, precargado a partir del marco horario del centro. No hace falta crearlo a mano: abrid la pestaña **Horario** de la ficha para ajustarlo.
 

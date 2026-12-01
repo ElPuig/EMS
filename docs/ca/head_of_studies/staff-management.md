@@ -21,7 +21,7 @@ Aneu a: **Comunitat Educativa → Professorat**
 1. Aneu a **Comunitat Educativa → Professorat**.
 2. Feu clic a **Nou**.
 3. Deixeu **Tipus d'alta** a **Docent nominal**, i ompliu el nom i, a la columna de la dreta sota **Gestor**, el **Correu electrònic privat**. Aquest és obligatori, i l'apartat següent explica per què.
-4. Feu clic a **Desa**. La resta de dades (lloc de treball, departament, horari) es poden completar ara o més endavant.
+4. Feu clic a **Desa**. La resta de dades (categoria professional, departament, horari) es poden completar ara o més endavant.
 
 En desar també es crea l'horari setmanal propi del professor o professora, precarregat a partir del marc horari del centre. No cal crear-lo a mà: obriu la pestanya **Horari** de la fitxa per ajustar-lo.
 

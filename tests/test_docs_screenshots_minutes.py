@@ -109,11 +109,12 @@ class TestDocsScreenshotsMinutes(DocsScreenshotMixin, HttpCase):
         cls.draft.guest_ids = [(0, 0, {'name': 'Montse', 'surname': 'Exemple Puig', 'email': 'montse.exemple@example.com',
                                        'organisation': 'Tècnica de la planta de tractament', 'send_call': True})]
         # The same meeting with the NFC tag, for its attendance box.
-        cls.nfc = _minute(datetime(2026, 11, 4, 16, 0), attendance_mode='nfc')
+        # No room: the draft already holds it at that time, and none of these shots shows it.
+        cls.nfc = _minute(datetime(2026, 11, 4, 16, 0), attendance_mode='nfc', space_id=False)
         cls.nfc.action_start_meeting()  # the kiosk is offered once the meeting has started
 
         # A meeting being held, with an agreement of its own.
-        cls.held = _minute(datetime(2026, 11, 4, 16, 0))
+        cls.held = _minute(datetime(2026, 11, 4, 16, 0), space_id=False)
         cls.held.action_start_meeting()
         Action.create({'name': 'Organitzar la sortida a la planta de tractament', 'minute_id': cls.held.id,
                        'deadline_date': datetime(2027, 2, 26).date(),
@@ -206,6 +207,32 @@ class TestDocsScreenshotsMinutes(DocsScreenshotMixin, HttpCase):
                       + ";document.querySelector('.o_group:has(.o_field_widget[name=approver_employee_id]) .o_inner_group:last-child').style.paddingLeft = '40px'",
                       wait_after='.o_field_widget[name=approver_employee_id]', beyond_viewport=False,
                       marks=[('label[for^=approver_employee_id]', 1, 'left')])
+
+    def test_capture_team_constitution(self):
+        """Issue #906: the Team block of an improvement team's constitution minute."""
+        public = self.env['hr.employee.public']
+        people = self.teacher_employee | self.colleagues[:2]
+        for employee, number in zip(people, ('00000001R', '00000002W', '00000003A')):
+            employee.identification_id = number
+        minute = self.env['ems.minute'].create({
+            'type_id': self.env.ref('__import__.minute_type_team_const').id,
+            'workgroup_id': self.env['ems.workgroup'].create({'name': 'Laboratori sostenible'}).id,
+            'course_id': self.course.id, 'start_datetime': datetime(2026, 9, 3, 8, 0),
+            'redactor_employee_id': self.teacher_public.id,
+            'team_date_from': datetime(2026, 9, 3).date(), 'team_date_to': datetime(2027, 6, 30).date(),
+            'member_line_ids': [(0, 0, {'employee_id': public.browse(employee.id).id, 'team_role': role, 'speciality': 'Química'})
+                                for employee, role in zip(people, ('facilitator', 'secretary', 'member'))],
+            'objective_line_ids': [
+                (0, 0, {'name': 'Reduir els residus del laboratori', 'indicator': 'Litres de residus generats per trimestre',
+                        'acceptance_value': '-10 %', 'target_value': '-25 %'}),
+                (0, 0, {'name': 'Fer pràctiques amb reactius reciclats', 'indicator': 'Pràctiques amb reactius reciclats',
+                        'acceptance_value': '3', 'target_value': '6'}),
+            ],
+        })
+        minute.action_start_meeting()
+        self._capture(self._minute_url(minute), "div[name=block_team]", 'actes-15-equip-millora.png', login=self.TEACHER,
+                      wait_for="div[name=block_team] .o_field_widget[name=objective_line_ids] .o_data_row",
+                      run=self._show("div[name=block_team]"), wait_after="div[name=block_team]", beyond_viewport=False)
 
     def test_capture_email_meeting(self):
         """Issue #822: a meeting held by email - preparing it, its answers, and the participants' interventions."""

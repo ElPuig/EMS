@@ -10078,7 +10078,6 @@ msgstr "Sistema"
 
 #. module: ems
 #. odoo-python
-#: model:ir.model.fields,field_description:ems.field_ems_minute_objective_line__target_value model_terms:ir.ui.view,arch_db:ems.report_minute
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 msgid "Target"
 msgstr "Objectiu"
@@ -58821,3 +58820,9 @@ msgstr "L'equip comença:"
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Team ends:"
 msgstr "L'equip acaba:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_objective_line__target_value
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
+msgid "Target value"
+msgstr "Meta"

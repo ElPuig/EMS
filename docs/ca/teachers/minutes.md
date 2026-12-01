@@ -164,6 +164,8 @@ L'acta de constitució d'equip de millora té, a més dels apartats de text, un 
 - **Objectius i indicadors**: una línia per objectiu, amb l'indicador que el mesura, el valor
   d'acceptació (el mínim que es considera assolit) i la meta.
 
+![Bloc Equip d'una acta de constitució d'equip de millora, amb les dates, els membres i els objectius](../../assets/teachers/actes-15-equip-millora.png)
+
 El **Calendari de reunions previst** s'escriu en el seu quadre, com els altres apartats de text.
 L'acta no es pot aprovar sense almenys un membre a l'equip.
 

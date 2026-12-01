@@ -163,6 +163,8 @@ The constitution minute of an improvement team has, besides its text sections, a
 - **Objectives and indicators**: a line per objective, with the indicator that measures it, the
   acceptance value (the minimum that counts as achieved) and the target.
 
+![Team block of an improvement team's constitution minute, with its dates, members and objectives](../../assets/teachers/actes-15-equip-millora.png)
+
 The **Calendari de reunions previst** is written in its own box, like the other text sections.
 The minute cannot be approved without at least one member in the team.
 

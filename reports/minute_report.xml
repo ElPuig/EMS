@@ -195,7 +195,7 @@
                             <t t-if="doc.objective_line_ids">
                                 <h4>Objectives and indicators</h4>
                                 <table>
-                                    <thead><tr><th>Objective</th><th>Indicator</th><th>Acceptance</th><th>Target</th></tr></thead>
+                                    <thead><tr><th>Objective</th><th>Indicator</th><th>Acceptance</th><th>Target value</th></tr></thead>
                                     <tbody>
                                         <tr t-foreach="doc.objective_line_ids" t-as="objective">
                                             <td t-out="objective.name"/>

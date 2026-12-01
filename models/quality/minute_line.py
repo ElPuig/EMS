@@ -212,4 +212,4 @@ class EmsMinuteObjectiveLine(models.Model):
     name = fields.Char(string="Objective", required=True)
     indicator = fields.Text(string="Indicator", help="What is measured, as a single objective fact.")
     acceptance_value = fields.Char(string="Acceptance", help="The minimum value that counts as achieved.")
-    target_value = fields.Char(string="Target", help="The value aimed for in future iterations.")
+    target_value = fields.Char(string="Target value", help="The value aimed for in future iterations.")

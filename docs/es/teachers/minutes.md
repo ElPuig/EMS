@@ -166,6 +166,8 @@ El acta de constitución de equipo de mejora tiene, además de los apartados de 
 - **Objetivos e indicadores**: una línea por objetivo, con el indicador que lo mide, el valor de
   aceptación (el mínimo que se considera alcanzado) y la meta.
 
+![Bloque Equipo de un acta de constitución de equipo de mejora, con las fechas, los miembros y los objetivos](../../assets/teachers/actes-15-equip-millora.png)
+
 El **Calendari de reunions previst** se escribe en su cuadro, como los demás apartados de texto.
 El acta no se puede aprobar sin al menos un miembro en el equipo.
 

@@ -23,6 +23,7 @@ consolidation pass) — this page exists for indexing/discoverability, no code c
 | `_gw_creation_job_running(identity_key)` | Whether the account-creation job with that identity key is waiting or running (`wait_dependencies`/`pending`/`enqueued`/`started`). Feeds `google_ws_creation_pending` on both models, which hides the "Create Google account" button. `sudo()` because `queue.job` is admin-only. See [One creation at a time (#582)](../employees/google_workspace_staff.md#one-creation-at-a-time-582). |
 | `_gw_creation_queued_notification()` | The client action the "Create Google account" button returns once the creation is queued: an info notification, then a soft reload so the button disappears. |
 | `_gw_lock_for_creation(record)` | `SELECT ... FOR UPDATE NOWAIT` on the record's row, then a cache invalidation. Called first thing in both `_gw_create_account()` methods, so a second creation for the same person fails before calling Google with an error queue_job and Odoo's HTTP layer retry. |
+| `_gw_groups_mode()`, `_gw_group_add_member()`, `_gw_group_remove_member()`, `_gw_group_create()`, `_gw_group_lookup()`, `_gw_account_group_emails()` | Google groups (#708), staff only so far. Every call honours the non-production safeguard: see [Staff Google groups](../employees/google_workspace_groups.md#outside-production). |
 | `_gw_format_phone(raw)` | E.164 formatting (`+34...`) via the `phonenumbers` library if installed, else returns the raw value unchanged; returns `False` for an invalid/unparseable number. |
 
 ## Tests

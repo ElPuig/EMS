@@ -20,6 +20,7 @@
                     <field name="google_signin_missing" invisible="1"/>
                     <field name="google_ws_creation_pending" invisible="1"/>
                     <field name="pending_identification" invisible="1"/>
+                    <field name="google_ws_groups_managed" invisible="1"/>
                     <div name="ems_actions" string="Actions">
                         <button name="action_create_google_account" type="object"
                                 string="Create Google account"
@@ -43,6 +44,12 @@
                                 string="Reset Google password"
                                 invisible="google_ws_state not in ('active', 'pending_user')"
                                 confirm="This gives the teacher's Google account a new password: the current one stops working and new credentials are generated. Continue?"
+                                groups="ems.group_academic_admin,hr.group_hr_user"/>
+                        <!-- Issue #708: only for the accounts whose groups EMS keeps;
+                             action_sync_google_groups() re-checks the groups. -->
+                        <button name="action_sync_google_groups" type="object"
+                                string="Sync Google groups"
+                                invisible="not google_ws_groups_managed or google_ws_state not in ('active', 'pending_user')"
                                 groups="ems.group_academic_admin,hr.group_hr_user"/>
                         <!-- Repair, not a state of its own: the account is active and
                              fully set up, only its user lost the OAuth data needed to
@@ -294,6 +301,15 @@
                            groups="base.group_system,ems.group_academic_admin,hr.group_hr_user">
                         <field name="google_credentials_filename" invisible="1"/>
                         <field name="google_credentials_pdf" filename="google_credentials_filename"/>
+                    </group>
+                    <!-- Issue #708. -->
+                    <group string="Google groups" name="google_groups_group"
+                           invisible="not google_ws_group_ids and not google_ws_removed_group_ids"
+                           groups="base.group_system,ems.group_academic_admin,hr.group_hr_user">
+                        <field name="google_ws_group_ids" widget="many2many_tags" string="Member of"
+                               invisible="google_ws_state == 'suspended' or not google_ws_group_ids"/>
+                        <field name="google_ws_removed_group_ids" widget="many2many_tags" string="Left on suspension"
+                               invisible="not google_ws_removed_group_ids"/>
                     </group>
                 </xpath>
 

@@ -89,6 +89,13 @@ flowchart LR
 
 `hr.department.job_id` (`hr.job`, `employee_type = asp`) is the job position of the department's ASP staff, shown on the form only in the ASP area (`is_asp_area`, a recursive non-stored compute from the top-level department's `top_level_area`). `hr.department._apply_job_to_members()` writes it onto every ASP member of the department through the employee's own `write()`, so the security groups the job carries (`hr.job.group_id`) stay synced; it runs when the department's `job_id` is written, and from the employee's `create()`/`write()` when an ASP employee is created in, or moved to, a department. The field is restricted to `hr.group_hr_user` and `ems.group_academic_admin`: the job carries a security group that every member gets, and Odoo's own ACL lets any internal user write a department. The job is hidden on the employee form for ASP (issue #815). A department without a job leaves its members untouched. `effective_manager_id` (non-stored) is `_effective_manager()`, used by the departments list so a department sharing its Manager with its parent shows that Manager instead of an empty cell.
 
+## Google groups (`google_group_ids`)
+
+The department's Google groups (#708), restricted to `hr.group_hr_user` and
+`ems.group_academic_admin`. They apply to its staff, to whoever teaches for it and to the
+departments below it. A change of these groups or of the parent department queues the sync of the
+accounts affected. See [Staff Google groups](google_workspace_groups.md).
+
 ## Known limitations
 
 - No automatic backfill: existing departments keep `seminar_chief_id` empty, and some predate this feature with no `manager_id` either, until an admin opens the form and sets one — nothing forces this anymore (see point 7 above). All three known top-level departments (VET, ESO/BTX, ASP) are seeded with `is_top_level=1` and `top_level_area` but no `manager_id`/`top_level_role` — set manually post-deploy. `director_id` similarly starts empty — no employee is seeded as Director. `shares_manager_with_parent` defaults to unset for every existing department (an explicit opt-in, never inferred from an empty `manager_id` — see below).

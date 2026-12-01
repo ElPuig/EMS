@@ -9,7 +9,9 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
-from odoo.tools import SQL
+from odoo.tools import SQL, config
+
+from ..settings.mail_guard import DEV_SERVER_ROLE
 
 _logger = logging.getLogger(__name__)
 
@@ -38,6 +40,18 @@ GW_SCOPES = ['https://www.googleapis.com/auth/admin.directory.user']
 # The service account acts as itself: no domain-wide delegation, so this scope needs no
 # approval in the Admin console, only the account added to the shared drive.
 GW_DRIVE_SCOPES = ['https://www.googleapis.com/auth/drive']
+# Google Groups and their members (issue #708). Needs the "Groups" admin privilege on the
+# service account's role, which Google cannot limit to an organizational unit: it covers every
+# group of the domain, hence the guard below.
+GW_GROUP_SCOPES = ['https://www.googleapis.com/auth/admin.directory.group']
+
+# Outside production no real group is ever touched (issue #708). Real calls have to be switched
+# on with GW_DEV_LIVE_PARAM, and even then only reach groups whose address starts with
+# GW_TEST_GROUP_PREFIX and accounts listed in GW_DEV_ACCOUNTS_PARAM. devel.sh applies the same
+# prefix to the groups of a restored production database.
+GW_TEST_GROUP_PREFIX = 'ems-test-'
+GW_DEV_LIVE_PARAM = 'ems.dev_google_groups_live'
+GW_DEV_ACCOUNTS_PARAM = 'ems.dev_google_account_allowlist'
 
 # Grace periods, in days, between archiving someone and the Google account actually
 # changing (issue #388). Archiving warns and schedules; a daily cron does the work once
@@ -101,6 +115,139 @@ class GoogleWorkspaceMixin(models.AbstractModel):
         except Exception:
             raise UserError(_("The Google Workspace Service Account JSON is not valid."))
         return service_account.Credentials.from_service_account_info(info, scopes=scopes)
+
+    # ------------------------------------------------------------------
+    # Google Groups (issue #708). Every call to Google about groups goes through
+    # '_gw_group_call', the one place the non-production guard lives.
+    # ------------------------------------------------------------------
+    def _gw_get_group_service(self):
+        return build('admin', 'directory_v1', credentials=self._gw_credentials(GW_GROUP_SCOPES), cache_discovery=False)
+
+    @api.model
+    def _gw_groups_mode(self):
+        """How group calls behave here: 'live' (production), 'test' (outside production, real
+        calls limited to test groups and test accounts) or 'simulated' (only logged).
+
+        Production needs both signals: the database declares itself so and the machine is not a
+        development one, so a restored production copy is harmless even before devel.sh runs.
+        The test mode ignores the integration's dry-run, which on a development database must
+        stay on so no real account is ever created or suspended."""
+        params = self.env['ir.config_parameter'].sudo()
+        production = (params.get_param('ems.environment_type') == 'production'
+                      and config.get('ems_server_role') != DEV_SERVER_ROLE)
+        if production:
+            return 'simulated' if self.env.company.google_ws_dry_run else 'live'
+        return 'test' if params.get_param(GW_DEV_LIVE_PARAM) == 'True' else 'simulated'
+
+    @api.model
+    def _gw_group_test_refusal(self, group_email, account=None):
+        """Why the test mode refuses a call on this group (and account), or False."""
+        if not group_email.lower().startswith(GW_TEST_GROUP_PREFIX):
+            return _("not a test group: outside production only groups starting with %s are touched",
+                     GW_TEST_GROUP_PREFIX)
+        if account:
+            allowed = self.env['ir.config_parameter'].sudo().get_param(GW_DEV_ACCOUNTS_PARAM) or ''
+            if account.lower() not in {address.strip().lower() for address in allowed.split(',')}:
+                return _("%s is not in the list of test accounts", account)
+        return False
+
+    @api.model
+    def _gw_group_call(self, description, group_email, account, request, accepted_statuses=()):
+        """Run `request(service)` on one group, honouring the mode. Returns False when Google
+        has the change (or it is only simulated), else why this group could not be changed.
+
+        `accepted_statuses` are answers meaning there was nothing to do. A refusal about this one
+        group (unknown, not allowed, invalid) is returned so the others still go through; any
+        other error is raised, so the job shows as failed."""
+        mode = self._gw_groups_mode()
+        if mode == 'simulated':
+            _logger.info("[GW simulated] %s", description)
+            return False
+        if mode == 'test':
+            refusal = self._gw_group_test_refusal(group_email, account)
+            if refusal:
+                return refusal
+        try:
+            request(self._gw_get_group_service()).execute()
+        except HttpError as e:
+            status = self._gw_http_status(e)
+            if status in accepted_statuses:
+                return False
+            if status in (400, 403, 404):
+                _logger.warning("Google Workspace: %s failed: %s", description, e)
+                return str(e)[:200]
+            _logger.exception("Google Workspace: %s failed", description)
+            raise
+        return False
+
+    @api.model
+    def _gw_group_add_member(self, group_email, account):
+        # 409: already a member.
+        return self._gw_group_call(
+            f"add {account} to {group_email}", group_email, account,
+            lambda service: service.members().insert(
+                groupKey=group_email, body={'email': account, 'role': 'MEMBER'}),
+            accepted_statuses=(409,))
+
+    @api.model
+    def _gw_group_remove_member(self, group_email, account):
+        # 404: not a member.
+        return self._gw_group_call(
+            f"remove {account} from {group_email}", group_email, account,
+            lambda service: service.members().delete(groupKey=group_email, memberKey=account),
+            accepted_statuses=(404,))
+
+    @api.model
+    def _gw_group_create(self, group_email, name):
+        # 409: it exists already, which is what was wanted.
+        return self._gw_group_call(
+            f"create the group {group_email}", group_email, None,
+            lambda service: service.groups().insert(body={'email': group_email, 'name': name}),
+            accepted_statuses=(409,))
+
+    @api.model
+    def _gw_group_lookup(self, group_email):
+        """(state, detail) of a group in Google: 'found', 'missing', 'error', or False when the
+        mode is 'simulated' and nothing can be known."""
+        mode = self._gw_groups_mode()
+        if mode == 'simulated':
+            return False, False
+        if mode == 'test':
+            refusal = self._gw_group_test_refusal(group_email)
+            if refusal:
+                return 'error', refusal
+        try:
+            self._gw_get_group_service().groups().get(groupKey=group_email).execute()
+        except HttpError as e:
+            if self._gw_http_status(e) == 404:
+                return 'missing', False
+            _logger.warning("Google Workspace: could not look up the group %s: %s", group_email, e)
+            return 'error', str(e)[:200]
+        return 'found', False
+
+    @api.model
+    def _gw_account_group_emails(self, account):
+        """The groups `account` is a direct member of, as lowercase addresses. None when that
+        cannot be asked here (simulated, or an account the test mode does not allow); an account
+        Google does not know has none."""
+        mode = self._gw_groups_mode()
+        if mode == 'simulated':
+            return None
+        if mode == 'test' and self._gw_group_test_refusal(GW_TEST_GROUP_PREFIX, account):
+            return None
+        service = self._gw_get_group_service()
+        emails, token = set(), None
+        try:
+            while True:
+                page = service.groups().list(userKey=account, maxResults=200, pageToken=token).execute()
+                emails.update(group['email'].lower() for group in page.get('groups', []))
+                token = page.get('nextPageToken')
+                if not token:
+                    return emails
+        except HttpError as e:
+            if self._gw_http_status(e) == 404:
+                return set()
+            raise
 
     @api.model
     def _gw_domain(self):

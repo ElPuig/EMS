@@ -186,6 +186,10 @@
             'views/community/role/form.xml',
             'views/community/role/menu.xml',
                 
+            'views/community/google_group/list.xml',
+            'views/community/google_group/search.xml',
+            'views/community/google_group/form.xml',
+            'views/community/google_group/menu.xml',
             'views/community/department/menu.xml',
             'views/community/department/list.xml',
             'views/community/department/search.xml',

@@ -100,6 +100,17 @@ echo ">> Forcing the Google Workspace integration into dry-run mode:"
 sudo -u odoo bash -c "psql -d ems -c \"UPDATE res_company SET google_ws_dry_run = TRUE;\""
 echo "<< Google Workspace in dry-run mode."
 
+echo ">> Pointing the Google groups at test groups (issue #708):"
+# A restored production database lists the centre's real groups. Outside production EMS only ever
+# touches groups starting with 'ems-test-' and, even then, only once the test mode is switched on
+# ('ems.dev_google_groups_live'); this keeps the configuration pointing at test groups and the
+# test mode off. See docs/en/developers/employees/google_workspace_groups.md.
+sudo -u odoo bash -c "psql -d ems -c \"DELETE FROM ir_config_parameter WHERE key = 'ems.dev_google_groups_live';\""
+if sudo -u odoo psql -d ems -t -c "SELECT to_regclass('ems_google_group');" | grep -q ems_google_group; then
+    sudo -u odoo bash -c "psql -d ems -c \"UPDATE ems_google_group SET email = 'ems-test-' || email, google_state = 'unchecked', google_state_message = NULL WHERE email NOT LIKE 'ems-test-%';\""
+fi
+echo "<< Google groups pointing at test groups."
+
 echo ">> Switching off the incoming mail servers:"
 # A database restored from production carries production's incoming mail server (the mailbox the
 # families' answers arrive at, issue #586). An email is only fetched once: reading that mailbox

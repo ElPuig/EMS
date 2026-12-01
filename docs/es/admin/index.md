@@ -24,6 +24,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Espacios y tipos de espacio](facilities.md) — Aulas físicas y sus tipos, usados en sesiones/grupos/actas/horarios.
 - [Roles de profesorado y niveles de permisos](teacher-roles.md) — Cómo asignar roles (Tutor, jefe de departamento, jefe de estudios, director...) para conceder niveles de permisos.
 - [Alta de un profesor y creación de la cuenta de correo corporativo (Google Workspace)](alta-professor-compte-google.md) — Cómo dar de alta a un profesor o miembro del PAS y cómo se genera su cuenta corporativa.
+- [Grupos de Google del profesorado y del PAS](google-groups.md) — Dar de alta los grupos, asignarlos a los departamentos y entender quién entra y sale.
 - [Gestionar la cuenta de Google de un alumno](student-google-account.md) — Crear, suspender o restablecer la contraseña de la cuenta de Google de un alumno y descargar sus credenciales (administración y coordinación TAC).
 - [Configurar el carné de estudiante](student-card-settings.md) — Subir el sello del centro y cambiar el color de cada nivel en el carné.
 - [Strikes: gestionar motivos y umbral de escalado](strike.md) — Configurar la lista de motivos de strike y el umbral de escalado de convivencia.

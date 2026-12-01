@@ -1840,6 +1840,8 @@ msgstr "Aprobado"
 #: model_terms:ir.ui.view,arch_db:ems.view_space_type_search
 #: model_terms:ir.ui.view,arch_db:ems.view_role_search
 #: model_terms:ir.ui.view,arch_db:ems.view_workgroup_search
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_search
 msgid "Archived"
 msgstr "Archivado"
 
@@ -3251,6 +3253,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3436,6 +3439,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -3684,6 +3688,7 @@ msgstr "Reunión del departamento"
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_department_tree model:ir.ui.menu,name:ems.menu_departments model_terms:ir.ui.view,arch_db:ems.view_department_search
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__department_ids
 msgid "Departments"
 msgstr "Departamentos"
 
@@ -3950,6 +3955,7 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5607,6 +5613,7 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__id
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__id
 msgid "ID"
 msgstr "ID"
 
@@ -6394,6 +6401,7 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -6579,6 +6587,7 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_board_settings_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -7181,6 +7190,7 @@ msgstr "NUSS"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_step__name
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_type_form
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__name
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__name
 msgid "Name"
 msgstr "Nombre"
 
@@ -11628,6 +11638,7 @@ msgstr "Son empleados provisionales, creados ahora para que su horario y asignat
 #: code:addons/ems/models/employees/working_schedule.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_field__name
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__name
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__google_state_message
 msgid "Detail"
 msgstr "Detalle"
 
@@ -18129,6 +18140,8 @@ msgstr "Restablecer contraseña de Google"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/google_workspace_integration.py:0
+#: code:addons/ems/models/employees/google_group.py:0
+#: code:addons/ems/models/employees/google_workspace_groups.py:0
 msgid "The Google Workspace integration is not enabled."
 msgstr "La integración con Google Workspace no está activada."
 
@@ -19347,6 +19360,7 @@ msgstr "%s no es un DNI/NIE válido."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact_data_request.py:0
+#: code:addons/ems/models/employees/google_group.py:0
 msgid "%s is not a valid email address."
 msgstr "%s no es una dirección de correo válida."
 
@@ -21940,6 +21954,7 @@ msgstr "No se puede poner un strike con fecha futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_order_form_inherit_ems_enrollment
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
 msgid "Actions"
 msgstr "Acciones"
 
@@ -25673,6 +25688,7 @@ msgstr "Hay una versión más nueva"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_config_settings__ems_version_status__unknown
+#: model:ir.model.fields.selection,name:ems.selection__ems_google_group__google_state__unchecked
 msgid "Not checked"
 msgstr "No comprobada"
 
@@ -55663,6 +55679,7 @@ msgstr "Tipo de contacto"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__active
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_rejection_reason__active
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__active
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__active
 msgid "Active"
 msgstr "Activo"
 
@@ -58844,3 +58861,204 @@ msgstr "<i class=\"fa fa-times-circle me-1\"/>Motivo de la cancelación"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__can_edit_board
 msgid "Can edit the board sections"
 msgstr "Puede editar las secciones de la junta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_groups.py:0
+msgid " [simulated]"
+msgstr " [simulado]"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/google_workspace_mixin.py:0
+msgid "%s is not in the list of test accounts"
+msgstr "%s no está en la lista de cuentas de prueba"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
+msgid "Check in Google"
+msgstr "Comprobar en Google"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_google_group__google_state__error
+msgid "Could not be checked"
+msgstr "No se ha podido comprobar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
+msgid "Create in Google"
+msgstr "Crear en Google"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__google_ws_taught_department_ids
+msgid "Departments last taught for"
+msgstr "Últimos departamentos donde ha dado clase"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_groups.py:0
+msgid "EMS does not keep the Google groups of %s."
+msgstr "EMS no gestiona los grupos de Google de %s."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_google_group__google_state__found
+msgid "Exists in Google"
+msgstr "Existe en Google"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_group.py:0
+msgid "Google could not create the group %(email)s: %(error)s"
+msgstr "Google no ha podido crear el grupo %(email)s: %(error)s"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_google_group
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
+msgid "Google group"
+msgstr "Grupo de Google"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_google_group_tree
+#: model:ir.model.fields,field_description:ems.field_hr_department__google_group_ids
+#: model:ir.model.fields,field_description:ems.field_hr_employee__google_ws_group_ids
+#: model:ir.ui.menu,name:ems.menu_google_groups
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_search
+msgid "Google groups"
+msgstr "Grupos de Google"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__google_ws_groups_managed
+msgid "Google groups kept by EMS"
+msgstr "Grupos de Google gestionados por EMS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__google_ws_removed_group_ids
+msgid "Google groups left on suspension"
+msgstr "Grupos de Google abandonados en la suspensión"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_groups.py:0
+msgid "Google groups%(simulated)s: %(changes)s."
+msgstr "Grupos de Google%(simulated)s: %(changes)s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__email
+msgid "Group address"
+msgstr "Dirección del grupo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
+msgid "Left on suspension"
+msgstr "Abandonados en la suspensión"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
+msgid "Member of"
+msgstr "Miembro de"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_group.py:0
+msgid "Not checked: Google is only simulated here."
+msgstr "Sin comprobar: aquí Google solo se simula."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_google_group__google_state__missing
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_search
+msgid "Not found in Google"
+msgstr "No existe en Google"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_group.py:0
+msgid "Simulated: nothing was created in Google."
+msgstr "Simulado: no se ha creado nada en Google."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_group__google_state
+msgid "Status in Google"
+msgstr "Estado en Google"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
+msgid "Sync Google groups"
+msgstr "Sincronizar grupos de Google"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__google_ws_group_ids
+msgid "The Google groups EMS has added this employee to."
+msgstr "Los grupos de Google a los que EMS ha añadido a este empleado."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_department__google_group_ids
+msgid "The Google groups of this department's staff, of whoever teaches for it and of the departments below it. Applied to the corporate accounts EMS creates."
+msgstr "Los grupos de Google del personal de este departamento, de quien da clase para él y de los departamentos que dependen de él. Se aplican a las cuentas corporativas que crea EMS."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__google_ws_removed_group_ids
+msgid "The Google groups this employee was removed from when the account was suspended. Reactivating the account adds them back."
+msgstr "Los grupos de Google de los que se ha quitado a este empleado al suspender su cuenta. Al reactivar la cuenta, vuelve a ellos."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_group.py:0
+msgid "The address of a Google group in use cannot be changed. Create a new group instead."
+msgstr "No se puede cambiar la dirección de un grupo de Google en uso. Cree un grupo nuevo."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_google_group__department_ids
+msgid "The departments whose staff belong to this group. Set on each department's form."
+msgstr "Los departamentos cuyo personal pertenece a este grupo. Se indican en el formulario de cada departamento."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_google_group_email_uniq
+msgid "There is already a Google group with this address."
+msgstr "Ya existe un grupo de Google con esta dirección."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
+msgid "This creates the group in the centre's Google Workspace. Continue?"
+msgstr "Se creará el grupo en el Google Workspace del centro. ¿Quiere continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_groups.py:0
+msgid "You are not allowed to change the Google groups of the staff."
+msgstr "No tiene permiso para cambiar los grupos de Google del personal."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_group.py:0
+msgid "You are not allowed to manage Google groups."
+msgstr "No tiene permiso para gestionar grupos de Google."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_groups.py:0
+msgid "added to %s"
+msgstr "añadido a %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_groups.py:0
+msgid "could not be changed: %s"
+msgstr "no se ha podido cambiar: %s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
+msgid "group@example.com"
+msgstr "grupo@example.com"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/google_workspace_mixin.py:0
+msgid "not a test group: outside production only groups starting with %s are touched"
+msgstr "no es un grupo de prueba: fuera de producción solo se tocan los grupos que empiezan por %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_groups.py:0
+msgid "removed from %s"
+msgstr "quitado de %s"

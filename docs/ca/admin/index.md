@@ -24,6 +24,7 @@ Aquesta secció conté els manuals per a **administradors**.
 - [Espais i tipus d'espai](facilities.md) — Aules físiques i els seus tipus, usats en sessions/grups/actes/horaris.
 - [Rols de professorat i nivells de permisos](teacher-roles.md) — Com assignar rols (Tutor, cap de departament, cap d'estudis, director...) per concedir nivells de permisos.
 - [Alta d'un professor i creació del compte de correu corporatiu (Google Workspace)](alta-professor-compte-google.md) — Com donar d'alta un professor o membre del PAS i com es genera el seu compte corporatiu.
+- [Grups de Google del professorat i del PAS](google-groups.md) — Donar d'alta els grups, assignar-los als departaments i entendre qui hi entra i en surt.
 - [Gestionar el compte de Google d'un alumne](student-google-account.md) — Crear, suspendre o restablir la contrasenya del compte de Google d'un alumne i descarregar-ne les credencials (administració i coordinació TAC).
 - [Configurar el carnet d'estudiant](student-card-settings.md) — Pujar el segell del centre i canviar el color de cada nivell al carnet.
 - [Strikes: gestionar motius i llindar d'escalat](strike.md) — Configurar la llista de motius de strike i el llindar d'escalat de convivència.

@@ -31,6 +31,14 @@ class ems_department(models.Model):
         string="Applicable Manager", comodel_name="hr.employee", compute="_compute_effective_manager_id",
         help="The Manager that applies to this department: its own, or the one of the parent "
              "department when it shares it.")
+    google_group_ids = fields.Many2many(
+        string="Google groups", comodel_name="ems.google_group", relation="hr_department_ems_google_group_rel",
+        column1="department_id", column2="group_id",
+        # Membership of these groups follows this field, and Odoo's own ACL lets any internal
+        # user write a department.
+        groups="hr.group_hr_user,ems.group_academic_admin",
+        help="The Google groups of this department's staff, of whoever teaches for it and of the departments "
+             "below it. Applied to the corporate accounts EMS creates.")
     custom_color = fields.Char(
         string="Color", default="#3A8DDE",
         help="Free-pick display color for this department (not Odoo's native, fixed-palette "
@@ -213,7 +221,13 @@ class ems_department(models.Model):
         cascade_fields = [field for field in self._EMS_HEAD_CASCADE_FIELDS if field in vals]
         old_heads = {department: (department.manager_id, department.seminar_chief_id) for department in self}
         old_values = {department: [department[field] for field in cascade_fields] for department in self}
+        group_fields = [field for field in ('parent_id', 'google_group_ids') if field in vals]
+        old_group_values = [[department.sudo()[field] for field in group_fields] for department in self]
         res = super().write(vals)
+        if old_group_values != [[department.sudo()[field] for field in group_fields] for department in self]:
+            self.env['hr.employee']._gw_enqueue_group_changes(
+                ['|', '|', ('department_id', 'child_of', self.ids), ('managing_department_ids', 'child_of', self.ids),
+                 ('google_ws_taught_department_ids', 'child_of', self.ids)])
         for department in self:
             if old_values[department] != [department[field] for field in cascade_fields]:
                 department._cascade_department_heads(*old_heads[department])
@@ -285,6 +299,11 @@ class ems_department(models.Model):
             users |= departments.manager_id.user_id | departments.seminar_chief_id.user_id
             departments = departments.parent_id
         return users
+
+    def _ems_with_ancestors(self):
+        """These departments and every one above them (one read of 'parent_path')."""
+        ids = {int(part) for path in self.sudo().mapped('parent_path') if path for part in path.split('/') if part}
+        return self.browse(sorted(ids))
 
     def _top_level_department(self):
         """The is_top_level ancestor of this department (itself, if it already is one), or an

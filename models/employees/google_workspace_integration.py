@@ -9,6 +9,7 @@ from ..shared.google_workspace_mixin import (
     GW_DEACTIVATION_DELAY_DAYS,
     HttpError,
 )
+from .google_workspace_groups import GW_GROUP_SYNC_DELAY
 
 _logger = logging.getLogger(__name__)
 
@@ -512,7 +513,10 @@ class HrEmployeeGoogleWorkspace(models.Model):
                 return
 
         # Save the corporate email on the employee
-        emp.write({'work_email': email, 'google_ws_missing_notice_sent': False})
+        # A brand-new account: EMS keeps its Google groups from now on (issue #708).
+        emp.write({'work_email': email, 'google_ws_missing_notice_sent': False,
+                   'google_ws_groups_managed': True, 'google_ws_group_ids': [(5, 0, 0)],
+                   'google_ws_removed_group_ids': [(5, 0, 0)]})
 
         # Create the EMS user (login = corporate email, Google sign-in pre-linked)
         self._ems_create_user(google_id=google_id)
@@ -529,6 +533,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
             'dry': _(" [dry-run]") if dry_run else '',
             **self._gw_delivery_note(pdf_saved, emailed),
         })
+        emp._gw_enqueue_groups(GW_GROUP_SYNC_DELAY)
 
     def _gw_delivery_note(self, pdf_saved, emailed):
         """The 'pdf'/'mail' parts of the chatter note that follows a credentials delivery."""
@@ -859,6 +864,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
                     # Account no longer exists in Google: nothing to suspend.
                     emp.write({'google_ws_suspended': True,
                                'google_ws_deactivation_date': False})
+                    emp._gw_enqueue_groups()
                     self.message_post(body=_(
                         "Google Workspace: account %s no longer exists; marked as suspended.")
                         % emp.work_email)
@@ -875,6 +881,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
             "Google Workspace account suspended: %(email)s (moved to OU %(ou)s)%(dry)s.") % {
                 'email': emp.work_email, 'ou': ou,
                 'dry': _(" [dry-run]") if company.google_ws_dry_run else ''})
+        emp._gw_enqueue_groups()
 
     def action_reactivate_google_account(self):
         """Reactivate a suspended account; if it was deleted in Admin, recreate it.
@@ -899,6 +906,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
             self.message_post(body=_(
                 "Google Workspace account reactivated: %s [dry-run].") % emp.work_email)
             self._gw_notify_reactivated(was_suspended)
+            emp._gw_enqueue_groups()
             return
 
         service = self._gw()._gw_get_service()
@@ -926,6 +934,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
             "Google Workspace account reactivated: %(email)s (moved to OU %(ou)s).") % {
                 'email': emp.work_email, 'ou': ou})
         self._gw_notify_reactivated(was_suspended)
+        emp._gw_enqueue_groups()
 
     def _gw_notify_reactivated(self, was_suspended):
         """Tell the employee their suspended account works again (issue #728)."""
@@ -986,6 +995,8 @@ class HrEmployeeGoogleWorkspace(models.Model):
             ):
                 try:
                     employee.action_suspend_google_account()
+                    # Now, not queued, for the same reason (issue #708).
+                    employee._gw_apply_groups()
                 except Exception:
                     _logger.exception(
                         "Could not suspend Google Workspace account for %s before deletion",

@@ -5,7 +5,7 @@
 - New "Summer periods" screen (Educational Community > Configuration > Schedules): the summer dates are set once for everybody; a new range is added each year and past ones are kept. Every other day is winter, and somebody without summer hours keeps the winter ones all year.
 - Expected hours, absences, the automatic check-out, correction requests, presence and the daily summary follow the season of each date. The schedule PDF prints both weeks.
 - The schedule framework form is simpler: an "Applies to" choice (teaching staff / administration and services staff) instead of the staff checkbox, Type and Working time blocks, unused fields hidden (flexible hours, timezone, two-week calendar), "Full-time hours" translated, and Winter / Summer tabs with only the day and the hours for staff templates.
-- A new staff template starts from the staff's standard 37.5-hour week (8:00-15:30, Monday to Friday, winter), instead of the teachers' 60 one-hour periods it used to inherit.
+- A new staff template starts from the staff's standard 37.5-hour week (8:00-15:30, Monday to Friday), the same in winter and summer; loading a template or a colleague's schedule on a staff member brings both seasons, instead of the teachers' 60 one-hour periods it used to inherit.
 - The Secretary, the Director and the administrator manage these schedules and periods; every staff member can read their own on "My Profile". Nothing changes for anybody until they are given a schedule.
 
 # Changes:
@@ -28,3 +28,6 @@
 # Fixes:
 ## Schedules configuration menu translated, manual paths corrected:
 - The "Schedules" submenu of Educational Community > Configuration (now holding the summer periods too) had no Catalan or Spanish name, and the manuals still placed the schedule frameworks and non-teaching types under Configuration > Teachers.
+
+## Catalan "Edit" button unified:
+- EMS's own Edit buttons said "Edita" while Odoo's say "Modificar", and which one showed depended on load order; EMS now uses "Modificar" too, and the Catalan manuals say so.

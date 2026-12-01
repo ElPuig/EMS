@@ -319,7 +319,7 @@ class TestAspSchedulePermissions(AspScheduleCommon):
         action = self.env['resource.calendar'].with_user(secretary).action_open_schedule_frameworks()
         self.assertTrue(action['context'].get('search_default_staff_schedules'))
         template = self.env['resource.calendar'].with_user(secretary).with_context(**action['context']).create({
-            'name': 'Test ASP Template', 'attendance_ids': [(0, 0, self._cell('summer', 0, 8.0, 14.0))],
+            'name': 'Test ASP Template', 'attendance_ids': [(0, 0, self._cell('summer', 0, 16.0, 17.0))],
         })
 
         self.assertTrue(template.is_asp_schedule and template.is_framework)
@@ -339,7 +339,7 @@ class TestAspSchedulePermissions(AspScheduleCommon):
                 self.assertFalse([key for key in context if key.startswith('search_default_')])
 
     def test_a_new_staff_template_starts_from_the_standard_week(self):
-        """37.5 hours, 8:00-15:30 Monday to Friday, winter only (developer, 2026-12-01)."""
+        """37.5 hours, 8:00-15:30 Monday to Friday, the same in winter and summer (developer, 2026-12-01)."""
         context = self.env['resource.calendar'].with_user(self.managers[0]).action_open_schedule_frameworks()['context']
         template = self.env['resource.calendar'].with_user(self.managers[0]).with_context(**context).create(
             {'name': 'Test Standard ASP Template'})
@@ -370,8 +370,8 @@ class TestAspSchedulePermissions(AspScheduleCommon):
         self.assertEqual(
             sorted((block.dayofweek, block.hour_from, block.hour_to, block.schedule_season)
                    for block in calendar.attendance_ids),
-            [(str(day), 8.0, 15.5, 'winter') for day in range(5)])
-        self.assertEqual(calendar.get_schedule_season_hours(), {'winter': 37.5})
+            sorted((str(day), 8.0, 15.5, season) for day in range(5) for season in ('summer', 'winter')))
+        self.assertEqual(calendar.get_schedule_season_hours(), {'winter': 37.5, 'summer': 37.5})
 
     def test_summer_periods_are_changed_by_managers_only(self):
         for index, user in enumerate(self.managers):

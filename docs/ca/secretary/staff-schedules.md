@@ -43,13 +43,15 @@ Fins que no es desa el seu primer horari, la persona continua amb l'horari prede
 2. Feu clic a **Nou** i trieu d'on voleu partir:
    - **Plantilles del PAS**: les hores de la plantilla es copien tal com són.
    - **Copiar d'una altra persona**: les hores d'hivern i d'estiu d'un altre membre del PAS.
+
+   Es carreguen les dues temporades, les hores d'hivern i les d'estiu; si l'origen no té hores d'estiu, l'estiu queda buit (**Copiar l'hivern a l'estiu** l'omple).
 3. Ajusteu les hores (vegeu «Editar-lo» més avall) i feu clic a **Desar**.
 
-Per començar de zero, feu clic a **Edita** i afegiu els blocs a mà.
+Per començar de zero, feu clic a **Modificar** i afegiu els blocs a mà.
 
 ### Editar-lo
 
-1. A la pestanya **Horari**, feu clic a **Edita**.
+1. A la pestanya **Horari**, feu clic a **Modificar**.
 2. Amb els botons **Hivern** i **Estiu** trieu quina setmana editeu.
 3. A cada dia, feu clic a **Afegir** per afegir un bloc i escriviu-ne l'hora d'inici i la de fi. La icona de la paperera elimina un bloc.
 4. A la setmana d'estiu, **Copiar l'hivern a l'estiu** substitueix les hores d'estiu per una còpia de les d'hivern, per ajustar-les a partir d'aquí.
@@ -75,7 +77,7 @@ Les plantilles del PAS i els marcs horaris del professorat comparteixen una sola
 
 1. Aneu a **Comunitat Educativa → Configuració → Horaris → Marcs horaris** i feu clic a **Nou**.
 2. Poseu-li un nom: **Destinatari** ja és **Personal d'administració i serveis**.
-3. Comença amb la setmana tipus del PAS, 37,5 hores: de 8:00 a 15:30 de dilluns a divendres a la pestanya **Hivern**, amb la **Jornada completa** a 37,5. Ajusteu-les, afegiu les hores d'estiu a la pestanya **Estiu** (cada línia és només un dia i les seves hores) i deseu.
+3. Comença amb la setmana tipus del PAS, 37,5 hores: de 8:00 a 15:30 de dilluns a divendres, igual a la pestanya **Hivern** i a la pestanya **Estiu**, amb la **Jornada completa** a 37,5. Ajusteu cada pestanya (cada línia és només un dia i les seves hores) i deseu.
 
 ![Una plantilla del PAS: Destinatari, Jornada completa i les pestanyes Hivern i Estiu](../../assets/secretary/horari-pas-04-plantilla.png)
 

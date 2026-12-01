@@ -125,23 +125,17 @@ registry.category("web_tour.tours").add("ems_schedule_frameworks_secretary", {
         },
         { trigger: ".o_notebook .nav-link[name='summer_hours']", content: "Summer tab", run: "click" },
         {
-            trigger: ".o_field_widget[name='summer_attendance_ids'] .o_field_x2many_list_row_add a",
-            content: "Add a summer line",
+            trigger: ".o_field_widget[name='summer_attendance_ids'] .o_data_row:nth-child(5):contains('15:30')",
+            content: "The Summer tab holds the same standard week",
+        },
+        {
+            trigger: ".o_field_widget[name='summer_attendance_ids'] .o_data_row:first-child .o_data_cell[name='hour_to']",
+            content: "Edit the first summer line",
             run: "click",
         },
         {
-            trigger: ".o_field_widget[name='summer_attendance_ids'] .o_selected_row .o_field_widget[name='dayofweek'] select",
-            content: "Monday",
-            run: "selectByLabel Monday",
-        },
-        {
-            trigger: ".o_field_widget[name='summer_attendance_ids'] .o_selected_row .o_field_widget[name='hour_from'] input",
-            content: "From 8:00",
-            run: "edit 08:00",
-        },
-        {
             trigger: ".o_field_widget[name='summer_attendance_ids'] .o_selected_row .o_field_widget[name='hour_to'] input",
-            content: "To 14:00",
+            content: "It ends at 14:00",
             run: "edit 14:00",
         },
         { trigger: ".o_form_button_save", content: "Save", run: "click" },
@@ -177,5 +171,39 @@ registry.category("web_tour.tours").add("ems_asp_new_framework_switch", {
         },
         { trigger: ".o_form_button_save", content: "Save", run: "click" },
         { trigger: ".o_form_view .o_form_saved", content: "Saved" },
+    ],
+});
+
+// A template loaded on a staff member's Schedule tab brings both its seasons.
+registry.category("web_tour.tours").add("ems_asp_schedule_load_template", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_notebook .nav-link[name='asp_schedule']",
+            content: "Open the staff member's Schedule tab",
+            run: "click",
+        },
+        {
+            trigger: ".o_asp_schedule_grid .o_schedule_grid_toolbar button:contains('New')",
+            content: "New schedule",
+            run: "click",
+        },
+        {
+            trigger: ".o_schedule_grid_select_new",
+            content: "Pick a template with winter and summer hours",
+            run: "selectByLabel ASP Tour Two Seasons Template",
+        },
+        { trigger: ".o_schedule_grid_new_panel button.btn-primary:not([disabled])", content: "Load", run: "click" },
+        showSeason("summer", "Look at the summer"),
+        { trigger: `${MONDAY} .o_schedule_grid_card`, content: "The summer hours are loaded too" },
+        {
+            trigger: ".o_asp_schedule_grid .o_schedule_grid_toolbar button:contains('Save')",
+            content: "Save",
+            run: "click",
+        },
+        {
+            trigger: ".o_asp_season_toggle button[data-season='summer']:contains('(30 h)')",
+            content: "Summer saved with the template's 30 hours",
+        },
     ],
 });

@@ -47,7 +47,7 @@ Els resultats d'aprenentatge només existeixen dins d'una assignatura — no hi 
 1. Obre una assignatura i ves a la pestanya **Resultat d'aprenentatge**.
 2. Fes clic a **Afegeix una línia** i omple el codi, l'acrònim i el nom directament a la fila.
    - **Codi**: ha de començar amb el codi de la mateixa assignatura (p. ex., assignatura `CFGS_ICB0`, resultat `CFGS_ICB0_RA1`) — Odoo rebutja el desament si no és així.
-3. Fes clic a la icona de llapis (**Edita**) d'una fila per obrir el formulari propi del resultat, on també pots gestionar els seus **Criteris d'avaluació** i afegir notes.
+3. Fes clic a la icona de llapis (**Modificar**) d'una fila per obrir el formulari propi del resultat, on també pots gestionar els seus **Criteris d'avaluació** i afegir notes.
 4. Desa el formulari de l'assignatura per persistir els canvis fets a la fila.
 
 ### Afegir criteris d'avaluació
@@ -65,7 +65,7 @@ Els criteris d'avaluació només existeixen dins d'un resultat d'aprenentatge �
 Els continguts viuen a la pestanya **Contingut**, separada de Resultat d'aprenentatge, i es poden imbricar (un contingut pot tenir subelements "Composició").
 
 1. Obre una assignatura i ves a la pestanya **Contingut**. Fes clic a **Afegeix una línia** per crear un contingut de nivell superior (codi, acrònim, nom).
-2. Per afegir un sub-element sota un contingut existent: fes clic a la seva icona de llapis (**Edita**) per obrir el seu propi formulari, ves a la pestanya **Composició**, i fes clic a **Afegeix una línia** allà.
+2. Per afegir un sub-element sota un contingut existent: fes clic a la seva icona de llapis (**Modificar**) per obrir el seu propi formulari, ves a la pestanya **Composició**, i fes clic a **Afegeix una línia** allà.
    - **Codi**: el codi d'un sub-element ha de començar amb el codi del seu pare directe — els continguts de nivell superior no estan obligats a començar amb el codi de l'assignatura.
 3. Desa el formulari de l'assignatura (i qualsevol popup obert) per persistir els canvis.
 
@@ -78,7 +78,7 @@ Els continguts viuen a la pestanya **Contingut**, separada de Resultat d'aprenen
 ## Editar una assignatura
 
 1. Obre l'assignatura des de la llista.
-2. Fes clic sobre qualsevol camp per editar-lo en línia, o fes clic a **Edita** si és necessari.
+2. Fes clic sobre qualsevol camp per editar-lo en línia, o fes clic a **Modificar** si és necessari.
 3. Fes els canvis necessaris.
 4. Fes clic a **Desa**.
 

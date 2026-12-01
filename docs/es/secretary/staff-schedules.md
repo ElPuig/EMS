@@ -43,6 +43,8 @@ Hasta que no se guarda su primer horario, la persona sigue con el horario predet
 2. Haga clic en **Nuevo** y elija de dónde partir:
    - **Plantillas del PAS**: las horas de la plantilla se copian tal cual.
    - **Copiar de otra persona**: las horas de invierno y de verano de otro miembro del PAS.
+
+   Se cargan las dos temporadas, las horas de invierno y las de verano; si el origen no tiene horas de verano, el verano queda vacío (**Copiar el invierno al verano** lo rellena).
 3. Ajuste las horas (vea «Editarlo» más abajo) y haga clic en **Guardar**.
 
 Para empezar de cero, haga clic en **Editar** y añada los bloques a mano.
@@ -75,7 +77,7 @@ Las plantillas del PAS y los marcos horarios del profesorado comparten una sola 
 
 1. Vaya a **Comunidad educativa → Configuración → Horarios → Marcos horarios** y haga clic en **Nuevo**.
 2. Póngale un nombre: **Destinatario** ya es **Personal de administración y servicios**.
-3. Empieza con la semana tipo del PAS, 37,5 horas: de 8:00 a 15:30 de lunes a viernes en la pestaña **Invierno**, con la **Jornada completa** a 37,5. Ajústelas, añada las horas de verano en la pestaña **Verano** (cada línea es solo un día y sus horas) y guarde.
+3. Empieza con la semana tipo del PAS, 37,5 horas: de 8:00 a 15:30 de lunes a viernes, igual en la pestaña **Invierno** y en la pestaña **Verano**, con la **Jornada completa** a 37,5. Ajuste cada pestaña (cada línea es solo un día y sus horas) y guarde.
 
 ![Una plantilla del PAS: Destinatario, Jornada completa y las pestañas Invierno y Verano](../../assets/secretary/horari-pas-04-plantilla.png)
 

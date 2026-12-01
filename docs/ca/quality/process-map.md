@@ -26,7 +26,7 @@ seguida.
 El mapa és un document més de **Qualitat → Documentació → Documents**, marcat com a mapa de processos.
 
 1. Obriu el document **Mapa de processos** (o el que hagi de ser el mapa).
-2. Feu clic a **Edita**.
+2. Feu clic a **Modificar**.
 3. A **Enllaç**, enganxeu l'adreça del document tal com la copieu del navegador
    (`https://docs.google.com/document/d/.../edit`).
 4. Marqueu **Mapa de processos** i deseu.

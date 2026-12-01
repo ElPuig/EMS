@@ -56,7 +56,7 @@ class EmsSeasonalCalendar(models.Model):
         selection=SCHEDULE_AUDIENCES, string="Applies to", compute='_compute_schedule_audience',
         inverse='_inverse_schedule_audience')
     # The staff's blocks shown in two tabs, one per season: a line added through one gets its season
-    # (the context applies to the server's create as well as the client's).
+    # from the field's context (the ORM applies it to its own creates too).
     winter_attendance_ids = fields.One2many(
         'resource.calendar.attendance', 'calendar_id', string="Winter", domain=[('schedule_season', '=', 'winter')],
         context={'default_schedule_season': 'winter'})
@@ -103,6 +103,8 @@ class EmsSeasonalCalendar(models.Model):
             defaults['schedule_audience'] = 'staff' if defaults.get('is_asp_schedule') else 'teachers'
         if defaults.get('is_asp_schedule'):
             defaults.update({key: value for key, value in self._ems_staff_defaults().items() if key in fields_list})
+            if 'attendance_ids' in fields_list:
+                defaults['attendance_ids'] = []
         return defaults
 
     @api.onchange('schedule_audience')
@@ -116,12 +118,16 @@ class EmsSeasonalCalendar(models.Model):
         if self._origin:
             return
         if is_staff:
-            self.update(self._ems_staff_defaults())
+            defaults = self._ems_staff_defaults()
+            self.update({key: value for key, value in defaults.items() if key != 'summer_attendance_ids'})
+            winter = self.winter_attendance_ids
+            self.summer_attendance_ids = defaults['summer_attendance_ids']
+            # Writing one season's field on a record being created marks the lines' calendar_id as
+            # modified, which drops the other season's lines from the cache: put them back.
+            self.env.cache.set(self, self._fields['winter_attendance_ids'], winter._ids)
         else:
             company_calendar = self.company_id.resource_calendar_id
             self.update({
-                'winter_attendance_ids': [Command.clear()],
-                'summer_attendance_ids': [Command.clear()],
                 'attendance_ids': [Command.clear()] + [
                     Command.create(attendance._copy_attendance_vals())
                     for attendance in company_calendar.attendance_ids if not attendance.resource_id],
@@ -140,20 +146,24 @@ class EmsSeasonalCalendar(models.Model):
 
     @api.model
     def _ems_staff_defaults(self):
-        """The staff's standard week, winter only: the summer hours are added on purpose. Set on the
-        Winter tab's own field: the form keeps each one2many's lines apart, so lines set on
-        attendance_ids would not show in the tab (and the teachers' lines Odoo prefills there go)."""
+        """The staff's standard week, the same in winter and in summer (developer, 2026-12-01), set on
+        the season tabs' own fields: the form keeps each one2many's lines apart, so lines set on
+        attendance_ids would not show in the tabs. attendance_ids, readonly on a staff schedule, is
+        never saved for one: create() gives it an empty list instead of the teachers' periods."""
         work = self.env.ref('ems.non_teaching_work')
         hour_from, hour_to = STAFF_DEFAULT_HOURS
-        return {
-            'full_time_required_hours': STAFF_FULL_TIME_HOURS,
-            'attendance_ids': [Command.clear()],
-            'summer_attendance_ids': [Command.clear()],
-            'winter_attendance_ids': [Command.clear()] + [Command.create({
+
+        def week(season):
+            return [Command.create({
                 'name': work.name, 'dayofweek': str(day), 'hour_from': hour_from, 'hour_to': hour_to,
                 'day_period': 'morning' if hour_from < DAY_PERIOD_SPLIT_HOUR else 'afternoon',
-                'non_teaching': work.id, 'schedule_season': 'winter',
-            }) for day in range(5)],
+                'non_teaching': work.id, 'schedule_season': season,
+            }) for day in range(5)]
+
+        return {
+            'full_time_required_hours': STAFF_FULL_TIME_HOURS,
+            'summer_attendance_ids': [Command.clear()] + week('summer'),
+            'winter_attendance_ids': [Command.clear()] + week('winter'),
         }
 
     @api.depends('company_id')

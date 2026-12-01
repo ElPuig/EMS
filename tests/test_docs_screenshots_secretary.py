@@ -465,8 +465,7 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
         )
         template = self.env['resource.calendar'].with_context(
             default_is_framework=True, default_is_asp_schedule=True).create({'name': 'PAS: horari estàndard'})
-        template.summer_attendance_ids = [(0, 0, {'dayofweek': str(day), 'hour_from': 8.0, 'hour_to': 14.0})
-                                          for day in range(5)]
+        template.summer_attendance_ids.hour_to = 14.0
         self._capture('/odoo/action-ems.action_schedule_frameworks_tree/%d' % template.id, '.o_form_sheet',
                       'horari-pas-04-plantilla.png', login=login, wait_for="[name='winter_attendance_ids'] .o_data_row")
         self._capture('/odoo/action-ems.action_summer_period_list', '.o_list_renderer',

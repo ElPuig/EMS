@@ -43,6 +43,8 @@ Until their first schedule is saved, a staff member stays on the centre's defaul
 2. Click **New** and choose where to start from:
    - **Staff templates**: a template's hours are copied as they are.
    - **Copy from a colleague**: the winter and summer hours of another staff member.
+
+   Both seasons are loaded, the winter and the summer hours; if the source has no summer hours, the summer stays empty (**Copy winter to summer** fills it).
 3. Adjust the hours (see "Edit it" below) and click **Save**.
 
 To start from scratch, click **Edit** instead and add the blocks by hand.
@@ -75,7 +77,7 @@ Staff templates and teachers' frameworks share one list, **Schedule frameworks**
 
 1. Go to **Educational Community → Configuration → Schedules → Schedule frameworks** and click **New**.
 2. Give it a name: **Applies to** is already **Administration and services staff**.
-3. It starts with the staff's standard week, 37.5 hours: 8:00 to 15:30 from Monday to Friday on the **Winter** tab, with **Full-time hours** at 37.5. Adjust them, add the summer hours on the **Summer** tab (each line is just a day and its hours) and save.
+3. It starts with the staff's standard week, 37.5 hours: 8:00 to 15:30 from Monday to Friday, the same on the **Winter** and the **Summer** tab, with **Full-time hours** at 37.5. Adjust each tab (each line is just a day and its hours) and save.
 
 ![A staff template: Applies to, Full-time hours, and the Winter and Summer tabs](../../assets/secretary/horari-pas-04-plantilla.png)
 

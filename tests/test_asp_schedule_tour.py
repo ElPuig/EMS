@@ -36,6 +36,8 @@ class TestAspScheduleTour(HttpCase):
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'ASP Schedule Tour Reader', 'login': 'test_asp_tour_reader', 'password': 'test_asp_tour_reader',
             'lang': 'en_US', 'groups_id': [(6, 0, self.env.ref('base.group_user').ids)],
+            # No home action: a database can give new users one (an ir.default) this user can't open.
+            'action_id': False,
         })
         self.asp.user_id = user
         # Every weekday, so the grid shows a block whatever the day.
@@ -65,7 +67,7 @@ class TestAspScheduleTour(HttpCase):
 
         created = Calendar.search([('name', '=', 'ASP Tour New Template')])
         self.assertTrue(created.is_framework and created.is_asp_schedule)
-        self.assertEqual(created.get_schedule_season_hours(), {'winter': 37.5, 'summer': 6.0})
+        self.assertEqual(created.get_schedule_season_hours(), {'winter': 37.5, 'summer': 36.0})
 
     def test_director_ticks_staff_schedule_on_a_new_framework(self):
         """As the developer did by hand: a new framework (prefilled with the teachers' 60 periods)
@@ -78,5 +80,22 @@ class TestAspScheduleTour(HttpCase):
 
         template = self.env['resource.calendar'].search([('name', '=', 'ASP Tour Switched Template')])
         self.assertTrue(template.is_asp_schedule)
-        self.assertEqual(template.get_schedule_season_hours(), {'winter': 37.5})
+        self.assertEqual(template.get_schedule_season_hours(), {'winter': 37.5, 'summer': 37.5})
         self.assertEqual(template.full_time_required_hours, 37.5)
+
+    def test_loading_a_template_brings_both_seasons(self):
+        """A staff member's Schedule tab, New, a template: its winter and its summer hours are both
+        loaded and saved (developer, 2026-12-01)."""
+        work = self.env.ref('ems.non_teaching_work')
+        self.env['resource.calendar'].create({
+            'name': 'ASP Tour Two Seasons Template', 'is_framework': True, 'is_asp_schedule': True,
+            'attendance_ids': [(0, 0, {
+                'name': work.name, 'dayofweek': str(day), 'hour_from': 8.0, 'hour_to': hour_to,
+                'day_period': 'morning', 'non_teaching': work.id, 'schedule_season': season,
+            }) for day in range(5) for season, hour_to in (('winter', 15.0), ('summer', 14.0))],
+        })
+
+        self.start_tour(f"/odoo/action-ems.action_asp_kanban/{self.asp.id}",
+                        "ems_asp_schedule_load_template", login=self.secretary.login)
+
+        self.assertEqual(self.asp.resource_calendar_id.get_schedule_season_hours(), {'winter': 35.0, 'summer': 30.0})

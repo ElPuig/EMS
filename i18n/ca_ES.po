@@ -1667,7 +1667,7 @@ msgstr "Marc horari predeterminat"
 #: code:addons/ems/static/src/xml/backend/quality_document_fields.xml:0
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 msgid "Edit"
-msgstr "Edita"
+msgstr "Modificar"
 
 #. module: ems
 #. odoo-javascript

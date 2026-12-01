@@ -9081,7 +9081,6 @@ msgstr "Signatura"
 
 #. module: ems
 #: model:ems.role,name:ems.role_secretary model:hr.job,name:ems.job_secretary model:ir.model.fields.selection,name:ems.selection__hr_department__top_level_role__secretary model:project.project,name:ems.project_secretary model_terms:ir.ui.view,arch_db:ems.view_contact_form
-#: model:ir.model.fields.selection,name:ems.selection__ems_minute_member_line__team_role__secretary
 #: model:ir.module.category,name:ems.category_secretary
 msgid "Secretary"
 msgstr "Secretaria"
@@ -58831,3 +58830,9 @@ msgstr "L'equip acaba:"
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Target value"
 msgstr "Meta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Mark who facilitates the team among its members before sending the minute for approval."
+msgstr "Cal indicar qui és el facilitador de l'equip entre els seus membres abans d'enviar l'acta a aprovar."

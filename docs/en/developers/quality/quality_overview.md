@@ -162,7 +162,7 @@ one is written depends on its `kind`:
 |---|---|---|
 | `text`, `requests`, `meeting_calendar`; `development` when the minute has no items | its own text box (`is_written`, `ems_text_blocks` widget), printed in the PDF | its `content` |
 | `development` with items to discuss | composed from the items on sending for approval | its `content` |
-| `team_constitution` | the **Team** block: `team_date_from`/`team_date_to` and the `member_line_ids` table (member, post in the team, speciality, identification number) | at least one member |
+| `team_constitution` | the **Team** block: `team_date_from`/`team_date_to` and the `member_line_ids` table (member, post in the team: facilitator or member, speciality, identification number) | at least one member; sending for approval and approving also need a facilitator (`_ems_check_team`) |
 | `objectives` | the `objective_line_ids` table of the **Team** block (objective, indicator, acceptance, target) | at least one objective |
 | `board_difficulties`, `board_statistics`, `board_students` | the evaluation board blocks, see [evaluation_board_minute.md](evaluation_board_minute.md) | |
 | the rest (`agenda`, `agreements`, `pending_topics`, `annexes`, `signature`, ...) | their own blocks of the form | |
@@ -172,6 +172,17 @@ block by the type's sections, never by rows already there, since nothing else ad
 #906: the Team block was shown only once it had a row, so an improvement team's constitution could be
 neither filled in nor approved). `action_approve` refuses a minute with a required section still empty
 (`ems.minute.section.value._ems_is_filled()`, per the table above).
+
+Issue #907: an improvement team is registered in AGAI at the end of the course with its facilitator and
+its members (the collaborators) and their identification numbers, so the constitution (EM-CONST) and the
+closing (EM-FI) minutes both carry the `team_constitution` section and print the identification
+(`print_identification`). `_ems_preload_team()` fills `member_line_ids` when the minute is created and
+when its workgroup changes in the form: a copy of the team of the workgroup's latest minute this course
+that has one (so the closing minute starts from the constitution, facilitator and specialities
+included), or else the workgroup's `employee_ids` as members. One search per minute created, nothing
+per line. `_ems_check_team()` refuses to open the sending dialog, to send (`action_submit`) and to
+approve a minute with that section and no facilitator. The former "secretary" post was folded into
+"member" (`migrations/18.0.0.54.1/pre-migrate.py`).
 
 ## `ems.minute` — lifecycle
 

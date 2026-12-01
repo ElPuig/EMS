@@ -215,7 +215,9 @@ class EmsMinuteMemberLine(models.Model):
     employee_id = fields.Many2one(string="Member", comodel_name="hr.employee.public", required=True)
     team_role = fields.Selection(
         string="Post in the team",
-        selection=[('facilitator', "Facilitator"), ('secretary', "Secretary"), ('member', "Member")],
+        # Issue #907: an improvement team has a facilitator and its members (the collaborators), the
+        # posts it is registered with in AGAI at the end of the course.
+        selection=[('facilitator', "Facilitator"), ('member', "Member")],
         required=True,
         default='member',
     )

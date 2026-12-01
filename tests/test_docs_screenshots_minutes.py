@@ -209,7 +209,7 @@ class TestDocsScreenshotsMinutes(DocsScreenshotMixin, HttpCase):
                       marks=[('label[for^=approver_employee_id]', 1, 'left')])
 
     def test_capture_team_constitution(self):
-        """Issue #906: the Team block of an improvement team's constitution minute."""
+        """Issues #906 and #907: the Team block of an improvement team's constitution minute."""
         public = self.env['hr.employee.public']
         people = self.teacher_employee | self.colleagues[:2]
         for employee, number in zip(people, ('00000001R', '00000002W', '00000003A')):
@@ -221,7 +221,7 @@ class TestDocsScreenshotsMinutes(DocsScreenshotMixin, HttpCase):
             'redactor_employee_id': self.teacher_public.id,
             'team_date_from': datetime(2026, 9, 3).date(), 'team_date_to': datetime(2027, 6, 30).date(),
             'member_line_ids': [(0, 0, {'employee_id': public.browse(employee.id).id, 'team_role': role, 'speciality': 'Química'})
-                                for employee, role in zip(people, ('facilitator', 'secretary', 'member'))],
+                                for employee, role in zip(people, ('facilitator', 'member', 'member'))],
             'objective_line_ids': [
                 (0, 0, {'name': 'Reduir els residus del laboratori', 'indicator': 'Litres de residus generats per trimestre',
                         'acceptance_value': '-10 %', 'target_value': '-25 %'}),

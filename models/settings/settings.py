@@ -83,7 +83,7 @@ class ems_settings(models.TransientModel):
    enrollment_course_id = fields.Many2one(comodel_name="ems.course", related="company_id.enrollment_course_id", readonly=False)
    # NOTE: cannot be named 'default_*' here — res.config.settings treats that prefix as a special
    # ir.default-setting field (requires a 'default_model' attribute), not a plain related field.
-   schedule_framework_id = fields.Many2one(comodel_name="resource.calendar", related="company_id.default_schedule_framework_id", readonly=False, domain="[('is_framework', '=', True)]")
+   schedule_framework_id = fields.Many2one(comodel_name="resource.calendar", related="company_id.default_schedule_framework_id", readonly=False, domain="[('is_framework', '=', True), ('is_asp_schedule', '=', False)]")
 
    director_id = fields.Many2one(comodel_name="hr.employee", related="company_id.director_id", readonly=False)
 

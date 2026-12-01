@@ -19,28 +19,7 @@
                         <button type="button" class="btn btn-sm btn-secondary ms-2" t-on-click="() => this.onPdfClick()">
                             <i class="fa fa-file-pdf-o me-1"/>PDF
                         </button>
-                        <div t-if="canEdit and newPanel.open" class="o_schedule_grid_new_panel mt-2">
-                            <select class="o_schedule_grid_select_new" t-on-change="(ev) => this.onNewSourceChange(ev)">
-                                <option value="">—</option>
-                                <optgroup label="Schedule frameworks">
-                                    <t t-foreach="newPanel.frameworks" t-as="framework" t-key="framework.id">
-                                        <option t-att-value="'f_' + framework.id" t-esc="framework.display_name"/>
-                                    </t>
-                                </optgroup>
-                                <optgroup label="Copy from teacher">
-                                    <t t-foreach="newPanel.teachers" t-as="colleague" t-key="colleague.id">
-                                        <option t-att-value="'c_' + colleague.resource_calendar_id[0]" t-esc="colleague.display_name"/>
-                                    </t>
-                                </optgroup>
-                            </select>
-                            <button type="button" class="btn btn-sm btn-primary ms-2" t-att-disabled="!newPanel.value"
-                                    t-on-click="() => this.loadNewSource()">
-                                Load
-                            </button>
-                            <button type="button" class="btn btn-sm btn-secondary ms-2" t-on-click="() => this.cancelNewPanel()">
-                                Cancel
-                            </button>
-                        </div>
+                        <t t-call="ems.ScheduleGridNewPanel"/>
                     </t>
                     <t t-else="">
                         <button type="button" class="btn btn-sm btn-primary" t-on-click="() => this.save()">
@@ -52,38 +31,7 @@
                     </t>
                 </div>
 
-                <div t-if="!editing.value" class="o_schedule_grid_grid">
-                    <div class="o_schedule_grid_header"/>
-                    <t t-foreach="days" t-as="day" t-key="day.index">
-                        <div class="o_schedule_grid_header" t-esc="day.label"/>
-                    </t>
-
-                    <div class="o_schedule_grid_axis" t-att-style="columnStyle()">
-                        <t t-foreach="hours" t-as="hour" t-key="hour">
-                            <div class="o_schedule_grid_hour" t-esc="formatHour(hour)"/>
-                        </t>
-                    </div>
-
-                    <t t-foreach="days" t-as="day" t-key="day.index">
-                        <div class="o_schedule_grid_column" t-att-style="columnStyle()">
-                            <t t-foreach="entriesForDay(day.index)" t-as="entry" t-key="entry.id">
-                                <div class="o_schedule_grid_entry"
-                                     t-att-class="entry.data.non_teaching_is_break ? 'o_schedule_grid_entry_break' : (entry.data.non_teaching ? 'o_schedule_grid_entry_nonteaching' : '')"
-                                     t-att-style="entryStyle(entry)"
-                                     t-att-title="entryTime(entry) + ' ' + entryLabel(entry)">
-                                    <t t-if="entry.data.non_teaching_is_break">
-                                        <span class="o_schedule_grid_entry_compact" t-esc="entryTime(entry) + ' ' + entryLabel(entry)"/>
-                                    </t>
-                                    <t t-else="">
-                                        <span class="o_schedule_grid_entry_time" t-esc="entryTime(entry)"/>
-                                        <span class="o_schedule_grid_entry_label" t-esc="entryLabel(entry)"/>
-                                        <span t-if="entryRoom(entry)" class="o_schedule_grid_entry_room" t-esc="entryRoom(entry)"/>
-                                    </t>
-                                </div>
-                            </t>
-                        </div>
-                    </t>
-                </div>
+                <t t-if="!editing.value" t-call="ems.ScheduleGridWeek"/>
 
                 <div t-else="" class="o_schedule_grid_cards_edit">
                     <t t-foreach="days" t-as="day" t-key="day.index">
@@ -222,6 +170,67 @@
                     <div class="o_schedule_grid_summary_grand_total">
                         <span>Overall total:</span> <t t-esc="summary.total + ' h'"/>
                     </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="ems.ScheduleGridNewPanel">
+        <div t-if="canEdit and newPanel.open" class="o_schedule_grid_new_panel mt-2">
+            <select class="o_schedule_grid_select_new" t-on-change="(ev) => this.onNewSourceChange(ev)">
+                <option value="">—</option>
+                <optgroup t-att-label="frameworksLabel">
+                    <t t-foreach="newPanel.frameworks" t-as="framework" t-key="framework.id">
+                        <option t-att-value="'f_' + framework.id" t-esc="framework.display_name"/>
+                    </t>
+                </optgroup>
+                <optgroup t-att-label="colleaguesLabel">
+                    <t t-foreach="newPanel.teachers" t-as="colleague" t-key="colleague.id">
+                        <option t-att-value="'c_' + colleague.resource_calendar_id[0]" t-esc="colleague.display_name"/>
+                    </t>
+                </optgroup>
+            </select>
+            <button type="button" class="btn btn-sm btn-primary ms-2" t-att-disabled="!newPanel.value"
+                    t-on-click="() => this.loadNewSource()">
+                Load
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary ms-2" t-on-click="() => this.cancelNewPanel()">
+                Cancel
+            </button>
+        </div>
+    </t>
+
+    <!-- The read-only week: day columns x hours, each block placed by its exact times. -->
+    <t t-name="ems.ScheduleGridWeek">
+        <div class="o_schedule_grid_grid">
+            <div class="o_schedule_grid_header"/>
+            <t t-foreach="days" t-as="day" t-key="day.index">
+                <div class="o_schedule_grid_header" t-esc="day.label"/>
+            </t>
+
+            <div class="o_schedule_grid_axis" t-att-style="columnStyle()">
+                <t t-foreach="hours" t-as="hour" t-key="hour">
+                    <div class="o_schedule_grid_hour" t-esc="formatHour(hour)"/>
+                </t>
+            </div>
+
+            <t t-foreach="days" t-as="day" t-key="day.index">
+                <div class="o_schedule_grid_column" t-att-style="columnStyle()">
+                    <t t-foreach="entriesForDay(day.index)" t-as="entry" t-key="entry.id">
+                        <div class="o_schedule_grid_entry"
+                             t-att-class="entry.data.non_teaching_is_break ? 'o_schedule_grid_entry_break' : (entry.data.non_teaching ? 'o_schedule_grid_entry_nonteaching' : '')"
+                             t-att-style="entryStyle(entry)"
+                             t-att-title="entryTime(entry) + ' ' + entryLabel(entry)">
+                            <t t-if="entry.data.non_teaching_is_break">
+                                <span class="o_schedule_grid_entry_compact" t-esc="entryTime(entry) + ' ' + entryLabel(entry)"/>
+                            </t>
+                            <t t-else="">
+                                <span class="o_schedule_grid_entry_time" t-esc="entryTime(entry)"/>
+                                <span class="o_schedule_grid_entry_label" t-esc="entryLabel(entry)"/>
+                                <span t-if="entryRoom(entry)" class="o_schedule_grid_entry_room" t-esc="entryRoom(entry)"/>
+                            </t>
+                        </div>
+                    </t>
                 </div>
             </t>
         </div>

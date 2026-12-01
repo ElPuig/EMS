@@ -265,7 +265,7 @@
                 <xpath expr="//page[@name='skills_resume']" position="after">
                     <!-- Issue #846: only the roles that can read what this tab loads (groups, subjects, rooms...).
                          Not 'groups': this view is built as superuser (see can_view_schedule). -->
-                    <page string="Schedule" name="schedule" invisible="not can_view_schedule">
+                    <page string="Schedule" name="schedule" invisible="not can_view_schedule or is_asp_staff">
                         <field name="resource_calendar_id" invisible="1"/>
                         <field name="can_edit_schedule" invisible="1"/>
                         <!-- Lets the schedule_grid widget resolve the real hr.employee id for its
@@ -291,6 +291,35 @@
                                 <field name="space_id"/>
                                 <field name="level_id"/>
                                 <field name="attention_type"/>
+                                <field name="schedule_season"/>
+                            </list>
+                        </field>
+                    </page>
+                    <!-- Issue #899: a staff member's winter and summer hours. -->
+                    <page string="Schedule" name="asp_schedule" invisible="not can_view_schedule or not is_asp_staff">
+                        <field name="is_asp_staff" invisible="1"/>
+                        <field name="resource_calendar_id" invisible="1"/>
+                        <field name="can_edit_schedule" invisible="1"/>
+                        <field name="has_own_schedule" invisible="1"/>
+                        <field name="employee_id" invisible="1"/>
+                        <field name="schedule_attendance_ids" widget="asp_schedule_grid" nolabel="1">
+                            <list limit="200">
+                                <field name="name"/>
+                                <field name="dayofweek"/>
+                                <field name="hour_from"/>
+                                <field name="hour_to"/>
+                                <field name="day_period"/>
+                                <field name="subject_id"/>
+                                <field name="topic"/>
+                                <field name="group_ids"/>
+                                <field name="non_teaching"/>
+                                <field name="non_teaching_is_break"/>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="space_id"/>
+                                <field name="level_id"/>
+                                <field name="attention_type"/>
+                                <field name="schedule_season"/>
                             </list>
                         </field>
                     </page>
@@ -306,6 +335,9 @@
                      started in. "position=move" (not "position=after" with a copy) relocates the
                      existing node instead of duplicating it. -->
                 <xpath expr="//page[@name='schedule']" position="after">
+                    <xpath expr="//page[@name='asp_schedule']" position="move"/>
+                </xpath>
+                <xpath expr="//page[@name='asp_schedule']" position="after">
                     <xpath expr="//page[@name='public']" position="move"/>
                 </xpath>
                 <xpath expr="//page[@name='public']" position="after">

@@ -8,8 +8,21 @@
             <field name="arch" type="xml">
                 <group name="resource_working_hours" position="inside">
                     <field name="is_framework"/>
-                    <field name="level_id" invisible="not is_framework"/>
+                    <field name="level_id" invisible="not is_framework or is_asp_schedule"/>
+                    <field name="is_asp_schedule"/>
                 </group>
+            </field>
+        </record>
+
+        <!-- Issue #899: a staff schedule's blocks say which season they belong to. -->
+        <record model="ir.ui.view" id="view_resource_calendar_attendance_list_ems">
+            <field name="name">ems.resource_calendar_attendance.list</field>
+            <field name="model">resource.calendar.attendance</field>
+            <field name="inherit_id" ref="resource.view_resource_calendar_attendance_tree"/>
+            <field name="arch" type="xml">
+                <field name="hour_to" position="after">
+                    <field name="schedule_season" column_invisible="not parent.is_asp_schedule"/>
+                </field>
             </field>
         </record>
     </data>

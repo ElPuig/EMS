@@ -38,7 +38,21 @@
                                 </t>
                             </h3>
 
-                            <t t-if="employee.resource_calendar_id">
+                            <!-- Issue #899: a staff schedule prints each season's week. -->
+                            <t t-if="employee.is_asp_staff and employee.has_own_schedule">
+                                <t t-set="season_hours" t-value="employee.resource_calendar_id.get_schedule_season_hours()"/>
+                                <t t-if="'winter' in season_hours">
+                                    <h4>Winter: <span t-esc="season_hours['winter']"/> h per week</h4>
+                                    <t t-set="season" t-value="'winter'"/>
+                                    <t t-call="ems.report_working_schedule_grid"/>
+                                </t>
+                                <t t-if="'summer' in season_hours">
+                                    <h4>Summer: <span t-esc="season_hours['summer']"/> h per week</h4>
+                                    <t t-set="season" t-value="'summer'"/>
+                                    <t t-call="ems.report_working_schedule_grid"/>
+                                </t>
+                            </t>
+                            <t t-elif="employee.resource_calendar_id">
                                 <t t-set="summary" t-value="employee.resource_calendar_id.get_schedule_hours_summary()"/>
 
                                 <t t-call="ems.report_working_schedule_grid"/>
@@ -82,7 +96,7 @@
 
         <!-- The weekly grid of a teacher's schedule ('employee'), shared with the schedule
              declaration (report_schedule_declaration.xml, issue #723), which sets 'hide_rooms'
-             to save height. -->
+             to save height; a staff schedule sets 'season' (issue #899). -->
         <template id="report_working_schedule_grid">
             <style>
                 .ws-table { font-size: 10px; table-layout: fixed; }
@@ -104,7 +118,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <t t-foreach="employee.resource_calendar_id.get_schedule_report_lines()" t-as="line">
+                    <t t-foreach="employee.resource_calendar_id.get_schedule_report_lines(season)" t-as="line">
                         <tr t-att-class="'ws-break-row' if line['is_break'] else None">
                             <td class="ws-time" t-esc="line['time_label']"/>
                             <t t-foreach="line['cells']" t-as="cell">

@@ -379,6 +379,8 @@ class EmsCourseGuardDutyBoard(models.Model):
             ('calendar_id.is_framework', '=', False),
             ('calendar_id.active', '=', True),
             ('calendar_id.employee_id', '!=', False),
+            # The staff's own schedules are no lessons nor guard duties (issue #899).
+            ('calendar_id.is_asp_schedule', '=', False),
             ('calendar_id.employee_id', 'not in', substituted),
             ('dayofweek', 'in', WEEKDAYS),
             *domain,
@@ -2273,7 +2275,7 @@ class EmsCourseGuardDutyBoard(models.Model):
         """Distinct (hour_from, hour_to) periods of the schedule frameworks of 'level_ids' (every
         framework, centre-wide, when falsy) in this weekday and shift: their lessons and breaks,
         or only their breaks with 'breaks_only'."""
-        domain = [('is_framework', '=', True)]
+        domain = [('is_framework', '=', True), ('is_asp_schedule', '=', False)]
         if level_ids:
             domain.append(('level_id', 'in', level_ids))
         frameworks = self.env['resource.calendar'].search(domain)

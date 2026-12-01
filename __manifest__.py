@@ -18,7 +18,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Educational',
-    'version': '18.0.0.54.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
+    'version': '18.0.0.55.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
 
     # any module necessary for this one to work correctly
     # only 'base_setup', 'hr', 'auth_oauth' are needed. The rest are installed sometimes (and sometimes nor) and I don't know why, so I decided to install all manyally in order to avoid errors.
@@ -208,6 +208,8 @@
             'views/community/teaching_reduction_type/list.xml',
             'views/community/teaching_reduction_type/form.xml',
             'views/community/teaching_reduction_type/menu.xml',
+            'views/community/summer_period/list.xml',
+            'views/community/summer_period/menu.xml',
             'views/community/employee/user_profile_form.xml',
 
             'views/community/subject/list.xml',
@@ -703,6 +705,7 @@
             # sign_oca 18.0 ships an Odoo 16-style tour (odoo.define + require("web_tour.tour")) that
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
+            'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/quality_tour.js',
             'ems/static/tests/tours/space_reservation_tour.js',
             'ems/static/tests/tours/minute_tour.js',

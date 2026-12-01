@@ -19,6 +19,10 @@ ACCESS_MATRIX = {
     # administrators delete one; everybody else discards it (Discard, for its reviewers).
     'ems.absence_pending': {
         'teacher': 'r', 'department_chief': 'rwc', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    # Issue #899: changed by the Secretary, the Director and the administrator only.
+    'ems.summer_period': {
+        'teacher': 'r', 'department_chief': 'r', 'head_of_studies': 'r', 'secretary': 'r', 'secretary_admin': 'r',
+        'tac': 'r', 'asp_schedule_manager': 'rwcu', 'director': 'rwcu', 'academic_admin': 'rwcu'},
     # Issue #813: the walkout report, whose figures the Director reports to the Departament. Issue
     # #865: like the other reports under Absences > Reporting, for the Time Off officers (the Heads
     # of Studies and Direction).

@@ -632,6 +632,7 @@ ROLE_GROUP_XMLIDS = {
     'academic_admin': 'ems.group_academic_admin',
     'secretary': 'ems.group_secretary',
     'secretary_admin': 'ems.group_secretary_admin',
+    'asp_schedule_manager': 'ems.group_asp_schedule_manager',
     'quality': 'ems.group_quality',
     'quality_admin': 'ems.group_quality_admin',
     'coexistence': 'ems.group_coexistence',

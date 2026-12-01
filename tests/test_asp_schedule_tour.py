@@ -1,0 +1,52 @@
+from datetime import date
+
+from odoo.tests.common import HttpCase, tagged
+
+from .common import create_role_employee, create_role_user
+
+
+@tagged('post_install', '-at_install')
+class TestAspScheduleTour(HttpCase):
+    """Issue #899, browser side: the Secretary builds a staff member's winter and summer hours, who
+    reads them on My Profile, and adds a summer period."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ems.summer_period'].search([]).unlink()
+        # The real Secretary is a teacher holding the Secretary role.
+        cls.secretary = create_role_user(cls, 'asp_schedule_manager', 'test_asp_tour_secretary')
+        cls.secretary.groups_id = [(4, cls.env.ref('ems.group_teacher').id),
+                                   (4, cls.env.ref('ems.group_secretary').id)]
+        create_role_employee(cls, cls.secretary)
+        cls.asp = cls.env['hr.employee'].create({'name': 'ASP Schedule Tour Staff', 'employee_type': 'asp'})
+
+    def test_secretary_builds_both_seasons(self):
+        self.start_tour(f"/odoo/action-ems.action_asp_kanban/{self.asp.id}",
+                        "ems_asp_schedule_secretary", login=self.secretary.login)
+
+        calendar = self.asp.resource_calendar_id
+        self.assertEqual(calendar.employee_id, self.asp)
+        self.assertEqual(
+            sorted((block.schedule_season, block.dayofweek, block.hour_from, block.hour_to)
+                   for block in calendar.attendance_ids),
+            [('summer', '0', 8.0, 14.0), ('winter', '0', 8.0, 15.0)])
+
+    def test_staff_member_reads_their_schedule(self):
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'ASP Schedule Tour Reader', 'login': 'test_asp_tour_reader', 'password': 'test_asp_tour_reader',
+            'lang': 'en_US', 'groups_id': [(6, 0, self.env.ref('base.group_user').ids)],
+        })
+        self.asp.user_id = user
+        # Every weekday, so the grid shows a block whatever the day.
+        self.asp.ems_apply_asp_schedule([
+            {'dayofweek': str(day), 'hour_from': 8.0, 'hour_to': hour_to, 'schedule_season': season}
+            for day in range(5) for season, hour_to in (('winter', 15.0), ('summer', 14.0))])
+
+        self.start_tour("/odoo", "ems_asp_schedule_profile", login=user.login)
+
+    def test_secretary_adds_a_summer_period(self):
+        self.start_tour("/odoo/action-ems.action_summer_period_list", "ems_summer_period",
+                        login=self.secretary.login)
+
+        self.assertEqual(self.env['ems.summer_period'].search([]).mapped('date_to'), [date(2031, 9, 5)])

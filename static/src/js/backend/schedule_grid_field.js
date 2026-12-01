@@ -70,24 +70,7 @@ export class ScheduleGridField extends Component {
         this.derivedBreaks = useState({ list: [] });
         // Reference catalogs never depend on which employee record is being viewed - loaded once,
         // not tied to record identity.
-        onWillStart(async () => {
-            const [subjects, groups, nonTeachingTypes, spaces, levels] = await Promise.all([
-                this.orm.searchRead("ems.subject", [], ["id", "display_name"]),
-                this.orm.searchRead("ems.group", [], ["id", "display_name"]),
-                this.orm.searchRead("ems.non_teaching_type", [], ["id", "name", "declaration_code"]),
-                this.orm.searchRead("ems.space", [], ["id", "display_name"]),
-                this.orm.searchRead("ems.level", [], ["id", "display_name"]),
-            ]);
-            this.catalog.subjects = subjects;
-            this.catalog.groups = groups;
-            this.catalog.nonTeaching = nonTeachingTypes.map((item) => [item.id, item.name]);
-            // Issue #846: a tutoring type (ATAL, TT) is the only one whose card asks for a level.
-            this.catalog.tutoringTypeIds = nonTeachingTypes.filter((item) => ["tutoring", "level_or_tutoring"].includes(item.declaration_code)).map((item) => item.id);
-            // Only these types (ATAL by default) say whether their hours count as support or as tutoring.
-            this.catalog.levelOrTutoringTypeIds = nonTeachingTypes.filter((item) => item.declaration_code === "level_or_tutoring").map((item) => item.id);
-            this.catalog.levels = levels;
-            this.catalog.spaces = spaces;
-        });
+        onWillStart(() => this._loadCatalog());
         // Reloads on mount AND whenever the underlying employee record actually changes - not
         // just once on mount ('onWillStart' alone would not do this). The form view can reuse
         // this exact same component instance across a pager/breadcrumb navigation to a DIFFERENT
@@ -101,9 +84,31 @@ export class ScheduleGridField extends Component {
         // exact moment could still return the PREVIOUS employee (confirmed the hard way: an
         // earlier version of this fix that ignored the callback's own 'record' argument still
         // fetched the previous teacher's own data on the very first RPC after paging).
-        useRecordObserver(async (record) => {
-            await Promise.all([this._loadSummary(record), this._loadDerivedBreaks(record)]);
-        });
+        useRecordObserver((record) => this._loadRecordData(record));
+    }
+
+    async _loadCatalog() {
+        const [subjects, groups, nonTeachingTypes, spaces, levels] = await Promise.all([
+            this.orm.searchRead("ems.subject", [], ["id", "display_name"]),
+            this.orm.searchRead("ems.group", [], ["id", "display_name"]),
+            this.orm.searchRead("ems.non_teaching_type", [], ["id", "name", "declaration_code"]),
+            this.orm.searchRead("ems.space", [], ["id", "display_name"]),
+            this.orm.searchRead("ems.level", [], ["id", "display_name"]),
+        ]);
+        this.catalog.subjects = subjects;
+        this.catalog.groups = groups;
+        this.catalog.nonTeaching = nonTeachingTypes.map((item) => [item.id, item.name]);
+        // Issue #846: a tutoring type (ATAL, TT) is the only one whose card asks for a level.
+        this.catalog.tutoringTypeIds = nonTeachingTypes.filter((item) => ["tutoring", "level_or_tutoring"].includes(item.declaration_code)).map((item) => item.id);
+        // Only these types (ATAL by default) say whether their hours count as support or as tutoring.
+        this.catalog.levelOrTutoringTypeIds = nonTeachingTypes.filter((item) => item.declaration_code === "level_or_tutoring").map((item) => item.id);
+        this.catalog.levels = levels;
+        this.catalog.spaces = spaces;
+    }
+
+    // What is shown beside the blocks and depends on the record being viewed.
+    async _loadRecordData(record) {
+        await Promise.all([this._loadSummary(record), this._loadDerivedBreaks(record)]);
     }
 
     // Weekly hours summary table (below the grid, view mode only) — always reflects the last SAVED
@@ -696,17 +701,30 @@ export class ScheduleGridField extends Component {
 
     // ── New (blank framework or copy from another teacher) ───────────────────
 
+    // The "New" panel's sources: which frameworks, and which colleagues to copy from.
+    get frameworkDomain() {
+        return [["is_framework", "=", true], ["is_asp_schedule", "=", false]];
+    }
+
+    get colleagueDomain() {
+        return [["employee_type", "=", "teacher"], ["resource_calendar_id", "!=", false]];
+    }
+
+    get frameworksLabel() {
+        return _t("Schedule frameworks");
+    }
+
+    get colleaguesLabel() {
+        return _t("Copy from teacher");
+    }
+
     async openNewPanel() {
         if (!this.newPanel.frameworks.length && !this.newPanel.teachers.length) {
             const [frameworks, teachers] = await Promise.all([
-                this.orm.searchRead("resource.calendar", [["is_framework", "=", true]], ["id", "display_name"]),
+                this.orm.searchRead("resource.calendar", this.frameworkDomain, ["id", "display_name"]),
                 this.orm.searchRead(
                     "hr.employee",
-                    [
-                        ["id", "!=", this._employeeIdFor(this.props.record)],
-                        ["employee_type", "=", "teacher"],
-                        ["resource_calendar_id", "!=", false],
-                    ],
+                    [["id", "!=", this._employeeIdFor(this.props.record)], ...this.colleagueDomain],
                     ["id", "display_name", "resource_calendar_id"]
                 ),
             ]);

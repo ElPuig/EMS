@@ -80,5 +80,21 @@
             <field name="perm_create" eval="True"/>
             <field name="perm_unlink" eval="True"/>
         </record>
+
+        <!-- Issue #899: the staff's schedules are the Secretary's, the Director's and the
+             administrator's; whoever else may change calendars keeps every other one. Global rules
+             (no groups), so no ACL or group rule can widen them. Reading is never narrowed. -->
+        <record id="rule_resource_calendar_asp_schedule" model="ir.rule">
+            <field name="name">Working schedule: staff schedules (write/create/delete)</field>
+            <field name="model_id" ref="resource.model_resource_calendar"/>
+            <field name="domain_force">[(1, '=', 1)] if user._ems_manages_asp_schedules() and user._ems_edits_teacher_schedules() else [('is_asp_schedule', '=', user._ems_manages_asp_schedules())]</field>
+            <field name="perm_read" eval="False"/>
+        </record>
+        <record id="rule_resource_calendar_attendance_asp_schedule" model="ir.rule">
+            <field name="name">Working schedule block: staff schedules (write/create/delete)</field>
+            <field name="model_id" ref="resource.model_resource_calendar_attendance"/>
+            <field name="domain_force">[(1, '=', 1)] if user._ems_manages_asp_schedules() and user._ems_edits_teacher_schedules() else [('calendar_id.is_asp_schedule', '=', user._ems_manages_asp_schedules())]</field>
+            <field name="perm_read" eval="False"/>
+        </record>
     </data>
 </odoo>

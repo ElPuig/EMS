@@ -1,0 +1,222 @@
+# -*- coding: utf-8 -*-
+"""Issue #899: winter and summer working schedules of the staff (ASP). A block says which season it
+belongs to, never its dates: summer is every day inside an ems.summer_period, winter every other day.
+A calendar without summer blocks keeps its winter ones all year, and goes through Odoo's own
+computation untouched. See docs/en/developers/employees/working_schedule.md."""
+
+from datetime import datetime, time, timedelta
+
+from pytz import timezone
+
+from odoo import _, api, fields, models
+from odoo.addons.resource.models.utils import Intervals
+from odoo.exceptions import AccessError, ValidationError
+from odoo.osv import expression
+
+from .employee import DAY_PERIOD_SPLIT_HOUR
+
+SEASONS = [('winter', 'Winter'), ('summer', 'Summer')]
+WEEKDAYS = ('0', '1', '2', '3', '4')
+
+
+class EmsAspScheduleUsers(models.Model):
+    _inherit = 'res.users'
+
+    def _ems_manages_asp_schedules(self):
+        """Who may change the staff's schedules and the summer periods: the Secretary, the Director
+        and the administrator. Also read by the record rules (security/rules/employees.xml)."""
+        self.ensure_one()
+        return any(self.has_group(group) for group in (
+            'ems.group_asp_schedule_manager', 'ems.group_director', 'base.group_system'))
+
+    def _ems_edits_teacher_schedules(self):
+        """Who may change calendars other than the staff's, as their access rights already said (the
+        record rules' other half)."""
+        self.ensure_one()
+        return any(self.has_group(group) for group in (
+            'ems.group_department_chief', 'ems.group_head_of_studies', 'ems.group_tac', 'base.group_system'))
+
+
+class EmsSeasonalCalendar(models.Model):
+    _inherit = 'resource.calendar'
+
+    is_asp_schedule = fields.Boolean(
+        string="Staff schedule", default=lambda self: self._default_is_asp_schedule(),
+        help="A schedule or schedule template of the administration and services staff, with winter "
+             "and summer hours.")
+    has_summer_blocks = fields.Boolean(string="Has summer hours", compute='_compute_has_summer_blocks', store=True)
+
+    def _default_is_asp_schedule(self):
+        # A template created by somebody who may only touch the staff's calendars (the Secretary).
+        user = self.env.user
+        return bool(self.env.context.get('default_is_framework')) \
+            and user._ems_manages_asp_schedules() and not user._ems_edits_teacher_schedules()
+
+    # Odoo prefills a new calendar with the company's blocks, which here are the teachers' periods
+    # (default_get, and the compute when the company changes): a staff schedule starts empty.
+    @api.model
+    def default_get(self, fields_list):
+        defaults = super().default_get(fields_list)
+        if 'attendance_ids' in fields_list and defaults.get('is_asp_schedule', self._default_is_asp_schedule()):
+            defaults['attendance_ids'] = []
+        return defaults
+
+    @api.depends('company_id')
+    def _compute_attendance_ids(self):
+        super(EmsSeasonalCalendar, self.filtered(lambda calendar: not calendar.is_asp_schedule))._compute_attendance_ids()
+
+    @api.depends('attendance_ids.schedule_season', 'attendance_ids.active')
+    def _compute_has_summer_blocks(self):
+        for calendar in self:
+            calendar.has_summer_blocks = 'summer' in calendar.attendance_ids.mapped('schedule_season')
+
+    # --- Odoo's own computations, made aware of the season ----------------------------------
+
+    def _attendance_intervals_batch(self, start_dt, end_dt, resources=None, domain=None, tz=None, lunch=False):
+        """The one place every working time computation goes through (expected hours, absences,
+        automatic check-out, presence): winter blocks outside the summer periods, summer ones inside."""
+        parent = super()._attendance_intervals_batch
+        arguments = {'resources': resources, 'tz': tz, 'lunch': lunch}
+        if not self.sudo().has_summer_blocks:
+            return parent(start_dt, end_dt, domain=domain, **arguments)
+        winter, summer = (
+            parent(start_dt, end_dt, domain=expression.AND([domain or [], [('schedule_season', '=', season)]]),
+                   **arguments)
+            for season, _label in SEASONS)
+        periods = self._ems_summer_intervals(start_dt, end_dt, tz or timezone(self.tz))
+        return {key: (intervals - periods) | (summer[key] & periods) for key, intervals in winter.items()}
+
+    def _ems_summer_intervals(self, start_dt, end_dt, tz):
+        """The summer periods touching start_dt..end_dt, as intervals of whole local days."""
+        first, last = start_dt.date() - timedelta(days=1), end_dt.date() + timedelta(days=1)
+        records = self.env['resource.calendar.attendance']
+        return Intervals([
+            (tz.localize(datetime.combine(date_from, time.min)),
+             tz.localize(datetime.combine(date_to + timedelta(days=1), time.min)), records)
+            for date_from, date_to in self.env['ems.summer_period']._ems_ranges()
+            if date_from <= last and date_to >= first])
+
+    def _check_overlap(self, attendance_ids):
+        # Winter and summer blocks never apply on the same day.
+        for season, _label in SEASONS:
+            super()._check_overlap(attendance_ids.filtered(lambda block: block.schedule_season == season))
+
+    def _get_global_attendances(self):
+        # The average hours per day are the winter (ordinary) ones, not both seasons added up.
+        return super()._get_global_attendances().filtered(lambda block: block.schedule_season == 'winter')
+
+    # --- EMS's own direct reads of the blocks -----------------------------------------------
+
+    def _ems_season_on(self, day):
+        self.ensure_one()
+        if self.sudo().has_summer_blocks and any(
+                date_from <= day <= date_to for date_from, date_to in self.env['ems.summer_period']._ems_ranges()):
+            return 'summer'
+        return 'winter'
+
+    def _ems_blocks_on(self, day):
+        """The weekly blocks of the season `day` falls in."""
+        season = self._ems_season_on(day)
+        return self.attendance_ids.filtered(lambda block: block.schedule_season == season)
+
+    def get_schedule_season_hours(self):
+        """{season: weekly hours} of a staff schedule, Monday to Friday, breaks left out. Only the
+        seasons with blocks. Not rounded, unlike the teachers' summary."""
+        self.ensure_one()
+        hours = {}
+        for block in self.attendance_ids:
+            if block.dayofweek in WEEKDAYS and not block.non_teaching.is_break:
+                hours[block.schedule_season] = hours.get(block.schedule_season, 0) + block.hour_to - block.hour_from
+        return {season: round(hours[season], 2) for season, _label in SEASONS if season in hours}
+
+
+class EmsSeasonalAttendance(models.Model):
+    _inherit = 'resource.calendar.attendance'
+
+    schedule_season = fields.Selection(string="Season", selection=SEASONS, default='winter', required=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Every staff block is a working day, however it was added (the tab, or the calendar's own
+        # list): a block with neither a type nor a subject is a teacher's empty slot, never shown.
+        staff = set(self.env['resource.calendar'].sudo().browse(
+            {vals['calendar_id'] for vals in vals_list if vals.get('calendar_id')}).filtered('is_asp_schedule').ids)
+        for vals in vals_list:
+            if vals.get('calendar_id') in staff and not vals.get('non_teaching') and not vals.get('subject_id'):
+                vals['non_teaching'] = self.env.ref('ems.non_teaching_work').id
+        return super().create(vals_list)
+
+    @api.constrains('schedule_season', 'subject_id', 'calendar_id')
+    def _check_summer_block(self):
+        # Summer hours are the staff's alone: a teaching block would need its roll-calls per season.
+        for block in self:
+            if block.schedule_season == 'summer' and (block.subject_id or not block.calendar_id.is_asp_schedule):
+                raise ValidationError(_("Only a staff schedule can have summer hours, and never a class."))
+
+    def _copy_attendance_vals(self):
+        return {**super()._copy_attendance_vals(), 'schedule_season': self.schedule_season}
+
+
+class EmsAspScheduleEmployeeBase(models.AbstractModel):
+    _inherit = 'hr.employee.base'
+
+    # What the Schedule tab needs to know (also bridged to My Profile, models/employees/user.py).
+    is_asp_staff = fields.Boolean(string="Administration and services staff", compute='_compute_asp_schedule', compute_sudo=True)
+    has_own_schedule = fields.Boolean(string="Has own schedule", compute='_compute_asp_schedule', compute_sudo=True)
+
+    @api.depends('employee_type', 'resource_calendar_id.employee_id')
+    def _compute_asp_schedule(self):
+        for employee in self:
+            employee.is_asp_staff = employee.employee_type == 'asp'
+            employee.has_own_schedule = employee.resource_calendar_id.employee_id.id == employee.id
+
+
+class EmsAspScheduleEmployee(models.AbstractModel):
+    _inherit = 'hr.employee'
+
+    def ems_apply_asp_schedule(self, cells, source_framework_id=None):
+        """Saves a staff member's week, both seasons at once, from their Schedule tab: 'cells' as
+        apply_schedule_changes() takes them, where only the day, the hours and the season are needed.
+        Their own calendar is created the first time: until then they stay on the one they were
+        given."""
+        self.ensure_one()
+        if not (self.env.su or self.env.user._ems_manages_asp_schedules()):
+            raise AccessError(_("Only the Secretary, the Director and the administrator can change a staff schedule."))
+        employee = self.sudo()
+        if employee.employee_type != 'asp':
+            raise ValidationError(_("Only administration and services staff have a staff schedule."))
+        calendar = employee.resource_calendar_id
+        if calendar.employee_id != employee:
+            calendar = self.env['resource.calendar'].sudo().create({
+                'employee_id': employee.id, 'is_asp_schedule': True, 'attendance_ids': [],
+            })
+            employee.resource_calendar_id = calendar
+        name = self.env.ref('ems.non_teaching_work').name
+        calendar.apply_schedule_changes([{
+            'name': name,
+            'day_period': 'morning' if cell['hour_from'] < DAY_PERIOD_SPLIT_HOUR else 'afternoon',
+            **cell,
+        } for cell in cells], source_framework_id)
+
+
+class EmsSeasonalLeave(models.Model):
+    _inherit = 'hr.leave'
+
+    def _get_hour_from_to(self, request_date_from, request_date_to, day_period=None):
+        """Odoo reads the blocks of every season together: a whole-day absence takes the hours of
+        the season its first and last day fall in."""
+        calendar = self.resource_calendar_id
+        if not calendar.sudo().has_summer_blocks:
+            return super()._get_hour_from_to(request_date_from, request_date_to, day_period)
+        return (self._ems_season_bound(calendar, request_date_from, day_period, 'hour_from', min),
+                self._ems_season_bound(calendar, request_date_to, day_period, 'hour_to', max))
+
+    @staticmethod
+    def _ems_season_bound(calendar, day, day_period, field, pick):
+        """`pick` (min or max) of `field` over the blocks of `day`'s weekday in its season, or over
+        the whole season's week when nothing is scheduled that weekday (as Odoo does)."""
+        blocks = calendar.sudo()._ems_blocks_on(day)
+        if day_period:
+            blocks = blocks.filtered(lambda block: block.day_period == day_period)
+        today = blocks.filtered(lambda block: block.dayofweek == str(day.weekday()))
+        return pick((today or blocks).mapped(field), default=0)

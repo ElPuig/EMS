@@ -163,14 +163,9 @@ the published and final ones: the comment appears with the grades, never before.
 The two line models are read and written by teachers, the secretary, the quality administrator and the
 academic administrator; only the two administrators create or delete them (developer, 2026-11-30): EMS
 fills the four difficulty areas and the group's students when it creates the minute (with sudo), and the
-lists offer neither "add" nor "delete". Reading and writing are narrowed by record rules that repeat, through `minute_id`, the minute's own
-read and write rules (`security/rules/quality.xml`). Repeated on purpose: a record rule's domain is
-evaluated without the related model's rules, so `('minute_id.id', '!=', False)` would let any teacher
-read every student comment. As for the minute itself (`rule_minute_oversight`), the quality
-committee, the quality coordination and the academic administrator get an unrestricted rule on both
-line models (`rule_minute_board_difficulty_oversight`, `rule_minute_board_student_oversight`): without
-it the teacher rules would cut them down to their own scopes, and a minute they open would fail on its
-lines.
+lists offer neither "add" nor "delete". Beyond that, each line follows its minute, as every line of a
+minute does (`ems.minute.line.mixin`, see [quality_overview.md](quality_overview.md)): read by whoever
+reads the minute, written by whoever may write it.
 
 Whoever reads the minute without writing it (a teacher who only attends the board) gets the board's
 sections read-only and no "Update the outcomes from the grades" button (`ems.minute.can_edit_board`,

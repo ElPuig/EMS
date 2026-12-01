@@ -460,26 +460,21 @@ registry.category("web_tour.tours").add("ems_minute_undo_approval", {
     ],
 });
 
-// Issue #906: an improvement team is constituted. Its members and objectives are tables the form
-// offers before they have any row, its meeting calendar is written like any text, and the minute
-// is approved once the team has its members.
+// Issues #906 and #907: an improvement team is constituted. Its members come from the workgroup
+// and the writer marks the facilitator; its objectives are a table the form offers before it has
+// any row, its meeting calendar is written like any text, and the minute is approved.
 registry.category("web_tour.tours").add("ems_minute_team_constitution", {
     test: true,
     steps: () => [
         {
-            trigger: "div[name='block_team'] .o_field_widget[name='member_line_ids'] .o_field_x2many_list_row_add a",
-            content: "The team's members are offered before there is any",
+            trigger: "div[name='block_team'] .o_field_widget[name='member_line_ids'] .o_data_row:contains('Team Tour Member') td[name='team_role']",
+            content: "The workgroup's member is already there: open their post",
             run: "click",
         },
         {
-            trigger: ".o_field_widget[name='member_line_ids'] .o_selected_row .o_field_widget[name='employee_id'] input",
-            content: "Look for the member",
-            run: "edit Team Tour Member",
-        },
-        {
-            trigger: ".o-autocomplete--dropdown-menu li:contains('Team Tour Member')",
-            content: "Pick the member",
-            run: "click",
+            trigger: ".o_field_widget[name='member_line_ids'] .o_selected_row .o_field_widget[name='team_role'] select",
+            content: "Mark them as the facilitator",
+            run: "selectByLabel Facilitator",
         },
         {
             trigger: "div[name='block_team'] .o_field_widget[name='objective_line_ids'] .o_field_x2many_list_row_add a",

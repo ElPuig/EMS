@@ -9104,7 +9104,6 @@ msgstr "Firma"
 
 #. module: ems
 #: model:ems.role,name:ems.role_secretary model:hr.job,name:ems.job_secretary model:ir.model.fields.selection,name:ems.selection__hr_department__top_level_role__secretary model:project.project,name:ems.project_secretary model_terms:ir.ui.view,arch_db:ems.view_contact_form
-#: model:ir.model.fields.selection,name:ems.selection__ems_minute_member_line__team_role__secretary
 #: model:ir.module.category,name:ems.category_secretary
 msgid "Secretary"
 msgstr "Secretaría"
@@ -59358,6 +59357,11 @@ msgid "e.g. Sales Manager"
 msgstr "p. ej. Profesor/a"
 
 #. module: ems
+#: model:ir.model,name:ems.model_ems_minute_line_mixin
+msgid "Line of a minute"
+msgstr "Línea de un acta"
+
+#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__section_kinds
 msgid "Section Kinds"
 msgstr "Tipos de sección"
@@ -59384,3 +59388,9 @@ msgstr "El equipo acaba:"
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Target value"
 msgstr "Meta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Mark who facilitates the team among its members before sending the minute for approval."
+msgstr "Hay que indicar quién es el facilitador del equipo entre sus miembros antes de enviar el acta a aprobar."

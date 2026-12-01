@@ -162,7 +162,7 @@ one is written depends on its `kind`:
 |---|---|---|
 | `text`, `requests`, `meeting_calendar`; `development` when the minute has no items | its own text box (`is_written`, `ems_text_blocks` widget), printed in the PDF | its `content` |
 | `development` with items to discuss | composed from the items on sending for approval | its `content` |
-| `team_constitution` | the **Team** block: `team_date_from`/`team_date_to` and the `member_line_ids` table (member, post in the team, speciality, identification number) | at least one member |
+| `team_constitution` | the **Team** block: `team_date_from`/`team_date_to` and the `member_line_ids` table (member, post in the team: facilitator or member, speciality, identification number) | at least one member; sending for approval and approving also need a facilitator (`_ems_check_team`) |
 | `objectives` | the `objective_line_ids` table of the **Team** block (objective, indicator, acceptance, target) | at least one objective |
 | `board_difficulties`, `board_statistics`, `board_students` | the evaluation board blocks, see [evaluation_board_minute.md](evaluation_board_minute.md) | |
 | the rest (`agenda`, `agreements`, `pending_topics`, `annexes`, `signature`, ...) | their own blocks of the form | |
@@ -172,6 +172,17 @@ block by the type's sections, never by rows already there, since nothing else ad
 #906: the Team block was shown only once it had a row, so an improvement team's constitution could be
 neither filled in nor approved). `action_approve` refuses a minute with a required section still empty
 (`ems.minute.section.value._ems_is_filled()`, per the table above).
+
+Issue #907: an improvement team is registered in AGAI at the end of the course with its facilitator and
+its members (the collaborators) and their identification numbers, so the constitution (EM-CONST) and the
+closing (EM-FI) minutes both carry the `team_constitution` section and print the identification
+(`print_identification`). `_ems_preload_team()` fills `member_line_ids` when the minute is created and
+when its workgroup changes in the form: a copy of the team of the workgroup's latest minute this course
+that has one (so the closing minute starts from the constitution, facilitator and specialities
+included), or else the workgroup's `employee_ids` as members. One search per minute created, nothing
+per line. `_ems_check_team()` refuses to open the sending dialog, to send (`action_submit`) and to
+approve a minute with that section and no facilitator. The former "secretary" post was folded into
+"member" (`migrations/18.0.0.54.1/pre-migrate.py`).
 
 ## `ems.minute` — lifecycle
 
@@ -223,6 +234,18 @@ administrator (`group_academic_admin`, top of the pyramid) and the superuser. Ne
 having written it. The check runs in `action_approve` before anything is written, since approving then records the
 approving employee as **Approved by** (which differs from the person named only when the administrator
 approves on their behalf). Every change of state asks for confirmation (`confirm=` on its button).
+
+**The lines of a minute follow it** (issue #907): its section values, agenda items, guests, pending
+topics, agreement reviews, team members and objectives, and the evaluation board's difficulties and
+students, have no record rules of their own. They inherit `ems.minute.line.mixin`, which overrides
+`_check_access` (as `mail.activity` defers to its document): a line is read by whoever reads its minute
+and created, written or deleted by whoever may write it, so the approval that freezes a minute freezes its
+lines too, and whoever sees every minute (`rule_minute_oversight`) sees their lines. Its `_search` keeps
+only the lines of the minutes the user reads. Record rules written through `minute_id` would not do: a
+rule's domain is evaluated without the rules of the model it goes through, so they would have to copy the
+minute's domains (as the evaluation board lines did until then). Cost, measured on the dev database: opening
+a minute's seven line lists cold goes from 49 to 106 queries (50 to 98 ms), since the minute's rules are
+evaluated on each list's search and read; warm, nothing.
 
 Sending for approval records who did it and when (`submitted_by_id`, `submission_date`), cleared again
 when the minute goes back to the meeting or to draft. In the PDF, each signature cell carries, under the

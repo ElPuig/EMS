@@ -155,21 +155,28 @@ la pantalla, muestra el PDF tal como quedaría, marcado como borrador, mientras 
 pendiente de aprobar. Si hay que volver a cambiar la fecha o los convocados,
 **Acciones → Volver a la preparación**.
 
-### Acta de constitución de un equipo de mejora
+### Actas de constitución y de finalización de un equipo de mejora
 
 El acta de constitución de equipo de mejora tiene, además de los apartados de texto, un bloque **Equipo**:
 
 - **El equipo empieza** y **El equipo acaba**: las fechas en las que trabaja el equipo.
-- **Miembros**: añadid una línea por persona, con el **cargo en el equipo** (facilitador, secretario o
-  miembro) y la especialidad docente. El número de identificación se lee de la ficha de cada persona y
-  sale en el PDF, porque hace falta para pedir el crédito de innovación.
+- **Miembros**: ya aparecen los miembros del equipo de trabajo. Marcad quién es el **facilitador** en
+  **Cargo en el equipo**; el resto quedan como **miembro** (los colaboradores). Añadid o quitad líneas si
+  el equipo no es exactamente el equipo de trabajo, y escribid la especialidad docente de cada persona.
+  El número de identificación (DNI) se lee de la ficha de cada persona y sale en el PDF, porque hace
+  falta para dar de alta el equipo en AGAI y pedir el crédito de innovación.
 - **Objetivos e indicadores**: una línea por objetivo, con el indicador que lo mide, el valor de
   aceptación (el mínimo que se considera alcanzado) y la meta.
 
 ![Bloque Equipo de un acta de constitución de equipo de mejora, con las fechas, los miembros y los objetivos](../../assets/teachers/actes-15-equip-millora.png)
 
 El **Calendari de reunions previst** se escribe en su cuadro, como los demás apartados de texto.
-El acta no se puede aprobar sin al menos un miembro en el equipo.
+El acta no se puede enviar a aprobar, ni aprobar, hasta que el equipo tiene un facilitador.
+
+El acta de finalización de equipo de mejora, a final de curso, tiene la misma tabla de **Miembros**, con
+los mismos números de identificación en el PDF. Ya aparece el equipo tal como lo dejó el acta de
+constitución (facilitador, miembros y especialidades): actualizadlo si alguien se ha incorporado o se ha
+ido durante el curso. También necesita un facilitador antes de enviarla a aprobar.
 
 ## Aprobar
 

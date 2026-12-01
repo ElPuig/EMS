@@ -56,6 +56,7 @@ class EmsMinuteBoardDifficulty(models.Model):
     as in the tutor's spreadsheet: how they were detected, the group's diagnosis, the teaching
     team's objectives and their priority."""
     _name = "ems.minute.board.difficulty"
+    _inherit = "ems.minute.line.mixin"
     _description = "Group difficulty reviewed by an evaluation board."
     _order = "minute_id, area"
 
@@ -76,6 +77,7 @@ class EmsMinuteBoardStudent(models.Model):
     stay in the minute, and the tutor's comment for the student and the family, which the portal and
     the grades' PDF show once the round's grades are published."""
     _name = "ems.minute.board.student"
+    _inherit = "ems.minute.line.mixin"
     _description = "Student reviewed by an evaluation board."
     _order = "minute_id, student_lastname, student_id"
 

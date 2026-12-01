@@ -236,6 +236,60 @@ class TestQualityMinuteRules(MinuteRulesFixtures, TransactionCase):
         self.user_a.groups_id = [(4, self.env.ref('ems.group_quality').id)]
         self.assertTrue(self.env['ems.minute'].with_user(self.user_a).search([('id', '=', minute.id)]))
 
+    def _writer_minute(self):
+        """A minute of department B, written by teacher B, that teacher A has nothing to do with."""
+        public_b = self.env['hr.employee.public'].browse(self.employee_b.id)
+        return self._minute(self.dep_b, attendee_ids=[(6, 0, [])], redactor_employee_id=public_b.id)
+
+    def test_the_lines_of_a_minute_are_out_of_reach_of_an_outsider(self):
+        """Issue #907: the lines of a minute have no rules of their own; they follow the minute."""
+        minute = self._writer_minute()
+        minute.agenda_ids = [(0, 0, {'name': 'Item'})]
+        section = minute.section_value_ids[:1]
+        for model in ('ems.minute.section.value', 'ems.minute.agenda'):
+            self.assertFalse(self.env[model].with_user(self.user_a).search([('minute_id', '=', minute.id)]))
+        with self.assertRaises(AccessError):
+            section.with_user(self.user_a).read(['content'])
+        with self.assertRaises(AccessError):
+            section.with_user(self.user_a).write({'content': '<p>Not mine.</p>'})
+        public_a = self.env['hr.employee.public'].browse(self.employee_a.id)
+        for model, vals in (('ems.minute.agenda', {'name': 'Not mine'}),
+                            ('ems.minute.pending.topic', {'name': 'Not mine'}),
+                            ('ems.minute.guest', {'name': 'Not', 'surname': 'Mine'}),
+                            ('ems.minute.member.line', {'employee_id': public_a.id}),
+                            ('ems.minute.objective.line', {'name': 'Not mine'})):
+            with self.assertRaises(AccessError, msg=model):
+                self.env[model].with_user(self.user_a).create({'minute_id': minute.id, **vals})
+
+    def test_the_lines_of_a_minute_are_written_by_whoever_writes_it(self):
+        minute = self._writer_minute()
+        self.env['ems.minute.agenda'].with_user(self.user_b).create({'minute_id': minute.id, 'name': 'Item'})
+        minute.section_value_ids[:1].with_user(self.user_b).write({'content': '<p>Discussed.</p>'})
+        self.assertEqual(minute.agenda_ids.name, 'Item')
+
+    def test_an_attendee_reads_the_lines_but_does_not_write_them(self):
+        minute = self._writer_minute()
+        minute.attendee_ids = [(6, 0, self.env['hr.employee.public'].browse(self.employee_a.id).ids)]
+        section = minute.section_value_ids[:1].with_user(self.user_a)
+        self.assertTrue(section.read(['content']))
+        with self.assertRaises(AccessError):
+            section.write({'content': '<p>Not mine.</p>'})
+
+    def test_the_lines_of_an_approved_minute_are_frozen(self):
+        minute = self._writer_minute()
+        minute.section_value_ids.filtered('required').content = "<p>Discussed.</p>"
+        minute.action_submit()
+        minute.action_approve()
+        with self.assertRaises(AccessError):
+            minute.section_value_ids[:1].with_user(self.user_b).write({'content': '<p>Changed.</p>'})
+
+    def test_the_quality_committee_reads_the_lines_of_every_minute(self):
+        minute = self._writer_minute()
+        # A teacher on the quality committee, as in test_the_quality_committee_sees_every_minute.
+        self.user_a.groups_id = [(4, self.env.ref('ems.group_quality').id)]
+        self.assertEqual(self.env['ems.minute.section.value'].with_user(self.user_a).search([('minute_id', '=', minute.id)]),
+                         minute.section_value_ids)
+
     def test_a_teacher_does_not_see_another_department_action_plan(self):
         minute = self._minute(self.dep_b)
         action = self.env['ems.quality.action'].create({

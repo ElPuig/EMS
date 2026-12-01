@@ -204,6 +204,18 @@ having written it. The check runs in `action_approve` before anything is written
 approving employee as **Approved by** (which differs from the person named only when the administrator
 approves on their behalf). Every change of state asks for confirmation (`confirm=` on its button).
 
+**The lines of a minute follow it** (issue #907): its section values, agenda items, guests, pending
+topics, agreement reviews, team members and objectives, and the evaluation board's difficulties and
+students, have no record rules of their own. They inherit `ems.minute.line.mixin`, which overrides
+`_check_access` (as `mail.activity` defers to its document): a line is read by whoever reads its minute
+and created, written or deleted by whoever may write it, so the approval that freezes a minute freezes its
+lines too, and whoever sees every minute (`rule_minute_oversight`) sees their lines. Its `_search` keeps
+only the lines of the minutes the user reads. Record rules written through `minute_id` would not do: a
+rule's domain is evaluated without the rules of the model it goes through, so they would have to copy the
+minute's domains (as the evaluation board lines did until then). Cost, measured on the dev database: opening
+a minute's seven line lists cold goes from 49 to 106 queries (50 to 98 ms), since the minute's rules are
+evaluated on each list's search and read; warm, nothing.
+
 Sending for approval records who did it and when (`submitted_by_id`, `submission_date`), cleared again
 when the minute goes back to the meeting or to draft. In the PDF, each signature cell carries, under the
 name, the stamp of its side once it has happened: "Sent for approval in EMS" (who sent it, when, the

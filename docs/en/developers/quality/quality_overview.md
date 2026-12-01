@@ -153,6 +153,26 @@ reader sees, whatever their language, so it has to be the wording the centre act
 Module strings (field labels, menus, buttons, report headings, selection values) are unaffected: they
 stay English in the source and are translated through `i18n/ca_ES.po` and `i18n/es_ES.po` as usual.
 
+## `ems.minute` — sections and how they are filled in
+
+A minute gets one `ems.minute.section.value` per section of its type (`_ems_build_sections`). How each
+one is written depends on its `kind`:
+
+| Kind | Written as | Counts as filled (for a required section) |
+|---|---|---|
+| `text`, `requests`, `meeting_calendar`; `development` when the minute has no items | its own text box (`is_written`, `ems_text_blocks` widget), printed in the PDF | its `content` |
+| `development` with items to discuss | composed from the items on sending for approval | its `content` |
+| `team_constitution` | the **Team** block: `team_date_from`/`team_date_to` and the `member_line_ids` table (member, post in the team, speciality, identification number) | at least one member |
+| `objectives` | the `objective_line_ids` table of the **Team** block (objective, indicator, acceptance, target) | at least one objective |
+| `board_difficulties`, `board_statistics`, `board_students` | the evaluation board blocks, see [evaluation_board_minute.md](evaluation_board_minute.md) | |
+| the rest (`agenda`, `agreements`, `pending_topics`, `annexes`, `signature`, ...) | their own blocks of the form | |
+
+`section_kinds` (non-stored) lists the kinds of the minute's type, comma-separated: the form shows a
+block by the type's sections, never by rows already there, since nothing else adds the first one (issue
+#906: the Team block was shown only once it had a row, so an improvement team's constitution could be
+neither filled in nor approved). `action_approve` refuses a minute with a required section still empty
+(`ems.minute.section.value._ems_is_filled()`, per the table above).
+
 ## `ems.minute` — lifecycle
 
 **Language.** The title (`name`) and the scope (`scope_name`) are stored computes, so they are built in

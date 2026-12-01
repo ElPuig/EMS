@@ -98,9 +98,9 @@
                                        required="scope_kind == 'teaching_team' or (scope_kind == 'generic' and scope_choice == 'group')"/>
                                 <field name="is_centre" invisible="1"/>
                                 <!-- Issue #880: the round an evaluation board's minute is about. -->
-                                <field name="board_kinds" invisible="1"/>
+                                <field name="section_kinds" invisible="1"/>
                                 <field name="can_edit_board" invisible="1"/>
-                                <field name="grade_round" invisible="not board_kinds" required="board_kinds"/>
+                                <field name="grade_round" invisible="'board_' not in (section_kinds or '')" required="'board_' in (section_kinds or '')"/>
                             </group>
                             <group string="When and where" name="when" invisible="not type_id">
                                 <field name="start_datetime" required="type_id and modality != 'email'" invisible="modality == 'email'"/>
@@ -360,14 +360,18 @@
                             </div>
                         </div>
 
-                        <div class="o_ems_minute_block" name="block_team" invisible="not member_line_ids and not objective_line_ids">
+                        <!-- Issue #906: shown by the type's sections, not by rows already there: nothing
+                             else adds the first member or objective. -->
+                        <div class="o_ems_minute_block" name="block_team"
+                             invisible="'team_constitution' not in (section_kinds or '') and 'objectives' not in (section_kinds or '')">
                             <h3>Team</h3>
+                            <div invisible="'team_constitution' not in (section_kinds or '')">
                                 <group>
-                                    <field name="team_date_from"/>
-                                    <field name="team_date_to"/>
+                                    <field name="team_date_from" readonly="state == 'approved'"/>
+                                    <field name="team_date_to" readonly="state == 'approved'"/>
                                 </group>
                                 <separator string="Members"/>
-                                <field name="member_line_ids">
+                                <field name="member_line_ids" readonly="state == 'approved'">
                                     <list editable="bottom">
                                         <field name="sequence" widget="handle"/>
                                         <field name="employee_id"/>
@@ -376,8 +380,10 @@
                                         <field name="identification"/>
                                     </list>
                                 </field>
+                            </div>
+                            <div invisible="'objectives' not in (section_kinds or '')">
                                 <separator string="Objectives and indicators"/>
-                                <field name="objective_line_ids">
+                                <field name="objective_line_ids" readonly="state == 'approved'">
                                     <list editable="bottom">
                                         <field name="sequence" widget="handle"/>
                                         <field name="name"/>
@@ -386,12 +392,12 @@
                                         <field name="target_value"/>
                                     </list>
                                 </field>
-                            
+                            </div>
                         </div>
 
                         <!-- Issue #880: the evaluation board's own sections, filled in when the minute is
                              created as the group's sessions reach the board. -->
-                        <div class="o_ems_minute_block" name="block_board_difficulties" invisible="'board_difficulties' not in (board_kinds or '')">
+                        <div class="o_ems_minute_block" name="block_board_difficulties" invisible="'board_difficulties' not in (section_kinds or '')">
                             <h3>Group difficulties</h3>
                             <!-- The two ratings are narrow, with their titles wrapped; the free texts
                                  take the width (developer, issue #880). -->
@@ -405,7 +411,7 @@
                                 </list>
                             </field>
                         </div>
-                        <div class="o_ems_minute_block" name="block_board_statistics" invisible="'board_statistics' not in (board_kinds or '')">
+                        <div class="o_ems_minute_block" name="block_board_statistics" invisible="'board_statistics' not in (section_kinds or '')">
                             <h3>Statistics</h3>
                             <group>
                                 <group>
@@ -423,7 +429,7 @@
                             </group>
                             <field name="board_withdrawals" placeholder="Withdrawals (students and reasons)" readonly="state == 'approved' or not can_edit_board"/>
                         </div>
-                        <div class="o_ems_minute_block" name="block_board_students" invisible="'board_students' not in (board_kinds or '')">
+                        <div class="o_ems_minute_block" name="block_board_students" invisible="'board_students' not in (section_kinds or '')">
                             <h3>Students</h3>
                             <button name="action_board_refresh_grades" type="object" string="Update the outcomes from the grades"
                                     class="btn btn-secondary btn-sm mb-2"

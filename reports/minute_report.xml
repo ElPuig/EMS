@@ -167,6 +167,11 @@
 
                             <t t-if="doc.member_line_ids">
                                 <h4>Team members</h4>
+                                <p t-if="doc.team_date_from or doc.team_date_to">
+                                    <t t-if="doc.team_date_from">Team starts: <span t-out="doc.team_date_from" t-options="{'widget': 'date'}"/></t>
+                                    <t t-if="doc.team_date_from and doc.team_date_to"> · </t>
+                                    <t t-if="doc.team_date_to">Team ends: <span t-out="doc.team_date_to" t-options="{'widget': 'date'}"/></t>
+                                </p>
                                 <table>
                                     <thead>
                                         <tr>
@@ -218,7 +223,7 @@
                                     </tbody>
                                 </table>
                             </t>
-                            <t t-if="'board_statistics' in (doc.board_kinds or '')">
+                            <t t-if="'board_statistics' in (doc.section_kinds or '')">
                                 <h4>Statistics</h4>
                                 <table>
                                     <tbody>

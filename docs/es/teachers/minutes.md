@@ -155,6 +155,20 @@ la pantalla, muestra el PDF tal como quedaría, marcado como borrador, mientras 
 pendiente de aprobar. Si hay que volver a cambiar la fecha o los convocados,
 **Acciones → Volver a la preparación**.
 
+### Acta de constitución de un equipo de mejora
+
+El acta de constitución de equipo de mejora tiene, además de los apartados de texto, un bloque **Equipo**:
+
+- **El equipo empieza** y **El equipo acaba**: las fechas en las que trabaja el equipo.
+- **Miembros**: añadid una línea por persona, con el **cargo en el equipo** (facilitador, secretario o
+  miembro) y la especialidad docente. El número de identificación se lee de la ficha de cada persona y
+  sale en el PDF, porque hace falta para pedir el crédito de innovación.
+- **Objetivos e indicadores**: una línea por objetivo, con el indicador que lo mide, el valor de
+  aceptación (el mínimo que se considera alcanzado) y la meta.
+
+El **Calendari de reunions previst** se escribe en su cuadro, como los demás apartados de texto.
+El acta no se puede aprobar sin al menos un miembro en el equipo.
+
 ## Aprobar
 
 En **Firmas**, el campo **Visto bueno** indica quién aprobará el acta. Viene propuesto el responsable del

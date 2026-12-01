@@ -39,7 +39,16 @@ class EmsMinuteSectionValue(models.Model):
     def _compute_is_written(self):
         for value in self:
             has_items = 'agenda' in value.minute_id.type_id.section_ids.mapped('section_id.kind')
-            value.is_written = value.kind in ('text', 'requests') or (value.kind == 'development' and not has_items)
+            value.is_written = value.kind in ('text', 'requests', 'meeting_calendar') or (value.kind == 'development' and not has_items)
+
+    def _ems_is_filled(self):
+        """Whether the section says something: the sections that carry a table of their own are
+        filled in by its rows, not by a text (issue #906)."""
+        self.ensure_one()
+        tables = {'team_constitution': 'member_line_ids', 'objectives': 'objective_line_ids'}
+        if self.kind in tables:
+            return bool(self.minute_id[tables[self.kind]])
+        return bool(self.content)
 
     @api.depends('minute_id.type_id', 'section_id')
     def _compute_required(self):

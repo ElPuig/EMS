@@ -58361,11 +58361,6 @@ msgid "B. Expectations and interests"
 msgstr "B. Expectativas e intereses"
 
 
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_minute__board_kinds
-msgid "Board Kinds"
-msgstr "Secciones de junta"
-
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__c
@@ -58542,11 +58537,6 @@ msgstr "Trimestre hasta"
 msgid "Tests"
 msgstr "Pruebas"
 
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_minute__board_kinds
-msgid "The evaluation board sections the minute's type has, comma-separated: which blocks the form shows."
-msgstr "Las secciones de junta de evaluación del tipo de acta, separadas por comas: qué bloques muestra la ficha."
 
 
 #. module: ems
@@ -58844,3 +58834,25 @@ msgstr "<i class=\"fa fa-times-circle me-1\"/>Motivo de la cancelación"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__can_edit_board
 msgid "Can edit the board sections"
 msgstr "Puede editar las secciones de la junta"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__section_kinds
+msgid "Section Kinds"
+msgstr "Tipos de sección"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__section_kinds
+msgid ""
+"The kinds of section the minute's type has, comma-separated: which blocks "
+"the form shows."
+msgstr "Los tipos de sección que tiene el tipo de acta, separados por comas: qué bloques muestra la ficha."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
+msgid "Team starts:"
+msgstr "El equipo empieza:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
+msgid "Team ends:"
+msgstr "El equipo acaba:"

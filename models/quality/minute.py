@@ -261,6 +261,8 @@ class EmsMinute(models.Model):
     objective_line_ids = fields.One2many(string="Objectives", comodel_name="ems.minute.objective.line", inverse_name="minute_id")
     team_date_from = fields.Date(string="Team starts")
     team_date_to = fields.Date(string="Team ends")
+    section_kinds = fields.Char(compute="_compute_section_kinds",
+                                help="The kinds of section the minute's type has, comma-separated: which blocks the form shows.")
 
     abstract = fields.Char(string="Abstract or main topic", size=255)
     # Superseded by type_id; kept only so the existing NOT NULL column stays populated, and
@@ -316,6 +318,11 @@ class EmsMinute(models.Model):
                 sub_list = Markup("<ol>%s</ol>") % Markup().join(Markup("<li>%s</li>") % item for item in items) if items else Markup()
                 points += Markup("<li>%s%s</li>") % (title, sub_list)
             minute.agenda_html = Markup("<ol>%s</ol>") % points if points else False
+
+    @api.depends('type_id.section_ids.kind')
+    def _compute_section_kinds(self):
+        for minute in self:
+            minute.section_kinds = ",".join(minute.type_id.section_ids.mapped('kind'))
 
     @api.depends('code', 'type_id', 'department_id', 'workgroup_id', 'group_id', 'is_centre', 'scope_choice', 'course_id')
     def _compute_code_preview(self):
@@ -1363,7 +1370,7 @@ class EmsMinute(models.Model):
         self.ensure_one()
         if not self.redactor_employee_id:
             raise UserError(_("A minute needs to say who wrote it before it can be approved."))
-        missing = self.section_value_ids.filtered(lambda value: value.required and not value.content)
+        missing = self.section_value_ids.filtered(lambda value: value.required and not value._ems_is_filled())
         if missing:
             raise UserError(_("These sections are required by this type of minute and are still empty: %s",
                               ", ".join(missing.mapped('section_id.name'))))

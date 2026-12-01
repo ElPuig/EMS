@@ -152,6 +152,20 @@ at the bottom of the screen, shows the PDF as it would come out, marked as a dra
 the meeting or waiting for approval. To change the date or the people convened again, **Actions → Back to preparing
 the meeting**.
 
+### Constitution minute of an improvement team
+
+The constitution minute of an improvement team has, besides its text sections, a **Team** block:
+
+- **Team starts** and **Team ends**: the dates the team works.
+- **Members**: add a line per person, with their **post in the team** (facilitator, secretary or
+  member) and teaching speciality. The identification number is read from each person's record and
+  printed in the PDF, since it is needed to claim the innovation credit.
+- **Objectives and indicators**: a line per objective, with the indicator that measures it, the
+  acceptance value (the minimum that counts as achieved) and the target.
+
+The **Calendari de reunions previst** is written in its own box, like the other text sections.
+The minute cannot be approved without at least one member in the team.
+
 ## Approving
 
 Under **Signatures**, the **Approved by** field says who will approve the minute. Whoever answers for the

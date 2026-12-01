@@ -66,3 +66,17 @@ class TestAspScheduleTour(HttpCase):
         created = Calendar.search([('name', '=', 'ASP Tour New Template')])
         self.assertTrue(created.is_framework and created.is_asp_schedule)
         self.assertEqual(created.get_schedule_season_hours(), {'winter': 37.5})
+
+    def test_director_ticks_staff_schedule_on_a_new_framework(self):
+        """As the developer did by hand: a new framework (prefilled with the teachers' 60 periods)
+        ticked as a staff schedule keeps only the staff's standard 37.5-hour week."""
+        director = create_role_user(self, 'director', 'test_asp_tour_director')
+        create_role_employee(self, director)
+
+        self.start_tour("/odoo/action-ems.action_server_schedule_frameworks",
+                        "ems_asp_new_framework_switch", login=director.login)
+
+        template = self.env['resource.calendar'].search([('name', '=', 'ASP Tour Switched Template')])
+        self.assertTrue(template.is_asp_schedule)
+        self.assertEqual(template.get_schedule_season_hours(), {'winter': 37.5})
+        self.assertEqual(template.full_time_required_hours, 37.5)

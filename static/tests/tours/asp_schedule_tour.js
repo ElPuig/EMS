@@ -123,3 +123,33 @@ registry.category("web_tour.tours").add("ems_schedule_frameworks_secretary", {
         { trigger: ".o_form_view .o_form_saved", content: "Saved" },
     ],
 });
+
+// A framework created as a teachers' one (prefilled with the company's 60 one-hour periods) and
+// ticked as a staff schedule takes the staff's standard week instead: 8:00-15:30, Monday to Friday.
+const LINES = ".o_field_widget[name='attendance_ids']";
+registry.category("web_tour.tours").add("ems_asp_new_framework_switch", {
+    test: true,
+    steps: () => [
+        { trigger: ".o_list_button_add", content: "New framework", run: "click" },
+        {
+            trigger: `${LINES} .o_data_row:nth-child(6)`,
+            content: "It starts with the teachers' periods",
+        },
+        {
+            trigger: ".o_field_widget[name='name'] input",
+            content: "Name it",
+            run: "edit ASP Tour Switched Template",
+        },
+        {
+            trigger: ".o_field_widget[name='is_asp_schedule'] input",
+            content: "Tick Staff schedule",
+            run: "click",
+        },
+        {
+            trigger: `${LINES}:not(:has(.o_data_row:nth-child(6))) .o_data_row:nth-child(5):contains('15:30')`,
+            content: "Only the staff's five days remain, 8:00-15:30",
+        },
+        { trigger: ".o_form_button_save", content: "Save", run: "click" },
+        { trigger: ".o_form_view .o_form_saved", content: "Saved" },
+    ],
+});

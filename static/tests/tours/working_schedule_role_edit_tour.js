@@ -54,6 +54,11 @@ registry.category("web_tour.tours").add("ems_working_schedule_role_edit", {
             run: "click",
         },
         {
+            // Issue #899: the card offers the non-teaching types, but never the staff's working hours.
+            trigger: ".o_schedule_grid_day_column[data-day='0'] .o_schedule_grid_card_subject:has(optgroup:first-of-type option[value^='n_']):not(:has(option:contains('TWSRE staff hours')))",
+            content: "The staff's working hours are not offered to a teacher",
+        },
+        {
             // Monday can hold other cards too (e.g. a break), so pick the one whose selected
             // subject is ours - read imperatively, since OWL doesn't sync the 'selected' attribute.
             trigger: ".o_schedule_grid_day_column[data-day='0'] .o_schedule_grid_card .o_schedule_grid_card_subject",

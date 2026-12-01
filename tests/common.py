@@ -9,6 +9,7 @@ import itertools
 import json
 import os
 import time
+from datetime import timedelta
 from unittest.mock import patch
 
 import werkzeug.urls
@@ -1079,3 +1080,17 @@ def view_arch(env, xmlid):
     environment's user), parsed, to assert on its buttons, fields and attributes."""
     view = env.ref(f'ems.{xmlid}')
     return etree.fromstring(env[view.model].get_view(view.id)['arch'])
+
+
+def next_open_monday(env):
+    """The first Monday after today (company's calendar), with any public holiday this box's
+    calendar has on it removed for the test (rolled back with it): the guard duty board refuses to
+    organise a holiday, and a real dev database can have one there (a "festa de lliure disposició").
+    A tour moving the board one week forward still lands on it."""
+    day = env['ems.datetime_utils'].get_local_today() + timedelta(days=1)
+    while day.weekday() != 0:
+        day += timedelta(days=1)
+    holidays = env['resource.calendar.leaves']
+    while holiday := holidays._ems_public_holiday_on(day):
+        holiday.sudo().unlink()
+    return day

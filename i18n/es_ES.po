@@ -59029,3 +59029,13 @@ msgstr "h semanales"
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 msgid "h)"
 msgstr "h)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_non_teaching_type__is_staff_work
+msgid "Staff working hours"
+msgstr "Horas de trabajo del PAS"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_non_teaching_type__is_staff_work
+msgid "Working hours of an administration and services employee: never offered on a teacher's schedule."
+msgstr "Horas de trabajo de un miembro del personal de administración y servicios: nunca se ofrece en el horario de un docente."

@@ -93,6 +93,11 @@ class EmsNonTeachingType(models.Model):
         help="Row of the summary table of the official schedule declaration these hours are added to. "
              "Tutoring goes to the row of the tutored group's level. Level or tutoring: each block chooses "
              "between its level's row and that level's tutoring row. Empty: not declared (e.g. the break).")
+    # Issue #899: the type every block of an administration and services employee's schedule gets
+    # (their blocks are only working hours). Set by data, never offered on a teacher's schedule.
+    is_staff_work = fields.Boolean(
+        string="Staff working hours",
+        help="Working hours of an administration and services employee: never offered on a teacher's schedule.")
     active = fields.Boolean(string="Active", default=True)
 
     @api.model

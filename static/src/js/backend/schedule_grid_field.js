@@ -91,7 +91,7 @@ export class ScheduleGridField extends Component {
         const [subjects, groups, nonTeachingTypes, spaces, levels] = await Promise.all([
             this.orm.searchRead("ems.subject", [], ["id", "display_name"]),
             this.orm.searchRead("ems.group", [], ["id", "display_name"]),
-            this.orm.searchRead("ems.non_teaching_type", [], ["id", "name", "declaration_code"]),
+            this.orm.searchRead("ems.non_teaching_type", [["is_staff_work", "=", false]], ["id", "name", "declaration_code"]),
             this.orm.searchRead("ems.space", [], ["id", "display_name"]),
             this.orm.searchRead("ems.level", [], ["id", "display_name"]),
         ]);

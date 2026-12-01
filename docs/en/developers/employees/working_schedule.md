@@ -1856,7 +1856,7 @@ Code reading blocks directly uses `calendar._ems_blocks_on(day)` (the correction
 
 ### Saving
 
-The Schedule tab calls `hr.employee.ems_apply_asp_schedule(cells, source_framework_id)` with both seasons at once; a cell only needs day, hours and season (the type `ems.non_teaching_work` and `day_period` are filled in). The personal calendar is created on that first save, without a course: until then the person stays on the calendar they had, so nothing changes for anybody who isn't given a schedule. `apply_schedule_changes()` skips the teaching sync for staff.
+The Schedule tab calls `hr.employee.ems_apply_asp_schedule(cells, source_framework_id)` with both seasons at once; a cell only needs day, hours and season (the type `ems.non_teaching_work` and `day_period` are filled in). That type carries `is_staff_work = True`, set by its data row, and a teacher's Schedule tab leaves out every type with it from the card's dropdown. The personal calendar is created on that first save, without a course: until then the person stays on the calendar they had, so nothing changes for anybody who isn't given a schedule. `apply_schedule_changes()` skips the teaching sync for staff.
 
 ### Screen
 

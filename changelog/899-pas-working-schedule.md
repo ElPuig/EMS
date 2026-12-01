@@ -13,4 +13,7 @@
 ## Seasonal working schedules:
 - New model `ems.summer_period`, field `schedule_season` on `resource.calendar.attendance` and `is_asp_schedule` / `has_summer_blocks` on `resource.calendar`; core's interval, overlap, average-hours and leave-hours methods only change for calendars with summer blocks.
 - New group `ems.group_asp_schedule_manager`, granted with the Secretary role (migration `18.0.0.55.0`), and two global record rules on working schedules.
-- New non-teaching type `ems.non_teaching_work` ("Working day"); the Schedule tab widget was split so the staff one extends it.
+- New non-teaching type `ems.non_teaching_work` ("Working day"), flagged with the new technical field `is_staff_work` so a teacher's schedule card never offers it; the Schedule tab widget was split so the staff one extends it.
+
+## Guard duty board tests independent of the box's holidays:
+- The absence coverage tests and tours take next Monday through a shared helper that removes, inside the test, any public holiday the database has on it, and the support-cover tour only looks at its own group: they failed on a database with a real "festa de lliure disposició" next Monday or real covers.

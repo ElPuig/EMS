@@ -153,6 +153,22 @@ pantalla, mostra el PDF tal com quedaria, marcat com a esborrany, mentre l'acta 
 d'aprovar. Si cal tornar a canviar la data o els convocats, **Accions → Torna
 a la preparació**.
 
+### Acta de constitució d'un equip de millora
+
+L'acta de constitució d'equip de millora té, a més dels apartats de text, un bloc **Equip**:
+
+- **L'equip comença** i **L'equip acaba**: les dates en què treballa l'equip.
+- **Membres**: afegiu-hi una línia per persona, amb el **càrrec a l'equip** (facilitador, secretari o
+  membre) i l'especialitat docent. El número d'identificació es llegeix de la fitxa de cada persona i
+  surt al PDF, perquè cal per demanar el crèdit d'innovació.
+- **Objectius i indicadors**: una línia per objectiu, amb l'indicador que el mesura, el valor
+  d'acceptació (el mínim que es considera assolit) i la meta.
+
+![Bloc Equip d'una acta de constitució d'equip de millora, amb les dates, els membres i els objectius](../../assets/teachers/actes-15-equip-millora.png)
+
+El **Calendari de reunions previst** s'escriu en el seu quadre, com els altres apartats de text.
+L'acta no es pot aprovar sense almenys un membre a l'equip.
+
 ## Aprovar
 
 A **Signatures**, el camp **Vistiplau** indica qui aprovarà l'acta. Ve proposat el responsable de l'àmbit que es

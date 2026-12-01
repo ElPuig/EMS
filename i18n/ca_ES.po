@@ -10101,7 +10101,6 @@ msgstr "Sistema"
 
 #. module: ems
 #. odoo-python
-#: model:ir.model.fields,field_description:ems.field_ems_minute_objective_line__target_value model_terms:ir.ui.view,arch_db:ems.report_minute
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 msgid "Target"
 msgstr "Objectiu"
@@ -58363,11 +58362,6 @@ msgid "B. Expectations and interests"
 msgstr "B. Expectatives i interessos"
 
 
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_minute__board_kinds
-msgid "Board Kinds"
-msgstr "Seccions de junta"
-
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__c
@@ -58544,11 +58538,6 @@ msgstr "Trimestre fins a"
 msgid "Tests"
 msgstr "Proves"
 
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_minute__board_kinds
-msgid "The evaluation board sections the minute's type has, comma-separated: which blocks the form shows."
-msgstr "Les seccions de junta d'avaluació del tipus d'acta, separades per comes: quins blocs mostra la fitxa."
 
 
 #. module: ems
@@ -59332,3 +59321,31 @@ msgstr "Jornada completa"
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "e.g. Sales Manager"
 msgstr "p. ex. Professor/a"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__section_kinds
+msgid "Section Kinds"
+msgstr "Tipus de secció"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__section_kinds
+msgid ""
+"The kinds of section the minute's type has, comma-separated: which blocks "
+"the form shows."
+msgstr "Els tipus de secció que té el tipus d'acta, separats per comes: quins blocs mostra la fitxa."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
+msgid "Team starts:"
+msgstr "L'equip comença:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
+msgid "Team ends:"
+msgstr "L'equip acaba:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_objective_line__target_value
+#: model_terms:ir.ui.view,arch_db:ems.report_minute
+msgid "Target value"
+msgstr "Meta"

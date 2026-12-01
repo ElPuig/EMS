@@ -172,6 +172,41 @@ class TestQualityMinute(TransactionCase):
         with self.assertRaises(UserError):
             minute.action_approve()  # the 'development' section is required by this type
 
+    def _team_constitution_minute(self):
+        workgroup = self.env['ems.workgroup'].create({'name': 'Minute Test Improvement Team'})
+        return self._minute(type_id=self.env.ref('__import__.minute_type_team_const').id,
+                            department_id=False, workgroup_id=workgroup.id)
+
+    def test_team_constitution_is_filled_by_its_members(self):
+        """Issue #906: the constitution of the team is a table of members, not a text: the minute
+        is approved once it has one, and the form shows the table before it has any row."""
+        minute = self._team_constitution_minute()
+        self.assertIn('team_constitution', minute.section_kinds.split(','))
+        self.assertIn('objectives', minute.section_kinds.split(','))
+        minute.action_submit()
+        with self.assertRaises(UserError):
+            minute.action_approve()
+        minute.member_line_ids = [(0, 0, {'employee_id': self.employee.id, 'team_role': 'facilitator'})]
+        minute.action_approve()
+        self.assertEqual(minute.state, 'approved')
+
+    def test_team_constitution_pdf_carries_the_team(self):
+        """Issue #906: the meeting calendar is written like any text, and the PDF prints it with
+        the team's members, its dates and its objectives."""
+        minute = self._team_constitution_minute()
+        calendar = minute.section_value_ids.filtered(lambda value: value.kind == 'meeting_calendar')
+        self.assertTrue(calendar.is_written)
+        calendar.content = "<p>Coordinated through the team's channel.</p>"
+        minute.write({
+            'team_date_from': '2026-09-03',
+            'member_line_ids': [(0, 0, {'employee_id': self.employee.id, 'team_role': 'secretary', 'speciality': 'Informàtica'})],
+            'objective_line_ids': [(0, 0, {'name': 'Staff check in with EMS', 'indicator': 'Share of staff checking in',
+                                           'acceptance_value': '90 %', 'target_value': '100 %'})],
+        })
+        html = self.env['ir.actions.report']._render_qweb_html('ems.action_report_minute', minute.ids)[0].decode()
+        for text in ("Coordinated through the team's channel.", 'Informàtica', 'Staff check in with EMS', '90 %', 'Team starts'):
+            self.assertIn(text, html)
+
     def test_approval_renders_the_pdf(self):
         minute = self._minute()
         self.assertEqual(minute.template_document_id, self.type.template_document_id,

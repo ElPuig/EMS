@@ -59386,13 +59386,13 @@ msgstr "La reunió ocupa la teva reserva d'aquesta sala durant el temps que dura
 #. odoo-python
 #: code:addons/ems/models/quality/minute.py:0
 msgid "You have %(space)s reserved on %(day)s from %(start)s to %(end)s."
-msgstr "Tens %(space)s reservada el %(day)s de %(start)s a %(end)s."
+msgstr "Tens una reserva de %(space)s el %(day)s de %(start)s a %(end)s."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/quality/minute.py:0
 msgid "The meeting will take over the time it lasts; %(kept)s will stay reserved for you."
-msgstr "La reunió n'ocuparà el temps que dura; %(kept)s continuarà reservat per a tu."
+msgstr "La reunió n'ocuparà el temps que dura; conservaràs la reserva %(kept)s."
 
 #. module: ems
 #. odoo-python

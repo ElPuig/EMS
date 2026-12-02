@@ -59396,3 +59396,53 @@ msgstr "Meta"
 #: code:addons/ems/models/quality/minute.py:0
 msgid "Mark who facilitates the team among its members before sending the minute for approval."
 msgstr "Hay que indicar quién es el facilitador del equipo entre sus miembros antes de enviar el acta a aprobar."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__absorbable_reservation_ids
+msgid "Own reservations of the room"
+msgstr "Reservas propias de la sala"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__absorb_reservation_message
+msgid "Own reservation of the room"
+msgstr "Reserva propia de la sala"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__absorb_own_reservation
+msgid "Use my reservation"
+msgstr "Usar mi reserva"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__absorb_own_reservation
+msgid "The meeting takes over your own reservation of this room for the time it lasts; the rest of it stays reserved for you."
+msgstr "La reunión ocupa tu reserva de esta sala durante el tiempo que dura; el resto sigue reservado para ti."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "You have %(space)s reserved on %(day)s from %(start)s to %(end)s."
+msgstr "Tienes %(space)s reservada el %(day)s de %(start)s a %(end)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "The meeting will take over the time it lasts; %(kept)s will stay reserved for you."
+msgstr "La reunión ocupará el tiempo que dura; %(kept)s seguirá reservado para ti."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "The meeting will take that reservation over."
+msgstr "La reunión ocupará toda esta reserva."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "from %(start)s to %(end)s"
+msgstr "de %(start)s a %(end)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "%(first)s and %(second)s"
+msgstr "%(first)s y %(second)s"

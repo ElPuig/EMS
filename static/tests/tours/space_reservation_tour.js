@@ -376,3 +376,44 @@ registry.category("web_tour.tours").add("ems_space_reservation_now_line", {
         },
     ],
 });
+
+// Issue #911: a meeting moved onto a room its creator already reserved shows which reservation it
+// takes over, with a checkbox to confirm; ticked, the minute saves and the reservation is absorbed.
+// Structural selectors only: the user's language is not assumed.
+registry.category("web_tour.tours").add("ems_minute_absorbs_own_reservation", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_field_widget[name='space_id'] input",
+            content: "Choose the room the teacher already reserved",
+            run: "edit 000 Tour Absorb Room",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-menu li:contains('000 Tour Absorb Room')",
+            content: "Pick it",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .alert .o_field_widget[name='absorb_reservation_message']:not(:empty)",
+            content: "The form says which reservation the meeting takes over",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='absorb_own_reservation'] input",
+            content: "Confirm the meeting uses it",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_button_save",
+            content: "Save",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "The minute is saved",
+        },
+        {
+            trigger: ".o_form_view:not(:has(.o_field_widget[name='absorb_own_reservation']))",
+            content: "Nothing left to absorb: the checkbox is gone",
+        },
+    ],
+});

@@ -184,6 +184,81 @@ class TestSpaceReservation(TransactionCase):
         with self.assertRaises(ValidationError):
             self._minute(12.0)
 
+    # --- A meeting absorbing its creator's own reservation (issue #911) ---------------------------
+
+    def _spans(self, reservations):
+        return sorted((reservation.start_datetime, reservation.end_datetime) for reservation in reservations)
+
+    def _own_reservations(self):
+        return self.env['ems.space_reservation'].search([('space_id', '=', self.space.id), ('minute_id', '=', False)])
+
+    def test_a_meeting_over_its_creators_reservation_asks_before_taking_it(self):
+        mine = self._reserve(12.0)
+        probe = self.env['ems.minute'].new({
+            'type_id': self.claustre.id, 'space_id': self.space.id, 'start_datetime': self._utc(12.0), 'duration': 1.0})
+        self.assertEqual(probe.absorbable_reservation_ids._origin, mine)
+        self.assertIn('12:00', probe.absorb_reservation_message)
+        with self.assertRaises(ValidationError):             # not confirmed: refused as before
+            self._minute(12.0)
+        self.assertTrue(mine.exists())
+        minute = self._minute(12.0, absorb_own_reservation=True)
+        self.assertFalse(mine.exists())                      # covered entirely: the meeting took it
+        self.assertEqual(self._spans(minute.space_reservation_ids), [(self._utc(12.0), self._utc(13.0))])
+
+    def test_absorbing_keeps_the_part_of_the_reservation_outside_the_meeting(self):
+        longer = self._reserve(12.0, 2.0)                    # 12-14, meeting 12-13: 13-14 stays
+        self._minute(12.0, absorb_own_reservation=True)
+        self.assertEqual(self._spans(longer), [(self._utc(13.0), self._utc(14.0))])
+        earlier = self._reserve(15.0, 2.0)                   # 15-17, meeting 16-17.5: 15-16 stays
+        probe = self.env['ems.minute'].new({
+            'type_id': self.claustre.id, 'space_id': self.space.id, 'start_datetime': self._utc(16.0), 'duration': 1.5})
+        self.assertIn('15:00', probe.absorb_reservation_message)    # what stays reserved is said
+        self._minute(16.0, 1.5, absorb_own_reservation=True)
+        self.assertEqual(self._spans(earlier), [(self._utc(15.0), self._utc(16.0))])
+
+    def test_a_meeting_in_the_middle_splits_the_reservation_in_two(self):
+        mine = self._reserve(12.0, 3.0, reason='Mine')       # 12-15, meeting 13-14
+        self._minute(13.0, absorb_own_reservation=True)
+        parts = self._own_reservations()
+        self.assertIn(mine, parts)
+        self.assertEqual(self._spans(parts), [(self._utc(12.0), self._utc(13.0)), (self._utc(14.0), self._utc(15.0))])
+        self.assertEqual(set(parts.mapped('reason')), {'Mine'})
+        self.assertEqual(parts.user_id, mine.user_id)
+
+    def test_only_the_creators_own_reservation_is_absorbed(self):
+        cls = type(self)
+        other = create_role_user(cls, 'teacher', 'tsr.absorb.other@example.com', name='Absorb Other')
+        self._reserve(12.0, user_id=other.id)
+        with self.assertRaises(ValidationError):            # someone else's: refused even ticked
+            self._minute(12.0, absorb_own_reservation=True)
+        self._minute(15.0)
+        with self.assertRaises(ValidationError):            # another meeting's
+            self._minute(15.0, absorb_own_reservation=True)
+        with self.assertRaises(ValidationError):            # a weekly schedule block
+            self._minute(10.0, absorb_own_reservation=True)
+        self._reserve(17.0, space=self.other_space)          # mine, but another room
+        probe = self.env['ems.minute'].new({
+            'type_id': self.claustre.id, 'space_id': self.space.id, 'start_datetime': self._utc(17.0), 'duration': 1.0})
+        self.assertFalse(probe.absorbable_reservation_ids)
+        self.assertFalse(probe.absorb_reservation_message)
+
+    def test_a_meeting_moved_onto_its_creators_reservation_by_someone_else_absorbs_it(self):
+        cls = type(self)
+        owner = create_role_user(cls, 'teacher', 'tsr.absorb.owner@example.com', name='Absorb Owner')
+        create_role_employee(cls, owner)
+        editor = create_role_user(cls, 'academic_admin', 'tsr.absorb.admin@example.com', name='Absorb Administrator')
+        minute = self.env['ems.minute'].with_user(owner).sudo().create({      # created by the owner
+            'type_id': self.claustre.id, 'space_id': self.other_space.id, 'start_datetime': self._utc(9.0), 'duration': 0.5})
+        self.assertEqual(minute.create_uid, owner)
+        mine = self._reserve(12.0, 2.0, user_id=owner.id)
+        as_editor = minute.with_user(editor).sudo(False)
+        with self.assertRaises(ValidationError):
+            as_editor.write({'space_id': self.space.id, 'start_datetime': self._utc(12.0), 'duration': 1.0})
+        as_editor.write({'space_id': self.space.id, 'start_datetime': self._utc(12.0), 'duration': 1.0,
+                            'absorb_own_reservation': True})
+        self.assertEqual(self._spans(mine), [(self._utc(13.0), self._utc(14.0))])
+        self.assertEqual(minute.space_reservation_ids.user_id, owner)
+
     # --- Rules -----------------------------------------------------------------------------------
 
     def test_a_teacher_reads_all_but_changes_only_their_own(self):

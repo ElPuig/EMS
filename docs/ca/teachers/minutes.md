@@ -48,6 +48,9 @@ veieu (la d'una reunió a la qual se us va convocar, la del vostre departament) 
    indiqueu la **sala**. Si la reunió no és presencial, escriviu on es fa al camp **Lloc** (una
    videotrucada, una llista de correu...).
 
+   Si ja havíeu reservat vosaltres mateixos aquesta sala per a aquesta hora, l'acta us ho diu i us ofereix
+   **Fes servir la meva reserva**: marqueu-la perquè la reunió n'ocupi el temps que dura (vegeu [Reserva d'espais](space-reservation.md)).
+
    ![Formulari d'una acta de departament en preparació: tipus, departament, data i hora, durada, caràcter, modalitat, sala i assistència](../../assets/teachers/actes-02-preparar.png)
 
    (1) El tipus d'acta, (2) de qui és la reunió, (3) la data i hora, (4) la sala i (5) com es recull l'assistència.

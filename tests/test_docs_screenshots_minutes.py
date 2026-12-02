@@ -208,6 +208,25 @@ class TestDocsScreenshotsMinutes(DocsScreenshotMixin, HttpCase):
                       wait_after='.o_field_widget[name=approver_employee_id]', beyond_viewport=False,
                       marks=[('label[for^=approver_employee_id]', 1, 'left')])
 
+    def test_capture_absorb_own_reservation(self):
+        """Issue #911: the teacher reserved the laboratory first and then sets it as the room of
+        their minute; the form offers to take that reservation over (for docs/*/teachers/space-reservation.md)."""
+        start = datetime(2026, 12, 16, 15, 0)
+        minute = self.env['ems.minute'].with_user(self.teacher).sudo().create({
+            'type_id': self.env.ref('__import__.minute_type_dep').id, 'department_id': self.department.id,
+            'course_id': self.course.id, 'start_datetime': start, 'duration': 1.0, 'space_id': self.space.id,
+            'redactor_employee_id': self.teacher_public.id})
+        # As if the teacher had reserved it before: the minute's own reservation gives way to theirs.
+        minute.space_reservation_ids.sudo().unlink()
+        self.env['ems.space_reservation'].create({
+            'space_id': self.space.id, 'user_id': self.teacher.id, 'reason': 'Reunió de departament',
+            'start_datetime': start, 'duration': 2.0})
+        group = ".o_inner_group:has(.o_field_widget[name=absorb_own_reservation])"
+        self._capture(self._minute_url(minute), group, 'reserva-espais-01-acta.png', login=self.TEACHER,
+                      wait_for=".o_field_widget[name=absorb_reservation_message]",
+                      run=self._show(group), wait_after=group, beyond_viewport=False,
+                      marks=[('.o_field_widget[name=absorb_own_reservation]', 1, 'right')])
+
     def test_capture_team_constitution(self):
         """Issues #906 and #907: the Team block of an improvement team's constitution minute."""
         public = self.env['hr.employee.public']

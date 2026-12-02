@@ -6,8 +6,10 @@ from urllib.parse import urlencode
 
 from lxml import html
 from markupsafe import Markup
+from pytz import UTC
 
 from odoo import _, api, fields, models
+from odoo.addons.resource.models.utils import Intervals
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import format_date, format_datetime, is_html_empty
 
@@ -88,6 +90,18 @@ class EmsMinute(models.Model):
     # asking for the same room go through the same check. See '_ems_sync_space_reservation'.
     space_reservation_ids = fields.One2many(
         string="Room reservation", comodel_name="ems.space_reservation", inverse_name="minute_id", copy=False)
+    # Issue #911: the creator's own reservations of the room overlapping the meeting, which the
+    # meeting may take over instead of refusing the save. The checkbox is the confirmation (Odoo's
+    # form has no "confirm on save" without custom JS); its inverse does the taking over.
+    absorbable_reservation_ids = fields.Many2many(
+        string="Own reservations of the room", comodel_name="ems.space_reservation",
+        compute="_compute_absorbable_reservation_ids")
+    absorb_reservation_message = fields.Text(
+        string="Own reservation of the room", compute="_compute_absorbable_reservation_ids")
+    absorb_own_reservation = fields.Boolean(
+        string="Use my reservation", compute="_compute_absorb_own_reservation",
+        inverse="_inverse_absorb_own_reservation",
+        help="The meeting takes over your own reservation of this room for the time it lasts; the rest of it stays reserved for you.")
 
     # Scope. Exactly one of these is meaningful, decided by the type's own scope_kind.
     department_id = fields.Many2one(string="Department", comodel_name="hr.department", tracking=True)
@@ -345,6 +359,85 @@ class EmsMinute(models.Model):
             # A hybrid meeting has both a room and somewhere to connect to.
             minute.place_name = " - ".join(filter(None, [minute.space_id.display_name, minute.place_text]))
 
+    @api.depends('space_id', 'start_datetime', 'duration', 'modality')
+    @api.depends_context('uid')
+    def _compute_absorbable_reservation_ids(self):
+        Reservation = self.env['ems.space_reservation']
+        utils = self.env['ems.datetime_utils']
+        for minute in self:
+            minute.absorbable_reservation_ids = Reservation
+            minute.absorb_reservation_message = False
+            if not minute._ems_wants_room():
+                continue
+            start, end = minute._ems_room_span()
+            # Who the meeting's reservation is made for: its creator, or whoever is creating it.
+            owner = minute._origin.create_uid or self.env.user
+            holders = {holder['reservation_id']: holder for holder in minute.space_id._get_space_busy(
+                start, end, exclude_reservations=minute._origin.space_reservation_ids) if holder['reservation_id']}
+            own = Reservation.browse(holders).sudo().filtered(
+                lambda reservation: reservation.user_id == owner and not reservation.minute_id)
+            if not own:
+                continue
+            minute.absorbable_reservation_ids = own.sudo(False)
+            lines = []
+            for reservation in own:
+                holder = holders[reservation.id]
+                kept = [_("from %(start)s to %(end)s",
+                          start=utils.utc_datetime_to_local(UTC.localize(part_start)).strftime('%H:%M'),
+                          end=utils.utc_datetime_to_local(UTC.localize(part_end)).strftime('%H:%M'))
+                        for part_start, part_end in self._ems_parts_outside(reservation, start, end)]
+                args = {'space': reservation.space_id.display_name, 'day': holder['start'].strftime('%d/%m/%Y'),
+                        'start': holder['start'].strftime('%H:%M'), 'end': holder['end'].strftime('%H:%M')}
+                lines.append(_("You have %(space)s reserved on %(day)s from %(start)s to %(end)s.", **args) + " " + (
+                    _("The meeting will take over the time it lasts; %(kept)s will stay reserved for you.",
+                      kept=_("%(first)s and %(second)s", first=kept[0], second=kept[1]) if len(kept) == 2 else kept[0])
+                    if kept
+                    else _("The meeting will take that reservation over.")))
+            minute.absorb_reservation_message = "\n".join(lines)
+
+    def _compute_absorb_own_reservation(self):
+        # Never remembered: it is asked again whenever the meeting lands on an own reservation.
+        self.absorb_own_reservation = False
+
+    def _inverse_absorb_own_reservation(self):
+        """Takes the creator's own reservations over: each keeps only what lies outside the
+        meeting (deleted when covered entirely, shortened, or split in two when the meeting is in
+        the middle). Runs inside create/write, before '_ems_sync_space_reservation' makes the
+        meeting's own reservation. Under sudo(): a secretary may be saving the creator's minute."""
+        for minute in self.filtered('absorb_own_reservation'):
+            start, end = minute._ems_room_span()
+            for reservation in minute.absorbable_reservation_ids.sudo():
+                parts = self._ems_parts_outside(reservation, start, end)
+                if not parts:
+                    reservation.unlink()
+                    continue
+                # Shortened first, so the second part's copy does not clash with the original.
+                spans = [{'start_datetime': part_start, 'duration': (part_end - part_start).total_seconds() / 3600}
+                         for part_start, part_end in parts]
+                reservation.write(spans[0])
+                for span in spans[1:]:
+                    reservation.copy(span)
+        # What was absorbable changed without any of the computes' dependencies changing: the form
+        # re-reads them right after saving.
+        self.invalidate_recordset(['absorbable_reservation_ids', 'absorb_reservation_message', 'absorb_own_reservation'])
+
+    @api.model
+    def _ems_parts_outside(self, reservation, start, end):
+        """What of `reservation` lies outside [start, end): zero, one or two (start, end) spans."""
+        return [(part_start, part_end) for part_start, part_end, _records in
+                Intervals([(reservation.start_datetime, reservation.end_datetime, reservation)])
+                - Intervals([(start, end, reservation)])]
+
+    def _ems_wants_room(self):
+        """Whether the meeting holds its room: in person or hybrid, with a start and a duration."""
+        self.ensure_one()
+        return bool(self.space_id and self.modality in ('in-person', 'hybrid')
+                    and self.start_datetime and self.duration > 0)
+
+    def _ems_room_span(self):
+        self.ensure_one()
+        return self.start_datetime, self.start_datetime + timedelta(hours=self.duration)
+
     @api.depends('guest_ids')
     def _compute_show_guests(self):
         for minute in self:
@@ -550,10 +643,8 @@ class EmsMinute(models.Model):
         own message."""
         Reservation = self.env['ems.space_reservation'].sudo()
         for minute in self:
-            wanted = minute.space_id and minute.modality in ('in-person', 'hybrid') \
-                and minute.start_datetime and minute.duration > 0
             reservation = minute.space_reservation_ids
-            if not wanted:
+            if not minute._ems_wants_room():
                 reservation.sudo().unlink()
                 continue
             vals = {'space_id': minute.space_id.id, 'start_datetime': minute.start_datetime,

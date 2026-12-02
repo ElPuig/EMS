@@ -59,6 +59,10 @@ primera — un avís t'informa que això ha passat. Un alumne marcat com a **Ret
 data de la justificació cobreixi també el segon període. Pots canviar lliurement qualsevol dels
 estats copiats.
 
+La còpia també es fa quan el professorat canvia d'un període a l'altre, sempre que sigui la mateixa
+assignatura i tu imparteixis tots dos: per exemple, un primer període que comparteixes amb un
+company i un segon que fas sol.
+
 ---
 
 ## Marcar l'assistència

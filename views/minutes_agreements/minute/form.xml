@@ -112,6 +112,13 @@
                                 <field name="nature" widget="radio" options="{'horizontal': true}" invisible="type_kind == 'record'"/>
                                 <field name="modality" widget="radio" options="{'horizontal': true}" invisible="type_kind != 'meeting'"/>
                                 <field name="space_id" options="{'no_create': True}" invisible="(modality == 'online' and type_kind != 'record') or modality == 'email'"/>
+                                <!-- Issue #911: the room is already reserved by the minute's creator; the
+                                     meeting takes that reservation over only when ticked. -->
+                                <field name="absorbable_reservation_ids" invisible="1"/>
+                                <div class="alert alert-info mb-0" role="status" colspan="2" invisible="not absorbable_reservation_ids">
+                                    <field name="absorb_reservation_message" nolabel="1" readonly="1"/>
+                                </div>
+                                <field name="absorb_own_reservation" invisible="not absorbable_reservation_ids"/>
                                 <field name="place_text" placeholder="A video call, a mailing list..." invisible="(modality == 'in-person' and type_kind != 'record') or modality == 'email'"/>
                                 <field name="call_sent_datetime" invisible="not call_sent_datetime"/>
                                 <field name="attendance_mode" widget="radio" options="{'horizontal': true}" invisible="type_kind != 'meeting' or modality == 'email'"/>

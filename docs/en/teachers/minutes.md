@@ -48,6 +48,9 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
    set the **room**. If the meeting is not in person, write where it takes place in **Place** (a video
    call, a mailing list...).
 
+   If you already reserved that room for that time yourself, the minute says so and offers **Use my
+   reservation**: tick it so the meeting takes over the time it lasts (see [Space reservation](space-reservation.md)).
+
    ![Form of a department minute being prepared: type, department, date and time, duration, nature, modality, room and attendance](../../assets/teachers/actes-02-preparar.png)
 
    (1) The minute type, (2) whose meeting it is, (3) the date and time, (4) the room and (5) how attendance is taken.

@@ -1067,11 +1067,12 @@ Release PR items:
 | 10 | Translations verified in the DB |
 | 11 | LanguageTool `--since <last tag>` |
 | 12 | Backend, feature tours and the role-smoke crawler tours green (scoped run) |
-| 13 | PR text: every changelog reassembled in template order, condensed, `Related with` checked, put on the PR |
-| 14 | CI green on the newest head |
-| 15 | `/changelog-clean` and then `/deploy-check` green |
-| 16 | Developer's go-ahead to merge |
-| 17 | Squash merge, release and deploy confirmed |
+| 13 | Version continuity: the release version is the right successor of the last published tag and no published version is skipped; every intermediate version that will never exist as a tag is named, with the migration folder it was folded into (e.g. 52.0 to 54.0 to 55.1: no tags 53.0, 54.1, 55.0) |
+| 14 | PR text: every changelog reassembled in template order, condensed, `Related with` checked, put on the PR |
+| 15 | CI green on the newest head |
+| 16 | `/changelog-clean` and then `/deploy-check` green |
+| 17 | Developer's go-ahead to merge |
+| 18 | Squash merge, release and deploy confirmed |
 
 ## "Prepara la release" — integrate every ready branch into the release branch (2026-09-25)
 
@@ -1150,8 +1151,10 @@ Run it on the current release branch (e.g. `v18.0.0.29.0`), in this order:
    Integrators team), which is covered by this routine's grant, like the push.
 
 7. **Ask before merging, then merge and confirm the deploy** (added 2026-09-27). Once everything
-   is green, stop and ask the developer for confirmation (with a notification, trigger 3). Never
-   merge without it. The only exception is an explicit, advance authorization for this specific
+   is green, stop and ask the developer for confirmation (with a notification, trigger 3), saying in
+   one line which versions between the last tag and this release will never exist as a tag and which
+   migration folder each was folded into (closing table row 13; developer, 2026-12-01: *"deberías
+   haberme avisado"* about the skipped 53.0, 54.1 and 55.0). Never merge without it. The only exception is an explicit, advance authorization for this specific
    routine (e.g. "fusiona tú si sale verde, que me voy a dormir"); if the wording is ambiguous or
    open to interpretation, ask, and under "piloto automático" ask before the mode starts (never
    during it; without a clear authorization, don't merge and leave it for the summary). With the
@@ -1599,24 +1602,36 @@ markup instead of rebuilding it from this description.
 - No voice-over: they must be understood on mute, so the on-screen text is complete. One short
   video (2-4 minutes) per self-contained block.
 - MP4, 1920x1080, H.264 video with **MP3 audio** (the developer's VSCode player plays no sound
-  with AAC or Opus and rejects WebM). The iPhone plays no sound with MP3 inside an MP4 (developer,
-  2026-11-13): also write a `<name>-iphone.mp4` with the same video and AAC audio
-  (`ffmpeg -i in.mp4 -c:v copy -c:a aac -b:a 192k -movflags +faststart out.mp4`) and send that one when
-  the developer is on the phone. A page in the browser (Artifacts) uses the AAC copy.
+  with AAC or Opus and rejects WebM). Only that one file: no separate AAC/iPhone copy (developer,
+  2026-12-01: *"no necesito el de iPhone"*, for the colleagues too).
 - Elements build in progressively. No whole-video progress bar (the player already has one; developer,
   2026-11-12): a thin orange bar fills over each slide's own time (bottom edge) and, in a live demo,
   over each step's caption (in the side panel, under the text), resetting at every change, so the
   viewer knows whether to pause to finish reading.
-- Music: when the chosen track is shorter than the video, chain a second, similar one (a different
-  artist, or a new track by the same artist) so the music reaches the end; credit every track on the
-  final slide. The tracks share the video in equal parts and are mixed (the first fades out while the
-  next fades in, 8 s, equal-power curve), never cut with a silence. Bring every track to the same
-  loudness first (-16 LUFS, a static gain per track measured with `ebur128`): two tracks of the same
-  album differed by 12.8 dB and the second one came in far louder than the first one went out
-  (developer, 2026-11-12). If a track is too short for an equal part, say so and offer a longer one
-  instead of leaving a silence. Choose human artists the developer hasn't heard in an earlier video,
-  with CC BY 4.0 or CC0 checked on each track's own page and no AI flag; one track per artist unless
-  repeating means a new track.
+- Music: when the chosen track is shorter than the video, chain a second one by a different
+  artist so the music reaches the end; credit every track on the final slide. The tracks share the
+  video in equal parts and are mixed (the first fades out while the next fades in), never cut with a
+  silence. If a track is too short for an equal part, say so and offer a longer one instead of
+  leaving a silence. How the two tracks are chosen and joined (developer, 2026-12-02, approved on the
+  space-reservation video: *"Está fantástico"*):
+  1. **Pick the second track by tempo first.** Measure the first track's BPM (librosa `beat_track`,
+     `/root/ems-slides-video/live/music_bpm.py`; the library is not kept, install it in a throwaway
+     folder with `python3 -m pip install -q --target <dir> librosa soundfile`, then
+     `pip install --target <dir> -U coverage` because numba clashes with the system one, and run with
+     `PYTHONPATH=<dir>`). Where the composer's site lists BPM (silvermansound.com pages carry it in
+     JSON-LD), filter the catalogue by BPM within ~2-3 % of the first track, CC BY 4.0/CC0, and length
+     >= (video length + 22.8)/2 s. Never rely on time-stretching a big gap: tempos 30 % apart sounded
+     "fatal" even stretched to a common one.
+  2. **Crossfade 16 beats (4 bars), beat-aligned.** The first track's fade starts on a beat that is a
+     multiple of 16 beats from its first beat, the nearest to the middle of the video; the second
+     track's first beat lands on that beat (its intro plays under the end of the first); equal-power
+     (cos/sin) curve. Bring every track to the same loudness first (-16 LUFS, a static gain per
+     track measured with `ebur128`: two tracks of one album differed by 12.8 dB and the second came
+     in far louder than the first went out, developer, 2026-11-12), then fade-in 1.5 s, fade-out
+     3 s, volume 0.8. Script: `/root/ems-slides-video/live/music_crossfade.py` (writes a premix;
+     assemble it with `make_live.py out <premix.mp3> ...` as a single track).
+  3. **Before touching the video, send the developer a one-minute audio demo** with the crossing in
+     the middle (30 s each side) and let them judge.
 - Live-demo panel (side, 480 px): who acts now (card with icon and role, white with an orange left
   border), the circuit's steps with the current one highlighted, the caption, the centre's logo in a
   card of the same style as the "who" card, and the per-step progress bar as a 12 px orange stripe flush
@@ -1628,10 +1643,19 @@ markup instead of rebuilding it from this description.
   the same index with this video's block highlighted in burgundy) and goes straight into the
   content, skipping the block's own title slide. The deck keeps its title slides for live
   presenting.
-- **Music:** soft background music by a human author who can be credited on a final slide, never
-  AI-generated (the point is to give artists visibility). Creative Commons, preferably CC BY 4.0
-  or CC0; avoid ND. Cheerful but relaxed (it is a workplace), neither epic nor melancholic. A
-  different track and a different author for each video.
+- **Music, who and what:** soft background music by a human author who can be credited on a final
+  slide, never AI-generated (the point is to give independent artists visibility). Creative
+  Commons, CC BY 4.0 or CC0 (avoid ND), checked on each track's own page, no AI flag. Cheerful but
+  relaxed (it is a workplace), neither epic nor melancholic. **An artist used in any earlier EMS
+  video is vetoed for good** (developer, 2026-12-02, repeated twice): every video gets artists
+  nobody has heard in an earlier one. A new artist may be offered with several of their tracks so
+  the developer picks one; an artist who already appears in a video is never offered again, and
+  two tracks of one video come from different artists. The local `/root/ems-slides-video/live/music/`
+  only holds used tracks: never a source, never a "provisional" fill. Artists already used: Jason
+  Shaw (Audionautix), Scott Buckley, Kevin MacLeod, Lee Rosevere, HoliznaCC0, Cedrik Galke, Music
+  for Creators, John Bartmann, Ketsa, Carlo Espin and Shane Ivers. Before calling a candidate a
+  "repeated artist", check this list and the video's own tracks (a discarded track by the same
+  author is not use).
 - The rendering pipeline is not in this repo: on the developer's desktop box it lives in
   `/root/ems-slides-video/` (never keep it only under `/tmp`, which is wiped on reboot).
 

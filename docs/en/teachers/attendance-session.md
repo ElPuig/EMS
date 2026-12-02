@@ -58,6 +58,10 @@ period is presumed to have arrived by the second (shown as **Attended**); a **Ju
 carries forward as an unconfirmed **Miss** unless their justification's own date actually covers
 the second period too. You can freely change any of the copied statuses.
 
+The copy also happens when the teachers change from one period to the next, as long as it is the same
+subject and you teach both: for example, a first period you share with a colleague followed by a
+second one you teach on your own.
+
 ---
 
 ## Marking Attendance

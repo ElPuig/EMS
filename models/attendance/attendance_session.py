@@ -387,18 +387,32 @@ class EmsAttendanceSessionHeader(models.Model):
                 ) % {'employee': teacher.display_name, 'session': self.display_name},
             )
 
+    def _previous_period(self):
+        """The session this one continues: the last one taken today, ending by the time this one
+        starts, of the same class. The same class is the same subject and topic, taught by at least
+        one of this slot's teachers to at least one of its students, whatever the template: a
+        period co-taught by A and B followed by one taught by A alone are two templates (the
+        teachers are part of a template's identity), but the same class (issue #908). Removed
+        students count (active_test=False), since a removal carries over too."""
+        self.ensure_one()
+        template = self.attendance_schedule_id.sudo().attendance_template_id
+        return self.with_context(active_test=False).search([
+            ('date', '=', self.date),
+            ('end_time', '<=', self.start_time),
+            ('id', '!=', self.id),
+            ('subject_id', '=', template.subject_id.id),
+            ('attendance_schedule_id.attendance_template_id.topic', '=', template.topic),
+            ('attendance_schedule_id.attendance_template_id.teacher_ids', 'in', template.teacher_ids.ids),
+            ('attendance_session_line_ids.student_id', 'in', self.attendance_schedule_id.sudo().student_ids.ids),
+        ], order='end_time DESC', limit=1)
+
     def _auto_populate_lines(self):
         """Populate session lines when created via ORM (onchange doesn't fire outside form view)."""
         schedule = self.attendance_schedule_id.sudo()
         template = schedule.attendance_template_id
         lines = []
 
-        previous = self.env["ems.attendance_session_header"].search([
-            ("date", "=", self.date),
-            ("attendance_schedule_id.attendance_template_id", "=", template.id),
-            ("attendance_schedule_id.weekday", "=", self.attendance_schedule_id.weekday),
-            ("id", "!=", self.id),
-        ], order="end_time DESC", limit=1)
+        previous = self._previous_period()
 
         # The justification expecting each student's absence, if any (issue #795: one can cover many).
         previsions = self.env['ems.attendance_justification'].get_current_justification_by_student(self.start_date, self.end_date)
@@ -411,10 +425,10 @@ class EmsAttendanceSessionHeader(models.Model):
         # Issue #644: students not expected at this class (an expected withdrawal...) start off the
         # roll-call, with the reason, as if the teacher had removed them.
         not_expected = self.env['res.partner']._ems_not_expected_reasons(roster, template.subject_id, self.start_date)
-        if previous and previous.end_time <= self.start_time:
+        if previous:
             # active_test=False: a student removed from the previous period's roll-call (e.g. not
             # sitting an exam spanning both periods) stays removed, and restorable, in this one.
-            # Only for this slot's own roster, though: the previous period of the same template
+            # Only for this slot's own roster, though: the previous period of the same class
             # can have different students (issue #534: a custom schedule attending only one of two
             # consecutive hours), and a student only in this slot starts fresh below.
             carried_lines = previous.with_context(active_test=False).attendance_session_line_ids.filtered(
@@ -702,18 +716,8 @@ class EmsAttendanceSessionHeader(models.Model):
             # (teacher_ids is required on the template, so there's always one.)
             schedule = self.env['ems.attendance_schedule'].browse(schedule_id)
             vals['session_teacher_id'] = schedule.attendance_template_id.teacher_ids[:1].id
-        record   = self.create(vals)
-        template = record.attendance_schedule_id.attendance_template_id
-        previous = self.search([
-            ('date', '=', date),
-            ('attendance_schedule_id.attendance_template_id', '=', template.id),
-            ('attendance_schedule_id.weekday', '=', record.attendance_schedule_id.weekday),
-            ('id', '!=', record.id),
-        ], order='end_time DESC', limit=1)
-        return {
-            'id': record.id,
-            'is_continuation': bool(previous and previous.end_time <= record.start_time),
-        }
+        record = self.create(vals)
+        return {'id': record.id, 'is_continuation': bool(record._previous_period())}
 
     @api.model
     def write_guard_session_line(self, line_id, values):

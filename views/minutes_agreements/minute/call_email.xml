@@ -32,9 +32,10 @@
                 <t t-call="ems.minute_mail_agenda">
                     <t t-set="empty">The agenda has not been set yet.</t>
                 </t>
-                <p t-if="previous_url" style="margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;">
+                <p t-if="previous_name" style="margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;">
                     The minute of the previous meeting can be read before it is approved:
-                    <a t-att-href="previous_url" t-out="minute.previous_minute_id.display_name"/>
+                    <a t-if="previous_url" t-att-href="previous_url" t-out="previous_name"/>
+                    <t t-else="" t-out="previous_name"/>
                 </p>
                 <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;">Called by <span t-out="convener_name or minute.env.user.name"/>.</p>
             </div>

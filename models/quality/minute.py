@@ -175,6 +175,7 @@ class EmsMinute(models.Model):
     presence_state = fields.Selection(string="Attendance session state", related="presence_id.state", compute_sudo=True)
 
     previous_minute_id = fields.Many2one(string="Previous minute", comodel_name="ems.minute", ondelete='set null')
+    can_open_previous = fields.Boolean(string="Can open the previous minute", compute="_compute_can_open_previous")
     previous_approved = fields.Selection(
         string="Previous minute approved",
         selection=[('yes', "Approved"), ('with_changes', "Approved with changes"), ('no', "Not approved"), ('na', "Not applicable")],
@@ -318,6 +319,13 @@ class EmsMinute(models.Model):
                 sub_list = Markup("<ol>%s</ol>") % Markup().join(Markup("<li>%s</li>") % item for item in items) if items else Markup()
                 points += Markup("<li>%s%s</li>") % (title, sub_list)
             minute.agenda_html = Markup("<ol>%s</ol>") % points if points else False
+
+    @api.depends_context('uid')
+    @api.depends('previous_minute_id')
+    def _compute_can_open_previous(self):
+        readable = self.previous_minute_id._filtered_access('read')
+        for minute in self:
+            minute.can_open_previous = bool(minute.previous_minute_id & readable)
 
     @api.depends('type_id.section_ids.kind')
     def _compute_section_kinds(self):
@@ -781,17 +789,20 @@ class EmsMinute(models.Model):
 
     def _ems_preload_previous(self):
         """Point at the previous minute of the same type and scope, and pull its still-open
-        agreements and pending topics in - the carry-over nobody does by hand."""
+        agreements and pending topics in - the carry-over nobody does by hand. A minute with no
+        particular scope follows on from none (issue #912): the latest one of its type may be
+        anybody's meeting."""
         self.ensure_one()
         if not self.type_id:
             return
-        domain = [('type_id', '=', self.type_id.id), ('id', '!=', self.id or 0)]
-        for field_name in ('department_id', 'workgroup_id', 'group_id'):
-            if self[field_name]:
-                domain.append((field_name, '=', self[field_name].id))
+        scope = [(field_name, '=', self[field_name].id)
+                 for field_name in ('department_id', 'workgroup_id', 'group_id') if self[field_name]]
         if self.is_centre:
-            domain.append(('is_centre', '=', True))
-        previous = self.search(domain, order="date desc, id desc", limit=1)
+            scope.append(('is_centre', '=', True))
+        previous = self.browse()
+        if scope:
+            previous = self.search([('type_id', '=', self.type_id.id), ('id', '!=', self.id or 0)] + scope,
+                                   order="date desc, id desc", limit=1)
         self.previous_minute_id = previous
         self.previous_approved = 'na'
         # Its own agreements and the older ones it was still following: an agreement stays on the
@@ -823,7 +834,9 @@ class EmsMinute(models.Model):
             'date_label': format_date(self.env, self.date),
             'modality_label': dict(self._fields['modality']._description_selection(self.env)).get(self.modality),
             'nature_label': dict(self._fields['nature']._description_selection(self.env)).get(self.nature),
-            'previous_url': previous and f"{self.get_base_url()}/odoo/action-ems.action_minute/{previous.id}",
+            # Its name and no more for a sender who cannot read it (issue #912).
+            'previous_name': previous.sudo().display_name,
+            'previous_url': self.can_open_previous and f"{self.get_base_url()}/odoo/action-ems.action_minute/{previous.id}",
             'calendar_url': self._ems_google_calendar_url(),
             'convener_name': self._ems_convener().name,
         }
@@ -1011,8 +1024,8 @@ class EmsMinute(models.Model):
         values = self._ems_call_values()
         subject = (_("Updated call: %s", self.name) if values['is_update'] else _("Call: %s", self.name))
         subject = f"{subject} ({values['date_label']}, {self.time})"
-        # The guests' message leaves out the link to the previous minute, which they cannot open.
-        count = self._ems_mail_people('ems.minute_call_email', subject, values, recipients, guests, {'previous_url': False})
+        # The guests' message leaves out the previous minute, which they cannot open.
+        count = self._ems_mail_people('ems.minute_call_email', subject, values, recipients, guests, {'previous_name': False})
         self.write({'call_sent_datetime': fields.Datetime.now(), 'call_recipient_count': count})
         self.message_post(body=_("Call sent to %s people.", count))
         return self._ems_sent_notice(_("The call has been sent to %s people.", count))

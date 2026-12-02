@@ -59396,3 +59396,8 @@ msgstr "Meta"
 #: code:addons/ems/models/quality/minute.py:0
 msgid "Mark who facilitates the team among its members before sending the minute for approval."
 msgstr "Hay que indicar quién es el facilitador del equipo entre sus miembros antes de enviar el acta a aprobar."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__can_open_previous
+msgid "Can open the previous minute"
+msgstr "Puede abrir el acta anterior"

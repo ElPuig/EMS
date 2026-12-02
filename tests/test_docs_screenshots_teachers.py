@@ -1649,3 +1649,19 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                       wait_for='.o_data_row', max_height=260)
         self._capture('%s/%d' % (url, shown.id), '.o_form_sheet', 'programacions-02-formulari.png',
                       login='doc_shot_teacher', wait_for='.o_field_one2many .o_data_row')
+
+    def test_capture_space_reservation_wizard(self):
+        # The wizard both New buttons open (the list's and, issue #913, an open reservation's).
+        # Only fictitious spaces are offered: every real one stops being reservable inside this
+        # rolled-back transaction.
+        self.env['ems.space'].search([]).reservable = False
+        room_type = self.env['ems.space_type'].create({'name': 'Aula (exemple)', 'reservable': True})
+        self.env['ems.space'].create([{
+            'code': f'DOC-R{n}', 'name': f'Aula 0.{n} (exemple)', 'space_type_id': room_type.id,
+        } for n in range(1, 4)])
+        self._capture(
+            '/odoo/action-ems.action_space_reservation', '.modal-content', 'reserva-espais-01-assistent.png',
+            login='doc_shot_teacher', wait_for='.o_list_view',
+            click='.o_control_panel_main_buttons button.btn-primary',
+            wait_after=".modal .o_field_widget[name='free_space_ids'] .o_data_row",
+        )

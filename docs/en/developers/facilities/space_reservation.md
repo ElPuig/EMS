@@ -46,7 +46,7 @@ The list's **New** button (`display="always"` header button, the list has `creat
 wizard instead of the form. So does the form's own **New**: the form's `js_class`
 `ems_space_reservation_form` (`static/src/js/backend/space_reservation_form.js`) overrides the
 controller's `create()` to save pending changes, as Odoo's New does, and then open
-`action_space_reservation_wizard` instead of loading an empty reservation. The first field is `mode`:
+`action_space_reservation_wizard` instead of loading an empty reservation. A form has no arch option for this (a kanban's `on_create` has no form equivalent), hence the controller. The first field is `mode`:
 
 - **By date** (`date`): day and type (same row), start and end time (the wizard asks for an end time; `duration` is computed from it), then the list of free spaces and, below it, the reason (full width). The free spaces are `free_space_ids`, a non-stored computed
   many2many of `ems.space` over `mode`/`date`/`start_time`/`end_time`/`space_type_id`, so the form's

@@ -9,6 +9,7 @@ from markupsafe import Markup
 from pytz import UTC
 
 from odoo import _, api, fields, models
+from odoo.addons.resource.models.utils import Intervals
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import format_date, format_datetime, is_html_empty
 
@@ -423,9 +424,9 @@ class EmsMinute(models.Model):
     @api.model
     def _ems_parts_outside(self, reservation, start, end):
         """What of `reservation` lies outside [start, end): zero, one or two (start, end) spans."""
-        return [(part_start, part_end) for part_start, part_end in (
-            (reservation.start_datetime, min(reservation.end_datetime, start)),
-            (max(reservation.start_datetime, end), reservation.end_datetime)) if part_start < part_end]
+        return [(part_start, part_end) for part_start, part_end, _records in
+                Intervals([(reservation.start_datetime, reservation.end_datetime, reservation)])
+                - Intervals([(start, end, reservation)])]
 
     def _ems_wants_room(self):
         """Whether the meeting holds its room: in person or hybrid, with a start and a duration."""

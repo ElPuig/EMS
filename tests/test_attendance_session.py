@@ -353,9 +353,9 @@ class TestAttendanceSessionHeader(TransactionCase):
             'mode': 'scheduled', 'session_teacher_id': teachers[:1].id,
         })
 
-    def _next_period_after(self, first, start_time=12.0):
-        """Marks student1 as a miss in `first`, then takes this class's own template (only
-        self.teacher) at start_time and returns student1's line."""
+    def _next_period_after(self, first, start_time=12.0, as_teacher=True):
+        """Marks student1 as a miss in `first`, then self.teacher takes this class's own template
+        (only them) at start_time and returns student1's line."""
         miss = self.env.ref('ems.attendance_status_miss')
         first.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1).status_id = miss
         schedule = self.env['ems.attendance_schedule'].create({
@@ -363,10 +363,17 @@ class TestAttendanceSessionHeader(TransactionCase):
             'start_time': start_time, 'end_time': start_time + 1, 'space_id': self.space.id,
             'student_ids': [(6, 0, [self.student1.id, self.student2.id])],
         })
-        second = self.env['ems.attendance_session_header'].create({
-            'attendance_schedule_id': schedule.id, 'date': self.today,
-            'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
-        })
+        if as_teacher:
+            # As in the roll-call screen: the previous period must be readable under the teacher's
+            # own record rules. At 21:00, outside their hours, so no automatic check-in.
+            second = self._take_roll_call_at(self._today_at(21), schedule)
+        else:
+            # As someone who reads every session (an admin): only the search domain decides, not
+            # the teacher's record rules.
+            second = self.env['ems.attendance_session_header'].create({
+                'attendance_schedule_id': schedule.id, 'date': self.today,
+                'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+            })
         return second.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
 
     def _co_teacher(self):
@@ -381,7 +388,7 @@ class TestAttendanceSessionHeader(TransactionCase):
 
     def test_no_continuation_without_a_shared_teacher(self):
         first = self._other_template_session(self._co_teacher())
-        line = self._next_period_after(first)
+        line = self._next_period_after(first, as_teacher=False)
         self.assertEqual(line.status_id, self.env.ref('ems.attendance_status_attended'))
 
     def test_no_continuation_from_another_subject(self):
@@ -390,7 +397,7 @@ class TestAttendanceSessionHeader(TransactionCase):
             'study_ids': [(6, 0, [self.study.id])],
         })
         first = self._other_template_session(self.teacher, subject=other_subject)
-        line = self._next_period_after(first)
+        line = self._next_period_after(first, as_teacher=False)
         self.assertEqual(line.status_id, self.env.ref('ems.attendance_status_attended'))
 
     def test_continuation_skips_a_later_period_already_taken(self):

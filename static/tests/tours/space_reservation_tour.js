@@ -52,12 +52,41 @@ registry.category("web_tour.tours").add("ems_space_reservation", {
             content: "The reservation is saved and opened",
         },
         {
+            trigger: ".o_form_view .o_field_widget[name='reason'] input",
+            content: "Change the reason without saving",
+            run: "edit Tour reason edited",
+        },
+        {
+            trigger: ".o_form_view .o_form_button_create",
+            content: "New from the form opens the wizard too (issue #913), not an empty reservation",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='mode']",
+            content: "The reservation wizard is open",
+        },
+        {
+            trigger: ".modal .btn-close",
+            content: "Close the wizard without reserving",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_form_view .o_form_saved .o_field_widget[name='reason'] input",
+            content: "The reservation stays open, its pending change saved by New",
+            run() {
+                const value = document.querySelector(".o_form_view .o_field_widget[name='reason'] input").value;
+                if (value !== "Tour reason edited") {
+                    throw new Error(`New must save the pending change first, the reason is "${value}"`);
+                }
+            },
+        },
+        {
             trigger: ".o_back_button",
             content: "Back to the list",
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row td:contains('Tour reason')",
+            trigger: ".o_list_view .o_data_row td:contains('Tour reason edited')",
             content: "The new reservation is listed",
         },
     ],

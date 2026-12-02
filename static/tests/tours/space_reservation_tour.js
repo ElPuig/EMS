@@ -52,6 +52,24 @@ registry.category("web_tour.tours").add("ems_space_reservation", {
             content: "The reservation is saved and opened",
         },
         {
+            trigger: ".o_form_view .o_form_button_create",
+            content: "New from the form opens the wizard too (issue #913), not an empty reservation",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='mode']",
+            content: "The reservation wizard is open",
+        },
+        {
+            trigger: ".modal .btn-close",
+            content: "Close the wizard without reserving",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_form_view .o_form_saved .o_field_widget[name='reason']:contains('Tour reason'), body:not(:has(.modal)) .o_form_view .o_form_saved .o_field_widget[name='reason'] input",
+            content: "The reservation stays open",
+        },
+        {
             trigger: ".o_back_button",
             content: "Back to the list",
             run: "click",

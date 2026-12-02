@@ -115,7 +115,7 @@
         <field name="name">ems.space_reservation.form</field>
         <field name="model">ems.space_reservation</field>
         <field name="arch" type="xml">
-            <form>
+            <form js_class="ems_space_reservation_form">
                 <sheet>
                     <group>
                         <group>

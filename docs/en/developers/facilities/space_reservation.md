@@ -139,6 +139,30 @@ room, online, by email). The reservation is written under `sudo()` for the minut
 whoever edits the minute later did not ask for the room. A room that is taken makes the minute's
 save fail with the reservation's message. Deleting the minute deletes the reservation.
 
+### Absorbing the creator's own reservation (issue #911)
+
+A teacher often reserves a room first and then writes the meeting's minute for it. Their own
+reservation would make the minute's save fail, so the minute can **absorb** it instead:
+
+- **What is absorbable** (`ems.minute.absorbable_reservation_ids`, non-stored): every reservation of
+  the minute's room that overlaps the meeting's span, belongs to the minute's creator (the person the
+  meeting's reservation is made for, whoever is editing; the current user on a new minute) and was not
+  made by a meeting. Overlap is decided by `_get_space_busy` (its holders carry `reservation_id`), so
+  there is one definition of "holds the room". Another person's reservation, another meeting or a
+  weekly block still refuse the save as before.
+- **Confirmation in the form**: while there is something absorbable, the *When and where* group shows
+  an alert (`absorb_reservation_message`) saying which reservation the meeting takes over and what stays
+  reserved, and the checkbox `absorb_own_reservation` (*Use my reservation*). Unticked, the save fails as
+  before, with the reservation's message; nothing changes. Odoo's form has no "confirm on save" hook
+  without custom JS, so the confirmation is a field, as everywhere else in EMS.
+- **Absorbing** (the field's inverse, run in `create`/`write` before `_ems_sync_space_reservation`
+  makes the meeting's own reservation): each absorbable reservation keeps only what lies outside the
+  meeting. Covered entirely, it is deleted; overlapping one end, it is shortened; with the meeting in
+  the middle, it is split in two (the reservation keeps the part before, a copy takes the part after,
+  same person, room and reason). Written under `sudo()`, since a secretary or an approver may be the
+  one saving the creator's minute.
+- **Out of scope**: the opposite order (the meeting first, a reservation afterwards) is still refused.
+
 ## Existing installations
 
 `migrations/18.0.0.54.0/post-migrate.py` gives a reservation to every meeting already scheduled in a

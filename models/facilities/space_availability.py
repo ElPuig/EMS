@@ -16,7 +16,8 @@ class EmsSpaceAvailability(models.Model):
         them): a reservation (a meeting's included, it makes its own) or a weekly schedule block
         (classes and duties, read in the company's timezone; breaks never hold a space). Returns a
         list of dicts, one per holder: 'space_id', 'start' and 'end' (the company's local datetimes),
-        'who' (the person, or the calendar when it has none) and 'is_reservation'.
+        'who' (the person, or the calendar when it has none), 'is_reservation' and 'reservation_id'
+        (False for a schedule block).
 
         Two searches for any number of spaces and any length of span, under sudo(): whether a room
         is taken is a fact about the whole centre, not about what the acting user may read.
@@ -37,7 +38,8 @@ class EmsSpaceAvailability(models.Model):
         ])
         for reservation in reservations:
             busy.append({
-                'space_id': reservation.space_id.id, 'is_reservation': True, 'who': reservation.user_id.name,
+                'space_id': reservation.space_id.id, 'is_reservation': True, 'reservation_id': reservation.id,
+                'who': reservation.user_id.name,
                 'start': local(reservation.start_datetime), 'end': local(reservation.end_datetime)})
 
         # One search for the whole span, then the days are walked in memory: a span of weeks (the
@@ -63,7 +65,7 @@ class EmsSpaceAvailability(models.Model):
                 block_start, block_end = midnight + timedelta(hours=block.hour_from), midnight + timedelta(hours=block.hour_to)
                 if block_start < end_local and block_end > start_local:
                     busy.append({
-                        'space_id': block.space_id.id, 'is_reservation': False,
+                        'space_id': block.space_id.id, 'is_reservation': False, 'reservation_id': False,
                         'who': block.employee_id.name or block.calendar_id.name, 'start': block_start, 'end': block_end})
         return busy
 

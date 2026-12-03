@@ -264,7 +264,8 @@ class TestMinuteBoardDecisions(TransactionCase):
     def test_the_wizard_leaves_no_second_sitting_nobody_sits(self):
         self._pass_everything()
         self.final_session.unlink()
-        # The previous evaluation finalised, or the next one cannot be opened at all (issue #916).
+        # The previous evaluations finalised, or the next one cannot be opened at all (issue #916).
+        self._session('3')
         self.env['ems.grade_session'].search([('group_id', '=', self.group.id)]).state = 'final'
         wizard = self.env['ems.grade_session_wizard'].with_user(self.head_of_studies).create({
             'mode': 'study', 'study_ids': [(6, 0, self.study.ids)]})

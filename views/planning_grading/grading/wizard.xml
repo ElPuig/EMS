@@ -21,9 +21,9 @@
                             <field name="allowed_actions" column_invisible="1"/>
                         </list>
                     </field>
-                    <div class="alert alert-warning" role="alert" invisible="not skipped_warning">
-                        <p class="mb-1">These groups already have sessions, which will not be created again:</p>
-                        <field name="skipped_warning" readonly="1" nolabel="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not blocked_warning">
+                        <p class="mb-1">These groups have an evaluation not finalised, so nothing is created for them:</p>
+                        <field name="blocked_warning" readonly="1" nolabel="1"/>
                     </div>
                     <footer>
                         <button name="action_create_sessions" type="object" string="Create sessions" class="btn-primary"/>

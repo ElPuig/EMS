@@ -10,9 +10,11 @@ class TestGradeSessionTour(HttpCase):
     def test_grade_session_ui_tour(self):
         # To observe this tour in a real browser during development:
         #   self.start_tour("/odoo", "ems_grade_session_ui", login="admin", watch=True)
-        # A group with two modules, one of them already with its 1st evaluation session.
+        # Two groups of two modules: the first one already has its 1st evaluation, not finalised.
         _level, study, group = create_level_study_group(
             self, 'TGSUI', study={'code': 'TGSUI001', 'name': 'Test Study (Grade Session Tour)'})
+        other = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'B', 'level_id': group.level_id.id, 'study_id': study.id})
         subjects = self.env['ems.subject'].create([{
             'code': f'TGSUI00{index}', 'acronym': f'TGSUI{index}', 'name': f'Test Subject {index} (Grade Session Tour)',
             'study_ids': [Command.link(study.id)],
@@ -20,12 +22,14 @@ class TestGradeSessionTour(HttpCase):
         student = self.env['res.partner'].create({
             'name': 'Test Student (Grade Session Tour)', 'contact_type': 'student', 'student_id': next_student_id()})
         for subject in subjects:
-            self.env['ems.enrollment'].create({'student_id': student.id, 'group_id': group.id, 'subject_id': subject.id})
+            for enrolled in (group, other):
+                self.env['ems.enrollment'].create({'student_id': student.id, 'group_id': enrolled.id, 'subject_id': subject.id})
         self.env['ems.grade_session'].create({'group_id': group.id, 'subject_id': subjects[0].id, 'round': '1'})
         # The Head of Studies creates the sessions (issue #878), the least-privileged role allowed.
         create_role_user(self, 'head_of_studies', 'tour_hos_grade_session')
 
         self.start_tour("/odoo/action-ems.action_grade_session_tree", "ems_grade_session_ui", login="tour_hos_grade_session")
 
-        sessions = self.env['ems.grade_session'].search([('group_id', '=', group.id)])
-        self.assertEqual(sessions.mapped('round'), ['1', '1'])
+        Session = self.env['ems.grade_session']
+        self.assertEqual(Session.search_count([('group_id', '=', group.id)]), 1)
+        self.assertEqual(Session.search([('group_id', '=', other.id)]).mapped('round'), ['1', '1'])

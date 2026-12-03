@@ -3,7 +3,7 @@
 import { registry } from "@web/core/registry";
 
 // The Head of Studies creates the sessions of one group (issue #916): the proposal comes from what
-// already exists, can be changed per group, and the existing session is announced and then skipped.
+// already exists, can be changed per group, and a group with an unfinished evaluation is left out.
 // The full creation logic is covered by the backend TransactionCase tests.
 registry.category("web_tour.tours").add("ems_grade_session_ui", {
     test: true,
@@ -66,20 +66,33 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
             run: "click",
         },
         {
-            // The proposal, before anything is created: the group has the 1st evaluation in one of its
-            // two modules and not finalised, so completing it is proposed. Click its cell.
-            trigger: ".o_field_widget[name='line_ids'] .o_data_row td[name='action']:contains('1a')",
-            content: "Edit the group's proposal",
+            trigger: ".o_field_widget[name='group_ids'] .o_tag:contains('TGSUI')",
+            content: "First group added",
+        },
+        {
+            trigger: ".o_field_widget[name='group_ids'] input",
+            content: "Search the second group",
+            run: "edit TGSUI1B",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-item:contains('TGSUI1B')",
+            content: "Pick it",
+            run: "click",
+        },
+        {
+            // The proposal, before anything is created: the second group gets the 1st evaluation.
+            trigger: ".o_field_widget[name='line_ids'] .o_data_row:contains('TGSUI1B') td[name='action']:contains('1a')",
+            content: "Edit its proposal",
             run: "click",
         },
         {
             trigger: ".o_field_widget[name='line_ids'] td[name='action'] select",
-            content: "The dropdown offers it (and not the 2nd)",
+            content: "It can be left as proposed or not created",
             run: "selectByLabel 1a",
         },
         {
-            trigger: ".modal .alert-warning .o_field_widget[name='skipped_warning']:contains('1 of 2')",
-            content: "The existing session is announced before creating",
+            trigger: ".modal .alert-warning .o_field_widget[name='blocked_warning']:contains('TGSUI1A')",
+            content: "The group with an unfinished evaluation is announced",
         },
         {
             trigger: ".modal-footer button[name='action_create_sessions']",
@@ -87,8 +100,8 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
             run: "click",
         },
         {
-            trigger: ".o_notification:contains('already partly created: 1')",
-            content: "The completed group is reported",
+            trigger: ".o_notification:contains('Groups left out: 1')",
+            content: "The group left out is reported",
         },
         {
             trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSUI')",

@@ -59407,18 +59407,6 @@ msgid "%(first)s and %(second)s"
 msgstr "%(first)s i %(second)s"
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "%(group)s: %(done)s of %(total)s subjects"
-msgstr "%(group)s: %(done)s de %(total)s assignatures"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "%(round)s (%(done)s of %(total)s)"
-msgstr "%(round)s (%(done)s de %(total)s)"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard_line__allowed_actions
 msgid "Allowed evaluations"
 msgstr "Avaluacions permeses"
@@ -59445,11 +59433,6 @@ msgstr "No crear"
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
 msgid "Every group is marked as not to be created."
 msgstr "Tots els grups estan marcats com a «No crear»."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__skipped_warning
-msgid "Existing sessions"
-msgstr "Sessions existents"
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_grade_session_state_wizard
@@ -59481,11 +59464,6 @@ msgstr ""
 msgid "Grade wizard scope: the sessions of some levels, studies or groups."
 msgstr ""
 "Abast dels assistents de notes: les sessions d'uns nivells, estudis o grups."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_grade_session_wizard__skipped_warning
-msgid "Groups that already have sessions: those are not created again."
-msgstr "Grups que ja tenen sessions: aquestes no es tornen a crear."
 
 #. module: ems
 #. odoo-python
@@ -59520,21 +59498,10 @@ msgstr ""
 "notes ha d'acabar avui o més endavant."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_wizard_form
-msgid "These groups already have sessions, which will not be created again:"
-msgstr "Aquests grups ja tenen sessions, que no es tornaran a crear:"
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
 msgid "The state of an evaluation changes for the whole group at once: %(groups)s would keep other subjects behind. Use \"Change grade session state\"."
 msgstr "L'estat d'una avaluació canvia per a tot el grup alhora: a %(groups)s quedarien altres assignatures enrere. Feu servir «Canviar l'estat de la sessió d'avaluació»."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "%(line)s - not finalised yet, so the next evaluation cannot be created"
-msgstr "%(line)s - encara sense finalitzar: la següent avaluació no es pot crear"
 
 #. module: ems
 #. odoo-python
@@ -59561,11 +59528,37 @@ msgstr "Avaluacions que canviaran"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "Groups created: %(created)s. Of these, already partly created: %(completed)s. Groups left out: %(left_out)s."
-msgstr "Grups creats: %(created)s. D'aquests, ja creats en part: %(completed)s. Grups descartats: %(left_out)s."
+msgid "Groups changed: %(count)s."
+msgstr "Grups canviats: %(count)s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_wizard_form
+msgid "These groups have an evaluation not finalised, so nothing is created for them:"
+msgstr "Aquests grups tenen una avaluació sense finalitzar, així que no se'ls crea res:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__blocked_warning
+msgid "Evaluations not finalised"
+msgstr "Avaluacions sense finalitzar"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session_wizard__blocked_warning
+msgid "Groups that get nothing until their evaluation is finalised."
+msgstr "Grups que no reben res fins que es finalitzi la seva avaluació."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "Groups changed: %(count)s."
-msgstr "Grups canviats: %(count)s."
+msgid "%(group)s can only get its next evaluation."
+msgstr "%(group)s només pot rebre la seva avaluació següent."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "Groups created: %(created)s. Groups left out: %(left_out)s."
+msgstr "Grups creats: %(created)s. Grups descartats: %(left_out)s."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session_wizard_line__allowed_actions
+msgid "Comma-separated options: creating nothing and, once every evaluation of the group is finalised, the next one."
+msgstr "Opcions separades per comes: no crear res i, quan totes les avaluacions del grup estan finalitzades, la següent."

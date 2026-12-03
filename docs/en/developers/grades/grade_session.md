@@ -178,41 +178,39 @@ the evaluation to create, or "Don't create".
 
 ```mermaid
 flowchart TD
-    S["scope: level, study or group"] --> G["_group_data(groups), two queries:\ngradable subjects (tutorships aside) and\nexisting sessions, archived ones included"]
-    G --> B{"some group without the\nhighest existing round?"}
+    S["scope: level, study or group"] --> G["_group_data(groups), three queries:\nsubjects enrolled + taught to the group\n(tutorships aside) and existing sessions,\narchived ones included"]
+    G --> B{"some group behind the\nhighest existing round?"}
     B -- yes --> B1["batch = highest"]
     B -- no --> B2["batch = highest + 1\n(up to the second sitting)"]
-    B1 --> L{"line: group has every subject\nin the batch round?"}
+    B1 --> L{"line: group already at the batch,\nor with an evaluation not finalised?"}
     B2 --> L
     L -- yes --> SK["Don't create"]
-    L -- no --> R["min(batch, group's last + 1),\nnever a new one while another is not finalised"]
-    SK --> U["the Head of Studies reviews\nand changes any line"]
+    L -- no --> R["group's last + 1"]
+    SK --> U["the Head of Studies reviews\nand leaves out any line"]
     R --> U
-    U --> C["create the missing (group, subject) of every\nline not left out; notify, in groups, created,\ncompleted and left out"]
+    U --> C["create one session per subject of every\nline not left out; notify groups created and left out"]
 ```
 
-- **One evaluation per group, proposed, not imposed.** The batch is taken to be one same
-  evaluation: a group that already has it complete is left out, and a group left behind gets its
-  own next one, never jumping over an evaluation. A line offers "Don't create", the group's existing
-  evaluations and, only once all its sessions are finalised, the next (`allowed_actions`,
-  `ems_selection_allowed` widget). **No evaluation is opened before the previous one is finalised**:
-  `action_create_sessions()` checks it again. A group in that case gets its missing subjects
-  completed, or "Don't create", and the warning says why. Archived sessions do not count as
-  unfinished. Lines cannot be
-  added or deleted. Changing the scope rebuilds the proposal, dropping what was changed by hand.
-- The batch detection compares per group, not per subject, so a late enrollment does not hold the
-  next evaluation back; "complete" for a line is per subject, so a half-created group is completed.
-- **`action_create_sessions()`** creates the missing sessions, with the teacher from
+- **A group has an evaluation or it does not.** It only gets its next one, never jumping over one,
+  and **not before every earlier one is finalised** (`action_create_sessions()` checks it again;
+  archived sessions count as existing but not as unfinished). So a line offers "Don't create" and,
+  at most, that next evaluation (`allowed_actions`, `ems_selection_allowed` widget). Nothing is ever
+  added to an evaluation already created. Lines cannot be added or deleted; changing the scope
+  rebuilds the proposal. `blocked_warning` lists the groups held back by an unfinished one.
+- The batch is one same evaluation for the whole scope: a group that already reached it is left out,
+  a group left behind gets its own next one.
+- **Subjects of a group:** those with students enrolled, plus those of its study taught to it
+  (`ems.teaching`), which get a session with no student. A group with no enrollment at all gets
+  nothing. A student enrolled later joins the open session (`_ems_sync_grade_session_add`), and the
+  following evaluations. The second sitting keeps only the modules somebody sits.
+- **`action_create_sessions()`** creates the sessions, with the teacher from
   `EmsGradeSession._derive_teacher()` (the active `ems.teaching` entry, else the group's tutor).
-  Existing ones are never created again: listed beforehand (`skipped_warning`) and, with the groups
-  left out, counted afterwards (`display_notification`). Archived
-  sessions count as existing, since they still hold their `UNIQUE(group_id, subject_id, round)`
-  place. Head of Studies or admin only. No claims period is asked here: it is set when publishing.
+  Head of Studies or admin only. No claims period is asked here: it is set when publishing.
 - Both wizards end the same way (`_ems_notify_and_reload`): a notification of what was done, and a
   `soft_reload` of the screen they were opened from, which keeps the user's filters and grouping. The
   notification counts groups, the unit an evaluation is opened and moved in, never sessions.
 - Cost on the dev database (all studies, 33 lines; `odoo shell`, 2026-12-03): the proposal takes
-  58 ms / 20 queries cold, 15 ms warm; creating one study's round (60 sessions) 5.7 s, the cost of
+  62 ms / 26 queries cold, 23 ms warm; creating one study's round (60 sessions) 5.7 s, the cost of
   the sessions and their grade lines themselves.
 - **`EmsGradeSessionStateWizard.action_apply_state()`**: bulk `state` transition, one step
   at a time, from the menu, on the chosen levels, studies or groups, with the optional publication

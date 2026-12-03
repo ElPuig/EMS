@@ -715,11 +715,11 @@ class TestGradeSession(TransactionCase):
 
         wizard = self._study_wizard(hos)
         done, pending = self._line(wizard, self.group), self._line(wizard, other)
-        self.assertEqual((done.action, done.allowed_actions), ('skip', 'skip,1'))
-        self.assertEqual(done.existing, '1a (1 of 1)')
+        self.assertEqual((done.action, done.allowed_actions), ('skip', 'skip'))
+        self.assertEqual(done.existing, '1a (Open)')
         self.assertEqual((pending.action, pending.allowed_actions, pending.existing), ('1', 'skip,1', False))
-        self.assertIn(self.group.name, wizard.skipped_warning)
-        self.assertNotIn(other.name, wizard.skipped_warning)
+        self.assertIn(self.group.name, wizard.blocked_warning)
+        self.assertNotIn(other.name, wizard.blocked_warning)
         # Nothing is created until the button.
         self.assertFalse(self._sessions_of(other))
 
@@ -735,7 +735,7 @@ class TestGradeSession(TransactionCase):
         self._new_session(grade_round='1').state = 'final'
         wizard = self._study_wizard(self._head_of_studies())
         self.assertEqual(wizard.line_ids.mapped('action'), ['2'])
-        self.assertFalse(wizard.skipped_warning)
+        self.assertFalse(wizard.blocked_warning)
         action = wizard.action_create_sessions()
         self.assertEqual((action['params']['type'], action['params']['next']['tag']), ('success', 'soft_reload'))
 
@@ -746,14 +746,14 @@ class TestGradeSession(TransactionCase):
         for state in ('open', 'board', 'published'):
             session.state = state
             wizard = self._study_wizard(hos)
-            self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('skip', 'skip,1'))
-            self.assertIn('not finalised', wizard.skipped_warning)
+            self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('skip', 'skip'))
+            self.assertIn(self.group.name, wizard.blocked_warning)
         wizard.line_ids.action = '2'
         with self.assertRaises(UserError):
             wizard.action_create_sessions()
         session.state = 'final'
         wizard = self._study_wizard(hos)
-        self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('2', 'skip,1,2'))
+        self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('2', 'skip,2'))
 
     def test_wizard_group_left_behind_does_not_jump_an_evaluation(self):
         other = self._second_group()
@@ -763,19 +763,39 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(self._line(wizard, self.group).action, 'skip')
         self.assertEqual(self._line(wizard, other).action, '1')
 
-    def test_wizard_completes_a_partial_group(self):
+    def test_wizard_does_not_complete_a_group_that_has_the_evaluation(self):
+        # Issue #916: a group has an evaluation or it does not.
+        self._new_session(grade_round='1')
         subject = self.env['ems.subject'].create({
             'code': 'TGSUB2', 'acronym': 'TGS2', 'name': 'Second subject', 'study_ids': [Command.link(self.study.id)]})
         self.env['ems.enrollment'].create({'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': subject.id})
-        self._new_session(grade_round='1')
-        other = self._second_group()
         wizard = self._study_wizard(self._head_of_studies())
-        self.assertEqual(self._line(wizard, self.group).action, '1')
-        self.assertIn('1 of 2', wizard.skipped_warning)
-        action = wizard.action_create_sessions()
-        self.assertIn('Groups created: 2. Of these, already partly created: 1.', action['params']['message'])
-        self.assertEqual(sorted(self._sessions_of(self.group).mapped('round')), ['1', '1'])
-        self.assertEqual(len(self._sessions_of(other)), 1)
+        self.assertEqual(wizard.line_ids.mapped('action'), ['skip'])
+        wizard.line_ids.action = '1'
+        with self.assertRaises(UserError):
+            wizard.action_create_sessions()
+        self.assertEqual(len(self._sessions_of(self.group)), 1)
+
+    def test_wizard_opens_the_subjects_taught_to_the_group_with_no_student(self):
+        Subject = self.env['ems.subject']
+        taught, tutorship, foreign = (Subject.create({
+            'code': code, 'acronym': code, 'name': code, 'study_ids': [Command.link(self.study.id)] if linked else [],
+            'is_tutorship': is_tutorship}) for code, is_tutorship, linked in (
+                ('TGTAU', False, True), ('TGTUT2', True, True), ('TGFOR', False, False)))
+        empty = self.env['ems.group'].create({'course': 1, 'acronym': 'D', 'level_id': self.level.id, 'study_id': self.study.id})
+        for group in (self.group, empty):
+            for subject in (taught, tutorship, foreign):
+                self.env['ems.teaching'].create({
+                    'teacher_id': self.teacher_employee.id, 'group_id': group.id, 'subject_id': subject.id})
+        wizard = self._study_wizard(self._head_of_studies())
+        # A group with no student at all gets nothing, whatever it is taught.
+        self.assertEqual(wizard.line_ids.group_id, self.group)
+        wizard.action_create_sessions()
+        sessions = self._sessions_of(self.group)
+        self.assertEqual(sessions.subject_id, self.subject | taught)
+        empty_session = sessions.filtered(lambda session: session.subject_id == taught)
+        self.assertFalse(empty_session.grade_subject_line_ids)
+        self.assertEqual(empty_session.teacher_id, self.teacher_employee)
 
     def test_wizard_keeps_what_was_chosen_by_hand(self):
         hos = self._head_of_studies()
@@ -798,14 +818,15 @@ class TestGradeSession(TransactionCase):
     def test_wizard_offers_no_round_after_the_second_sitting(self):
         self._new_session(grade_round='4')
         wizard = self._study_wizard(self._head_of_studies())
-        self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('skip', 'skip,1,2,3,4'))
+        self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('skip', 'skip'))
 
-    def test_wizard_skips_an_archived_session(self):
+    def test_wizard_counts_an_archived_session_as_existing(self):
         other = self._second_group()
         self._new_session(grade_round='1').action_archive()
         wizard = self._study_wizard(self._head_of_studies())
-        self._line(wizard, self.group).action = '1'
-        self.assertIn(self.group.name, wizard.skipped_warning)
+        self.assertEqual(self._line(wizard, self.group).action, 'skip')
+        # Archived: it does not hold the next evaluation back.
+        self.assertEqual(self._line(wizard, self.group).allowed_actions, 'skip,2')
         wizard.action_create_sessions()
         self.assertEqual(len(self._sessions_of(other)), 1)
         self.assertEqual(len(self._sessions_of(self.group)), 1)
@@ -817,7 +838,7 @@ class TestGradeSession(TransactionCase):
             form.mode = 'group'
             form.group_ids.add(self.group)
             with form.line_ids.edit(0) as line:
-                self.assertEqual((line.action, line.existing), ('2', '1a (1 of 1)'))
+                self.assertEqual((line.action, line.existing), ('2', '1a (Finalised)'))
         form.record.action_create_sessions()
         self.assertEqual(sorted(self._sessions_of(self.group).mapped('round')), ['1', '2'])
 

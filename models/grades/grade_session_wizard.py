@@ -122,7 +122,8 @@ class EmsGradeSessionWizard(models.TransientModel):
         # fill_students() creates (checked just above).
         session_model = self.env["ems.grade_session"].sudo()
         created = session_model
-        skipped = 0
+        # Groups that already had some of the subjects of the evaluation: completed, not created.
+        partial = self.env["ems.group"]
         data = lines._group_data(lines.group_id)
         for line in lines:
             group, group_data = line.group_id, data.get(line.group_id)
@@ -135,7 +136,7 @@ class EmsGradeSessionWizard(models.TransientModel):
             existing = group_data["rounds"].get(int(line.action), set())
             for subject in sorted(group_data["subjects"], key=lambda subject: subject.id):
                 if subject in existing:
-                    skipped += 1
+                    partial |= group
                     continue
                 session = session_model.create({
                     "group_id": group.id,
@@ -153,11 +154,12 @@ class EmsGradeSessionWizard(models.TransientModel):
         if not created:
             raise UserError(_("No grade sessions were created (they may already exist for the selected round, or the groups have no enrolled subjects)."))
 
-        left_out = len(self.line_ids - lines)
+        # Counted in groups: an evaluation is opened and moved for a whole group, never by subject.
+        completed, left_out = len(partial & created.group_id), len(self.line_ids - lines)
         return self._ems_notify_and_reload(
-            _("Sessions created: %(created)s. Already existing, skipped: %(skipped)s. Groups left out: %(left_out)s.",
-              created=len(created), skipped=skipped, left_out=left_out),
-            "warning" if skipped or left_out else "success")
+            _("Groups created: %(created)s. Of these, already partly created: %(completed)s. Groups left out: %(left_out)s.",
+              created=len(created.group_id), completed=completed, left_out=left_out),
+            "warning" if completed or left_out else "success")
 
 
 class EmsGradeSessionWizardLine(models.TransientModel):
@@ -327,4 +329,4 @@ class EmsGradeSessionStateWizard(models.TransientModel):
             # round of every FP study (~1,400 emails) would keep the click waiting for half a minute.
             sessions.sudo().with_delay(description=_("Announce the publication of the grades"))._ems_announce_publication()
 
-        return self._ems_notify_and_reload(_("Sessions changed: %(count)s.", count=len(sessions)))
+        return self._ems_notify_and_reload(_("Groups changed: %(count)s.", count=len(sessions.group_id)))

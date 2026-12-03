@@ -59561,5 +59561,11 @@ msgstr "Avaluacions que canviaran"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "Sessions changed: %(count)s."
-msgstr "Sessions canviades: %(count)s."
+msgid "Groups created: %(created)s. Of these, already partly created: %(completed)s. Groups left out: %(left_out)s."
+msgstr "Grups creats: %(created)s. D'aquests, ja creats en part: %(completed)s. Grups descartats: %(left_out)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "Groups changed: %(count)s."
+msgstr "Grups canviats: %(count)s."

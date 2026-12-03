@@ -87,8 +87,8 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
             run: "click",
         },
         {
-            trigger: ".o_notification:contains('Already existing, skipped: 1')",
-            content: "The skipped session is reported",
+            trigger: ".o_notification:contains('already partly created: 1')",
+            content: "The completed group is reported",
         },
         {
             trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSUI')",

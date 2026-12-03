@@ -773,7 +773,7 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(self._line(wizard, self.group).action, '1')
         self.assertIn('1 of 2', wizard.skipped_warning)
         action = wizard.action_create_sessions()
-        self.assertIn('skipped: 1', action['params']['message'])
+        self.assertIn('Groups created: 2. Of these, already partly created: 1.', action['params']['message'])
         self.assertEqual(sorted(self._sessions_of(self.group).mapped('round')), ['1', '1'])
         self.assertEqual(len(self._sessions_of(other)), 1)
 
@@ -843,6 +843,12 @@ class TestGradeSession(TransactionCase):
     def _state_wizard(self, **vals):
         return self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).create({
             'mode': 'group', 'group_ids': [Command.set(self.group.ids)], **vals})
+
+    def test_state_wizard_reports_groups_not_subjects(self):
+        self._new_session()
+        self._sibling_session()
+        action = self._state_wizard().action_apply_state()
+        self.assertEqual(action['params']['message'], 'Groups changed: 1.')
 
     def test_state_changes_for_the_whole_group(self):
         # Issue #916: no subject leaves the others of its group and evaluation behind.

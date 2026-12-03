@@ -188,7 +188,7 @@ flowchart TD
     L -- no --> R["min(batch, group's last + 1),\nnever a new one while another is not finalised"]
     SK --> U["the Head of Studies reviews\nand changes any line"]
     R --> U
-    U --> C["create the missing (group, subject) of every\nline not left out; notify skipped and left out"]
+    U --> C["create the missing (group, subject) of every\nline not left out; notify, in groups, created,\ncompleted and left out"]
 ```
 
 - **One evaluation per group, proposed, not imposed.** The batch is taken to be one same
@@ -209,7 +209,8 @@ flowchart TD
   sessions count as existing, since they still hold their `UNIQUE(group_id, subject_id, round)`
   place. Head of Studies or admin only. No claims period is asked here: it is set when publishing.
 - Both wizards end the same way (`_ems_notify_and_reload`): a notification of what was done, and a
-  `soft_reload` of the screen they were opened from, which keeps the user's filters and grouping.
+  `soft_reload` of the screen they were opened from, which keeps the user's filters and grouping. The
+  notification counts groups, the unit an evaluation is opened and moved in, never sessions.
 - Cost on the dev database (all studies, 33 lines; `odoo shell`, 2026-12-03): the proposal takes
   58 ms / 20 queries cold, 15 ms warm; creating one study's round (60 sessions) 5.7 s, the cost of
   the sessions and their grade lines themselves.

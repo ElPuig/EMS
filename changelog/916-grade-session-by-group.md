@@ -7,7 +7,7 @@
 
 ## Proposal before creating evaluation sessions:
 - The creation wizard shows one line per group before creating anything, with what each group already has and the evaluation proposed for it. The Head of Studies can change the evaluation of any group or mark it as "Don't create".
-- Groups that already have the evaluation being opened are left out by default; existing sessions are never created again, and the number skipped and the groups left out are reported afterwards.
+- Groups that already have the evaluation being opened are left out by default; existing sessions are never created again, and the groups created, completed and left out are reported afterwards.
 
 ## Claims period asked when publishing:
 - Creating evaluation sessions no longer asks for the claims period. "Change grade session state" asks for it when publishing the grades, which is when the claims open.

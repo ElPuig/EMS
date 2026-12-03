@@ -16,7 +16,6 @@
                     <field name="line_ids" nolabel="1" invisible="not line_ids">
                         <list editable="bottom" create="0" delete="0" decoration-muted="action == 'skip'">
                             <field name="group_id" readonly="1" force_save="1"/>
-                            <field name="subject_count" width="120px"/>
                             <field name="existing"/>
                             <field name="action" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_actions'}"/>
                             <field name="allowed_actions" column_invisible="1"/>

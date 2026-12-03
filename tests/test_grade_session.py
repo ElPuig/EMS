@@ -714,7 +714,7 @@ class TestGradeSession(TransactionCase):
 
         wizard = self._study_wizard(hos)
         done, pending = self._line(wizard, self.group), self._line(wizard, other)
-        self.assertEqual((done.action, done.allowed_actions, done.subject_count), ('skip', 'skip,1,2', 1))
+        self.assertEqual((done.action, done.allowed_actions), ('skip', 'skip,1,2'))
         self.assertEqual(done.existing, '1a (1 of 1)')
         self.assertEqual((pending.action, pending.allowed_actions, pending.existing), ('1', 'skip,1', False))
         self.assertIn(self.group.name, wizard.skipped_warning)

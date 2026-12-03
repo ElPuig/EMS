@@ -173,7 +173,7 @@ levels and studies. Reinforcement groups are not offered: they have no study.
 
 **Nothing is created before the proposal is seen** (issue #916): choosing the scope fills one
 `ems.grade_session_wizard.line` per group with something to grade, in the same window. Each line
-shows the group, its number of subjects, what is already created per evaluation, and one dropdown:
+shows the group, what is already created per evaluation, and one dropdown:
 the evaluation to create, or "Don't create".
 
 ```mermaid

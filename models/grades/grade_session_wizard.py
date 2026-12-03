@@ -156,7 +156,6 @@ class EmsGradeSessionWizardLine(models.TransientModel):
     action = fields.Selection(string="Evaluation", selection=[(SKIP, "Don't create")] + grade_round_selection, required=True)
     allowed_actions = fields.Char(string="Allowed evaluations", compute="_compute_group_summary",
                                   help="Comma-separated options: the group's existing evaluations and the next one.")
-    subject_count = fields.Integer(string="Subjects", compute="_compute_group_summary")
     existing = fields.Char(string="Already created", compute="_compute_group_summary")
 
     @api.model
@@ -182,7 +181,6 @@ class EmsGradeSessionWizardLine(models.TransientModel):
         for line in self:
             group_data = data.get(line.group_id._origin, {"subjects": set(), "rounds": {}, "last": 0})
             total = len(group_data["subjects"])
-            line.subject_count = total
             line.existing = ", ".join(
                 _("%(round)s (%(done)s of %(total)s)", round=labels[str(number)],
                   done=len(group_data["subjects"] & subjects), total=total)

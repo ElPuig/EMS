@@ -120,7 +120,7 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 | **Convalidats** | Alumnes amb el mòdul convalidat i sense nota en aquella columna. A **Centre** i **Final** compten com a aprovats. Només surt quan n'hi ha alguna. |
 | **Total d'alumnes** | Tots els alumnes de la graella. |
 
-- Compta tot el que es veu a la graella, també les notes provisionals i els RA aprovats en avaluacions anteriors.
+- Compta tot el que es veu a la graella, també les notes provisionals i les notes dels RA ja superats en avaluacions anteriors.
 - Les columnes de RA i **Empresa** es recalculen mentre escrius. **Centre** i **Final** es veuen en gris fins que prems **Aplica els canvis**.
 - Si el mòdul té part d'empresa, **Final** no té dades fins que s'informa aquella nota. Si no en té, la columna **Empresa** queda sense recompte.
 - A la segona convocatòria, el total són els alumnes que s'hi presenten.

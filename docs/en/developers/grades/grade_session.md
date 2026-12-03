@@ -234,6 +234,8 @@ and tasks included).
 
 The grid's foot (`statRows` in `grade_matrix_field.js`) counts, per column, the students passed, failed, evaluated, not evaluated, provisional, convalidated and the total. It is computed in the browser from what the grid already loads (no field, no RPC; students x columns per render): outcome and External columns read the edit buffer, so they follow what is typed; Centre and Final read the records and are greyed while there are pending edits. Percentages are over passed + failed. A convalidated student counts as passed in Centre and Final, and apart in a column where they have no grade. External is only counted when it has a weight in the planning.
 
+Native list aggregates and `_read_group` were ruled out: the grid is a bespoke pivot over the outcome lines, not a list renderer, and the counts must follow the unapplied edit buffer, which the server does not have.
+
 ## Views
 
 | View | File | Notes |

@@ -382,10 +382,7 @@ export class GradeMatrixField extends Component {
 
     cellClass(row, col, rowIndex, colIndex) {
         const { score, is_scored, is_provisional } = this._cellGet(row, col);
-        let cls = "";
-        if (is_scored) {
-            cls = score >= 5 ? "o_grade_cell_pass" : "o_grade_cell_fail";
-        }
+        let cls = this._statusClass(this._gradeStatus(score, is_scored));
         if (is_provisional) {
             cls += " o_grade_cell_provisional";
         }
@@ -477,11 +474,7 @@ export class GradeMatrixField extends Component {
     }
 
     finalCellClass(row) {
-        let cls = "o_grade_matrix_final";
-        if (this.hasFinal(row)) {
-            const passed = row.subject.data.is_convalidated || row.subject.data.final_score >= 5;
-            cls += passed ? " o_grade_cell_pass" : " o_grade_cell_fail";
-        }
+        let cls = `o_grade_matrix_final ${this._statusClass(this._finalStatus(row))}`;
         if (this.isProvisional(row)) {
             cls += " o_grade_matrix_provisional";
         }
@@ -496,7 +489,11 @@ export class GradeMatrixField extends Component {
         return b ? b.notes || "" : "";
     }
 
-    // ── Foot counts (issue #919) ─────────────────────────────────────────────
+    // ── Passed / failed: the cells' colour and the foot counts (issue #919) ──────
+
+    _statusClass({ state }) {
+        return { passed: "o_grade_cell_pass", failed: "o_grade_cell_fail" }[state] || "";
+    }
 
     // How a student stands in a column: passed, failed, pending or convalidated, plus whether that
     // grade is provisional. It reads what the cell shows: outcomes and external from the buffer, the

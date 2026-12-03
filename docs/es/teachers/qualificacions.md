@@ -120,7 +120,7 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 | **Convalidados** | Alumnos con el módulo convalidado y sin nota en esa columna. En **Centro** y **Final** cuentan como aprobados. Solo aparece cuando hay alguno. |
 | **Total de alumnos** | Todos los alumnos de la cuadrícula. |
 
-- Cuenta todo lo que se ve en la cuadrícula, también las notas provisionales y los RA aprobados en evaluaciones anteriores.
+- Cuenta todo lo que se ve en la cuadrícula, también las notas provisionales y las notas de los RA ya superados en evaluaciones anteriores.
 - Las columnas de RA y **Empresa** se recalculan mientras escribes. **Centro** y **Final** se ven en gris hasta que pulsas **Aplicar cambios**.
 - Si el módulo tiene parte de empresa, **Final** no tiene datos hasta que se informa esa nota. Si no la tiene, la columna **Empresa** queda sin recuento.
 - En la segunda convocatoria, el total son los alumnos que se presentan.

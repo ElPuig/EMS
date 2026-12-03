@@ -1,0 +1,15 @@
+# What's new
+
+## Evaluation sessions by group:
+- "Create grade sessions" and "Change grade session state" can now target one or several groups, mixing levels and studies, besides whole levels or studies, so evaluations can be opened in batches on different days.
+
+# Changes
+
+## Proposal before creating evaluation sessions:
+- The creation wizard shows one line per group before creating anything, with what each group already has and the evaluation proposed for it. The Head of Studies can change the evaluation of any group or mark it as "Don't create".
+- Groups that already have the evaluation being opened are left out by default; existing sessions are never created again, and the number skipped and the groups left out are reported afterwards.
+
+# Fixes
+
+## Creating sessions with an archived one in the selection:
+- An archived grade session no longer makes the whole creation fail; it is skipped like any other existing one.

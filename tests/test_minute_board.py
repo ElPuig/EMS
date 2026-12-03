@@ -267,7 +267,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         wizard = self.env['ems.grade_session_wizard'].with_user(self.head_of_studies).create({
             'mode': 'study', 'study_ids': [(6, 0, self.study.ids)],
             'claim_date_from': date.today(), 'claim_date_to': date.today()})
-        wizard.round = '4'
+        wizard.line_ids.action = '4'
         # The only module was passed by its only student: no session, nothing created.
         with self.assertRaises(UserError):
             wizard.action_create_sessions()

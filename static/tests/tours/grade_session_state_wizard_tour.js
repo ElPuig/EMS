@@ -2,11 +2,11 @@
 
 import { registry } from "@web/core/registry";
 
-// ems.grade_session_state_wizard: bulk state transition (open -> board/final) by level or
-// study. Its sibling ems.grade_session_wizard already has a shallow smoke test
+// ems.grade_session_state_wizard: bulk state transition (open -> board/final) by level,
+// study or group. Its sibling ems.grade_session_wizard already has a shallow smoke test
 // (grade_session_tour.js), but neither wizard's widget="radio" mode field had ever actually
 // been clicked/switched in a real browser - this tour does that (default 'study' mode ->
-// 'level' mode, revealing level_ids and hiding study_ids) and drives the whole flow through
+// 'level' mode, revealing level_ids and hiding study_ids, then 'group' mode) and drives the whole flow through
 // to a real state change, verified against the DB afterward.
 registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", {
     test: true,
@@ -41,6 +41,25 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
         {
             trigger: ".o_form_view .o_field_widget[name='level_ids'] .o_tag",
             content: "Level tag added",
+        },
+        {
+            trigger: ".o_field_widget[name='mode'] input[type='radio'][data-value='group']",
+            content: "Switch to 'By group' mode (issue #916)",
+            run: "click",
+        },
+        {
+            trigger: ".o_field_widget[name='group_ids'] input",
+            content: "Pick the seeded group",
+            run: "edit TGSSW",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-item:contains('TGSSW')",
+            content: "Select it from the dropdown",
+            run: "click",
+        },
+        {
+            trigger: ".o_field_widget[name='group_ids'] .o_tag",
+            content: "Group tag added",
         },
         {
             trigger: ".modal footer button[name='action_apply_state']",
@@ -78,6 +97,11 @@ registry.category("web_tour.tours").add("ems_grade_session_state_from_list", {
             run: "edit TGSSW",
         },
         { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
+        {
+            // Selecting before the filtered list is back would lose the selection on its reload.
+            trigger: ".o_searchview_facet:contains('TGSSW')",
+            content: "The search is applied",
+        },
         {
             trigger: ".o_list_view .o_data_row:contains('TGSSW') .o_list_record_selector input",
             content: "Select the session",

@@ -53,6 +53,7 @@ ACCESS_MATRIX = {
     'ems.content': {'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
     'ems.grade_session_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    'ems.grade_session_wizard_line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.grade_session_state_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     # Issue #879: grade claims are read through record rules and answered by methods that check who
     # answers; nobody writes them directly but an administrator. The answer wizard is the teachers'.

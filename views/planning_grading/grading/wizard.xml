@@ -10,12 +10,26 @@
                         <field name="mode" widget="radio" options="{'horizontal': true}"/>
                         <field name="level_ids" widget="many2many_tags" invisible="mode != 'level'" required="mode == 'level'"/>
                         <field name="study_ids" widget="many2many_tags" invisible="mode != 'study'" required="mode == 'study'"/>
-                        <field name="round" readonly="1" force_save="1"/>
+                        <field name="group_ids" widget="many2many_tags" options="{'no_create': true}" invisible="mode != 'group'" required="mode == 'group'"/>
                         <!-- Each date with its own label and a visible box (o_field_highlight): an empty
                              date pair joined by a dash went unnoticed (issue #878). -->
                         <field name="claim_date_from" required="1" class="o_field_highlight"/>
                         <field name="claim_date_to" required="1" class="o_field_highlight"/>
                     </group>
+                    <!-- The proposal, shown before anything is created (issue #916). -->
+                    <field name="line_ids" nolabel="1" invisible="not line_ids">
+                        <list editable="bottom" create="0" delete="0" decoration-muted="action == 'skip'">
+                            <field name="group_id" readonly="1" force_save="1"/>
+                            <field name="subject_count"/>
+                            <field name="existing"/>
+                            <field name="action" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_actions'}"/>
+                            <field name="allowed_actions" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <div class="alert alert-warning" role="alert" invisible="not skipped_warning">
+                        <p class="mb-1">These groups already have sessions, which will not be created again:</p>
+                        <field name="skipped_warning" readonly="1" nolabel="1"/>
+                    </div>
                     <footer>
                         <button name="action_create_sessions" type="object" string="Create sessions" class="btn-primary"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
@@ -40,11 +54,12 @@
                 <form string="Change evaluation state" js_class="ems_grade_session_state_wizard_form">
                     <field name="from_selection" invisible="1"/>
                     <!-- From the sessions' list or a session's form it acts on the selection;
-                         from the menu, on a whole level or study and round. -->
+                         from the menu, on a whole level, study or group and round. -->
                     <group>
                         <field name="mode" widget="radio" options="{'horizontal': true}" invisible="from_selection"/>
                         <field name="level_ids" widget="many2many_tags" invisible="from_selection or mode != 'level'" required="not from_selection and mode == 'level'"/>
                         <field name="study_ids" widget="many2many_tags" invisible="from_selection or mode != 'study'" required="not from_selection and mode == 'study'"/>
+                        <field name="group_ids" widget="many2many_tags" options="{'no_create': true}" invisible="from_selection or mode != 'group'" required="not from_selection and mode == 'group'"/>
                         <field name="round" invisible="from_selection"/>
                         <field name="target_state" required="1" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_states'}"/>
                         <field name="announce" invisible="target_state != 'published'"/>

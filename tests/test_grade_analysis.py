@@ -149,7 +149,8 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
 
     def test_the_minute_lists_what_is_missing(self):
         self.assertEqual(self.minute.board_analysis_ids.subject_id, self.subject)
-        self.assertTrue(self.minute.board_analysis_ids.status)
+        self.assertIn('Results analysis', self.minute.board_analysis_ids.with_context(lang='en_US').status)
+        self.assertIn('Anàlisi dels resultats', self.minute.board_analysis_ids.with_context(lang='ca_ES').status)
         self.assertIn('Results analysis', self.minute.board_analysis_warning)
 
     def test_the_copy_follows_the_session_while_the_minute_is_written(self):

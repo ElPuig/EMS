@@ -13,8 +13,9 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 1. [Dónde la encuentras](#dónde-la-encuentras)
 2. [Qué contiene ya](#qué-contiene-ya)
 3. [Completarla](#completarla)
-4. [Las decisiones de la junta](#las-decisiones-de-la-junta)
-5. [Qué ven las familias](#qué-ven-las-familias)
+4. [El análisis de las materias](#el-análisis-de-las-materias)
+5. [Las decisiones de la junta](#las-decisiones-de-la-junta)
+6. [Qué ven las familias](#qué-ven-las-familias)
 
 ---
 
@@ -46,6 +47,16 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 4. Añade los acuerdos y el seguimiento de los anteriores, como en cualquier acta, y pulsa **Enviar a aprobar**.
 
 El PDF del acta incluye todo lo que se ha registrado de cada alumno: los RA, **Trabaja**, los dos comentarios y, a partir de la 2.ª evaluación, la decisión de la junta y **Abandona**.
+
+---
+
+## El análisis de las materias
+
+El acta tiene la sección **Análisis de la evaluación**, con lo que el profesorado ha escrito de cada materia. EMS la copia de las sesiones y la actualiza mientras el acta está en borrador o en reunión; no se escribe a mano.
+
+Mientras falte algún análisis, un aviso arriba del acta dice de qué materia, de quién y qué falta, y **no puedes enviarla a aprobar**. Lo que hayas escrito en el acta se conserva. Si hay que enviarla igualmente, lo hace la jefatura de estudios con **Acciones → Enviar igualmente**.
+
+![La sección de análisis del acta, con una materia pendiente](../../assets/tutors/acta-junta-04-analisis.png)
 
 ---
 

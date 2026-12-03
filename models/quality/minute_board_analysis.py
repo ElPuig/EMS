@@ -25,11 +25,20 @@ class EmsMinuteBoardAnalysis(models.Model):
     session_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_session", ondelete="set null", index=True)
     subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", required=True)
     teacher_names = fields.Char(string="Teachers")
-    status = fields.Char(string="Pending", help="What the subject's teachers have not written yet.")
+    # The names of the fields still empty: stored, and told to each reader in their language.
+    missing_fields = fields.Char(string="Missing fields")
+    status = fields.Char(string="Pending", compute="_compute_status", help="What the subject's teachers have not written yet.")
     analysis_results = fields.Text(string="Results analysis")
     analysis_improvements = fields.Text(string="Improvement proposals")
     analysis_planning = fields.Text(string="Planning accomplishment")
     analysis_harmonization = fields.Text(string="Harmonization analysis")
+
+    @api.depends("missing_fields")
+    @api.depends_context("lang")
+    def _compute_status(self):
+        for line in self:
+            line.status = self.env["ems.grade_session"]._ems_analysis_labels(
+                line.missing_fields.split(",")) if line.missing_fields else False
 
 
 class EmsMinute(models.Model):
@@ -74,7 +83,7 @@ class EmsMinute(models.Model):
                 vals = {
                     "subject_id": session.subject_id.id,
                     "teacher_names": ", ".join(session.teaching_teacher_ids.mapped("name")),
-                    "status": session._ems_analysis_labels(missing[session.id]) if session.id in missing else False,
+                    "missing_fields": ",".join(missing.get(session.id, ())) or False,
                     **{name: session[name] for name in ANALYSIS_FIELDS},
                 }
                 if session.id in lines:

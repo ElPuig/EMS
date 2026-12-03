@@ -91,7 +91,7 @@ In the image, **(1)** shows a cell selected for editing.
 The same as in the teachers' view:
 
 - **Colours:** **green** (grade ≥ 5, pass), **red** (grade < 5, fail), **white** (not informed).
-- **Locked outcomes:** an outcome **already passed in an earlier round** appears **green with a padlock** and cannot be modified.
+- **Locked outcomes:** an outcome **already passed with a definitive grade in an earlier round** appears **green with a padlock** and cannot be modified.
 - **Provisional subject grade:** while there are outcomes still to be evaluated, the internal grade is shown **in italics with an asterisk** (`*`); it will change when the missing outcomes are informed. The final grade only appears once every outcome is evaluated.
 - **Provisional outcome grade:** type the grade followed by `*` or `p` (for example `6*`) to mark it as provisional; the student sees it with the asterisk in the portal. The hint above the grid reminds you of it, when the session allows provisional grades.
 
@@ -103,6 +103,7 @@ The changes are stored in a **local draft** and are not saved until you press **
 
 - While there are pending changes, the notice **"Pending changes — the grades will be recalculated on apply."** appears and the computed columns (Int., Final) are shown in **grey**.
 - When you press **Apply changes**, everything is saved at once and the system recomputes the subject grades.
+- If somebody else changed any of those grades while you had them open, nothing is saved until you choose **Overwrite with mine** or **Cancel**.
 - If you try to **switch group or leave the view without applying**, the system warns you so you do not lose your work.
 
 ---

@@ -12,11 +12,12 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 
 1. [Access](#access)
 2. [Creating the sessions of a round](#creating-the-sessions-of-a-round)
-3. [Changing the claims period or the provisional grades](#changing-the-claims-period-or-the-provisional-grades)
-4. [The states of a session](#the-states-of-a-session)
-5. [Changing the state](#changing-the-state)
-6. [Publishing the grades](#publishing-the-grades)
-7. [Grade claims](#grade-claims)
+3. [Modifying an evaluation](#modifying-an-evaluation)
+4. [Deleting an evaluation created by mistake](#deleting-an-evaluation-created-by-mistake)
+5. [The states of a session](#the-states-of-a-session)
+6. [The evaluation analysis](#the-evaluation-analysis)
+7. [Publishing the grades](#publishing-the-grades)
+8. [Grade claims](#grade-claims)
 
 ---
 
@@ -25,7 +26,7 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 **Planning and Grading → Grades → Evaluation management**:
 
 - **Create grade sessions**
-- **Change grade session state**
+- **Modify evaluation**
 
 The sessions themselves are in **Planning and Grading → Grades → Evaluation by group and subject**.
 
@@ -35,8 +36,9 @@ The sessions themselves are in **Planning and Grading → Grades → Evaluation 
 
 1. Open **Create grade sessions**.
 2. Choose the **Mode** and select what to open: **By study**, **By level** (every study of a level) or **By group** (one or more groups, even of different studies or levels).
-3. Review the **Proposal**: one line per group, with the evaluations **Already created** and, under **Evaluation**, the one that will be created. If a group must not create it now, choose **Don't create**.
-4. Press **Create sessions**. Nothing is created until then.
+3. Leave **Provisional grades allowed** ticked if teachers may mark a learning outcome's grade as provisional in this evaluation.
+4. Review the **Proposal**: one line per group, with the evaluations **Already created** and, under **Evaluation**, the one that will be created. If a group must not create it now, choose **Don't create**.
+5. Press **Create sessions**. Nothing is created until then.
 
 ![The proposal before creating the sessions](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
 
@@ -46,44 +48,61 @@ How the proposal is made:
 - If some groups of the selection already have an evaluation and others do not, it is proposed to those missing it. If all of them have it, the next one is proposed.
 - A group has an evaluation or it does not: it is not completed later with more subjects.
 
-EMS creates one session per subject of the group (tutorships aside): those with enrolled students and those of its study taught to it, even with nobody enrolled. Groups with no enrolled student are not in the proposal. The fourth evaluation is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations), and a module nobody has pending gets no session.
+EMS creates one session per subject of the group (tutorships aside): those with enrolled students and those of its study taught to it, even with nobody enrolled. Groups with no enrolled student are not in the proposal. The fourth evaluation is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations) with definitive grades (anyone with a provisional grade sits it too), and a module nobody has pending gets no session.
 
 When it ends, a message says how many groups were created and how many were left out, and you are back on the screen you were on, with your filters.
 
 ---
 
-## Changing the claims period or the provisional grades
+## Modifying an evaluation
 
-Each session keeps its **Claims from** and **Claims until** dates and the **Provisional grades allowed** box (ticked by default: teachers may mark a learning outcome's grade as provisional).
+A group's **evaluation** is every session of one round. Its state, provisional grades and claims period are changed for the whole evaluation at once, never subject by subject: on the session itself they are read-only.
 
-- **One session:** change them on the session's form.
-- **Several sessions at once:** in the sessions' list, select them, change the value in one of the selected rows and confirm: it is applied to all of them.
+1. Open **Modify evaluation**.
+2. Choose the **Mode** (by study, by level or by group) and select them.
+3. The round is not asked: each group's evaluation **in progress** is changed (the first one not finalised; if all are, the last one, so that the finalisation can be undone). The **Affected evaluations** box lists them, group by group, with their state.
+4. Change only what you need; whatever you leave as **Don't change** stays as it is:
+   - **Target state**: only offers the states they can move to (one step forward or back).
+   - **Provisional grades**: **Allow** or **Don't allow**. If some are already given when you forbid them, a warning says how many and you must tick **Make them definitive**. They can still be changed in this evaluation; the passed ones are locked in the next one.
+   - **Claims from** and **Claims until**: once the evaluation is published, to extend or change the period.
+5. Press **Apply**. A message says how many groups changed and you are back where you were.
 
-Only the Head of Studies and the administration can change them.
+![The box to modify an evaluation](../../assets/head_of_studies/evaluation-sessions-03-modificar.png)
+
+Only the Head of Studies and the administrator can do it.
+
+---
+
+## Deleting an evaluation created by mistake
+
+While the evaluation in progress **has not been used**, the box offers **Delete this evaluation**: its sessions are deleted and the previous evaluation is the one in progress again, so you can take it back. Useful, for instance, if you moved the wrong group forward.
+
+Once it has been used the tick box is not there and the box says why, group by group: it has gone past **Open**, or there are new grades or comments, written analyses, claims or a board minute.
 
 ---
 
 ## The states of a session
 
-| State | What it means |
-|-------|---------------|
-| **Open** | The session's teacher and the tutor enter the grades. |
-| **Board** | Evaluation board: only the tutor (and the administration) can modify the grades. Moving a group's sessions here creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
-| **Published** | Students and families see the grades in the portal, and the claims period is open. Only the administration can modify them. |
-| **Finalised** | The round is closed. Only the administration can modify the grades. It cannot be finalised while any grade claim is unanswered. |
+| State | Meaning |
+|-------|---------|
+| **Open** | The teachers of each subject and the tutor grade. |
+| **Evaluation board** | Only the tutor (and the administrator) can change grades. Moving a group's sessions there creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
+| **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
+| **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered or an analysis is pending. |
 
-An evaluation moves **one step at a time**, forwards or backwards: from Open to Board, from Board back to Open or on to Published, and so on. The state changes **for the whole group at once**: all the subjects of a group move together.
+An evaluation moves **one step at a time**, forward or back, and always **for the whole group at once**. A group can only create the next evaluation once the previous one is **Finalised**.
 
 ---
 
-## Changing the state
+## The evaluation analysis
 
-1. Open **Change grade session state**.
-2. Choose the **Mode** (**By study**, **By level** or **By group**) and select them.
-3. The evaluation is not asked: for each group the one **in progress** changes (the first not finalised; if all are, the latest, so that its finalisation can be undone). The **These evaluations will change** box lists them, group by group, with the state they are in.
-4. The **Target state** only offers the states they can move to, the next one by default. Press **Apply**.
+Teachers must write the [analysis of each subject](../teachers/qualificacions.md#the-evaluation-analysis). In the session list, those still missing it carry the **Analysis pending** label (there is a filter with the same name).
 
-Whole groups always change: the state cannot be changed from a session or from a selection in the list. When it ends, a message says how many groups changed and you are back on the screen you were on.
+- **Moving to the board:** if any is missing, the **Missing evaluation analyses** box says which subject, who writes it and what is missing, and nothing is applied. Tick **Move on anyway** if the group has to move regardless.
+- **Finalising:** not possible while any is missing.
+- **Board minute:** the tutor cannot send it for approval while an analysis is missing. If it has to go, the Head of Studies in the tutor's chain (or the administrator) has **Actions → Send anyway**: the minute marks the pending subjects.
+
+The analyses of past evaluations are kept at the end of the course, under **Grades → Evaluation analyses**.
 
 ---
 

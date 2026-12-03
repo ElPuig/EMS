@@ -19,8 +19,7 @@ from odoo.tests.common import HttpCase, tagged
 
 from .common import (
     DocsScreenshotMixin, allow_every_absence_change, create_level_study_group, create_role_employee, create_role_user,
-    make_working_day, mock_outgoing_email, next_student_id, shift_ems_clock,
-)
+    make_working_day, mock_outgoing_email, next_student_id, shift_ems_clock, write_grade_analysis)
 
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
@@ -1500,6 +1499,10 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                       wait_after=['input.o_grade_matrix_input', '.o_grade_matrix_toolbar button:not(:disabled)'])
         self._capture(form_url, '.o_form_statusbar .o_statusbar_status', 'teachers-07-estat.png',
                       login='doc_shot_teacher', wait_for='.o_form_statusbar .o_statusbar_status')
+        # Issue #917: the banner asking for the analysis and its fields, one of them written.
+        second_round.analysis_results = "El grup ha assolit els RA treballats; costa més el RA3."
+        self._capture(form_url, '.o_form_view', 'teachers-09-analisi.png',
+                      login='doc_shot_teacher', wait_for="div[name='ems_analysis'] textarea")
 
     def test_capture_evaluation_lifecycle(self):
         """Issue #878: provisional grades, the session's states, the Head of Studies' wizards and
@@ -1557,9 +1560,11 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'claim_date_to': today + timedelta(days=34)})
         board.filtered(lambda session: session.group_id == other_group).fill_students()
         sessions = fixture['first_round'] | second_round | board | sessions.exists()
+        # Issue #917: the board needs every analysis.
+        write_grade_analysis(board)
         board.write({'state': 'board'})
         state_action = Action.create({
-            'name': "Canviar l'estat de l'avaluació", 'res_model': 'ems.grade_session_state_wizard',
+            'name': "Modificar l'avaluació", 'res_model': 'ems.grade_session_state_wizard',
             'view_mode': 'form', 'target': 'new',
             'view_id': self.env.ref('ems.view_grade_session_state_wizard_form').id,
             'context': str({'default_mode': 'group', 'default_group_ids': board.group_id.ids,
@@ -1567,6 +1572,11 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         })
         self._capture('/odoo/action-%d' % state_action.id, '.modal-content', 'evaluation-sessions-02-publicar.png',
                       login='doc_shot_hos_grades', wait_for=".modal .o_field_widget[name='announce']")
+        # Issue #917: forbidding provisional grades already given, and why it cannot be deleted.
+        modify_action = state_action.copy({'name': "Modificar l'avaluació", 'context': str({
+            'default_mode': 'group', 'default_group_ids': group.ids, 'default_provisional': 'forbid'})})
+        self._capture('/odoo/action-%d' % modify_action.id, '.modal-content', 'evaluation-sessions-03-modificar.png',
+                      login='doc_shot_hos_grades', wait_for=".modal div[name='provisional_warning']")
 
         second_round.state = 'published'
         self._capture(form_url, '.o_form_statusbar .o_statusbar_status', 'teachers-07-estat.png',

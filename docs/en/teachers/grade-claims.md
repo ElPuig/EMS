@@ -6,7 +6,7 @@
 
 When an evaluation is **published**, students (or the family of a minor) can claim a grade from the portal during the claims period. A claim is not a request for a higher grade: the student claims a grade when it **does not match the calculation you shared** (a mark that was left out, something that was not taken into account) and explains what does not match.
 
-The **teacher** of the subject answers first. If the teacher denies it, the student can take it to their **tutor**, who answers in a second instance. The **Head of Studies** of the tutor's area can answer either.
+The subject's **teachers** in the group answer first (any of them). If it is denied, the student can take it to their **tutor**, who answers in a second instance. The **Head of Studies** of the tutor's area can answer either.
 
 ---
 

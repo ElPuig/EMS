@@ -18,8 +18,10 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 6. [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)
 7. [Notes provisionals](#notes-provisionals)
 8. [Aplicar els canvis](#aplicar-els-canvis)
-9. [Estats de l'avaluació](#estats-de-lavaluació)
-10. [Com es calcula la nota](#com-es-calcula-la-nota)
+9. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
+10. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
+11. [Estats de l'avaluació](#estats-de-lavaluació)
+12. [Com es calcula la nota](#com-es-calcula-la-nota)
 
 ---
 
@@ -79,9 +81,9 @@ Les notes són nombres enters del **0 al 10**.
 
 ## RA bloquejats
 
-Si un alumne **ja va aprovar un RA en una avaluació anterior** (nota igual o superior a 5), aquell RA no es pot tornar a avaluar. La cel·la apareix en **verd amb un cadenat** i mostra la nota que ja tenia; no es pot editar, esborrar ni enganxar-hi a sobre.
+Si un alumne **ja va aprovar un RA en una avaluació anterior amb una nota definitiva** (igual o superior a 5), aquell RA no es pot tornar a avaluar. La cel·la apareix en **verd amb un cadenat** i mostra la nota que ja tenia; no es pot editar, esborrar ni enganxar-hi a sobre.
 
-Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5) sí que es poden tornar a avaluar: la cel·la parteix de la nota anterior, però la pots modificar.
+Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5) o amb una nota **provisional** sí que es poden tornar a avaluar: la cel·la parteix de la nota anterior, però la pots modificar.
 
 ![RA bloquejat amb el cadenat de aprovat en una avaluació anterior](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
@@ -112,7 +114,7 @@ A la dreta de les columnes de RA hi ha les columnes que resumeixen la nota del m
 - **Una nota:** escriu la nota seguida de `*` o `p` (per exemple `6*` o `6p`). La cel·la mostra `6*` en cursiva. Si tornes a escriure la nota sense la marca, deixa de ser provisional.
 - **Tot el RA:** marca **Provisional** a la capçalera de la columna del RA. Totes les notes d'aquest RA passen a ser provisionals, també les que posis després, mentre la casella estigui marcada. Desmarca-la per tornar a posar notes definitives.
 
-L'ajuda que hi ha a sobre de la graella recorda totes dues maneres. Només apareixen quan la sessió permet notes provisionals, que és l'opció per defecte; el cap d'estudis les pot desactivar en una sessió.
+L'ajuda que hi ha a sobre de la graella recorda totes dues maneres. Només apareixen quan l'avaluació permet notes provisionals, que és l'opció per defecte; el cap d'estudis ho decideix per a tota l'avaluació d'un grup. Un alumne amb alguna nota provisional en un mòdul passa també a la segona convocatòria d'aquell mòdul.
 
 ![La casella «Provisional» marcada al RA3 (1) i l'ajuda de sobre la graella (2)](../../assets/teachers/teachers-08-provisional.png)
 
@@ -132,13 +134,38 @@ La graella treballa amb un **esborrany local**: tot el que escrius, enganxes o e
 
 ---
 
+## L'anàlisi de l'avaluació
+
+Cada avaluació de cada matèria necessita, a més de les notes, la seva **anàlisi**, sota la graella:
+
+- **Anàlisi dels resultats**
+- **Propostes de millora**
+- **Compliment de la programació**
+- **Anàlisi de l'harmonització**: només és obligatòria quan altres grups de l'estudi tenen la matèria amb un professorat diferent.
+
+![L'avís vermell i els camps de l'anàlisi](../../assets/teachers/teachers-09-analisi.png)
+
+Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n'has escrit i quines falten; **Escriu-la ara** et porta als camps. Cada cop que apliques notes amb l'anàlisi pendent s'obre una finestra per escriure-la (pots triar **Més tard**), i tens la tasca al teu resum diari fins que la completes. Les notes es desen igualment.
+
+L'escrivim mentre l'avaluació no estigui finalitzada. Sense ella el grup no passa a la junta (llevat que el cap d'estudis ho forci), el tutor no pot enviar l'acta a aprovar i l'avaluació no es pot finalitzar.
+
+---
+
+## Quan la matèria la fa més d'una persona
+
+Tot el professorat que imparteix la matèria al grup comparteix **la mateixa sessió**: hi pot posar notes i comentaris, escriure l'anàlisi (una de sola) i respondre les reclamacions. La columna i el camp **Professors** diuen qui són.
+
+Si una altra persona canvia una nota, un comentari o un text mentre tu el tenies obert, EMS no el sobreescriu sense dir-ho: en les notes, una finestra mostra el seu valor i el teu i pots triar **Sobreescriu amb les meves** o **Cancel·la**; en l'anàlisi, no es desa res i veus el text de l'altra persona, amb el teu encara a la pantalla.
+
+---
+
 ## Estats de l'avaluació
 
 Cada sessió d'avaluació té un **estat** que determina qui la pot editar:
 
 | Estat | Qui pot editar |
 |-------|----------------|
-| **Oberta** | El professor de la sessió i el tutor del grup poden introduir i modificar notes. |
+| **Oberta** | El professorat de la matèria i el tutor del grup poden introduir i modificar notes. |
 | **Junta d'avaluació** | Només el **tutor** (i l'administració) pot editar; el professorat només consulta. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot editar l'**administració**. |
 | **Finalitzada** | Només l'**administració**. |

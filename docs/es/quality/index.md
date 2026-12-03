@@ -14,3 +14,4 @@ gestión del sistema de calidad (ISO 9001) dentro de EMS.
 - [Mapa de procesos](process-map.md) — Consultar el mapa de procesos del centro y elegir qué documento es.
 - [Procesos, procedimientos y documentos](document-registry.md) — La estructura de la documentación de calidad, con cada proceso, procedimiento y documento mostrado desde el Drive.
 - [Acciones y acuerdos](actions.md) — Acuerdos de reunión y acciones de mejora: responsables, plazos y seguimiento.
+- [Análisis de la evaluación](evaluation-analyses.md) — Lo que el profesorado ha escrito de cada materia en las evaluaciones de cursos anteriores.

@@ -28,3 +28,6 @@
 
 ## Creating sessions with an archived one in the selection:
 - An archived grade session no longer makes the whole creation fail; it is skipped like any other existing one.
+
+## Publication warning lists only what is about to be published:
+- The warning about subjects with no outcome graded no longer includes sessions already published that the change leaves as they are.

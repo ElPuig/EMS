@@ -7398,8 +7398,8 @@ msgstr "No s'ha trobat contacte familiar"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "No grade sessions were created (they may already exist for the selected round, or the groups have no enrolled subjects)."
-msgstr "No s'ha creat cap sessió d'avaluació (pot ser que ja existeixin per a l'avaluació seleccionada, o que els grups no tinguin assignatures matriculades)."
+msgid "No grade sessions were created: the chosen groups have no students enrolled, or no student has anything to be evaluated on."
+msgstr "No s'ha creat cap sessió d'avaluació: els grups escollits no tenen alumnes matriculats o cap alumne no té res per avaluar."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_form
@@ -59538,6 +59538,7 @@ msgstr "Aquests grups tenen una avaluació sense finalitzar, així que no se'ls 
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__blocked_warning
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard_line__unfinished_evaluations
 msgid "Evaluations not finalised"
 msgstr "Avaluacions sense finalitzar"
 

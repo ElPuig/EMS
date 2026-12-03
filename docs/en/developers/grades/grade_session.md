@@ -209,14 +209,17 @@ flowchart TD
 - Both wizards end the same way (`_ems_notify_and_reload`): a notification of what was done, and a
   `soft_reload` of the screen they were opened from, which keeps the user's filters and grouping. The
   notification counts groups, the unit an evaluation is opened and moved in, never sessions.
-- Cost on the dev database (all studies, 33 lines; `odoo shell`, 2026-12-03): the proposal takes
-  62 ms / 26 queries cold, 23 ms warm; creating one study's round (60 sessions) 5.7 s, the cost of
-  the sessions and their grade lines themselves.
+- Cost on the dev database (57 main groups, 4,755 enrolments; `odoo shell`, rolled back,
+  2026-12-03): the proposal for every study takes 36-69 ms / 28 queries cold and 22 ms / 8 queries
+  warm; its queries do not grow with the groups. Creating one study's round (8 groups, 60 sessions)
+  takes 3.1 s, and every other group (25) 9.5 s: about 38 queries per session, those of the session
+  and its grade lines themselves. The state wizard computes in 7-17 ms (10 queries at most);
+  applying a state takes 0.7 s for one study and 1.4 s for all of them.
 - **`EmsGradeSessionStateWizard.action_apply_state()`**: bulk `state` transition, one step
   at a time, from the menu, on the chosen levels, studies or groups, with the optional publication
   announcement. The evaluation is not asked: each group has one in progress, the earliest with a
   session not finalised, else the latest one, so its finalisation can be undone
-  (`_target_sessions()`). `summary` lists what will change before applying. It raises `UserError` if the scope/round selection matches nothing. To publish it
+  (`_target_sessions()`). `summary` lists what will change before applying. It raises `UserError` if the chosen scope has no sessions. To publish it
   also asks for the claims period (`claim_date_from`/`claim_date_to`, required) and writes it on
   those sessions before changing their state. The two dates come filled in when every target
   session already shares one period, and empty otherwise.

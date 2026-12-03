@@ -20,7 +20,7 @@ La importació accepta els dos formats que genera Esfera (el full pla `Notes Fla
 
 **Les sessions d'avaluació ja han d'existir** per a aquell grup, aquells mòduls i aquella avaluació. Crea-les primer amb **Crear sessions d'avaluació**; sense elles la importació no té on posar les notes i fallen totes les línies.
 
-**Importa cada avaluació a la seva ronda i en ordre cronològic.** La tercera avaluació va a la ronda 3 i la quarta (segona convocatòria) a la ronda 4. Compte amb la nomenclatura d'Esfera: els seus fitxers diuen `av_2` per al que nosaltres anomenem tercera avaluació i `av_3` per a la quarta.
+**Importa cada avaluació a la seva ronda i en ordre cronològic.** La tercera avaluació va a la ronda 3 i la quarta (segona convocatòria) a la ronda 4. Compte amb la nomenclatura d'Esfera: els seus fitxers diuen `av_2` per al que nosaltres anomenem tercera avaluació i `av_3` per a la quarta. Les sessions d'una avaluació només es poden crear quan l'anterior està **Finalitzada**: després d'importar-ne una, fes-la avançar fins a aquest estat abans de crear la següent.
 
 ---
 

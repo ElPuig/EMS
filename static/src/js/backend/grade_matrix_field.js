@@ -65,6 +65,10 @@ export class GradeMatrixField extends Component {
         onWillUpdateProps((nextProps) => {
             const list = (props) => props.record.data[props.name];
             if (nextProps.record !== this.props.record || list(nextProps) !== list(this.props)) {
+                // Saving the rest of the form reloads the same session: unapplied grades stay.
+                if (this.dirty.value && nextProps.record.resId === this.props.record.resId) {
+                    return;
+                }
                 this._syncBuffer(nextProps);
             }
         });
@@ -102,7 +106,7 @@ export class GradeMatrixField extends Component {
     _syncBuffer(props = this.props) {
         const outcomes = {};
         for (const line of props.record.data[props.name].records) {
-            outcomes[line.id] = {
+            outcomes[line.resId] = {
                 score: line.data.score,
                 is_scored: line.data.is_scored,
                 is_provisional: line.data.is_provisional,
@@ -111,7 +115,7 @@ export class GradeMatrixField extends Component {
         }
         const subjects = {};
         for (const line of props.record.data.grade_subject_line_ids?.records || []) {
-            subjects[line.id] = {
+            subjects[line.resId] = {
                 external_score: line.data.external_score,
                 external_is_scored: line.data.external_is_scored,
                 is_overridden: line.data.is_overridden,
@@ -121,17 +125,24 @@ export class GradeMatrixField extends Component {
         }
         this.buffer.outcomes = outcomes;
         this.buffer.subjects = subjects;
+        // What the screen was loaded with: what changed is told against it, not against records
+        // that may have been reloaded since.
+        this._loaded = {
+            outcomes: Object.fromEntries(Object.entries(outcomes).map(([id, values]) => [id, { ...values }])),
+            subjects: Object.fromEntries(Object.entries(subjects).map(([id, values]) => [id, { ...values }])),
+            provisional: Object.keys(this._savedProvisionalCols(props)).map(Number).sort(),
+        };
         this.buffer.provisionalCols = this._savedProvisionalCols(props);
         this.dirty.value = false;
     }
 
     _outcomeBuf(row, col) {
         const rec = row.cells[col.id];
-        return rec ? this.buffer.outcomes[rec.id] : null;
+        return rec ? this.buffer.outcomes[rec.resId] : null;
     }
 
     _subjectBuf(row) {
-        return row.subject ? this.buffer.subjects[row.subject.id] : null;
+        return row.subject ? this.buffer.subjects[row.subject.resId] : null;
     }
 
     // {score, is_scored} for a grid cell, read from the buffer (the external column maps to the subject
@@ -871,60 +882,52 @@ export class GradeMatrixField extends Component {
         // (each awaited update flushed a render), which looked like the grades appearing cell by cell and
         // was slow for big pastes. The header fields are read-only on a saved session, so the form record
         // is never dirty here and going straight to the ORM is safe.
+        // The analysis typed so far is saved first: reloading after the grades would drop it.
+        if (await this.props.record.isDirty() && !(await this.props.record.save())) {
+            return;
+        }
         const outcomeVals = {};
         // What each changed line held when it was loaded, so the server can tell whether somebody
         // else changed it meanwhile.
         const loaded = { outcomes: {}, subjects: {}, provisional: {} };
-        for (const line of this.lines) {
-            const b = this.buffer.outcomes[line.id];
-            if (b && (b.score !== line.data.score || b.is_scored !== line.data.is_scored
-                    || b.is_provisional !== line.data.is_provisional)) {
-                outcomeVals[line.resId] = { score: b.score, is_scored: b.is_scored, is_provisional: b.is_provisional };
-                loaded.outcomes[line.resId] = {
-                    score: line.data.score, is_scored: line.data.is_scored, is_provisional: line.data.is_provisional,
-                };
+        for (const [id, before] of Object.entries(this._loaded.outcomes)) {
+            const b = this.buffer.outcomes[id];
+            if (b && (b.score !== before.score || b.is_scored !== before.is_scored
+                    || b.is_provisional !== before.is_provisional)) {
+                outcomeVals[id] = { score: b.score, is_scored: b.is_scored, is_provisional: b.is_provisional };
+                loaded.outcomes[id] = before;
             }
         }
         const subjectVals = {};
-        for (const line of this.subjectLines) {
-            const b = this.buffer.subjects[line.id];
+        for (const [id, before] of Object.entries(this._loaded.subjects)) {
+            const b = this.buffer.subjects[id];
             if (!b) {
                 continue;
             }
             const changes = {};
-            if (b.external_score !== line.data.external_score) {
-                changes.external_score = b.external_score;
+            for (const name of ["external_score", "external_is_scored", "is_overridden"]) {
+                if (b[name] !== before[name]) {
+                    changes[name] = b[name];
+                }
             }
-            if (b.external_is_scored !== line.data.external_is_scored) {
-                changes.external_is_scored = b.external_is_scored;
-            }
-            if (b.is_overridden !== line.data.is_overridden) {
-                changes.is_overridden = b.is_overridden;
-            }
-            if ((b.notes || "") !== (line.data.notes || "")) {
+            if ((b.notes || "") !== (before.notes || "")) {
                 changes.notes = b.notes;
             }
             // The manual internal grade is only meaningful (and written) while overridden.
-            if (b.is_overridden && b.internal_score !== line.data.internal_score) {
+            if (b.is_overridden && b.internal_score !== before.internal_score) {
                 changes.internal_score = b.internal_score;
             }
             if (Object.keys(changes).length) {
-                subjectVals[line.resId] = changes;
-                loaded.subjects[line.resId] = {
-                    external_score: line.data.external_score,
-                    external_is_scored: line.data.external_is_scored,
-                    is_overridden: line.data.is_overridden,
-                    internal_score: line.data.internal_score,
-                    notes: line.data.notes || "",
-                };
+                subjectVals[id] = changes;
+                loaded.subjects[id] = before;
             }
         }
         const provisionalOutcomes = {};
         const ticked = Object.keys(this.buffer.provisionalCols).map(Number).sort();
-        const saved = Object.keys(this._savedProvisionalCols()).map(Number).sort();
-        if (ticked.join() !== saved.join()) {
-            provisionalOutcomes[this.props.record.resId] = ticked;
-            loaded.provisional[this.props.record.resId] = saved;
+        const sessionId = this.props.record.resId;
+        if (ticked.join() !== this._loaded.provisional.join()) {
+            provisionalOutcomes[sessionId] = ticked;
+            loaded.provisional[sessionId] = this._loaded.provisional;
         }
         if (Object.keys(outcomeVals).length || Object.keys(subjectVals).length
                 || Object.keys(provisionalOutcomes).length) {
@@ -936,6 +939,21 @@ export class GradeMatrixField extends Component {
             await this.props.record.load();
         }
         this._syncBuffer();
+        await this._askForAnalysis();
+    }
+
+    // Offered after every save of the grades while the analysis is missing (issue #917).
+    async _askForAnalysis() {
+        const { data, resId } = this.props.record;
+        if (!data.analysis_pending || !data.can_edit_analysis) {
+            return;
+        }
+        const action = await this.orm.call("ems.grade_session", "action_open_analysis", [[resId]]);
+        await this.env.services.action.doAction(action, {
+            onClose: async () => {
+                await this.props.record.load();
+            },
+        });
     }
 }
 

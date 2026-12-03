@@ -14,6 +14,7 @@
                     <field name="round" readonly="1"/>
                     <field name="state" widget="badge" readonly="1" decoration-success="state == 'open'" decoration-warning="state == 'board'" decoration-info="state == 'published'" decoration-muted="state == 'final'"/>
                     <field name="teaching_teacher_ids" widget="many2many_avatar_employee" readonly="1"/>
+                    <field name="analysis_badge" widget="badge" decoration-danger="analysis_badge" optional="show"/>
                     <field name="claim_date_from" optional="show" readonly="not can_manage"/>
                     <field name="claim_date_to" optional="show" readonly="not can_manage"/>
                     <field name="allow_provisional" optional="hide" readonly="not can_manage"/>

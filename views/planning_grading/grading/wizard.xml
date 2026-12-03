@@ -64,6 +64,14 @@
                         <p class="mb-1">These evaluations will change:</p>
                         <field name="summary" readonly="1" nolabel="1"/>
                     </div>
+                    <div class="alert alert-danger" role="alert" name="analysis_warning" invisible="not analysis_warning">
+                        <p class="mb-1">Missing evaluation analyses:</p>
+                        <field name="analysis_warning" readonly="1" nolabel="1"/>
+                        <div invisible="target_state != 'board'">
+                            <field name="skip_analysis" class="me-2"/>
+                            <label for="skip_analysis"/>
+                        </div>
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not publish_warning">
                         <p class="mb-1">These sessions have no outcome graded at all. You can publish them anyway:</p>
                         <field name="publish_warning" readonly="1" nolabel="1"/>

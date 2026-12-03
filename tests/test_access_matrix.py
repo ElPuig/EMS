@@ -55,6 +55,10 @@ ACCESS_MATRIX = {
     'ems.grade_session_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.grade_session_wizard_line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.grade_session_state_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    # Issue #917: the archive of the evaluation analyses and their copy in the board minute are
+    # written by EMS only; an administrator may delete one.
+    'ems.grade_analysis_record': {'teacher': 'r', 'quality': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'ru'},
+    'ems.minute.board.analysis': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'ru', 'academic_admin': 'ru'},
     # Issue #879: grade claims are read through record rules and answered by methods that check who
     # answers; nobody writes them directly but an administrator. The answer wizard is the teachers'.
     'ems.grade_claim': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
@@ -83,7 +87,7 @@ ACCESS_MATRIX = {
     'ems.certificate.value': {'teacher': 'rw', 'vet_coordinator': 'rw', 'secretary': 'rw', 'director': 'rw', 'academic_admin': 'rwcu'},
     'ems.certificate.document': {'teacher': 'rwcu', 'vet_coordinator': 'rwcu', 'secretary': 'rwcu', 'director': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.certificate.wizard': {'teacher': 'rwc', 'vet_coordinator': 'rwc', 'secretary': 'rwc', 'academic_admin': 'rwcu'},
-    'ems.course': {'teacher': 'r', 'secretary': 'r', 'erasmus': 'r'},
+    'ems.course': {'teacher': 'r', 'secretary': 'r', 'erasmus': 'r', 'quality': 'r'},
     # Issue #726: who decides a proposal dismisses it; whether they may is checked on confirming
     # (ems.ex_officio_withdrawal._ems_check_can_decide_proposal).
     'ems.ex_officio_withdrawal.dismiss_wizard': {
@@ -194,7 +198,7 @@ ACCESS_MATRIX = {
     'ems.erasmus.self_assessment': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'erasmus': 'rwcu'},
     'ems.erasmus.self_assessment.answer': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'erasmus': 'rwcu'},
     # The administrator reads them too: they are above Direction (issue #853).
-    'ems.group': {'teacher': 'r', 'secretary': 'r', 'department_chief': 'rwcu', 'head_of_studies': 'rwcu', 'settings_admin': 'r'},
+    'ems.group': {'teacher': 'r', 'secretary': 'r', 'department_chief': 'rwcu', 'head_of_studies': 'rwcu', 'settings_admin': 'r', 'quality': 'r'},
     'ems.level': {'teacher': 'r', 'secretary': 'r', 'erasmus': 'r'},
     # The administrator configures them too: they are above Direction (issue #723).
     'ems.non_teaching_type': {'teacher': 'r', 'department_chief': 'rwcu', 'settings_admin': 'rwcu'},
@@ -214,8 +218,8 @@ ACCESS_MATRIX = {
     # through the import wizard (sudo) or corrected by the secretariat and the administration.
     'ems.student.previous_curriculum_record': {'teacher': 'r', 'secretary': 'rwc', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.student.previous_curriculum_record.line': {'teacher': 'r', 'secretary': 'rwc', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
-    'ems.study': {'teacher': 'r', 'secretary': 'r'},
-    'ems.subject': {'teacher': 'r', 'secretary': 'r'},
+    'ems.study': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
+    'ems.subject': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
     'ems.teaching': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc'},
     'ems.teaching_reduction_type': {'teacher': 'r', 'department_chief': 'rwcu'},
     'ems.tracking': {'teacher': 'r', 'secretary': 'r'},

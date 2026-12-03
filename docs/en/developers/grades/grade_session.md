@@ -40,7 +40,7 @@ flowchart TD
     A["state: open"] <-->|"write(): Head of Studies / admin, one step"| B["state: board"]
     B <-->|"write(): Head of Studies / admin, one step"| P["state: published"]
     P <-->|"write(): Head of Studies / admin, one step"| C["state: final"]
-    A -. can_edit .-> D["the session's teacher,\nthe group's tutor scope"]
+    A -. can_edit .-> D["the subject's teachers,\nthe group's tutor scope"]
     B -. can_edit .-> E["the group's tutor scope,\nor an admin"]
     P -. can_edit .-> F["only an admin"]
     C -. can_edit .-> F
@@ -148,6 +148,60 @@ that specific line so the padlock stops showing without touching the earlier rou
 originally locked it).
 
 ---
+
+## Co-teaching: who the session belongs to (issue #917)
+
+A session still carries one `teacher_id` (a reference), but it belongs to **every teacher of its
+subject in its group**: `teaching_teacher_ids` (`teacher_id` plus the active `ems.teaching` rows of
+that group and subject) and `teaching_user_ids` (their `acting_user_ids`, substitutes included). Both
+are non-stored, computed and searchable (`_ems_domain_of_teachers`), so there is nothing to keep in
+sync. The "own data" record rules of the session, its lines and its grade claims, `can_edit` and who
+answers a claim all use them. All of them have the same rights and share one analysis.
+
+## Editing at the same time (issue #917)
+
+Nothing somebody else wrote is overwritten without asking.
+
+- **Grades** (session matrix and tutors' view): the client sends, with the changes, what each changed
+  cell held when the screen was loaded (`loaded`). If a cell now holds something else,
+  `apply_grade_changes()` saves nothing and returns `{"conflicts": [...]}`;
+  `static/src/js/backend/grade_apply.js` shows them and either overwrites or keeps what was typed on
+  screen.
+- **Analysis texts**: the form calls `ems_analysis_conflict(loaded, values)` before saving and refuses
+  to save over a text changed meanwhile, showing the other one.
+
+Odoo has no optimistic locking of its own for records or one2many cells, hence these two checks.
+
+## Evaluation analysis (issue #917)
+
+`models/grades/grade_analysis.py`. Four free texts on the session: `analysis_results`,
+`analysis_improvements`, `analysis_planning` and `analysis_harmonization`.
+
+**Required** only on a session with some student who is not convalidated. Harmonization is required
+only when another group of the study has the subject with a **different team** of teachers.
+
+```mermaid
+flowchart TD
+    G["first grade saved"] --> T["quiet task for each teacher of the session"]
+    G --> D["banner on the session + dialog after saving grades"]
+    D --> W["texts complete: task done, banner gone"]
+    O["state: open"] -->|"something missing"| X{"Move on anyway?"}
+    X -->|"yes (state wizard)"| B["state: board"]
+    X -->|no| O
+    B --> P["state: published"] -->|"something missing: refused"| F["state: final"]
+```
+
+| What | Rule |
+|---|---|
+| Written by (`can_edit_analysis`) | The subject's teachers and the group's tutor scope until the session is final, whatever its state; the administrator always. |
+| Blocks | Open to board (skippable with the `ems_skip_analysis_check` context, set by the state wizard's "Move on anyway"); finalising, always. Old and imported evaluations too. |
+| Board minute | A copy of every subject's texts, see [evaluation_board_minute.md](../quality/evaluation_board_minute.md). |
+| Archive | `ems.grade_analysis_record`, created by the course transition before it deletes the sessions. Read by the Heads of Studies, the Director, the quality committee and the administrator (all), and by teachers (their own); nobody writes it, the administrator may delete. The quality committee reads groups, studies and subjects for this. |
+
+Measured on the dev database (`odoo shell`, 269 simulated sessions, 23,391 outcome lines, rolled back,
+2026-12-03): a teacher's session list 73 ms, the "Analysis pending" filter 13-16 ms, the state wizard
+over every study 0.27 s (170 queries), moving the 33 groups to the board 3.3 s (board minutes, copies
+and tasks included).
 
 ## Views
 

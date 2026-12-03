@@ -4,6 +4,11 @@ import { useSubEnv } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { FormController } from "@web/views/form/form_controller";
 import { formView } from "@web/views/form/form_view";
+import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { useService } from "@web/core/utils/hooks";
+import { _t } from "@web/core/l10n/translation";
+
+const ANALYSIS_FIELDS = ["analysis_results", "analysis_improvements", "analysis_planning", "analysis_harmonization"];
 
 /**
  * The grade session's form (issue #878). Its grade matrix keeps the teacher's edits in a buffer of
@@ -17,6 +22,24 @@ export class GradeSessionFormController extends FormController {
         super.setup();
         this.gradeMatrixLeaveGuard = { check: null };
         useSubEnv({ gradeMatrixLeaveGuard: this.gradeMatrixLeaveGuard });
+        this.analysisOrm = useService("orm");
+        this.analysisDialog = useService("dialog");
+    }
+
+    // A subject's teachers share the session (issue #917): a text somebody else wrote since this
+    // form was loaded is never overwritten. The save is refused and what was typed stays.
+    async onWillSaveRecord(record, changes) {
+        const names = ANALYSIS_FIELDS.filter((name) => name in changes);
+        if (record.resId && names.length) {
+            const pick = (source) => Object.fromEntries(names.map((name) => [name, source[name] || ""]));
+            const conflict = await this.analysisOrm.call("ems.grade_session", "ems_analysis_conflict",
+                [[record.resId], pick(record._values), pick(changes)]);
+            if (conflict) {
+                this.analysisDialog.add(AlertDialog, { title: _t("Evaluation analysis not saved"), body: conflict });
+                return false;
+            }
+        }
+        return super.onWillSaveRecord(record, changes);
     }
 
     async onPagerUpdate(params) {

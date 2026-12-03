@@ -2,6 +2,7 @@
 
 from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError
+from .grade_analysis import SKIP_ANALYSIS
 from .grade_session import SECOND_SITTING, grade_round_selection, grade_state_selection
 
 class EmsGradeScopeMixin(models.AbstractModel):
@@ -218,6 +219,10 @@ class EmsGradeSessionStateWizard(models.TransientModel):
     summary = fields.Text(string="Evaluations to change", compute="_compute_summary")
     publish_warning = fields.Text(string="Ungraded subjects", compute="_compute_publish_warning",
                                   help="Sessions about to be published with no outcome graded at all.")
+    # Issue #917: the board needs every analysis unless told otherwise; finalising always does.
+    analysis_warning = fields.Text(string="Missing analyses", compute="_compute_analysis_warning")
+    skip_analysis = fields.Boolean(string="Move on anyway",
+                                   help="Move to the board although some evaluation analyses are missing. They are still needed to finalise.")
     # Asked when publishing (issue #916): the claims open then, so that is when the dates are known.
     claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False)
     claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
@@ -304,6 +309,13 @@ class EmsGradeSessionStateWizard(models.TransientModel):
             lines = wizard._sessions_to_move()._ems_empty_grades_summary() if wizard.target_state == "published" else []
             wizard.publish_warning = "\n".join(lines) or False
 
+    @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
+    def _compute_analysis_warning(self):
+        for wizard in self:
+            lines = wizard._sessions_to_move()._ems_pending_analysis_lines() \
+                if wizard.target_state in ("board", "published", "final") else []
+            wizard.analysis_warning = "\n".join(lines) or False
+
     def action_apply_state(self):
         self.ensure_one()
         if not self._session_scope_domain():
@@ -318,7 +330,7 @@ class EmsGradeSessionStateWizard(models.TransientModel):
                 raise UserError(_("Please set the claims period."))
             # Before the state: publishing checks the sessions' period.
             sessions.write({"claim_date_from": self.claim_date_from, "claim_date_to": self.claim_date_to})
-        sessions.write({"state": self.target_state})
+        sessions.with_context(**{SKIP_ANALYSIS: self.skip_analysis}).write({"state": self.target_state})
         if self.announce and self.target_state == "published":
             # In the background: about 20 ms per email (rendering and queueing it), so a whole
             # round of every FP study (~1,400 emails) would keep the click waiting for half a minute.

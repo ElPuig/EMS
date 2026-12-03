@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_employee, create_role_user, next_student_id
+from .common import create_role_employee, create_role_user, next_student_id, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
 
 
@@ -15,6 +15,7 @@ class TestMinuteBoard(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
+        write_grade_analysis(cls.grade_session)
         cls.Minute = cls.env['ems.minute']
         cls.board_type = cls.env.ref('__import__.minute_type_board')
 
@@ -188,6 +189,7 @@ class TestMinuteBoardDecisions(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
+        write_grade_analysis(cls.grade_session)
         cls.board_type = cls.env.ref('__import__.minute_type_board')
         cls.course = cls.env.company.current_course_id
         cls.final_session = cls._session('4')
@@ -197,6 +199,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         session = cls.env['ems.grade_session'].create({
             'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': grade_round, 'teacher_id': cls.teacher.id})
         session.fill_students()
+        write_grade_analysis(session)
         return session
 
     def _second_year(self):

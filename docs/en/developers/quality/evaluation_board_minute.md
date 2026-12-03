@@ -27,6 +27,7 @@ sequenceDiagram
 | `board_difficulties` | `ems.minute.board.difficulty`: `area` (A prior knowledge and basic competences, B expectations and interests, C study techniques and habits, D behaviour), `tests`, `diagnosis` (P/F/G/VG rating, as in the spreadsheet), `objectives`, `priority` | The four rows are created with the minute, copying `tests` and `objectives` from `ems.minute.board.difficulty.default` (one row per area, `data/custom/quality/`, Catalan, frozen after the first load; the Head of Studies edits them from Evaluation management → Evaluation board default texts). Each minute keeps its own copy. |
 | `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the minute is created; the tutor corrects them by hand (developer, issue #880). |
 | `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works`, `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
+| `board_analysis` (issue #917) | `ems.minute.board.analysis`: subject, teachers, what is pending and the four texts of each subject's session | A read-only **copy** (the course transition deletes the sessions), refreshed while the minute is a draft or in the meeting and frozen once sent for approval. |
 
 The form shows each block, and `grade_round`, only when the minute's type has that section
 (`section_kinds`, see [quality_overview.md](quality_overview.md)). The PDF (`reports/minute_report.xml`) prints the difficulties, the
@@ -157,6 +158,15 @@ in the portal.
 `res.partner._ems_portal_board_comments()` gives each round's `family_comment`;
 `_ems_portal_grade_rounds()` adds it to the rounds the portal and the grades' PDF show, which are only
 the published and final ones: the comment appears with the grades, never before.
+
+## The evaluation analyses (issue #917)
+
+`models/quality/minute_board_analysis.py`. While some analysis of the board's sessions is missing, the
+minute shows an alert listing them (computed live) and **Send for approval** raises that list instead
+of sending. The Head of Studies in the tutor's chain and the administrator get **Send anyway**, even if
+they do not write the minute; the copy then says what is pending. Refreshing the copy only touches its
+own read-only lines, never what the tutor writes. A minute created before this feature gets its copy
+the first time an analysis of its group is saved or it is sent, so no migration is needed.
 
 ## Access
 

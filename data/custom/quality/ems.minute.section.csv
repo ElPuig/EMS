@@ -17,3 +17,4 @@ __import__.minute_section_record_data,DADES,Dades del registre,text,Allò de qu�
 __import__.minute_section_board_difficulties,DIFIC,Dificultats del grup,board_difficulties,"Per a cada dificultat: les proves que l'han detectada, el resultat o diagnòstic del grup, els objectius de l'equip docent i la prioritat.",0
 __import__.minute_section_board_statistics,ESTAD,Dades estadístiques,board_statistics,Es calculen en crear l'acta; el tutor les pot corregir.,0
 __import__.minute_section_board_students,ALUMN,Comentaris de l'equip docent,board_students,"Els comentaris de l'equip docent queden a l'acta; el comentari per a la família es mostra al portal quan es publiquen les notes.",0
+__import__.minute_section_board_analysis,ANAL,Anàlisi de l'avaluació per matèria,board_analysis,"El professorat de cada matèria l'escriu a la sessió d'avaluació; l'acta no es pot enviar a aprovar si en falta cap.",0

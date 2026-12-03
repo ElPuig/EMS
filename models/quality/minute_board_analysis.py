@@ -1,0 +1,133 @@
+# -*- coding: utf-8 -*-
+
+"""The evaluation analyses in the board's minute (issue #917): a copy of each subject's, kept in
+step while the minute is being written, and the minute not sent for approval while any is missing."""
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+
+from ..grades.grade_analysis import ANALYSIS_FIELDS, SKIP_ANALYSIS
+from ..shared import base
+
+# The states in which the minute is still being written: its copies follow the sessions.
+WRITING_STATES = ("draft", "meeting")
+
+
+class EmsMinuteBoardAnalysis(models.Model):
+    """A subject's evaluation analysis as the board's minute keeps it. A copy: the live sessions are
+    deleted at the end of the course. Written by EMS only."""
+    _name = "ems.minute.board.analysis"
+    _inherit = "ems.minute.line.mixin"
+    _description = "Evaluation analysis of a subject in an evaluation board's minute."
+    _order = "minute_id, subject_id"
+
+    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete="cascade", index=True)
+    session_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_session", ondelete="set null", index=True)
+    subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", required=True)
+    teacher_names = fields.Char(string="Teachers")
+    status = fields.Char(string="Pending", help="What the subject's teachers have not written yet.")
+    analysis_results = fields.Text(string="Results analysis")
+    analysis_improvements = fields.Text(string="Improvement proposals")
+    analysis_planning = fields.Text(string="Planning accomplishment")
+    analysis_harmonization = fields.Text(string="Harmonization analysis")
+
+
+class EmsMinute(models.Model):
+    _inherit = "ems.minute"
+
+    board_analysis_ids = fields.One2many(string="Evaluation analyses", comodel_name="ems.minute.board.analysis",
+                                         inverse_name="minute_id")
+    board_analysis_warning = fields.Text(string="Missing analyses", compute="_compute_board_analysis_warning")
+    can_force_analysis = fields.Boolean(string="Can send without every analysis", compute="_compute_board_analysis_warning")
+
+    def _ems_board_sessions(self):
+        self.ensure_one()
+        return self.env["ems.grade_session"].sudo().search(
+            [("group_id", "=", self.group_id.id), ("round", "=", self.grade_round)])
+
+    @api.depends("state", "group_id", "grade_round")
+    @api.depends_context("uid", "lang")
+    def _compute_board_analysis_warning(self):
+        user = self.env.user
+        is_admin = user.has_group("ems.group_academic_admin")
+        is_head = user.has_group("ems.group_head_of_studies")
+        for minute in self:
+            lines = []
+            if minute.grade_round and minute.state in WRITING_STATES:
+                lines = minute._origin._ems_board_sessions()._ems_pending_analysis_lines()
+            minute.board_analysis_warning = "\n".join(lines) or False
+            # The Head of Studies in the tutor's chain, or the administrator.
+            minute.can_force_analysis = bool(lines) and (
+                is_admin or (is_head and base.EmsBase.user_acts_as_tutor(self, minute.group_id.tutor_id)))
+
+    def _ems_sync_board_analysis(self):
+        """Copy the sessions' analyses into the minutes still being written. A line whose session is
+        gone stays as it was."""
+        for minute in self.sudo().filtered(lambda minute: minute.grade_round and minute.state in WRITING_STATES):
+            sessions = minute._ems_board_sessions()
+            required = sessions._ems_required_analysis()
+            missing = sessions._ems_missing_analysis(required)
+            lines = {line.session_id.id: line for line in minute.board_analysis_ids if line.session_id}
+            for session in sessions:
+                if session.id not in required and not any(session[name] for name in ANALYSIS_FIELDS):
+                    continue
+                vals = {
+                    "subject_id": session.subject_id.id,
+                    "teacher_names": ", ".join(session.teaching_teacher_ids.mapped("name")),
+                    "status": session._ems_analysis_labels(missing[session.id]) if session.id in missing else False,
+                    **{name: session[name] for name in ANALYSIS_FIELDS},
+                }
+                if session.id in lines:
+                    lines[session.id].write(vals)
+                else:
+                    self.env["ems.minute.board.analysis"].sudo().create(dict(vals, minute_id=minute.id, session_id=session.id))
+
+    def _ems_board_prefill(self):
+        super()._ems_board_prefill()
+        self._ems_sync_board_analysis()
+
+    def write(self, vals):
+        result = super().write(vals)
+        if vals.get("state") in WRITING_STATES:
+            self._ems_sync_board_analysis()
+        return result
+
+    def _ems_check_board_analysis(self):
+        if self.env.context.get(SKIP_ANALYSIS):
+            return
+        for minute in self.filtered("grade_round"):
+            lines = minute._ems_board_sessions()._ems_pending_analysis_lines()
+            if lines:
+                raise UserError(_("The minute cannot be sent for approval, the evaluation analysis is missing:\n%(lines)s",
+                                  lines="\n".join(lines)))
+
+    def action_open_submit_dialog(self):
+        self._ems_check_board_analysis()
+        return super().action_open_submit_dialog()
+
+    def action_submit(self):
+        self._ems_check_board_analysis()
+        # The copies as they are when sent: they are frozen from here on.
+        self._ems_sync_board_analysis()
+        return super().action_submit()
+
+    def action_submit_without_analysis(self):
+        """Send the minute although some analyses are missing: the Head of Studies in the tutor's
+        chain or the administrator, whether or not they write it."""
+        self.ensure_one()
+        if not self.can_force_analysis:
+            raise AccessError(_("Only the Head of Studies or an administrator can send the minute without every analysis."))
+        return self.sudo().with_context(**{SKIP_ANALYSIS: True}).action_submit()
+
+
+class EmsGradeSession(models.Model):
+    _inherit = "ems.grade_session"
+
+    def write(self, vals):
+        result = super().write(vals)
+        if set(ANALYSIS_FIELDS) & set(vals):
+            Minute = self.env["ems.minute"].sudo()
+            for session in self.sudo():
+                Minute.search([("group_id", "=", session.group_id.id), ("grade_round", "=", session.round),
+                               ("state", "in", WRITING_STATES)])._ems_sync_board_analysis()
+        return result

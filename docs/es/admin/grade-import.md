@@ -20,7 +20,7 @@ La importación acepta los dos formatos que genera Esfera (la hoja plana `Notes 
 
 **Las sesiones de evaluación ya deben existir** para ese grupo, esos módulos y esa evaluación. Créalas primero con **Crear sesiones de evaluación**; sin ellas la importación no tiene dónde poner las notas y fallan todas las líneas.
 
-**Importa cada evaluación en su ronda y en orden cronológico.** La tercera evaluación va a la ronda 3 y la cuarta (segunda convocatoria) a la ronda 4. Cuidado con la nomenclatura de Esfera: sus ficheros dicen `av_2` para lo que nosotros llamamos tercera evaluación y `av_3` para la cuarta. Las sesiones de una evaluación solo se pueden crear cuando la anterior está **Finalizada**: después de importar una, hazla avanzar hasta ese estado antes de crear la siguiente.
+**Importa cada evaluación en su ronda y en orden cronológico.** La tercera evaluación va a la ronda 3 y la cuarta (segunda convocatoria) a la ronda 4. Cuidado con la nomenclatura de Esfera: sus ficheros dicen `av_2` para lo que nosotros llamamos tercera evaluación y `av_3` para la cuarta. Las sesiones de una evaluación solo se pueden crear cuando la anterior está **Finalizada**: después de importar una, hazla avanzar hasta ese estado antes de crear la siguiente. Finalizarla también pide el [análisis de la evaluación](../teachers/qualificacions.md#el-análisis-de-la-evaluación) de cada materia: la administración puede escribirlo en la sesión importada.
 
 ---
 

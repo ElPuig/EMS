@@ -205,9 +205,11 @@ flowchart TD
 - **`action_create_sessions()`** creates the missing sessions, with the teacher from
   `EmsGradeSession._derive_teacher()` (the active `ems.teaching` entry, else the group's tutor).
   Existing ones are never created again: listed beforehand (`skipped_warning`) and, with the groups
-  left out, counted afterwards (`display_notification`, whose `next` opens the list). Archived
+  left out, counted afterwards (`display_notification`). Archived
   sessions count as existing, since they still hold their `UNIQUE(group_id, subject_id, round)`
   place. Head of Studies or admin only. No claims period is asked here: it is set when publishing.
+- Both wizards end the same way (`_ems_notify_and_reload`): a notification of what was done, and a
+  `soft_reload` of the screen they were opened from, which keeps the user's filters and grouping.
 - Cost on the dev database (all studies, 33 lines; `odoo shell`, 2026-12-03): the proposal takes
   58 ms / 20 queries cold, 15 ms warm; creating one study's round (60 sessions) 5.7 s, the cost of
   the sessions and their grade lines themselves.

@@ -726,8 +726,9 @@ class TestGradeSession(TransactionCase):
         action = wizard.action_create_sessions()
         self.assertEqual(action['tag'], 'display_notification')
         self.assertIn('Groups left out: 1', action['params']['message'])
-        created = self.env['ems.grade_session'].search(action['params']['next']['domain'])
-        self.assertEqual(created.group_id, other)
+        # The wizard reloads the screen it was opened from.
+        self.assertEqual(action['params']['next']['tag'], 'soft_reload')
+        self.assertEqual(len(self._sessions_of(other)), 1)
         self.assertEqual(len(self._sessions_of(self.group)), 1)
 
     def test_wizard_proposes_the_next_round_once_complete(self):
@@ -735,8 +736,8 @@ class TestGradeSession(TransactionCase):
         wizard = self._study_wizard(self._head_of_studies())
         self.assertEqual(wizard.line_ids.mapped('action'), ['2'])
         self.assertFalse(wizard.skipped_warning)
-        # Nothing skipped: straight to the list, as before.
-        self.assertEqual(wizard.action_create_sessions()['res_model'], 'ems.grade_session')
+        action = wizard.action_create_sessions()
+        self.assertEqual((action['params']['type'], action['params']['next']['tag']), ('success', 'soft_reload'))
 
     def test_no_evaluation_opens_before_the_previous_is_finalised(self):
         # Issue #916: published is not enough, the previous one must be finalised.

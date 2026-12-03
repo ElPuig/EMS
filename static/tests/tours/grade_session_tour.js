@@ -7,8 +7,26 @@ import { registry } from "@web/core/registry";
 // The full creation logic is covered by the backend TransactionCase tests.
 registry.category("web_tour.tours").add("ems_grade_session_ui", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_wizard",
+    url: "/odoo/action-ems.action_grade_session_tree",
     steps: () => [
+        {
+            // The user's own search, which must survive the wizard.
+            trigger: ".o_searchview_input",
+            content: "Search the tour's group",
+            run: "edit TGSUI",
+        },
+        { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
+        { trigger: ".o_searchview_facet:contains('TGSUI')", content: "The search is applied" },
+        {
+            trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
+            content: "Open the Grades menu",
+            run: "click",
+        },
+        {
+            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_wizard']",
+            content: "Open the wizard from its menu",
+            run: "click",
+        },
         {
             trigger: ".o_form_view .o_field_widget[name='mode']",
             content: "Wizard loaded — mode field present",
@@ -73,8 +91,12 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
             content: "The skipped session is reported",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view .o_group_header",
-            content: "On the list of the created sessions, usable and still grouped",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSUI')",
+            content: "Back where the wizard was opened, with the search kept",
+        },
+        {
+            trigger: ".o_list_view .o_group_header",
+            content: "Same screen, grouped as before",
         },
     ],
 });

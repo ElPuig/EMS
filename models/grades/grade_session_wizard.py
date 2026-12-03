@@ -37,6 +37,17 @@ class EmsGradeScopeMixin(models.AbstractModel):
         return [("group_id.study_id", "in", studies.ids)] if studies else []
 
 
+    def _ems_notify_and_reload(self, message, kind="success"):
+        """Close the wizard, say what was done and reload the screen it was opened from, which
+        keeps the user's own filters and grouping (issue #916)."""
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {"type": kind, "message": message,
+                       "next": {"type": "ir.actions.client", "tag": "soft_reload"}},
+        }
+
+
 # A proposal line left out of the creation.
 SKIP = "skip"
 
@@ -142,21 +153,12 @@ class EmsGradeSessionWizard(models.TransientModel):
         if not created:
             raise UserError(_("No grade sessions were created (they may already exist for the selected round, or the groups have no enrolled subjects)."))
 
-        action = self.env["ir.actions.act_window"]._for_xml_id("ems.action_grade_session_tree")
-        action["domain"] = [("id", "in", created.ids)]
         left_out = len(self.line_ids - lines)
-        if not (skipped or left_out):
-            return action
-        return {
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {
-                "type": "warning",
-                "message": _("Sessions created: %(created)s. Already existing, skipped: %(skipped)s. Groups left out: %(left_out)s.",
-                             created=len(created), skipped=skipped, left_out=left_out),
-                "next": action,
-            },
-        }
+        return self._ems_notify_and_reload(
+            _("Sessions created: %(created)s. Already existing, skipped: %(skipped)s. Groups left out: %(left_out)s.",
+              created=len(created), skipped=skipped, left_out=left_out),
+            "warning" if skipped or left_out else "success")
+
 
 class EmsGradeSessionWizardLine(models.TransientModel):
     _name = "ems.grade_session_wizard_line"
@@ -325,6 +327,4 @@ class EmsGradeSessionStateWizard(models.TransientModel):
             # round of every FP study (~1,400 emails) would keep the click waiting for half a minute.
             sessions.sudo().with_delay(description=_("Announce the publication of the grades"))._ems_announce_publication()
 
-        action = self.env["ir.actions.act_window"]._for_xml_id("ems.action_grade_session_tree")
-        action["domain"] = [("id", "in", sessions.ids)]
-        return action
+        return self._ems_notify_and_reload(_("Sessions changed: %(count)s.", count=len(sessions)))

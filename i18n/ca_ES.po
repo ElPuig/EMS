@@ -59557,3 +59557,9 @@ msgstr "Aquestes avaluacions canviaran:"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__summary
 msgid "Evaluations to change"
 msgstr "Avaluacions que canviaran"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "Sessions changed: %(count)s."
+msgstr "Sessions canviades: %(count)s."

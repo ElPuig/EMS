@@ -2,7 +2,7 @@ from datetime import date
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_level_study_group, next_student_id
+from .common import create_level_study_group, create_role_employee, create_role_user, next_student_id
 
 
 @tagged('post_install', '-at_install')
@@ -95,3 +95,44 @@ class TestGradeMatrixTour(HttpCase):
         self.start_tour("/odoo", "ems_grade_matrix_pager", login="admin")
         # The change discarded at the pager's warning was not saved.
         self.assertEqual(set(self.grade_session.grade_outcome_line_ids.mapped('score')), {3})
+
+    def _prepare_stats(self):
+        """Four students: one passing both outcomes, one failing RA1 with a provisional RA2, one
+        convalidated and one not evaluated yet; graded by a teacher of the subject."""
+        gamma, delta = self.env['res.partner'].create([{
+            'name': f'{firstname} {lastname}', 'firstname': firstname, 'lastname': lastname,
+            'contact_type': 'student', 'student_id': next_student_id(),
+        } for firstname, lastname in (('Cai', 'Gamma'), ('Dora', 'Delta'))])
+        for student in (gamma, delta):
+            self.env['ems.enrollment'].create({
+                'student_id': student.id, 'group_id': self.group.id, 'subject_id': self.subject.id,
+            })
+        user = create_role_user(self, 'teacher', 'tour_teacher_grade_stats')
+        employee = create_role_employee(self, user)
+        self.env['ems.teaching'].create({
+            'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id,
+        })
+        lines = self.grade_session.grade_outcome_line_ids
+        for student, outcome, score, provisional in (
+                (self.student_first, self.outcome1, 8, False), (self.student_first, self.outcome2, 6, False),
+                (self.student_second, self.outcome1, 3, False), (self.student_second, self.outcome2, 7, True)):
+            lines.filtered(lambda line: line.student_id == student and line.outcome_id == outcome).write(
+                {'score': score, 'is_scored': True, 'is_provisional': provisional})
+        self.grade_session.grade_subject_line_ids.filtered(lambda line: line.student_id == delta).write(
+            {'is_convalidated': True, 'convalidation_grade': 7})
+
+    def test_grade_matrix_stats_tour(self):
+        # Issue #919: passed and failed counts at the foot of the grid.
+        self._prepare_stats()
+        self.start_tour("/odoo", "ems_grade_matrix_stats", login="tour_teacher_grade_stats")
+
+    def test_grade_matrix_stats_readonly_tour(self):
+        self._prepare_stats()
+        self.grade_session.state = 'published'
+        self.start_tour("/odoo", "ems_grade_matrix_stats_readonly", login="tour_teacher_grade_stats")
+
+    def test_grade_matrix_stats_without_external_weight(self):
+        """No work placement weight: nothing is counted in the External column."""
+        self._prepare_stats()
+        self.grade_session.planning_id.write({'internal_ponderation': 100.0, 'external_ponderation': 0.0})
+        self.start_tour("/odoo", "ems_grade_matrix_stats_no_external", login="tour_teacher_grade_stats")

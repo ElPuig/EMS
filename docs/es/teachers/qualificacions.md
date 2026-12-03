@@ -16,12 +16,13 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 4. [Introducir las notas de los RA](#introducir-las-notas-de-los-ra)
 5. [RA bloqueados](#ra-bloqueados)
 6. [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)
-7. [Notas provisionales](#notas-provisionales)
-8. [Aplicar los cambios](#aplicar-los-cambios)
-9. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
-10. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
-11. [Estados de la evaluación](#estados-de-la-evaluación)
-12. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
+7. [Resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos)
+8. [Notas provisionales](#notas-provisionales)
+9. [Aplicar los cambios](#aplicar-los-cambios)
+10. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
+11. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
+12. [Estados de la evaluación](#estados-de-la-evaluación)
+13. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
 ---
 
@@ -105,6 +106,27 @@ A la derecha de las columnas de RA están las columnas que resumen la nota del m
 
 ---
 
+## Resumen de aprobados y suspendidos
+
+Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y **Final**, está el recuento del grupo:
+
+| Fila | Qué cuenta |
+|------|------------|
+| **Aprobados** | Alumnos con una nota igual o superior a 5, en número y en porcentaje. |
+| **Suspendidos** | Alumnos con una nota inferior a 5, en número y en porcentaje. |
+| **Evaluados** | Aprobados más suspendidos: es el 100% de los porcentajes. |
+| **Sin evaluar** | Alumnos que todavía no tienen nota en esa columna. |
+| **De ellos, provisionales** | Notas provisionales (en **Centro**, las marcadas con un asterisco). Solo aparece cuando hay alguna. |
+| **Convalidados** | Alumnos con el módulo convalidado y sin nota en esa columna. En **Centro** y **Final** cuentan como aprobados. Solo aparece cuando hay alguno. |
+| **Total de alumnos** | Todos los alumnos de la cuadrícula. |
+
+- Cuenta todo lo que se ve en la cuadrícula, también las notas provisionales y las notas de los RA ya superados en evaluaciones anteriores.
+- Las columnas de RA y **Empresa** se recalculan mientras escribes. **Centro** y **Final** se ven en gris hasta que pulsas **Aplicar cambios**.
+- Si el módulo tiene parte de empresa, **Final** no tiene datos hasta que se informa esa nota. Si no la tiene, la columna **Empresa** queda sin recuento.
+- En la segunda convocatoria, el total son los alumnos que se presentan.
+
+---
+
 ## Notas provisionales
 
 **Nota del módulo provisional.** Mientras **queden RA por evaluar**, la nota del centro se muestra **en cursiva y con un asterisco** (`*`): se ha calculado solo con los RA ya evaluados y puede cambiar cuando informes los que faltan. La nota final solo aparece cuando todos los RA están evaluados.
@@ -144,6 +166,8 @@ Cada evaluación de cada materia necesita, además de las notas, su **análisis*
 - **Análisis de la armonización**: solo es obligatorio cuando otros grupos del estudio tienen la materia con un profesorado distinto.
 
 ![El aviso rojo y los campos del análisis](../../assets/teachers/teachers-09-analisi.png)
+
+Para el análisis de los resultados tienes las cifras en el [resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos).
 
 Mientras falte alguna parte, un **aviso rojo** sobre la cuadrícula dice cuántas has escrito y cuáles faltan; **Escribirlo ahora** te lleva a los campos. Cada vez que aplicas notas con el análisis pendiente se abre una ventana para escribirlo (puedes elegir **Más tarde**), y tienes la tarea en tu resumen diario hasta que lo completes. Las notas se guardan igualmente.
 

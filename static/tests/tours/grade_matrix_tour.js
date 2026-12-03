@@ -3,6 +3,21 @@
 import { registry } from "@web/core/registry";
 import { editGradeMatrixCell } from "@ems/../tests/tours/grade_matrix_helpers";
 
+// The action groups by round then group (see menu.xml), so the seeded session starts inside a
+// collapsed group row, named after ems.group's computed name (study acronym, course, acronym).
+const openSeededSession = [
+    {
+        trigger: ".o_list_view .o_group_header:contains('TGMX1A')",
+        content: "Expand the seeded session's group",
+        run: "click",
+    },
+    {
+        trigger: ".o_list_view .o_data_row td[name='subject_id']:contains('Test Subject (Grade Matrix Tour)')",
+        content: "Open the seeded grade session",
+        run: "click",
+    },
+];
+
 // ems.grade_session's form is create="0"/duplicate="0" (sessions are only created through the
 // grade_session_wizard, already covered by grade_session_tour.js) - this tour opens a
 // pre-seeded session from the list instead, matching the "existing record from a list" pattern
@@ -15,21 +30,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_entry", {
             trigger: ".o_list_view",
             content: "Grade sessions list loaded",
         },
-        // The action's own context defaults to grouping by round then group (see menu.xml),
-        // so the seeded session starts hidden inside a collapsed group row, not a flat
-        // .o_data_row - expand it by its computed group name ('TGMX1A': study acronym 'TGMX' +
-        // course '1' + group acronym 'A', see ems.group's _compute_name) before it can be
-        // clicked.
-        {
-            trigger: ".o_list_view .o_group_header:contains('TGMX1A')",
-            content: "Expand the seeded session's group",
-            run: "click",
-        },
-        {
-            trigger: ".o_list_view .o_data_row td[name='subject_id']:contains('Test Subject (Grade Matrix Tour)')",
-            content: "Open the seeded grade session",
-            run: "click",
-        },
+        ...openSeededSession,
         {
             trigger: ".o_grade_matrix table tbody tr",
             content: "Grade matrix grid rendered with student rows",
@@ -100,6 +101,112 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pager", {
         {
             trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('9')",
             content: "Its grade is shown without reloading the page",
+        },
+    ],
+});
+
+// Issue #919: the counts at the foot of the grid. Selected by data attributes, never by label.
+function stat(row, col, text) {
+    return {
+        trigger: `.o_grade_matrix tfoot tr[data-stat="${row}"] td[data-col="${col}"]:contains(/^${text}$/)`,
+        content: `${row} of ${col} is ${text}`,
+    };
+}
+
+
+registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        stat("passed", "RA1", "1 \\(50%\\)"),
+        stat("failed", "RA1", "1 \\(50%\\)"),
+        stat("evaluated", "RA1", "2 \\(100%\\)"),
+        stat("pending", "RA1", "1"),
+        stat("convalidated", "RA1", "1"),
+        stat("total", "RA1", "4"),
+        stat("passed", "RA2", "2 \\(100%\\)"),
+        stat("failed", "RA2", "0 \\(0%\\)"),
+        stat("provisional", "RA2", "1"),
+        stat("pending", "external", "3"),
+        stat("passed", "internal", "2 \\(67%\\)"),
+        stat("failed", "internal", "1 \\(33%\\)"),
+        stat("pending", "internal", "1"),
+        stat("passed", "final", "1 \\(100%\\)"),
+        stat("pending", "final", "3"),
+        // Gamma is the last row by surname: the outcome's counts follow what is typed.
+        editGradeMatrixCell(".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_cell", "2"),
+        stat("passed", "RA1", "1 \\(33%\\)"),
+        stat("failed", "RA1", "2 \\(67%\\)"),
+        stat("pending", "RA1", "0"),
+        {
+            trigger: ".o_grade_matrix tfoot tr[data-stat='passed'] td[data-col='internal'].o_grade_cell_stale",
+            content: "The computed columns wait for the apply",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply changes",
+            run: "click",
+        },
+        {
+            trigger: ".modal .modal-footer button.btn-secondary",
+            content: "The pending analysis is offered: later",
+            run: "click",
+        },
+        stat("failed", "internal", "2 \\(50%\\)"),
+        stat("evaluated", "internal", "4 \\(100%\\)"),
+        stat("provisional", "internal", "1"),
+        // An overridden Centre grade counts as typed, before applying, and is not provisional.
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_subject input[type='checkbox']",
+            content: "Override Gamma's centre grade",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(4) input.o_grade_matrix_subinput",
+            content: "Type the overriding grade",
+            run: "edit 7 && press Tab",
+        },
+        stat("passed", "internal", "3 \\(75%\\)"),
+        stat("failed", "internal", "1 \\(25%\\)"),
+        stat("provisional", "internal", "0"),
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply the override",
+            run: "click",
+        },
+        {
+            trigger: ".modal .modal-footer button.btn-secondary",
+            content: "The pending analysis again: later",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied",
+        },
+        stat("passed", "internal", "3 \\(75%\\)"),
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_grade_matrix_stats_readonly", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        stat("passed", "RA1", "1 \\(50%\\)"),
+        stat("total", "final", "4"),
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        stat("passed", "final", "2 \\(67%\\)"),
+        {
+            trigger: ".o_grade_matrix tfoot tr[data-stat='total'] td[data-col='external']:empty",
+            content: "The work placement without weight is not counted",
         },
     ],
 });

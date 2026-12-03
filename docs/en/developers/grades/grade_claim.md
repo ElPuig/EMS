@@ -1,7 +1,7 @@
 # Grade claims (`ems.grade_claim`)
 
 Issue #879. A circuit **before** the official claim: a student (or their family) claims a published
-grade from the portal; the session's teacher answers first, and, if they deny it, the student can take
+grade from the portal; the subject's teachers in the group answer first, and, if they deny it, the student can take
 it to their tutor. A claim is about a grade that **does not match the calculation the teacher shared**
 (a mark left out, something not taken into account), not a request for a higher grade: the portal says
 so above the form, and the denial reasons answer in that sense.
@@ -73,7 +73,7 @@ claim pending, and the user answers it):
 
 | Who | Answers |
 |---|---|
-| The session's teacher (`teacher_id.acting_user_ids`) | First instance. |
+| The teachers of the subject in the group (`teaching_user_ids`: the session's teacher, its co-teachers and their substitutes) | First instance. |
 | The student's tutor (`user_acts_as_tutor(student.tutor_id)`, so their chiefs too) | Second instance. |
 | Head of Studies in the tutor's chain (`group_head_of_studies` + `user_acts_as_tutor`), administrator | Either. |
 

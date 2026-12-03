@@ -42,4 +42,5 @@ class TestGradeSessionStateWizardTour(HttpCase):
         # dialog closed, which the tour sees as a step that never finds its trigger.
         self.start_tour("/odoo/action-ems.action_grade_session_tree",
                         "ems_grade_session_state_from_list", login="tour_hos_state_wizard")
-        self.assertEqual(self.grade_session.state, 'board')
+        self.assertEqual(self.grade_session.state, 'published')
+        self.assertEqual(self.grade_session.claim_date_to, date(2099, 1, 15))

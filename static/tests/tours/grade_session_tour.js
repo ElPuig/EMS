@@ -18,18 +18,14 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
             content: "Study selector present (default mode)",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='claim_date_from'].o_required_modifier",
-            content: "Claims period present and required (issue #878)",
-        },
-        {
             trigger: ".modal-footer button[name='action_create_sessions'], .o_form_view button[name='action_create_sessions']",
             content: "Create without the required fields",
             run: "click",
         },
         {
-            // The save stops on the empty fields: the "creating" overlay must not appear (issue #878).
-            trigger: ".o_form_view .o_field_widget[name='claim_date_from'].o_field_invalid",
-            content: "Claims dates flagged, no blocking overlay",
+            // The save stops on the empty field: the "creating" overlay must not appear (issue #878).
+            trigger: ".o_form_view .o_field_widget[name='study_ids'].o_field_invalid",
+            content: "Study selector flagged, no blocking overlay",
             run() {
                 if (document.querySelector(".o_blockUI")) {
                     throw new Error("The creation overlay is shown although nothing is being created.");
@@ -66,16 +62,6 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
         {
             trigger: ".modal .alert-warning .o_field_widget[name='skipped_warning']:contains('1 of 2')",
             content: "The existing session is announced before creating",
-        },
-        {
-            trigger: ".o_field_widget[name='claim_date_from'] input",
-            content: "Claims from",
-            run: "edit 01/10/2027",
-        },
-        {
-            trigger: ".o_field_widget[name='claim_date_to'] input",
-            content: "Claims until",
-            run: "edit 01/15/2027",
         },
         {
             trigger: ".modal-footer button[name='action_create_sessions']",

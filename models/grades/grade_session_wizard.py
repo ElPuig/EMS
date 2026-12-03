@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import Command, api, fields, models, _
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import UserError
 from .grade_session import SECOND_SITTING, grade_round_selection, grade_state_selection
 
 class EmsGradeScopeMixin(models.AbstractModel):
@@ -52,10 +52,6 @@ class EmsGradeSessionWizard(models.TransientModel):
                                compute="_compute_line_ids", store=True, readonly=False)
     skipped_warning = fields.Text(string="Existing sessions", compute="_compute_skipped_warning",
                                   help="Groups that already have sessions: those are not created again.")
-    # Required by the form and by action_create_sessions(), not by the database: a NOT NULL would
-    # fail on the wizard rows left from before this field existed.
-    claim_date_from = fields.Date(string="Claims from")
-    claim_date_to = fields.Date(string="Claims until")
 
     @api.depends("mode", "level_ids", "study_ids", "group_ids")
     def _compute_line_ids(self):
@@ -99,8 +95,6 @@ class EmsGradeSessionWizard(models.TransientModel):
             raise UserError(_("Only the Head of Studies or an administrator can create evaluation sessions."))
         if not self._session_scope_domain():
             raise UserError(_("Please select at least one level, study or group."))
-        if not (self.claim_date_from and self.claim_date_to):
-            raise UserError(_("Please set the claims period of the new sessions."))
         lines = self.line_ids.filtered(lambda line: line.action != SKIP)
         if self.line_ids and not lines:
             raise UserError(_("Every group is marked as not to be created."))
@@ -124,8 +118,6 @@ class EmsGradeSessionWizard(models.TransientModel):
                     "group_id": group.id,
                     "subject_id": subject.id,
                     "round": line.action,
-                    "claim_date_from": self.claim_date_from,
-                    "claim_date_to": self.claim_date_to,
                     "teacher_id": session_model._derive_teacher(group, subject).id,
                 })
                 session.fill_students()
@@ -154,13 +146,6 @@ class EmsGradeSessionWizard(models.TransientModel):
                 "next": action,
             },
         }
-
-    @api.constrains("claim_date_from", "claim_date_to")
-    def _check_claim_dates(self):
-        for wizard in self:
-            if wizard.claim_date_from and wizard.claim_date_to and wizard.claim_date_from > wizard.claim_date_to:
-                raise ValidationError(_("The claims period cannot end before it starts."))
-
 
 class EmsGradeSessionWizardLine(models.TransientModel):
     _name = "ems.grade_session_wizard_line"
@@ -221,6 +206,9 @@ class EmsGradeSessionStateWizard(models.TransientModel):
                               help="Email every student, and their family while a minor, that the grades are in the portal. The email carries no grades.")
     publish_warning = fields.Text(string="Ungraded subjects", compute="_compute_publish_warning",
                                   help="Sessions about to be published with no outcome graded at all.")
+    # Asked when publishing (issue #916): the claims open then, so that is when the dates are known.
+    claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False)
+    claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
 
     def _selected_sessions(self):
         # Launched from the sessions' list (issue #354) it acts on the selection; from the menu,
@@ -239,6 +227,14 @@ class EmsGradeSessionStateWizard(models.TransientModel):
         if not domain:
             return sessions
         return self.env["ems.grade_session"].search(domain + [("round", "=", self.round)])
+
+    @api.depends("mode", "level_ids", "study_ids", "group_ids", "round")
+    def _compute_claim_dates(self):
+        # The period the target sessions already share. With different ones, none is proposed:
+        # what is typed here replaces them all.
+        for wizard in self:
+            periods = {(session.claim_date_from, session.claim_date_to) for session in wizard._target_sessions()}
+            wizard.claim_date_from, wizard.claim_date_to = periods.pop() if len(periods) == 1 else (False, False)
 
     @api.depends("mode", "level_ids", "study_ids", "group_ids", "round")
     def _compute_allowed_states(self):
@@ -284,6 +280,11 @@ class EmsGradeSessionStateWizard(models.TransientModel):
         sessions = self._target_sessions()
         if not sessions:
             raise UserError(_("No grade sessions were found for the selected scope and round."))
+        if self.target_state == "published":
+            if not (self.claim_date_from and self.claim_date_to):
+                raise UserError(_("Please set the claims period."))
+            # Before the state: publishing checks the sessions' period.
+            sessions.write({"claim_date_from": self.claim_date_from, "claim_date_to": self.claim_date_to})
         sessions.write({"state": self.target_state})
         if self.announce and self.target_state == "published":
             # In the background: about 20 ms per email (rendering and queueing it), so a whole

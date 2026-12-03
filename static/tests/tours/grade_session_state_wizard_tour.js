@@ -127,9 +127,40 @@ registry.category("web_tour.tours").add("ems_grade_session_state_from_list", {
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row:contains('TGSSW')",
-            content: "Back on the list, usable again",
+            // 'Board' only shows once the new list is back: selecting on the old one would be lost.
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view .o_data_row:contains('Board') .o_list_record_selector input",
+            content: "Back on the list, usable again: select the session",
             run: "click",
+        },
+        {
+            trigger: ".o_control_panel .o_cp_action_menus button",
+            content: "Open the Actions menu",
+            run: "click",
+        },
+        {
+            trigger: ".o-dropdown--menu .o-dropdown-item:contains('Change state')",
+            content: "Change state again, now to publish",
+            run: "click",
+        },
+        {
+            // The claims period is asked here, when publishing (issue #916).
+            trigger: ".modal .o_field_widget[name='claim_date_from'].o_required_modifier input",
+            content: "Claims from",
+            run: "edit 01/10/2099",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='claim_date_to'] input",
+            content: "Claims until",
+            run: "edit 01/15/2099",
+        },
+        {
+            trigger: ".modal footer button[name='action_apply_state']",
+            content: "Publish",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view .o_data_row:contains('TGSSW')",
+            content: "Published, and back on the list",
         },
     ],
 });

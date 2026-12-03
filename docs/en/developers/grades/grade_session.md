@@ -203,14 +203,17 @@ flowchart TD
   Existing ones are never created again: listed beforehand (`skipped_warning`) and, with the groups
   left out, counted afterwards (`display_notification`, whose `next` opens the list). Archived
   sessions count as existing, since they still hold their `UNIQUE(group_id, subject_id, round)`
-  place. Head of Studies or admin only; the claims period is required and is the one of that run.
+  place. Head of Studies or admin only. No claims period is asked here: it is set when publishing.
 - Cost on the dev database (all studies, 33 lines; `odoo shell`, 2026-12-03): the proposal takes
   58 ms / 20 queries cold, 15 ms warm; creating one study's round (60 sessions) 5.7 s, the cost of
   the sessions and their grade lines themselves.
 - **`EmsGradeSessionStateWizard.action_apply_state()`**: bulk `state` transition, one step
   at a time, on the selected sessions (from the list or a session's Actions) or on every
   session of the chosen scope and round (from the menu), with the optional publication
-  announcement. It raises `UserError` if the scope/round selection matches nothing.
+  announcement. It raises `UserError` if the scope/round selection matches nothing. To publish it
+  also asks for the claims period (`claim_date_from`/`claim_date_to`, required) and writes it on
+  those sessions before changing their state. The two dates come filled in when every target
+  session already shares one period, and empty otherwise.
 
 ## Fixed in this pass (2026-07-28)
 
@@ -263,9 +266,9 @@ stateDiagram-v2
 | Requirement | Design |
 |---|---|
 | New state | `published` between `board` and `final` (`grade_state_selection`). `can_edit` is `False` except for an administrator; an accepted [grade claim](grade_claim.md) writes its one grade. |
-| State changes | One step at a time, forwards or backwards (`_ems_check_state_change`, enforced in `write()` except for the superuser). Publishing needs the claims period, and finalising needs every [grade claim](grade_claim.md) answered. The state wizard only offers the states every target session can reach (`allowed_states`, read by the `ems_selection_allowed` widget), the next one by default. |
+| State changes | One step at a time, forwards or backwards (`_ems_check_state_change`, enforced in `write()` except for the superuser). Publishing needs the claims period, and one that has not ended yet when coming from the board (not when going back from final, which would force the claims open again); finalising needs every [grade claim](grade_claim.md) answered. The state wizard only offers the states every target session can reach (`allowed_states`, read by the `ems_selection_allowed` widget), the next one by default. |
 | Publish warning | `ems.grade_session_state_wizard.publish_warning`: sessions with no outcome graded at all (a whole subject forgotten), convalidated students aside, from `_ems_empty_grades_summary()` (two queries). Not sessions with only some outcomes empty, the usual state of a term. A warning, not a block. |
-| Claims period | `claim_date_from` / `claim_date_to` (Date) on the session, required by the creation wizard (form and `action_create_sessions()`, not NOT NULL: old wizard rows), editable on the form and in bulk from the list (`multi_edit`); `from <= to` constraint. |
+| Claims period | `claim_date_from` / `claim_date_to` (Date) on the session, empty on creation, asked by the state wizard when publishing, editable on the form and in bulk from the list (`multi_edit`); `from <= to` constraint. |
 | Who manages sessions | `ems.group_head_of_studies` (and the administrator), `MANAGED_FIELDS` in `write()`, `can_manage` for the views: create sessions (the wizard writes with `sudo()` after checking it), change states, set the claims period and the provisional switch. A rule gives the Head of Studies write access to every session; the grades stay with the line rules. |
 | State changes from the list (#354) | The state wizard, bound to the list (`action_grade_session_state_wizard_selection`); the form's Actions dropdown runs it on its record (`action_open_state_wizard`). From the menu it keeps acting on a level or study and round. |
 | Rounds (#354, #916) | The creation wizard proposes one per group from what already exists and it can be changed (see the wizards above). Round `4` is the second sitting, the last one: only the students who have not passed the module in the continuous evaluation (rounds 1-3), with the passed outcomes carried over and the failed ones unscored; a module nobody has pending gets no session (issue #881). |

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import patch
 
 from odoo import Command
@@ -7,8 +7,8 @@ from odoo.tests.common import Form, TransactionCase
 
 from .common import create_level_study, create_role_user, mock_outgoing_email, next_student_id
 
-# The creation wizard requires the claims period (issue #878).
-CLAIMS = {'claim_date_from': '2027-01-10', 'claim_date_to': '2027-01-15'}
+# A claims period still ahead: publishing refuses an ended one (issue #916).
+CLAIMS = {'claim_date_from': date.today() + timedelta(days=30), 'claim_date_to': date.today() + timedelta(days=35)}
 
 
 class TestGradeSession(TransactionCase):
@@ -536,7 +536,7 @@ class TestGradeSession(TransactionCase):
 
     def test_wizard_creates_sessions_by_study(self):
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         wizard.action_create_sessions()
         session = self.env['ems.grade_session'].search([
@@ -555,7 +555,7 @@ class TestGradeSession(TransactionCase):
             'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': tutorship.id,
         })
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         wizard.action_create_sessions()
         self.assertFalse(self.env['ems.grade_session'].search([
@@ -567,7 +567,7 @@ class TestGradeSession(TransactionCase):
             'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id,
         })
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         wizard.action_create_sessions()
         session = self.env['ems.grade_session'].search([
@@ -578,7 +578,7 @@ class TestGradeSession(TransactionCase):
     def test_wizard_skips_existing(self):
         self._new_session(grade_round='1')
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         wizard.line_ids.action = '1'
         with self.assertRaises(UserError):
@@ -588,7 +588,8 @@ class TestGradeSession(TransactionCase):
     # Evaluation lifecycle (issue #878)
     # ------------------------------------------------------------------
     def _head_of_studies(self):
-        return create_role_user(self, 'head_of_studies', 'test_hos_grade878')
+        return (self.env['res.users'].search([('login', '=', 'test_hos_grade878')])
+                or create_role_user(self, 'head_of_studies', 'test_hos_grade878'))
 
     def test_published_is_read_only_except_admin(self):
         tutor_user, tutor_employee = self._make_teacher('test_tutor_published', 'Tutor Published')
@@ -613,25 +614,25 @@ class TestGradeSession(TransactionCase):
         with self.assertRaises(ValidationError):
             session.write({'claim_date_from': '2027-01-20', 'claim_date_to': '2027-01-10'})
 
-    def test_head_of_studies_creates_sessions_with_claim_period(self):
+    def test_head_of_studies_creates_sessions_without_claim_period(self):
+        # Issue #916: the claims period is asked when publishing, not months before.
         wizard = self.env['ems.grade_session_wizard'].with_user(self._head_of_studies()).create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         wizard.action_create_sessions()
         session = self.env['ems.grade_session'].search([
             ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id),
         ])
         self.assertEqual(len(session), 1)
-        self.assertEqual(str(session.claim_date_from), '2027-01-10')
-        self.assertEqual(str(session.claim_date_to), '2027-01-15')
+        self.assertFalse(session.claim_date_from or session.claim_date_to)
         self.assertEqual(len(session.grade_outcome_line_ids), 4)
 
     def test_wizard_round_is_incremental(self):
-        first = self.env['ems.grade_session_wizard'].create({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS})
+        first = self.env['ems.grade_session_wizard'].create({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])]})
         self.assertEqual(first.line_ids.mapped('action'), ['1'])
         self._new_session(grade_round='1')
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         self.assertEqual(wizard.line_ids.mapped('action'), ['2'])
         wizard.action_create_sessions()
@@ -654,7 +655,7 @@ class TestGradeSession(TransactionCase):
         return group
 
     def _creation_wizard(self, user, **vals):
-        return self.env['ems.grade_session_wizard'].with_user(user).create({**CLAIMS, **vals})
+        return self.env['ems.grade_session_wizard'].with_user(user).create(vals)
 
     def _study_wizard(self, user):
         return self._creation_wizard(user, mode='study', study_ids=[Command.set(self.study.ids)])
@@ -697,14 +698,11 @@ class TestGradeSession(TransactionCase):
         later = self._second_group()
         hos = self._head_of_studies()
         self._creation_wizard(hos, mode='group', group_ids=[Command.set((self.group | other).ids)]).action_create_sessions()
-        # Next week's batch: its own claims period, and still the 1st evaluation.
-        wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set(later.ids)],
-                                       claim_date_from='2027-01-20', claim_date_to='2027-01-25')
+        # Next week's batch is still the 1st evaluation.
+        wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set(later.ids)])
         self.assertEqual(wizard.line_ids.mapped('action'), ['1'])
         wizard.action_create_sessions()
         self.assertEqual([self._sessions_of(group).round for group in (self.group, other, later)], ['1', '1', '1'])
-        self.assertEqual(str(self._sessions_of(other).claim_date_from), '2027-01-10')
-        self.assertEqual(str(self._sessions_of(later).claim_date_from), '2027-01-20')
         # The 2nd evaluation of a mixed batch is detected the same way.
         wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set((self.group | other).ids)])
         self.assertEqual(wizard.line_ids.mapped('action'), ['2', '2'])
@@ -802,7 +800,6 @@ class TestGradeSession(TransactionCase):
             form.group_ids.add(self.group)
             with form.line_ids.edit(0) as line:
                 self.assertEqual((line.action, line.existing), ('2', '1a (1 of 1)'))
-            form.claim_date_from, form.claim_date_to = date(2027, 1, 10), date(2027, 1, 15)
         form.record.action_create_sessions()
         self.assertEqual(sorted(self._sessions_of(self.group).mapped('round')), ['1', '2'])
 
@@ -845,6 +842,59 @@ class TestGradeSession(TransactionCase):
         session.state = 'board'
         with self.assertRaises(UserError):
             session.with_user(self._head_of_studies()).write({'state': 'published'})
+
+    def _publish_wizard(self, sessions, **vals):
+        return self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).with_context(
+            active_model='ems.grade_session', active_ids=sessions.ids,
+        ).create({'target_state': 'published', **vals})
+
+    def test_publishing_wizard_sets_the_claim_period(self):
+        sessions = self._new_session(grade_round='1') | self._new_session(grade_round='2')
+        sessions.state = 'board'
+        wizard = self._publish_wizard(sessions)
+        self.assertFalse(wizard.claim_date_from or wizard.claim_date_to)
+        with self.assertRaises(UserError):
+            wizard.action_apply_state()
+        wizard.write(CLAIMS)
+        wizard.action_apply_state()
+        for session in sessions:
+            self.assertEqual((session.state, session.claim_date_from, session.claim_date_to),
+                             ('published', CLAIMS['claim_date_from'], CLAIMS['claim_date_to']))
+
+    def test_publishing_wizard_prefills_a_shared_claim_period(self):
+        sessions = self._new_session(grade_round='1') | self._new_session(grade_round='2')
+        sessions.write(dict(CLAIMS, state='board'))
+        wizard = self._publish_wizard(sessions)
+        self.assertEqual((wizard.claim_date_from, wizard.claim_date_to),
+                         (CLAIMS['claim_date_from'], CLAIMS['claim_date_to']))
+        # Different periods: none is proposed, so none silently overwrites the other.
+        sessions[0].claim_date_to += timedelta(days=1)
+        wizard = self._publish_wizard(sessions)
+        self.assertFalse(wizard.claim_date_from or wizard.claim_date_to)
+
+    def test_publish_refuses_an_ended_claim_period(self):
+        today = self.env['ems.datetime_utils'].get_local_today()
+        session = self._new_session()
+        session.write({'state': 'board', 'claim_date_from': today - timedelta(days=5),
+                       'claim_date_to': today - timedelta(days=1)})
+        with self.assertRaises(UserError):
+            session.with_user(self._head_of_studies()).write({'state': 'published'})
+        with self.assertRaises(UserError):
+            self._publish_wizard(session).action_apply_state()
+        # Its last day still counts.
+        wizard = self._publish_wizard(session)
+        wizard.claim_date_to = today
+        wizard.action_apply_state()
+        self.assertEqual(session.state, 'published')
+
+    def test_reopening_a_finalised_session_keeps_its_ended_claim_period(self):
+        # Undoing "final" must not force the claims to open again.
+        today = self.env['ems.datetime_utils'].get_local_today()
+        session = self._new_session()
+        session.write({'state': 'final', 'claim_date_from': today - timedelta(days=5),
+                       'claim_date_to': today - timedelta(days=1)})
+        self._publish_wizard(session).action_apply_state()
+        self.assertEqual(session.state, 'published')
 
     def test_publish_warning_lists_ungraded_subjects(self):
         # Issue #878: only a session with no outcome graded at all is listed (a forgotten subject),
@@ -1013,8 +1063,3 @@ class TestGradeSession(TransactionCase):
             ['student_id', 'tutorship_group_id'])
         self.assertEqual([line['student_id'][0] for line in subject_lines], [repeater.id])
         self.assertEqual(subject_lines[0]['tutorship_group_id'][0], group2.id)
-
-    def test_creation_requires_claim_period(self):
-        wizard = self.env['ems.grade_session_wizard'].create({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])]})
-        with self.assertRaises(UserError):
-            wizard.action_create_sessions()

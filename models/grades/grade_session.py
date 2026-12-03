@@ -286,9 +286,11 @@ class EmsGradeSession(models.Model):
 
     def _ems_check_state_change(self, new_state):
         """A session moves one step at a time, forwards or backwards (issue #878): open, board,
-        published, final. Publishing needs the claims period, which is when students may claim."""
+        published, final. Publishing needs the claims period, which is when students may claim, and
+        not an ended one (going back from final does not: it would force the claims open again)."""
         order = [state for state, _label in grade_state_selection]
         labels = dict(self._fields["state"]._description_selection(self.env))
+        today = self.env["ems.datetime_utils"].get_local_today()
         for session in self:
             if session.state == new_state:
                 continue
@@ -297,6 +299,9 @@ class EmsGradeSession(models.Model):
                                   session=session.display_name, state=labels[session.state], new=labels[new_state]))
             if new_state == "published" and not (session.claim_date_from and session.claim_date_to):
                 raise UserError(_("%(session)s has no claims period: set it before publishing the grades.",
+                                  session=session.display_name))
+            if new_state == "published" and order.index(session.state) < order.index(new_state) and session.claim_date_to < today:
+                raise UserError(_("The claims period of %(session)s has already ended: it must end today or later to publish the grades.",
                                   session=session.display_name))
         if new_state == "final":
             # Grade claims are answered while the grades are published (issue #879).

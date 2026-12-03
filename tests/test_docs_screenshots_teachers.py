@@ -1533,11 +1533,10 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'name': "Crea sessions d'avaluació", 'res_model': 'ems.grade_session_wizard',
             'view_mode': 'form', 'target': 'new',
             'view_id': self.env.ref('ems.view_grade_session_wizard_form').id,
-            'context': str({'default_study_ids': [fixture['study'].id],
-                            'default_claim_date_from': '2027-04-12', 'default_claim_date_to': '2027-04-16'}),
+            'context': str({'default_study_ids': [fixture['study'].id]}),
         })
         self._capture('/odoo/action-%d' % create_action.id, '.modal-content', 'evaluation-sessions-01-crear.png',
-                      login='doc_shot_hos_grades', wait_for=".modal .o_field_widget[name='claim_date_to'] input")
+                      login='doc_shot_hos_grades', wait_for=".modal .o_field_widget[name='line_ids'] .o_data_row")
 
         # Round 2 of both groups in the board stage, about to be published and announced.
         board = second_round | sessions.filtered(

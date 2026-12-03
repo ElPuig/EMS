@@ -523,26 +523,3 @@ registry.category("web_tour.tours").add("ems_minute_team_constitution", {
         },
     ],
 });
-
-// The "Previous minute" tab of a meeting being prepared (issue #912): whoever cannot read the
-// previous minute sees which one it is, but not the button that opens its PDF.
-const previousMinuteTour = (name, buttonTrigger, content) =>
-    registry.category("web_tour.tours").add(name, {
-        test: true,
-        steps: () => [
-            {
-                trigger: ".o_form_view .o_notebook a[name='previous']",
-                content: "Open the previous minute tab",
-                run: "click",
-            },
-            {
-                trigger: buttonTrigger,
-                content,
-            },
-        ],
-    });
-const PREVIOUS_PAGE = ".o_notebook .tab-pane:has(.o_field_widget[name='previous_minute_id']:contains('ACTA-'))";
-previousMinuteTour("ems_minute_previous_unreadable",
-    `${PREVIOUS_PAGE}:not(:has(button[name='action_open_previous_pdf']))`, "No button to a PDF they cannot open");
-previousMinuteTour("ems_minute_previous_readable",
-    `${PREVIOUS_PAGE}:has(button[name='action_open_previous_pdf'])`, "The button for whoever can read it");

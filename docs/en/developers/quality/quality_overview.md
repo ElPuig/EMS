@@ -624,14 +624,9 @@ agreements that already existed: they are created as their responsible people or
 
 `_ems_preload_previous` (from the scope onchange and from `create` when no previous minute is set) copies the
 previous minute's pending topics not dealt with, each once: none this minute already has, and no repetition the
-previous minute may hold. A minute with no particular scope follows on from none (issue #912). The form force-saves the readonly fields it fills (`previous_minute_id`,
+previous minute may hold. The form force-saves the readonly fields it fills (`previous_minute_id`,
 `followed_agreement_ids`, `carried_from_minute_id`): without it the web client never sent them, `create` found no
 previous minute and carried the topics a second time, and every following minute doubled them again. The upgrade
 (`migrations/18.0.0.46.0/post-migrate.py`) removes the repetitions from the minutes not approved yet; an approved
 minute is a closed record and keeps them, but carries each topic only once.
-
-Whoever writes a minute may be unable to read the previous one (a teaching team's, written by somebody who was not
-in that meeting). Its code and title are shown all the same, with `sudo`: in the form, the PDF and the call
-(`previous_name`). Opening it is only offered to whoever can read it (`can_open_previous`): the form's button, and
-the call's link, which depends on its sender.
 

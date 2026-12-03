@@ -125,7 +125,7 @@
                             <t t-if="doc.previous_minute_id">
                                 <h4>Approval of the previous minute</h4>
                                 <p>
-                                    <span t-out="doc.previous_minute_id.sudo().display_name"/>:
+                                    <span t-out="doc.previous_minute_id.display_name"/>:
                                     <strong t-out="dict(doc._fields['previous_approved']._description_selection(doc.env)).get(doc.previous_approved)"/>
                                 </p>
                                 <p t-if="doc.previous_approval_notes" t-out="doc.previous_approval_notes"/>

@@ -102,8 +102,6 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
   You can add or remove anybody by hand, and add people from outside EMS.
 - **Copying the open agreements of the previous meeting.** The **Previous minute** tab already holds the
   agreements that are not closed yet, ready to review.
-  Meetings only follow on from one another if the minute has a scope (a department, a workgroup, a group or the
-  whole centre): a minute with **no particular scope** continues no other minute.
 - **The pending topics.** Whatever the previous minute left unticked arrives loaded too. Tick **Dealt
   with** on those now resolved; the rest carry over to the next one.
 - **Numbering.** Neither the minute nor the agreements: the application issues the codes, and they run
@@ -113,8 +111,7 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
 
 Until the minute is sent for approval, **Actions → Send the call** emails everybody convened (the people in the
 attendee list) the date, time, place and modality of the meeting, its agenda and a link to the minute of
-the previous meeting, so they can read it before approving it. If you cannot read that minute yourself, the
-email only gives its name.
+the previous meeting, so they can read it before approving it.
 
 If anything changes afterwards (the date, the time, the place or the items), **Actions → Send the call
 again** sends it once more, saying it replaces the earlier one. The minute keeps the date it was last sent.

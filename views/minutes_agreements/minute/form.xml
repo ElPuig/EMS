@@ -191,7 +191,7 @@
                                 <group>
                                     <field name="previous_minute_id" readonly="1" force_save="1"/>
                                     <button name="action_open_previous_pdf" string="Open the previous minute's PDF" type="object" class="oe_link"
-                                            icon="fa-file-pdf-o" colspan="2" invisible="not can_open_previous"/>
+                                            icon="fa-file-pdf-o" colspan="2" invisible="not previous_minute_id"/>
                                 </group>
                                 <separator string="Agreements still open, carried over"/>
                                 <field name="followed_agreement_ids" widget="many2many" readonly="1" force_save="1">
@@ -288,7 +288,7 @@
                                 <group>
                                     <field name="previous_minute_id" readonly="1" force_save="1"/>
                                     <button name="action_open_previous_pdf" string="Open the previous minute's PDF" type="object" class="oe_link"
-                                            icon="fa-file-pdf-o" colspan="2" invisible="not can_open_previous"/>
+                                            icon="fa-file-pdf-o" colspan="2"/>
                                     <field name="previous_approved" widget="radio" options="{'horizontal': true}" readonly="state == 'approved'"/>
                                     <field name="previous_approval_notes" readonly="state == 'approved'" placeholder="Amendments, or why it was not approved"/>
                                 </group>

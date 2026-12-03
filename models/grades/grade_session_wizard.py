@@ -144,7 +144,6 @@ class EmsGradeSessionWizard(models.TransientModel):
 
         action = self.env["ir.actions.act_window"]._for_xml_id("ems.action_grade_session_tree")
         action["domain"] = [("id", "in", created.ids)]
-        action["context"] = {}
         left_out = len(self.line_ids - lines)
         if not (skipped or left_out):
             return action
@@ -328,5 +327,4 @@ class EmsGradeSessionStateWizard(models.TransientModel):
 
         action = self.env["ir.actions.act_window"]._for_xml_id("ems.action_grade_session_tree")
         action["domain"] = [("id", "in", sessions.ids)]
-        action["context"] = {}
         return action

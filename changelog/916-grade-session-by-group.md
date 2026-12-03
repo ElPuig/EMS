@@ -22,5 +22,8 @@
 
 # Fixes
 
+## Session list after the grade wizards:
+- After creating sessions or changing their state, the list keeps its grouping by evaluation and group instead of needing a reload.
+
 ## Creating sessions with an archived one in the selection:
 - An archived grade session no longer makes the whole creation fail; it is skipped like any other existing one.

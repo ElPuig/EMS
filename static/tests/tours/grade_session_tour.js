@@ -73,8 +73,8 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
             content: "The skipped session is reported",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view",
-            content: "On the list of the created sessions, usable",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view .o_group_header",
+            content: "On the list of the created sessions, usable and still grouped",
         },
     ],
 });

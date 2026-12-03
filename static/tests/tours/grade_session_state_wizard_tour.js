@@ -73,8 +73,8 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row",
-            content: "Redirected to the affected grade sessions",
+            trigger: ".o_list_view .o_group_header",
+            content: "Redirected to the affected grade sessions, grouped as in their menu",
         },
     ],
 });
@@ -116,8 +116,8 @@ registry.category("web_tour.tours").add("ems_grade_session_state_publish", {
             run: "click",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view",
-            content: "Published, and back on a usable list",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view .o_group_header",
+            content: "Published, and back on a usable, grouped list",
         },
     ],
 });

@@ -34,14 +34,21 @@ The sessions themselves are in **Planning and Grading → Grades → Evaluation 
 ## Creating the sessions of a round
 
 1. Open **Create grade sessions**.
-2. Choose the **Mode**: **By study** (one or more studies) or **By level** (every study of a level), and select them.
-3. **Round** is filled in for you: the next round after the last one created for those studies. The fourth one is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations), and a module nobody has pending gets no session.
-4. Fill in **Claims from** and **Claims until**: the days students may claim a grade once it is published. Both are required.
-5. Press **Create sessions**.
+2. Choose the **Mode** and select what to open: **By study**, **By level** (every study of a level) or **By group** (one or more groups, even of different studies or levels).
+3. Review the **Proposal**: one line per group, with the evaluations **Already created** and, under **Evaluation**, the one that will be created. If a group must not create it now, choose **Don't create**.
+4. Press **Create sessions**. Nothing is created until then.
 
-![Creating the sessions of a round](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
+![The proposal before creating the sessions](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
 
-EMS creates one session per group and subject with enrolled students (tutorships aside), each one filled with its students and their learning outcomes, and shows you the list of the sessions created.
+How the proposal is made:
+
+- Each group can only create its **next evaluation**, and only once the previous one is **Finalised**. Groups with an evaluation not finalised are listed in a yellow warning and get nothing.
+- If some groups of the selection already have an evaluation and others do not, it is proposed to those missing it. If all of them have it, the next one is proposed.
+- A group has an evaluation or it does not: it is not completed later with more subjects.
+
+EMS creates one session per subject of the group (tutorships aside): those with enrolled students and those of its study taught to it, even with nobody enrolled. Groups with no enrolled student are not in the proposal. The fourth evaluation is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations), and a module nobody has pending gets no session.
+
+When it ends, a message says how many groups were created and how many were left out, and you are back on the screen you were on, with your filters.
 
 ---
 
@@ -65,17 +72,18 @@ Only the Head of Studies and the administration can change them.
 | **Published** | Students and families see the grades in the portal, and the claims period is open. Only the administration can modify them. |
 | **Finalised** | The round is closed. Only the administration can modify the grades. It cannot be finalised while any grade claim is unanswered. |
 
-A session moves **one step at a time**, forwards or backwards: from Open to Board, from Board back to Open or on to Published, and so on.
+An evaluation moves **one step at a time**, forwards or backwards: from Open to Board, from Board back to Open or on to Published, and so on. The state changes **for the whole group at once**: all the subjects of a group move together.
 
 ---
 
 ## Changing the state
 
-**For the sessions you choose:** in the sessions' list, select them and use **Actions → Change state**. On a session's form, the same option is in its **Actions** menu.
+1. Open **Change grade session state**.
+2. Choose the **Mode** (**By study**, **By level** or **By group**) and select them.
+3. The evaluation is not asked: for each group the one **in progress** changes (the first not finalised; if all are, the latest, so that its finalisation can be undone). The **These evaluations will change** box lists them, group by group, with the state they are in.
+4. The **Target state** only offers the states they can move to, the next one by default. Press **Apply**.
 
-**For a whole study or level:** open **Change grade session state**, choose the studies or levels and the round.
-
-In both cases the **Target state** only offers the states the sessions can move to, the next one by default. Press **Apply**.
+Whole groups always change: the state cannot be changed from a session or from a selection in the list. When it ends, a message says how many groups changed and you are back on the screen you were on.
 
 ---
 
@@ -83,11 +91,11 @@ In both cases the **Target state** only offers the states the sessions can move 
 
 When the target state is **Published**:
 
-- The sessions need their claims period: without it, they cannot be published.
+- Fill in **Claims from** and **Claims until**: the days students may claim a grade. Both are required and the period must not have ended. If the sessions already share one, it is filled in; what you enter replaces whatever they had.
 - If any of them has **no learning outcome graded at all**, a warning lists them (a whole module may have been forgotten). You can publish them anyway.
 - Tick **Announce the publication** to email every student, and the family of the minors, that the grades are in the portal. They get one email per evaluation, with the claims period and a button to the portal; the email never carries the grades.
 
-![Publishing the selected sessions and announcing it](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
+![Publishing the evaluation of two groups and announcing it](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
 From then on, students and families see the grades in the portal's **Grades** card and can download them as a non-official PDF (see the [student portal guide](../families/manual-portal-alumne.md#checking-the-grades)).
 

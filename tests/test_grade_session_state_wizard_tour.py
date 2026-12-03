@@ -33,13 +33,13 @@ class TestGradeSessionStateWizardTour(HttpCase):
     def test_grade_session_state_wizard_apply_tour(self):
         self.assertEqual(self.grade_session.state, 'open')
 
-        self.start_tour("/odoo", "ems_grade_session_state_wizard_apply", login="tour_hos_state_wizard")
+        self.start_tour("/odoo/action-ems.action_grade_session_tree", "ems_grade_session_state_wizard_apply", login="tour_hos_state_wizard")
 
         self.assertEqual(self.grade_session.state, 'board')
 
-    def test_grade_session_state_from_list_tour(self):
-        # Issue #878: from the list's selection; the overlay used to stay forever once the wizard's
-        # dialog closed, which the tour sees as a step that never finds its trigger.
+    def test_grade_session_state_publish_tour(self):
+        self.grade_session.state = 'board'
         self.start_tour("/odoo/action-ems.action_grade_session_tree",
-                        "ems_grade_session_state_from_list", login="tour_hos_state_wizard")
-        self.assertEqual(self.grade_session.state, 'board')
+                        "ems_grade_session_state_publish", login="tour_hos_state_wizard")
+        self.assertEqual(self.grade_session.state, 'published')
+        self.assertEqual(self.grade_session.claim_date_to, date(2099, 1, 15))

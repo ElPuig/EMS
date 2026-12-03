@@ -34,14 +34,21 @@ Les sessions són a **Planificació i qualificació → Qualificacions → Avalu
 ## Crear les sessions d'una avaluació
 
 1. Obre **Crea sessions d'avaluació**.
-2. Tria el **Mode**: **Per estudi** (un o més estudis) o **Per nivell** (tots els estudis d'un nivell), i selecciona'ls.
-3. L'**Avaluació** ja surt omplerta: la següent a l'última creada per a aquests estudis. La quarta és la **segona convocatòria**: les seves sessions només inclouen, per a cada mòdul, els alumnes que no l'han aprovat a l'avaluació contínua (la 1a, la 2a i la 3a avaluació), i un mòdul que no té pendent ningú no té sessió.
-4. Omple **Reclamacions des de** i **Reclamacions fins a**: els dies en què l'alumnat pot reclamar una nota un cop publicada. Totes dues dates són obligatòries.
-5. Prem **Crea sessions**.
+2. Tria el **Mode** i selecciona què vols obrir: **Per estudi**, **Per nivell** (tots els estudis d'un nivell) o **Per grup** (un o més grups, encara que siguin d'estudis o nivells diferents).
+3. Revisa la **Proposta**: una línia per grup, amb les avaluacions **Ja creades** i, a **Avaluació**, la que es crearà. Si un grup no ha de crear-la ara, tria **No crear**.
+4. Prem **Crea sessions**. Fins aleshores no es crea res.
 
-![Crear les sessions d'una avaluació](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
+![La proposta abans de crear les sessions](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
 
-EMS crea una sessió per cada grup i mòdul amb alumnes matriculats (sense les tutories), cadascuna amb els seus alumnes i els seus resultats d'aprenentatge, i et mostra la llista de les sessions creades.
+Com es fa la proposta:
+
+- Cada grup només pot crear la seva **avaluació següent**, i només quan l'anterior està **Finalitzada**. Els grups amb una avaluació sense finalitzar surten en un avís groc i no se'ls crea res.
+- Si uns grups de la selecció ja tenen una avaluació i d'altres no, es proposa als que els falta. Si tots la tenen, es proposa la següent.
+- Un grup té una avaluació o no la té: no es completa després amb més matèries.
+
+EMS crea una sessió per cada matèria del grup (sense les tutories): les que tenen alumnes matriculats i les del seu estudi que s'hi imparteixen, encara que no hi tingui ningú matriculat. Els grups sense cap alumne matriculat no surten a la proposta. La quarta avaluació és la **segona convocatòria**: les seves sessions només inclouen, per a cada mòdul, els alumnes que no l'han aprovat a l'avaluació contínua (la 1a, la 2a i la 3a avaluació), i un mòdul que no té pendent ningú no té sessió.
+
+En acabar, un missatge diu quants grups s'han creat i quants s'han deixat de banda, i tornes a la pantalla on eres, amb els teus filtres.
 
 ---
 
@@ -65,17 +72,18 @@ Només el cap d'estudis i l'administració ho poden canviar.
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
 | **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació de nota sense resposta. |
 
-Una sessió avança **d'un en un**, endavant o enrere: d'Oberta a Junta d'avaluació, de Junta d'avaluació de nou a Oberta o a Publicada, i així successivament.
+Una avaluació avança **d'un en un**, endavant o enrere: d'Oberta a Junta d'avaluació, de Junta d'avaluació de nou a Oberta o a Publicada, i així successivament. L'estat canvia **per a tot el grup alhora**: totes les matèries d'un grup passen juntes.
 
 ---
 
 ## Canviar l'estat
 
-**Per a les sessions que triïs:** a la llista de sessions, selecciona-les i fes servir **Accions → Canviar l'estat**. A la fitxa d'una sessió, la mateixa opció és al seu menú **Accions**.
+1. Obre **Canviar l'estat de la sessió d'avaluació**.
+2. Tria el **Mode** (**Per estudi**, **Per nivell** o **Per grup**) i selecciona'ls.
+3. No cal triar l'avaluació: de cada grup es canvia la que té **en curs** (la primera sense finalitzar; si totes ho estan, l'última, per poder desfer la finalització). El requadre **Aquestes avaluacions canviaran** les llista, grup per grup, amb l'estat on són.
+4. L'**Estat destí** només ofereix els estats als quals poden passar, per defecte el següent. Prem **Aplica**.
 
-**Per a tot un estudi o nivell:** obre **Canviar l'estat de la sessió d'avaluació** i tria els estudis o nivells i l'avaluació.
-
-En tots dos casos, l'**Estat destí** només ofereix els estats als quals poden passar les sessions, per defecte el següent. Prem **Aplicar**.
+Sempre es canvien grups sencers: des d'una sessió o d'una selecció de la llista no es pot canviar l'estat. En acabar, un missatge diu quants grups han canviat i tornes a la pantalla on eres.
 
 ---
 
@@ -83,11 +91,11 @@ En tots dos casos, l'**Estat destí** només ofereix els estats als quals poden 
 
 Quan l'estat destí és **Publicada**:
 
-- Les sessions necessiten el termini de reclamacions: sense, no es poden publicar.
+- Omple **Reclamacions des de** i **Reclamacions fins a**: els dies en què l'alumnat pot reclamar una nota. Totes dues són obligatòries i el termini no pot haver acabat. Si les sessions ja en tenen un de comú, surt omplert; el que hi posis substitueix el que tinguessin.
 - Si alguna **no té cap resultat d'aprenentatge amb nota**, un avís les llista (potser s'ha oblidat un mòdul sencer). Les pots publicar igualment.
 - Marca **Anuncia la publicació** per enviar un correu a cada alumne, i a la família dels menors d'edat, per avisar que les notes ja són al portal. Reben un correu per avaluació, amb el termini de reclamacions i un botó per anar al portal; el correu mai no porta les notes.
 
-![Publicar les sessions seleccionades i anunciar-ho](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
+![Publicar l'avaluació de dos grups i anunciar-ho](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
 A partir d'aquest moment, l'alumnat i les famílies veuen les notes a la targeta **Qualificacions** del portal i les poden descarregar en un PDF no oficial (vegeu la [guia del portal de l'alumne](../families/manual-portal-alumne.md#consultar-les-notes)).
 

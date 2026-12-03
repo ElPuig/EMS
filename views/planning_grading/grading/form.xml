@@ -18,9 +18,6 @@
                     </div>
 
                     <header>
-                        <div name="ems_actions" string="Actions">
-                            <button name="action_open_state_wizard" type="object" string="Change state" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
-                        </div>
                         <field name="state" widget="statusbar" readonly="1"/>
                     </header>
 

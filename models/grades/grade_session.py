@@ -265,14 +265,6 @@ class EmsGradeSession(models.Model):
                 self.env[model].browse(line_ids).write(dict(vals))
         return True
 
-    def action_open_state_wizard(self):
-        # The form's Actions entry: an object method, so the wizard gets this record only (a
-        # type="action" button would send the pager's whole list as active_ids).
-        self.ensure_one()
-        action = self.env["ir.actions.act_window"]._for_xml_id("ems.action_grade_session_state_wizard")
-        action["context"] = {"active_model": self._name, "active_ids": self.ids}
-        return action
-
     @api.model_create_multi
     def create(self, vals_list):
         try:
@@ -284,11 +276,26 @@ class EmsGradeSession(models.Model):
     def _ems_user_manages_sessions(self):
         return self.env.user.has_group("ems.group_academic_admin") or self.env.user.has_group("ems.group_head_of_studies")
 
+    def _ems_check_whole_group(self, new_state):
+        """The state of an evaluation moves for the whole group at once (issue #916): no session
+        may leave another one of its group and round behind in the state they share. One session
+        created after the others moved on is alone in its state, so it can catch up. One search."""
+        moving = {(session.group_id.id, session.round, session.state) for session in self if session.state != new_state}
+        if not moving:
+            return
+        others = self.search([("group_id", "in", self.group_id.ids), ("round", "in", self.mapped("round"))]) - self
+        left = others.filtered(lambda session: (session.group_id.id, session.round, session.state) in moving)
+        if left:
+            raise UserError(_("The state of an evaluation changes for the whole group at once: %(groups)s would keep other subjects behind. Use \"Change grade session state\".",
+                              groups=", ".join(sorted(set(left.mapped("group_id.name"))))))
+
     def _ems_check_state_change(self, new_state):
         """A session moves one step at a time, forwards or backwards (issue #878): open, board,
-        published, final. Publishing needs the claims period, which is when students may claim."""
+        published, final. Publishing needs the claims period, which is when students may claim, and
+        not an ended one (going back from final does not: it would force the claims open again)."""
         order = [state for state, _label in grade_state_selection]
         labels = dict(self._fields["state"]._description_selection(self.env))
+        today = self.env["ems.datetime_utils"].get_local_today()
         for session in self:
             if session.state == new_state:
                 continue
@@ -297,6 +304,9 @@ class EmsGradeSession(models.Model):
                                   session=session.display_name, state=labels[session.state], new=labels[new_state]))
             if new_state == "published" and not (session.claim_date_from and session.claim_date_to):
                 raise UserError(_("%(session)s has no claims period: set it before publishing the grades.",
+                                  session=session.display_name))
+            if new_state == "published" and order.index(session.state) < order.index(new_state) and session.claim_date_to < today:
+                raise UserError(_("The claims period of %(session)s has already ended: it must end today or later to publish the grades.",
                                   session=session.display_name))
         if new_state == "final":
             # Grade claims are answered while the grades are published (issue #879).
@@ -335,6 +345,7 @@ class EmsGradeSession(models.Model):
             raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or provisional grades."))
         # The superuser (data migrations, tests building fixtures) may set any state directly.
         if "state" in vals and not self.env.su:
+            self._ems_check_whole_group(vals["state"])
             self._ems_check_state_change(vals["state"])
         if "provisional_outcome_ids" in vals:
             # A grading tick, not a management one: whoever may grade the session sets it.

@@ -20,7 +20,7 @@ The import accepts both layouts Esfera produces (the flat `Notes Flat` sheet and
 
 **The grade sessions must already exist** for that group, those modules and that evaluation. Create them first with **Create grade sessions**; without them the import has nowhere to put the grades and every line fails.
 
-**Import each evaluation into its own round, in chronological order.** The third evaluation goes into round 3 and the fourth (second sitting) into round 4. Beware of Esfera's own naming: its files say `av_2` for what we call the third evaluation and `av_3` for the fourth.
+**Import each evaluation into its own round, in chronological order.** The third evaluation goes into round 3 and the fourth (second sitting) into round 4. Beware of Esfera's own naming: its files say `av_2` for what we call the third evaluation and `av_3` for the fourth. The sessions of an evaluation can only be created once the previous one is **Finalised**: after importing one, move it to that state before creating the next.
 
 ---
 

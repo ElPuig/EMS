@@ -159,22 +159,70 @@ originally locked it).
 
 ### `ems.grade_session_wizard` / `ems.grade_session_state_wizard`
 
-Two small `TransientModel`s (`models/grades/grade_session_wizard.py`) automating what would
-otherwise be many individual session creates/state writes:
+Two `TransientModel`s (`models/grades/grade_session_wizard.py`) automating what would otherwise
+be many individual session creates/state writes. Both inherit **`ems.grade_scope_mixin`**: `mode`
+(by level, by study or by group), each with its own many2many, several values at once.
 
-- **`EmsGradeSessionWizard.action_create_sessions()`**: for every group in the selected
-  level(s)/study(ies), creates one session per subject with actual enrolled students
-  (excluding tutorship subjects — never graded), skipping any that already exist for the
-  chosen round, deriving the teacher via `EmsGradeSession._derive_teacher()` (the active
-  `ems.teaching` entry, falling back to the group's tutor). Head of Studies or admin only;
-  the round is computed and the claims period required (see the lifecycle section below).
+| Mode | Groups to create for (`_target_groups`) | Sessions in scope (`_session_scope_domain`) |
+|---|---|---|
+| level / study | the active groups of those studies | `group_id.study_id`, so an archived group's sessions count too |
+| group | the chosen groups (main groups only) | `group_id` |
+
+By group (issue #916) is what lets the evaluations be opened in batches, on different days, mixing
+levels and studies. Reinforcement groups are not offered: they have no study.
+
+**Nothing is created before the proposal is seen** (issue #916): choosing the scope fills one
+`ems.grade_session_wizard.line` per group with something to grade, in the same window. Each line
+shows the group, what is already created per evaluation, and one dropdown:
+the evaluation to create, or "Don't create".
+
+```mermaid
+flowchart TD
+    S["scope: level, study or group"] --> G["_group_data(groups), three queries:\nsubjects enrolled + taught to the group\n(tutorships aside) and existing sessions,\narchived ones included"]
+    G --> B{"some group behind the\nhighest existing round?"}
+    B -- yes --> B1["batch = highest"]
+    B -- no --> B2["batch = highest + 1\n(up to the second sitting)"]
+    B1 --> L{"line: group already at the batch,\nor with an evaluation not finalised?"}
+    B2 --> L
+    L -- yes --> SK["Don't create"]
+    L -- no --> R["group's last + 1"]
+    SK --> U["the Head of Studies reviews\nand leaves out any line"]
+    R --> U
+    U --> C["create one session per subject of every\nline not left out; notify groups created and left out"]
+```
+
+- **A group has an evaluation or it does not.** It only gets its next one, never jumping over one,
+  and **not before every earlier one is finalised** (`action_create_sessions()` checks it again;
+  archived sessions count as existing but not as unfinished). So a line offers "Don't create" and,
+  at most, that next evaluation (`allowed_actions`, `ems_selection_allowed` widget). Nothing is ever
+  added to an evaluation already created. Lines cannot be added or deleted; changing the scope
+  rebuilds the proposal. `blocked_warning` lists the groups held back by an unfinished one.
+- The batch is one same evaluation for the whole scope: a group that already reached it is left out,
+  a group left behind gets its own next one.
+- **Subjects of a group:** those with students enrolled, plus those of its study taught to it
+  (`ems.teaching`), which get a session with no student. A group with no enrollment at all gets
+  nothing. A student enrolled later joins the open session (`_ems_sync_grade_session_add`), and the
+  following evaluations. The second sitting keeps only the modules somebody sits.
+- **`action_create_sessions()`** creates the sessions, with the teacher from
+  `EmsGradeSession._derive_teacher()` (the active `ems.teaching` entry, else the group's tutor).
+  Head of Studies or admin only. No claims period is asked here: it is set when publishing.
+- Both wizards end the same way (`_ems_notify_and_reload`): a notification of what was done, and a
+  `soft_reload` of the screen they were opened from, which keeps the user's filters and grouping. The
+  notification counts groups, the unit an evaluation is opened and moved in, never sessions.
+- Cost on the dev database (57 main groups, 4,755 enrolments; `odoo shell`, rolled back,
+  2026-12-03): the proposal for every study takes 36-69 ms / 28 queries cold and 22 ms / 8 queries
+  warm; its queries do not grow with the groups. Creating one study's round (8 groups, 60 sessions)
+  takes 3.1 s, and every other group (25) 9.5 s: about 38 queries per session, those of the session
+  and its grade lines themselves. The state wizard computes in 7-17 ms (10 queries at most);
+  applying a state takes 0.7 s for one study and 1.4 s for all of them.
 - **`EmsGradeSessionStateWizard.action_apply_state()`**: bulk `state` transition, one step
-  at a time, on the selected sessions (from the list or a session's Actions) or on every
-  session of the chosen scope and round (from the menu), with the optional publication
-  announcement.
-
-Both share a `_target_studies()` helper (level-mode resolves to that level's studies) and
-raise `UserError` if the scope/round selection matches nothing.
+  at a time, from the menu, on the chosen levels, studies or groups, with the optional publication
+  announcement. The evaluation is not asked: each group has one in progress, the earliest with a
+  session not finalised, else the latest one, so its finalisation can be undone
+  (`_target_sessions()`). `summary` lists what will change before applying. It raises `UserError` if the chosen scope has no sessions. To publish it
+  also asks for the claims period (`claim_date_from`/`claim_date_to`, required) and writes it on
+  those sessions before changing their state. The two dates come filled in when every target
+  session already shares one period, and empty otherwise.
 
 ## Fixed in this pass (2026-07-28)
 
@@ -227,12 +275,12 @@ stateDiagram-v2
 | Requirement | Design |
 |---|---|
 | New state | `published` between `board` and `final` (`grade_state_selection`). `can_edit` is `False` except for an administrator; an accepted [grade claim](grade_claim.md) writes its one grade. |
-| State changes | One step at a time, forwards or backwards (`_ems_check_state_change`, enforced in `write()` except for the superuser). Publishing needs the claims period, and finalising needs every [grade claim](grade_claim.md) answered. The state wizard only offers the states every target session can reach (`allowed_states`, read by the `ems_selection_allowed` widget), the next one by default. |
+| State changes | One step at a time, forwards or backwards (`_ems_check_state_change`, enforced in `write()` except for the superuser). Publishing needs the claims period, and one that has not ended yet when coming from the board (not when going back from final, which would force the claims open again); finalising needs every [grade claim](grade_claim.md) answered. The state wizard only offers the states every target session can reach (`allowed_states`, read by the `ems_selection_allowed` widget), the next one by default. |
 | Publish warning | `ems.grade_session_state_wizard.publish_warning`: sessions with no outcome graded at all (a whole subject forgotten), convalidated students aside, from `_ems_empty_grades_summary()` (two queries). Not sessions with only some outcomes empty, the usual state of a term. A warning, not a block. |
-| Claims period | `claim_date_from` / `claim_date_to` (Date) on the session, required by the creation wizard (form and `action_create_sessions()`, not NOT NULL: old wizard rows), editable on the form and in bulk from the list (`multi_edit`); `from <= to` constraint. |
+| Claims period | `claim_date_from` / `claim_date_to` (Date) on the session, empty on creation, asked by the state wizard when publishing, editable on the form and in bulk from the list (`multi_edit`); `from <= to` constraint. |
 | Who manages sessions | `ems.group_head_of_studies` (and the administrator), `MANAGED_FIELDS` in `write()`, `can_manage` for the views: create sessions (the wizard writes with `sudo()` after checking it), change states, set the claims period and the provisional switch. A rule gives the Head of Studies write access to every session; the grades stay with the line rules. |
-| State changes from the list (#354) | The state wizard, bound to the list (`action_grade_session_state_wizard_selection`); the form's Actions dropdown runs it on its record (`action_open_state_wizard`). From the menu it keeps acting on a level or study and round. |
-| Rounds (#354) | Not asked: the creation wizard computes the round after the highest existing one in its scope. Round `4` is the second sitting, the last one: only the students who have not passed the module in the continuous evaluation (rounds 1-3), with the passed outcomes carried over and the failed ones unscored; a module nobody has pending gets no session (issue #881). |
+| Whole group at once | The state of an evaluation moves for a group and round as a whole: there is no state action on a session or on a list selection, and `write()` refuses to leave a session of that group and round behind in the state they shared (`_ems_check_whole_group`, one search; the superuser is not checked). A session created after the others moved on is alone in its state: when the states are too far apart the wizard offers the next state of the ones behind, and writes only those not more than one step ahead of it. |
+| Rounds (#354, #916) | The creation wizard proposes one per group from what already exists and it can be changed (see the wizards above). Round `4` is the second sitting, the last one: only the students who have not passed the module in the continuous evaluation (rounds 1-3), with the passed outcomes carried over and the failed ones unscored; a module nobody has pending gets no session (issue #881). |
 | Provisional outcomes (#314) | `allow_provisional` on the session (default on); `is_provisional` on `ems.grade_outcome_line`, refused when the session doesn't allow it, cleared with the grade. In the grids, typed as `6*` or `6p` (`static/src/js/backend/grade_input.js`, shared by both grids), or by ticking an outcome's column in the session's grid: the tick is kept on the session (`provisional_outcome_ids`, set by whoever may grade it) and every grade entered later in that outcome is provisional too, whatever was typed (enforced in the line's `write()`, so the tutors' view follows it; an official import does not). |
 | Who edits a line | `can_edit` mirrors the line rules: open, the session's teacher and the group's tutor scope; board, the group's tutor scope. The tutor who follows the student (`student_id.tutor_id`) may edit that student's lines in open and board too (`_ems_check_can_edit(student)`), whatever group the session is; the line rules let them read and write those lines. |
 | Tutors' view | Students by their tutor (`student_id.tutor_id`), grouped by their tutorship group, with every subject they take in open/board sessions of any group. Filters on the stored `session_state` of the subject line: a search through `grade_session_id.state` would apply the session's rules and drop the other groups' sessions. |

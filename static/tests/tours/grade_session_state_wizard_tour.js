@@ -2,16 +2,34 @@
 
 import { registry } from "@web/core/registry";
 
-// ems.grade_session_state_wizard: bulk state transition (open -> board/final) by level or
-// study. Its sibling ems.grade_session_wizard already has a shallow smoke test
+// ems.grade_session_state_wizard: bulk state transition (open -> board/final) by level,
+// study or group. Its sibling ems.grade_session_wizard already has a shallow smoke test
 // (grade_session_tour.js), but neither wizard's widget="radio" mode field had ever actually
 // been clicked/switched in a real browser - this tour does that (default 'study' mode ->
-// 'level' mode, revealing level_ids and hiding study_ids) and drives the whole flow through
+// 'level' mode, revealing level_ids and hiding study_ids, then 'group' mode) and drives the whole flow through
 // to a real state change, verified against the DB afterward.
 registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_state_wizard",
+    url: "/odoo/action-ems.action_grade_session_tree",
     steps: () => [
+        {
+            // The user's own search, which must survive the wizard.
+            trigger: ".o_searchview_input",
+            content: "Search the tour's group",
+            run: "edit TGSSW",
+        },
+        { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
+        { trigger: ".o_searchview_facet:contains('TGSSW')", content: "The search is applied" },
+        {
+            trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
+            content: "Open the Grades menu",
+            run: "click",
+        },
+        {
+            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_state_wizard']",
+            content: "Open the wizard from its menu",
+            run: "click",
+        },
         {
             trigger: ".o_form_view .o_field_widget[name='mode'] input[type='radio']:checked",
             content: "Wizard loaded, 'By study' selected by default",
@@ -43,6 +61,25 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
             content: "Level tag added",
         },
         {
+            trigger: ".o_field_widget[name='mode'] input[type='radio'][data-value='group']",
+            content: "Switch to 'By group' mode (issue #916)",
+            run: "click",
+        },
+        {
+            trigger: ".o_field_widget[name='group_ids'] input",
+            content: "Pick the seeded group",
+            run: "edit TGSSW",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-item:contains('TGSSW')",
+            content: "Select it from the dropdown",
+            run: "click",
+        },
+        {
+            trigger: ".o_field_widget[name='group_ids'] .o_tag",
+            content: "Group tag added",
+        },
+        {
             trigger: ".modal footer button[name='action_apply_state']",
             // This is a target="new" dialog (action_grade_session_state_wizard) - the
             // <footer> from the form's arch ends up a sibling of .o_form_view inside
@@ -54,58 +91,77 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row",
-            content: "Redirected to the affected grade sessions",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSSW')",
+            content: "Back where the wizard was opened, with the search kept",
+        },
+        {
+            trigger: ".o_list_view .o_group_header",
+            content: "Same screen, grouped as before",
         },
     ],
 });
 
-// Issue #878: the same wizard on the sessions selected in the list (Actions > Change state). The
+// Publishing, from the menu on a whole group: the claims period is asked here (issue #916). The
 // last step also proves the screen is usable again: while the overlay is up, no trigger matches.
-registry.category("web_tour.tours").add("ems_grade_session_state_from_list", {
+registry.category("web_tour.tours").add("ems_grade_session_state_publish", {
     test: true,
     steps: () => [
         {
-            // The action groups by round and group by default: drop the grouping to get plain rows.
-            trigger: ".o_searchview_facet .o_facet_remove",
-            content: "Remove the default grouping",
-            run: "click",
-        },
-        {
-            // Only this tour's group (the database may hold many other sessions).
+            // The user's own search, which must survive the wizard.
             trigger: ".o_searchview_input",
             content: "Search the tour's group",
             run: "edit TGSSW",
         },
         { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
+        { trigger: ".o_searchview_facet:contains('TGSSW')", content: "The search is applied" },
         {
-            trigger: ".o_list_view .o_data_row:contains('TGSSW') .o_list_record_selector input",
-            content: "Select the session",
+            trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
+            content: "Open the Grades menu",
             run: "click",
         },
         {
-            trigger: ".o_control_panel .o_cp_action_menus button",
-            content: "Open the Actions menu",
+            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_state_wizard']",
+            content: "Open the wizard from its menu",
             run: "click",
         },
         {
-            trigger: ".o-dropdown--menu .o-dropdown-item:contains('Change state')",
-            content: "Change state",
+            trigger: ".o_field_widget[name='mode'] input[type='radio'][data-value='group']",
+            content: "By group",
             run: "click",
         },
         {
-            trigger: ".modal .o_form_view .o_field_widget[name='target_state']",
-            content: "Only the target state is asked: it acts on the selection",
+            trigger: ".o_field_widget[name='group_ids'] input",
+            content: "Pick the seeded group",
+            run: "edit TGSSW",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-item:contains('TGSSW')",
+            content: "Select it from the dropdown",
+            run: "click",
+        },
+        {
+            // Its sessions are in the board: publishing is proposed, with its claims period.
+            trigger: ".modal .o_field_widget[name='claim_date_from'].o_required_modifier input",
+            content: "Claims from",
+            run: "edit 01/10/2099",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='claim_date_to'] input",
+            content: "Claims until",
+            run: "edit 01/15/2099",
         },
         {
             trigger: ".modal footer button[name='action_apply_state']",
-            content: "Apply (board, the default)",
+            content: "Publish",
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row:contains('TGSSW')",
-            content: "Back on the list, usable again",
-            run: "click",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSSW')",
+            content: "Published, and back where the wizard was opened",
+        },
+        {
+            trigger: ".o_list_view .o_group_header",
+            content: "Same screen, grouped as before",
         },
     ],
 });

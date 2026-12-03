@@ -34,14 +34,21 @@ Las sesiones están en **Planificación y calificación → Calificaciones → E
 ## Crear las sesiones de una evaluación
 
 1. Abre **Crear sesiones de evaluación**.
-2. Elige el **Modo**: **Por estudio** (uno o más estudios) o **Por nivel** (todos los estudios de un nivel), y selecciónalos.
-3. La **Evaluación** ya aparece rellenada: la siguiente a la última creada para esos estudios. La cuarta es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación), y un módulo que no tiene pendiente nadie no tiene sesión.
-4. Rellena **Reclamaciones desde** y **Reclamaciones hasta**: los días en que el alumnado puede reclamar una nota una vez publicada. Las dos fechas son obligatorias.
-5. Pulsa **Crear sesiones**.
+2. Elige el **Modo** y selecciona qué quieres abrir: **Por estudio**, **Por nivel** (todos los estudios de un nivel) o **Por grupo** (uno o más grupos, aunque sean de estudios o niveles distintos).
+3. Revisa la **Propuesta**: una línea por grupo, con las evaluaciones **Ya creadas** y, en **Evaluación**, la que se creará. Si un grupo no debe crearla ahora, elige **No crear**.
+4. Pulsa **Crear sesiones**. Hasta entonces no se crea nada.
 
-![Crear las sesiones de una evaluación](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
+![La propuesta antes de crear las sesiones](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
 
-EMS crea una sesión por cada grupo y módulo con alumnos matriculados (sin las tutorías), cada una con sus alumnos y sus resultados de aprendizaje, y te muestra la lista de las sesiones creadas.
+Cómo se hace la propuesta:
+
+- Cada grupo solo puede crear su **evaluación siguiente**, y solo cuando la anterior está **Finalizada**. Los grupos con una evaluación sin finalizar salen en un aviso amarillo y no se les crea nada.
+- Si unos grupos de la selección ya tienen una evaluación y otros no, se propone a los que les falta. Si todos la tienen, se propone la siguiente.
+- Un grupo tiene una evaluación o no la tiene: no se completa después con más materias.
+
+EMS crea una sesión por cada materia del grupo (sin las tutorías): las que tienen alumnos matriculados y las de su estudio que se imparten en él, aunque no tenga a nadie matriculado. Los grupos sin ningún alumno matriculado no salen en la propuesta. La cuarta evaluación es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación), y un módulo que no tiene pendiente nadie no tiene sesión.
+
+Al terminar, un mensaje dice cuántos grupos se han creado y cuántos se han dejado fuera, y vuelves a la pantalla donde estabas, con tus filtros.
 
 ---
 
@@ -65,17 +72,18 @@ Solo el jefe de estudios y la administración lo pueden cambiar.
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede modificar la administración. |
 | **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación de nota sin respuesta. |
 
-Una sesión avanza **de uno en uno**, hacia delante o hacia atrás: de Abierta a Junta de evaluación, de Junta de evaluación de nuevo a Abierta o a Publicada, y así sucesivamente.
+Una evaluación avanza **de uno en uno**, hacia delante o hacia atrás: de Abierta a Junta de evaluación, de Junta de evaluación de nuevo a Abierta o a Publicada, y así sucesivamente. El estado cambia **para todo el grupo a la vez**: todas las materias de un grupo pasan juntas.
 
 ---
 
 ## Cambiar el estado
 
-**Para las sesiones que elijas:** en la lista de sesiones, selecciónalas y usa **Acciones → Cambiar el estado**. En la ficha de una sesión, la misma opción está en su menú **Acciones**.
+1. Abre **Cambiar el estado de la sesión de evaluación**.
+2. Elige el **Modo** (**Por estudio**, **Por nivel** o **Por grupo**) y selecciónalos.
+3. No hace falta elegir la evaluación: de cada grupo se cambia la que tiene **en curso** (la primera sin finalizar; si todas lo están, la última, para poder deshacer la finalización). El recuadro **Estas evaluaciones cambiarán** las lista, grupo por grupo, con el estado en el que están.
+4. El **Estado destino** solo ofrece los estados a los que pueden pasar, por defecto el siguiente. Pulsa **Aplica**.
 
-**Para todo un estudio o nivel:** abre **Cambiar el estado de la sesión de evaluación** y elige los estudios o niveles y la evaluación.
-
-En los dos casos, el **Estado destino** solo ofrece los estados a los que pueden pasar las sesiones, por defecto el siguiente. Pulsa **Aplicar**.
+Siempre se cambian grupos enteros: desde una sesión o desde una selección de la lista no se puede cambiar el estado. Al terminar, un mensaje dice cuántos grupos han cambiado y vuelves a la pantalla donde estabas.
 
 ---
 
@@ -83,11 +91,11 @@ En los dos casos, el **Estado destino** solo ofrece los estados a los que pueden
 
 Cuando el estado destino es **Publicada**:
 
-- Las sesiones necesitan el plazo de reclamaciones: sin él, no se pueden publicar.
+- Rellena **Reclamaciones desde** y **Reclamaciones hasta**: los días en que el alumnado puede reclamar una nota. Las dos son obligatorias y el plazo no puede haber terminado. Si las sesiones ya tienen uno común, aparece rellenado; lo que pongas sustituye al que tuvieran.
 - Si alguna **no tiene ningún resultado de aprendizaje con nota**, un aviso las lista (quizá se ha olvidado un módulo entero). Puedes publicarlas igualmente.
 - Marca **Anunciar la publicación** para enviar un correo a cada alumno, y a la familia de los menores de edad, avisando de que las notas ya están en el portal. Reciben un correo por evaluación, con el plazo de reclamaciones y un botón para ir al portal; el correo nunca lleva las notas.
 
-![Publicar las sesiones seleccionadas y anunciarlo](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
+![Publicar la evaluación de dos grupos y anunciarlo](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
 A partir de ese momento, el alumnado y las familias ven las notas en la tarjeta **Calificaciones** del portal y las pueden descargar en un PDF no oficial (véase la [guía del portal del alumno](../families/manual-portal-alumne.md#consultar-las-notas)).
 

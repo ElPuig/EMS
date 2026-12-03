@@ -1,25 +1,19 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
-from odoo.exceptions import UserError, ValidationError
+from odoo import Command, api, fields, models, _
+from odoo.exceptions import UserError
 from .grade_session import SECOND_SITTING, grade_round_selection, grade_state_selection
 
-class EmsGradeSessionWizard(models.TransientModel):
-    _name = "ems.grade_session_wizard"
-    _description = "Grade session wizard: bulk creation of grade sessions by level or study."
+class EmsGradeScopeMixin(models.AbstractModel):
+    _name = "ems.grade_scope_mixin"
+    _description = "Grade wizard scope: the sessions of some levels, studies or groups."
 
-    mode = fields.Selection(string="Mode", selection=[("level", "By level"), ("study", "By study")], default="study", required=True)
+    mode = fields.Selection(string="Mode", selection=[("level", "By level"), ("study", "By study"), ("group", "By group")],
+                            default="study", required=True)
     level_ids = fields.Many2many(string="Levels", comodel_name="ems.level")
     study_ids = fields.Many2many(string="Studies", comodel_name="ems.study")
-    # Not asked (issue #354): the round following the highest one already existing within the
-    # selected scope, shown read-only. Still writable so a caller (or a test) can force one.
-    # Not required at the database level: it depends on the studies, a many2many that is only
-    # written after the wizard's row is inserted.
-    round = fields.Selection(string="Round", selection=grade_round_selection, compute="_compute_round", store=True, readonly=False)
-    # Required by the form and by action_create_sessions(), not by the database: a NOT NULL would
-    # fail on the wizard rows left from before this field existed.
-    claim_date_from = fields.Date(string="Claims from")
-    claim_date_to = fields.Date(string="Claims until")
+    # Main groups only (issue #916): a reinforcement group has no study, so no curriculum to grade.
+    group_ids = fields.Many2many(string="Groups", comodel_name="ems.group", domain="[('group_type', '=', 'main')]")
 
     def _target_studies(self):
         self.ensure_one()
@@ -27,124 +21,250 @@ class EmsGradeSessionWizard(models.TransientModel):
             return self.env["ems.study"].search([("level_id", "in", self.level_ids.ids)])
         return self.study_ids
 
-    @api.depends("mode", "level_ids", "study_ids")
-    def _compute_round(self):
-        last_round = int(grade_round_selection[-1][0])
+    def _target_groups(self):
+        self.ensure_one()
+        if self.mode == "group":
+            return self.group_ids
+        return self.env["ems.group"].search([("study_id", "in", self._target_studies().ids)])
+
+    def _session_scope_domain(self):
+        """Domain of the sessions in scope, empty while nothing is chosen. By level or study it goes
+        through the session's study, so the sessions of an archived group are not left out."""
+        self.ensure_one()
+        if self.mode == "group":
+            return [("group_id", "in", self.group_ids.ids)] if self.group_ids else []
+        studies = self._target_studies()
+        return [("group_id.study_id", "in", studies.ids)] if studies else []
+
+    def _ems_notify_and_reload(self, message, kind="success"):
+        """Close the wizard, say what was done and reload the screen it was opened from, which
+        keeps the user's own filters and grouping (issue #916)."""
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {"type": kind, "message": message,
+                       "next": {"type": "ir.actions.client", "tag": "soft_reload"}},
+        }
+
+
+def _evaluation_labels(env, evaluations):
+    """{round number: states of its sessions} as text, e.g. "1a (Finalised), 2a (Open)"."""
+    session_fields = env["ems.grade_session"]._fields
+    rounds = dict(session_fields["round"]._description_selection(env))
+    state_labels = session_fields["state"]._description_selection(env)
+    return ", ".join(f"{rounds[str(number)]} ({', '.join(label for state, label in state_labels if state in states)})"
+                     for number, states in sorted(evaluations.items()))
+
+
+# A proposal line left out of the creation.
+SKIP = "skip"
+
+
+class EmsGradeSessionWizard(models.TransientModel):
+    _name = "ems.grade_session_wizard"
+    _inherit = ["ems.grade_scope_mixin"]
+    _description = "Grade session wizard: bulk creation of grade sessions by level, study or group."
+
+    # The proposal shown before creating anything (issue #916): one line per group of the scope,
+    # each with the evaluation to create for it, or none.
+    line_ids = fields.One2many(string="Proposal", comodel_name="ems.grade_session_wizard_line", inverse_name="wizard_id",
+                               compute="_compute_line_ids", store=True, readonly=False)
+    blocked_warning = fields.Text(string="Evaluations not finalised", compute="_compute_blocked_warning",
+                                  help="Groups that get nothing until their evaluation is finalised.")
+
+    @api.depends("mode", "level_ids", "study_ids", "group_ids")
+    def _compute_line_ids(self):
+        last_round = len(grade_round_selection)
         for wizard in self:
-            studies = wizard._target_studies()
-            max_round = 0
-            if studies:
-                # One grouped query instead of reading every session of the scope.
-                rounds = self.env["ems.grade_session"]._read_group(
-                    [("group_id.study_id", "in", studies.ids)], groupby=["round"])
-                max_round = max((int(session_round) for session_round, in rounds), default=0)
-            wizard.round = str(min(max_round + 1, last_round))
+            data = self.env["ems.grade_session_wizard_line"]._group_data(wizard._target_groups())
+            # The evaluation of this batch: the highest existing one while some group of the scope
+            # has none of its sessions, otherwise the next one.
+            highest = max((group_data["last"] for group_data in data.values()), default=0)
+            pending = any(group_data["last"] < highest for group_data in data.values())
+            batch = highest if highest and pending else min(highest + 1, last_round)
+            commands = [Command.clear()]
+            for group, group_data in sorted(data.items(), key=lambda item: item[0].name or ""):
+                # A group has an evaluation or it does not: it only gets its next one, never
+                # jumping over one, and not while another is unfinished.
+                if group_data["last"] >= batch or group_data["unfinished"]:
+                    action = SKIP
+                else:
+                    action = str(group_data["last"] + 1)
+                commands.append(Command.create({"group_id": group.id, "action": action}))
+            wizard.line_ids = commands
+
+    @api.depends("line_ids.unfinished_evaluations")
+    def _compute_blocked_warning(self):
+        for wizard in self:
+            wizard.blocked_warning = "\n".join(
+                f"{line.group_id.name}: {line.unfinished_evaluations}"
+                for line in wizard.line_ids if line.unfinished_evaluations) or False
 
     def action_create_sessions(self):
         self.ensure_one()
         if not self.env["ems.grade_session"]._ems_user_manages_sessions():
             raise UserError(_("Only the Head of Studies or an administrator can create evaluation sessions."))
-        studies = self._target_studies()
-        if not studies:
-            raise UserError(_("Please select at least one level or study."))
-        if not (self.claim_date_from and self.claim_date_to):
-            raise UserError(_("Please set the claims period of the new sessions."))
+        if not self._session_scope_domain():
+            raise UserError(_("Please select at least one level, study or group."))
+        lines = self.line_ids.filtered(lambda line: line.action != SKIP)
+        if self.line_ids and not lines:
+            raise UserError(_("Every group is marked as not to be created."))
 
         # sudo: the Head of Studies manages the sessions but has no rights on the grade lines
         # fill_students() creates (checked just above).
         session_model = self.env["ems.grade_session"].sudo()
         created = session_model
-        skipped = 0
-        for study in studies:
-            for group in self.env["ems.group"].search([("study_id", "=", study.id)]):
-                # Only subjects with enrolled students in this group, excluding tutorships (not graded).
-                subjects = self.env["ems.enrollment"].search([
-                    ("group_id", "=", group.id),
-                ]).mapped("subject_id").filtered(lambda subject: not subject.is_tutorship)
-                for subject in subjects:
-                    if session_model.search_count([
-                        ("group_id", "=", group.id),
-                        ("subject_id", "=", subject.id),
-                        ("round", "=", self.round),
-                    ]):
-                        skipped += 1
-                        continue
-                    session = session_model.create({
-                        "group_id": group.id,
-                        "subject_id": subject.id,
-                        "round": self.round,
-                        "claim_date_from": self.claim_date_from,
-                        "claim_date_to": self.claim_date_to,
-                        "teacher_id": session_model._derive_teacher(group, subject).id,
-                    })
-                    session.fill_students()
-                    if self.round == SECOND_SITTING and not session.grade_subject_line_ids:
-                        # Every student passed the module in the continuous evaluation: nobody sits it.
-                        session.unlink()
-                        continue
-                    created += session
+        data = lines._group_data(lines.group_id)
+        for line in lines:
+            group, group_data = line.group_id, data.get(line.group_id)
+            if not group_data:
+                continue
+            # Checked again here: the sessions may have changed since the proposal was made.
+            if group_data["unfinished"]:
+                raise UserError(_("%(group)s still has an evaluation not finalised: finalise it before creating the next one.",
+                                  group=group.name))
+            if int(line.action) != group_data["last"] + 1:
+                raise UserError(_("%(group)s can only get its next evaluation.", group=group.name))
+            for subject in sorted(group_data["subjects"], key=lambda subject: subject.id):
+                session = session_model.create({
+                    "group_id": group.id,
+                    "subject_id": subject.id,
+                    "round": line.action,
+                    "teacher_id": session_model._derive_teacher(group, subject).id,
+                })
+                session.fill_students()
+                if line.action == SECOND_SITTING and not session.grade_subject_line_ids:
+                    # Every student passed the module in the continuous evaluation: nobody sits it.
+                    session.unlink()
+                    continue
+                created += session
 
         if not created:
-            raise UserError(_("No grade sessions were created (they may already exist for the selected round, or the groups have no enrolled subjects)."))
+            raise UserError(_("No grade sessions were created: the chosen groups have no students enrolled, or no student has anything to be evaluated on."))
 
-        action = self.env["ir.actions.act_window"]._for_xml_id("ems.action_grade_session_tree")
-        action["domain"] = [("id", "in", created.ids)]
-        action["context"] = {}
-        return action
+        # Counted in groups: an evaluation is opened and moved for a whole group, never by subject.
+        left_out = len(self.line_ids - lines)
+        return self._ems_notify_and_reload(
+            _("Groups created: %(created)s. Groups left out: %(left_out)s.",
+              created=len(created.group_id), left_out=left_out),
+            "warning" if left_out else "success")
 
-    @api.constrains("claim_date_from", "claim_date_to")
-    def _check_claim_dates(self):
-        for wizard in self:
-            if wizard.claim_date_from and wizard.claim_date_to and wizard.claim_date_from > wizard.claim_date_to:
-                raise ValidationError(_("The claims period cannot end before it starts."))
+
+class EmsGradeSessionWizardLine(models.TransientModel):
+    _name = "ems.grade_session_wizard_line"
+    _description = "Grade session wizard line: the evaluation to create for one group."
+
+    wizard_id = fields.Many2one(comodel_name="ems.grade_session_wizard", required=True, ondelete="cascade")
+    group_id = fields.Many2one(string="Group", comodel_name="ems.group", required=True, ondelete="cascade")
+    action = fields.Selection(string="Evaluation", selection=[(SKIP, "Don't create")] + grade_round_selection, required=True)
+    allowed_actions = fields.Char(string="Allowed evaluations", compute="_compute_group_summary",
+                                  help="Comma-separated options: creating nothing and, once every evaluation of the group is finalised, the next one.")
+    existing = fields.Char(string="Already created", compute="_compute_group_summary")
+    unfinished_evaluations = fields.Char(string="Evaluations not finalised", compute="_compute_group_summary")
+
+    @api.model
+    def _group_data(self, groups):
+        """{group: {subjects, rounds: {round: states}, last, unfinished: rounds}} of the groups with
+        students enrolled. Their subjects (tutorships aside) are those enrolled plus those of their
+        study taught to them, which get a session even with no student. Archived sessions count as
+        existing, since they still hold their place (UNIQUE group, subject, round), but not as
+        unfinished: they cannot be moved any more. Three queries."""
+        data = {}
+        for group, subject in self.env["ems.enrollment"]._read_group(
+                [("group_id", "in", groups.ids), ("subject_id.is_tutorship", "=", False)],
+                groupby=["group_id", "subject_id"]):
+            data.setdefault(group, {"subjects": set(), "rounds": {}, "last": 0, "unfinished": set()})["subjects"].add(subject)
+        group_ids = [group.id for group in data]
+        for group, subject in self.env["ems.teaching"]._read_group(
+                [("group_id", "in", group_ids), ("subject_id.is_tutorship", "=", False)],
+                groupby=["group_id", "subject_id"]):
+            if group.study_id in subject.study_ids:
+                data[group]["subjects"].add(subject)
+        for group, session_round, state, active in self.env["ems.grade_session"].with_context(active_test=False)._read_group(
+                [("group_id", "in", group_ids)], groupby=["group_id", "round", "state", "active"]):
+            number = int(session_round)
+            data[group]["rounds"].setdefault(number, set()).add(state)
+            data[group]["last"] = max(data[group]["last"], number)
+            if active and state != "final":
+                data[group]["unfinished"].add(number)
+        return data
+
+    @api.depends("group_id")
+    def _compute_group_summary(self):
+        data = self._group_data(self.group_id)
+        for line in self:
+            group_data = data.get(line.group_id._origin, {"rounds": {}, "last": 0, "unfinished": set()})
+            line.existing = _evaluation_labels(self.env, group_data["rounds"]) or False
+            line.unfinished_evaluations = _evaluation_labels(
+                self.env, {number: group_data["rounds"][number] for number in group_data["unfinished"]}) or False
+            allowed = [SKIP]
+            if not group_data["unfinished"] and group_data["last"] < len(grade_round_selection):
+                allowed.append(str(group_data["last"] + 1))
+            line.allowed_actions = ",".join(allowed)
 
 
 class EmsGradeSessionStateWizard(models.TransientModel):
     _name = "ems.grade_session_state_wizard"
-    _description = "Grade session state wizard: state transition of the selected sessions, or of a whole level or study."
+    _inherit = ["ems.grade_scope_mixin"]
+    _description = "Grade session state wizard: state transition of the sessions of whole levels, studies or groups."
 
-    mode = fields.Selection(string="Mode", selection=[("level", "By level"), ("study", "By study")], default="study", required=True)
-    level_ids = fields.Many2many(string="Levels", comodel_name="ems.level")
-    study_ids = fields.Many2many(string="Studies", comodel_name="ems.study")
-    round = fields.Selection(string="Round", selection=grade_round_selection, default="1", required=True)
     target_state = fields.Selection(string="Target state", selection=grade_state_selection,
                                     compute="_compute_target_state", store=True, readonly=False)
     allowed_states = fields.Char(string="Allowed states", compute="_compute_allowed_states",
                                  help="Comma-separated states every target session can move to (the dropdown's options).")
-    from_selection = fields.Boolean(default=lambda self: bool(self._selected_sessions()))
     announce = fields.Boolean(string="Announce the publication",
                               help="Email every student, and their family while a minor, that the grades are in the portal. The email carries no grades.")
+    # The evaluation is not asked: each group has one in progress (issue #916). Shown instead.
+    summary = fields.Text(string="Evaluations to change", compute="_compute_summary")
     publish_warning = fields.Text(string="Ungraded subjects", compute="_compute_publish_warning",
                                   help="Sessions about to be published with no outcome graded at all.")
-
-    def _target_studies(self):
-        self.ensure_one()
-        if self.mode == "level":
-            return self.env["ems.study"].search([("level_id", "in", self.level_ids.ids)])
-        return self.study_ids
-
-    def _selected_sessions(self):
-        # Launched from the sessions' list (issue #354) it acts on the selection; from the menu,
-        # on every session of the chosen scope and round.
-        context = self.env.context
-        if context.get("active_model") == "ems.grade_session" and context.get("active_ids"):
-            return self.env["ems.grade_session"].browse(context["active_ids"])
-        return self.env["ems.grade_session"]
+    # Asked when publishing (issue #916): the claims open then, so that is when the dates are known.
+    claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False)
+    claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
 
     def _target_sessions(self):
+        """Every session of each chosen group's evaluation in progress: the earliest one not
+        finalised, else the latest (to undo its finalisation). Whole groups only (issue #916)."""
         self.ensure_one()
-        sessions = self._selected_sessions()
-        if sessions:
-            return sessions
-        studies = self._target_studies()
-        if not studies:
-            return sessions
-        return self.env["ems.grade_session"].search([
-            ("group_id.study_id", "in", studies.ids),
-            ("round", "=", self.round),
-        ])
+        domain = self._session_scope_domain()
+        if not domain:
+            return self.env["ems.grade_session"]
+        sessions = self.env["ems.grade_session"].search(domain)
+        latest, unfinished = {}, {}
+        for session in sessions:
+            group, number = session.group_id.id, int(session.round)
+            latest[group] = max(latest.get(group, number), number)
+            if session.state != "final":
+                unfinished[group] = min(unfinished.get(group, number), number)
+        return sessions.filtered(lambda session: int(session.round) == unfinished.get(session.group_id.id, latest[session.group_id.id]))
 
-    @api.depends("mode", "level_ids", "study_ids", "round")
+    def _sessions_to_move(self):
+        """The target sessions the chosen state changes: not those already in it, nor those more
+        than one step ahead (see _compute_allowed_states)."""
+        order = [state for state, _label in grade_state_selection]
+        return self._target_sessions().filtered(
+            lambda session: session.state != self.target_state
+            and order.index(session.state) <= order.index(self.target_state or "open") + 1)
+
+    @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
+    def _compute_summary(self):
+        for wizard in self:
+            current = {}
+            for session in wizard._sessions_to_move():
+                current.setdefault((session.group_id.name, int(session.round)), set()).add(session.state)
+            wizard.summary = "\n".join(
+                f"{group}: {_evaluation_labels(self.env, {number: found})}"
+                for (group, number), found in sorted(current.items())) or False
+
+    @api.depends("mode", "level_ids", "study_ids", "group_ids")
+    def _compute_claim_dates(self):
+        # The period the target sessions already share. With different ones, none is proposed:
+        # what is typed here replaces them all.
+        for wizard in self:
+            periods = {(session.claim_date_from, session.claim_date_to) for session in wizard._target_sessions()}
+            wizard.claim_date_from, wizard.claim_date_to = periods.pop() if len(periods) == 1 else (False, False)
+
+    @api.depends("mode", "level_ids", "study_ids", "group_ids")
     def _compute_allowed_states(self):
         # A session moves one step at a time (see ems.grade_session._ems_check_state_change): offer
         # only the states every target session can reach, leaving out the one they are all in already.
@@ -161,12 +281,15 @@ class EmsGradeSessionStateWizard(models.TransientModel):
                 allowed &= set(order[max(index - 1, 0):index + 2])
             if len(current) == 1:
                 allowed -= current
+            if not allowed:
+                # Too far apart (a session created after the others moved on): the ones behind
+                # catch up first.
+                allowed = {order[min(order.index(state) for state in current) + 1]}
             wizard.allowed_states = ",".join(state for state in order if state in allowed)
 
     @api.depends("allowed_states")
     def _compute_target_state(self):
-        # The next state by default: the furthest one allowed. With mixed states that share no
-        # reachable state, nothing is offered and the write explains which session cannot move.
+        # The next state by default: the furthest one allowed.
         for wizard in self:
             allowed = [state for state in (wizard.allowed_states or "").split(",") if state]
             if not allowed:
@@ -174,27 +297,31 @@ class EmsGradeSessionStateWizard(models.TransientModel):
             elif wizard.target_state not in allowed:
                 wizard.target_state = allowed[-1]
 
-    @api.depends("target_state", "mode", "level_ids", "study_ids", "round")
+    @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_publish_warning(self):
         # A warning, not a block (issue #878): not every outcome is evaluated in every round.
         for wizard in self:
-            lines = wizard._target_sessions()._ems_empty_grades_summary() if wizard.target_state == "published" else []
+            lines = wizard._sessions_to_move()._ems_empty_grades_summary() if wizard.target_state == "published" else []
             wizard.publish_warning = "\n".join(lines) or False
 
     def action_apply_state(self):
         self.ensure_one()
-        if not self._selected_sessions() and not self._target_studies():
-            raise UserError(_("Please select at least one level or study."))
+        if not self._session_scope_domain():
+            raise UserError(_("Please select at least one level, study or group."))
         sessions = self._target_sessions()
         if not sessions:
-            raise UserError(_("No grade sessions were found for the selected scope and round."))
+            raise UserError(_("No grade sessions were found for the selected scope."))
+        # Those too far behind the target raise when written.
+        sessions = self._sessions_to_move()
+        if self.target_state == "published":
+            if not (self.claim_date_from and self.claim_date_to):
+                raise UserError(_("Please set the claims period."))
+            # Before the state: publishing checks the sessions' period.
+            sessions.write({"claim_date_from": self.claim_date_from, "claim_date_to": self.claim_date_to})
         sessions.write({"state": self.target_state})
         if self.announce and self.target_state == "published":
             # In the background: about 20 ms per email (rendering and queueing it), so a whole
             # round of every FP study (~1,400 emails) would keep the click waiting for half a minute.
             sessions.sudo().with_delay(description=_("Announce the publication of the grades"))._ems_announce_publication()
 
-        action = self.env["ir.actions.act_window"]._for_xml_id("ems.action_grade_session_tree")
-        action["domain"] = [("id", "in", sessions.ids)]
-        action["context"] = {}
-        return action
+        return self._ems_notify_and_reload(_("Groups changed: %(count)s.", count=len(sessions.group_id)))

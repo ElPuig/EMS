@@ -1546,7 +1546,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'name': "Canviar l'estat de l'avaluació", 'res_model': 'ems.grade_session_state_wizard',
             'view_mode': 'form', 'target': 'new',
             'view_id': self.env.ref('ems.view_grade_session_state_wizard_form').id,
-            'context': str({'default_mode': 'group', 'default_group_ids': board.group_id.ids, 'default_round': '2',
+            'context': str({'default_mode': 'group', 'default_group_ids': board.group_id.ids,
                             'default_target_state': 'published', 'default_announce': True}),
         })
         self._capture('/odoo/action-%d' % state_action.id, '.modal-content', 'evaluation-sessions-02-publicar.png',

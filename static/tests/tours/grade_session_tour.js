@@ -48,15 +48,15 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
             run: "click",
         },
         {
-            // The proposal, before anything is created: the group has the 1st evaluation (in one of
-            // its two modules), so the 2nd is proposed. Click its cell to change it.
-            trigger: ".o_field_widget[name='line_ids'] .o_data_row td[name='action']:contains('2a')",
+            // The proposal, before anything is created: the group has the 1st evaluation in one of its
+            // two modules and not finalised, so completing it is proposed. Click its cell.
+            trigger: ".o_field_widget[name='line_ids'] .o_data_row td[name='action']:contains('1a')",
             content: "Edit the group's proposal",
             run: "click",
         },
         {
             trigger: ".o_field_widget[name='line_ids'] td[name='action'] select",
-            content: "Choose the 1st evaluation instead, to complete it",
+            content: "The dropdown offers it (and not the 2nd)",
             run: "selectByLabel 1a",
         },
         {

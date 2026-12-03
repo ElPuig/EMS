@@ -68,8 +68,13 @@ class EmsGradeSessionWizard(models.TransientModel):
                 if group_data["subjects"] <= group_data["rounds"].get(batch, set()):
                     action = SKIP
                 else:
-                    # A group left behind never jumps over an evaluation.
-                    action = str(min(batch, group_data["last"] + 1))
+                    # A group left behind never jumps over an evaluation, and none opens the next
+                    # one before the previous is finalised: its missing subjects are completed.
+                    last = group_data["last"]
+                    number = min(batch, last + 1)
+                    if number > last and group_data["unfinished"]:
+                        number = last if group_data["subjects"] - group_data["rounds"][last] else 0
+                    action = str(number) if number else SKIP
                 commands.append(Command.create({"group_id": group.id, "action": action}))
             wizard.line_ids = commands
 
@@ -85,8 +90,11 @@ class EmsGradeSessionWizard(models.TransientModel):
                 shown = group_data["last"] if line.action == SKIP else int(line.action or 0)
                 done = len(group_data["subjects"] & group_data["rounds"].get(shown, set()))
                 if done:
-                    warnings.append(_("%(group)s: %(done)s of %(total)s subjects", group=line.group_id._origin.name,
-                                      done=done, total=len(group_data["subjects"])))
+                    warning = _("%(group)s: %(done)s of %(total)s subjects", group=line.group_id._origin.name,
+                                done=done, total=len(group_data["subjects"]))
+                    if group_data["unfinished"] and group_data["last"] < len(grade_round_selection):
+                        warning = _("%(line)s - not finalised yet, so the next evaluation cannot be created", line=warning)
+                    warnings.append(warning)
             wizard.skipped_warning = "\n".join(warnings) or False
 
     def action_create_sessions(self):
@@ -109,6 +117,10 @@ class EmsGradeSessionWizard(models.TransientModel):
             group, group_data = line.group_id, data.get(line.group_id)
             if not group_data:
                 continue
+            # Checked again here: the sessions may have changed since the proposal was made.
+            if int(line.action) > group_data["last"] + (not group_data["unfinished"]):
+                raise UserError(_("%(group)s still has an evaluation not finalised: finalise it before creating the next one.",
+                                  group=group.name))
             existing = group_data["rounds"].get(int(line.action), set())
             for subject in sorted(group_data["subjects"], key=lambda subject: subject.id):
                 if subject in existing:
@@ -155,23 +167,25 @@ class EmsGradeSessionWizardLine(models.TransientModel):
     group_id = fields.Many2one(string="Group", comodel_name="ems.group", required=True, ondelete="cascade")
     action = fields.Selection(string="Evaluation", selection=[(SKIP, "Don't create")] + grade_round_selection, required=True)
     allowed_actions = fields.Char(string="Allowed evaluations", compute="_compute_group_summary",
-                                  help="Comma-separated options: the group's existing evaluations and the next one.")
+                                  help="Comma-separated options: the group's existing evaluations and, once they are all finalised, the next one.")
     existing = fields.Char(string="Already created", compute="_compute_group_summary")
 
     @api.model
     def _group_data(self, groups):
-        """{group: {subjects, rounds: {round: subjects}, last}} of the groups with something to grade
-        (subjects with students enrolled, tutorships aside), in two queries. Archived sessions
-        count as existing: they still hold their place (UNIQUE group, subject, round)."""
+        """{group: {subjects, rounds: {round: subjects}, last, unfinished}} of the groups with something
+        to grade (subjects with students enrolled, tutorships aside), in two queries. Archived
+        sessions count as existing, since they still hold their place (UNIQUE group, subject,
+        round), but not as unfinished: they cannot be moved any more."""
         data = {}
         for group, subject in self.env["ems.enrollment"]._read_group(
                 [("group_id", "in", groups.ids), ("subject_id.is_tutorship", "=", False)],
                 groupby=["group_id", "subject_id"]):
-            data.setdefault(group, {"subjects": set(), "rounds": {}, "last": 0})["subjects"].add(subject)
-        for group, subject, session_round in self.env["ems.grade_session"].with_context(active_test=False)._read_group(
-                [("group_id", "in", [group.id for group in data])], groupby=["group_id", "subject_id", "round"]):
+            data.setdefault(group, {"subjects": set(), "rounds": {}, "last": 0, "unfinished": False})["subjects"].add(subject)
+        for group, subject, session_round, state, active in self.env["ems.grade_session"].with_context(active_test=False)._read_group(
+                [("group_id", "in", [group.id for group in data])], groupby=["group_id", "subject_id", "round", "state", "active"]):
             data[group]["rounds"].setdefault(int(session_round), set()).add(subject)
             data[group]["last"] = max(data[group]["last"], int(session_round))
+            data[group]["unfinished"] |= active and state != "final"
         return data
 
     @api.depends("group_id")
@@ -179,13 +193,13 @@ class EmsGradeSessionWizardLine(models.TransientModel):
         data = self._group_data(self.group_id)
         labels = dict(self.env["ems.grade_session"]._fields["round"]._description_selection(self.env))
         for line in self:
-            group_data = data.get(line.group_id._origin, {"subjects": set(), "rounds": {}, "last": 0})
+            group_data = data.get(line.group_id._origin, {"subjects": set(), "rounds": {}, "last": 0, "unfinished": False})
             total = len(group_data["subjects"])
             line.existing = ", ".join(
                 _("%(round)s (%(done)s of %(total)s)", round=labels[str(number)],
                   done=len(group_data["subjects"] & subjects), total=total)
                 for number, subjects in sorted(group_data["rounds"].items())) or False
-            highest = min(group_data["last"] + 1, len(grade_round_selection))
+            highest = min(group_data["last"] + (not group_data["unfinished"]), len(grade_round_selection))
             line.allowed_actions = ",".join([SKIP] + [value for value, _label in grade_round_selection[:highest]])
 
 
@@ -194,13 +208,14 @@ class EmsGradeSessionStateWizard(models.TransientModel):
     _inherit = ["ems.grade_scope_mixin"]
     _description = "Grade session state wizard: state transition of the sessions of whole levels, studies or groups."
 
-    round = fields.Selection(string="Round", selection=grade_round_selection, default="1", required=True)
     target_state = fields.Selection(string="Target state", selection=grade_state_selection,
                                     compute="_compute_target_state", store=True, readonly=False)
     allowed_states = fields.Char(string="Allowed states", compute="_compute_allowed_states",
                                  help="Comma-separated states every target session can move to (the dropdown's options).")
     announce = fields.Boolean(string="Announce the publication",
                               help="Email every student, and their family while a minor, that the grades are in the portal. The email carries no grades.")
+    # The evaluation is not asked: each group has one in progress (issue #916). Shown instead.
+    summary = fields.Text(string="Evaluations to change", compute="_compute_summary")
     publish_warning = fields.Text(string="Ungraded subjects", compute="_compute_publish_warning",
                                   help="Sessions about to be published with no outcome graded at all.")
     # Asked when publishing (issue #916): the claims open then, so that is when the dates are known.
@@ -208,15 +223,42 @@ class EmsGradeSessionStateWizard(models.TransientModel):
     claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
 
     def _target_sessions(self):
-        # Every session of the chosen groups and round: the state of an evaluation moves for the
-        # whole group at once (issue #916), never subject by subject.
+        """Every session of each chosen group's evaluation in progress: the earliest one not
+        finalised, else the latest (to undo its finalisation). Whole groups only (issue #916)."""
         self.ensure_one()
         domain = self._session_scope_domain()
         if not domain:
             return self.env["ems.grade_session"]
-        return self.env["ems.grade_session"].search(domain + [("round", "=", self.round)])
+        sessions = self.env["ems.grade_session"].search(domain)
+        latest, unfinished = {}, {}
+        for session in sessions:
+            group, number = session.group_id.id, int(session.round)
+            latest[group] = max(latest.get(group, number), number)
+            if session.state != "final":
+                unfinished[group] = min(unfinished.get(group, number), number)
+        return sessions.filtered(lambda session: int(session.round) == unfinished.get(session.group_id.id, latest[session.group_id.id]))
 
-    @api.depends("mode", "level_ids", "study_ids", "group_ids", "round")
+    def _sessions_to_move(self):
+        """The target sessions the chosen state changes: not those already in it, nor those more
+        than one step ahead (see _compute_allowed_states)."""
+        order = [state for state, _label in grade_state_selection]
+        return self._target_sessions().filtered(
+            lambda session: session.state != self.target_state
+            and order.index(session.state) <= order.index(self.target_state or "open") + 1)
+
+    @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
+    def _compute_summary(self):
+        rounds = dict(self.env["ems.grade_session"]._fields["round"]._description_selection(self.env))
+        states = dict(self.env["ems.grade_session"]._fields["state"]._description_selection(self.env))
+        for wizard in self:
+            current = {}
+            for session in wizard._sessions_to_move():
+                current.setdefault((session.group_id.name, session.round), set()).add(session.state)
+            wizard.summary = "\n".join(
+                f"{group}: {rounds[number]} ({', '.join(label for state, label in states.items() if state in found)})"
+                for (group, number), found in sorted(current.items())) or False
+
+    @api.depends("mode", "level_ids", "study_ids", "group_ids")
     def _compute_claim_dates(self):
         # The period the target sessions already share. With different ones, none is proposed:
         # what is typed here replaces them all.
@@ -224,7 +266,7 @@ class EmsGradeSessionStateWizard(models.TransientModel):
             periods = {(session.claim_date_from, session.claim_date_to) for session in wizard._target_sessions()}
             wizard.claim_date_from, wizard.claim_date_to = periods.pop() if len(periods) == 1 else (False, False)
 
-    @api.depends("mode", "level_ids", "study_ids", "group_ids", "round")
+    @api.depends("mode", "level_ids", "study_ids", "group_ids")
     def _compute_allowed_states(self):
         # A session moves one step at a time (see ems.grade_session._ems_check_state_change): offer
         # only the states every target session can reach, leaving out the one they are all in already.
@@ -257,7 +299,7 @@ class EmsGradeSessionStateWizard(models.TransientModel):
             elif wizard.target_state not in allowed:
                 wizard.target_state = allowed[-1]
 
-    @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids", "round")
+    @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_publish_warning(self):
         # A warning, not a block (issue #878): not every outcome is evaluated in every round.
         for wizard in self:
@@ -270,11 +312,9 @@ class EmsGradeSessionStateWizard(models.TransientModel):
             raise UserError(_("Please select at least one level, study or group."))
         sessions = self._target_sessions()
         if not sessions:
-            raise UserError(_("No grade sessions were found for the selected scope and round."))
-        # Those more than one step ahead of the target stay where they are (see
-        # _compute_allowed_states); those too far behind raise when written.
-        order = [state for state, _label in grade_state_selection]
-        sessions = sessions.filtered(lambda session: order.index(session.state) <= order.index(self.target_state) + 1)
+            raise UserError(_("No grade sessions were found for the selected scope."))
+        # Those too far behind the target raise when written.
+        sessions = self._sessions_to_move()
         if self.target_state == "published":
             if not (self.claim_date_from and self.claim_date_to):
                 raise UserError(_("Please set the claims period."))

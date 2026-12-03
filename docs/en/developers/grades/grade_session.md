@@ -185,7 +185,7 @@ flowchart TD
     B1 --> L{"line: group has every subject\nin the batch round?"}
     B2 --> L
     L -- yes --> SK["Don't create"]
-    L -- no --> R["min(batch, group's last + 1)"]
+    L -- no --> R["min(batch, group's last + 1),\nnever a new one while another is not finalised"]
     SK --> U["the Head of Studies reviews\nand changes any line"]
     R --> U
     U --> C["create the missing (group, subject) of every\nline not left out; notify skipped and left out"]
@@ -194,7 +194,11 @@ flowchart TD
 - **One evaluation per group, proposed, not imposed.** The batch is taken to be one same
   evaluation: a group that already has it complete is left out, and a group left behind gets its
   own next one, never jumping over an evaluation. A line offers "Don't create", the group's existing
-  evaluations and the next (`allowed_actions`, `ems_selection_allowed` widget). Lines cannot be
+  evaluations and, only once all its sessions are finalised, the next (`allowed_actions`,
+  `ems_selection_allowed` widget). **No evaluation is opened before the previous one is finalised**:
+  `action_create_sessions()` checks it again. A group in that case gets its missing subjects
+  completed, or "Don't create", and the warning says why. Archived sessions do not count as
+  unfinished. Lines cannot be
   added or deleted. Changing the scope rebuilds the proposal, dropping what was changed by hand.
 - The batch detection compares per group, not per subject, so a late enrollment does not hold the
   next evaluation back; "complete" for a line is per subject, so a half-created group is completed.
@@ -208,8 +212,10 @@ flowchart TD
   58 ms / 20 queries cold, 15 ms warm; creating one study's round (60 sessions) 5.7 s, the cost of
   the sessions and their grade lines themselves.
 - **`EmsGradeSessionStateWizard.action_apply_state()`**: bulk `state` transition, one step
-  at a time, on every session of the chosen levels, studies or groups and round, from the menu,
-  with the optional publication announcement. It raises `UserError` if the scope/round selection matches nothing. To publish it
+  at a time, from the menu, on the chosen levels, studies or groups, with the optional publication
+  announcement. The evaluation is not asked: each group has one in progress, the earliest with a
+  session not finalised, else the latest one, so its finalisation can be undone
+  (`_target_sessions()`). `summary` lists what will change before applying. It raises `UserError` if the scope/round selection matches nothing. To publish it
   also asks for the claims period (`claim_date_from`/`claim_date_to`, required) and writes it on
   those sessions before changing their state. The two dates come filled in when every target
   session already shares one period, and empty otherwise.

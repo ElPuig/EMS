@@ -145,7 +145,7 @@ msgid "1. Enrollment details"
 msgstr "1. Detalls de la matrícula"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__round__1 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__round__1 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__1
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__round__1 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__1
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__1
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard_line__action__1
 msgid "1a"
@@ -167,7 +167,7 @@ msgid "2. Payment"
 msgstr "2. Pagament"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__round__2 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__round__2 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__2
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__round__2 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__2
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__2
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard_line__action__2
 msgid "2a"
@@ -189,7 +189,7 @@ msgid "3. Enrollment Communications"
 msgstr "3. Comunicacions de matrícula"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__round__3 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__round__3 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__3
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__round__3 model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__3
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__3
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard_line__action__3
 msgid "3a"
@@ -7402,12 +7402,6 @@ msgid "No grade sessions were created (they may already exist for the selected r
 msgstr "No s'ha creat cap sessió d'avaluació (pot ser que ja existeixin per a l'avaluació seleccionada, o que els grups no tinguin assignatures matriculades)."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "No grade sessions were found for the selected scope and round."
-msgstr "No s'ha trobat cap sessió d'avaluació per a l'àmbit i l'avaluació seleccionats."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_form
 msgid "No planning found for this group's study and subject, so the subject grade cannot be computed from the ponderations. You can still inform the outcome scores and set the final grade manually."
 msgstr "No s'ha trobat planificació per a l'estudi i l'assignatura d'aquest grup, de manera que la nota de l'assignatura no es pot calcular a partir de les ponderacions. Encara pots informar les notes dels RA i establir la nota final manualment."
@@ -8882,7 +8876,7 @@ msgid "Roles: The coordination position held by the employees."
 msgstr "Rols: El càrrec de coordinació que ostenten els empleats."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome__round model:ir.model.fields,field_description:ems.field_ems_grade_session__round model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__round model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome__round model:ir.model.fields,field_description:ems.field_ems_grade_session__round model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__round
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__round
 msgid "Round"
@@ -57720,7 +57714,6 @@ msgstr "Estat de l'avaluació"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_import_wizard__round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__round__4
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard__round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard_line__action__4
@@ -59536,3 +59529,31 @@ msgstr "Aquests grups ja tenen sessions, que no es tornaran a crear:"
 #: code:addons/ems/models/grades/grade_session.py:0
 msgid "The state of an evaluation changes for the whole group at once: %(groups)s would keep other subjects behind. Use \"Change grade session state\"."
 msgstr "L'estat d'una avaluació canvia per a tot el grup alhora: a %(groups)s quedarien altres assignatures enrere. Feu servir «Canviar l'estat de la sessió d'avaluació»."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "%(line)s - not finalised yet, so the next evaluation cannot be created"
+msgstr "%(line)s - encara sense finalitzar: la següent avaluació no es pot crear"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "%(group)s still has an evaluation not finalised: finalise it before creating the next one."
+msgstr "%(group)s encara té una avaluació sense finalitzar: finalitzeu-la abans de crear la següent."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "No grade sessions were found for the selected scope."
+msgstr "No s'ha trobat cap sessió d'avaluació per a l'abast seleccionat."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
+msgid "These evaluations will change:"
+msgstr "Aquestes avaluacions canviaran:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__summary
+msgid "Evaluations to change"
+msgstr "Avaluacions que canviaran"

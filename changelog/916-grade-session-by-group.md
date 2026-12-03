@@ -16,6 +16,10 @@
 ## Evaluation state always changes for the whole group:
 - "Change state" is no longer offered inside a subject's session nor on a list selection: the state is changed from "Change grade session state", by level, study or group, for every subject at once.
 
+## One evaluation in progress per group:
+- A group's next evaluation cannot be created until the previous one is finalised.
+- "Change grade session state" no longer asks for the evaluation: it takes the one in progress of each group and lists what will change before applying.
+
 # Fixes
 
 ## Creating sessions with an archived one in the selection:

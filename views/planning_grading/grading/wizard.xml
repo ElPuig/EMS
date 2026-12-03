@@ -53,7 +53,6 @@
                         <field name="level_ids" widget="many2many_tags" invisible="mode != 'level'" required="mode == 'level'"/>
                         <field name="study_ids" widget="many2many_tags" invisible="mode != 'study'" required="mode == 'study'"/>
                         <field name="group_ids" widget="many2many_tags" options="{'no_create': true}" invisible="mode != 'group'" required="mode == 'group'"/>
-                        <field name="round"/>
                         <field name="target_state" required="1" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_states'}"/>
                         <!-- Each date with its own label and a visible box (o_field_highlight): an empty
                              date pair joined by a dash went unnoticed (issue #878). -->
@@ -61,6 +60,10 @@
                         <field name="claim_date_to" invisible="target_state != 'published'" required="target_state == 'published'" class="o_field_highlight"/>
                         <field name="announce" invisible="target_state != 'published'"/>
                     </group>
+                    <div class="alert alert-info" role="status" invisible="not summary">
+                        <p class="mb-1">These evaluations will change:</p>
+                        <field name="summary" readonly="1" nolabel="1"/>
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not publish_warning">
                         <p class="mb-1">These sessions have no outcome graded at all. You can publish them anyway:</p>
                         <field name="publish_warning" readonly="1" nolabel="1"/>

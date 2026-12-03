@@ -529,7 +529,7 @@ class TestGradeSession(TransactionCase):
     def test_state_wizard_bulk_transition(self):
         session = self._new_session(grade_round='1')
         wizard = self.env['ems.grade_session_state_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'round': '1', 'target_state': 'board',
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'target_state': 'board',
         })
         wizard.action_apply_state()
         self.assertEqual(session.state, 'board')
@@ -630,7 +630,7 @@ class TestGradeSession(TransactionCase):
     def test_wizard_round_is_incremental(self):
         first = self.env['ems.grade_session_wizard'].create({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])]})
         self.assertEqual(first.line_ids.mapped('action'), ['1'])
-        self._new_session(grade_round='1')
+        self._new_session(grade_round='1').state = 'final'
         wizard = self.env['ems.grade_session_wizard'].create({
             'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
@@ -703,7 +703,8 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(wizard.line_ids.mapped('action'), ['1'])
         wizard.action_create_sessions()
         self.assertEqual([self._sessions_of(group).round for group in (self.group, other, later)], ['1', '1', '1'])
-        # The 2nd evaluation of a mixed batch is detected the same way.
+        # Once finalised, the 2nd evaluation of a mixed batch is detected the same way.
+        self.env['ems.grade_session'].search([('group_id', 'in', (self.group | other).ids)]).state = 'final'
         wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set((self.group | other).ids)])
         self.assertEqual(wizard.line_ids.mapped('action'), ['2', '2'])
 
@@ -714,7 +715,7 @@ class TestGradeSession(TransactionCase):
 
         wizard = self._study_wizard(hos)
         done, pending = self._line(wizard, self.group), self._line(wizard, other)
-        self.assertEqual((done.action, done.allowed_actions), ('skip', 'skip,1,2'))
+        self.assertEqual((done.action, done.allowed_actions), ('skip', 'skip,1'))
         self.assertEqual(done.existing, '1a (1 of 1)')
         self.assertEqual((pending.action, pending.allowed_actions, pending.existing), ('1', 'skip,1', False))
         self.assertIn(self.group.name, wizard.skipped_warning)
@@ -730,16 +731,32 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(len(self._sessions_of(self.group)), 1)
 
     def test_wizard_proposes_the_next_round_once_complete(self):
-        self._new_session(grade_round='1')
+        self._new_session(grade_round='1').state = 'final'
         wizard = self._study_wizard(self._head_of_studies())
         self.assertEqual(wizard.line_ids.mapped('action'), ['2'])
         self.assertFalse(wizard.skipped_warning)
         # Nothing skipped: straight to the list, as before.
         self.assertEqual(wizard.action_create_sessions()['res_model'], 'ems.grade_session')
 
+    def test_no_evaluation_opens_before_the_previous_is_finalised(self):
+        # Issue #916: published is not enough, the previous one must be finalised.
+        hos = self._head_of_studies()
+        session = self._new_session(grade_round='1')
+        for state in ('open', 'board', 'published'):
+            session.state = state
+            wizard = self._study_wizard(hos)
+            self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('skip', 'skip,1'))
+            self.assertIn('not finalised', wizard.skipped_warning)
+        wizard.line_ids.action = '2'
+        with self.assertRaises(UserError):
+            wizard.action_create_sessions()
+        session.state = 'final'
+        wizard = self._study_wizard(hos)
+        self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('2', 'skip,1,2'))
+
     def test_wizard_group_left_behind_does_not_jump_an_evaluation(self):
         other = self._second_group()
-        self._new_session(grade_round='1')
+        self._new_session(grade_round='1').state = 'final'
         self._new_session(grade_round='2')
         wizard = self._study_wizard(self._head_of_studies())
         self.assertEqual(self._line(wizard, self.group).action, 'skip')
@@ -762,7 +779,7 @@ class TestGradeSession(TransactionCase):
     def test_wizard_keeps_what_was_chosen_by_hand(self):
         hos = self._head_of_studies()
         other = self._second_group()
-        self._new_session(grade_round='1')
+        self._new_session(grade_round='1').state = 'final'
         wizard = self._study_wizard(hos)
         self._line(wizard, self.group).action = '2'
         self._line(wizard, other).action = 'skip'
@@ -794,7 +811,7 @@ class TestGradeSession(TransactionCase):
 
     def test_wizard_proposal_on_an_unsaved_form(self):
         # The proposal is computed in the open form (onchange), where records are not saved yet.
-        self._new_session(grade_round='1')
+        self._new_session(grade_round='1').state = 'final'
         with Form(self.env['ems.grade_session_wizard'].with_user(self._head_of_studies())) as form:
             form.mode = 'group'
             form.group_ids.add(self.group)
@@ -810,7 +827,7 @@ class TestGradeSession(TransactionCase):
             'group_id': other.id, 'subject_id': self.subject.id, 'round': '1',
         })
         wizard = self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).create({
-            'mode': 'group', 'group_ids': [Command.set(other.ids)], 'round': '1',
+            'mode': 'group', 'group_ids': [Command.set(other.ids)],
         })
         wizard.action_apply_state()
         self.assertEqual((session.state, other_session.state), ('open', 'board'))
@@ -824,7 +841,7 @@ class TestGradeSession(TransactionCase):
 
     def _state_wizard(self, **vals):
         return self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).create({
-            'mode': 'group', 'group_ids': [Command.set(self.group.ids)], 'round': '1', **vals})
+            'mode': 'group', 'group_ids': [Command.set(self.group.ids)], **vals})
 
     def test_state_changes_for_the_whole_group(self):
         # Issue #916: no subject leaves the others of its group and evaluation behind.
@@ -845,6 +862,26 @@ class TestGradeSession(TransactionCase):
         self.assertFalse(self.env.ref('ems.action_grade_session_state_wizard_selection', raise_if_not_found=False))
         self.assertNotIn('ems_actions', self.env['ems.grade_session'].get_view(
             self.env.ref('ems.view_grade_session_form').id, 'form')['arch'])
+
+    def test_state_wizard_finds_the_evaluation_in_progress(self):
+        # Issue #916: it is not asked. The earliest not finalised, else the latest, per group.
+        first = self._new_session(grade_round='1')
+        first.write(dict(CLAIMS, state='final'))
+        second = self._new_session(grade_round='2')
+        other = self._second_group()
+        other_first = self.env['ems.grade_session'].create({'group_id': other.id, 'subject_id': self.subject.id, 'round': '1'})
+        wizard = self._state_wizard(group_ids=[Command.set((self.group | other).ids)])
+        self.assertEqual(wizard.target_state, 'board')
+        self.assertIn('2a (Open)', wizard.summary)
+        self.assertIn('1a (Open)', wizard.summary)
+        wizard.action_apply_state()
+        self.assertEqual((first.state, second.state, other_first.state), ('final', 'board', 'board'))
+        # Everything finalised: the latest one, to undo its finalisation.
+        second.write(dict(CLAIMS, state='final'))
+        wizard = self._state_wizard(target_state='published')
+        wizard.write(CLAIMS)
+        wizard.action_apply_state()
+        self.assertEqual((first.state, second.state), ('final', 'published'))
 
     def test_a_late_session_catches_up_with_its_group(self):
         # A session created after the others were finalised: it moves alone until it reaches them.

@@ -73,6 +73,10 @@
                         <p class="mb-1">Affected evaluations:</p>
                         <field name="summary" readonly="1" nolabel="1"/>
                     </div>
+                    <div class="text-muted mb-3" name="delete_blockers" invisible="not delete_blockers">
+                        <p class="mb-1">This evaluation cannot be deleted, it has already been used:</p>
+                        <field name="delete_blockers" readonly="1" nolabel="1"/>
+                    </div>
                     <div class="alert alert-danger" role="alert" name="delete_warning" invisible="not delete_evaluation">
                         These evaluations and their sessions will be deleted. The previous evaluation will be the one in progress again.
                     </div>

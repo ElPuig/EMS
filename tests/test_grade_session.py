@@ -940,11 +940,17 @@ class TestGradeSession(TransactionCase):
                 wizard.action_apply_state()
             record.write(undo)
         self.assertTrue(session._ems_is_unused())
+        # The wizard says why (issue #917).
+        subject_line.notes = 'Good'
+        wizard = self._state_wizard()
+        self.assertEqual(wizard.delete_blockers, f'{self.group.name}: grades or comments ({self.subject.acronym})')
+        subject_line.notes = False
         # Once in the board there is a minute, even back to open.
         session.with_context(ems_skip_analysis_check=True).state = 'board'
         self.assertFalse(session._ems_is_unused())
         session.state = 'open'
         self.assertFalse(session._ems_is_unused())
+        self.assertIn('board minute', self._state_wizard().delete_blockers)
 
     def test_wizard_with_nothing_to_change(self):
         self._new_session()

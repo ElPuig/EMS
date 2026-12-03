@@ -469,12 +469,14 @@ class EmsMinute(models.Model):
 class EmsGradeSession(models.Model):
     _inherit = "ems.grade_session"
 
-    def _ems_is_unused(self):
+    def _ems_uses(self):
         # A board minute would be left behind: the evaluation has already been to the board.
-        return super()._ems_is_unused() and not any(
-            self.env["ems.minute"].sudo().search_count(
-                [("group_id", "=", group.id), ("grade_round", "=", session_round)], limit=1)
-            for group, session_round in {(session.group_id, session.round) for session in self})
+        evaluations = {(session.group_id.id, session.round) for session in self}
+        minutes = self.env["ems.minute"].sudo().search([
+            ("group_id", "in", self.group_id.ids), ("grade_round", "in", self.mapped("round"))])
+        return super()._ems_uses() + [
+            (minute.group_id, _("board minute"), self.env["ems.subject"]) for minute in minutes
+            if (minute.group_id.id, minute.grade_round) in evaluations]
 
     def write(self, vals):
         result = super().write(vals)

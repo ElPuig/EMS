@@ -19,7 +19,7 @@
 - Provisional grades are allowed or not for a whole evaluation, chosen when it is created, instead of subject by subject.
 - "Change grade session state" becomes "Modify evaluation": state, provisional grades and claims period, each left as it is unless asked. Those are read-only on the session.
 - Forbidding provisional grades turns those given into definitive ones, after a confirmation.
-- An evaluation nothing has been done in can be deleted, so the previous one can be taken back.
+- An evaluation nothing has been done in can be deleted, so the previous one can be taken back; otherwise the wizard says why, group by group.
 
 # Fixes
 

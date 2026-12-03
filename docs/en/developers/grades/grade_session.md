@@ -173,6 +173,7 @@ with its mark (if the new evaluation allows provisional grades) and stays editab
 in progress and can be taken back. Only while unused (`_ems_is_unused`): every session open; no
 analysis, comment, work placement grade, overridden grade, provisional column, claim or board minute;
 and every outcome grade the one carried over (`_ems_carried_grades`, what `fill_students` uses).
+Otherwise the wizard says why, group by group (`_ems_uses`).
 
 ## Co-teaching: who the session belongs to (issue #917)
 

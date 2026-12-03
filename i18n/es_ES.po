@@ -60035,3 +60035,49 @@ msgid ""
 msgstr ""
 "Sesiones creadas: %(created)s. Ya existentes, omitidas: %(skipped)s. Grupos "
 "descartados: %(left_out)s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__delete_blockers
+msgid "Why it cannot be deleted"
+msgstr "Por qué no se puede borrar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
+msgid "This evaluation cannot be deleted, it has already been used:"
+msgstr "Esta evaluación no se puede borrar, ya se ha usado:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "board minute"
+msgstr "acta de la junta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "it is in the %(state)s state"
+msgstr "está en el estado %(state)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "grade claims"
+msgstr "reclamaciones de notas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "grades or comments"
+msgstr "notas o comentarios"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_analysis.py:0
+msgid "evaluation analysis"
+msgstr "análisis de la evaluación"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "... and %(count)s more group(s)."
+msgstr "... y más grupos: %(count)s."

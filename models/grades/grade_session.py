@@ -266,28 +266,38 @@ class EmsGradeSession(models.Model):
         return carried
 
     def _ems_is_unused(self):
-        """Whether nothing has been done yet in the evaluation these sessions are: all open, no claim
-        and no grade or comment other than what was carried over (the analysis and the board minute
-        add their own conditions).
-        Such an evaluation may be deleted, which is how a wrongly created one is reverted."""
-        if not self or any(session.state != "open" for session in self):
-            return False
+        """Whether nothing has been done yet in the evaluation these sessions are. Such an
+        evaluation may be deleted, which is how a wrongly created one is reverted."""
+        return bool(self) and not self._ems_uses()
+
+    def _ems_uses(self):
+        """[(group, what has been done, subject or an empty recordset)] in these sessions' evaluation:
+        a state past open, a claim, or a grade or comment other than what was carried over. The
+        analysis and the board minute add their own."""
         sessions = self.sudo()
-        if sessions.provisional_outcome_ids:
-            return False
-        if any(line.external_is_scored or line.is_overridden or (line.notes or "").strip()
-               for line in sessions.grade_subject_line_ids):
-            return False
-        if self.env["ems.grade_claim"].sudo().search_count([("session_id", "in", sessions.ids)], limit=1):
-            return False
-        for session in sessions:
-            lines = session.grade_outcome_line_ids
-            carried = session._ems_carried_grades(lines.student_id)
-            for line in lines:
-                grade = carried.get((line.student_id.id, line.outcome_id.id))
-                if (line.score if line.is_scored else None) != (grade[0] if grade else None):
-                    return False
-        return True
+        no_subject = self.env["ems.subject"]
+        labels = dict(self._fields["state"]._description_selection(self.env))
+        moved = sessions.filtered(lambda session: session.state != "open")
+        uses = [(session.group_id, _("it is in the %(state)s state", state=labels[session.state]), no_subject)
+                for session in moved]
+        claimed = self.env["ems.grade_claim"].sudo().search([("session_id", "in", sessions.ids)]).session_id
+        uses += [(session.group_id, _("grade claims"), session.subject_id) for session in claimed]
+        # A group already past open is used anyway: its grades are not read.
+        for session in sessions.filtered(lambda session: session.group_id not in moved.group_id):
+            if session._ems_has_new_grades():
+                uses.append((session.group_id, _("grades or comments"), session.subject_id))
+        return uses
+
+    def _ems_has_new_grades(self):
+        self.ensure_one()
+        if self.provisional_outcome_ids or any(
+                line.external_is_scored or line.is_overridden or (line.notes or "").strip()
+                for line in self.grade_subject_line_ids):
+            return True
+        lines = self.grade_outcome_line_ids
+        carried = self._ems_carried_grades(lines.student_id)
+        return any((line.score if line.is_scored else None) != carried.get((line.student_id.id, line.outcome_id.id), (None,))[0]
+                   for line in lines)
 
     def _ems_students_passed_before(self, students):
         """Those of `students` who passed this session's subject before its round (a convalidated

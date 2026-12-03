@@ -57,6 +57,26 @@ def _evaluation_labels(env, evaluations):
                      for number, states in sorted(evaluations.items()))
 
 
+# Groups listed before the rest are only counted: a whole level has dozens.
+LISTED_GROUPS = 10
+
+
+def _usage_lines(uses):
+    """ems.grade_session._ems_uses() as text, one line per group: "SMX2A: grades or comments (M01,
+    M02); board minute"."""
+    by_group = {}
+    for group, what, subject in uses:
+        subjects = by_group.setdefault(group.name, {}).setdefault(what, set())
+        if subject:
+            subjects.add(subject.acronym or subject.name)
+    lines = [f"{group}: " + "; ".join(f"{what} ({', '.join(sorted(subjects))})" if subjects else what
+                                      for what, subjects in found.items())
+             for group, found in sorted(by_group.items())]
+    if len(lines) > LISTED_GROUPS:
+        lines[LISTED_GROUPS:] = [_("... and %(count)s more group(s).", count=len(lines) - LISTED_GROUPS)]
+    return "\n".join(lines)
+
+
 # A proposal line left out of the creation.
 SKIP = "skip"
 # What "Modify evaluation" leaves as it is.
@@ -223,6 +243,7 @@ class EmsGradeSessionStateWizard(models.TransientModel):
     going_back = fields.Boolean(string="Going back", compute="_compute_going_back")
     has_published = fields.Boolean(string="Has published sessions", compute="_compute_has_published")
     can_delete = fields.Boolean(string="Can be deleted", compute="_compute_can_delete")
+    delete_blockers = fields.Text(string="Why it cannot be deleted", compute="_compute_can_delete")
     delete_evaluation = fields.Boolean(string="Delete this evaluation",
                                        help="Nothing has been done in it yet. Once deleted, the previous evaluation is the one in progress again and can be taken back.")
     allowed_states = fields.Char(string="Allowed states", compute="_compute_allowed_states",
@@ -332,7 +353,10 @@ class EmsGradeSessionStateWizard(models.TransientModel):
     @api.depends("mode", "level_ids", "study_ids", "group_ids")
     def _compute_can_delete(self):
         for wizard in self:
-            wizard.can_delete = wizard._target_sessions()._ems_is_unused()
+            sessions = wizard._target_sessions()
+            uses = sessions._ems_uses()
+            wizard.can_delete = bool(sessions) and not uses
+            wizard.delete_blockers = _usage_lines(uses) or False
 
     @api.depends("provisional", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_provisional_warning(self):

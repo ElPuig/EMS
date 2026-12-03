@@ -243,6 +243,15 @@
     font-style: italic;
 }
 
+/* Passed and failed counts under each column (issue #919). */
+.o_grade_matrix tfoot tr:first-child > * {
+    border-top: 2px solid var(--o-brand-primary, #714b67);
+}
+
+.o_grade_matrix tfoot th {
+    font-size: 0.85em;
+}
+
 /* Spreadsheet-like selection. */
 .o_grade_matrix:focus {
     outline: none;

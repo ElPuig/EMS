@@ -317,9 +317,9 @@ export class GradeMatrixField extends Component {
             return `width:${width}px`;
         }
         if (key.startsWith("ra_")) {
-            return "width:70px";
+            return "width:78px";
         }
-        const fixed = { internal: 72, check: 108, final: 72 };
+        const fixed = { internal: 78, check: 108, final: 78 };
         return fixed[key] ? `width:${fixed[key]}px` : "";
     }
 
@@ -494,6 +494,114 @@ export class GradeMatrixField extends Component {
     notesValue(row) {
         const b = this._subjectBuf(row);
         return b ? b.notes || "" : "";
+    }
+
+    // ── Foot counts (issue #919) ─────────────────────────────────────────────
+
+    // How a student stands in a column: passed, failed, pending or convalidated, plus whether that
+    // grade is provisional. It reads what the cell shows: outcomes and external from the buffer, the
+    // computed grades from the records.
+    _gradeStatus(score, isScored, provisional = false) {
+        if (!isScored) {
+            return { state: "pending" };
+        }
+        return { state: score >= 5 ? "passed" : "failed", provisional };
+    }
+
+    _columnStatus(row, col) {
+        const { score, is_scored, is_provisional } = this._cellGet(row, col);
+        if (!is_scored && row.subject?.data.is_convalidated) {
+            return { state: "convalidated" };
+        }
+        return this._gradeStatus(score, is_scored, is_provisional);
+    }
+
+    _internalStatus(row) {
+        if (row.subject?.data.is_convalidated) {
+            return { state: "passed" };
+        }
+        if (this.isOverridden(row)) {
+            return this._gradeStatus(this._subjectBuf(row).internal_score, true);
+        }
+        return this._gradeStatus(
+            row.subject?.data.internal_score, row.subject?.data.internal_is_scored, this.isProvisional(row));
+    }
+
+    _finalStatus(row) {
+        if (row.subject?.data.is_convalidated) {
+            return { state: "passed" };
+        }
+        return this._gradeStatus(row.subject?.data.final_score, this.hasFinal(row));
+    }
+
+    _countColumn(rows, statusOf) {
+        const count = { passed: 0, failed: 0, pending: 0, convalidated: 0, provisional: 0, total: rows.length };
+        for (const row of rows) {
+            const { state, provisional } = statusOf(row);
+            count[state]++;
+            if (provisional) {
+                count.provisional++;
+            }
+        }
+        count.evaluated = count.passed + count.failed;
+        return count;
+    }
+
+    // Percentages are over the evaluated students; the failed one is what is left, so both add up to 100.
+    _formatStat(key, count) {
+        if (!["passed", "failed", "evaluated"].includes(key)) {
+            return String(count[key]);
+        }
+        if (!count.evaluated) {
+            return key === "evaluated" ? "0" : "-";
+        }
+        const passedPercent = Math.round((count.passed * 100) / count.evaluated);
+        const percent = { passed: passedPercent, failed: 100 - passedPercent, evaluated: 100 }[key];
+        return `${count[key]} (${percent}%)`;
+    }
+
+    // The table's foot: one line per figure, one cell per column of the grid.
+    get statRows() {
+        const rows = this.rows;
+        if (!rows.length) {
+            return [];
+        }
+        const blank = (key) => ({ key, count: null });
+        const columns = this.columns.map((col) => {
+            if (col.isExternal && !col.ponderation) {
+                return { ...blank("external"), className: "o_grade_matrix_sep" };
+            }
+            return {
+                key: col.isExternal ? "external" : col.label,
+                className: col.isExternal ? "o_grade_matrix_sep" : "",
+                count: this._countColumn(rows, (row) => this._columnStatus(row, col)),
+            };
+        });
+        columns.push(
+            { ...blank("override"), className: "o_grade_matrix_sep" },
+            { key: "internal", className: this.staleClass(), count: this._countColumn(rows, (row) => this._internalStatus(row)) },
+            { key: "final", className: this.staleClass(), count: this._countColumn(rows, (row) => this._finalStatus(row)) },
+            blank("notes"),
+        );
+        const figures = [
+            { key: "passed", label: _t("Students passed") },
+            { key: "failed", label: _t("Students failed") },
+            { key: "evaluated", label: _t("Students evaluated") },
+            { key: "pending", label: _t("Students not evaluated") },
+            { key: "provisional", label: _t("Of which provisional"), onlyIfAny: true },
+            { key: "convalidated", label: _t("Students convalidated"), onlyIfAny: true },
+            { key: "total", label: _t("Total students") },
+        ];
+        return figures
+            .filter((figure) => !figure.onlyIfAny || columns.some((column) => column.count?.[figure.key]))
+            .map((figure) => ({
+                ...figure,
+                cells: columns.map((column) => ({
+                    key: column.key,
+                    className: column.className,
+                    value: column.count ? this._formatStat(figure.key, column.count) : "",
+                })),
+            }));
     }
 
     // ── Subject-cell handlers (buffer only) ──────────────────────────────────

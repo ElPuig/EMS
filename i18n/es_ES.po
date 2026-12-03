@@ -60086,3 +60086,45 @@ msgstr "... y más grupos: %(count)s."
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__missing_fields
 msgid "Missing fields"
 msgstr "Campos que faltan"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Students passed"
+msgstr "Aprobados"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Students failed"
+msgstr "Suspendidos"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Students evaluated"
+msgstr "Evaluados"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Students not evaluated"
+msgstr "Sin evaluar"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Of which provisional"
+msgstr "De ellos, provisionales"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Students convalidated"
+msgstr "Convalidados"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Total students"
+msgstr "Total de alumnos"

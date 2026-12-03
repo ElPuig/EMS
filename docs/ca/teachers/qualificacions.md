@@ -16,12 +16,13 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 4. [Introduir les notes dels RA](#introduir-les-notes-dels-ra)
 5. [RA bloquejats](#ra-bloquejats)
 6. [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)
-7. [Notes provisionals](#notes-provisionals)
-8. [Aplicar els canvis](#aplicar-els-canvis)
-9. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
-10. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
-11. [Estats de l'avaluació](#estats-de-lavaluació)
-12. [Com es calcula la nota](#com-es-calcula-la-nota)
+7. [Resum d'aprovats i suspesos](#resum-daprovats-i-suspesos)
+8. [Notes provisionals](#notes-provisionals)
+9. [Aplicar els canvis](#aplicar-els-canvis)
+10. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
+11. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
+12. [Estats de l'avaluació](#estats-de-lavaluació)
+13. [Com es calcula la nota](#com-es-calcula-la-nota)
 
 ---
 
@@ -105,6 +106,27 @@ A la dreta de les columnes de RA hi ha les columnes que resumeixen la nota del m
 
 ---
 
+## Resum d'aprovats i suspesos
+
+Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **Final**, hi ha el recompte del grup:
+
+| Fila | Què compta |
+|------|------------|
+| **Aprovats** | Alumnes amb una nota igual o superior a 5, en nombre i en percentatge. |
+| **Suspesos** | Alumnes amb una nota inferior a 5, en nombre i en percentatge. |
+| **Avaluats** | Aprovats més suspesos: és el 100% dels percentatges. |
+| **Sense avaluar** | Alumnes que encara no tenen nota en aquella columna. |
+| **Dels quals, provisionals** | Notes provisionals (a **Centre**, les marcades amb un asterisc). Només surt quan n'hi ha alguna. |
+| **Convalidats** | Alumnes amb el mòdul convalidat i sense nota en aquella columna. A **Centre** i **Final** compten com a aprovats. Només surt quan n'hi ha alguna. |
+| **Total d'alumnes** | Tots els alumnes de la graella. |
+
+- Compta tot el que es veu a la graella, també les notes provisionals i els RA aprovats en avaluacions anteriors.
+- Les columnes de RA i **Empresa** es recalculen mentre escrius. **Centre** i **Final** es veuen en gris fins que prems **Aplica els canvis**.
+- Si el mòdul té part d'empresa, **Final** no té dades fins que s'informa aquella nota. Si no en té, la columna **Empresa** queda sense recompte.
+- A la segona convocatòria, el total són els alumnes que s'hi presenten.
+
+---
+
 ## Notes provisionals
 
 **Nota del mòdul provisional.** Mentre **quedin RA per avaluar**, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`): s'ha calculat només amb els RA ja avaluats i pot canviar quan informis els que falten. La nota final només apareix quan tots els RA estan avaluats.
@@ -144,6 +166,8 @@ Cada avaluació de cada matèria necessita, a més de les notes, la seva **anàl
 - **Anàlisi de l'harmonització**: només és obligatòria quan altres grups de l'estudi tenen la matèria amb un professorat diferent.
 
 ![L'avís vermell i els camps de l'anàlisi](../../assets/teachers/teachers-09-analisi.png)
+
+Per a l'anàlisi dels resultats tens les xifres al [resum d'aprovats i suspesos](#resum-daprovats-i-suspesos).
 
 Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n'has escrit i quines falten; **Escriu-la ara** et porta als camps. Cada cop que apliques notes amb l'anàlisi pendent s'obre una finestra per escriure-la (pots triar **Més tard**), i tens la tasca al teu resum diari fins que la completes. Les notes es desen igualment.
 

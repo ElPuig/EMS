@@ -60086,3 +60086,8 @@ msgstr "... y más grupos: %(count)s."
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__missing_fields
 msgid "Missing fields"
 msgstr "Campos que faltan"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__can_open_previous
+msgid "Can open the previous minute"
+msgstr "Puede abrir el acta anterior"

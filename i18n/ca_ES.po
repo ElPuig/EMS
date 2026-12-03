@@ -60049,3 +60049,8 @@ msgstr "... i més grups: %(count)s."
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__missing_fields
 msgid "Missing fields"
 msgstr "Camps que falten"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__can_open_previous
+msgid "Can open the previous minute"
+msgstr "Pot obrir l'acta anterior"

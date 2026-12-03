@@ -102,6 +102,8 @@ veáis (la de una reunión a la que se os convocó, la de vuestro departamento) 
   Podéis añadir o quitar a cualquier persona a mano, y añadir personas externas a EMS.
 - **Copiar los acuerdos abiertos de la reunión anterior.** En la pestaña **Acta anterior** encontraréis
   los acuerdos que todavía no se han cerrado, ya cargados, para repasarlos.
+  Las reuniones solo se encadenan si el acta tiene un ámbito (un departamento, un grupo de trabajo, un grupo o
+  todo el centro): un acta **sin ámbito concreto** no continúa ninguna otra acta.
 - **Los temas pendientes.** Los que el acta anterior dejó sin marcar como tratados llegan también
   cargados. Marcad **Tratado** los que ya se hayan resuelto; el resto se arrastrarán a la próxima.
 - **Numerar.** Ni el acta ni los acuerdos: los códigos los pone la aplicación, y van seguidos dentro de
@@ -111,7 +113,8 @@ veáis (la de una reunión a la que se os convocó, la de vuestro departamento) 
 
 Mientras el acta no se haya enviado a aprobar, **Acciones → Enviar la convocatoria** envía un correo a todas las personas
 convocadas (las de la lista de asistentes) con la fecha, la hora, el lugar, la modalidad, el orden del día y
-un enlace al acta de la reunión anterior, para que puedan leerla antes de aprobarla.
+un enlace al acta de la reunión anterior, para que puedan leerla antes de aprobarla. Si vosotros no podéis leer
+esa acta, el correo solo dice su nombre.
 
 Si después cambia cualquier cosa (la fecha, la hora, el lugar o los puntos), **Acciones → Volver a enviar
 la convocatoria** la envía de nuevo, indicando que sustituye a la anterior. La fecha del último envío queda

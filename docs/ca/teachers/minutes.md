@@ -101,6 +101,8 @@ veieu (la d'una reunió a la qual se us va convocar, la del vostre departament) 
   afegir o treure qualsevol persona a mà, i afegir-hi persones externes a l'EMS.
 - **Copiar els acords oberts de la reunió anterior.** A la pestanya **Acta anterior** hi trobareu els
   acords que encara no s'han tancat, ja carregats, per repassar-los.
+  Les reunions només s'encadenen si l'acta té un àmbit (un departament, un grup de treball, un grup o tot el
+  centre): una acta **sense àmbit concret** no continua cap altra acta.
 - **Els temes pendents.** Els que l'acta anterior va deixar sense marcar com a tractats arriben també
   carregats. Marqueu **Tractat** els que ja s'hagin resolt; la resta s'arrossegaran a la propera.
 - **Numerar.** Ni l'acta ni els acords: els codis els posa l'aplicació, i van seguits dins del vostre
@@ -110,7 +112,8 @@ veieu (la d'una reunió a la qual se us va convocar, la del vostre departament) 
 
 Mentre l'acta no s'hagi enviat a aprovar, **Accions → Envia la convocatòria** envia un correu a totes les persones
 convocades (les de la llista d'assistents) amb la data, l'hora, el lloc, la modalitat, l'ordre del dia i un
-enllaç a l'acta de la reunió anterior, perquè la puguin llegir abans d'aprovar-la.
+enllaç a l'acta de la reunió anterior, perquè la puguin llegir abans d'aprovar-la. Si vosaltres no podeu llegir
+aquella acta, el correu només en diu el nom.
 
 Si després canvia qualsevol cosa (la data, l'hora, el lloc o els punts), **Accions → Torna a enviar la
 convocatòria** l'envia de nou, indicant que substitueix l'anterior. La data del darrer enviament queda a

@@ -2,6 +2,7 @@
 
 from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError
+from .grade_analysis import SKIP_ANALYSIS
 from .grade_session import SECOND_SITTING, grade_round_selection, grade_state_selection
 
 class EmsGradeScopeMixin(models.AbstractModel):
@@ -56,8 +57,30 @@ def _evaluation_labels(env, evaluations):
                      for number, states in sorted(evaluations.items()))
 
 
+# Groups listed before the rest are only counted: a whole level has dozens.
+LISTED_GROUPS = 10
+
+
+def _usage_lines(uses):
+    """ems.grade_session._ems_uses() as text, one line per group: "SMX2A: grades or comments (M01,
+    M02); board minute"."""
+    by_group = {}
+    for group, what, subject in uses:
+        subjects = by_group.setdefault(group.name, {}).setdefault(what, set())
+        if subject:
+            subjects.add(subject.acronym or subject.name)
+    lines = [f"{group}: " + "; ".join(f"{what} ({', '.join(sorted(subjects))})" if subjects else what
+                                      for what, subjects in found.items())
+             for group, found in sorted(by_group.items())]
+    if len(lines) > LISTED_GROUPS:
+        lines[LISTED_GROUPS:] = [_("... and %(count)s more group(s).", count=len(lines) - LISTED_GROUPS)]
+    return "\n".join(lines)
+
+
 # A proposal line left out of the creation.
 SKIP = "skip"
+# What "Modify evaluation" leaves as it is.
+KEEP = "keep"
 
 
 class EmsGradeSessionWizard(models.TransientModel):
@@ -69,6 +92,8 @@ class EmsGradeSessionWizard(models.TransientModel):
     # each with the evaluation to create for it, or none.
     line_ids = fields.One2many(string="Proposal", comodel_name="ems.grade_session_wizard_line", inverse_name="wizard_id",
                                compute="_compute_line_ids", store=True, readonly=False)
+    allow_provisional = fields.Boolean(string="Provisional grades allowed", default=True,
+                                       help="Teachers may mark a learning outcome's grade as provisional.")
     blocked_warning = fields.Text(string="Evaluations not finalised", compute="_compute_blocked_warning",
                                   help="Groups that get nothing until their evaluation is finalised.")
 
@@ -131,6 +156,7 @@ class EmsGradeSessionWizard(models.TransientModel):
                     "subject_id": subject.id,
                     "round": line.action,
                     "teacher_id": session_model._derive_teacher(group, subject).id,
+                    "allow_provisional": self.allow_provisional,
                 })
                 session.fill_students()
                 if line.action == SECOND_SITTING and not session.grade_subject_line_ids:
@@ -206,10 +232,20 @@ class EmsGradeSessionWizardLine(models.TransientModel):
 class EmsGradeSessionStateWizard(models.TransientModel):
     _name = "ems.grade_session_state_wizard"
     _inherit = ["ems.grade_scope_mixin"]
-    _description = "Grade session state wizard: state transition of the sessions of whole levels, studies or groups."
+    _description = "Modify evaluation wizard: state, provisional grades and claims period of the evaluation in progress of whole levels, studies or groups, or its deletion while unused."
 
-    target_state = fields.Selection(string="Target state", selection=grade_state_selection,
+    target_state = fields.Selection(string="Target state", selection=[(KEEP, "Don't change")] + grade_state_selection,
                                     compute="_compute_target_state", store=True, readonly=False)
+    provisional = fields.Selection(string="Provisional grades", selection=[(KEEP, "Don't change"), ("allow", "Allow"), ("forbid", "Don't allow")],
+                                   default=KEEP, required=True)
+    provisional_warning = fields.Text(string="Provisional grades given", compute="_compute_provisional_warning")
+    confirm_provisional = fields.Boolean(string="Make them definitive")
+    going_back = fields.Boolean(string="Going back", compute="_compute_going_back")
+    has_published = fields.Boolean(string="Has published sessions", compute="_compute_has_published")
+    can_delete = fields.Boolean(string="Can be deleted", compute="_compute_can_delete")
+    delete_blockers = fields.Text(string="Why it cannot be deleted", compute="_compute_can_delete")
+    delete_evaluation = fields.Boolean(string="Delete this evaluation",
+                                       help="Nothing has been done in it yet. Once deleted, the previous evaluation is the one in progress again and can be taken back.")
     allowed_states = fields.Char(string="Allowed states", compute="_compute_allowed_states",
                                  help="Comma-separated states every target session can move to (the dropdown's options).")
     announce = fields.Boolean(string="Announce the publication",
@@ -218,6 +254,10 @@ class EmsGradeSessionStateWizard(models.TransientModel):
     summary = fields.Text(string="Evaluations to change", compute="_compute_summary")
     publish_warning = fields.Text(string="Ungraded subjects", compute="_compute_publish_warning",
                                   help="Sessions about to be published with no outcome graded at all.")
+    # Issue #917: the board needs every analysis unless told otherwise; finalising always does.
+    analysis_warning = fields.Text(string="Missing analyses", compute="_compute_analysis_warning")
+    skip_analysis = fields.Boolean(string="Move on anyway",
+                                   help="Move to the board although some evaluation analyses are missing. They are still needed to finalise.")
     # Asked when publishing (issue #916): the claims open then, so that is when the dates are known.
     claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False)
     claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
@@ -242,15 +282,18 @@ class EmsGradeSessionStateWizard(models.TransientModel):
         """The target sessions the chosen state changes: not those already in it, nor those more
         than one step ahead (see _compute_allowed_states)."""
         order = [state for state, _label in grade_state_selection]
+        if self.target_state not in order:
+            return self.env["ems.grade_session"]
         return self._target_sessions().filtered(
             lambda session: session.state != self.target_state
-            and order.index(session.state) <= order.index(self.target_state or "open") + 1)
+            and order.index(session.state) <= order.index(self.target_state) + 1)
 
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_summary(self):
         for wizard in self:
             current = {}
-            for session in wizard._sessions_to_move():
+            sessions = wizard._target_sessions() if wizard.target_state == KEEP else wizard._sessions_to_move()
+            for session in sessions:
                 current.setdefault((session.group_id.name, int(session.round)), set()).add(session.state)
             wizard.summary = "\n".join(
                 f"{group}: {_evaluation_labels(self.env, {number: found})}"
@@ -285,17 +328,44 @@ class EmsGradeSessionStateWizard(models.TransientModel):
                 # Too far apart (a session created after the others moved on): the ones behind
                 # catch up first.
                 allowed = {order[min(order.index(state) for state in current) + 1]}
-            wizard.allowed_states = ",".join(state for state in order if state in allowed)
+            wizard.allowed_states = ",".join([KEEP] + [state for state in order if state in allowed])
 
     @api.depends("allowed_states")
     def _compute_target_state(self):
-        # The next state by default: the furthest one allowed.
+        # Nothing moves unless asked: this wizard also changes other things.
         for wizard in self:
-            allowed = [state for state in (wizard.allowed_states or "").split(",") if state]
-            if not allowed:
-                wizard.target_state = wizard.target_state or "board"
-            elif wizard.target_state not in allowed:
-                wizard.target_state = allowed[-1]
+            allowed = (wizard.allowed_states or "").split(",")
+            if not wizard.target_state or (wizard.allowed_states and wizard.target_state not in allowed):
+                wizard.target_state = KEEP
+
+    @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
+    def _compute_going_back(self):
+        order = [state for state, _label in grade_state_selection]
+        for wizard in self:
+            wizard.going_back = any(order.index(session.state) > order.index(wizard.target_state)
+                                    for session in wizard._sessions_to_move())
+
+    @api.depends("mode", "level_ids", "study_ids", "group_ids")
+    def _compute_has_published(self):
+        for wizard in self:
+            wizard.has_published = "published" in wizard._target_sessions().mapped("state")
+
+    @api.depends("mode", "level_ids", "study_ids", "group_ids")
+    def _compute_can_delete(self):
+        for wizard in self:
+            sessions = wizard._target_sessions()
+            uses = sessions._ems_uses()
+            wizard.can_delete = bool(sessions) and not uses
+            wizard.delete_blockers = _usage_lines(uses) or False
+
+    @api.depends("provisional", "mode", "level_ids", "study_ids", "group_ids")
+    def _compute_provisional_warning(self):
+        for wizard in self:
+            count = wizard.provisional == "forbid" and self.env["ems.grade_outcome_line"].sudo().search_count([
+                ("grade_session_id", "in", wizard._target_sessions().ids),
+                ("is_provisional", "=", True), ("is_scored", "=", True)])
+            wizard.provisional_warning = _("%(count)s provisional grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one.",
+                                           count=count) if count else False
 
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_publish_warning(self):
@@ -304,6 +374,13 @@ class EmsGradeSessionStateWizard(models.TransientModel):
             lines = wizard._sessions_to_move()._ems_empty_grades_summary() if wizard.target_state == "published" else []
             wizard.publish_warning = "\n".join(lines) or False
 
+    @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
+    def _compute_analysis_warning(self):
+        for wizard in self:
+            lines = wizard._sessions_to_move()._ems_pending_analysis_lines() \
+                if wizard.target_state in ("board", "published", "final") else []
+            wizard.analysis_warning = "\n".join(lines) or False
+
     def action_apply_state(self):
         self.ensure_one()
         if not self._session_scope_domain():
@@ -311,17 +388,43 @@ class EmsGradeSessionStateWizard(models.TransientModel):
         sessions = self._target_sessions()
         if not sessions:
             raise UserError(_("No grade sessions were found for the selected scope."))
+        if not sessions._ems_user_manages_sessions():
+            raise UserError(_("Only the Head of Studies or an administrator can modify an evaluation."))
+        if self.delete_evaluation:
+            return self._ems_delete_evaluation(sessions)
+
+        settings = {}
+        if self.provisional != KEEP:
+            if self.provisional_warning and not self.confirm_provisional:
+                raise UserError(_("There are provisional grades: confirm that they become definitive."))
+            settings["allow_provisional"] = self.provisional == "allow"
         # Those too far behind the target raise when written.
-        sessions = self._sessions_to_move()
-        if self.target_state == "published":
-            if not (self.claim_date_from and self.claim_date_to):
-                raise UserError(_("Please set the claims period."))
-            # Before the state: publishing checks the sessions' period.
-            sessions.write({"claim_date_from": self.claim_date_from, "claim_date_to": self.claim_date_to})
-        sessions.write({"state": self.target_state})
+        moving = self._sessions_to_move()
+        if self.target_state == "published" and not (self.claim_date_from and self.claim_date_to):
+            raise UserError(_("Please set the claims period."))
+        if self.target_state == "published" or (self.target_state == KEEP and self.has_published):
+            period = (self.claim_date_from, self.claim_date_to)
+            if all(period) and any((session.claim_date_from, session.claim_date_to) != period for session in sessions):
+                settings.update(claim_date_from=self.claim_date_from, claim_date_to=self.claim_date_to)
+        if not settings and self.target_state == KEEP:
+            raise UserError(_("Choose what to change."))
+        # Before the state: publishing checks the sessions' period.
+        if settings:
+            sessions.write(settings)
+        if moving:
+            moving.with_context(**{SKIP_ANALYSIS: self.skip_analysis}).write({"state": self.target_state})
         if self.announce and self.target_state == "published":
             # In the background: about 20 ms per email (rendering and queueing it), so a whole
             # round of every FP study (~1,400 emails) would keep the click waiting for half a minute.
-            sessions.sudo().with_delay(description=_("Announce the publication of the grades"))._ems_announce_publication()
+            moving.sudo().with_delay(description=_("Announce the publication of the grades"))._ems_announce_publication()
 
         return self._ems_notify_and_reload(_("Groups changed: %(count)s.", count=len(sessions.group_id)))
+
+    def _ems_delete_evaluation(self, sessions):
+        """Delete an evaluation nothing has been done in (checked again here). sudo: only an
+        administrator deletes sessions otherwise."""
+        if not sessions._ems_is_unused():
+            raise UserError(_("This evaluation has already been used: it cannot be deleted."))
+        groups = len(sessions.group_id)
+        sessions.sudo().unlink()
+        return self._ems_notify_and_reload(_("Evaluation deleted for %(count)s group(s).", count=groups))

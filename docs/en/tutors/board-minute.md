@@ -13,8 +13,9 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 1. [Where you find it](#where-you-find-it)
 2. [What it already contains](#what-it-already-contains)
 3. [Completing it](#completing-it)
-4. [The board's decisions](#the-boards-decisions)
-5. [What the families see](#what-the-families-see)
+4. [The subjects' analyses](#the-subjects-analyses)
+5. [The board's decisions](#the-boards-decisions)
+6. [What the families see](#what-the-families-see)
 
 ---
 
@@ -46,6 +47,16 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 4. Add the agreements and the follow-up of earlier ones, as in any minute, and press **Send for approval**.
 
 The minute's PDF includes everything recorded for each student: outcomes, **Works**, both comments and, from the 2nd evaluation on, the board's decision and **Drops out**.
+
+---
+
+## The subjects' analyses
+
+The minute has an **Evaluation analyses** section with what the teachers wrote about each subject. EMS copies it from the sessions and keeps it up to date while the minute is a draft or in the meeting; it is not typed by hand.
+
+While any analysis is missing, a warning at the top of the minute says which subject, who writes it and what is missing, and **you cannot send it for approval**. What you wrote in the minute is kept. If it has to go anyway, the Head of Studies sends it with **Actions → Send anyway**.
+
+![The minute's analyses section, with one subject pending](../../assets/tutors/acta-junta-04-analisis.png)
 
 ---
 

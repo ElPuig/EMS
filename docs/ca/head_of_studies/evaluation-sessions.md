@@ -12,11 +12,12 @@ Aquesta guia explica com el cap d'estudis (i el cap d'estudis adjunt) gestiona c
 
 1. [Accés](#accés)
 2. [Crear les sessions d'una avaluació](#crear-les-sessions-duna-avaluació)
-3. [Canviar el termini de reclamacions o les notes provisionals](#canviar-el-termini-de-reclamacions-o-les-notes-provisionals)
-4. [Els estats d'una sessió](#els-estats-duna-sessió)
-5. [Canviar l'estat](#canviar-lestat)
-6. [Publicar les notes](#publicar-les-notes)
-7. [Reclamacions de notes](#reclamacions-de-notes)
+3. [Modificar una avaluació](#modificar-una-avaluació)
+4. [Suprimir una avaluació creada per error](#suprimir-una-avaluació-creada-per-error)
+5. [Els estats d'una sessió](#els-estats-duna-sessió)
+6. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
+7. [Publicar les notes](#publicar-les-notes)
+8. [Reclamacions de notes](#reclamacions-de-notes)
 
 ---
 
@@ -25,7 +26,7 @@ Aquesta guia explica com el cap d'estudis (i el cap d'estudis adjunt) gestiona c
 **Planificació i qualificació → Qualificacions → Gestió d'avaluacions**:
 
 - **Crea sessions d'avaluació**
-- **Canviar l'estat de la sessió d'avaluació**
+- **Modificar l'avaluació**
 
 Les sessions són a **Planificació i qualificació → Qualificacions → Avaluació per grup i matèria**.
 
@@ -35,8 +36,9 @@ Les sessions són a **Planificació i qualificació → Qualificacions → Avalu
 
 1. Obre **Crea sessions d'avaluació**.
 2. Tria el **Mode** i selecciona què vols obrir: **Per estudi**, **Per nivell** (tots els estudis d'un nivell) o **Per grup** (un o més grups, encara que siguin d'estudis o nivells diferents).
-3. Revisa la **Proposta**: una línia per grup, amb les avaluacions **Ja creades** i, a **Avaluació**, la que es crearà. Si un grup no ha de crear-la ara, tria **No crear**.
-4. Prem **Crea sessions**. Fins aleshores no es crea res.
+3. Deixa marcada **Notes provisionals permeses** si el professorat pot marcar com a provisional la nota d'un resultat d'aprenentatge en aquesta avaluació.
+4. Revisa la **Proposta**: una línia per grup, amb les avaluacions **Ja creades** i, a **Avaluació**, la que es crearà. Si un grup no ha de crear-la ara, tria **No crear**.
+5. Prem **Crea sessions**. Fins aleshores no es crea res.
 
 ![La proposta abans de crear les sessions](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
 
@@ -46,20 +48,36 @@ Com es fa la proposta:
 - Si uns grups de la selecció ja tenen una avaluació i d'altres no, es proposa als que els falta. Si tots la tenen, es proposa la següent.
 - Un grup té una avaluació o no la té: no es completa després amb més matèries.
 
-EMS crea una sessió per cada matèria del grup (sense les tutories): les que tenen alumnes matriculats i les del seu estudi que s'hi imparteixen, encara que no hi tingui ningú matriculat. Els grups sense cap alumne matriculat no surten a la proposta. La quarta avaluació és la **segona convocatòria**: les seves sessions només inclouen, per a cada mòdul, els alumnes que no l'han aprovat a l'avaluació contínua (la 1a, la 2a i la 3a avaluació), i un mòdul que no té pendent ningú no té sessió.
+EMS crea una sessió per cada matèria del grup (sense les tutories): les que tenen alumnes matriculats i les del seu estudi que s'hi imparteixen, encara que no hi tingui ningú matriculat. Els grups sense cap alumne matriculat no surten a la proposta. La quarta avaluació és la **segona convocatòria**: les seves sessions només inclouen, per a cada mòdul, els alumnes que no l'han aprovat a l'avaluació contínua (la 1a, la 2a i la 3a avaluació) amb notes definitives (qui hi té alguna nota provisional també hi va), i un mòdul que no té pendent ningú no té sessió.
 
 En acabar, un missatge diu quants grups s'han creat i quants s'han deixat de banda, i tornes a la pantalla on eres, amb els teus filtres.
 
 ---
 
-## Canviar el termini de reclamacions o les notes provisionals
+## Modificar una avaluació
 
-Cada sessió té les dates **Reclamacions des de** i **Reclamacions fins a** i la casella **Notes provisionals permeses** (marcada per defecte: el professorat pot marcar com a provisional la nota d'un resultat d'aprenentatge).
+L'**avaluació** d'un grup són totes les sessions d'una mateixa convocatòria. El seu estat, les notes provisionals i el termini de reclamacions es canvien per a tota l'avaluació alhora, mai matèria per matèria: a la fitxa de la sessió són només de lectura.
 
-- **Una sessió:** canvia-ho a la fitxa de la sessió.
-- **Diverses sessions alhora:** a la llista de sessions, selecciona-les, canvia el valor en una de les files seleccionades i confirma: s'aplica a totes.
+1. Obre **Modificar l'avaluació**.
+2. Tria el **Mode** (**Per estudi**, **Per nivell** o **Per grup**) i selecciona'ls.
+3. No cal triar l'avaluació: de cada grup es canvia la que té **en curs** (la primera sense finalitzar; si totes ho estan, l'última, per poder desfer la finalització). El requadre **Avaluacions afectades** les llista, grup per grup, amb l'estat on són.
+4. Canvia només el que calgui; tot el que deixis a **No ho canviïs** es queda com està:
+   - **Estat destí**: només ofereix els estats als quals poden passar (un pas endavant o enrere).
+   - **Notes provisionals**: **Permet** o **No les permetis**. Si en prohibir-les ja n'hi ha de posades, un avís diu quantes són i cal marcar **Passa-les a definitives**. Es poden continuar canviant en aquesta avaluació; les aprovades queden bloquejades a la següent.
+   - **Reclamacions des de** i **Reclamacions fins a**: quan l'avaluació ja està publicada, per ampliar o canviar el termini.
+5. Prem **Aplica**. En acabar, un missatge diu quants grups han canviat i tornes a la pantalla on eres.
 
-Només el cap d'estudis i l'administració ho poden canviar.
+![El requadre per modificar l'avaluació](../../assets/head_of_studies/evaluation-sessions-03-modificar.png)
+
+Només el cap d'estudis i l'administració ho poden fer.
+
+---
+
+## Suprimir una avaluació creada per error
+
+Si l'avaluació en curs **encara no s'ha fet servir**, el requadre ofereix **Suprimeix aquesta avaluació**: se n'esborren les sessions i l'anterior torna a ser la que hi ha en curs, de manera que la pots fer tornar enrere. Serveix, per exemple, si has avançat el grup equivocat.
+
+Quan ja s'ha fet servir, la casella no surt i el requadre diu per què, grup per grup: que ja ha passat d'**Oberta**, que hi ha notes o comentaris nous, anàlisis escrites, reclamacions o una acta de junta.
 
 ---
 
@@ -67,23 +85,24 @@ Només el cap d'estudis i l'administració ho poden canviar.
 
 | Estat | Què vol dir |
 |-------|-------------|
-| **Oberta** | El professor de la sessió i el tutor posen les notes. |
-| **Junta d'avaluació** | Junta d'avaluació: només el tutor (i l'administració) pot modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
+| **Oberta** | El professorat de cada matèria i el tutor posen les notes. |
+| **Junta d'avaluació** | Només el tutor (i l'administració) pot modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
-| **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació de nota sense resposta. |
+| **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació sense resposta o alguna anàlisi pendent. |
 
-Una avaluació avança **d'un en un**, endavant o enrere: d'Oberta a Junta d'avaluació, de Junta d'avaluació de nou a Oberta o a Publicada, i així successivament. L'estat canvia **per a tot el grup alhora**: totes les matèries d'un grup passen juntes.
+Una avaluació avança **d'un en un**, endavant o enrere, i sempre **per a tot el grup alhora**. El grup només pot crear l'avaluació següent quan l'anterior està **Finalitzada**.
 
 ---
 
-## Canviar l'estat
+## L'anàlisi de l'avaluació
 
-1. Obre **Canviar l'estat de la sessió d'avaluació**.
-2. Tria el **Mode** (**Per estudi**, **Per nivell** o **Per grup**) i selecciona'ls.
-3. No cal triar l'avaluació: de cada grup es canvia la que té **en curs** (la primera sense finalitzar; si totes ho estan, l'última, per poder desfer la finalització). El requadre **Aquestes avaluacions canviaran** les llista, grup per grup, amb l'estat on són.
-4. L'**Estat destí** només ofereix els estats als quals poden passar, per defecte el següent. Prem **Aplica**.
+El professorat ha d'escriure l'[anàlisi de cada matèria](../teachers/qualificacions.md#lanàlisi-de-lavaluació). A la llista de sessions, les que la tenen pendent porten l'etiqueta **Anàlisi pendent** (hi ha un filtre amb el mateix nom).
 
-Sempre es canvien grups sencers: des d'una sessió o d'una selecció de la llista no es pot canviar l'estat. En acabar, un missatge diu quants grups han canviat i tornes a la pantalla on eres.
+- **Passar a la Junta:** si en falta alguna, el requadre **Anàlisis de l'avaluació que falten** diu de quina matèria, qui l'ha d'escriure i què hi falta, i no s'aplica res. Marca **Passa igualment** si el grup ha de passar-hi de totes maneres.
+- **Finalitzar:** no es pot mentre en falti alguna.
+- **Acta de la junta:** el tutor no la pot enviar a aprovar mentre falti alguna anàlisi. Si cal enviar-la, el cap d'estudis de l'àmbit del tutor (o l'administració) té **Accions → Envia igualment**: l'acta marca les matèries pendents.
+
+Les anàlisis de les avaluacions passades es conserven en acabar el curs i es consulten a **Qualificacions → Anàlisis de l'avaluació**.
 
 ---
 

@@ -258,6 +258,7 @@
             'views/planning_grading/grading/menu.xml',
             'views/planning_grading/grading/wizard.xml',
             'views/planning_grading/grading/claim.xml',
+            'views/planning_grading/grading/analysis_record.xml',
             'views/planning_grading/grading/board_difficulty_default.xml',
             'views/planning_grading/grading/board_settings.xml',
             'views/planning_grading/grading/import_wizard.xml',

@@ -23,6 +23,8 @@ SECTION_KINDS = [
     ('board_difficulties', "Group difficulties (evaluation board)"),
     ('board_statistics', "Statistics (evaluation board)"),
     ('board_students', "Per-student comments (evaluation board)"),
+    # Issue #917.
+    ('board_analysis', "Evaluation analyses (evaluation board)"),
 ]
 
 

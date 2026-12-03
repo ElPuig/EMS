@@ -8,6 +8,7 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import { formatGradeInput, parseGradeInput } from "./grade_input";
+import { applyGradeChanges } from "./grade_apply";
 
 
 // Client action for the tutor's evaluation view: it aggregates the editable (open/board) grade sessions
@@ -805,10 +806,12 @@ export class GradeTutorMatrix extends Component {
         // Collect only what changed, then write everything in a single server call (one round trip)
         // instead of one RPC per line.
         const outcomeVals = {};
+        const loaded = { outcomes: {}, subjects: {} };
         for (const [id, b] of Object.entries(this.buffer.outcomes)) {
             const raw = this._outRaw[id];
             if (raw && (b.score !== raw.score || b.is_scored !== raw.is_scored || b.is_provisional !== raw.is_provisional)) {
                 outcomeVals[id] = { score: b.score, is_scored: b.is_scored, is_provisional: b.is_provisional };
+                loaded.outcomes[id] = raw;
             }
         }
         const subjectVals = {};
@@ -836,10 +839,13 @@ export class GradeTutorMatrix extends Component {
             }
             if (Object.keys(vals).length) {
                 subjectVals[id] = vals;
+                loaded.subjects[id] = raw;
             }
         }
         if (Object.keys(outcomeVals).length || Object.keys(subjectVals).length) {
-            await this.orm.call("ems.grade_session", "apply_grade_changes", [outcomeVals, subjectVals]);
+            if (!(await applyGradeChanges(this.orm, this.dialog, [outcomeVals, subjectVals, {}], loaded))) {
+                return;
+            }
         }
         await this._load();
     }

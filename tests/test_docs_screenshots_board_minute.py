@@ -9,7 +9,8 @@ PNGs land in /tmp/ems_doc_screenshots (EMS_SCREENSHOT_DIR); copy them into docs/
 from odoo.tests.common import HttpCase, tagged
 
 from .common import (DocsScreenshotMixin, create_head_of_studies_branch, create_level_study, create_role_employee,
-                     create_role_user, mock_outgoing_email, next_student_id)
+                     create_role_user, mock_outgoing_email, next_student_id,
+                     write_grade_analysis)
 
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
@@ -61,6 +62,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                 position = self.subjects.ids.index(line.grade_session_id.subject_id.id) * 3 + int(line.outcome_id.acronym[2]) - 1
                 if not line.is_locked:
                     line.write({'score': scores[index][position], 'is_scored': True})
+        write_grade_analysis(sessions)
         sessions.with_user(self.head_of_studies).write({'state': 'board'})
         return self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', grade_round)])
 
@@ -106,3 +108,21 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                       wait_for="div[name='block_board_students'] button[name='action_board_enrollment_proposal']",
                       run=self.SHOW_STUDENTS, wait_after="div[name='block_board_students']",
                       viewport_width=1440, beyond_viewport=False)
+        # Issue #917: the subjects' analyses in the minute, one of them still missing.
+        minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '3')])
+        sessions = self.env['ems.grade_session'].search([('group_id', '=', self.group.id), ('round', '=', '3')])
+        texts = {'analysis_results': 'Bons resultats en conjunt.', 'analysis_improvements': 'Més pràctiques guiades.',
+                 'analysis_planning': "S'han fet tots els RA previstos.", 'analysis_harmonization': False}
+        sessions.write(texts)
+        sessions[0].analysis_planning = False
+        self._capture('/odoo/action-ems.action_minute/%d' % minute.id, "div[name='block_board_analysis']", 'acta-junta-04-analisis.png',
+                      login='doc_shot_board_tutor', wait_for="div[name='block_board_analysis'] .o_data_row",
+                      run=self.SHOW_STUDENTS.replace('block_board_students', 'block_board_analysis'),
+                      wait_after="div[name='block_board_analysis']", viewport_width=1440, beyond_viewport=False)
+        # The analyses kept from past courses, as the quality committee reads them.
+        sessions._ems_archive_analysis(self.env.company.current_course_id)
+        action = self.env.ref('ems.action_grade_analysis_record')
+        action.write({'context': '{}', 'domain': str([('group_id', '=', self.group.id)])})
+        create_role_user(self, 'quality', 'doc_shot_quality', lang='ca_ES', name='Qualitat Exemple')
+        self._capture('/odoo/action-ems.action_grade_analysis_record', '.o_content', 'evaluation-analyses-01.png',
+                      login='doc_shot_quality', wait_for='.o_data_row', max_height=260)

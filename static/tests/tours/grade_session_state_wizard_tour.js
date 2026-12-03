@@ -80,6 +80,12 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
             content: "Group tag added",
         },
         {
+            // Nothing moves unless asked (issue #917).
+            trigger: ".modal .o_field_widget[name='target_state'] select",
+            content: "To the board",
+            run: "selectByLabel Board",
+        },
+        {
             trigger: ".modal footer button[name='action_apply_state']",
             // This is a target="new" dialog (action_grade_session_state_wizard) - the
             // <footer> from the form's arch ends up a sibling of .o_form_view inside
@@ -87,7 +93,7 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
             // page. A ".o_form_view footer ..." selector (which does work for a plain page)
             // silently never matches here - scope through ".modal" instead for any
             // dialog-rendered form's footer buttons.
-            content: "Apply — round '1' defaults to target state 'Board'",
+            content: "Apply",
             run: "click",
         },
         {
@@ -140,7 +146,12 @@ registry.category("web_tour.tours").add("ems_grade_session_state_publish", {
             run: "click",
         },
         {
-            // Its sessions are in the board: publishing is proposed, with its claims period.
+            trigger: ".modal .o_field_widget[name='target_state'] select",
+            content: "To published",
+            run: "selectByLabel Published",
+        },
+        {
+            // Publishing asks for its claims period.
             trigger: ".modal .o_field_widget[name='claim_date_from'].o_required_modifier input",
             content: "Claims from",
             run: "edit 01/10/2099",
@@ -163,5 +174,57 @@ registry.category("web_tour.tours").add("ems_grade_session_state_publish", {
             trigger: ".o_list_view .o_group_header",
             content: "Same screen, grouped as before",
         },
+    ],
+});
+
+// Issue #917: provisional grades are forbidden for the whole evaluation, once confirmed; and an
+// evaluation nothing has been done in is deleted.
+const openForGroup = () => [
+    {
+        trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
+        content: "Open the Grades menu",
+        run: "click",
+    },
+    {
+        trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_state_wizard']",
+        content: "Open the wizard from its menu",
+        run: "click",
+    },
+    {
+        trigger: ".o_field_widget[name='mode'] input[type='radio'][data-value='group']",
+        content: "By group",
+        run: "click",
+    },
+    { trigger: ".o_field_widget[name='group_ids'] input", content: "Search the group", run: "edit TGSSW" },
+    { trigger: ".o-autocomplete--dropdown-item:contains('TGSSW')", content: "Pick it", run: "click" },
+];
+const APPLY = ".modal footer button[name='action_apply_state']";
+const DONE = "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view";
+
+registry.category("web_tour.tours").add("ems_grade_session_forbid_provisional", {
+    test: true,
+    steps: () => [
+        ...openForGroup(),
+        {
+            trigger: ".modal .o_field_widget[name='provisional'] select",
+            content: "Don't allow provisional grades",
+            run: "selectByLabel Don't allow",
+        },
+        { trigger: ".modal div[name='delete_blockers']", content: "It has grades: it says why it cannot be deleted" },
+        { trigger: ".modal div[name='provisional_warning']", content: "Some are given: warned" },
+        { trigger: ".modal .o_field_widget[name='confirm_provisional'] input", content: "Confirm", run: "click" },
+        { trigger: APPLY, content: "Apply", run: "click" },
+        { trigger: DONE, content: "Applied" },
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_grade_session_delete_unused", {
+    test: true,
+    steps: () => [
+        ...openForGroup(),
+        { trigger: ".modal .o_field_widget[name='delete_evaluation'] input", content: "Delete it", run: "click" },
+        { trigger: ".modal div[name='delete_warning']", content: "Warned" },
+        { trigger: APPLY, content: "Apply", run: "click" },
+        { trigger: DONE, content: "Deleted" },
     ],
 });

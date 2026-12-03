@@ -40,7 +40,7 @@ flowchart TD
     A["state: open"] <-->|"write(): Head of Studies / admin, one step"| B["state: board"]
     B <-->|"write(): Head of Studies / admin, one step"| P["state: published"]
     P <-->|"write(): Head of Studies / admin, one step"| C["state: final"]
-    A -. can_edit .-> D["the session's teacher,\nthe group's tutor scope"]
+    A -. can_edit .-> D["the subject's teachers,\nthe group's tutor scope"]
     B -. can_edit .-> E["the group's tutor scope,\nor an admin"]
     P -. can_edit .-> F["only an admin"]
     C -. can_edit .-> F
@@ -72,12 +72,13 @@ flowchart TD
     G --> H["new outcome line starts pre-filled\nwith that score (is_scored=True)\nif one was found, else blank"]
 ```
 
-A carried-over score that was **passed** (≥5) becomes `is_locked` (see below) — the student
-doesn't re-sit an outcome they already cleared. A carried-over **failed** score is not
-locked — editable, but starts from the previous attempt's score rather than blank. The second sitting
+A carried-over score that was **definitively passed** (≥5, not provisional) becomes `is_locked`
+(see below) — the student doesn't re-sit an outcome they already cleared. Any other carried-over
+score (failed, or provisional) is not locked — editable, but starts from the previous attempt's
+score rather than blank. The second sitting
 (round `4`) is the exception: a failed outcome starts blank, so one the student does not sit stays
-unscored, and a student who already passed the module is not added at all (`_ems_students_passed_before`,
-issue #881).
+unscored, and a student who already passed the module with definitive grades is not added at all
+(`_ems_students_passed_before`, issue #881); one with any provisional grade in it sits it.
 
 `_ems_has_scored_grades(student, group, subject)` is the read-only check
 [`ems.enrollment`](../contacts/enrollment.md) uses to block deleting the underlying
@@ -149,6 +150,86 @@ originally locked it).
 
 ---
 
+## The evaluation: settings, reverting and provisional grades (issue #917)
+
+An **evaluation** is the sessions of one group and round. Its state, claims period and
+`allow_provisional` are the same for all of them: `write()` refuses to change any of the three on
+part of an evaluation (`_ems_check_whole_group`, `_ems_check_whole_evaluation`), and the session's
+form and list show them read-only. They are set from two wizards:
+
+- **Create grade sessions**: `allow_provisional`, ticked by default.
+- **Modify evaluation** (`ems.grade_session_state_wizard`), on the evaluation in progress of each
+  chosen group. Every setting defaults to "Don't change": the state (one step forwards or backwards,
+  with a notice when going back), provisional grades, the claims period (when publishing, or to
+  extend it while published) and **Delete this evaluation**.
+
+**Forbidding provisional grades** turns those given into definitive ones
+(`_ems_make_grades_definitive`), after a confirmation saying how many. They stay editable in that
+evaluation.
+
+**A passed outcome locks the next evaluations only when definitive.** A provisional one is carried over
+with its mark (if the new evaluation allows provisional grades) and stays editable.
+
+**Deleting an evaluation** is how one created by mistake is reverted: the previous one is then the one
+in progress and can be taken back. Only while unused (`_ems_is_unused`): every session open; no
+analysis, comment, work placement grade, overridden grade, provisional column, claim or board minute;
+and every outcome grade the one carried over (`_ems_carried_grades`, what `fill_students` uses; one search for all the sessions).
+Otherwise the wizard says why, group by group (`_ems_uses`).
+
+## Co-teaching: who the session belongs to (issue #917)
+
+A session still carries one `teacher_id` (a reference), but it belongs to **every teacher of its
+subject in its group**: `teaching_teacher_ids` (`teacher_id` plus the active `ems.teaching` rows of
+that group and subject) and `teaching_user_ids` (their `acting_user_ids`, substitutes included). Both
+are non-stored, computed and searchable (`_ems_domain_of_teachers`), so there is nothing to keep in
+sync. The "own data" record rules of the session, its lines and its grade claims, `can_edit` and who
+answers a claim all use them. All of them have the same rights and share one analysis.
+
+## Editing at the same time (issue #917)
+
+Nothing somebody else wrote is overwritten without asking.
+
+- **Grades** (session matrix and tutors' view): the client sends, with the changes, what each changed
+  cell held when the screen was loaded (`loaded`). If a cell now holds something else,
+  `apply_grade_changes()` saves nothing and returns `{"conflicts": [...]}`;
+  `static/src/js/backend/grade_apply.js` shows them and either overwrites or keeps what was typed on
+  screen.
+- **Analysis texts**: the form calls `ems_analysis_conflict(loaded, values)` before saving and refuses
+  to save over a text changed meanwhile, showing the other one.
+
+Odoo has no optimistic locking of its own for records or one2many cells, hence these two checks.
+
+## Evaluation analysis (issue #917)
+
+`models/grades/grade_analysis.py`. Four free texts on the session: `analysis_results`,
+`analysis_improvements`, `analysis_planning` and `analysis_harmonization`.
+
+**Required** only on a session with some student who is not convalidated. Harmonization is required
+only when another group of the study has the subject with a **different team** of teachers.
+
+```mermaid
+flowchart TD
+    G["first grade saved"] --> T["quiet task for each teacher of the session"]
+    G --> D["banner on the session + dialog after saving grades"]
+    D --> W["texts complete: task done, banner gone"]
+    O["state: open"] -->|"something missing"| X{"Move on anyway?"}
+    X -->|"yes (state wizard)"| B["state: board"]
+    X -->|no| O
+    B --> P["state: published"] -->|"something missing: refused"| F["state: final"]
+```
+
+| What | Rule |
+|---|---|
+| Written by (`can_edit_analysis`) | The subject's teachers and the group's tutor scope until the session is final, whatever its state; the administrator always. |
+| Blocks | Open to board (skippable with the `ems_skip_analysis_check` context, set by the state wizard's "Move on anyway"); finalising, always. Old and imported evaluations too. |
+| Board minute | A copy of every subject's texts, see [evaluation_board_minute.md](../quality/evaluation_board_minute.md). |
+| Archive | `ems.grade_analysis_record`, created by the course transition before it deletes the sessions. Read by the Heads of Studies, the Director, the quality committee and the administrator (all), and by teachers (their own); nobody writes it, the administrator may delete. The quality committee reads groups, studies and subjects for this. |
+
+Measured on the dev database (`odoo shell`, 269 simulated sessions, 23,391 outcome lines, rolled back,
+2026-12-03): a teacher's session list 73 ms, the "Analysis pending" filter 13-16 ms, the state wizard
+over every study 0.27 s (170 queries), moving the 33 groups to the board 3.3 s (board minutes, copies
+and tasks included).
+
 ## Views
 
 | View | File | Notes |
@@ -159,7 +240,7 @@ originally locked it).
 
 ### `ems.grade_session_wizard` / `ems.grade_session_state_wizard`
 
-Two `TransientModel`s (`models/grades/grade_session_wizard.py`) automating what would otherwise
+"Create grade sessions" and "Modify evaluation". Two `TransientModel`s (`models/grades/grade_session_wizard.py`) automating what would otherwise
 be many individual session creates/state writes. Both inherit **`ems.grade_scope_mixin`**: `mode`
 (by level, by study or by group), each with its own many2many, several values at once.
 
@@ -215,14 +296,15 @@ flowchart TD
   takes 3.1 s, and every other group (25) 9.5 s: about 38 queries per session, those of the session
   and its grade lines themselves. The state wizard computes in 7-17 ms (10 queries at most);
   applying a state takes 0.7 s for one study and 1.4 s for all of them.
-- **`EmsGradeSessionStateWizard.action_apply_state()`**: bulk `state` transition, one step
-  at a time, from the menu, on the chosen levels, studies or groups, with the optional publication
-  announcement. The evaluation is not asked: each group has one in progress, the earliest with a
-  session not finalised, else the latest one, so its finalisation can be undone
-  (`_target_sessions()`). `summary` lists what will change before applying. It raises `UserError` if the chosen scope has no sessions. To publish it
-  also asks for the claims period (`claim_date_from`/`claim_date_to`, required) and writes it on
-  those sessions before changing their state. The two dates come filled in when every target
-  session already shares one period, and empty otherwise.
+- **`EmsGradeSessionStateWizard.action_apply_state()`** ("Modify evaluation"): on the chosen levels,
+  studies or groups, the evaluation in progress of each, which is not asked: the earliest with a session
+  not finalised, else the latest one, so its finalisation can be undone (`_target_sessions()`).
+  `summary` lists the affected evaluations. It either deletes them (see "The evaluation" above) or
+  applies what is not left as "Don't change", settings first and then the state (one step at a time,
+  with the optional publication announcement). Publishing requires the claims period
+  (`claim_date_from`/`claim_date_to`), which comes filled in when every target session already shares
+  one. It raises `UserError` if the scope has no sessions or there is nothing to change. Head of
+  Studies or admin only.
 
 ## Fixed in this pass (2026-07-28)
 

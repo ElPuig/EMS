@@ -1013,7 +1013,10 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
         # carries no course, so next year's first round could not be created while the
         # outgoing one is still there. The cascade takes the outcome and subject lines
         # with it, and is_locked resets naturally.
-        self.env['ems.grade_session'].sudo().search([('group_id', 'in', groups.ids)]).unlink()
+        # Their evaluation analyses are kept apart first (issue #917).
+        sessions = self.env['ems.grade_session'].sudo().search([('group_id', 'in', groups.ids)])
+        sessions._ems_archive_analysis(self.source_course_id)
+        sessions.unlink()
         # The delegate and sub-delegate of a group that has just been emptied. The helper
         # above only clears them through the student's own main_group_id, which a graduate
         # no longer has at this point — step 1 detached it.

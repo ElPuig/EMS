@@ -4,6 +4,7 @@ from collections import defaultdict
 
 from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.osv import expression
 from ..shared import base
 from psycopg2 import IntegrityError
 
@@ -42,6 +43,13 @@ class EmsGradeSession(models.Model):
                                                help="Outcomes whose grades are all provisional: every grade entered in them is marked as provisional.")
     teacher_id = fields.Many2one(string="Teacher", comodel_name="hr.employee", domain="[('employee_type', '=', 'teacher')]", default=lambda self: self._default_teacher_id())
 
+    # Issue #917: every teacher of the subject in the group shares the session. Not stored: it
+    # follows ems.teaching and the substitutions as they change.
+    teaching_teacher_ids = fields.Many2many(string="Teachers", comodel_name="hr.employee",
+                                            compute="_compute_teaching_teachers", search="_search_teaching_teacher_ids", compute_sudo=True)
+    teaching_user_ids = fields.Many2many(string="Users teaching the session", comodel_name="res.users",
+                                         compute="_compute_teaching_teachers", search="_search_teaching_user_ids", compute_sudo=True)
+
     planning_id = fields.Many2one(string="Planning", comodel_name="ems.planning", compute="_compute_planning_id", store=True)
     has_planning = fields.Boolean(string="Has planning", compute="_compute_has_planning", store=True)
     can_edit = fields.Boolean(string="Can edit", compute="_compute_can_edit", store=False, help="Whether the current user may edit the grades at the session's current state.")
@@ -49,6 +57,37 @@ class EmsGradeSession(models.Model):
 
     grade_outcome_line_ids = fields.One2many(string="Grades per outcome", comodel_name="ems.grade_outcome_line", inverse_name="grade_session_id")
     grade_subject_line_ids = fields.One2many(string="Subject grades", comodel_name="ems.grade_subject_line", inverse_name="grade_session_id")
+
+    @api.depends("group_id", "subject_id", "teacher_id")
+    def _compute_teaching_teachers(self):
+        """The session's own teacher plus whoever teaches its subject to its group; the users are
+        theirs and their substitutes'. One search for every session."""
+        by_pair = defaultdict(lambda: self.env["hr.employee"])
+        for teaching in self.env["ems.teaching"].sudo().search([
+                ("group_id", "in", self.group_id.ids), ("subject_id", "in", self.subject_id.ids)]):
+            by_pair[(teaching.group_id.id, teaching.subject_id.id)] |= teaching.teacher_id
+        for session in self:
+            teachers = session.teacher_id | by_pair[(session.group_id.id, session.subject_id.id)]
+            session.teaching_teacher_ids = teachers
+            session.teaching_user_ids = teachers.acting_user_ids
+
+    def _search_teaching_teacher_ids(self, operator, value):
+        return self._ems_domain_of_teachers([("name" if isinstance(value, str) else "id", operator, value)])
+
+    def _search_teaching_user_ids(self, operator, value):
+        return self._ems_domain_of_teachers([("acting_user_ids", operator, value)])
+
+    @api.model
+    def _ems_domain_of_teachers(self, employee_domain):
+        """The sessions of the employees matching `employee_domain`: those that carry one of them
+        and those of a group and subject one of them teaches. Used by the record rules."""
+        employees = self.env["hr.employee"].sudo().search(employee_domain)
+        subjects_by_group = defaultdict(set)
+        for teaching in self.env["ems.teaching"].sudo().search([("teacher_id", "in", employees.ids)]):
+            subjects_by_group[teaching.group_id.id].add(teaching.subject_id.id)
+        return expression.OR([[("teacher_id", "in", employees.ids)]] + [
+            [("group_id", "=", group_id), ("subject_id", "in", sorted(subject_ids))]
+            for group_id, subject_ids in subjects_by_group.items()])
 
     @api.depends("group_id.study_id", "subject_id")
     def _compute_planning_id(self):
@@ -74,7 +113,7 @@ class EmsGradeSession(models.Model):
     def _compute_can_edit(self):
         # open: everyone in scope; board: only the group's tutor (and admin); published and final:
         # only admin (issue #879 lets an accepted claim correct a published grade).
-        # "In scope" mirrors the line rules (security/rules/grading.xml): the session's teacher (or
+        # "In scope" mirrors the line rules (security/rules/grading.xml): the teachers of the session (or
         # whoever created it) and the group's tutor scope. Whoever only reads every session (the
         # Head of Studies, the secretariat) must not be offered an editable grid it cannot save.
         user = self.env.user
@@ -84,7 +123,7 @@ class EmsGradeSession(models.Model):
             if is_admin:
                 session.can_edit = True
             elif session.state == "open":
-                session.can_edit = is_tutor or session.create_uid == user or user in session.teacher_id.sudo().acting_user_ids
+                session.can_edit = is_tutor or session.create_uid == user or user in session.teaching_user_ids
             elif session.state == "board":
                 session.can_edit = is_tutor
             else:

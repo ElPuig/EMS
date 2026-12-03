@@ -35,6 +35,7 @@
                             </group>
                             <group>
                                 <field name="teacher_id" readonly="id or not user_is_admin" widget="many2one_avatar_employee"/>
+                                <field name="teaching_teacher_ids" widget="many2many_avatar_employee" readonly="1" invisible="not id"/>
                             </group>
                         </group>
                         <!-- Set by the Head of Studies (issue #878); read-only for everybody else

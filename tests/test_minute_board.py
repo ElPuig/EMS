@@ -275,6 +275,21 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.assertEqual(sorted((line.score, line.is_provisional, line.is_locked) for line in lines),
                          [(7, False, True), (7, True, False)])
 
+    def test_only_the_latest_grade_says_whether_it_is_provisional(self):
+        self._pass_everything()
+        self.line2.is_provisional = True
+        third = self._session('3')
+        third.grade_outcome_line_ids.filtered('is_provisional').is_provisional = False
+        self.final_session.unlink()
+        self.assertFalse(self._session('4').grade_subject_line_ids)
+
+    def test_a_convalidated_module_is_not_sat_whatever_was_provisional(self):
+        self._pass_everything()
+        self.line2.is_provisional = True
+        self.grade_session.grade_subject_line_ids.is_convalidated = True
+        self.final_session.unlink()
+        self.assertFalse(self._session('4').grade_subject_line_ids)
+
     def test_the_wizard_leaves_no_second_sitting_nobody_sits(self):
         self._pass_everything()
         self.final_session.unlink()

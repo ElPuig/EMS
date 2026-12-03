@@ -125,6 +125,12 @@ class EmsGradeOutcomeLine(models.Model):
             scores[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][line.grade_session_id.round] = line.score
         return scores
 
+    def _ems_latest_grades(self):
+        """{(student id, subject id, outcome id): the scored line of the latest round} over these
+        lines: what a new round starts from, and what says whether a grade is still provisional."""
+        return {(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id): line
+                for line in self.filtered("is_scored").sorted(lambda line: line.grade_session_id.round)}
+
     def _ems_subjects_passed(self):
         """{(student id, subject id): passed} over these lines: a subject is passed when every one
         of its outcomes resolves to 5 or more, each outcome's grade being its latest scored round's.

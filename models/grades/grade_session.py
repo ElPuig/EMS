@@ -211,7 +211,7 @@ class EmsGradeSession(models.Model):
         # The outcomes to grade come from the planning; if there's no planning yet, fall back to the subject's outcomes.
         outcomes = self.planning_id.planning_outcome_ids.mapped("outcome_id") or self.subject_id.outcome_ids
 
-        carried = self._ems_carried_grades(students)
+        carried = self._ems_carried_grades(students)[self.id]
 
         outcome_cmds = []
         subject_cmds = []
@@ -237,33 +237,35 @@ class EmsGradeSession(models.Model):
         self.write({"grade_subject_line_ids": subject_cmds, "grade_outcome_line_ids": outcome_cmds})
 
     def _ems_carried_grades(self, students):
-        """{(student id, outcome id): (score, provisional)} a new grade line of this session starts
-        from: every evaluated outcome from an earlier round of the same group and subject, with the
-        grade of the most recent one. Definitive passed outcomes stay locked (see
-        grade_outcome_line.is_locked); the others are editable and keep their previous score, and
-        their provisional mark, as a starting point. One search for every student."""
-        self.ensure_one()
-        if not (self.group_id and self.subject_id and self.round):
-            return {}
-        earlier = self.env["ems.grade_outcome_line"].search([
+        """{session id: {(student id, outcome id): (score, provisional)}}, what a new grade line of
+        each of these sessions starts from: every evaluated outcome from an earlier round of the same
+        group and subject, with the grade of the most recent one. Definitive passed outcomes stay
+        locked (see grade_outcome_line.is_locked); the others are editable and keep their previous
+        score, and their provisional mark, as a starting point. One search for every session."""
+        OutcomeLine = self.env["ems.grade_outcome_line"]
+        earlier = OutcomeLine.search([
             ("student_id", "in", students.ids),
-            ("grade_session_id.group_id", "=", self.group_id.id),
-            ("grade_session_id.subject_id", "=", self.subject_id.id),
-            ("grade_session_id.round", "<", self.round),
+            ("grade_session_id.group_id", "in", self.group_id.ids),
+            ("grade_session_id.subject_id", "in", self.subject_id.ids),
+            ("grade_session_id.round", "<", max(self.mapped("round"), default="1")),
             ("is_scored", "=", True),
         ])
-        provisional = {(line.student_id.id, line.outcome_id.id, line.grade_session_id.round)
-                       for line in earlier.filtered("is_provisional")}
-        carried = {}
-        for (student_id, __, outcome_id), by_round in earlier._ems_scores_by_round().items():
-            # round is a single-digit selection, so max() on the string keeps the latest.
-            latest = max(by_round)
-            carried[(student_id, outcome_id)] = (by_round[latest], (student_id, outcome_id, latest) in provisional)
-        if self.round == SECOND_SITTING:
-            # A failed outcome is graded again from scratch: one the student does not sit stays
-            # unscored, and the board counts only what was sat (developer, issue #881).
-            carried = {key: grade for key, grade in carried.items() if grade[0] >= 5}
-        return carried
+        by_pair = defaultdict(list)
+        for line in earlier:
+            session = line.grade_session_id
+            by_pair[(session.group_id.id, session.subject_id.id)].append(line.id)
+        result = {}
+        for session in self:
+            lines = OutcomeLine.browse(by_pair.get((session.group_id.id, session.subject_id.id), [])).with_prefetch(
+                earlier._prefetch_ids).filtered(lambda line: line.grade_session_id.round < session.round)
+            carried = {(student_id, outcome_id): (line.score, line.is_provisional)
+                       for (student_id, __, outcome_id), line in lines._ems_latest_grades().items()}
+            if session.round == SECOND_SITTING:
+                # A failed outcome is graded again from scratch: one the student does not sit stays
+                # unscored, and the board counts only what was sat (developer, issue #881).
+                carried = {key: grade for key, grade in carried.items() if grade[0] >= 5}
+            result[session.id] = carried
+        return result
 
     def _ems_is_unused(self):
         """Whether nothing has been done yet in the evaluation these sessions are. Such an
@@ -283,21 +285,22 @@ class EmsGradeSession(models.Model):
         claimed = self.env["ems.grade_claim"].sudo().search([("session_id", "in", sessions.ids)]).session_id
         uses += [(session.group_id, _("grade claims"), session.subject_id) for session in claimed]
         # A group already past open is used anyway: its grades are not read.
-        for session in sessions.filtered(lambda session: session.group_id not in moved.group_id):
-            if session._ems_has_new_grades():
+        untouched = sessions.filtered(lambda session: session.group_id not in moved.group_id)
+        carried = untouched._ems_carried_grades(untouched.grade_outcome_line_ids.student_id)
+        for session in untouched:
+            if session._ems_has_new_grades(carried[session.id]):
                 uses.append((session.group_id, _("grades or comments"), session.subject_id))
         return uses
 
-    def _ems_has_new_grades(self):
+    def _ems_has_new_grades(self, carried):
+        """Whether this session has a grade or comment other than the `carried` ones."""
         self.ensure_one()
         if self.provisional_outcome_ids or any(
                 line.external_is_scored or line.is_overridden or (line.notes or "").strip()
                 for line in self.grade_subject_line_ids):
             return True
-        lines = self.grade_outcome_line_ids
-        carried = self._ems_carried_grades(lines.student_id)
         return any((line.score if line.is_scored else None) != carried.get((line.student_id.id, line.outcome_id.id), (None,))[0]
-                   for line in lines)
+                   for line in self.grade_outcome_line_ids)
 
     def _ems_students_passed_before(self, students):
         """Those of `students` who definitively passed this session's subject before its round (a
@@ -309,11 +312,8 @@ class EmsGradeSession(models.Model):
                   ("grade_session_id.round", "<", self.round)]
         OutcomeLine = self.env["ems.grade_outcome_line"]
         passed = OutcomeLine._ems_subjects_passed_in(domain)
-        latest = {}
-        for line in OutcomeLine.sudo().search(domain + [("is_scored", "=", True)]).sorted(
-                lambda line: line.grade_session_id.round):
-            latest[(line.student_id.id, line.outcome_id.id)] = line.is_provisional
-        provisional = {student_id for (student_id, __), is_provisional in latest.items() if is_provisional}
+        latest = OutcomeLine.sudo().search(domain)._ems_latest_grades()
+        provisional = {key[0] for key, line in latest.items() if line.is_provisional}
         convalidated = self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)])
         provisional -= set(convalidated.student_id.ids)
         return students.filtered(lambda student: passed.get((student.id, self.subject_id.id))

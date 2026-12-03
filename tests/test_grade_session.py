@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from unittest.mock import patch
 
 from odoo import Command
+from odoo.addons.ems.models.grades.grade_session_wizard import _usage_lines
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
 
@@ -920,6 +921,12 @@ class TestGradeSession(TransactionCase):
         wizard.write(CLAIMS)
         wizard.action_apply_state()
         self.assertEqual(first.state, 'published')
+
+    def test_only_the_first_groups_of_a_long_list_are_named(self):
+        uses = [(self.env['ems.group'].new({'name': f'G{number:02}'}), 'claims', self.env['ems.subject'])
+                for number in range(12)]
+        lines = _usage_lines(uses).splitlines()
+        self.assertEqual((len(lines), lines[0], '2' in lines[-1]), (11, 'G00: claims', True))
 
     def test_used_evaluation_cannot_be_deleted(self):
         session = self._new_session()

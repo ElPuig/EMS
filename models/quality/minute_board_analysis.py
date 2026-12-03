@@ -126,8 +126,5 @@ class EmsGradeSession(models.Model):
     def write(self, vals):
         result = super().write(vals)
         if set(ANALYSIS_FIELDS) & set(vals):
-            Minute = self.env["ems.minute"].sudo()
-            for session in self.sudo():
-                Minute.search([("group_id", "=", session.group_id.id), ("grade_round", "=", session.round),
-                               ("state", "in", WRITING_STATES)])._ems_sync_board_analysis()
+            self.sudo()._ems_board_minutes([("state", "in", WRITING_STATES)])._ems_sync_board_analysis()
         return result

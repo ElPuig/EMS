@@ -469,14 +469,17 @@ class EmsMinute(models.Model):
 class EmsGradeSession(models.Model):
     _inherit = "ems.grade_session"
 
-    def _ems_uses(self):
-        # A board minute would be left behind: the evaluation has already been to the board.
+    def _ems_board_minutes(self, domain=()):
+        """The board minutes of these sessions' evaluations matching `domain`. One search."""
         evaluations = {(session.group_id.id, session.round) for session in self}
         minutes = self.env["ems.minute"].sudo().search([
-            ("group_id", "in", self.group_id.ids), ("grade_round", "in", self.mapped("round"))])
+            ("group_id", "in", self.group_id.ids), ("grade_round", "in", self.mapped("round")), *domain])
+        return minutes.filtered(lambda minute: (minute.group_id.id, minute.grade_round) in evaluations)
+
+    def _ems_uses(self):
+        # A board minute would be left behind: the evaluation has already been to the board.
         return super()._ems_uses() + [
-            (minute.group_id, _("board minute"), self.env["ems.subject"]) for minute in minutes
-            if (minute.group_id.id, minute.grade_round) in evaluations]
+            (minute.group_id, _("board minute"), self.env["ems.subject"]) for minute in self._ems_board_minutes()]
 
     def write(self, vals):
         result = super().write(vals)

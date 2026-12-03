@@ -17,6 +17,11 @@ grade_state_selection = [("open", "Open"), ("board", "Board"), ("published", "Pu
 # Fields only the Head of Studies (or an administrator) may change on a session: its place in the
 # evaluation calendar and what teachers may do in it (issue #878).
 MANAGED_FIELDS = {"state", "claim_date_from", "claim_date_to", "allow_provisional"}
+# What a grade grid's cell is made of, per line model: the fields that change together (issue #917).
+OUTCOME_CELLS = {"outcome": ("score", "is_scored", "is_provisional")}
+SUBJECT_CELLS = {"external": ("external_score", "external_is_scored"),
+                 "internal": ("is_overridden", "internal_score"),
+                 "notes": ("notes",)}
 
 class EmsGradeSession(models.Model):
     _name = "ems.grade_session"
@@ -286,14 +291,21 @@ class EmsGradeSession(models.Model):
         self.fill_students()
 
     @api.model
-    def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None):
+    def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None, loaded=None):
         # Batch-write the buffered edits from the grade views in a single request. Each line carries its
         # own values: the lines receiving the same ones are written in one go (one write per line took
         # seconds for a whole session's grid, with the rules checked line by line). Outcome lines are
         # written before subject lines so the subject grades recompute from the new outcome scores. The
         # lines' write() overrides still enforce the locking and state rules. Computed fields recompute
         # once at flush.
+        # With `loaded` (the values the screen had when it was read), nothing is written if somebody
+        # else changed one of them meanwhile: the conflicts are returned for the user to decide
+        # (issue #917).
         # The session's "Provisional" outcome ticks first, so the grades written next follow them.
+        if loaded:
+            conflicts = self._ems_grade_conflicts(outcome_vals, subject_vals, provisional_outcomes or {}, loaded)
+            if conflicts:
+                return {"conflicts": conflicts}
         for session_id, outcome_ids in (provisional_outcomes or {}).items():
             self.browse(int(session_id)).write({"provisional_outcome_ids": [Command.set(outcome_ids)]})
         for model, line_vals in (("ems.grade_outcome_line", outcome_vals), ("ems.grade_subject_line", subject_vals)):
@@ -303,6 +315,58 @@ class EmsGradeSession(models.Model):
             for vals, line_ids in ids_by_vals.items():
                 self.env[model].browse(line_ids).write(dict(vals))
         return True
+
+    @api.model
+    def _ems_cell_text(self, cell, data):
+        """A cell's value as the grids show it, which is also what two values are compared by: a
+        computed internal grade (not overridden) is nobody's typing."""
+        if cell == "notes":
+            return data["notes"] or ""
+        if cell == "internal":
+            return str(data["internal_score"]) if data["is_overridden"] else "-"
+        if cell == "external":
+            return str(data["external_score"]) if data["external_is_scored"] else "-"
+        if not data["is_scored"]:
+            return "-"
+        return f"{data['score']}*" if data["is_provisional"] else str(data["score"])
+
+    @api.model
+    def _ems_grade_conflicts(self, outcome_vals, subject_vals, provisional_outcomes, loaded):
+        """The cells about to be written whose value is no longer the loaded one nor the new one."""
+        labels = {"external": _("External"), "internal": _("Internal"), "notes": _("Comments")}
+        conflicts = []
+
+        def compare(student, column, before, now, mine):
+            if now not in (before, mine):
+                conflicts.append({"student": student, "column": column, "theirs": now, "yours": mine})
+
+        for model, line_vals, key, cells in (("ems.grade_outcome_line", outcome_vals, "outcomes", OUTCOME_CELLS),
+                                             ("ems.grade_subject_line", subject_vals, "subjects", SUBJECT_CELLS)):
+            lines = self.env[model].browse([int(line_id) for line_id in line_vals])
+            for line in lines:
+                vals = line_vals.get(str(line.id)) or line_vals.get(line.id)
+                before = (loaded.get(key) or {}).get(str(line.id))
+                if before is None:
+                    continue
+                for cell, names in cells.items():
+                    changed = {name: vals[name] for name in names if name in vals}
+                    if not changed:
+                        continue
+                    old = {name: before.get(name, False) for name in names}
+                    current = {name: line[name] for name in names}
+                    column = line.outcome_id.acronym if cell == "outcome" else labels[cell]
+                    compare(line.student_id.name, f"{line.grade_session_id.subject_id.acronym} {column}",
+                            self._ems_cell_text(cell, old), self._ems_cell_text(cell, current),
+                            self._ems_cell_text(cell, {**old, **changed}))
+        for session_id, outcome_ids in provisional_outcomes.items():
+            before = (loaded.get("provisional") or {}).get(str(session_id))
+            if before is None:
+                continue
+            session = self.browse(int(session_id))
+            texts = [", ".join(sorted(self.env["ems.outcome"].browse(ids).mapped("acronym"))) or "-"
+                     for ids in (before, session.provisional_outcome_ids.ids, outcome_ids)]
+            compare(session.subject_id.name, _("Provisional outcomes"), *texts)
+        return conflicts
 
     @api.model_create_multi
     def create(self, vals_list):

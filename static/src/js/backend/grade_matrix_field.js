@@ -8,6 +8,7 @@ import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { formatGradeInput, parseGradeInput } from "./grade_input";
+import { applyGradeChanges } from "./grade_apply";
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
 // learning outcome, plus the external grade and the subject-level columns (internal / computed / final /
@@ -871,11 +872,17 @@ export class GradeMatrixField extends Component {
         // was slow for big pastes. The header fields are read-only on a saved session, so the form record
         // is never dirty here and going straight to the ORM is safe.
         const outcomeVals = {};
+        // What each changed line held when it was loaded, so the server can tell whether somebody
+        // else changed it meanwhile.
+        const loaded = { outcomes: {}, subjects: {}, provisional: {} };
         for (const line of this.lines) {
             const b = this.buffer.outcomes[line.id];
             if (b && (b.score !== line.data.score || b.is_scored !== line.data.is_scored
                     || b.is_provisional !== line.data.is_provisional)) {
                 outcomeVals[line.resId] = { score: b.score, is_scored: b.is_scored, is_provisional: b.is_provisional };
+                loaded.outcomes[line.resId] = {
+                    score: line.data.score, is_scored: line.data.is_scored, is_provisional: line.data.is_provisional,
+                };
             }
         }
         const subjectVals = {};
@@ -903,6 +910,13 @@ export class GradeMatrixField extends Component {
             }
             if (Object.keys(changes).length) {
                 subjectVals[line.resId] = changes;
+                loaded.subjects[line.resId] = {
+                    external_score: line.data.external_score,
+                    external_is_scored: line.data.external_is_scored,
+                    is_overridden: line.data.is_overridden,
+                    internal_score: line.data.internal_score,
+                    notes: line.data.notes || "",
+                };
             }
         }
         const provisionalOutcomes = {};
@@ -910,11 +924,15 @@ export class GradeMatrixField extends Component {
         const saved = Object.keys(this._savedProvisionalCols()).map(Number).sort();
         if (ticked.join() !== saved.join()) {
             provisionalOutcomes[this.props.record.resId] = ticked;
+            loaded.provisional[this.props.record.resId] = saved;
         }
         if (Object.keys(outcomeVals).length || Object.keys(subjectVals).length
                 || Object.keys(provisionalOutcomes).length) {
-            await this.orm.call("ems.grade_session", "apply_grade_changes",
-                [outcomeVals, subjectVals, provisionalOutcomes]);
+            const written = await applyGradeChanges(this.orm, this.dialog,
+                [outcomeVals, subjectVals, provisionalOutcomes], loaded);
+            if (!written) {
+                return;  // the buffer stays as typed
+            }
             await this.props.record.load();
         }
         this._syncBuffer();

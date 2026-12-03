@@ -66,3 +66,73 @@ class TestGradeCoTeaching(TransactionCase):
         self.assertTrue(claim.with_user(self.co_user).can_answer)
         claim.with_user(self.co_user).ems_accept(6)
         self.assertEqual(claim.state, 'accepted')
+
+
+class TestGradeSimultaneousEdit(TransactionCase):
+    """Issue #917: a grade somebody else changed since the screen was loaded is never overwritten
+    without asking."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        build_claim_fixture(cls)
+        cls.Session = cls.env['ems.grade_session']
+        cls.subject_line = cls.grade_session.grade_subject_line_ids
+
+    def _apply_outcome(self, line, loaded_score, score, **kwargs):
+        loaded = {'outcomes': {str(line.id): {'score': loaded_score or 0, 'is_scored': loaded_score is not None,
+                                              'is_provisional': False}}}
+        return self.Session.apply_grade_changes(
+            {str(line.id): {'score': score, 'is_scored': True, 'is_provisional': False}}, {},
+            loaded=loaded if kwargs.get('check', True) else None)
+
+    def test_untouched_since_loaded_is_written(self):
+        self.assertIs(self._apply_outcome(self.line1, 4, 6), True)
+        self.assertEqual(self.line1.score, 6)
+
+    def test_changed_by_somebody_else_writes_nothing(self):
+        self.line1.score = 8
+        result = self.Session.apply_grade_changes(
+            {str(self.line1.id): {'score': 6, 'is_scored': True, 'is_provisional': False},
+             str(self.line2.id): {'score': 5, 'is_scored': True, 'is_provisional': False}}, {},
+            loaded={'outcomes': {
+                str(self.line1.id): {'score': 4, 'is_scored': True, 'is_provisional': False},
+                str(self.line2.id): {'score': 0, 'is_scored': False, 'is_provisional': False}}})
+        self.assertEqual(result['conflicts'], [
+            {'student': 'Claim Student', 'column': 'TGCS RA1', 'theirs': '8', 'yours': '6'}])
+        self.assertEqual((self.line1.score, self.line2.is_scored), (8, False))
+
+    def test_same_value_is_no_conflict(self):
+        self.line1.score = 8
+        self.assertIs(self._apply_outcome(self.line1, 4, 8), True)
+
+    def test_without_the_loaded_values_it_overwrites(self):
+        self.line1.score = 8
+        self.assertIs(self._apply_outcome(self.line1, 4, 6, check=False), True)
+        self.assertEqual(self.line1.score, 6)
+
+    def test_comment_changed_by_somebody_else(self):
+        self.subject_line.notes = 'Theirs'
+        result = self.Session.apply_grade_changes(
+            {}, {str(self.subject_line.id): {'notes': 'Mine'}},
+            loaded={'subjects': {str(self.subject_line.id): {'notes': ''}}})
+        self.assertEqual([(conflict['theirs'], conflict['yours']) for conflict in result['conflicts']],
+                         [('Theirs', 'Mine')])
+        self.assertEqual(self.subject_line.notes, 'Theirs')
+
+    def test_an_internal_grade_that_was_recomputed_is_no_conflict(self):
+        # Somebody else graded an outcome, so the computed internal grade moved: overriding it is
+        # not overwriting anybody's typing.
+        loaded = {'subjects': {str(self.subject_line.id): {'is_overridden': False, 'internal_score': 4}}}
+        self.line2.write({'score': 9, 'is_scored': True})
+        self.assertIs(self.Session.apply_grade_changes(
+            {}, {str(self.subject_line.id): {'is_overridden': True, 'internal_score': 7}}, loaded=loaded), True)
+
+    def test_provisional_ticks_changed_by_somebody_else(self):
+        self.grade_session.provisional_outcome_ids = self.outcome1
+        result = self.Session.apply_grade_changes(
+            {}, {}, {str(self.grade_session.id): [self.outcome2.id]},
+            loaded={'provisional': {str(self.grade_session.id): []}})
+        self.assertEqual([(conflict['theirs'], conflict['yours']) for conflict in result['conflicts']],
+                         [('RA1', 'RA2')])
+        self.assertEqual(self.grade_session.provisional_outcome_ids, self.outcome1)

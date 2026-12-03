@@ -111,6 +111,13 @@
                         </td>
                     </tr>
                 </tbody>
+                <tfoot>
+                    <tr t-foreach="statRows" t-as="stat" t-key="stat.key" t-att-data-stat="stat.key">
+                        <th colspan="2" class="text-end" t-esc="stat.label"/>
+                        <td t-foreach="stat.cells" t-as="cell" t-key="cell_index" class="text-center o_grade_matrix_col"
+                            t-att-class="cell.className" t-att-data-col="cell.key" t-esc="cell.value"/>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     </t>

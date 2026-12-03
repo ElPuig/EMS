@@ -264,6 +264,17 @@ class TestMinuteBoardDecisions(TransactionCase):
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '4')])
         self.assertFalse(minute.board_student_ids)
 
+    def test_a_provisional_pass_still_sits_the_second_sitting(self):
+        # Issue #917: only a definitive pass leaves a student out (and locks the grade).
+        self._pass_everything()
+        self.line2.is_provisional = True
+        self.final_session.unlink()
+        session = self._session('4')
+        lines = session.grade_outcome_line_ids
+        self.assertEqual(lines.student_id, self.student)
+        self.assertEqual(sorted((line.score, line.is_provisional, line.is_locked) for line in lines),
+                         [(7, False, True), (7, True, False)])
+
     def test_the_wizard_leaves_no_second_sitting_nobody_sits(self):
         self._pass_everything()
         self.final_session.unlink()

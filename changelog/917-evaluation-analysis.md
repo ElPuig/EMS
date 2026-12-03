@@ -25,3 +25,4 @@
 
 ## Provisional passed outcomes:
 - A passed outcome still marked as provisional is no longer locked in the next evaluation, and keeps its mark there.
+- A student with a provisional grade in a module is added to its second sitting even when the module averages as passed.

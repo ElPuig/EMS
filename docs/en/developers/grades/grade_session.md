@@ -72,12 +72,13 @@ flowchart TD
     G --> H["new outcome line starts pre-filled\nwith that score (is_scored=True)\nif one was found, else blank"]
 ```
 
-A carried-over score that was **passed** (≥5) becomes `is_locked` (see below) — the student
-doesn't re-sit an outcome they already cleared. A carried-over **failed** score is not
-locked — editable, but starts from the previous attempt's score rather than blank. The second sitting
+A carried-over score that was **definitively passed** (≥5, not provisional) becomes `is_locked`
+(see below) — the student doesn't re-sit an outcome they already cleared. Any other carried-over
+score (failed, or provisional) is not locked — editable, but starts from the previous attempt's
+score rather than blank. The second sitting
 (round `4`) is the exception: a failed outcome starts blank, so one the student does not sit stays
-unscored, and a student who already passed the module is not added at all (`_ems_students_passed_before`,
-issue #881).
+unscored, and a student who already passed the module with definitive grades is not added at all
+(`_ems_students_passed_before`, issue #881); one with any provisional grade in it sits it.
 
 `_ems_has_scored_grades(student, group, subject)` is the read-only check
 [`ems.enrollment`](../contacts/enrollment.md) uses to block deleting the underlying

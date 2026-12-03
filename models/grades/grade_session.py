@@ -300,14 +300,24 @@ class EmsGradeSession(models.Model):
                    for line in lines)
 
     def _ems_students_passed_before(self, students):
-        """Those of `students` who passed this session's subject before its round (a convalidated
-        subject counts as passed), by the academic record's rule: they do not sit the second
-        sitting of it. Two searches."""
+        """Those of `students` who definitively passed this session's subject before its round (a
+        convalidated subject counts as passed), by the academic record's rule: they do not sit the
+        second sitting of it. One whose latest grade of any outcome is provisional does sit it
+        (issue #917). Four searches for every student."""
         self.ensure_one()
-        passed = self.env["ems.grade_outcome_line"]._ems_subjects_passed_in([
-            ("student_id", "in", students.ids), ("grade_session_id.subject_id", "=", self.subject_id.id),
-            ("grade_session_id.round", "<", self.round)])
-        return students.filtered(lambda student: passed.get((student.id, self.subject_id.id)))
+        domain = [("student_id", "in", students.ids), ("grade_session_id.subject_id", "=", self.subject_id.id),
+                  ("grade_session_id.round", "<", self.round)]
+        OutcomeLine = self.env["ems.grade_outcome_line"]
+        passed = OutcomeLine._ems_subjects_passed_in(domain)
+        latest = {}
+        for line in OutcomeLine.sudo().search(domain + [("is_scored", "=", True)]).sorted(
+                lambda line: line.grade_session_id.round):
+            latest[(line.student_id.id, line.outcome_id.id)] = line.is_provisional
+        provisional = {student_id for (student_id, __), is_provisional in latest.items() if is_provisional}
+        convalidated = self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)])
+        provisional -= set(convalidated.student_id.ids)
+        return students.filtered(lambda student: passed.get((student.id, self.subject_id.id))
+                                 and student.id not in provisional)
 
     @api.model
     def _ems_has_scored_grades(self, student_id, group_id, subject_id):

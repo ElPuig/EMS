@@ -1,7 +1,8 @@
 /** @odoo-module **/
 
 // A link in a form that scrolls to the block named in its `target` attribute: the banner asking for
-// the evaluation analysis sits at the top, the fields below the grades (issue #917).
+// the evaluation analysis sits at the top, the fields below the grades (issue #917). Odoo has no view
+// element that scrolls within a form (its widgets and buttons run actions or follow URLs).
 import { Component, xml } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";

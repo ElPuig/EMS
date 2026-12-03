@@ -13,6 +13,9 @@
 - Creating evaluation sessions no longer asks for the claims period. "Change grade session state" asks for it when publishing the grades, which is when the claims open.
 - Grades can no longer be published with a claims period that has already ended.
 
+## Evaluation state always changes for the whole group:
+- "Change state" is no longer offered inside a subject's session nor on a list selection: the state is changed from "Change grade session state", by level, study or group, for every subject at once.
+
 # Fixes
 
 ## Creating sessions with an archived one in the selection:

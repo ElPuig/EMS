@@ -57696,12 +57696,6 @@ msgid "%(session)s: no outcome has been graded"
 msgstr "%(session)s: no té cap RA amb nota"
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_grade_session_state_wizard_selection
-#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_form
-msgid "Change state"
-msgstr "Canviar l'estat"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__claim_date_from
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__claim_date_from
 msgid "Claims from"
@@ -57737,11 +57731,6 @@ msgstr "Segona convocatòria"
 #: model:ir.model.fields,help:ems.field_ems_grade_session__claim_date_from
 msgid "First day students may claim a grade of this session once it is published."
 msgstr "Primer dia en què l'alumnat pot reclamar una nota d'aquesta sessió un cop publicada."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__from_selection
-msgid "From Selection"
-msgstr "Des de la selecció"
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_grade_session_state_wizard
@@ -59541,3 +59530,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_wizard_form
 msgid "These groups already have sessions, which will not be created again:"
 msgstr "Aquests grups ja tenen sessions, que no es tornaran a crear:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "The state of an evaluation changes for the whole group at once: %(groups)s would keep other subjects behind. Use \"Change grade session state\"."
+msgstr "L'estat d'una avaluació canvia per a tot el grup alhora: a %(groups)s quedarien altres assignatures enrere. Feu servir «Canviar l'estat de la sessió d'avaluació»."

@@ -208,9 +208,8 @@ flowchart TD
   58 ms / 20 queries cold, 15 ms warm; creating one study's round (60 sessions) 5.7 s, the cost of
   the sessions and their grade lines themselves.
 - **`EmsGradeSessionStateWizard.action_apply_state()`**: bulk `state` transition, one step
-  at a time, on the selected sessions (from the list or a session's Actions) or on every
-  session of the chosen scope and round (from the menu), with the optional publication
-  announcement. It raises `UserError` if the scope/round selection matches nothing. To publish it
+  at a time, on every session of the chosen levels, studies or groups and round, from the menu,
+  with the optional publication announcement. It raises `UserError` if the scope/round selection matches nothing. To publish it
   also asks for the claims period (`claim_date_from`/`claim_date_to`, required) and writes it on
   those sessions before changing their state. The two dates come filled in when every target
   session already shares one period, and empty otherwise.
@@ -270,7 +269,7 @@ stateDiagram-v2
 | Publish warning | `ems.grade_session_state_wizard.publish_warning`: sessions with no outcome graded at all (a whole subject forgotten), convalidated students aside, from `_ems_empty_grades_summary()` (two queries). Not sessions with only some outcomes empty, the usual state of a term. A warning, not a block. |
 | Claims period | `claim_date_from` / `claim_date_to` (Date) on the session, empty on creation, asked by the state wizard when publishing, editable on the form and in bulk from the list (`multi_edit`); `from <= to` constraint. |
 | Who manages sessions | `ems.group_head_of_studies` (and the administrator), `MANAGED_FIELDS` in `write()`, `can_manage` for the views: create sessions (the wizard writes with `sudo()` after checking it), change states, set the claims period and the provisional switch. A rule gives the Head of Studies write access to every session; the grades stay with the line rules. |
-| State changes from the list (#354) | The state wizard, bound to the list (`action_grade_session_state_wizard_selection`); the form's Actions dropdown runs it on its record (`action_open_state_wizard`). From the menu it keeps acting on a level or study and round. |
+| Whole group at once | The state of an evaluation moves for a group and round as a whole: there is no state action on a session or on a list selection, and `write()` refuses to leave a session of that group and round behind in the state they shared (`_ems_check_whole_group`, one search; the superuser is not checked). A session created after the others moved on is alone in its state: when the states are too far apart the wizard offers the next state of the ones behind, and writes only those not more than one step ahead of it. |
 | Rounds (#354, #916) | The creation wizard proposes one per group from what already exists and it can be changed (see the wizards above). Round `4` is the second sitting, the last one: only the students who have not passed the module in the continuous evaluation (rounds 1-3), with the passed outcomes carried over and the failed ones unscored; a module nobody has pending gets no session (issue #881). |
 | Provisional outcomes (#314) | `allow_provisional` on the session (default on); `is_provisional` on `ems.grade_outcome_line`, refused when the session doesn't allow it, cleared with the grade. In the grids, typed as `6*` or `6p` (`static/src/js/backend/grade_input.js`, shared by both grids), or by ticking an outcome's column in the session's grid: the tick is kept on the session (`provisional_outcome_ids`, set by whoever may grade it) and every grade entered later in that outcome is provisional too, whatever was typed (enforced in the line's `write()`, so the tutors' view follows it; an official import does not). |
 | Who edits a line | `can_edit` mirrors the line rules: open, the session's teacher and the group's tutor scope; board, the group's tutor scope. The tutor who follows the student (`student_id.tutor_id`) may edit that student's lines in open and board too (`_ems_check_can_edit(student)`), whatever group the session is; the line rules let them read and write those lines. |

@@ -192,14 +192,13 @@ class EmsGradeSessionWizardLine(models.TransientModel):
 class EmsGradeSessionStateWizard(models.TransientModel):
     _name = "ems.grade_session_state_wizard"
     _inherit = ["ems.grade_scope_mixin"]
-    _description = "Grade session state wizard: state transition of the selected sessions, or of a whole level, study or group."
+    _description = "Grade session state wizard: state transition of the sessions of whole levels, studies or groups."
 
     round = fields.Selection(string="Round", selection=grade_round_selection, default="1", required=True)
     target_state = fields.Selection(string="Target state", selection=grade_state_selection,
                                     compute="_compute_target_state", store=True, readonly=False)
     allowed_states = fields.Char(string="Allowed states", compute="_compute_allowed_states",
                                  help="Comma-separated states every target session can move to (the dropdown's options).")
-    from_selection = fields.Boolean(default=lambda self: bool(self._selected_sessions()))
     announce = fields.Boolean(string="Announce the publication",
                               help="Email every student, and their family while a minor, that the grades are in the portal. The email carries no grades.")
     publish_warning = fields.Text(string="Ungraded subjects", compute="_compute_publish_warning",
@@ -208,22 +207,13 @@ class EmsGradeSessionStateWizard(models.TransientModel):
     claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False)
     claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
 
-    def _selected_sessions(self):
-        # Launched from the sessions' list (issue #354) it acts on the selection; from the menu,
-        # on every session of the chosen scope and round.
-        context = self.env.context
-        if context.get("active_model") == "ems.grade_session" and context.get("active_ids"):
-            return self.env["ems.grade_session"].browse(context["active_ids"])
-        return self.env["ems.grade_session"]
-
     def _target_sessions(self):
+        # Every session of the chosen groups and round: the state of an evaluation moves for the
+        # whole group at once (issue #916), never subject by subject.
         self.ensure_one()
-        sessions = self._selected_sessions()
-        if sessions:
-            return sessions
         domain = self._session_scope_domain()
         if not domain:
-            return sessions
+            return self.env["ems.grade_session"]
         return self.env["ems.grade_session"].search(domain + [("round", "=", self.round)])
 
     @api.depends("mode", "level_ids", "study_ids", "group_ids", "round")
@@ -251,12 +241,15 @@ class EmsGradeSessionStateWizard(models.TransientModel):
                 allowed &= set(order[max(index - 1, 0):index + 2])
             if len(current) == 1:
                 allowed -= current
+            if not allowed:
+                # Too far apart (a session created after the others moved on): the ones behind
+                # catch up first.
+                allowed = {order[min(order.index(state) for state in current) + 1]}
             wizard.allowed_states = ",".join(state for state in order if state in allowed)
 
     @api.depends("allowed_states")
     def _compute_target_state(self):
-        # The next state by default: the furthest one allowed. With mixed states that share no
-        # reachable state, nothing is offered and the write explains which session cannot move.
+        # The next state by default: the furthest one allowed.
         for wizard in self:
             allowed = [state for state in (wizard.allowed_states or "").split(",") if state]
             if not allowed:
@@ -273,11 +266,15 @@ class EmsGradeSessionStateWizard(models.TransientModel):
 
     def action_apply_state(self):
         self.ensure_one()
-        if not self._selected_sessions() and not self._session_scope_domain():
+        if not self._session_scope_domain():
             raise UserError(_("Please select at least one level, study or group."))
         sessions = self._target_sessions()
         if not sessions:
             raise UserError(_("No grade sessions were found for the selected scope and round."))
+        # Those more than one step ahead of the target stay where they are (see
+        # _compute_allowed_states); those too far behind raise when written.
+        order = [state for state, _label in grade_state_selection]
+        sessions = sessions.filtered(lambda session: order.index(session.state) <= order.index(self.target_state) + 1)
         if self.target_state == "published":
             if not (self.claim_date_from and self.claim_date_to):
                 raise UserError(_("Please set the claims period."))

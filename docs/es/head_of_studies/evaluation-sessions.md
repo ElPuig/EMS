@@ -12,11 +12,12 @@ Esta guía explica cómo el jefe de estudios (y el jefe de estudios adjunto) ges
 
 1. [Acceso](#acceso)
 2. [Crear las sesiones de una evaluación](#crear-las-sesiones-de-una-evaluación)
-3. [Cambiar el plazo de reclamaciones o las notas provisionales](#cambiar-el-plazo-de-reclamaciones-o-las-notas-provisionales)
-4. [Los estados de una sesión](#los-estados-de-una-sesión)
-5. [Cambiar el estado](#cambiar-el-estado)
-6. [Publicar las notas](#publicar-las-notas)
-7. [Reclamaciones de notas](#reclamaciones-de-notas)
+3. [Modificar una evaluación](#modificar-una-evaluación)
+4. [Borrar una evaluación creada por error](#borrar-una-evaluación-creada-por-error)
+5. [Los estados de una sesión](#los-estados-de-una-sesión)
+6. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
+7. [Publicar las notas](#publicar-las-notas)
+8. [Reclamaciones de notas](#reclamaciones-de-notas)
 
 ---
 
@@ -25,7 +26,7 @@ Esta guía explica cómo el jefe de estudios (y el jefe de estudios adjunto) ges
 **Planificación y calificación → Calificaciones → Gestión de evaluaciones**:
 
 - **Crear sesiones de evaluación**
-- **Cambiar el estado de la sesión de evaluación**
+- **Modificar la evaluación**
 
 Las sesiones están en **Planificación y calificación → Calificaciones → Evaluación por grupo y materia**.
 
@@ -34,25 +35,49 @@ Las sesiones están en **Planificación y calificación → Calificaciones → E
 ## Crear las sesiones de una evaluación
 
 1. Abre **Crear sesiones de evaluación**.
-2. Elige el **Modo**: **Por estudio** (uno o más estudios) o **Por nivel** (todos los estudios de un nivel), y selecciónalos.
-3. La **Evaluación** ya aparece rellenada: la siguiente a la última creada para esos estudios. La cuarta es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación), y un módulo que no tiene pendiente nadie no tiene sesión.
-4. Rellena **Reclamaciones desde** y **Reclamaciones hasta**: los días en que el alumnado puede reclamar una nota una vez publicada. Las dos fechas son obligatorias.
-5. Pulsa **Crear sesiones**.
+2. Elige el **Modo** y selecciona qué quieres abrir: **Por estudio**, **Por nivel** (todos los estudios de un nivel) o **Por grupo** (uno o más grupos, aunque sean de estudios o niveles distintos).
+3. Deja marcada **Notas provisionales permitidas** si el profesorado puede marcar como provisional la nota de un resultado de aprendizaje en esta evaluación.
+4. Revisa la **Propuesta**: una línea por grupo, con las evaluaciones **Ya creadas** y, en **Evaluación**, la que se creará. Si un grupo no debe crearla ahora, elige **No crear**.
+5. Pulsa **Crear sesiones**. Hasta entonces no se crea nada.
 
-![Crear las sesiones de una evaluación](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
+![La propuesta antes de crear las sesiones](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
 
-EMS crea una sesión por cada grupo y módulo con alumnos matriculados (sin las tutorías), cada una con sus alumnos y sus resultados de aprendizaje, y te muestra la lista de las sesiones creadas.
+Cómo se hace la propuesta:
+
+- Cada grupo solo puede crear su **evaluación siguiente**, y solo cuando la anterior está **Finalizada**. Los grupos con una evaluación sin finalizar salen en un aviso amarillo y no se les crea nada.
+- Si unos grupos de la selección ya tienen una evaluación y otros no, se propone a los que les falta. Si todos la tienen, se propone la siguiente.
+- Un grupo tiene una evaluación o no la tiene: no se completa después con más materias.
+
+EMS crea una sesión por cada materia del grupo (sin las tutorías): las que tienen alumnos matriculados y las de su estudio que se imparten en él, aunque no tenga a nadie matriculado. Los grupos sin ningún alumno matriculado no salen en la propuesta. La cuarta evaluación es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación) con notas definitivas (quien tiene alguna nota provisional también va), y un módulo que no tiene pendiente nadie no tiene sesión.
+
+Al terminar, un mensaje dice cuántos grupos se han creado y cuántos se han dejado fuera, y vuelves a la pantalla donde estabas, con tus filtros.
 
 ---
 
-## Cambiar el plazo de reclamaciones o las notas provisionales
+## Modificar una evaluación
 
-Cada sesión tiene las fechas **Reclamaciones desde** y **Reclamaciones hasta** y la casilla **Notas provisionales permitidas** (marcada por defecto: el profesorado puede marcar como provisional la nota de un resultado de aprendizaje).
+La **evaluación** de un grupo son todas las sesiones de una misma convocatoria. Su estado, las notas provisionales y el plazo de reclamaciones se cambian para toda la evaluación a la vez, nunca materia por materia: en la ficha de la sesión son solo de lectura.
 
-- **Una sesión:** cámbialo en la ficha de la sesión.
-- **Varias sesiones a la vez:** en la lista de sesiones, selecciónalas, cambia el valor en una de las filas seleccionadas y confirma: se aplica a todas.
+1. Abre **Modificar la evaluación**.
+2. Elige el **Modo** (por estudio, por nivel o por grupo) y selecciónalos.
+3. No hace falta elegir la evaluación: de cada grupo se cambia la que tiene **en curso** (la primera sin finalizar; si todas lo están, la última, para poder deshacer la finalización). El recuadro **Evaluaciones afectadas** las lista, grupo por grupo, con el estado en el que están.
+4. Cambia solo lo necesario; todo lo que dejes en **No cambiar** se queda como está:
+   - **Estado de destino**: solo ofrece los estados a los que pueden pasar (un paso adelante o atrás).
+   - **Notas provisionales**: **Permitir** o **No permitirlas**. Si al prohibirlas ya hay alguna puesta, un aviso dice cuántas son y hay que marcar **Pasarlas a definitivas**. Se pueden seguir cambiando en esta evaluación; las aprobadas quedan bloqueadas en la siguiente.
+   - **Reclamaciones desde** y **Reclamaciones hasta**: cuando la evaluación ya está publicada, para ampliar o cambiar el plazo.
+5. Pulsa **Aplicar**. Al terminar, un mensaje dice cuántos grupos han cambiado y vuelves a la pantalla donde estabas.
 
-Solo el jefe de estudios y la administración lo pueden cambiar.
+![El recuadro para modificar la evaluación](../../assets/head_of_studies/evaluation-sessions-03-modificar.png)
+
+Solo la jefatura de estudios y la administración pueden hacerlo.
+
+---
+
+## Borrar una evaluación creada por error
+
+Si la evaluación en curso **todavía no se ha usado**, el recuadro ofrece **Borrar esta evaluación**: se borran sus sesiones y la anterior vuelve a ser la que está en curso, de modo que puedes hacerla retroceder. Sirve, por ejemplo, si has avanzado el grupo equivocado.
+
+Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por grupo: que ya ha pasado de **Abierta**, que hay notas o comentarios nuevos, análisis escritos, reclamaciones o un acta de junta.
 
 ---
 
@@ -60,22 +85,24 @@ Solo el jefe de estudios y la administración lo pueden cambiar.
 
 | Estado | Qué significa |
 |--------|---------------|
-| **Abierta** | El profesor de la sesión y el tutor ponen las notas. |
-| **Junta de evaluación** | Junta de evaluación: solo el tutor (y la administración) puede modificar las notas. Pasar a ella las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
-| **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede modificar la administración. |
-| **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación de nota sin respuesta. |
+| **Abierta** | El profesorado de cada materia y el tutor ponen las notas. |
+| **Junta de evaluación** | Solo el tutor (y la administración) puede modificar las notas. Pasar las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
+| **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |
+| **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta o algún análisis pendiente. |
 
-Una sesión avanza **de uno en uno**, hacia delante o hacia atrás: de Abierta a Junta de evaluación, de Junta de evaluación de nuevo a Abierta o a Publicada, y así sucesivamente.
+Una evaluación avanza **de uno en uno**, hacia delante o hacia atrás, y siempre **para todo el grupo a la vez**. El grupo solo puede crear la evaluación siguiente cuando la anterior está **Finalizada**.
 
 ---
 
-## Cambiar el estado
+## El análisis de la evaluación
 
-**Para las sesiones que elijas:** en la lista de sesiones, selecciónalas y usa **Acciones → Cambiar el estado**. En la ficha de una sesión, la misma opción está en su menú **Acciones**.
+El profesorado debe escribir el [análisis de cada materia](../teachers/qualificacions.md#el-análisis-de-la-evaluación). En la lista de sesiones, las que lo tienen pendiente llevan la etiqueta **Análisis pendiente** (hay un filtro con el mismo nombre).
 
-**Para todo un estudio o nivel:** abre **Cambiar el estado de la sesión de evaluación** y elige los estudios o niveles y la evaluación.
+- **Pasar a la Junta:** si falta alguno, el recuadro **Análisis de la evaluación que faltan** dice de qué materia, quién debe escribirlo y qué falta, y no se aplica nada. Marca **Pasar igualmente** si el grupo debe pasar de todas formas.
+- **Finalizar:** no se puede mientras falte alguno.
+- **Acta de la junta:** el tutor no puede enviarla a aprobar mientras falte algún análisis. Si hay que enviarla, la jefatura de estudios del ámbito del tutor (o la administración) tiene **Acciones → Enviar igualmente**: el acta marca las materias pendientes.
 
-En los dos casos, el **Estado destino** solo ofrece los estados a los que pueden pasar las sesiones, por defecto el siguiente. Pulsa **Aplicar**.
+Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se consultan en **Calificaciones → Análisis de la evaluación**.
 
 ---
 
@@ -83,11 +110,11 @@ En los dos casos, el **Estado destino** solo ofrece los estados a los que pueden
 
 Cuando el estado destino es **Publicada**:
 
-- Las sesiones necesitan el plazo de reclamaciones: sin él, no se pueden publicar.
+- Rellena **Reclamaciones desde** y **Reclamaciones hasta**: los días en que el alumnado puede reclamar una nota. Las dos son obligatorias y el plazo no puede haber terminado. Si las sesiones ya tienen uno común, aparece rellenado; lo que pongas sustituye al que tuvieran.
 - Si alguna **no tiene ningún resultado de aprendizaje con nota**, un aviso las lista (quizá se ha olvidado un módulo entero). Puedes publicarlas igualmente.
 - Marca **Anunciar la publicación** para enviar un correo a cada alumno, y a la familia de los menores de edad, avisando de que las notas ya están en el portal. Reciben un correo por evaluación, con el plazo de reclamaciones y un botón para ir al portal; el correo nunca lleva las notas.
 
-![Publicar las sesiones seleccionadas y anunciarlo](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
+![Publicar la evaluación de dos grupos y anunciarlo](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
 A partir de ese momento, el alumnado y las familias ven las notas en la tarjeta **Calificaciones** del portal y las pueden descargar en un PDF no oficial (véase la [guía del portal del alumno](../families/manual-portal-alumne.md#consultar-las-notas)).
 

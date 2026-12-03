@@ -6,7 +6,7 @@
 
 Quan una avaluació està **publicada**, l'alumnat (o la família d'un menor d'edat) pot reclamar una nota des del portal durant el termini de reclamacions. Reclamar no és demanar més nota: l'alumne reclama una nota quan **no quadra amb el càlcul que has compartit** (una nota que no s'ha tingut en compte, alguna cosa que s'ha oblidat) i explica què no quadra.
 
-Primer respon el **professor** del mòdul. Si la denega, l'alumne la pot portar al seu **tutor**, que respon en segona instància. El **cap d'estudis** de l'àmbit del tutor pot respondre qualsevol de les dues.
+Primer respon el **professorat** del mòdul al grup (qualsevol dels qui l'imparteixen). Si la denega, l'alumne la pot portar al seu **tutor**, que respon en segona instància. El **cap d'estudis** de l'àmbit del tutor pot respondre qualsevol de les dues.
 
 ---
 

@@ -6,7 +6,7 @@
 
 Cuando una evaluación está **publicada**, el alumnado (o la familia de un menor de edad) puede reclamar una nota desde el portal durante el plazo de reclamaciones. Reclamar no es pedir más nota: el alumno reclama una nota cuando **no cuadra con el cálculo que has compartido** (una nota que no se ha tenido en cuenta, algo que se ha olvidado) y explica qué no cuadra.
 
-Primero responde el **profesor** del módulo. Si la deniega, el alumno la puede llevar a su **tutor**, que responde en segunda instancia. El **jefe de estudios** del ámbito del tutor puede responder cualquiera de las dos.
+Primero responde el **profesorado** del módulo en el grupo (cualquiera de quienes lo imparten). Si la deniega, el alumno la puede llevar a su **tutor**, que responde en segunda instancia. El **jefe de estudios** del ámbito del tutor puede responder cualquiera de las dos.
 
 ---
 

@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_employee, create_role_user, next_student_id
+from .common import create_role_employee, create_role_user, next_student_id, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
 
 
@@ -15,6 +15,7 @@ class TestMinuteBoard(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
+        write_grade_analysis(cls.grade_session)
         cls.Minute = cls.env['ems.minute']
         cls.board_type = cls.env.ref('__import__.minute_type_board')
 
@@ -188,6 +189,7 @@ class TestMinuteBoardDecisions(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
+        write_grade_analysis(cls.grade_session)
         cls.board_type = cls.env.ref('__import__.minute_type_board')
         cls.course = cls.env.company.current_course_id
         cls.final_session = cls._session('4')
@@ -197,6 +199,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         session = cls.env['ems.grade_session'].create({
             'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': grade_round, 'teacher_id': cls.teacher.id})
         session.fill_students()
+        write_grade_analysis(session)
         return session
 
     def _second_year(self):
@@ -261,13 +264,41 @@ class TestMinuteBoardDecisions(TransactionCase):
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '4')])
         self.assertFalse(minute.board_student_ids)
 
+    def test_a_provisional_pass_still_sits_the_second_sitting(self):
+        # Issue #917: only a definitive pass leaves a student out (and locks the grade).
+        self._pass_everything()
+        self.line2.is_provisional = True
+        self.final_session.unlink()
+        session = self._session('4')
+        lines = session.grade_outcome_line_ids
+        self.assertEqual(lines.student_id, self.student)
+        self.assertEqual(sorted((line.score, line.is_provisional, line.is_locked) for line in lines),
+                         [(7, False, True), (7, True, False)])
+
+    def test_only_the_latest_grade_says_whether_it_is_provisional(self):
+        self._pass_everything()
+        self.line2.is_provisional = True
+        third = self._session('3')
+        third.grade_outcome_line_ids.filtered('is_provisional').is_provisional = False
+        self.final_session.unlink()
+        self.assertFalse(self._session('4').grade_subject_line_ids)
+
+    def test_a_convalidated_module_is_not_sat_whatever_was_provisional(self):
+        self._pass_everything()
+        self.line2.is_provisional = True
+        self.grade_session.grade_subject_line_ids.is_convalidated = True
+        self.final_session.unlink()
+        self.assertFalse(self._session('4').grade_subject_line_ids)
+
     def test_the_wizard_leaves_no_second_sitting_nobody_sits(self):
         self._pass_everything()
         self.final_session.unlink()
+        # The previous evaluations finalised, or the next one cannot be opened at all (issue #916).
+        self._session('3')
+        self.env['ems.grade_session'].search([('group_id', '=', self.group.id)]).state = 'final'
         wizard = self.env['ems.grade_session_wizard'].with_user(self.head_of_studies).create({
-            'mode': 'study', 'study_ids': [(6, 0, self.study.ids)],
-            'claim_date_from': date.today(), 'claim_date_to': date.today()})
-        wizard.round = '4'
+            'mode': 'study', 'study_ids': [(6, 0, self.study.ids)]})
+        wizard.line_ids.action = '4'
         # The only module was passed by its only student: no session, nothing created.
         with self.assertRaises(UserError):
             wizard.action_create_sessions()

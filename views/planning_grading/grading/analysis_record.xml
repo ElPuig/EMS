@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- The evaluation analyses of past evaluations, kept by the course transition (issue #917). -->
+        <record model="ir.ui.view" id="view_grade_analysis_record_list">
+            <field name="name">ems.grade_analysis_record.list</field>
+            <field name="model">ems.grade_analysis_record</field>
+            <field name="arch" type="xml">
+                <list create="0" edit="0">
+                    <field name="course_id"/>
+                    <field name="study_id"/>
+                    <field name="group_id"/>
+                    <field name="subject_id"/>
+                    <field name="round"/>
+                    <field name="teacher_ids" widget="many2many_avatar_employee"/>
+                </list>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="view_grade_analysis_record_form">
+            <field name="name">ems.grade_analysis_record.form</field>
+            <field name="model">ems.grade_analysis_record</field>
+            <field name="arch" type="xml">
+                <form create="0" edit="0">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="course_id"/>
+                                <field name="study_id"/>
+                                <field name="group_id"/>
+                            </group>
+                            <group>
+                                <field name="subject_id"/>
+                                <field name="round"/>
+                                <field name="teacher_ids" widget="many2many_avatar_employee"/>
+                            </group>
+                        </group>
+                        <group col="1">
+                            <field name="analysis_results"/>
+                            <field name="analysis_improvements"/>
+                            <field name="analysis_planning"/>
+                            <field name="analysis_harmonization"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="view_grade_analysis_record_search">
+            <field name="name">ems.grade_analysis_record.search</field>
+            <field name="model">ems.grade_analysis_record</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="subject_id"/>
+                    <field name="group_id"/>
+                    <field name="study_id"/>
+                    <field name="teacher_ids"/>
+                    <filter name="group_by_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_by_study" string="Study" context="{'group_by': 'study_id'}"/>
+                    <filter name="group_by_subject" string="Subject" context="{'group_by': 'subject_id'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="action_grade_analysis_record">
+            <field name="name">Evaluation analyses</field>
+            <field name="res_model">ems.grade_analysis_record</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_group_by_course': 1, 'search_default_group_by_study': 2}</field>
+        </record>
+
+        <menuitem name="Evaluation analyses" sequence="3" id="menu_grade_analysis_record" parent="menu_grades" action="action_grade_analysis_record" groups="ems.group_teacher,ems.group_quality,ems.group_academic_admin"/>
+    </data>
+</odoo>

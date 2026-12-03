@@ -1094,3 +1094,10 @@ def next_open_monday(env):
     while holiday := holidays._ems_public_holiday_on(day):
         holiday.sudo().unlink()
     return day
+
+
+def write_grade_analysis(sessions):
+    """The evaluation analysis written (issue #917): without it a session reaches neither the board
+    (unless told otherwise) nor the finalisation, and its board minute cannot be sent."""
+    sessions.sudo().write({name: 'Written for the test' for name in (
+        'analysis_results', 'analysis_improvements', 'analysis_planning', 'analysis_harmonization')})

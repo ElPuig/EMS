@@ -10,12 +10,22 @@
                         <field name="mode" widget="radio" options="{'horizontal': true}"/>
                         <field name="level_ids" widget="many2many_tags" invisible="mode != 'level'" required="mode == 'level'"/>
                         <field name="study_ids" widget="many2many_tags" invisible="mode != 'study'" required="mode == 'study'"/>
-                        <field name="round" readonly="1" force_save="1"/>
-                        <!-- Each date with its own label and a visible box (o_field_highlight): an empty
-                             date pair joined by a dash went unnoticed (issue #878). -->
-                        <field name="claim_date_from" required="1" class="o_field_highlight"/>
-                        <field name="claim_date_to" required="1" class="o_field_highlight"/>
+                        <field name="group_ids" widget="many2many_tags" options="{'no_create': true}" invisible="mode != 'group'" required="mode == 'group'"/>
+                        <field name="allow_provisional"/>
                     </group>
+                    <!-- The proposal, shown before anything is created (issue #916). -->
+                    <field name="line_ids" nolabel="1" invisible="not line_ids">
+                        <list editable="bottom" create="0" delete="0" decoration-muted="action == 'skip'">
+                            <field name="group_id" readonly="1" force_save="1"/>
+                            <field name="existing"/>
+                            <field name="action" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_actions'}"/>
+                            <field name="allowed_actions" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <div class="alert alert-warning" role="alert" invisible="not blocked_warning">
+                        <p class="mb-1">These groups have an evaluation not finalised, so nothing is created for them:</p>
+                        <field name="blocked_warning" readonly="1" nolabel="1"/>
+                    </div>
                     <footer>
                         <button name="action_create_sessions" type="object" string="Create sessions" class="btn-primary"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
@@ -37,18 +47,57 @@
             <field name="name">ems.grade_session_state_wizard.form</field>
             <field name="model">ems.grade_session_state_wizard</field>
             <field name="arch" type="xml">
-                <form string="Change evaluation state" js_class="ems_grade_session_state_wizard_form">
-                    <field name="from_selection" invisible="1"/>
-                    <!-- From the sessions' list or a session's form it acts on the selection;
-                         from the menu, on a whole level or study and round. -->
+                <form string="Modify evaluation" js_class="ems_grade_session_state_wizard_form">
+                    <!-- Always whole groups (issue #916): there is no way to change one subject's state. -->
                     <group>
-                        <field name="mode" widget="radio" options="{'horizontal': true}" invisible="from_selection"/>
-                        <field name="level_ids" widget="many2many_tags" invisible="from_selection or mode != 'level'" required="not from_selection and mode == 'level'"/>
-                        <field name="study_ids" widget="many2many_tags" invisible="from_selection or mode != 'study'" required="not from_selection and mode == 'study'"/>
-                        <field name="round" invisible="from_selection"/>
-                        <field name="target_state" required="1" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_states'}"/>
-                        <field name="announce" invisible="target_state != 'published'"/>
+                        <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                        <field name="level_ids" widget="many2many_tags" invisible="mode != 'level'" required="mode == 'level'"/>
+                        <field name="study_ids" widget="many2many_tags" invisible="mode != 'study'" required="mode == 'study'"/>
+                        <field name="group_ids" widget="many2many_tags" options="{'no_create': true}" invisible="mode != 'group'" required="mode == 'group'"/>
+                        <field name="can_delete" invisible="1"/>
+                        <field name="has_published" invisible="1"/>
+                        <field name="going_back" invisible="1"/>
+                        <field name="allowed_states" invisible="1"/>
+                        <field name="delete_evaluation" invisible="not can_delete"/>
+                        <field name="target_state" required="1" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_states'}" invisible="delete_evaluation"/>
+                        <field name="provisional" invisible="delete_evaluation"/>
+                        <!-- Each date with its own label and a visible box (o_field_highlight): an empty
+                             date pair joined by a dash went unnoticed (issue #878). -->
+                        <field name="claim_date_from" class="o_field_highlight" required="target_state == 'published' and not delete_evaluation"
+                               invisible="delete_evaluation or (target_state != 'published' and (target_state != 'keep' or not has_published))"/>
+                        <field name="claim_date_to" class="o_field_highlight" required="target_state == 'published' and not delete_evaluation"
+                               invisible="delete_evaluation or (target_state != 'published' and (target_state != 'keep' or not has_published))"/>
+                        <field name="announce" invisible="delete_evaluation or target_state != 'published'"/>
                     </group>
+                    <div class="alert alert-info" role="status" invisible="not summary">
+                        <p class="mb-1">Affected evaluations:</p>
+                        <field name="summary" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="text-muted mb-3" name="delete_blockers" invisible="not delete_blockers">
+                        <p class="mb-1">This evaluation cannot be deleted, it has already been used:</p>
+                        <field name="delete_blockers" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" name="delete_warning" invisible="not delete_evaluation">
+                        These evaluations and their sessions will be deleted. The previous evaluation will be the one in progress again.
+                    </div>
+                    <div class="alert alert-warning" role="alert" name="going_back" invisible="delete_evaluation or not going_back">
+                        The evaluation goes back one step.
+                    </div>
+                    <div class="alert alert-warning" role="alert" name="provisional_warning" invisible="delete_evaluation or not provisional_warning">
+                        <field name="provisional_warning" readonly="1" nolabel="1"/>
+                        <div>
+                            <field name="confirm_provisional" class="me-2"/>
+                            <label for="confirm_provisional"/>
+                        </div>
+                    </div>
+                    <div class="alert alert-danger" role="alert" name="analysis_warning" invisible="not analysis_warning">
+                        <p class="mb-1">Missing evaluation analyses:</p>
+                        <field name="analysis_warning" readonly="1" nolabel="1"/>
+                        <div invisible="target_state != 'board'">
+                            <field name="skip_analysis" class="me-2"/>
+                            <label for="skip_analysis"/>
+                        </div>
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not publish_warning">
                         <p class="mb-1">These sessions have no outcome graded at all. You can publish them anyway:</p>
                         <field name="publish_warning" readonly="1" nolabel="1"/>
@@ -62,24 +111,12 @@
         </record>
 
         <record model="ir.actions.act_window" id="action_grade_session_state_wizard">
-            <field name="name">Change evaluation state</field>
+            <field name="name">Modify evaluation</field>
             <field name="res_model">ems.grade_session_state_wizard</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
         </record>
 
-        <!-- Same wizard on the sessions selected in the list (issue #354); the form offers it from
-             its Actions dropdown, so the binding is list only. -->
-        <record model="ir.actions.act_window" id="action_grade_session_state_wizard_selection">
-            <field name="name">Change state</field>
-            <field name="res_model">ems.grade_session_state_wizard</field>
-            <field name="view_mode">form</field>
-            <field name="target">new</field>
-            <field name="binding_model_id" ref="ems.model_ems_grade_session"/>
-            <field name="binding_view_types">list</field>
-            <field name="groups_id" eval="[(4, ref('ems.group_head_of_studies')), (4, ref('ems.group_academic_admin'))]"/>
-        </record>
-
-        <menuitem name="Change grade session state" sequence="2" id="menu_grade_session_state_wizard" parent="menu_grade_management" action="action_grade_session_state_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
+        <menuitem name="Modify evaluation" sequence="2" id="menu_grade_session_state_wizard" parent="menu_grade_management" action="action_grade_session_state_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
     </data>
 </odoo>

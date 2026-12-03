@@ -18,8 +18,10 @@ This guide explains how teachers record and review the grades for their subjects
 6. [The subject-grade columns](#the-subject-grade-columns)
 7. [Provisional grades](#provisional-grades)
 8. [Applying the changes](#applying-the-changes)
-9. [Evaluation states](#evaluation-states)
-10. [How the grade is computed](#how-the-grade-is-computed)
+9. [The evaluation analysis](#the-evaluation-analysis)
+10. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
+11. [Evaluation states](#evaluation-states)
+12. [How the grade is computed](#how-the-grade-is-computed)
 
 ---
 
@@ -79,9 +81,9 @@ Grades are whole numbers from **0 to 10**.
 
 ## Locked outcomes
 
-If a student **has already passed a learning outcome in an earlier round** (grade equal to or above 5), that outcome cannot be re-evaluated. The cell appears **green with a padlock** and shows the grade it already had; it cannot be edited, cleared or pasted over.
+If a student **already passed an outcome in an earlier evaluation with a definitive grade** (5 or more), it cannot be assessed again. The cell is shown in **green with a padlock** with the grade they had; it cannot be edited, cleared or pasted over.
 
-Outcomes that **failed** in an earlier round (grade below 5) can be re-evaluated: the cell starts from the previous grade but you can change it.
+Outcomes **failed** (below 5) or with a **provisional** grade in an earlier evaluation can be assessed again: the cell starts from the previous grade, which you can change.
 
 ![Outcome locked with the padlock for passed in an earlier round](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
@@ -112,7 +114,7 @@ To the right of the outcome columns are the columns that summarise the subject g
 - **One grade:** type the grade followed by `*` or `p` (for example `6*` or `6p`). The cell shows `6*` in italics. Typing the grade again without the mark makes it final.
 - **The whole outcome:** tick **Provisional** in the outcome's column header. Every grade of that outcome becomes provisional, also those you enter later, while the box stays ticked. Untick it to enter final grades again.
 
-The hint above the grid reminds you of both ways. They only appear when the session allows provisional grades, which is the default; the Head of Studies can turn them off for a session.
+The hint above the grid reminds you of both ways. They only appear when the evaluation allows provisional grades, which is the default; the Head of Studies decides it for a group's whole evaluation. A student with any provisional grade in a module also sits that module's second sitting.
 
 ![The "Provisional" box ticked on RA3 (1) and the hint above the grid (2)](../../assets/teachers/teachers-08-provisional.png)
 
@@ -132,13 +134,38 @@ The grid works with a **local draft**: everything you type, paste or clear is st
 
 ---
 
+## The evaluation analysis
+
+Besides the grades, each evaluation of each subject needs its **analysis**, below the grid:
+
+- **Results analysis**
+- **Improvement proposals**
+- **Planning accomplishment**
+- **Harmonization analysis**: only mandatory when other groups of the study have the subject with a different team of teachers.
+
+![The red banner and the analysis fields](../../assets/teachers/teachers-09-analisi.png)
+
+While any part is missing, a **red banner** above the grid says how many you have written and which are missing; **Write it now** takes you to the fields. Every time you apply grades with the analysis pending a window opens to write it (you can choose **Later**), and the task stays in your daily summary until it is complete. The grades are saved anyway.
+
+It can be written until the evaluation is finalised. Without it the group does not move to the board (unless the Head of Studies forces it), the tutor cannot send the minute for approval and the evaluation cannot be finalised.
+
+---
+
+## When more than one person teaches the subject
+
+Every teacher of the subject in the group shares **the same session**: they can give grades and comments, write the analysis (a single one) and answer claims. The **Teachers** column and field say who they are.
+
+If somebody else changes a grade, a comment or a text while you had it open, EMS never overwrites it silently: for grades, a window shows their value and yours and you can choose **Overwrite with mine** or **Cancel**; for the analysis, nothing is saved and you see their text, with yours still on screen.
+
+---
+
 ## Evaluation states
 
 Each grade session has a **state** that determines who can edit it:
 
 | State | Who can edit |
 |-------|--------------|
-| **Open** | The session's teacher and the group's tutor can enter and modify grades. |
+| **Open** | The teachers of the subject and the group's tutor can enter and modify grades. |
 | **Board** | Only the **tutor** (and the administration) can edit; teachers can only view. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
 | **Finalised** | Only the **administration**. |

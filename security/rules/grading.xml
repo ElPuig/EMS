@@ -16,7 +16,8 @@
         <field name="name">Grade session: own data</field>
         <field name="model_id" ref="ems.model_ems_grade_session"/>
         <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
-        <field name="domain_force">['|', ('create_uid', '=', user.id), ('teacher_id.acting_user_ids', '=', user.id)]</field>
+        <!-- Issue #917: every teacher of the subject in the group, not only the session's. -->
+        <field name="domain_force">['|', ('create_uid', '=', user.id), ('teaching_user_ids', '=', user.id)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>
@@ -66,7 +67,7 @@
         <field name="name">Grade outcome line: own data</field>
         <field name="model_id" ref="ems.model_ems_grade_outcome_line"/>
         <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
-        <field name="domain_force">['|', ('create_uid', '=', user.id), ('teacher_id.acting_user_ids', '=', user.id)]</field>
+        <field name="domain_force">['|', ('create_uid', '=', user.id), ('grade_session_id.teaching_user_ids', '=', user.id)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>
@@ -101,7 +102,7 @@
         <field name="name">Grade subject line: own data</field>
         <field name="model_id" ref="ems.model_ems_grade_subject_line"/>
         <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
-        <field name="domain_force">['|', ('create_uid', '=', user.id), ('teacher_id.acting_user_ids', '=', user.id)]</field>
+        <field name="domain_force">['|', ('create_uid', '=', user.id), ('grade_session_id.teaching_user_ids', '=', user.id)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>
@@ -273,7 +274,7 @@
         <field name="name">Grade claim: own sessions and tutorship chain</field>
         <field name="model_id" ref="ems.model_ems_grade_claim"/>
         <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
-        <field name="domain_force">['|', ('session_id.teacher_id.acting_user_ids', '=', user.id), ('student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
+        <field name="domain_force">['|', ('session_id.teaching_user_ids', '=', user.id), ('student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -284,6 +285,21 @@
         <field name="name">Grade claim: all data (admin)</field>
         <field name="model_id" ref="ems.model_ems_grade_claim"/>
         <field name="groups" eval="[(4, ref('ems.group_academic_admin'))]"/>
+        <field name="domain_force">[]</field>
+    </record>
+    <!-- Issue #917: archived evaluation analyses. A teacher reads their own; the Head of Studies (and
+         the Director), quality and the administrator read every one. -->
+    <record id="rule_grade_analysis_record_teacher" model="ir.rule">
+        <field name="name">Grade analysis record: own subjects</field>
+        <field name="model_id" ref="ems.model_ems_grade_analysis_record"/>
+        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+        <field name="domain_force">[('teacher_ids.acting_user_ids', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_analysis_record_all" model="ir.rule">
+        <field name="name">Grade analysis record: all data</field>
+        <field name="model_id" ref="ems.model_ems_grade_analysis_record"/>
+        <field name="groups" eval="[(4, ref('ems.group_head_of_studies')), (4, ref('ems.group_quality')), (4, ref('ems.group_academic_admin'))]"/>
         <field name="domain_force">[]</field>
     </record>
 </odoo>

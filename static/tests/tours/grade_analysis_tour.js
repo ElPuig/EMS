@@ -92,6 +92,7 @@ registry.category("web_tour.tours").add("ems_grade_analysis_state_wizard", {
         },
         { trigger: ".o_field_widget[name='group_ids'] input", content: "Search the group", run: "edit TGC" },
         { trigger: ".o-autocomplete--dropdown-item:contains('TGC1A')", content: "Pick it", run: "click" },
+        { trigger: ".modal .o_field_widget[name='target_state'] select", content: "To the board", run: "selectByLabel Board" },
         { trigger: "div[name='analysis_warning']", content: "What is missing is listed" },
         { trigger: "div[name='analysis_warning'] [name='skip_analysis'] input", content: "Move on anyway", run: "click" },
         { trigger: "button[name='action_apply_state']", content: "Apply", run: "click" },

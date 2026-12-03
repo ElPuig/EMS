@@ -2,7 +2,7 @@ from datetime import date
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_level_study_group, create_role_user
+from .common import create_level_study_group, create_role_user, next_student_id
 
 
 @tagged('post_install', '-at_install')
@@ -43,3 +43,22 @@ class TestGradeSessionStateWizardTour(HttpCase):
                         "ems_grade_session_state_publish", login="tour_hos_state_wizard")
         self.assertEqual(self.grade_session.state, 'published')
         self.assertEqual(self.grade_session.claim_date_to, date(2099, 1, 15))
+
+    def test_grade_session_forbid_provisional_tour(self):
+        student = self.env['res.partner'].create({
+            'name': 'TGSSW Student', 'contact_type': 'student', 'student_id': next_student_id()})
+        outcome = self.env['ems.outcome'].create({
+            'code': 'TGSSW001_01RA', 'acronym': 'RA1', 'name': 'Outcome (State Wizard Tour)', 'subject_id': self.subject.id})
+        self.env['ems.enrollment'].create({
+            'student_id': student.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        self.grade_session.fill_students()
+        line = self.grade_session.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == outcome)
+        line.write({'score': 6, 'is_scored': True, 'is_provisional': True})
+        self.start_tour("/odoo/action-ems.action_grade_session_tree",
+                        "ems_grade_session_forbid_provisional", login="tour_hos_state_wizard")
+        self.assertFalse(self.grade_session.allow_provisional or line.is_provisional)
+
+    def test_grade_session_delete_unused_tour(self):
+        self.start_tour("/odoo/action-ems.action_grade_session_tree",
+                        "ems_grade_session_delete_unused", login="tour_hos_state_wizard")
+        self.assertFalse(self.grade_session.exists())

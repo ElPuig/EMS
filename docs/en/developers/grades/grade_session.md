@@ -149,6 +149,31 @@ originally locked it).
 
 ---
 
+## The evaluation: settings, reverting and provisional grades (issue #917)
+
+An **evaluation** is the sessions of one group and round. Its state, claims period and
+`allow_provisional` are the same for all of them: `write()` refuses to change any of the three on
+part of an evaluation (`_ems_check_whole_group`, `_ems_check_whole_evaluation`), and the session's
+form and list show them read-only. They are set from two wizards:
+
+- **Create grade sessions**: `allow_provisional`, ticked by default.
+- **Modify evaluation** (`ems.grade_session_state_wizard`), on the evaluation in progress of each
+  chosen group. Every setting defaults to "Don't change": the state (one step forwards or backwards,
+  with a notice when going back), provisional grades, the claims period (when publishing, or to
+  extend it while published) and **Delete this evaluation**.
+
+**Forbidding provisional grades** turns those given into definitive ones
+(`_ems_make_grades_definitive`), after a confirmation saying how many. They stay editable in that
+evaluation.
+
+**A passed outcome locks the next evaluations only when definitive.** A provisional one is carried over
+with its mark (if the new evaluation allows provisional grades) and stays editable.
+
+**Deleting an evaluation** is how one created by mistake is reverted: the previous one is then the one
+in progress and can be taken back. Only while unused (`_ems_is_unused`): every session open; no
+analysis, comment, work placement grade, overridden grade, provisional column, claim or board minute;
+and every outcome grade the one carried over (`_ems_carried_grades`, what `fill_students` uses).
+
 ## Co-teaching: who the session belongs to (issue #917)
 
 A session still carries one `teacher_id` (a reference), but it belongs to **every teacher of its
@@ -213,7 +238,7 @@ and tasks included).
 
 ### `ems.grade_session_wizard` / `ems.grade_session_state_wizard`
 
-Two `TransientModel`s (`models/grades/grade_session_wizard.py`) automating what would otherwise
+"Create grade sessions" and "Modify evaluation". Two `TransientModel`s (`models/grades/grade_session_wizard.py`) automating what would otherwise
 be many individual session creates/state writes. Both inherit **`ems.grade_scope_mixin`**: `mode`
 (by level, by study or by group), each with its own many2many, several values at once.
 
@@ -269,14 +294,15 @@ flowchart TD
   takes 3.1 s, and every other group (25) 9.5 s: about 38 queries per session, those of the session
   and its grade lines themselves. The state wizard computes in 7-17 ms (10 queries at most);
   applying a state takes 0.7 s for one study and 1.4 s for all of them.
-- **`EmsGradeSessionStateWizard.action_apply_state()`**: bulk `state` transition, one step
-  at a time, from the menu, on the chosen levels, studies or groups, with the optional publication
-  announcement. The evaluation is not asked: each group has one in progress, the earliest with a
-  session not finalised, else the latest one, so its finalisation can be undone
-  (`_target_sessions()`). `summary` lists what will change before applying. It raises `UserError` if the chosen scope has no sessions. To publish it
-  also asks for the claims period (`claim_date_from`/`claim_date_to`, required) and writes it on
-  those sessions before changing their state. The two dates come filled in when every target
-  session already shares one period, and empty otherwise.
+- **`EmsGradeSessionStateWizard.action_apply_state()`** ("Modify evaluation"): on the chosen levels,
+  studies or groups, the evaluation in progress of each, which is not asked: the earliest with a session
+  not finalised, else the latest one, so its finalisation can be undone (`_target_sessions()`).
+  `summary` lists the affected evaluations. It either deletes them (see "The evaluation" above) or
+  applies what is not left as "Don't change", settings first and then the state (one step at a time,
+  with the optional publication announcement). Publishing requires the claims period
+  (`claim_date_from`/`claim_date_to`), which comes filled in when every target session already shares
+  one. It raises `UserError` if the scope has no sessions or there is nothing to change. Head of
+  Studies or admin only.
 
 ## Fixed in this pass (2026-07-28)
 

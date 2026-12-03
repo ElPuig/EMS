@@ -153,11 +153,6 @@ msgid "1a"
 msgstr "1a evaluación"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome__round__1
-msgid "1st round"
-msgstr "1a evaluación"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process
 msgid "2. Enrollment details"
 msgstr "2. Detalles de la matrícula"
@@ -173,11 +168,6 @@ msgstr "2. Pago"
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__2
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard_line__action__2
 msgid "2a"
-msgstr "2a evaluación"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome__round__2
-msgid "2nd round"
 msgstr "2a evaluación"
 
 #. module: ems
@@ -197,16 +187,6 @@ msgstr "3. Comunicaciones de matrícula"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard_line__action__3
 msgid "3a"
 msgstr "3a evaluación"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome__round__3
-msgid "3rd round"
-msgstr "3a evaluación"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome__round__4
-msgid "4th round"
-msgstr "4a evaluación"
 
 #. module: ems
 #. odoo-python
@@ -2619,16 +2599,6 @@ msgstr "Categoría"
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Center Emails"
 msgstr "Correos del centro"
-
-#. module: ems
-#: model:ir.actions.act_window,name:ems.action_grade_session_state_wizard model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
-msgid "Change evaluation state"
-msgstr "Cambiar estado de la evaluación"
-
-#. module: ems
-#: model:ir.ui.menu,name:ems.menu_grade_session_state_wizard
-msgid "Change grade session state"
-msgstr "Cambiar el estado de la sesión de evaluación"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
@@ -5122,11 +5092,6 @@ msgid "Single source of truth for the header buttons: which Google Workspace act
 msgstr "Fuente única de verdad para los botones de la cabecera: qué acción de Google Workspace, si procede, se aplica ahora mismo a este alumno."
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_grade_outcome
-msgid "Grade (outcome): ternary relation between student-teacher-outcome."
-msgstr "Calificación (resultado): relación ternaria entre estudiante-profesor-resultado.Calificación (resultado): relación ternaria alumno-profesor-resultado.Calificación (resultado de aprendizaje): relación ternaria entre estudiante-profesor-resultado."
-
-#. module: ems
 #: model:ir.model,name:ems.model_ems_grade_outcome_line
 msgid "Grade outcome line: a student's score for a single learning outcome within a grade session."
 msgstr "Línea de calificación por RA: la nota de un alumno para un único resultado de aprendizaje dentro de una sesión de evaluación."
@@ -5138,19 +5103,9 @@ msgid "Grade session"
 msgstr "Sesión de evaluación"
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_grade_session_wizard
-msgid "Grade session wizard: bulk creation of grade sessions by level or study."
-msgstr "Asistente de sesiones de evaluación: creación masiva de sesiones de evaluación por nivel o estudio."
-
-#. module: ems
 #: model:ir.model,name:ems.model_ems_grade_session
 msgid "Grade session: student grading per learning outcome for a group, subject and round."
 msgstr "Sesión de evaluación: calificación del alumno por resultado de aprendizaje para un grupo, asignatura y evaluación."
-
-#. module: ems
-#: model:ir.actions.act_window,name:ems.action_grade_session_tree model:ir.ui.menu,name:ems.menu_grade_sessions
-msgid "Grade sessions"
-msgstr "Sesiones de evaluación"
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_grade_subject_line
@@ -12356,11 +12311,6 @@ msgid "Locked"
 msgstr "Bloqueado"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_locked
-msgid "Whether this outcome was already passed (score >= 5) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated."
-msgstr "Indica si este RA ya se aprobó (nota ≥ 5) en una evaluación anterior para el mismo alumno, grupo y materia; un RA aprobado no se puede reevaluar."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__internal_is_complete
 msgid "Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is provisional."
 msgstr "Indica si se han evaluado todos los RA (o se ha sobrescrito la nota del centro). Una nota del centro incompleta es provisional."
@@ -14695,26 +14645,10 @@ msgid "Work placement (EM) grading wizard line: one module of a student."
 msgstr "Línea del asistente de nota de EM: un módulo de un estudiante."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
-msgid "Work placement grade"
-msgstr "Nota de las prácticas de empresa"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
-msgid "Apply EM grade"
-msgstr "Aplicar la nota de EM"
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/em_grading_wizard.py:0
 msgid "The work placement grade must be within the range [0, 10]."
 msgstr "La nota de las prácticas debe estar en el intervalo [0, 10]."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/em_grading_wizard.py:0
-msgid "Select at least one student with a module to grade."
-msgstr "Selecciona al menos un estudiante con algún módulo por calificar."
 
 #. module: ems
 #. odoo-python
@@ -14730,6 +14664,7 @@ msgstr "Prácticas por debajo de 5 (se deben repetir; la nota final sigue pendie
 
 #. module: ems
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
 #: code:addons/ems/models/grades/em_grading_wizard.py:0 model:ir.actions.act_window,name:ems.action_em_grading_wizard model:ir.ui.menu,name:ems.menu_em_grading_wizard
 msgid "Work placement evaluation (EM)"
 msgstr "Evaluación prácticas de empresa (EM)"
@@ -48684,6 +48619,7 @@ msgid "Submitted"
 msgstr "Enviada"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard__student_line_ids
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__audience__student
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_search
@@ -55759,6 +55695,8 @@ msgid "What to do"
 msgstr "Qué hay que hacer"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_line__to_apply
+#: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__to_apply
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__selected
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
 msgid "Apply"
@@ -57800,11 +57738,6 @@ msgid "First day students may claim a grade of this session once it is published
 msgstr "Primer día en que el alumnado puede reclamar una nota de esta sesión una vez publicada."
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_grade_session_state_wizard
-msgid "Grade session state wizard: state transition of the selected sessions, or of a whole level or study."
-msgstr "Asistente de estado de las sesiones de evaluación: cambio de estado de las sesiones seleccionadas, o de un nivel o estudio entero."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_session__claim_date_to
 msgid "Last day students may claim a grade of this session."
 msgstr "Último día en que el alumnado puede reclamar una nota de esta sesión."
@@ -57835,6 +57768,7 @@ msgid "Provisional grade"
 msgstr "Nota provisional"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__allow_provisional
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__allow_provisional
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__allow_provisional
 msgid "Provisional grades allowed"
@@ -57846,6 +57780,7 @@ msgid "Sessions about to be published with no outcome graded at all."
 msgstr "Sesiones que se publicarán sin ningún RA con nota."
 
 #. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session_wizard__allow_provisional
 #: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__allow_provisional
 #: model:ir.model.fields,help:ems.field_ems_grade_session__allow_provisional
 msgid "Teachers may mark a learning outcome's grade as provisional."
@@ -57892,11 +57827,6 @@ msgstr "Para marcar una nota como provisional, escriba * o p detrás de la nota 
 #: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "To mark a grade as provisional, type * or p after it (e.g. 6*)."
 msgstr "Para marcar una nota como provisional, escriba * o p detrás de la nota (p. ej. 6*)."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_grade_session__can_manage
-msgid "Whether the current user may change the session's state, claims period and provisional grades."
-msgstr "Si el usuario actual puede cambiar el estado, el plazo de reclamaciones y las notas provisionales de la sesión."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__allowed_states
@@ -59493,14 +59423,6 @@ msgid "Already created"
 msgstr "Ya creadas"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_grade_session_wizard_line__allowed_actions
-msgid ""
-"Comma-separated options: the group's existing evaluations and the next one."
-msgstr ""
-"Opciones separadas por comas: las evaluaciones que el grupo ya tiene y la "
-"siguiente."
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_wizard_line__action__skip
 msgid "Don't create"
 msgstr "No crear"
@@ -59510,15 +59432,6 @@ msgstr "No crear"
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
 msgid "Every group is marked as not to be created."
 msgstr "Todos los grupos están marcados como «No crear»."
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_grade_session_state_wizard
-msgid ""
-"Grade session state wizard: state transition of the selected sessions, or of"
-" a whole level, study or group."
-msgstr ""
-"Asistente de estado de las sesiones de evaluación: cambio de estado de las "
-"sesiones seleccionadas, o de todo un nivel, estudio o grupo."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_grade_session_wizard_line
@@ -59557,16 +59470,6 @@ msgstr "Indique el plazo de reclamaciones."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid ""
-"Sessions created: %(created)s. Already existing, skipped: %(skipped)s. "
-"Groups left out: %(left_out)s."
-msgstr ""
-"Sesiones creadas: %(created)s. Ya existentes, omitidas: %(skipped)s. Grupos "
-"descartados: %(left_out)s."
-
-#. module: ems
-#. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
 msgid ""
 "The claims period of %(session)s has already ended: it must end today or "
@@ -59574,12 +59477,6 @@ msgid ""
 msgstr ""
 "El plazo de reclamaciones de %(session)s ya ha terminado: para publicar las "
 "notas debe terminar hoy o más adelante."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/grade_session.py:0
-msgid "The state of an evaluation changes for the whole group at once: %(groups)s would keep other subjects behind. Use \"Change grade session state\"."
-msgstr "El estado de una evaluación cambia para todo el grupo a la vez: en %(groups)s quedarían otras asignaturas atrás. Usa «Cambiar estado de la sesión de evaluación»."
 
 #. module: ems
 #. odoo-python
@@ -59595,8 +59492,8 @@ msgstr "No se ha encontrado ninguna sesión de evaluación para el alcance selec
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
-msgid "These evaluations will change:"
-msgstr "Estas evaluaciones cambiarán:"
+msgid "Affected evaluations:"
+msgstr "Evaluaciones afectadas:"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__summary
@@ -59924,3 +59821,217 @@ msgstr "Puede editar el análisis"
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_analysis_form
 msgid "Write here..."
 msgstr "Escribe aquí..."
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_grade_session_state_wizard
+#: model:ir.ui.menu,name:ems.menu_grade_session_state_wizard
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
+msgid "Modify evaluation"
+msgstr "Modificar la evaluación"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_session_state_wizard
+msgid "Modify evaluation wizard: state, provisional grades and claims period of the evaluation in progress of whole levels, studies or groups, or its deletion while unused."
+msgstr "Asistente para modificar la evaluación: estado, notas provisionales y plazo de reclamaciones de la evaluación en curso de niveles, estudios o grupos enteros, o su borrado mientras no se ha usado."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_locked
+msgid "Whether this outcome was already passed (score >= 5, not provisional) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated."
+msgstr "Indica si este resultado ya se superó (nota >= 5, no provisional) en una evaluación anterior del mismo alumno, grupo y asignatura; un resultado superado no se puede volver a evaluar."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__can_delete
+msgid "Can be deleted"
+msgstr "Se puede borrar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__confirm_provisional
+msgid "Make them definitive"
+msgstr "Pasarlas a definitivas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__delete_evaluation
+msgid "Delete this evaluation"
+msgstr "Borrar esta evaluación"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session_state_wizard__delete_evaluation
+msgid "Nothing has been done in it yet. Once deleted, the previous evaluation is the one in progress again and can be taken back."
+msgstr "Todavía no se ha hecho nada en ella. Una vez borrada, la evaluación anterior vuelve a ser la que está en curso y se puede hacer retroceder."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__going_back
+msgid "Going back"
+msgstr "Retroceso"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__has_published
+msgid "Has published sessions"
+msgstr "Tiene sesiones publicadas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__provisional
+msgid "Provisional grades"
+msgstr "Notas provisionales"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__provisional_warning
+msgid "Provisional grades given"
+msgstr "Notas provisionales puestas"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__provisional__allow
+msgid "Allow"
+msgstr "Permitir"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__provisional__forbid
+msgid "Don't allow"
+msgstr "No permitirlas"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__provisional__keep
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__keep
+msgid "Don't change"
+msgstr "No cambiar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
+msgid "These evaluations and their sessions will be deleted. The previous evaluation will be the one in progress again."
+msgstr "Se borrarán estas evaluaciones y sus sesiones. La evaluación anterior volverá a ser la que está en curso."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
+msgid "The evaluation goes back one step."
+msgstr "La evaluación retrocede un paso."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "The state of an evaluation changes for the whole group at once: %(groups)s would keep other subjects behind. Use \"Modify evaluation\"."
+msgstr "El estado de una evaluación cambia para todo el grupo a la vez: %(groups)s dejaría otras asignaturas atrás. Usa «Modificar la evaluación»."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "The claims period and the provisional grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\"."
+msgstr "El plazo de reclamaciones y las notas provisionales son los mismos para toda la evaluación de un grupo: %(groups)s dejaría otras asignaturas distintas. Usa «Modificar la evaluación»."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "%(count)s provisional grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one."
+msgstr "Notas provisionales que pasarán a definitivas: %(count)s. Todavía se pueden cambiar en esta evaluación; las aprobadas quedarán bloqueadas en la siguiente."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "Only the Head of Studies or an administrator can modify an evaluation."
+msgstr "Solo el jefe de estudios o un administrador pueden modificar una evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "There are provisional grades: confirm that they become definitive."
+msgstr "Hay notas provisionales: confirma que pasan a definitivas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "Choose what to change."
+msgstr "Elige qué quieres cambiar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "This evaluation has already been used: it cannot be deleted."
+msgstr "Esta evaluación ya se ha usado: no se puede borrar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid "Evaluation deleted for %(count)s group(s)."
+msgstr "Evaluación borrada. Grupos: %(count)s."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome__round__1
+msgid "1st round"
+msgstr "1a evaluación"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome__round__2
+msgid "2nd round"
+msgstr "2a evaluación"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome__round__3
+msgid "3rd round"
+msgstr "3a evaluación"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome__round__4
+msgid "4th round"
+msgstr "4a evaluación"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_outcome
+msgid "Grade (outcome): ternary relation between student-teacher-outcome."
+msgstr "Calificación (resultado): relación ternaria entre estudiante-profesor-resultado.Calificación (resultado): relación ternaria alumno-profesor-resultado.Calificación (resultado de aprendizaje): relación ternaria entre estudiante-profesor-resultado."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_session_wizard
+msgid "Grade session wizard: bulk creation of grade sessions by level or study."
+msgstr "Asistente de sesiones de evaluación: creación masiva de sesiones de evaluación por nivel o estudio."
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_grade_session_tree model:ir.ui.menu,name:ems.menu_grade_sessions
+msgid "Grade sessions"
+msgstr "Sesiones de evaluación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
+msgid "Work placement grade"
+msgstr "Nota de las prácticas de empresa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
+msgid "Apply EM grade"
+msgstr "Aplicar la nota de EM"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/em_grading_wizard.py:0
+msgid "Select at least one student with a module to grade."
+msgstr "Selecciona al menos un estudiante con algún módulo por calificar."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_session_state_wizard
+msgid "Grade session state wizard: state transition of the selected sessions, or of a whole level or study."
+msgstr "Asistente de estado de las sesiones de evaluación: cambio de estado de las sesiones seleccionadas, o de un nivel o estudio entero."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session_wizard_line__allowed_actions
+msgid ""
+"Comma-separated options: the group's existing evaluations and the next one."
+msgstr ""
+"Opciones separadas por comas: las evaluaciones que el grupo ya tiene y la "
+"siguiente."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_session_state_wizard
+msgid ""
+"Grade session state wizard: state transition of the selected sessions, or of"
+" a whole level, study or group."
+msgstr ""
+"Asistente de estado de las sesiones de evaluación: cambio de estado de las "
+"sesiones seleccionadas, o de todo un nivel, estudio o grupo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session_wizard.py:0
+msgid ""
+"Sessions created: %(created)s. Already existing, skipped: %(skipped)s. "
+"Groups left out: %(left_out)s."
+msgstr ""
+"Sesiones creadas: %(created)s. Ya existentes, omitidas: %(skipped)s. Grupos "
+"descartados: %(left_out)s."

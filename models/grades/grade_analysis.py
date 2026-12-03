@@ -102,6 +102,10 @@ class EmsGradeSession(models.Model):
         pending = list(self.search([("state", "!=", "final")])._ems_missing_analysis())
         return [("id", "in" if (operator == "=") == value else "not in", pending)]
 
+    def _ems_is_unused(self):
+        return super()._ems_is_unused() and not any(
+            (session[name] or "").strip() for session in self.sudo() for name in ANALYSIS_FIELDS)
+
     # --- who writes it ----------------------------------------------------------------------------
 
     @api.depends_context("uid")

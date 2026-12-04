@@ -38,7 +38,7 @@ La vista mostra **un alumne cada vegada** (foto i nom a la part superior) amb **
 - **Files:** una assignatura per fila (per exemple, *MP 0225: Xarxes locals*).
 - **Columnes de RA:** **RA 1, RA 2… per posició**. Com que cada assignatura té els seus propis resultats d'aprenentatge, les columnes són genèriques; passa el ratolí per sobre d'una cel·la per veure l'acrònim i el pes del RA. Les cel·les **ombrejades amb ratlles** corresponen a assignatures que **no tenen aquell RA** i no es poden editar.
 - **Empresa:** nota de pràctiques en empresa (part externa), quan l'assignatura en té.
-- **Sobr.**, **Centre**, **Final** i **Comentaris:** les columnes de resum de la nota del mòdul, igual que a la vista de professors (vegeu [Com es calcula la nota](#com-es-calcula-la-nota)).
+- **Centre**, **Final** i **Comentaris:** les columnes de resum de la nota del mòdul, igual que a la vista de professors (vegeu [Com es calcula la nota](#com-es-calcula-la-nota)).
 
 ![Vista d'un alumne amb totes les seves assignatures](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
@@ -116,7 +116,7 @@ Els canvis es guarden en un **esborrany local** i no es desen fins que prems **A
 - **Nota de pràctiques en empresa:** s'informa a la columna **Empresa**.
 - **Nota final:** combina la nota del centre i la d'empresa segons els percentatges de la planificació. Per aprovar cal **aprovar totes dues parts**; si una està suspesa, la final queda limitada a 4.
 - **CV** (després de la nota): el mòdul està convalidat per a l'alumne. Compta com a aprovat amb la nota de la convalidació i no necessita notes. **CV** sol: convalidat sense nota, aprovat però sense comptar per a la mitjana. Quan es completa una convalidació, reps un avís (a la bústia de l'Odoo o per correu) amb els mòduls convalidats, només informatiu, i l'alumne deixa de cursar el mòdul.
-- **Sobreescriure la nota del centre:** marcant la casella **Sobr.** pots fixar manualment la nota del centre en lloc de deixar que es calculi a partir dels RA.
+- **La nota del centre no es pot escriure a mà:** surt sempre dels RA. Només en un cas excepcional la sobreescriu el cap d'estudis o l'administració.
 
 ---
 

@@ -51,7 +51,7 @@ Opening the session shows a spreadsheet-like grid:
 - **Rows:** one student per row, with photo, first name and last name.
 - **Outcome columns:** one column per learning outcome of the subject, with its acronym and its weight (for example, **RA1-60%**).
 - **External column:** the work-placement grade (external part), when the subject has one.
-- **Subject-grade columns:** **Override Internal**, **Internal**, **Final** and **Comments** (see [The subject-grade columns](#the-subject-grade-columns)).
+- **Subject-grade columns:** **Internal**, **Final** and **Comments** (see [The subject-grade columns](#the-subject-grade-columns)).
 
 ![Overview of the grading grid](../../assets/teachers/teachers-02-graella.png)
 
@@ -97,12 +97,11 @@ To the right of the outcome columns are the columns that summarise the subject g
 | Column | Meaning |
 |--------|---------|
 | **External** | Work-placement grade (external part). Informed manually, like another outcome. |
-| **Override Internal** | Checkbox to **override the internal grade**. When ticked, you can set the internal grade manually instead of letting it be computed from the outcomes. |
 | **Internal** | **Internal grade**, computed automatically from the outcomes according to their weights. |
 | **Final** | **Final grade** of the subject, combining the internal and external grades according to the planning percentages. A grade followed by **CV** means the subject is convalidated for that student: it counts as passed with the convalidation's grade. **CV** alone means it was convalidated without a grade: passed, but with no grade to count towards the average. |
 | **Comments** | Free per-student remark (optional). |
 
-![Subject-grade columns: External, Override Internal, Internal, Final and Comments](../../assets/teachers/teachers-05-columnes-nota.png)
+![Subject-grade columns: External, Internal, Final and Comments](../../assets/teachers/teachers-05-columnes-nota.png)
 
 ---
 
@@ -208,7 +207,7 @@ The Head of Studies changes the state. If you do not have permission in the sess
 - **Internal grade:** weighted average of the **evaluated** outcomes according to their weights, on a 0-to-10 scale. If any outcome is still to be evaluated, it is computed only with the evaluated ones and is **provisional** (see [Provisional grades](#provisional-grades)). If any evaluated outcome is failed (below 5), the internal grade is **capped at 4** (the subject cannot be passed with a failed or pending outcome).
 - **Work-placement grade:** informed manually in the **External** column.
 - **Final grade:** combines the internal and external grades according to the [planning](planning.md) percentages. To pass the subject **both parts must be passed**; if one part is failed, the final grade is capped at 4.
-- **Overriding the internal grade:** if you tick the **Override Internal** checkbox, you can set the internal grade manually instead of letting it be computed from the outcomes.
+- **The internal grade cannot be typed by hand:** it always comes from the outcomes. In an exceptional case only the Head of Studies (while the evaluation is **Ready to publish**) or the administration can override it.
 
 ---
 

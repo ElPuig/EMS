@@ -65,6 +65,8 @@ class EmsGradeSession(models.Model):
     planning_id = fields.Many2one(string="Planning", comodel_name="ems.planning", compute="_compute_planning_id", store=True)
     has_planning = fields.Boolean(string="Has planning", compute="_compute_has_planning", store=True)
     can_edit = fields.Boolean(string="Can edit", compute="_compute_can_edit", store=False, help="Whether the current user may edit the grades at the session's current state.")
+    can_override = fields.Boolean(string="Can override the centre grade", compute="_compute_can_override",
+                                  help="Whether the current user may type the centre grade over the one the outcomes give.")
 
     grade_outcome_line_ids = fields.One2many(string="Grades per outcome", comodel_name="ems.grade_outcome_line", inverse_name="grade_session_id")
     grade_subject_line_ids = fields.One2many(string="Subject grades", comodel_name="ems.grade_subject_line", inverse_name="grade_session_id")
@@ -154,6 +156,33 @@ class EmsGradeSession(models.Model):
                 session.can_edit = manages
             else:
                 session.can_edit = False
+
+    @api.depends_context("uid")
+    @api.depends("state", "group_id", "teacher_id")
+    def _compute_can_override(self):
+        # An emergency tool (issue #928): the administrator, and the Head of Studies or Deputy above
+        # the session's teachers (or the Director) while they can edit the grades, i.e. ready.
+        user = self.env.user
+        is_admin = user.has_group("ems.group_academic_admin")
+        is_head = user.has_group("ems.group_head_of_studies")
+        for session in self:
+            session.can_override = is_admin or (
+                is_head and session.state == "ready" and user in session._ems_heads_of_studies())
+
+    def _ems_heads_of_studies(self):
+        """The users who head the studies of this session's teachers (the group's tutor without any):
+        whoever holds that role up their chain of command, themselves included, and the Director."""
+        self.ensure_one()
+        session = self.sudo()
+        users = self.env.company.sudo().director_id.user_id
+        for teacher in session.teaching_teacher_ids or session.group_id.tutor_id:
+            employee, seen = teacher, self.env["hr.employee"].sudo()
+            while employee and employee not in seen:
+                if employee.user_id and employee.user_id.has_group("ems.group_head_of_studies"):
+                    users |= employee.user_id
+                seen |= employee
+                employee = employee.parent_id
+        return users
 
     def _ems_ready_error(self):
         return UserError(_("This evaluation session is ready to publish; only the Head of Studies (or an administrator) can edit the grades."))

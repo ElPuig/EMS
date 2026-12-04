@@ -109,7 +109,7 @@ Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se
 
 ## Publicar las notas
 
-Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges en la cuadrícula de cada sesión (**Evaluación por grupo y materia**), con **Aplicar cambios**.
+Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges en la cuadrícula de cada sesión (**Evaluación por grupo y materia**), con **Aplicar cambios**. En este estado, y solo para los profesores que dependen de ti, la cuadrícula tiene además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
 
 Cuando el estado destino es **Publicada**:
 

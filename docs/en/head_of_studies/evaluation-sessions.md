@@ -109,7 +109,7 @@ The analyses of past evaluations are kept at the end of the course, under **Grad
 
 ## Publishing the grades
 
-Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them in each session's grid (**Evaluation by group and subject**), with **Apply changes**.
+Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them in each session's grid (**Evaluation by group and subject**), with **Apply changes**. In this state, and only for the teachers below you, the grid also has the **Override Internal** column, to set the internal grade by hand in an exceptional case.
 
 When the target state is **Published**:
 

@@ -93,7 +93,7 @@
                                         t-att-title="col.kind === 'external' ? col.label : ''"
                                         t-esc="col.label"/>
                                 </t>
-                                <th class="text-center o_grade_matrix_col o_grade_matrix_sep" title="Override Internal">Ovr.</th>
+                                <th t-if="canOverride" class="text-center o_grade_matrix_col o_grade_matrix_sep o_grade_matrix_override" title="Override Internal">Ovr.</th>
                                 <th class="text-center o_grade_matrix_col" title="Internal">Int.</th>
                                 <th class="text-center o_grade_matrix_col">Final</th>
                                 <th class="o_grade_matrix_col o_grade_matrix_notes_h">Comments</th>
@@ -120,13 +120,13 @@
                                         <span t-else="" t-esc="cellValue(row, col)"/>
                                     </td>
                                 </t>
-                                <td class="text-center o_grade_matrix_sep o_grade_matrix_subject">
-                                    <input type="checkbox" t-att-checked="isOverridden(row)"
+                                <td t-if="canOverride" class="text-center o_grade_matrix_sep o_grade_matrix_subject o_grade_matrix_override">
+                                    <input type="checkbox" t-if="row.canOverride" t-att-checked="isOverridden(row)"
                                            t-on-change="(ev) => this.onToggleOverride(row, ev)"
                                            t-on-keydown="(ev) => ev.stopPropagation()"/>
                                 </td>
                                 <td class="text-center o_grade_matrix_subject" t-att-class="internalCellClass(row)" t-att-title="provisionalTitle(row)">
-                                    <input t-if="isOverridden(row)" type="number" min="0" max="10" step="1"
+                                    <input t-if="row.canOverride and isOverridden(row)" type="number" min="0" max="10" step="1"
                                            class="o_grade_matrix_subinput"
                                            t-att-value="internalScore(row)"
                                            t-on-change="(ev) => this.onInternalChange(row, ev)"

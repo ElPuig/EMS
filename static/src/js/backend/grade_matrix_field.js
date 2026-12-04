@@ -408,6 +408,11 @@ export class GradeMatrixField extends Component {
         return this.dirty.value ? "o_grade_cell_stale" : "";
     }
 
+    // Issue #928: only who may override the centre grade sees the column and types over it.
+    get canOverride() {
+        return !this.props.readonly && this.props.record.data.can_override;
+    }
+
     isOverridden(row) {
         const b = this._subjectBuf(row);
         return b ? b.is_overridden : false;
@@ -428,7 +433,7 @@ export class GradeMatrixField extends Component {
     }
 
     internalEditable(row) {
-        return !this.props.readonly && this.isOverridden(row);
+        return this.canOverride && this.isOverridden(row);
     }
 
     internalScore(row) {

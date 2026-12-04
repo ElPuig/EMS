@@ -8,6 +8,7 @@
                     <field name="has_planning" invisible="1"/>
                     <field name="allowed_subject_ids" invisible="1"/>
                     <field name="can_edit" invisible="1"/>
+                    <field name="can_override" invisible="1"/>
                     <field name="provisional_outcome_ids" invisible="1"/>
                     <field name="active" invisible="1"/>
                     <field name="can_edit_analysis" invisible="1"/>

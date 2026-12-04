@@ -75,7 +75,7 @@ export class GradeTutorMatrix extends Component {
             "subject_id", "subject_name", "student_id", "student_firstname", "student_lastname",
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
             "internal_is_complete", "external_score", "external_is_scored", "computed_score",
-            "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated",
+            "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
         ];
         const [allSubjectLines, roundInfo] = await Promise.all([
             this.orm.searchRead(
@@ -169,6 +169,7 @@ export class GradeTutorMatrix extends Component {
                 internal_ponderation: sl.internal_ponderation,
                 external_ponderation: sl.external_ponderation,
                 outcomes,
+                canOverride: sl.can_override,
                 // Model-computed values (shown greyed while there are pending edits).
                 model: {
                     internal_score: sl.internal_score,
@@ -418,6 +419,11 @@ export class GradeTutorMatrix extends Component {
     }
 
     // Subject columns (read the editable state from the buffer, computed values from the model snapshot).
+    // Issue #928: the override column only shows to who may use it.
+    get canOverride() {
+        return this.rows.some((row) => row.canOverride);
+    }
+
     isOverridden(row) {
         const b = this.buffer.subjects[row.subjectLineId];
         return b ? b.is_overridden : false;

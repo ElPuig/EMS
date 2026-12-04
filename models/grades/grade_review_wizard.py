@@ -169,9 +169,12 @@ class EmsGradeReviewWizard(models.TransientModel):
             # Final grade/has_final always derive from whatever preview_internal_grade IS NOW
             # (forced or computed) - never from values['final_grade'], which was computed from
             # the un-overridden internal grade and would silently ignore a forced value.
+            # A forced grade closes the centre part, like _force_internal_grade does on apply.
+            complete = wizard.preview_internal_grade != wizard.preview_internal_grade_calculated \
+                or bool(wizard.line_ids) and all(wizard.line_ids.mapped('is_scored'))
             wizard.preview_final_grade, wizard.preview_has_final = self.env[
-                'ems.grade_subject_line']._final_from_parts(
-                wizard.preview_internal_grade, True,
+                'ems.student.year_record.subject']._ems_final(
+                wizard.preview_internal_grade, complete,
                 wizard.subject_record_id.external_grade, wizard.subject_record_id.external_is_scored,
                 wizard.internal_weight, wizard.external_weight)
             others = wizard.record_id.subject_record_ids - wizard.subject_record_id

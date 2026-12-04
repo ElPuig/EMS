@@ -99,7 +99,7 @@ registry.category("web_tour.tours").add("ems_grade_review", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_data_row:first-child td[name='state']:contains('Passed')",
+            trigger: ".o_form_view .o_data_row:first-child td[name='result_state']:contains('Passed')",
             content: "The subject is passed on the record's own Subjects list",
         },
         {

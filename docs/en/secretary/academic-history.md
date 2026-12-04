@@ -26,12 +26,20 @@ This guide explains the **academic history**: a permanent, per-course summary of
 One record per **student and course**, with three levels:
 
 - **Course summary:** study, level, group, tutor and shift of that course, global attendance rate, number of attendance notifications sent to the family, academic result and whether the title was obtained that year.
-- **Subjects:** one line per subject taken, with the group it was taken in (for an ESO optative, the optative itself, e.g. *Mediació (2n ESO)*), the internal grade, the work placement (EM) grade, the final grade, the state (**Passed / Not passed**) and the frozen grading weights in force that course.
+- **Subjects:** one line per subject taken, with the group it was taken in (for an ESO optative, the optative itself, e.g. *Mediació (2n ESO)*), the internal grade, the work placement (EM) grade, the final grade, the state (**Passed / Not passed / Pending qualification**) and the frozen grading weights in force that course.
 - **Learning outcomes (RA):** inside each subject, the grade of every RA round by round, with its weight.
 
 > The history is a **copy, never recalculated**: the values are the ones the grades subsystem computed while the course was running, frozen with the weights of that year's teaching plan. Grades keep their meaning even if the plan changes in later years.
 
-A module's state depends on its outcomes **and** the work placement: it is passed with every outcome passed and the placement not failed (a pending placement does not fail it, but leaves the final grade empty). A failed placement leaves the module **not passed** until it is done again and passed.
+A module's state and final grade follow the same criteria as Esfer@:
+
+- **Some outcome not graded:** the module is **Not passed** and has no final grade.
+- **Every outcome graded and some failed:** **Not passed**, with the final grade (4 at most), even with the work placement still to be done.
+- **Every outcome passed and the placement still to be done:** **Pending qualification (PQ)**, with no final grade.
+- **Every outcome passed with no placement, or with it passed:** **Passed**, with the final grade.
+- **Failed placement:** **Not passed** until it is done again and passed.
+
+With no final grade the column is empty or reads **PQ**: never a 0.
 
 ## When records are created
 
@@ -69,7 +77,7 @@ A grade review corrects the academic history of a course already closed. Secreta
 5. Read **Course result**: the proposed result is written on the record while **Update the course result** is ticked. Untick it to keep the current one.
 6. Write the **Resolution** and click **Apply review**.
 
-A subject is passed when every learning outcome is resolved at 5 or above. A subject whose work placement (EM) is not graded yet becomes passed with its final grade pending; grade the placement from the work placement screen. *Repeating* and *Withdrawn* are not proposed by a grade review: adjust them by hand on the record.
+A subject is passed when every learning outcome is resolved at 5 or above. A subject whose work placement (EM) is not graded yet reads **Pending qualification (PQ)**; grade the placement from the work placement screen. *Repeating* and *Withdrawn* are not proposed by a grade review: adjust them by hand on the record.
 
 ### Forcing the internal grade manually
 
@@ -110,7 +118,7 @@ Open the student's form and, in the **Actions** dropdown, click **Add a previous
 
 ### Afterwards
 
-If the certificate does not have a module's work placement (EM) grade yet, the module stays passed with its **final grade pending**, and the tutor of the student's current group grades it from the work placement screen.
+If the certificate does not have a module's work placement (EM) grade yet, the module reads **Pending qualification (PQ)**, and the tutor of the student's current group grades it from the work placement screen.
 
 ![Previous record created in the history, with the Previous record ribbon, the origin centre, the certificate and the modules](../../assets/secretary/academic-history-previous-record.png)
 

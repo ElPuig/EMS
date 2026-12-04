@@ -29,7 +29,14 @@ Els cicles que un alumne/a va cursar amb un **currículum anterior** (els cicles
 
 ## Com llegir les notes
 
-- L'estat d'un mòdul depèn dels RA **i** de l'estada: està superat amb tots els RA aprovats i l'estada no suspesa (una estada pendent no el suspèn, però deixa la nota final buida). Una estada suspesa deixa el mòdul **no superat** fins que es repeteix i s'aprova.
+- L'estat d'un mòdul i la seva nota final segueixen el mateix criteri que Esfer@:
+  - **Falta algun RA per qualificar:** el mòdul és **No superat** i no té nota final.
+  - **Tots els RA qualificats i algun suspès:** **No superat**, amb la nota final (4 com a màxim), encara que l'estada estigui per fer.
+  - **Tots els RA aprovats i l'estada per fer:** **Pendent de qualificar (PQ)**, sense nota final.
+  - **Tots els RA aprovats i sense estada, o amb l'estada aprovada:** **Superat**, amb la nota final.
+  - **Estada suspesa:** **No superat** fins que es repeteix i s'aprova.
+
+  Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0.
 - Les **ponderacions** desades (interna/EM i per RA) són les vigents aquell curs: l'històric és autocontingut i conserva el seu significat encara que una programació posterior canviï els pesos.
 - El **resultat acadèmic** es proposa automàticament a partir de les notes i de la matrícula de destinació; secretaria/administració pot haver-lo ajustat a mà.
 - Un registre marcat com a **Curs actual** és d'un curs que encara no s'ha tancat: només conté les assignatures convalidades fins ara, sense resultat acadèmic. Els filtres **Curs actual** i **Cursos tancats** els separen a les consultes.

@@ -4728,7 +4728,7 @@ msgstr "Enlace al archivo"
 
 #. module: ems
 #. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__final model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__final model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__final model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__final model_terms:ir.ui.view,arch_db:ems.view_grade_session_search model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__final_display
 msgid "Final"
 msgstr "Final"
 
@@ -9584,6 +9584,7 @@ msgstr "Estado / Provincia"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__rating_status
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__status_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__result_state
 msgid "Status"
 msgstr "Estado"
 
@@ -14282,6 +14283,7 @@ msgstr "Superado parcialmente"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__state__passed
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__passed
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_state__passed
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record_line__is_passed
 msgid "Passed"
@@ -14408,6 +14410,7 @@ msgstr "Registro de curso"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__state__failed
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_state__failed
 msgid "Not passed"
 msgstr "No superado"
@@ -60170,3 +60173,13 @@ msgstr "Nota de centro orientativa"
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__internal_is_provisional
 msgid "Whether some learning outcome behind the internal grade is not evaluated yet or has an orientative grade."
 msgstr "Si algún resultado de aprendizaje de la nota de centro aún no está evaluado o tiene una nota orientativa."
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__pending
+msgid "Pending qualification"
+msgstr "Pendiente de calificar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "PQ"
+msgstr "PQ"

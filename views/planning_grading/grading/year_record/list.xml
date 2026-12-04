@@ -62,13 +62,12 @@
             <field name="arch" type="xml">
                 <list create="0" delete="0">
                     <field name="subject_name"/>
-                    <field name="state" widget="badge"
-                           decoration-success="state == 'passed'"
-                           decoration-danger="state == 'failed'"/>
+                    <field name="result_state" widget="badge"
+                           decoration-success="result_state == 'passed'"
+                           decoration-warning="result_state == 'pending'"
+                           decoration-danger="result_state == 'failed'"/>
                     <field name="internal_grade"/>
-                    <field name="is_convalidated" column_invisible="1"/>
-                    <field name="convalidation_grade" column_invisible="1"/>
-                    <field name="final_grade" invisible="is_convalidated and not convalidation_grade"/>
+                    <field name="final_display" class="text-end"/>
                     <field name="final_pending" optional="show"/>
                     <field name="review_date" optional="hide"/>
                 </list>

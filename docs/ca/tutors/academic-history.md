@@ -23,7 +23,15 @@ Els registres estan ordenats **per estudi i curs**, de manera que podeu llegir c
 - **Resultat acadèmic:** *Superat íntegrament*, *Superat parcialment* (promociona arrossegant algun mòdul), *Repeteix curs* o *Baixa*.
 - **Decisió de la junta:** el que va decidir l'última junta d'avaluació de l'alumne (la de la segona convocatòria, o la de la 3a avaluació: *Promociona*, *Titula* o *Repeteix*), quan ho va registrar a l'acta.
 - **Títol obtingut:** marcat quan l'alumne/a va obtenir el títol aquell curs.
-- L'estat d'un mòdul depèn dels RA **i** de l'estada: està superat amb tots els RA aprovats i l'estada no suspesa (una estada pendent no el suspèn, però deixa la nota final buida). Una estada suspesa deixa el mòdul **no superat** fins que es repeteix i s'aprova.
+- L'estat d'un mòdul i la seva nota final segueixen el mateix criteri que Esfer@:
+
+- **Falta algun RA per qualificar:** el mòdul és **No superat** i no té nota final.
+- **Tots els RA qualificats i algun suspès:** **No superat**, amb la nota final (4 com a màxim), encara que l'estada estigui per fer.
+- **Tots els RA aprovats i l'estada per fer:** **Pendent de qualificar (PQ)**, sense nota final.
+- **Tots els RA aprovats i sense estada, o amb l'estada aprovada:** **Superat**, amb la nota final.
+- **Estada suspesa:** **No superat** fins que es repeteix i s'aprova.
+
+Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0.
 - **Columnes de convocatòria:** cada RA mostra la nota vigent a cada convocatòria; la nota resolta és la de l'última convocatòria en què es va avaluar.
 - **Ponderacions congelades:** les ponderacions (interna/EM i per RA) són les vigents aquell curs, desades amb el registre — l'històric continua sent vàlid encara que la programació canviï més endavant.
 

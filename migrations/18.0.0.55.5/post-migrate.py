@@ -9,23 +9,25 @@ def _refresh_grade_weights(env):
     env["ems.grade_session"].search([])._ems_refresh_weights()
 
 
-def _record_failed_placements(env):
-    """Issue #927: a placement below 5 was kept as not informed and failed nothing. Recorded now as
-    informed, so the module is failed and its final grade follows, whatever the evaluation's state."""
-    lines = env["ems.grade_subject_line"].search([
-        ("external_is_scored", "=", False), ("external_score", ">", 0), ("external_score", "<", 5)])
-    lines.with_context(ems_em_grading=True).write({"external_is_scored": True})
+def _close_failed_modules(env):
+    """Issues #927 and #933: a module failed by its learning outcomes has a definitive final grade
+    even with the work placement still to be done. In the history only when every outcome is graded.
+    No stored result changes from passed to not passed, nor the other way round."""
     open_lines = env["ems.grade_subject_line"].search([("session_state", "not in", ["published", "final"])])
     env.add_to_compute(open_lines._fields["computed_score"], open_lines)
     open_lines.modified(["computed_score"])
 
-    records = env["ems.student.year_record.subject"].search([("external_weight", ">", 0), ("is_convalidated", "=", False)])
-    for record in records.filtered(lambda record: 0 < record.external_grade < 5 and not record.external_is_scored):
-        record.apply_external_grade(record.external_grade)
-    for record in records.filtered(lambda record: not record.has_final and record.internal_grade < 5
-                                   and record.state == "failed" and record.outcome_record_ids.filtered("final_is_scored")):
-        record.write({"final_grade": record.internal_grade, "has_final": True})
-    env.add_to_compute(records._fields["final_pending"], records)
+    Subject = env["ems.student.year_record.subject"]
+    records = Subject.search([
+        ("state", "=", "failed"), ("has_final", "=", False), ("internal_grade", "<", 5),
+        ("is_convalidated", "=", False), ("outcome_record_ids", "!=", False)])
+    for record in records.filtered(lambda record: all(record.outcome_record_ids.mapped("final_is_scored"))):
+        final_grade, has_final = Subject._ems_final(
+            record.internal_grade, True, record.external_grade, record.external_is_scored,
+            record.internal_weight, record.external_weight)
+        record.write({"final_grade": final_grade, "has_final": has_final})
+    placement = Subject.search([("external_weight", ">", 0)])
+    env.add_to_compute(Subject._fields["final_pending"], placement)
 
 
 def _mark_whole_provisional_columns(env):
@@ -41,5 +43,5 @@ def _mark_whole_provisional_columns(env):
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {"active_test": False})
     _refresh_grade_weights(env)
-    _record_failed_placements(env)
+    _close_failed_modules(env)
     _mark_whole_provisional_columns(env)

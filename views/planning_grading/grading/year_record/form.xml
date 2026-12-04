@@ -67,13 +67,14 @@
                                     <list decoration-danger="state == 'failed'">
                                         <field name="subject_name"/>
                                         <field name="group_name" optional="show"/>
-                                        <field name="state" widget="badge"
-                                               decoration-success="state == 'passed'"
-                                               decoration-danger="state == 'failed'"/>
+                                        <field name="state" column_invisible="1"/>
+                                        <field name="result_state" widget="badge"
+                                               decoration-success="result_state == 'passed'"
+                                               decoration-warning="result_state == 'pending'"
+                                               decoration-danger="result_state == 'failed'"/>
                                         <field name="internal_grade"/>
                                         <field name="external_grade" string="EM" optional="show"/>
-                                        <field name="convalidation_grade" column_invisible="1"/>
-                                        <field name="final_grade" invisible="is_convalidated and not convalidation_grade"/>
+                                        <field name="final_display" class="text-end"/>
                                         <field name="final_pending" optional="show"/>
                                         <field name="is_convalidated" optional="show"/>
                                         <field name="is_recognized" optional="show"/>
@@ -104,7 +105,7 @@
                             <group>
                                 <field name="subject_name" readonly="1"/>
                                 <field name="group_name" readonly="1"/>
-                                <field name="state" readonly="1"/>
+                                <field name="result_state"/>
                                 <field name="final_pending" readonly="1"/>
                                 <field name="is_convalidated" readonly="1"/>
                                 <field name="is_recognized" readonly="1" invisible="not is_recognized"/>
@@ -117,8 +118,7 @@
                                 <field name="external_grade" readonly="1"/>
                                 <field name="external_weight" readonly="1"/>
                                 <field name="external_is_scored" readonly="1"/>
-                                <field name="convalidation_grade" invisible="1"/>
-                                <field name="final_grade" readonly="1" invisible="is_convalidated and not convalidation_grade"/>
+                                <field name="final_display"/>
                                 <field name="has_final" readonly="1"/>
                             </group>
                         </group>

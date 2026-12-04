@@ -39,7 +39,7 @@ A module's state and final grade follow the same criteria as Esfer@:
 - **Every outcome passed with no placement, or with it passed:** **Passed**, with the final grade.
 - **Failed placement:** **Not passed** until it is done again and passed.
 
-With no final grade the column is empty or reads **PQ**: never a 0.
+With no final grade the column is empty or reads **PQ**: never a 0. The **EM** column is also empty while the placement is not graded.
 
 ## When records are created
 

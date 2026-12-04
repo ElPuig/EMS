@@ -73,7 +73,7 @@
                                                decoration-warning="result_state == 'pending'"
                                                decoration-danger="result_state == 'failed'"/>
                                         <field name="internal_grade"/>
-                                        <field name="external_grade" string="EM" optional="show"/>
+                                        <field name="external_display" string="EM" class="text-end" optional="show"/>
                                         <field name="final_display" class="text-end"/>
                                         <field name="final_pending" optional="show"/>
                                         <field name="is_convalidated" optional="show"/>
@@ -115,7 +115,7 @@
                             <group>
                                 <field name="internal_grade" readonly="1"/>
                                 <field name="internal_weight" readonly="1"/>
-                                <field name="external_grade" readonly="1"/>
+                                <field name="external_display"/>
                                 <field name="external_weight" readonly="1"/>
                                 <field name="external_is_scored" readonly="1"/>
                                 <field name="final_display"/>

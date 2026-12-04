@@ -14582,6 +14582,7 @@ msgstr "Grupo de refuerzo nuevo"
 #. module: ems
 #. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_line__score code:addons/ems/static/src/js/backend/em_matrix_field.js:0 model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__score
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__external_display
 msgid "EM grade"
 msgstr "Nota de las prácticas de empresa"
 

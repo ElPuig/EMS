@@ -31,7 +31,7 @@ Los registros están ordenados **por estudio y curso**, de modo que puede leer c
 - **Todos los RA aprobados y sin prácticas, o con las prácticas aprobadas:** **Superado**, con la nota final.
 - **Prácticas suspendidas:** **No superado** hasta que se repiten y se aprueban.
 
-Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0.
+Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0. La columna **EM** también queda vacía mientras las prácticas no están calificadas.
 - **Columnas de convocatoria:** cada RA muestra la nota vigente en cada convocatoria; la nota resuelta es la de la última convocatoria en que se evaluó.
 - **Ponderaciones congeladas:** las ponderaciones (interna/EM y por RA) son las vigentes ese curso, guardadas con el registro — el histórico sigue siendo válido aunque la programación cambie más adelante.
 

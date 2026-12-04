@@ -39,7 +39,7 @@ L'estat d'un mòdul i la seva nota final segueixen el mateix criteri que Esfer@:
 - **Tots els RA aprovats i sense estada, o amb l'estada aprovada:** **Superat**, amb la nota final.
 - **Estada suspesa:** **No superat** fins que es repeteix i s'aprova.
 
-Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0.
+Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0. La columna **EM** també queda buida mentre l'estada no està qualificada.
 
 ## Quan es creen els registres
 

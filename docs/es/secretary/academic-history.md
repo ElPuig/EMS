@@ -39,7 +39,7 @@ El estado de un módulo y su nota final siguen el mismo criterio que Esfer@:
 - **Todos los RA aprobados y sin prácticas, o con las prácticas aprobadas:** **Superado**, con la nota final.
 - **Prácticas suspendidas:** **No superado** hasta que se repiten y se aprueban.
 
-Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0.
+Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0. La columna **EM** también queda vacía mientras las prácticas no están calificadas.
 
 ## Cuándo se crean los registros
 

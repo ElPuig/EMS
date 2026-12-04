@@ -570,3 +570,9 @@ class TestYearRecord(TransactionCase):
         subject_record._ems_set_convalidated(True, 6)
         subject_record._ems_set_convalidated(False)
         self.assertFalse(subject_record.has_final)
+
+    def test_display_placement_grade_empty_until_graded(self):
+        subject_record = self._history_subject([7, 8]).with_context(lang='en_US')
+        self.assertEqual(subject_record.external_display, "")
+        subject_record.apply_external_grade(0)
+        self.assertEqual(subject_record.external_display, "0")

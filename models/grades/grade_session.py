@@ -176,12 +176,10 @@ class EmsGradeSession(models.Model):
         session = self.sudo()
         users = self.env.company.sudo().director_id.user_id
         for teacher in session.teaching_teacher_ids or session.group_id.tutor_id:
-            employee, seen = teacher, self.env["hr.employee"].sudo()
-            while employee and employee not in seen:
-                if employee.user_id and employee.user_id.has_group("ems.group_head_of_studies"):
-                    users |= employee.user_id
-                seen |= employee
-                employee = employee.parent_id
+            head = teacher.find_head_of_studies()
+            while head and head.user_id not in users:
+                users |= head.user_id
+                head = head.parent_id and head.parent_id.find_head_of_studies()
         return users
 
     def _ems_ready_error(self):

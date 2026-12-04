@@ -11,8 +11,7 @@ def _refresh_grade_weights(env):
 
 def _record_failed_placements(env):
     """Issue #927: a placement below 5 was kept as not informed and failed nothing. Recorded now as
-    informed: the module is failed. Published and finalised evaluations keep what was published,
-    except for the placement grade, which was already shown nowhere as a result."""
+    informed, so the module is failed and its final grade follows, whatever the evaluation's state."""
     lines = env["ems.grade_subject_line"].search([
         ("external_is_scored", "=", False), ("external_score", ">", 0), ("external_score", "<", 5)])
     lines.with_context(ems_em_grading=True).write({"external_is_scored": True})

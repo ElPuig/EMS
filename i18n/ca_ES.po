@@ -14711,17 +14711,8 @@ msgstr "Codi de l'assignatura"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
-msgid ""
-"Pick the group and grade the students who have finished their work\n"
-"                            placement: the EM grade of a student goes to every module of theirs\n"
-"                            carrying a placement weight — the modules of the course in progress and\n"
-"                            the finals of previous courses still pending. Tick \"Grade per module\"\n"
-"                            only for the exceptions: it turns on one cell per module, so that\n"
-"                            student can get a different grade in each. Empty cells are never\n"
-"                            written. A grade below 5 means the placement is repeated, not the\n"
-"                            module: the grade is kept, but the final stays pending until the\n"
-"                            placement is taken again."
-msgstr "Trieu el grup i qualifiqueu els estudiants que han acabat l'estada a l'empresa: la nota d'EM d'un estudiant va a tots els seus mòduls amb pes d'estada — els del curs en marxa i les finals de cursos anteriors encara pendents. Marqueu \"Nota per matèria\" només per a les excepcions: activa una casella per mòdul, de manera que aquell estudiant pot tenir una nota diferent a cadascun. Les caselles buides no s'escriuen mai. Una nota inferior a 5 vol dir que es repeteix l'estada, no el mòdul: la nota es desa, però la final continua pendent fins que es tornin a fer les pràctiques."
+msgid "Pick the group and grade the students who have finished their work\n                            placement: the EM grade of a student goes to every module of theirs\n                            carrying a placement weight — the modules of the course in progress and\n                            the finals of previous courses still pending. Tick \"Grade per module\"\n                            only for the exceptions: it turns on one cell per module, so that\n                            student can get a different grade in each. Empty cells are never\n                            written. A grade below 5 fails the module: the learning outcomes passed\n                            are kept and only the placement has to be done again."
+msgstr "Trieu el grup i qualifiqueu els estudiants que han acabat l'estada a l'empresa: la nota d'EM d'un estudiant va a tots els seus mòduls amb pes d'estada — els del curs en marxa i les finals de cursos anteriors encara pendents. Marqueu \"Nota per matèria\" només per a les excepcions: activa una casella per mòdul, de manera que aquell estudiant pot tenir una nota diferent a cadascun. Les caselles buides no s'escriuen mai. Una nota inferior a 5 suspèn el mòdul: els resultats d'aprenentatge aprovats es conserven i només cal repetir l'estada."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_order_form_inherit_ems_enrollment
@@ -40339,6 +40330,8 @@ msgid "Provisional"
 msgstr "Provisional"
 
 #. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional
 msgid "Orientative"
 msgstr "Orientativa"

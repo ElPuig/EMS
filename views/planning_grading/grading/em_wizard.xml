@@ -19,9 +19,8 @@
                             the finals of previous courses still pending. Tick "Grade per module"
                             only for the exceptions: it turns on one cell per module, so that
                             student can get a different grade in each. Empty cells are never
-                            written. A grade below 5 means the placement is repeated, not the
-                            module: the grade is kept, but the final stays pending until the
-                            placement is taken again.
+                            written. A grade below 5 fails the module: the learning outcomes passed
+                            are kept and only the placement has to be done again.
                         </div>
                         <group>
                             <field name="group_domain" invisible="1"/>

@@ -527,6 +527,14 @@ class EmsStudentYearRecord(models.Model):
         return action
 
 
+# What the history shows as the status of a module (see _ems_result_state).
+RESULT_STATES = [
+    ('failed', 'Not passed'),
+    ('passed', 'Passed'),
+    ('pending', 'Pending qualification'),
+]
+
+
 class EmsStudentYearRecordSubject(models.Model):
     _name = 'ems.student.year_record.subject'
     _description = 'Student academic year record: one subject taken that course.'
@@ -565,11 +573,8 @@ class EmsStudentYearRecordSubject(models.Model):
     # final grade that does not exist, and "pending qualification" (PQ) for a module passed at the
     # centre whose work placement is still to be done. 'state' itself keeps saying passed: the
     # course result and the grade reviews count the outcomes.
-    result_state = fields.Selection(string="Status", selection=[
-        ('failed', 'Not passed'),
-        ('passed', 'Passed'),
-        ('pending', 'Pending qualification'),
-    ], compute='_compute_result_display')
+    result_state = fields.Selection(string="Status", selection=RESULT_STATES,
+                                    compute='_compute_result_display')
     final_display = fields.Char(string="Final", compute='_compute_result_display')
     external_display = fields.Char(string="EM grade", compute='_compute_result_display')
     final_pending = fields.Boolean(string="Placement pending", compute='_compute_final_pending',
@@ -620,17 +625,23 @@ class EmsStudentYearRecordSubject(models.Model):
                  'external_grade', 'external_is_scored')
     def _compute_result_display(self):
         for subject_record in self:
-            result_state = subject_record.state
+            result_state = self._ems_result_state(
+                subject_record.state, subject_record.has_final or subject_record.is_convalidated)
             final = str(subject_record.final_grade) if subject_record.has_final else ""
             if subject_record.is_convalidated:
                 # Convalidated without a grade: there is none to show.
                 final = final if subject_record.convalidation_grade else ""
-            elif result_state == 'passed' and not subject_record.has_final:
-                result_state, final = 'pending', _("PQ")
+            elif result_state == 'pending':
+                final = _("PQ")
             subject_record.result_state = result_state
             subject_record.final_display = final
             subject_record.external_display = str(subject_record.external_grade) \
                 if subject_record.external_is_scored else ""
+
+    @api.model
+    def _ems_result_state(self, state, has_final):
+        """A module passed at the centre with no final grade is pending qualification."""
+        return 'pending' if state == 'passed' and not has_final else state
 
     def _ems_internal_complete(self):
         """Whether the centre part is closed: every outcome graded, or a grade set by hand. A record

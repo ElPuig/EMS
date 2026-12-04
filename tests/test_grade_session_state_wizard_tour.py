@@ -53,7 +53,8 @@ class TestGradeSessionStateWizardTour(HttpCase):
             'student_id': student.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         self.grade_session.fill_students()
         line = self.grade_session.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == outcome)
-        line.write({'score': 6, 'is_scored': True, 'is_provisional': True})
+        line.write({'score': 6, 'is_scored': True})
+        self.grade_session.provisional_outcome_ids = outcome
         self.start_tour("/odoo/action-ems.action_grade_session_tree",
                         "ems_grade_session_forbid_provisional", login="tour_hos_state_wizard")
         self.assertFalse(self.grade_session.allow_provisional or line.is_provisional)

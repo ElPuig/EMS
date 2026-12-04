@@ -15,7 +15,7 @@
                 </button>
                 <span t-if="dirty.value" class="o_grade_matrix_hint ms-2">Pending changes — the computed grades will be recalculated on apply.</span>
                 <span t-if="showProvisional" class="o_grade_matrix_hint ms-2">
-                    <i class="fa fa-info-circle me-1"/>To mark a grade as provisional, type * or p after it (e.g. 6*), or tick "Provisional" on the outcome's column to mark all its grades.
+                    <i class="fa fa-info-circle me-1"/>To mark an outcome's grades as provisional, tick "Provisional" on its column.
                 </span>
             </div>
             <table class="table table-sm table-bordered mb-0">

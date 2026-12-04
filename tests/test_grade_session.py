@@ -927,7 +927,8 @@ class TestGradeSession(TransactionCase):
         first.fill_students()
         definitive, provisional = first.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
         definitive.write({'score': 6, 'is_scored': True})
-        provisional.write({'score': 8, 'is_scored': True, 'is_provisional': True})
+        provisional.write({'score': 8, 'is_scored': True})
+        first.provisional_outcome_ids = provisional.outcome_id
         second = self._new_session(grade_round='2')
         second.fill_students()
         carried = {line.outcome_id: line for line in second.grade_outcome_line_ids if line.student_id == self.student1}
@@ -1181,21 +1182,19 @@ class TestGradeSession(TransactionCase):
         with self.assertRaisesRegex(UserError, 'No grade sessions were found'):
             self._state_wizard().action_apply_state()
 
-    def test_provisional_outcome_allowed_by_default(self):
+    def test_a_single_grade_cannot_be_marked_as_provisional(self):
+        # Issue #931: only the whole outcome column is marked; what a client sends is dropped.
         session = self._new_session()
         session.fill_students()
         self.assertTrue(session.allow_provisional)
         line = session.grade_outcome_line_ids[0]
         line.with_user(self.teacher_user).write({'score': 6, 'is_scored': True, 'is_provisional': True})
+        self.assertFalse(line.is_provisional)
+        session.with_user(self.teacher_user).write({'provisional_outcome_ids': [Command.set(line.outcome_id.ids)]})
+        column = session.grade_outcome_line_ids.filtered(lambda other: other.outcome_id == line.outcome_id)
+        self.assertEqual(column.mapped('is_provisional'), [True, False])  # only the graded ones
+        line.with_user(self.teacher_user).write({'is_provisional': False})
         self.assertTrue(line.is_provisional)
-
-    def test_provisional_outcome_refused_when_not_allowed(self):
-        session = self._new_session()
-        session.fill_students()
-        session.allow_provisional = False
-        line = session.grade_outcome_line_ids[0]
-        with self.assertRaises(UserError):
-            line.with_user(self.teacher_user).write({'is_provisional': True})
 
     def test_state_wizard_offers_only_adjacent_states(self):
         # Issue #878: the dropdown lists the previous and the next state, next by default.
@@ -1227,14 +1226,14 @@ class TestGradeSession(TransactionCase):
         line.with_user(self.teacher_user).write({'score': 7, 'is_scored': True, 'is_provisional': False})
         self.assertFalse(line.is_provisional)
 
-    def test_provisional_outcome_column_not_applied_to_official_import(self):
-        # Issue #878: the official grade import writes final grades, never provisional ones.
+    def test_provisional_outcome_column_applies_to_the_official_import_too(self):
+        # Issue #931: the column rules, whoever writes the grade.
         session = self._new_session()
         session.fill_students()
         line = session.grade_outcome_line_ids[0]
         session.provisional_outcome_ids = line.outcome_id
         line.with_context(ems_grade_import_bypass_lock=True).write({'score': 7, 'is_scored': True})
-        self.assertFalse(line.is_provisional)
+        self.assertTrue(line.is_provisional)
 
     def test_provisional_outcome_column_refused_when_not_allowed(self):
         session = self._new_session()
@@ -1249,7 +1248,8 @@ class TestGradeSession(TransactionCase):
         session = self._new_session()
         session.fill_students()
         lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
-        lines.filtered(lambda line: line.outcome_id == self.outcome1).write({'score': 8, 'is_scored': True, 'is_provisional': True})
+        lines.filtered(lambda line: line.outcome_id == self.outcome1).write({'score': 8, 'is_scored': True})
+        session.provisional_outcome_ids = self.outcome1
         session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1).write(
             {'external_score': 6, 'external_is_scored': True})
         self.assertEqual(self.student1._ems_portal_grade_rounds(), [])
@@ -1428,7 +1428,7 @@ class TestGradeSession(TransactionCase):
         subject_line = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1)
         subject_line.write({'external_score': 7, 'external_is_scored': True})
         self.assertFalse(subject_line.internal_is_provisional)
-        lines[0].is_provisional = True
+        session.provisional_outcome_ids = lines[0].outcome_id
         self.assertEqual((subject_line.internal_is_provisional, subject_line.has_final), (True, True))
         session.write(dict(CLAIMS, state='published'))
         self.assertTrue(self.student1._ems_portal_grade_rounds()[0]['subjects'][0]['asterisk'])
@@ -1439,11 +1439,11 @@ class TestGradeSession(TransactionCase):
         session = self._new_session()
         session.fill_students()
         lines = session.grade_outcome_line_ids
-        for student, outcome, score, provisional in (
-                (self.student1, self.outcome1, 8, False), (self.student1, self.outcome2, 6, False),
-                (self.student2, self.outcome1, 3, False), (self.student2, self.outcome2, 7, True)):
+        for student, outcome, score in (
+                (self.student1, self.outcome1, 8), (self.student1, self.outcome2, 6),
+                (self.student2, self.outcome1, 3), (self.student2, self.outcome2, 7)):
             lines.filtered(lambda l: l.student_id == student and l.outcome_id == outcome).write(
-                {'score': score, 'is_scored': True, 'is_provisional': provisional})
+                {'score': score, 'is_scored': True})
 
         # The module's final grade also needs its work placement.
         session.grade_subject_line_ids.write({'external_score': 7, 'external_is_scored': True})
@@ -1456,9 +1456,13 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(locked(self.student1), (False, [False, False]))
         session.state = 'final'
         self.assertEqual(locked(self.student1), (True, [True, True]))
-        # Neither the failed outcome nor the provisional pass, so not the module either.
+        # Not the failed outcome, nor then the module.
+        self.assertEqual(locked(self.student2), (False, [False, True]))
+        session.provisional_outcome_ids = self.outcome2
+        # Neither the provisional column, nor the modules built on it.
+        self.assertEqual(locked(self.student1), (False, [True, False]))
         self.assertEqual(locked(self.student2), (False, [False, False]))
         # The portal and the PDF share the table: a padlock per definitive grade.
-        for student, padlocks in ((self.student1, 3), (self.student2, 0)):
+        for student, padlocks in ((self.student1, 1), (self.student2, 0)):
             html = self.env['ir.actions.report']._render_qweb_html('ems.report_student_grades', student.ids)[0].decode()
             self.assertEqual(html.count('o_ems_grade_locked'), padlocks)

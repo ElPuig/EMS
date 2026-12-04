@@ -95,7 +95,7 @@ The same as in the teachers' view:
 - **Colours:** **green** (grade ≥ 5, pass), **red** (grade < 5, fail), **white** (not informed).
 - **Locked outcomes:** an outcome **already passed with a definitive grade in an earlier round** appears **green with a padlock** and cannot be modified.
 - **Provisional subject grade:** while there are outcomes still to be evaluated or with a provisional grade, the internal grade is shown **in italics with an asterisk** (`*`); it will change when the missing outcomes are informed. The final grade only appears once every outcome is evaluated, and carries the same asterisk while any of them is provisional.
-- **Provisional outcome grade:** type the grade followed by `*` or `p` (for example `6*`) to mark it as provisional; the student sees it with the asterisk in the portal. The hint above the grid reminds you of it, when the session allows provisional grades.
+- **Provisional outcome grade:** it is marked for the **whole column** (every student of the outcome or none), from the subject session's grid. The student sees it with the asterisk in the portal.
 
 ---
 

@@ -1512,11 +1512,9 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         students, second_round, sessions = fixture['students'], fixture['second_round'], fixture['sessions']
         today = self.env['ems.datetime_utils'].get_local_today()
         sessions.write({'claim_date_from': today + timedelta(days=30), 'claim_date_to': today + timedelta(days=34)})
-        # A provisional outcome (RA3 ticked) and one provisional grade typed with the mark.
+        # A provisional outcome column (RA3 ticked).
         second_round.provisional_outcome_ids = second_round.grade_outcome_line_ids.outcome_id.filtered(
             lambda outcome: outcome.acronym == 'RA3')
-        second_round.grade_outcome_line_ids.filtered(lambda line: line.outcome_id.acronym == 'RA3'
-                                                     and line.is_scored).write({'is_provisional': True})
         comments = ('Ha de lliurar la pràctica 3.', 'Bona feina.', '', 'Cal repassar les consultes.', '', '')
         for line in second_round.grade_subject_line_ids:
             line.notes = comments[students.ids.index(line.student_id.id)] or False

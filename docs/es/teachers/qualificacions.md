@@ -132,10 +132,9 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 
 **Nota de un RA provisional.** Puedes marcar como provisional la nota de un RA cuando aún espera algo (una entrega, una recuperación…); el alumno la ve con el asterisco en el portal:
 
-- **Una nota:** escribe la nota seguida de `*` o `p` (por ejemplo `6*` o `6p`). La celda muestra `6*` en cursiva. Si vuelves a escribir la nota sin la marca, deja de ser provisional.
-- **Todo el RA:** marca **Provisional** en la cabecera de la columna del RA. Todas las notas de ese RA pasan a ser provisionales, también las que pongas después, mientras la casilla esté marcada. Desmárcala para volver a poner notas definitivas.
+Se marca **todo el RA**: marca **Provisional** en la cabecera de la columna. Todas las notas de ese RA pasan a ser provisionales, también las que pongas después y las que vengan de una reclamación, de la importación oficial o de alumnado añadido más tarde, mientras la casilla esté marcada. Desmárcala para volver a tener notas definitivas. No se puede marcar una sola nota.
 
-La ayuda que hay encima de la cuadrícula recuerda las dos maneras. Solo aparecen cuando la evaluación permite notas provisionales, que es la opción por defecto; la jefatura de estudios lo decide para toda la evaluación de un grupo. Un alumno con alguna nota provisional en un módulo pasa también a la segunda convocatoria de ese módulo.
+La ayuda que hay encima de la cuadrícula lo recuerda. La casilla solo aparece cuando la evaluación permite notas provisionales, que es la opción por defecto; la jefatura de estudios lo decide para toda la evaluación de un grupo. Un alumno con alguna nota provisional en un módulo pasa también a la segunda convocatoria de ese módulo.
 
 ![La casilla «Provisional» marcada en el RA3 (1) y la ayuda encima de la cuadrícula (2)](../../assets/teachers/teachers-08-provisional.png)
 

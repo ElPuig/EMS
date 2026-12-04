@@ -29,7 +29,18 @@ def _record_failed_placements(env):
     env.add_to_compute(records._fields["final_pending"], records)
 
 
+def _mark_whole_provisional_columns(env):
+    """Issue #931: a column is provisional as a whole. One holding any provisional grade is ticked,
+    so every grade of it is (nothing a teacher left pending becomes definitive)."""
+    columns = env["ems.grade_outcome_line"]._read_group(
+        [("is_provisional", "=", True)], groupby=["grade_session_id"], aggregates=["outcome_id:recordset"])
+    for session, outcomes in columns:
+        session.write({"provisional_outcome_ids": [(4, outcome.id) for outcome in outcomes]})
+        session.grade_outcome_line_ids._ems_apply_column_mark()
+
+
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {"active_test": False})
     _refresh_grade_weights(env)
     _record_failed_placements(env)
+    _mark_whole_provisional_columns(env)

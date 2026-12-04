@@ -97,7 +97,7 @@ class TestGradeMatrixTour(HttpCase):
         self.assertEqual(set(self.grade_session.grade_outcome_line_ids.mapped('score')), {3})
 
     def _prepare_stats(self):
-        """Four students: one passing both outcomes, one failing RA1 with a provisional RA2, one
+        """Four students: one passing both outcomes, one failing RA1 (RA2 is a provisional column), one
         convalidated and one not evaluated yet; graded by a teacher of the subject."""
         gamma, delta = self.env['res.partner'].create([{
             'name': f'{firstname} {lastname}', 'firstname': firstname, 'lastname': lastname,
@@ -113,11 +113,12 @@ class TestGradeMatrixTour(HttpCase):
             'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id,
         })
         lines = self.grade_session.grade_outcome_line_ids
-        for student, outcome, score, provisional in (
-                (self.student_first, self.outcome1, 8, False), (self.student_first, self.outcome2, 6, False),
-                (self.student_second, self.outcome1, 3, False), (self.student_second, self.outcome2, 7, True)):
+        for student, outcome, score in (
+                (self.student_first, self.outcome1, 8), (self.student_first, self.outcome2, 6),
+                (self.student_second, self.outcome1, 3), (self.student_second, self.outcome2, 7)):
             lines.filtered(lambda line: line.student_id == student and line.outcome_id == outcome).write(
-                {'score': score, 'is_scored': True, 'is_provisional': provisional})
+                {'score': score, 'is_scored': True})
+        self.grade_session.provisional_outcome_ids = self.outcome2
         self.grade_session.grade_subject_line_ids.filtered(lambda line: line.student_id == delta).write(
             {'is_convalidated': True, 'convalidation_grade': 7})
 

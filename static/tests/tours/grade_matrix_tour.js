@@ -132,7 +132,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         stat("total", "RA1", "4"),
         stat("passed", "RA2", "2 \\(100%\\)"),
         stat("failed", "RA2", "0 \\(0%\\)"),
-        stat("provisional", "RA2", "1"),
+        stat("provisional", "RA2", "2"),
         stat("pending", "external", "3"),
         stat("passed", "internal", "2 \\(67%\\)"),
         stat("failed", "internal", "1 \\(33%\\)"),
@@ -162,8 +162,8 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         },
         stat("failed", "internal", "2 \\(50%\\)"),
         stat("evaluated", "internal", "4 \\(100%\\)"),
-        // Issue #929: Beta's provisional RA2 marks its centre and final grades too.
-        stat("provisional", "internal", "2"),
+        // Issue #929: the provisional RA2 marks the centre and final grades too.
+        stat("provisional", "internal", "3"),
         stat("provisional", "final", "1"),
         // Issue #928: a teacher is not offered to override the centre grade.
         {

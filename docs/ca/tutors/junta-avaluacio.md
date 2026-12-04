@@ -95,7 +95,7 @@ Igual que a la vista de professors:
 - **Colors:** **verd** (nota ≥ 5, aprovat), **vermell** (nota < 5, suspès), **blanc** (sense informar).
 - **RA bloquejats:** un RA **ja aprovat amb una nota definitiva en una avaluació anterior** apareix en **verd amb un cadenat** i no es pot modificar.
 - **Nota del mòdul provisional:** mentre quedin RA per avaluar o amb nota provisional, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`); canviarà quan s'informin els RA que falten. La nota final només apareix quan tots els RA estan avaluats, i porta el mateix asterisc mentre algun sigui provisional.
-- **Nota d'un RA provisional:** escriu la nota seguida de `*` o `p` (per exemple `6*`) per marcar-la com a provisional; l'alumne la veu amb l'asterisc al portal. L'ajuda que hi ha a sobre de la graella t'ho recorda, quan la sessió permet notes provisionals.
+- **Nota d'un RA provisional:** es marca per **columna sencera** (tots els alumnes del RA o cap), des de la graella de la sessió de la matèria. L'alumne la veu amb l'asterisc al portal.
 
 ---
 

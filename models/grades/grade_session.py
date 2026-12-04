@@ -25,7 +25,7 @@ EVALUATION_FIELDS = MANAGED_FIELDS - {"state"}
 # What the students and families have already seen: its weights no longer follow the planning.
 FROZEN_WEIGHT_STATES = ("published", "final")
 # What a grade grid's cell is made of, per line model: the fields that change together (issue #917).
-OUTCOME_CELLS = {"outcome": ("score", "is_scored", "is_provisional")}
+OUTCOME_CELLS = {"outcome": ("score", "is_scored")}
 SUBJECT_CELLS = {"external": ("external_score", "external_is_scored"),
                  "internal": ("is_overridden", "internal_score"),
                  "notes": ("notes",)}
@@ -266,6 +266,12 @@ class EmsGradeSession(models.Model):
         outcomes = self.planning_id.planning_outcome_ids.mapped("outcome_id") or self.subject_id.outcome_ids
 
         carried = self._ems_carried_grades(students)[self.id]
+        if self.allow_provisional and not self.grade_outcome_line_ids:
+            # A new evaluation starts with the columns that were still provisional ticked (issue #931).
+            # sudo and past write(): whoever creates the sessions does not grade them.
+            super(EmsGradeSession, self.sudo()).write({"provisional_outcome_ids": [
+                Command.link(outcome_id) for outcome_id in {
+                    outcome_id for (_student, outcome_id), (_score, provisional) in carried.items() if provisional}]})
         placements = self._ems_carried_placements(students)[self.id]
 
         outcome_cmds = []
@@ -279,9 +285,8 @@ class EmsGradeSession(models.Model):
                     "is_auto_generated": True,
                 }
                 if (student.id, outcome.id) in carried:
-                    vals["score"], provisional = carried[(student.id, outcome.id)]
+                    vals["score"] = carried[(student.id, outcome.id)][0]
                     vals["is_scored"] = True
-                    vals["is_provisional"] = provisional and self.allow_provisional
                 outcome_cmds.append((0, 0, vals))
             convalidation_grade = convalidation._ems_convalidation_grade(student, self.subject_id)
             placement = placements.get(student.id)
@@ -460,9 +465,7 @@ class EmsGradeSession(models.Model):
             return str(data["internal_score"]) if data["is_overridden"] else "-"
         if cell == "external":
             return str(data["external_score"]) if data["external_is_scored"] else "-"
-        if not data["is_scored"]:
-            return "-"
-        return f"{data['score']}*" if data["is_provisional"] else str(data["score"])
+        return str(data["score"]) if data["is_scored"] else "-"
 
     @api.model
     def _ems_grade_conflicts(self, outcome_vals, subject_vals, provisional_outcomes, loaded):
@@ -608,6 +611,8 @@ class EmsGradeSession(models.Model):
             raise UserError(_("This evaluation session does not allow provisional grades."))
         if "allow_provisional" in vals and not vals["allow_provisional"]:
             self._ems_make_grades_definitive()
+        elif "provisional_outcome_ids" in vals:
+            self.sudo().grade_outcome_line_ids._ems_apply_column_mark()
         if "state" in vals and vals["state"] not in FROZEN_WEIGHT_STATES:
             self._ems_refresh_weights()  # the planning may have changed while it was published
         return result
@@ -618,4 +623,4 @@ class EmsGradeSession(models.Model):
         model's and the line's write(): whoever manages the evaluation does not grade it."""
         sessions = self.sudo()
         super(EmsGradeSession, sessions).write({"provisional_outcome_ids": [(5, 0, 0)]})
-        sessions.grade_outcome_line_ids.filtered("is_provisional")._ems_make_definitive()
+        sessions.grade_outcome_line_ids._ems_apply_column_mark()

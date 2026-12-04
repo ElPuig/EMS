@@ -48,6 +48,8 @@ pesos d'aquest curs no canvia mai com es van calcular les notes d'un curs passat
 transició de curs passa un estudi al curs següent, en copia automàticament les programacions al
 curs nou, de manera que només cal editar les que canvien.
 
+Dins del curs actual, un canvi de pesos recalcula les notes de les avaluacions que encara no s'han publicat (obertes, en junta o a punt per publicar). Les publicades i les finalitzades no canvien.
+
 ## Trobar una programació
 
 ![Llista de programacions](../../assets/head_of_studies/hos-planning-list.png)

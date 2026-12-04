@@ -47,6 +47,8 @@ weights never changes how a past course's grades were calculated. When the cours
 moves a study to a new academic year, it copies that study's plannings to the new course
 automatically, so you only need to edit the ones that change.
 
+Within the current course, a change of weights recalculates the grades of the evaluations not yet published (open, in the board or ready to publish). Published and finalised ones do not change.
+
 ## Finding a planning
 
 ![Plannings list](../../assets/head_of_studies/hos-planning-list.png)

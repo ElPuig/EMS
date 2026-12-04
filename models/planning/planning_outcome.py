@@ -12,6 +12,24 @@ class EmsPlanningOutcome(models.Model):
     ponderation = fields.Float(string="Ponderation (%)", required=True)
     valid_outcome_ids = fields.One2many('ems.outcome', related='planning_id.subject_id.outcome_ids', store=False)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        planning_outcomes = super().create(vals_list)
+        planning_outcomes.planning_id._ems_refresh_grade_weights()
+        return planning_outcomes
+
+    def write(self, vals):
+        plannings = self.planning_id
+        result = super().write(vals)
+        (plannings | self.planning_id)._ems_refresh_grade_weights()
+        return result
+
+    def unlink(self):
+        plannings = self.planning_id
+        result = super().unlink()
+        plannings._ems_refresh_grade_weights()
+        return result
+
     @api.constrains("ponderation")
     def check_ponderation(self):
         for outcome_line in self:

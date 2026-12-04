@@ -22,6 +22,8 @@ grade_state_selection = [("open", "Open"), ("board", "Board"), ("ready", "Ready 
 MANAGED_FIELDS = {"state", "claim_date_from", "claim_date_to", "allow_provisional"}
 # Those that are the same for every subject of a group's evaluation, changed all at once.
 EVALUATION_FIELDS = MANAGED_FIELDS - {"state"}
+# What the students and families have already seen: its weights no longer follow the planning.
+FROZEN_WEIGHT_STATES = ("published", "final")
 # What a grade grid's cell is made of, per line model: the fields that change together (issue #917).
 OUTCOME_CELLS = {"outcome": ("score", "is_scored", "is_provisional")}
 SUBJECT_CELLS = {"external": ("external_score", "external_is_scored"),
@@ -111,6 +113,17 @@ class EmsGradeSession(models.Model):
                     ("subject_id", "=", session.subject_id.id),
                     ("course_id", "=", session.env.company.current_course_id.id),
                 ], limit=1) or False
+
+    def _ems_refresh_weights(self):
+        """Copy the planning's weights again into the grade lines of these sessions, except the
+        published and finalised ones, so their centre and final grades follow (issue #926). Marked
+        for recompute rather than written: no grade is edited, so write()'s state guard does not apply."""
+        sessions = self.sudo().filtered(lambda session: session.state not in FROZEN_WEIGHT_STATES)
+        for lines, names in ((sessions.grade_outcome_line_ids, ["ponderation"]),
+                             (sessions.grade_subject_line_ids, ["internal_ponderation", "external_ponderation"])):
+            for name in names:
+                self.env.add_to_compute(lines._fields[name], lines)
+            lines.modified(names)
 
     @api.depends("planning_id")
     def _compute_has_planning(self):
@@ -537,6 +550,8 @@ class EmsGradeSession(models.Model):
             raise UserError(_("This evaluation session does not allow provisional grades."))
         if "allow_provisional" in vals and not vals["allow_provisional"]:
             self._ems_make_grades_definitive()
+        if "state" in vals and vals["state"] not in FROZEN_WEIGHT_STATES:
+            self._ems_refresh_weights()  # the planning may have changed while it was published
         return result
 
     def _ems_make_grades_definitive(self):

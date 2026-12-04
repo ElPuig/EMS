@@ -409,6 +409,39 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(session.planning_id, self.planning)
         self.assertEqual(session.planning_id.internal_ponderation, 90.0)
 
+    def test_planning_change_updates_the_sessions_not_yet_published(self):
+        """Issue #926: new weights reach the grades of the evaluations still open, in the board or
+        ready to publish; a published or finalised one keeps what the student has already seen."""
+        sessions = {state: self._new_session(grade_round=grade_round) for state, grade_round in
+                    (('open', '1'), ('board', '2'), ('ready', '3'), ('published', '4'))}
+        # Latest round first: an outcome passed in an earlier one is locked in the later ones.
+        for state, session in reversed(sessions.items()):
+            session.fill_students()
+            lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
+            for outcome, score in ((self.outcome1, 8), (self.outcome2, 6)):
+                lines.filtered(lambda line: line.outcome_id == outcome).write({'score': score, 'is_scored': True})
+            session.grade_subject_line_ids.write({'external_score': 10, 'external_is_scored': True})
+            session.state = state
+
+        def grades(session):
+            line = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1)
+            weights = session.grade_outcome_line_ids.filtered(
+                lambda line: line.student_id == self.student1).sorted(lambda line: line.outcome_id.acronym)
+            return weights.mapped('ponderation'), line.internal_score, line.final_score
+
+        self.assertEqual(grades(sessions['open']), ([60.0, 40.0], 7, 7))
+        po1, po2 = self.planning.planning_outcome_ids.sorted(lambda po: po.outcome_id.acronym)
+        self.planning.write({
+            'internal_ponderation': 50.0, 'external_ponderation': 50.0,
+            'planning_outcome_ids': [(1, po1.id, {'ponderation': 0.0}), (1, po2.id, {'ponderation': 100.0})],
+        })
+        for state in ('open', 'board', 'ready'):
+            self.assertEqual(grades(sessions[state]), ([0.0, 100.0], 6, 8), state)
+        self.assertEqual(grades(sessions['published']), ([60.0, 40.0], 7, 7))
+        # Going back from published brings the weights up to date.
+        sessions['published'].state = 'ready'
+        self.assertEqual(grades(sessions['published']), ([0.0, 100.0], 6, 8))
+
     def test_ondelete_cascade(self):
         session = self._new_session()
         session.fill_students()

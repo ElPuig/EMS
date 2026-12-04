@@ -238,6 +238,10 @@ The grid's foot (`statRows` in `grade_matrix_field.js`) counts, per column, the 
 
 Native list aggregates and `_read_group` were ruled out: the grid is a bespoke pivot over the outcome lines, not a list renderer, and the counts must follow the unapplied edit buffer, which the server does not have.
 
+### Weights and the planning (issue #926)
+
+The weights are copied into the lines (`ems.grade_outcome_line.ponderation`, `ems.grade_subject_line.internal_ponderation`/`external_ponderation`, stored computes). Changing a planning (`ems.planning` main split, or its `ems.planning_outcome` rows) calls `ems.grade_session._ems_refresh_weights()`, which recomputes them, and so the centre and final grades, for every session that is not published or finalised. Those keep the weights they were published with, and get the current ones if they go back to an earlier state.
+
 ### Ready to publish (issue #921)
 
 `ready` sits between the board and the publication: teachers and tutors change nothing, and the Head of Studies corrects what is left.

@@ -242,8 +242,11 @@ class TestGradeReview(TransactionCase):
         form.subject_record_id = subject_record
         with form.line_ids.edit(1) as line:
             line.score = 5
-        form.save().action_apply()
+        wizard = form.save()
+        self.assertFalse(wizard.preview_has_final)
+        wizard.action_apply()
         self.assertEqual(subject_record.state, 'failed')
+        self.assertFalse(subject_record.has_final)
 
     # --- forcing "Nota del centre" (issue #503) -------------------------------
 

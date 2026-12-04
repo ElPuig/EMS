@@ -119,6 +119,11 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
     url: "/odoo/action-ems.action_grade_session_tree",
     steps: () => [
         ...openSeededSession,
+        // Issue #922: neither the claims period (not published yet) nor the provisional switch.
+        {
+            trigger: ".o_form_sheet:not(:has(.o_field_widget[name='claim_date_from'])):not(:has(.o_field_widget[name='allow_provisional']))",
+            content: "No claims period and no provisional check on an open session",
+        },
         stat("passed", "RA1", "1 \\(50%\\)"),
         stat("failed", "RA1", "1 \\(50%\\)"),
         stat("evaluated", "RA1", "2 \\(100%\\)"),
@@ -193,6 +198,10 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_readonly", {
     url: "/odoo/action-ems.action_grade_session_tree",
     steps: () => [
         ...openSeededSession,
+        {
+            trigger: ".o_form_sheet:has(.o_field_widget[name='claim_date_from']):has(.o_field_widget[name='claim_date_to']):not(:has(.o_field_widget[name='allow_provisional']))",
+            content: "A published session shows its claims period (issue #922)",
+        },
         stat("passed", "RA1", "1 \\(50%\\)"),
         stat("total", "final", "4"),
     ],

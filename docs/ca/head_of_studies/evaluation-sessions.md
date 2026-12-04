@@ -56,7 +56,7 @@ En acabar, un missatge diu quants grups s'han creat i quants s'han deixat de ban
 
 ## Modificar una avaluació
 
-L'**avaluació** d'un grup són totes les sessions d'una mateixa convocatòria. El seu estat, les notes provisionals i el termini de reclamacions es canvien per a tota l'avaluació alhora, mai matèria per matèria: a la fitxa de la sessió són només de lectura.
+L'**avaluació** d'un grup són totes les sessions d'una mateixa convocatòria. El seu estat, les notes provisionals i el termini de reclamacions es canvien per a tota l'avaluació alhora, mai matèria per matèria: a la fitxa de la sessió no es poden canviar, i el termini de reclamacions només hi surt un cop publicada l'avaluació.
 
 1. Obre **Modificar l'avaluació**.
 2. Tria el **Mode** (**Per estudi**, **Per nivell** o **Per grup**) i selecciona'ls.

@@ -245,6 +245,7 @@ Native list aggregates and `_read_group` were ruled out: the grid is a bespoke p
 | What | Where |
 |------|-------|
 | Grades, comments, provisional outcome ticks | `can_edit` (only `_ems_user_manages_sessions()`), plus the line record rules `rule_grade_{outcome,subject}_line_head_of_studies` (write, only on `ready` sessions, centre-wide like the session's own rule; reading comes from the student data reader rules). |
+| Work placement (EM) grade | The `ems_em_grading` exception of `ems.grade_subject_line.write()` is refused too, for everyone but who manages the evaluation. |
 | Evaluation analysis | `can_edit_analysis` is false for everyone but the administrator. |
 | Tutor's comment for the family (board minute) | `ems.minute.board.student.write()` refuses it while `ems.minute.board_family_comment_frozen`; the rest of the minute stays editable. |
 | Students and families | Nothing is shown yet: `PORTAL_GRADE_STATES` is `published` and `final`. |

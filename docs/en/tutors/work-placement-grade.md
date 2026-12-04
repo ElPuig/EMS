@@ -52,6 +52,7 @@ A failed placement never fails the module. The module stays **passed** (it is th
 
 - A module that has already been graded can still be corrected: enter the new grade and apply again.
 - Entering the placement grade works even after the evaluation session has been finalised — that is the normal case, since the placement usually ends after the board.
+- The exception is while the evaluation is **Ready to publish**: the tutor and the secretariat cannot enter the placement grade then. Wait until it is published, or ask the Head of Studies for the correction.
 - Ex-students (withdrawals and alumni) are never listed: they have left the centre and their history is closed.
 
 ## For the secretariat: closing the finals pending from previous courses

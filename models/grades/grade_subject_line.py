@@ -201,6 +201,10 @@ class EmsGradeSubjectLine(models.Model):
         # secretary or admin) asks for the exception with this context key; it only lifts the guard
         # for the external fields, so every other grade stays protected whatever the context says.
         if self.env.context.get('ems_em_grading') and set(vals) <= {'external_score', 'external_is_scored'}:
+            # Except while ready to publish (issue #921): only who manages the evaluation then.
+            sessions = self.grade_session_id
+            if not sessions._ems_user_manages_sessions() and any(session.state == 'ready' for session in sessions):
+                raise sessions._ems_ready_error()
             return super().write(vals)
         # Same for a convalidation: resolved by the Head of Studies whenever the Department answers,
         # whatever state the evaluation is in. Only the convalidation flag is let through.

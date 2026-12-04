@@ -56,7 +56,7 @@ Al terminar, un mensaje dice cuántos grupos se han creado y cuántos se han dej
 
 ## Modificar una evaluación
 
-La **evaluación** de un grupo son todas las sesiones de una misma convocatoria. Su estado, las notas provisionales y el plazo de reclamaciones se cambian para toda la evaluación a la vez, nunca materia por materia: en la ficha de la sesión son solo de lectura.
+La **evaluación** de un grupo son todas las sesiones de una misma convocatoria. Su estado, las notas provisionales y el plazo de reclamaciones se cambian para toda la evaluación a la vez, nunca materia por materia: en la ficha de la sesión no se pueden cambiar, y el plazo de reclamaciones solo aparece una vez publicada la evaluación.
 
 1. Abre **Modificar la evaluación**.
 2. Elige el **Modo** (por estudio, por nivel o por grupo) y selecciónalos.

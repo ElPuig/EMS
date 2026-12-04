@@ -56,7 +56,7 @@ When it ends, a message says how many groups were created and how many were left
 
 ## Modifying an evaluation
 
-A group's **evaluation** is every session of one round. Its state, provisional grades and claims period are changed for the whole evaluation at once, never subject by subject: on the session itself they are read-only.
+A group's **evaluation** is every session of one round. Its state, provisional grades and claims period are changed for the whole evaluation at once, never subject by subject: they cannot be changed on the session itself, and the claims period only shows there once the evaluation is published.
 
 1. Open **Modify evaluation**.
 2. Choose the **Mode** (by study, by level or by group) and select them.

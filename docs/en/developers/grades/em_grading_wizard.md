@@ -77,6 +77,9 @@ when the written fields are a subset of `{external_score, external_is_scored}`. 
 narrow (the EM and nothing else) and explicit in the model, not a generic back door; the
 authorisation is the wizard's own ownership check (`_user_can_manage_group`).
 
+While a session is **ready to publish** the exception is refused too, unless the current user
+manages the evaluation (Head of Studies or administrator): nobody else changes anything then.
+
 ## CRUD flow
 
 1. The user picks the **group** (`group_id`, optionally pre-filtered by `study_id`). The

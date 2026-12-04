@@ -142,6 +142,9 @@ class EmsGradeSession(models.Model):
             else:
                 session.can_edit = False
 
+    def _ems_ready_error(self):
+        return UserError(_("This evaluation session is ready to publish; only the Head of Studies (or an administrator) can edit the grades."))
+
     def _ems_check_can_edit(self, student=None):
         """Raise the reason the current user may not edit this session's grades (see can_edit).
         Shared by the outcome and subject lines' write(), which pass the line's student: while the
@@ -156,7 +159,7 @@ class EmsGradeSession(models.Model):
             if session.state == "final":
                 raise UserError(_("This evaluation session is final; only administrators can edit the grades."))
             if session.state == "ready":
-                raise UserError(_("This evaluation session is ready to publish; only the Head of Studies (or an administrator) can edit the grades."))
+                raise self._ems_ready_error()
             if session.state == "published":
                 raise UserError(_("The grades of this evaluation session are published; only administrators can edit them."))
             raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))

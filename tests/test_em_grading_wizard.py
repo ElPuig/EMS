@@ -82,13 +82,13 @@ class TestEmGradingWizard(TransactionCase):
             'student_id': student.id, 'group_id': (group or self.group).id,
             'subject_id': subject.id})
 
-    def _session(self, subject, round="1", group=None):
+    def _session(self, subject, grade_round="1", group=None):
         group = group or self.group
         session = self.env['ems.grade_session'].search([
             ('group_id', '=', group.id), ('subject_id', '=', subject.id),
-            ('round', '=', round)], limit=1)
+            ('round', '=', grade_round)], limit=1)
         session = session or self.env['ems.grade_session'].create({
-            'group_id': group.id, 'subject_id': subject.id, 'round': round})
+            'group_id': group.id, 'subject_id': subject.id, 'round': grade_round})
         session.fill_students()
         return session
 
@@ -178,7 +178,7 @@ class TestEmGradingWizard(TransactionCase):
 
     def test_line_uses_last_round(self):
         self._live_student()
-        session2 = self._session(self.subject1, round="2")
+        session2 = self._session(self.subject1, grade_round="2")
         wizard = self._form().save()
         self.assertEqual(len(wizard.line_ids), 1)
         self.assertEqual(wizard.line_ids.subject_line_id.grade_session_id, session2)
@@ -252,7 +252,7 @@ class TestEmGradingWizard(TransactionCase):
         second.fill_students()
         self.assertNotIn(student, second.grade_subject_line_ids.student_id)
         # The next round starts from the placement grade already informed.
-        third = self._session(self.subject1, round='2')
+        third = self._session(self.subject1, grade_round='2')
         carried = third.grade_subject_line_ids.filtered(lambda line: line.student_id == student)
         self.assertEqual((carried.external_score, carried.external_is_scored), (3, True))
         self.assertTrue(third._ems_is_unused())

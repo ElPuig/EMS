@@ -118,9 +118,9 @@ class TestYearRecord(TransactionCase):
         self.env['ems.enrollment'].create({
             'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
 
-    def _session(self, subject, round="1"):
+    def _session(self, subject, grade_round="1"):
         return self.env['ems.grade_session'].create({
-            'group_id': self.group.id, 'subject_id': subject.id, 'round': round})
+            'group_id': self.group.id, 'subject_id': subject.id, 'round': grade_round})
 
     def _score(self, session, student, scores):
         """Write {outcome: score} on the session's lines for the student."""
@@ -139,13 +139,13 @@ class TestYearRecord(TransactionCase):
         student = self._student(name)
         self._enroll(student, self.subject1)
         self._enroll(student, self.subject2)
-        session1 = self._session(self.subject1, round="1")
+        session1 = self._session(self.subject1, grade_round="1")
         session1.fill_students()
         self._score(session1, student, {self.outcome1: 6, self.outcome2: 4})
-        session2 = self._session(self.subject1, round="2")
+        session2 = self._session(self.subject1, grade_round="2")
         session2.fill_students()
         self._score(session2, student, {self.outcome2: 5})
-        session3 = self._session(self.subject2, round="1")
+        session3 = self._session(self.subject2, grade_round="1")
         session3.fill_students()
         self._score(session3, student, {self.outcome3: 7})
         return student
@@ -272,7 +272,7 @@ class TestYearRecord(TransactionCase):
     def test_generate_state_failed(self):
         student = self._student('Failed Student')
         self._enroll(student, self.subject1)
-        session = self._session(self.subject1, round="1")
+        session = self._session(self.subject1, grade_round="1")
         session.fill_students()
         self._score(session, student, {self.outcome1: 3, self.outcome2: 6})
         record = self._generate(student)
@@ -285,7 +285,7 @@ class TestYearRecord(TransactionCase):
     def test_generate_state_failed_when_unscored(self):
         student = self._student('Unscored Student')
         self._enroll(student, self.subject1)
-        session = self._session(self.subject1, round="1")
+        session = self._session(self.subject1, grade_round="1")
         session.fill_students()
         self._score(session, student, {self.outcome1: 6})  # outcome2 never scored
         record = self._generate(student)
@@ -316,7 +316,7 @@ class TestYearRecord(TransactionCase):
         student = self._student('Attendance Student')
         # A graded subject, so the record gets a subject line to carry the per-subject rate.
         self._enroll(student, self.subject1)
-        grade_session = self._session(self.subject1, round="1")
+        grade_session = self._session(self.subject1, grade_round="1")
         grade_session.fill_students()
         self._score(grade_session, student, {self.outcome1: 6, self.outcome2: 6})
         space_type = self.env['ems.space_type'].create({'name': 'Year Record Space Type'})
@@ -383,7 +383,7 @@ class TestYearRecord(TransactionCase):
     def test_academic_result_promotes_partial(self):
         student = self._student('Partial Student')
         self._enroll(student, self.subject1)
-        session = self._session(self.subject1, round="1")
+        session = self._session(self.subject1, grade_round="1")
         session.fill_students()
         self._score(session, student, {self.outcome1: 3, self.outcome2: 6})
         order = self.env['sale.order'].create({

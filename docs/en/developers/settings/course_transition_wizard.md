@@ -71,7 +71,7 @@ The criterion depends on whether the group is in the **last course of its study*
 
 The reason is that the **work placement (EM) only exists in the final course**, when students actually go to a company. Since the centre's `ems.planning` gives a 10% `external_ponderation` to first-course subjects as well, `_final_from_parts()` returns `(0, False)` for them — no final grade at all, not even a failing one. Using `has_final` everywhere would therefore report *every* first-course student as incompletely evaluated.
 
-This mirrors the semantics already frozen in the academic history, where `ems.student.year_record.subject.state` is binary and **determined only by the RAs**: a pending or failed work placement never fails a subject, because the student repeats the placement, not the subject.
+This mirrors the semantics already frozen in the academic history, where `ems.student.year_record.subject.state` is binary and determined by the RAs and the work placement: a failed placement fails the subject, a pending one does not.
 
 ## Apply
 

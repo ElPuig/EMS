@@ -153,6 +153,10 @@ class EmsGradeSubjectLine(models.Model):
         internal_ok = internal_is_scored or internal_weight == 0
         external_ok = external_is_scored or external_weight == 0
         if not (internal_ok and external_ok and (internal_is_scored or external_is_scored)):
+            # A failed centre part fails the module whatever the placement turns out to be: the
+            # grade is definitive and only the placement stays pending (issue #927).
+            if internal_weight > 0 and internal_is_scored and internal_score < 5:
+                return int(internal_score), True
             return 0, False
         # Round half up (int(x + 0.5)).
         computed = int(internal_score * internal_weight + external_score * external_weight + 0.5)

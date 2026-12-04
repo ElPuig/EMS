@@ -44,9 +44,11 @@ La capçalera de cada columna de mòdul us diu on va a parar la seva nota:
 
 Els mòduls sense pes d'estada no hi surten mai: la seva nota final no depèn de l'estada.
 
-## Una nota inferior a 5: es repeteix l'estada, no el mòdul
+## Una nota inferior a 5: el mòdul queda suspès
 
-Una estada suspesa no suspèn mai el mòdul. El mòdul continua **superat** (això ho decideixen els RA), la nota que heu posat es desa com a constància, i la nota final continua **pendent** fins que l'estudiant torni a fer l'estada. Quan la faci, torneu-la a qualificar aquí i la final es completarà.
+Per aprovar un mòdul cal tenir aprovats tots els RA **i** l'estada. Amb una nota d'estada inferior a 5 el mòdul queda **no superat**, amb una nota final de 4 com a màxim. Els RA aprovats es conserven: l'estudiant només ha de repetir l'estada, i per això el mòdul no entra a la segona convocatòria. Quan la repeteixi, torneu-la a qualificar aquí i el mòdul quedarà superat.
+
+I a l'inrevés: amb algun RA suspès, la nota final del mòdul ja és definitiva (4 com a màxim) encara que l'estada estigui pendent; només queda pendent l'estada.
 
 ## Detalls
 
@@ -55,11 +57,11 @@ Una estada suspesa no suspèn mai el mòdul. El mòdul continua **superat** (aix
 - L'excepció és mentre l'avaluació està **A punt per publicar**: llavors el tutor o tutora i la secretaria no poden posar la nota de l'estada. Espereu que es publiqui, o demaneu la correcció al cap d'estudis.
 - L'exalumnat (baixes i graduats) no hi surt mai: ha deixat el centre i el seu històric està tancat.
 
-## Per a secretaria: tancar les finals pendents de cursos anteriors
+## Per a secretaria: tancar les estades pendents de cursos anteriors
 
-La secretaria i l'administració fan servir aquesta mateixa pantalla, sense restricció de grup. És la via per tancar les notes finals que encara queden pendents de cursos anteriors — un estudiant que va superar tots els RA d'un mòdul, però la nota final del qual no es va poder calcular perquè encara no havia fet l'estada.
+La secretaria i l'administració fan servir aquesta mateixa pantalla, sense restricció de grup. És la via per qualificar les estades que encara queden pendents de cursos anteriors, també les que cal repetir perquè es van suspendre.
 
-Per localitzar-les: **Planificació i qualificacions → Qualificacions → Històric acadèmic**, filtre **Finals pendents d'estada**. Cada línia és un mòdul d'un curs passat que espera la nota d'estada — exactament les caselles que la matriu ofereix sota una capçalera de **Curs anterior**, i en completa la nota final amb els pesos congelats al registre de l'històric.
+Per localitzar-les: **Planificació i qualificacions → Qualificacions → Històric acadèmic**, filtre **Estada pendent**. Cada línia és un mòdul d'un curs passat amb l'estada per fer o per repetir — exactament les caselles que la matriu ofereix sota una capçalera de **Curs anterior**, i en completa la nota final amb els pesos congelats al registre de l'històric.
 
 ---
 

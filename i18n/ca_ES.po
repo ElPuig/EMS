@@ -14198,13 +14198,9 @@ msgstr "Ponderació nota pràctiques empresa (%)"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__final_pending
-msgid "Final pending"
-msgstr "Final pendent"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_year_record_search
-msgid "Finals pending placement"
-msgstr "Finals pendents d'estada"
+msgid "Placement pending"
+msgstr "Estada pendent"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__academic_result__full model_terms:ir.ui.view,arch_db:ems.view_year_record_search
@@ -14293,8 +14289,8 @@ msgstr "Superat"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_student_year_record_subject__final_pending
-msgid "Passed subject whose final grade is still empty, waiting for the work placement (EM) grade."
-msgstr "Assignatura superada amb la nota final encara buida, a l'espera de la nota de l'estada a l'empresa (EM)."
+msgid "The work placement (EM) is still to be done, or done again after a failed one."
+msgstr "L'estada a l'empresa (EM) encara s'ha de fer, o repetir després d'una de suspesa."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__academic_result__repeating model_terms:ir.ui.view,arch_db:ems.view_year_record_search
@@ -14659,8 +14655,8 @@ msgstr "Mòduls qualificats: %s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/em_grading_wizard.py:0
-msgid "%s placement(s) below 5: to be repeated (final still pending)."
-msgstr "Estades per sota de 5 (s'han de repetir; la nota final continua pendent): %s"
+msgid "%s placement(s) below 5: the module is failed and the placement has to be repeated."
+msgstr "Estades amb menys de 5: %s. El mòdul queda suspès i cal repetir l'estada."
 
 #. module: ems
 #. odoo-python

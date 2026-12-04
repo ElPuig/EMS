@@ -48,7 +48,7 @@ Cómo se hace la propuesta:
 - Si unos grupos de la selección ya tienen una evaluación y otros no, se propone a los que les falta. Si todos la tienen, se propone la siguiente.
 - Un grupo tiene una evaluación o no la tiene: no se completa después con más materias.
 
-EMS crea una sesión por cada materia del grupo (sin las tutorías): las que tienen alumnos matriculados y las de su estudio que se imparten en él, aunque no tenga a nadie matriculado. Los grupos sin ningún alumno matriculado no salen en la propuesta. La cuarta evaluación es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación) con notas definitivas (quien tiene alguna nota provisional también va), y un módulo que no tiene pendiente nadie no tiene sesión.
+EMS crea una sesión por cada materia del grupo (sin las tutorías): las que tienen alumnos matriculados y las de su estudio que se imparten en él, aunque no tenga a nadie matriculado. Los grupos sin ningún alumno matriculado no salen en la propuesta. La cuarta evaluación es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación) con notas definitivas (quien tiene alguna nota provisional también va), y un módulo que no tiene pendiente nadie no tiene sesión. Quien tiene todos los RA aprobados y solo las prácticas suspendidas no va: tiene que repetir las prácticas, no volver a evaluarse.
 
 Al terminar, un mensaje dice cuántos grupos se han creado y cuántos se han dejado fuera, y vuelves a la pantalla donde estabas, con tus filtros.
 

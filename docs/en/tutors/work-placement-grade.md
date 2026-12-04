@@ -44,9 +44,11 @@ The header of each module column tells you where its grade goes:
 
 Modules with no placement weight never appear here: their final grade does not depend on the placement.
 
-## A grade below 5: the placement is repeated, not the module
+## A grade below 5: the module is failed
 
-A failed placement never fails the module. The module stays **passed** (it is the learning outcomes that decide that), the grade you entered is kept for the record, and the final grade stays **pending** until the student does the placement again. When they do, grade it again here and the final will be completed.
+A module is passed when all its learning outcomes **and** the work placement are passed. A placement grade below 5 leaves the module **not passed**, with a final grade of 4 at most. The outcomes passed are kept: the student only has to repeat the placement, so the module does not go to the second sitting. When they do it again, grade it here and the module is passed.
+
+The other way round: with a failed learning outcome the module's final grade is already definitive (4 at most) even if the placement is pending; only the placement stays pending.
 
 ## Notes
 
@@ -55,11 +57,11 @@ A failed placement never fails the module. The module stays **passed** (it is th
 - The exception is while the evaluation is **Ready to publish**: the tutor and the secretariat cannot enter the placement grade then. Wait until it is published, or ask the Head of Studies for the correction.
 - Ex-students (withdrawals and alumni) are never listed: they have left the centre and their history is closed.
 
-## For the secretariat: closing the finals pending from previous courses
+## For the secretariat: closing the pending placements
 
-The secretariat and the administrators use this same screen, with no restriction of group. It is the way to close the finals still pending from previous courses — a student who passed all the learning outcomes of a module but whose final grade could not be computed because the placement had not been done yet.
+The secretariat and the administrators use this same screen, with no restriction of group. It is the way to grade the placements still pending from previous courses, those to be repeated after a failed one included.
 
-To find them: **Planning and Grading → Grades → Academic history**, filter **Finals pending placement**. Every line there is a module of a past course waiting for its placement grade — exactly the cells the matrix offers under a **Previous course** heading, whose final it completes with the weights frozen in the history record.
+To find them: **Planning and Grading → Grades → Academic history**, filter **Placement pending**. Every line there is a module of a past course with its placement to be done or repeated — exactly the cells the matrix offers under a **Previous course** heading, whose final it completes with the weights frozen in the history record.
 
 ---
 

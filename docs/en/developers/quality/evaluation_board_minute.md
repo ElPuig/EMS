@@ -81,7 +81,7 @@ The decision is **proposed** by `_ems_board_propose_decisions`, run at the end o
 `action_board_refresh_grades` (so on creation and on every refresh, replacing whatever the tutor chose, by
 the developer's decision), from `_ems_board_subjects`: the modules passed and failed in the course up to
 the minute's round, by the academic record's own rule (`ems.grade_outcome_line._ems_subjects_passed()`: a
-module passes when every outcome's latest scored grade is 5 or more; the work placement never fails it; a
+module passes when every outcome's latest scored grade is 5 or more; a failed work placement fails it (issue #927); a
 convalidated module counts as passed). Two searches for the minute.
 
 - **3rd evaluation:** only a student with every module passed gets one: `graduate` in the last course,

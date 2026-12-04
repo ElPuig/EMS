@@ -48,7 +48,7 @@ How the proposal is made:
 - If some groups of the selection already have an evaluation and others do not, it is proposed to those missing it. If all of them have it, the next one is proposed.
 - A group has an evaluation or it does not: it is not completed later with more subjects.
 
-EMS creates one session per subject of the group (tutorships aside): those with enrolled students and those of its study taught to it, even with nobody enrolled. Groups with no enrolled student are not in the proposal. The fourth evaluation is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations) with definitive grades (anyone with a provisional grade sits it too), and a module nobody has pending gets no session.
+EMS creates one session per subject of the group (tutorships aside): those with enrolled students and those of its study taught to it, even with nobody enrolled. Groups with no enrolled student are not in the proposal. The fourth evaluation is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations) with definitive grades (anyone with a provisional grade sits it too), and a module nobody has pending gets no session. A student with every outcome passed and only the work placement failed does not sit it: what they repeat is the placement.
 
 When it ends, a message says how many groups were created and how many were left out, and you are back on the screen you were on, with your filters.
 

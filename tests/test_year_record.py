@@ -118,9 +118,9 @@ class TestYearRecord(TransactionCase):
         self.env['ems.enrollment'].create({
             'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
 
-    def _session(self, subject, round="1"):
+    def _session(self, subject, grade_round="1"):
         return self.env['ems.grade_session'].create({
-            'group_id': self.group.id, 'subject_id': subject.id, 'round': round})
+            'group_id': self.group.id, 'subject_id': subject.id, 'round': grade_round})
 
     def _score(self, session, student, scores):
         """Write {outcome: score} on the session's lines for the student."""
@@ -139,13 +139,13 @@ class TestYearRecord(TransactionCase):
         student = self._student(name)
         self._enroll(student, self.subject1)
         self._enroll(student, self.subject2)
-        session1 = self._session(self.subject1, round="1")
+        session1 = self._session(self.subject1, grade_round="1")
         session1.fill_students()
         self._score(session1, student, {self.outcome1: 6, self.outcome2: 4})
-        session2 = self._session(self.subject1, round="2")
+        session2 = self._session(self.subject1, grade_round="2")
         session2.fill_students()
         self._score(session2, student, {self.outcome2: 5})
-        session3 = self._session(self.subject2, round="1")
+        session3 = self._session(self.subject2, grade_round="1")
         session3.fill_students()
         self._score(session3, student, {self.outcome3: 7})
         return student
@@ -272,18 +272,20 @@ class TestYearRecord(TransactionCase):
     def test_generate_state_failed(self):
         student = self._student('Failed Student')
         self._enroll(student, self.subject1)
-        session = self._session(self.subject1, round="1")
+        session = self._session(self.subject1, grade_round="1")
         session.fill_students()
         self._score(session, student, {self.outcome1: 3, self.outcome2: 6})
         record = self._generate(student)
         subject_rec = record.subject_record_ids.filtered(lambda s: s.subject_id == self.subject1)
         self.assertEqual(subject_rec.state, 'failed')
-        self.assertFalse(subject_rec.final_pending)
+        # The failed outcome makes the grade definitive; only the placement stays to be done.
+        self.assertEqual((subject_rec.has_final, subject_rec.final_grade), (True, 4))
+        self.assertTrue(subject_rec.final_pending)
 
     def test_generate_state_failed_when_unscored(self):
         student = self._student('Unscored Student')
         self._enroll(student, self.subject1)
-        session = self._session(self.subject1, round="1")
+        session = self._session(self.subject1, grade_round="1")
         session.fill_students()
         self._score(session, student, {self.outcome1: 6})  # outcome2 never scored
         record = self._generate(student)
@@ -314,7 +316,7 @@ class TestYearRecord(TransactionCase):
         student = self._student('Attendance Student')
         # A graded subject, so the record gets a subject line to carry the per-subject rate.
         self._enroll(student, self.subject1)
-        grade_session = self._session(self.subject1, round="1")
+        grade_session = self._session(self.subject1, grade_round="1")
         grade_session.fill_students()
         self._score(grade_session, student, {self.outcome1: 6, self.outcome2: 6})
         space_type = self.env['ems.space_type'].create({'name': 'Year Record Space Type'})
@@ -381,7 +383,7 @@ class TestYearRecord(TransactionCase):
     def test_academic_result_promotes_partial(self):
         student = self._student('Partial Student')
         self._enroll(student, self.subject1)
-        session = self._session(self.subject1, round="1")
+        session = self._session(self.subject1, grade_round="1")
         session.fill_students()
         self._score(session, student, {self.outcome1: 3, self.outcome2: 6})
         order = self.env['sale.order'].create({
@@ -509,3 +511,68 @@ class TestYearRecord(TransactionCase):
         record = self._generate(student)
         with self.assertRaises(AccessError):
             record.with_user(self.tutor_user).write({'academic_result': 'full'})
+
+    # --- a module without a final grade (issue #933) --------------------------
+
+    def _history_subject(self, scores, external_weight=10.0, **vals):
+        """An archived module whose outcomes carry `scores` (None: not graded)."""
+        student = self._student('Pending Grade Student')
+        record = self.env['ems.student.year_record'].create({
+            'student_id': student.id, 'course_id': self.current_course.id})
+        graded = [score for score in scores if score is not None]
+        passed = len(graded) == len(scores) and all(score >= 5 for score in graded)
+        internal = int(sum(graded) / len(graded) + 0.5) if graded else 0
+        if graded and not passed:
+            internal = min(internal, 4)
+        return self.env['ems.student.year_record.subject'].create(dict({
+            'record_id': record.id, 'subject_name': 'Pending Grade Subject',
+            'internal_weight': 100.0 - external_weight, 'external_weight': external_weight,
+            'internal_grade': internal, 'state': 'passed' if passed else 'failed',
+            'outcome_record_ids': [(0, 0, {
+                'outcome_name': f'RA{index}', 'weight': 100.0 / len(scores),
+                'final_score': score or 0, 'final_is_scored': score is not None,
+            }) for index, score in enumerate(scores, 1)],
+        }, **vals))
+
+    def _display(self, subject_record):
+        record = subject_record.with_context(lang='en_US')
+        return record.result_state, record.final_display
+
+    def test_display_placement_pending_reads_pq(self):
+        self.assertEqual(self._display(self._history_subject([7, 8])), ('pending', 'PQ'))
+
+    def test_display_incomplete_stays_not_passed_without_grade(self):
+        self.assertEqual(self._display(self._history_subject([7, None])), ('failed', ''))
+
+    def test_display_final_grade(self):
+        subject_record = self._history_subject([4, 4], final_grade=4, has_final=True)
+        self.assertEqual(self._display(subject_record), ('failed', '4'))
+
+    def test_incomplete_module_gets_no_final_from_the_placement(self):
+        subject_record = self._history_subject([3, None])
+        subject_record.apply_external_grade(8)
+        self.assertFalse(subject_record.has_final)
+        self.assertEqual(subject_record.state, 'failed')
+
+    def test_incomplete_module_gets_no_final_when_recomputed(self):
+        subject_record = self._history_subject([3, None])
+        subject_record._recompute_from_outcomes()
+        self.assertFalse(subject_record.has_final)
+
+    def test_complete_failed_module_is_final_with_the_placement_pending(self):
+        subject_record = self._history_subject([3, 4])
+        subject_record._recompute_from_outcomes()
+        self.assertEqual(self._display(subject_record), ('failed', '4'))
+        self.assertTrue(subject_record.final_pending)
+
+    def test_incomplete_module_gets_no_final_when_a_convalidation_is_revoked(self):
+        subject_record = self._history_subject([3, None], external_weight=0.0)
+        subject_record._ems_set_convalidated(True, 6)
+        subject_record._ems_set_convalidated(False)
+        self.assertFalse(subject_record.has_final)
+
+    def test_display_placement_grade_empty_until_graded(self):
+        subject_record = self._history_subject([7, 8]).with_context(lang='en_US')
+        self.assertEqual(subject_record.external_display, "")
+        subject_record.apply_external_grade(0)
+        self.assertEqual(subject_record.external_display, "0")

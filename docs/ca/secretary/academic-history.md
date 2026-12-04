@@ -17,7 +17,7 @@ Aquesta guia explica l'**històric acadèmic**: un resum permanent per curs de c
 5. [Aplicar una revisió de qualificacions](#aplicar-una-revisió-de-qualificacions)
 6. [Afegir un expedient anterior](#afegir-un-expedient-anterior)
 7. [Afegir un expedient de currículum anterior](#afegir-un-expedient-de-currículum-anterior)
-8. [Finals pendents de l'estada](#finals-pendents-de-lestada)
+8. [Estades pendents](#estades-pendents)
 
 ---
 
@@ -26,12 +26,20 @@ Aquesta guia explica l'**històric acadèmic**: un resum permanent per curs de c
 Un registre per **alumne/a i curs**, amb tres nivells:
 
 - **Resum del curs:** estudi, nivell, grup, tutor/a i torn d'aquell curs, percentatge global d'assistència, nombre de notificacions d'assistència enviades a la família, resultat acadèmic i si va obtenir el títol aquell any.
-- **Mòduls:** una línia per mòdul cursat, amb el grup on es va cursar (per a una optativa d'ESO, la mateixa optativa, p. ex. *Mediació (2n ESO)*), la nota interna, la nota de l'estada (EM), la nota final, l'estat (**Superat / No superat**) i les ponderacions congelades vigents aquell curs.
+- **Mòduls:** una línia per mòdul cursat, amb el grup on es va cursar (per a una optativa d'ESO, la mateixa optativa, p. ex. *Mediació (2n ESO)*), la nota interna, la nota de l'estada (EM), la nota final, l'estat (**Superat / No superat / Pendent de qualificar**) i les ponderacions congelades vigents aquell curs.
 - **Resultats d'aprenentatge (RA):** dins de cada mòdul, la nota de cada RA convocatòria a convocatòria, amb el seu pes.
 
 > L'històric és una **còpia, mai no es recalcula**: els valors són els que el subsistema de notes va calcular durant el curs, congelats amb les ponderacions de la programació d'aquell any. Les notes conserven el seu significat encara que la programació canviï en anys posteriors.
 
-L'estat d'un mòdul depèn **només dels RA**: un alumne amb tots els RA aprovats té el **mòdul aprovat**, encara que l'estada estigui pendent — en aquest cas només la **nota final** queda buida fins que s'avaluï l'estada. Una estada suspesa es repeteix; mai no suspèn el mòdul.
+L'estat d'un mòdul i la seva nota final segueixen el mateix criteri que Esfer@:
+
+- **Falta algun RA per qualificar:** el mòdul és **No superat** i no té nota final.
+- **Tots els RA qualificats i algun suspès:** **No superat**, amb la nota final (4 com a màxim), encara que l'estada estigui per fer.
+- **Tots els RA aprovats i l'estada per fer:** **Pendent de qualificar (PQ)**, sense nota final.
+- **Tots els RA aprovats i sense estada, o amb l'estada aprovada:** **Superat**, amb la nota final.
+- **Estada suspesa:** **No superat** fins que es repeteix i s'aprova.
+
+Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0. La columna **EM** també queda buida mentre l'estada no està qualificada.
 
 ## Quan es creen els registres
 
@@ -69,13 +77,13 @@ Una revisió de qualificacions corregeix l'històric acadèmic d'un curs ja tanc
 5. Llegiu **Resultat del curs**: el resultat proposat s'escriu al registre mentre **Actualitza el resultat del curs** estigui marcat. Desmarqueu-lo per conservar l'actual.
 6. Escriviu la **Resolució** i feu clic a **Aplica la revisió**.
 
-Un mòdul queda superat quan tots els resultats d'aprenentatge es resolen amb 5 o més. Un mòdul amb l'estada (EM) encara sense qualificar queda superat amb la nota final pendent; qualifiqueu l'estada des de la pantalla d'estada. *Repeteix curs* i *Baixa* no els proposa una revisió de qualificacions: ajusteu-los a mà al registre.
+Un mòdul queda superat quan tots els resultats d'aprenentatge es resolen amb 5 o més. Un mòdul amb l'estada (EM) encara sense qualificar queda **Pendent de qualificar (PQ)**; qualifiqueu l'estada des de la pantalla d'estada. *Repeteix curs* i *Baixa* no els proposa una revisió de qualificacions: ajusteu-los a mà al registre.
 
 ### Forçar la nota del centre manualment
 
 De vegades Esfera registra un número lleugerament diferent del que dona el càlcul dels resultats d'aprenentatge (una diferència d'arrodoniment, típicament). En lloc d'haver d'inventar notes de RA que casualment donin aquest número, **Resultat de la revisió** mostra la nota del centre en dos camps costat a costat: **Nota del centre (calculada)**, sempre de només lectura, i **Nota del centre (aplicada)**, sempre editable i que comença sent igual a la calculada — escriviu directament el valor que consta a Esfera al camp aplicada.
 
-La nota final es recalcula automàticament a partir d'aquest valor forçat (igual que sempre, combinant-lo amb la nota de l'estada si el mòdul en té). L'estat (superat/no superat) **mai no canvia** per forçar la nota: continua depenent només dels resultats d'aprenentatge. Per això el sistema no deixa forçar una nota de 5 o més si algun RA està suspès, ni una nota per sota de 5 si tots els RA estan aprovats — només es pot ajustar el número dins del costat que els RA ja determinen.
+La nota final es recalcula automàticament a partir d'aquest valor forçat (igual que sempre, combinant-lo amb la nota de l'estada si el mòdul en té). L'estat (superat/no superat) **mai no canvia** per forçar la nota: continua depenent dels resultats d'aprenentatge i de l'estada. Per això el sistema no deixa forçar una nota de 5 o més si algun RA està suspès, ni una nota per sota de 5 si tots els RA estan aprovats — només es pot ajustar el número dins del costat que els RA ja determinen.
 
 El mòdul conserva la data, l'autor/a i el text de l'última revisió que s'hi ha aplicat, i el filtre **Corregit per una revisió de qualificacions** de la llista de l'històric mostra els registres que en tenen alguna. El detall de cada canvi queda registrat al registre de l'alumne/a.
 
@@ -110,7 +118,7 @@ Obriu la fitxa de l'alumne/a i, al desplegable **Accions**, feu clic a **Afegeix
 
 ### Després
 
-Si el certificat encara no té la nota de l'estada (EM) d'un mòdul, el mòdul queda superat amb la **nota final pendent** i el tutor/a del grup actual de l'alumne/a la qualifica des de la pantalla d'estada.
+Si el certificat encara no té la nota de l'estada (EM) d'un mòdul, el mòdul queda **Pendent de qualificar (PQ)** i el tutor/a del grup actual de l'alumne/a la qualifica des de la pantalla d'estada.
 
 ![Expedient anterior creat a l'històric, amb la cinta Expedient anterior, el centre de procedència, el certificat i els mòduls](../../assets/secretary/academic-history-previous-record.png)
 
@@ -133,9 +141,9 @@ Un cicle que l'alumne/a va cursar amb un **currículum anterior** (els cicles LO
 
 L'expedient apareix com una línia més de l'**Històric acadèmic** de l'alumne/a (pestanya **Estudis**), amb els anys a la columna **Curs** i **Currículum anterior** marcat, i a la pestanya **Històric acadèmic** de les sol·licituds de convalidació de l'alumne/a. Feu clic a la línia per obrir-lo. **Planificació i avaluació → Notes → Currículums anteriors** els mostra tots. Un títol obtingut en aquest centre també fa sortir l'avís **Té una titulació obtinguda al centre** a la sol·licitud de convalidació. Per corregir més endavant una nota, el títol o les observacions, obriu l'expedient i modifiqueu-lo.
 
-## Finals pendents de l'estada
+## Estades pendents
 
-Els mòduls aprovats amb la nota final a l'espera de l'estada (EM) mostren la marca **Final pendent**. El filtre **Finals pendents d'estada** de la llista de l'històric dona la llista de treball de les estades pendents d'avaluar: quan s'avalua l'estada, la nota final d'aquests mòduls arxivats es completa amb les ponderacions congelades.
+Els mòduls amb l'estada (EM) per fer, o per repetir perquè es va suspendre, mostren la marca **Estada pendent**. El filtre **Estada pendent** de la llista de l'històric dona la llista de treball: quan s'avalua l'estada, la nota final i l'estat del mòdul arxivat es completen amb les ponderacions congelades.
 
 ---
 

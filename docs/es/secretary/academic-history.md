@@ -17,7 +17,7 @@ Esta guía explica el **histórico académico**: un resumen permanente por curso
 5. [Aplicar una revisión de calificaciones](#aplicar-una-revisión-de-calificaciones)
 6. [Añadir un expediente anterior](#añadir-un-expediente-anterior)
 7. [Añadir un expediente de un plan de estudios anterior](#añadir-un-expediente-de-un-plan-de-estudios-anterior)
-8. [Finales pendientes de la estancia](#finales-pendientes-de-la-estancia)
+8. [Prácticas pendientes](#prácticas-pendientes)
 
 ---
 
@@ -26,12 +26,20 @@ Esta guía explica el **histórico académico**: un resumen permanente por curso
 Un registro por **alumno/a y curso**, con tres niveles:
 
 - **Resumen del curso:** estudio, nivel, grupo, tutor/a y turno de ese curso, porcentaje global de asistencia, número de notificaciones de asistencia enviadas a la familia, resultado académico y si obtuvo el título ese año.
-- **Módulos:** una línea por módulo cursado, con el grupo en el que se cursó (para una optativa de ESO, la propia optativa, p. ej. *Mediació (2n ESO)*), la nota interna, la nota de la estancia (EM), la nota final, el estado (**Superado / No superado**) y las ponderaciones congeladas vigentes ese curso.
+- **Módulos:** una línea por módulo cursado, con el grupo en el que se cursó (para una optativa de ESO, la propia optativa, p. ej. *Mediació (2n ESO)*), la nota interna, la nota de la estancia (EM), la nota final, el estado (**Superado / No superado / Pendiente de calificar**) y las ponderaciones congeladas vigentes ese curso.
 - **Resultados de aprendizaje (RA):** dentro de cada módulo, la nota de cada RA convocatoria a convocatoria, con su peso.
 
 > El histórico es una **copia, nunca se recalcula**: los valores son los que el subsistema de notas calculó durante el curso, congelados con las ponderaciones de la programación de ese año. Las notas conservan su significado aunque la programación cambie en años posteriores.
 
-El estado de un módulo depende **solo de los RA**: un alumno con todos los RA aprobados tiene el **módulo aprobado**, aunque la estancia esté pendiente — en ese caso solo la **nota final** queda vacía hasta que se evalúe la estancia. Una estancia suspendida se repite; nunca suspende el módulo.
+El estado de un módulo y su nota final siguen el mismo criterio que Esfer@:
+
+- **Falta algún RA por calificar:** el módulo es **No superado** y no tiene nota final.
+- **Todos los RA calificados y alguno suspendido:** **No superado**, con la nota final (4 como máximo), aunque las prácticas estén por hacer.
+- **Todos los RA aprobados y las prácticas por hacer:** **Pendiente de calificar (PQ)**, sin nota final.
+- **Todos los RA aprobados y sin prácticas, o con las prácticas aprobadas:** **Superado**, con la nota final.
+- **Prácticas suspendidas:** **No superado** hasta que se repiten y se aprueban.
+
+Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0. La columna **EM** también queda vacía mientras las prácticas no están calificadas.
 
 ## Cuándo se crean los registros
 
@@ -69,7 +77,7 @@ Una revisión de calificaciones corrige el histórico académico de un curso ya 
 5. Leed **Resultado del curso**: el resultado propuesto se escribe en el registro mientras **Actualizar el resultado del curso** esté marcado. Desmarcadlo para conservar el actual.
 6. Escribid la **Resolución** y haced clic en **Aplicar revisión**.
 
-Un módulo queda superado cuando todos los resultados de aprendizaje se resuelven con 5 o más. Un módulo con la estancia (EM) todavía sin calificar queda superado con la nota final pendiente; calificad la estancia desde la pantalla de estancia. *Repite curso* y *Baja* no los propone una revisión de calificaciones: ajustadlos a mano en el registro.
+Un módulo queda superado cuando todos los resultados de aprendizaje se resuelven con 5 o más. Un módulo con la estancia (EM) todavía sin calificar queda **Pendiente de calificar (PQ)**; calificad la estancia desde la pantalla de estancia. *Repite curso* y *Baja* no los propone una revisión de calificaciones: ajustadlos a mano en el registro.
 
 ### Forzar la nota del centro manualmente
 
@@ -110,7 +118,7 @@ Abrid la ficha del alumno/a y, en el desplegable **Acciones**, haced clic en **A
 
 ### Después
 
-Si el certificado todavía no tiene la nota de la estancia (EM) de un módulo, el módulo queda superado con la **nota final pendiente** y el tutor/a del grupo actual del alumno/a la califica desde la pantalla de estancia.
+Si el certificado todavía no tiene la nota de la estancia (EM) de un módulo, el módulo queda **Pendiente de calificar (PQ)** y el tutor/a del grupo actual del alumno/a la califica desde la pantalla de estancia.
 
 ![Expediente anterior creado en el histórico, con la cinta Expediente anterior, el centro de procedencia, el certificado y los módulos](../../assets/secretary/academic-history-previous-record.png)
 
@@ -133,9 +141,9 @@ Un ciclo que el alumno/a cursó con un **plan de estudios anterior** (los ciclos
 
 El expediente aparece como una línea más del **Histórico académico** del alumno/a (pestaña **Estudios**), con los años en la columna **Curso** y **Plan de estudios anterior** marcado, y en la pestaña **Histórico académico** de las solicitudes de convalidación del alumno/a. Haced clic en la línea para abrirlo. **Planificación y evaluación → Notas → Planes de estudios anteriores** los muestra todos. Un título obtenido en este centro también hace aparecer el aviso **Tiene una titulación obtenida en el centro** en la solicitud de convalidación. Para corregir más adelante una nota, el título o las observaciones, abrid el expediente y modificadlo.
 
-## Finales pendientes de la estancia
+## Prácticas pendientes
 
-Los módulos aprobados con la nota final a la espera de la estancia (EM) muestran la marca **Final pendiente**. El filtro **Finales pendientes de estancia** de la lista del histórico da la lista de trabajo de las estancias pendientes de evaluar: cuando se evalúa la estancia, la nota final de esos módulos archivados se completa con las ponderaciones congeladas.
+Los módulos con las prácticas (EM) por hacer, o por repetir porque se suspendieron, muestran la marca **Prácticas pendientes**. El filtro **Prácticas pendientes** de la lista del histórico da la lista de trabajo: cuando se evalúan las prácticas, la nota final y el estado del módulo archivado se completan con las ponderaciones congeladas.
 
 ---
 

@@ -287,7 +287,7 @@ class EmsGradeClaim(models.Model):
         # The session is published: only an accepted claim opens this one grade (and only it).
         apply_env = claim.with_context(ems_grade_claim_apply=True)
         if claim.kind == "outcome":
-            apply_env.outcome_line_id.write({"score": new_score, "is_scored": True, "is_provisional": False})
+            apply_env.outcome_line_id.write({"score": new_score, "is_scored": True})
         else:
             apply_env.subject_line_id.write({"is_overridden": True, "internal_score": new_score})
         instance = claim.state

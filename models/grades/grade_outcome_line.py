@@ -21,13 +21,10 @@ class EmsGradeOutcomeLine(models.Model):
     ponderation = fields.Float(string="Ponderation (%)", compute="_compute_ponderation", store=True)
     score = fields.Integer(string="Score")
     is_scored = fields.Boolean(string="Scored", default=False, help="Whether the score has been informed (an empty score is excluded from the subject grade).")
-    is_locked = fields.Boolean(string="Locked", compute="_compute_is_locked", store=False, help="Whether this outcome was already passed (score >= 5, not provisional) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated.")
+    is_locked = fields.Boolean(string="Locked", compute="_compute_is_locked", store=False, help="Whether this outcome was already passed (score >= 5, not orientative) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated.")
     is_lock_released = fields.Boolean(string="Lock released", default=False, help="Set when the official grade import overwrites this line: the cross-round lock is released for this line only, so the imported grade is shown without the padlock. Earlier rounds are left untouched, preserving their history.")
-    is_provisional = fields.Boolean(string="Provisional", default=False, help="The teacher marks this grade as provisional (e.g. pending a submission); the student sees it as such. Only when the session allows provisional grades.")
+    is_provisional = fields.Boolean(string="Orientative", default=False, help="The grade is not final yet; the student sees it as such. Set by ticking the whole outcome column on the session, never one grade at a time.")
     is_auto_generated = fields.Boolean(default=False)
-
-    # Read by the tutors' view, which may show lines of sessions the tutor cannot read (issue #878).
-    allow_provisional = fields.Boolean(string="Provisional grades allowed", related="grade_session_id.allow_provisional")
 
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
@@ -85,22 +82,18 @@ class EmsGradeOutcomeLine(models.Model):
             # A passed outcome from an earlier round cannot be re-evaluated (no exception, not even for admins).
             if scoring and line.is_locked and not bypass_lock:
                 raise UserError(_("This learning outcome was already passed in an earlier round; its grade cannot be modified."))
-            if vals.get("is_provisional") and not line.grade_session_id.allow_provisional:
-                raise UserError(_("This evaluation session does not allow provisional grades."))
-        # An emptied grade is no longer provisional either.
-        if "is_scored" in vals and not vals["is_scored"]:
-            vals = dict(vals, is_provisional=False)
+        # The mark is the column's, never one grade's (issue #931): whatever is sent is dropped.
+        vals = {name: value for name, value in vals.items() if name != "is_provisional"}
         result = super().write(vals)
-        if scoring and not bypass_lock:
-            # A grade entered in an outcome the teacher ticked as "Provisional" is provisional too,
-            # whatever was typed (issue #878). Not an official import's grade. sudo: the student's
-            # tutor may grade a session of another group they cannot read.
-            provisional = self.sudo().filtered(lambda line: line.is_scored and not line.is_provisional
-                                        and line.grade_session_id.allow_provisional
-                                        and line.outcome_id in line.grade_session_id.provisional_outcome_ids)
-            if provisional:
-                super(EmsGradeOutcomeLine, provisional).write({"is_provisional": True})
+        if scoring:
+            self._ems_apply_column_mark()
         return result
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._ems_apply_column_mark()
+        return lines
 
     @api.constrains("score")
     def _check_score(self):
@@ -113,9 +106,20 @@ class EmsGradeOutcomeLine(models.Model):
         for line in self:
             line.display_name = "%s | %s" % (line.student_id.display_name or "", line.outcome_id.display_name or "")
 
-    def _ems_make_definitive(self):
-        """Drop the provisional mark, past write(): the caller has checked who may."""
-        super(EmsGradeOutcomeLine, self).write({"is_provisional": False})
+    def _ems_apply_column_mark(self):
+        """A grade is provisional exactly when its outcome's column is ticked on the session: every
+        grade of the column or none, whoever writes it (teacher, claim, official import, a student
+        added later). A passed outcome locked from an earlier round stays definitive. Past write():
+        the caller has checked who may. sudo: the student's tutor may grade a session of another
+        group they cannot read."""
+        lines = self.sudo()
+        marked = lines.filtered(lambda line: line.is_scored and line.grade_session_id.allow_provisional
+                                and line.outcome_id in line.grade_session_id.provisional_outcome_ids
+                                and not line.is_locked)
+        for provisional, changed in ((True, marked.filtered(lambda line: not line.is_provisional)),
+                                     (False, (lines - marked).filtered("is_provisional"))):
+            if changed:
+                super(EmsGradeOutcomeLine, changed).write({"is_provisional": provisional})
 
     def _ems_scores_by_round(self):
         """{(student id, subject id, outcome id): {round: score}} over the scored lines of these:
@@ -131,12 +135,12 @@ class EmsGradeOutcomeLine(models.Model):
         return {(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id): line
                 for line in self.filtered("is_scored").sorted(lambda line: line.grade_session_id.round)}
 
-    def _ems_subjects_passed(self):
+    def _ems_subjects_passed(self, placement=True):
         """{(student id, subject id): passed} over these lines: a subject is passed when every one
-        of its outcomes resolves to 5 or more, each outcome's grade being its latest scored round's.
-        Only the outcomes count: a pending or failed work placement never fails a subject (the
-        student repeats the placement). The academic record's subject state and the evaluation
-        board's failed modules share this rule."""
+        of its outcomes resolves to 5 or more, each outcome's grade being its latest scored round's,
+        and its work placement is not failed (issue #927; a pending one fails nothing). The academic
+        record's subject state and the evaluation board's failed modules share this rule.
+        `placement=False` looks at the outcomes alone: what is left to sit in the second sitting."""
         scores = self._ems_scores_by_round()
         passed = {}
         for line in self:
@@ -145,16 +149,31 @@ class EmsGradeOutcomeLine(models.Model):
             # round is a single-digit selection, so max() on the string is the latest scored round.
             outcome_passed = bool(by_round) and by_round[max(by_round)] >= 5
             passed[key[:2]] = passed.get(key[:2], True) and outcome_passed
+        if placement:
+            for key in self._ems_failed_placements():
+                if key in passed:
+                    passed[key] = False
         return passed
 
+    def _ems_failed_placements(self):
+        """{(student id, subject id)} whose latest informed work placement grade, among these
+        lines' sessions, is failed. One search. sudo: callers scope the lines."""
+        latest = {}
+        for line in self.env["ems.grade_subject_line"].sudo().search([
+                ("grade_session_id", "in", self.grade_session_id.ids), ("student_id", "in", self.student_id.ids),
+                ("external_is_scored", "=", True), ("external_ponderation", ">", 0),
+        ]).sorted(lambda line: line.grade_session_id.round):
+            latest[(line.student_id.id, line.grade_session_id.subject_id.id)] = line.external_score
+        return {key for key, score in latest.items() if score < 5}
+
     @api.model
-    def _ems_subjects_passed_in(self, domain):
+    def _ems_subjects_passed_in(self, domain, placement=True):
         """{(student id, subject id): passed} over the outcome lines of `domain`
         (_ems_subjects_passed), a subject convalidated in any of its subject lines of `domain`
         counting as passed. `domain` only uses fields both line models have (student_id,
         grade_session_id...). What the evaluation board and the second sitting's sessions read
         (issue #881). Two searches. sudo: callers scope the domain to their students."""
-        passed = self.sudo().search(domain)._ems_subjects_passed()
+        passed = self.sudo().search(domain)._ems_subjects_passed(placement)
         for line in self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)]):
             passed[(line.student_id.id, line.grade_session_id.subject_id.id)] = True
         return passed

@@ -58,6 +58,8 @@ quan).
 
 ## Demanar un canvi
 
+Si es corregeixen els pesos d'una programació, les notes de les avaluacions que encara no s'han publicat (obertes, en junta o a punt per publicar) es tornen a calcular soles. Les publicades i les finalitzades no canvien.
+
 Les programacions són de **només lectura** per al professorat — pots consultar les ponderacions
 dels teus mòduls, però crear-ne una de nova o editar-la ho fa l'administració acadèmica o
 jefatura d'estudis. Si algun pes s'ha de corregir (per exemple, després d'afegir un nou resultat

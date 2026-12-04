@@ -38,10 +38,12 @@ sessions; `create()` catches the resulting `IntegrityError` and re-raises as a f
 ```mermaid
 flowchart TD
     A["state: open"] <-->|"write(): Head of Studies / admin, one step"| B["state: board"]
-    B <-->|"write(): Head of Studies / admin, one step"| P["state: published"]
+    B <-->|"write(): Head of Studies / admin, one step"| R["state: ready (to publish)"]
+    R <-->|"write(): Head of Studies / admin, one step"| P["state: published"]
     P <-->|"write(): Head of Studies / admin, one step"| C["state: final"]
     A -. can_edit .-> D["the subject's teachers,\nthe group's tutor scope"]
     B -. can_edit .-> E["the group's tutor scope,\nor an admin"]
+    R -. can_edit .-> H["the Head of Studies (Deputy, Director)\nor an admin"]
     P -. can_edit .-> F["only an admin"]
     C -. can_edit .-> F
 ```
@@ -167,8 +169,8 @@ form and list show them read-only. They are set from two wizards:
 (`_ems_make_grades_definitive`), after a confirmation saying how many. They stay editable in that
 evaluation.
 
-**A passed outcome locks the next evaluations only when definitive.** A provisional one is carried over
-with its mark (if the new evaluation allows provisional grades) and stays editable.
+**A passed outcome locks the next evaluations only when definitive.** A provisional one is carried over,
+its column ticked in the new evaluation (if it allows provisional grades), and stays editable.
 
 **Deleting an evaluation** is how one created by mistake is reverted: the previous one is then the one
 in progress and can be taken back. Only while unused (`_ems_is_unused`): every session open; no
@@ -220,7 +222,7 @@ flowchart TD
 
 | What | Rule |
 |---|---|
-| Written by (`can_edit_analysis`) | The subject's teachers and the group's tutor scope until the session is final, whatever its state; the administrator always. |
+| Written by (`can_edit_analysis`) | The subject's teachers and the group's tutor scope until the session is final, except while it is ready to publish (issue #921); the administrator always. |
 | Blocks | Open to board (skippable with the `ems_skip_analysis_check` context, set by the state wizard's "Move on anyway"); finalising, always. Old and imported evaluations too. |
 | Board minute | A copy of every subject's texts, see [evaluation_board_minute.md](../quality/evaluation_board_minute.md). |
 | Archive | `ems.grade_analysis_record`, created by the course transition before it deletes the sessions. Read by the Heads of Studies, the Director, the quality committee and the administrator (all), and by teachers (their own); nobody writes it, the administrator may delete. The quality committee reads groups, studies and subjects for this. |
@@ -236,11 +238,38 @@ The grid's foot (`statRows` in `grade_matrix_field.js`) counts, per column, the 
 
 Native list aggregates and `_read_group` were ruled out: the grid is a bespoke pivot over the outcome lines, not a list renderer, and the counts must follow the unapplied edit buffer, which the server does not have.
 
+### Provisional grades are marked per column only (issue #931)
+
+`ems.grade_session.provisional_outcome_ids` is the only thing a user sets. `ems.grade_outcome_line.is_provisional` follows it (`_ems_apply_column_mark()`, run on create, on grading, and when the ticks or `allow_provisional` change): scored, column ticked, session allowing it and not locked. Whatever a client sends for `is_provisional` is dropped, and the official import, an accepted claim and students added later take the column's mark. A new session starts with the columns whose carried grades were provisional already ticked.
+
+### The asterisk of the centre grade (issue #929)
+
+`ems.grade_subject_line.internal_is_provisional` (stored) is set while some outcome behind the centre grade is not evaluated or has a provisional grade; an overridden or convalidated line never is. Both grids (italics, `*`, the "of which provisional" counts of the centre and final columns), the portal and its PDF read it. `has_final` is unaffected: a final grade with every outcome evaluated exists, with the asterisk.
+
+### Weights and the planning (issue #926)
+
+The weights are copied into the lines (`ems.grade_outcome_line.ponderation`, `ems.grade_subject_line.internal_ponderation`/`external_ponderation`, stored computes). Changing a planning (`ems.planning` main split, or its `ems.planning_outcome` rows) calls `ems.grade_session._ems_refresh_weights()`, which recomputes them, and so the centre and final grades, for every session that is not published or finalised. Those keep the weights they were published with, and get the current ones if they go back to an earlier state.
+
+### Ready to publish (issue #921)
+
+`ready` sits between the board and the publication: teachers and tutors change nothing, and the Head of Studies corrects what is left.
+
+| What | Where |
+|------|-------|
+| Grades, comments, provisional outcome ticks | `can_edit` (only `_ems_user_manages_sessions()`), plus the line record rules `rule_grade_{outcome,subject}_line_head_of_studies` (write, only on `ready` sessions, centre-wide like the session's own rule; reading comes from the student data reader rules). |
+| Work placement (EM) grade | The `ems_em_grading` exception of `ems.grade_subject_line.write()` is refused too, for everyone but who manages the evaluation. |
+| Overriding the centre grade (issue #928) | `can_override`: the administrator always; otherwise a Head of Studies, Deputy or the Director above one of the session's teachers (`_ems_heads_of_studies()`, the group's tutor when it has none), only while ready to publish. `ems.grade_subject_line.write()` refuses `is_overridden`/`internal_score` without it (accepted claims write in sudo), and both grids hide the column. |
+| Evaluation analysis | `can_edit_analysis` is false for everyone but the administrator. |
+| Tutor's comment for the family (board minute) | `ems.minute.board.student.write()` refuses it while `ems.minute.board_family_comment_frozen`; the rest of the minute stays editable. |
+| Students and families | Nothing is shown yet: `PORTAL_GRADE_STATES` is `published` and `final`. |
+
+The portal table and the non-official PDF (`res.partner._ems_portal_grade_rounds()`) mark with a padlock, only in a **finalised** evaluation, the outcomes passed definitively (5 or more, not provisional) and the modules that are convalidated, or passed with no provisional outcome.
+
 ## Views
 
 | View | File | Notes |
 |------|------|-------|
-| List/Form | `views/planning_grading/grading/{list,form,search}.xml` | Session management (Head of Studies and admin: claims period and provisional switch, editable in bulk from the list) and the session's grade matrix (`grade_matrix` widget). |
+| List/Form | `views/planning_grading/grading/{list,form,search}.xml` | The sessions and each session's grade matrix (`grade_matrix` widget). The claims period is shown, read-only, only on published and finalised sessions (empty cells in the list otherwise); `allow_provisional` is not shown on the form (the matrix still reads it) and is an optional, hidden column of the list. Both are changed through "Modify evaluation". |
 | Tutors' view | OWL client action (`static/src/js/backend/grade_tutor_matrix.js`), backed by `apply_grade_changes` | One student at a time with every subject; covered by `static/tests/tours/grade_tutor_matrix_tour.js`. |
 | Bulk creation/state wizards | `views/planning_grading/grading/wizard.xml` | See below. |
 
@@ -349,8 +378,10 @@ stateDiagram-v2
     [*] --> open: created by the Head of Studies
     open --> board: state wizard
     board --> open: state wizard
-    board --> published: state wizard (optional announcement email)
-    published --> board: state wizard
+    board --> ready: state wizard
+    ready --> board: state wizard
+    ready --> published: state wizard (optional announcement email)
+    published --> ready: state wizard
     published --> final: state wizard
     final --> published: state wizard
     note right of published
@@ -362,14 +393,14 @@ stateDiagram-v2
 
 | Requirement | Design |
 |---|---|
-| New state | `published` between `board` and `final` (`grade_state_selection`). `can_edit` is `False` except for an administrator; an accepted [grade claim](grade_claim.md) writes its one grade. |
-| State changes | One step at a time, forwards or backwards (`_ems_check_state_change`, enforced in `write()` except for the superuser). Publishing needs the claims period, and one that has not ended yet when coming from the board (not when going back from final, which would force the claims open again); finalising needs every [grade claim](grade_claim.md) answered. "Modify evaluation" only offers the states every target session can reach (`allowed_states`, read by the `ems_selection_allowed` widget), with "Don't change" by default. |
+| `published` | Between `ready` and `final` (`grade_state_selection`). `can_edit` is `False` except for an administrator; an accepted [grade claim](grade_claim.md) writes its one grade. |
+| State changes | One step at a time, forwards or backwards (`_ems_check_state_change`, enforced in `write()` except for the superuser). Publishing needs the claims period, and one that has not ended yet when coming from ready to publish (not when going back from final, which would force the claims open again); finalising needs every [grade claim](grade_claim.md) answered. "Modify evaluation" only offers the states every target session can reach (`allowed_states`, read by the `ems_selection_allowed` widget), with "Don't change" by default. |
 | Publish warning | `ems.grade_session_state_wizard.publish_warning`: sessions with no outcome graded at all (a whole subject forgotten), convalidated students aside, from `_ems_empty_grades_summary()` (two queries). Not sessions with only some outcomes empty, the usual state of a term. A warning, not a block. |
 | Claims period | `claim_date_from` / `claim_date_to` (Date) on the session, empty on creation, asked by "Modify evaluation" when publishing and changed there afterwards, for the whole evaluation of a group (`_ems_check_whole_evaluation`); read-only on the form and the list; `from <= to` constraint. |
 | Who manages sessions | `ems.group_head_of_studies` (and the administrator), `MANAGED_FIELDS` in `write()`: create sessions (the wizard writes with `sudo()` after checking it), change states, set the claims period and the provisional switch, and delete an unused evaluation. A rule gives the Head of Studies write access to every session; the grades stay with the line rules. |
 | Whole group at once | The state of an evaluation moves for a group and round as a whole: there is no state action on a session or on a list selection, and `write()` refuses to leave a session of that group and round behind in the state they shared (`_ems_check_whole_group`, one search; the superuser is not checked). A session created after the others moved on is alone in its state: when the states are too far apart the wizard offers the next state of the ones behind, and writes only those not more than one step ahead of it. |
 | Rounds (#354, #916) | The creation wizard proposes one per group from what already exists and it can be changed (see the wizards above). Round `4` is the second sitting, the last one: only the students who have not passed the module in the continuous evaluation (rounds 1-3), with the passed outcomes carried over and the failed ones unscored; a module nobody has pending gets no session (issue #881). |
-| Provisional outcomes (#314) | `allow_provisional` on the session (default on); `is_provisional` on `ems.grade_outcome_line`, refused when the session doesn't allow it, cleared with the grade. In the grids, typed as `6*` or `6p` (`static/src/js/backend/grade_input.js`, shared by both grids), or by ticking an outcome's column in the session's grid: the tick is kept on the session (`provisional_outcome_ids`, set by whoever may grade it) and every grade entered later in that outcome is provisional too, whatever was typed (enforced in the line's `write()`, so the tutors' view follows it; an official import does not). |
+| Orientative (provisional) outcomes (#314, #930, #931) | Called "orientative" in the interface; the fields keep the `provisional` names. `allow_provisional` on the session (default on) and `provisional_outcome_ids`, ticked per outcome column by whoever may grade the session; `ems.grade_outcome_line.is_provisional` follows them (see "Provisional grades are marked per column only"). No single grade is ever typed as such. |
 | Who edits a line | `can_edit` mirrors the line rules: open, the teachers of the subject in the group (`teaching_user_ids`), whoever created the session and the group's tutor scope; board, the group's tutor scope. The tutor who follows the student (`student_id.tutor_id`) may edit that student's lines in open and board too (`_ems_check_can_edit(student)`), whatever group the session is; the line rules let them read and write those lines. |
 | Tutors' view | Students by their tutor (`student_id.tutor_id`), grouped by their tutorship group, with every subject they take in open/board sessions of any group. Filters on the stored `session_state` of the subject line: a search through `grade_session_id.state` would apply the session's rules and drop the other groups' sessions. |
 | Grade matrix and the pager | The matrix keeps edits in a buffer of its own, reloaded when the form shows another session (`onWillUpdateProps`). The session form (`ems_grade_session_form`, `static/src/js/backend/grade_session_form.js`) asks the matrix before the pager moves on, so unapplied changes get the same warning as leaving the screen. |

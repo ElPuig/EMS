@@ -44,23 +44,24 @@ flowchart TD
   `ems.grade_subject_line` of the **last round**, and the grades model recomputes the final on
   its own — it remains the single source of truth.
 - **History** (`source = history`): modules of previous courses already archived into
-  `ems.student.year_record.subject` with `final_pending = True` (passed, external weight > 0,
-  no final yet). The wizard writes `external_grade` / `external_is_scored` and computes the
+  `ems.student.year_record.subject` with `final_pending = True` (external weight > 0, not convalidated,
+  no passed placement). The wizard writes `external_grade` / `external_is_scored` and computes the
   final with the **weights frozen** in that record, through the shared helper
   `ems.grade_subject_line._final_from_parts()` (same formula as the live model: weighted
   average, round half up, capped at 4 if a weighted part is failed).
 
 A module that appears in both destinations (re-evaluated this course) is graded **live only**.
 
-## EM below 5 — the placement is repeated, not the subject
+## EM below 5: the module is failed (issue #927)
 
-A failed EM never fails a subject: the student repeats the **placement**. The wizard keeps the
-grade (`external_score` / `external_grade`) for the record but does **not** mark
-`external_is_scored`, so:
+A module is passed when every outcome **and** the work placement are passed. The wizard stores a grade below 5 as informed (`external_is_scored`), so:
 
-- the subject stays `passed`,
-- the final grade stays empty (`final_pending` remains `True`, `has_final` stays `False`),
-- the line shows up again in the wizard when the student repeats the placement.
+- the final grade is capped at 4 (`_final_from_parts`) and the subject is not passed (`ems.grade_outcome_line._ems_subjects_passed()`, and `state` on an archived subject, `_ems_state()`);
+- it does not go to the second sitting, which looks at the outcomes alone (`placement=False`);
+- a later round starts from the grade already informed (`_ems_carried_placements()`);
+- on an archived subject, `final_pending` ("Placement pending") stays set until a passed placement is entered, so the wizard offers it again.
+
+With a failed centre part and the placement still pending, the final grade is already definitive.
 
 ## Session state and `sudo`
 
@@ -76,6 +77,9 @@ only reads grade lines) **plus** the `ems_em_grading` context key, which `write(
 when the written fields are a subset of `{external_score, external_is_scored}`. The exception is
 narrow (the EM and nothing else) and explicit in the model, not a generic back door; the
 authorisation is the wizard's own ownership check (`_user_can_manage_group`).
+
+While a session is **ready to publish** the exception is refused too, unless the current user
+manages the evaluation (Head of Studies or administrator): nobody else changes anything then.
 
 ## CRUD flow
 

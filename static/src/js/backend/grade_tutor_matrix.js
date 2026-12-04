@@ -74,8 +74,8 @@ export class GradeTutorMatrix extends Component {
             "grade_session_id", "round", "tutorship_group_id",
             "subject_id", "subject_name", "student_id", "student_firstname", "student_lastname",
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
-            "internal_is_complete", "external_score", "external_is_scored", "computed_score",
-            "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated",
+            "internal_is_complete", "internal_is_provisional", "external_score", "external_is_scored", "computed_score",
+            "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
         ];
         const [allSubjectLines, roundInfo] = await Promise.all([
             this.orm.searchRead(
@@ -120,7 +120,7 @@ export class GradeTutorMatrix extends Component {
                 ["student_id", "in", [...new Set(subjectLines.map((sl) => sl.student_id[0]))]],
             ],
             [
-                "grade_session_id", "allow_provisional", "subject_id", "student_id", "outcome_id",
+                "grade_session_id", "subject_id", "student_id", "outcome_id",
                 "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked",
             ]
         );
@@ -169,11 +169,13 @@ export class GradeTutorMatrix extends Component {
                 internal_ponderation: sl.internal_ponderation,
                 external_ponderation: sl.external_ponderation,
                 outcomes,
+                canOverride: sl.can_override,
                 // Model-computed values (shown greyed while there are pending edits).
                 model: {
                     internal_score: sl.internal_score,
                     internal_is_scored: sl.internal_is_scored,
                     internal_is_complete: sl.internal_is_complete,
+                    internal_is_provisional: sl.internal_is_provisional,
                     computed_score: sl.computed_score,
                     computed_is_scored: sl.computed_is_scored,
                     final_score: sl.final_score,
@@ -315,7 +317,7 @@ export class GradeTutorMatrix extends Component {
         };
     }
 
-    _cellSet(row, col, score, is_scored, is_provisional = false) {
+    _cellSet(row, col, score, is_scored) {
         if (col.kind === "external") {
             const b = this.buffer.subjects[row.subjectLineId];
             if (b) {
@@ -334,7 +336,7 @@ export class GradeTutorMatrix extends Component {
             // A passed outcome from an earlier round is final and cannot be re-evaluated.
             b.score = score;
             b.is_scored = is_scored;
-            b.is_provisional = is_scored && is_provisional;
+            b.is_provisional = is_scored && b.is_provisional;
             this.dirty.value = true;
         }
     }
@@ -386,7 +388,7 @@ export class GradeTutorMatrix extends Component {
             return "";
         }
         const title = `${ol.outcome_acronym || ""} · ${this.formatPonderation(ol.ponderation)}%`;
-        return this._cellGet(row, col).is_provisional ? `${title} · ${_t("Provisional grade")}` : title;
+        return this._cellGet(row, col).is_provisional ? `${title} · ${_t("Orientative grade")}` : title;
     }
 
     cellClass(row, col, rowIndex, colIndex) {
@@ -418,6 +420,11 @@ export class GradeTutorMatrix extends Component {
     }
 
     // Subject columns (read the editable state from the buffer, computed values from the model snapshot).
+    // Issue #928: the override column only shows to who may use it.
+    get canOverride() {
+        return this.rows.some((row) => row.canOverride);
+    }
+
     isOverridden(row) {
         const b = this.buffer.subjects[row.subjectLineId];
         return b ? b.is_overridden : false;
@@ -426,7 +433,7 @@ export class GradeTutorMatrix extends Component {
     // A provisional grade: the internal grade is informed but not every outcome has been evaluated yet
     // (an overridden grade is never provisional). Shown in italics with a trailing "*".
     isProvisional(row) {
-        return !!(row.model.internal_is_scored && !row.model.internal_is_complete);
+        return !!row.model.internal_is_provisional;
     }
 
     provisionalMark(row) {
@@ -434,7 +441,7 @@ export class GradeTutorMatrix extends Component {
     }
 
     provisionalTitle(row) {
-        return this.isProvisional(row) ? _t("Provisional grade: some outcomes are still pending.") : "";
+        return this.isProvisional(row) ? _t("Orientative grade: some outcomes are still pending or orientative.") : "";
     }
 
     internalScore(row) {
@@ -575,11 +582,9 @@ export class GradeTutorMatrix extends Component {
     }
 
     _applyOne(row, col, raw) {
-        const ol = col.kind === "external" ? null : row.outcomes[col.pos];
-        const allowProvisional = !!ol && ol.allow_provisional;
-        const changes = parseGradeInput(raw, allowProvisional);
+        const changes = parseGradeInput(raw);
         if (changes) {
-            this._cellSet(row, col, changes.score, changes.is_scored, changes.is_provisional);
+            this._cellSet(row, col, changes.score, changes.is_scored);
         }
     }
 
@@ -621,8 +626,8 @@ export class GradeTutorMatrix extends Component {
         }
         this.edit.selectAll = initial === undefined;
         if (initial === undefined) {
-            const { score, is_scored, is_provisional } = this._cellGet(row, col);
-            initial = formatGradeInput(score, is_scored, is_provisional);
+            const { score, is_scored } = this._cellGet(row, col);
+            initial = formatGradeInput(score, is_scored);
         }
         this.edit.value = initial;
         this.edit.active = true;
@@ -809,8 +814,8 @@ export class GradeTutorMatrix extends Component {
         const loaded = { outcomes: {}, subjects: {} };
         for (const [id, b] of Object.entries(this.buffer.outcomes)) {
             const raw = this._outRaw[id];
-            if (raw && (b.score !== raw.score || b.is_scored !== raw.is_scored || b.is_provisional !== raw.is_provisional)) {
-                outcomeVals[id] = { score: b.score, is_scored: b.is_scored, is_provisional: b.is_provisional };
+            if (raw && (b.score !== raw.score || b.is_scored !== raw.is_scored)) {
+                outcomeVals[id] = { score: b.score, is_scored: b.is_scored };
                 loaded.outcomes[id] = raw;
             }
         }

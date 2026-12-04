@@ -1,3 +1,4 @@
+from odoo import Command
 import re
 from datetime import date, timedelta
 
@@ -170,8 +171,27 @@ class TestMinuteBoard(TransactionCase):
         minute = self._to_board()
         minute.board_student_ids.filtered(lambda line: line.student_id == self.student).family_comment = 'Keep working on RA2.'
         self.assertEqual(self.student._ems_portal_grade_rounds(), [])
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'published'})
+        for state in ('ready', 'published'):
+            self.grade_session.with_user(self.head_of_studies).write({'state': state})
         self.assertEqual(self.student._ems_portal_grade_rounds()[0]['tutor_comment'], 'Keep working on RA2.')
+
+    def test_family_comment_frozen_while_ready_to_publish(self):
+        """Issue #921: once the evaluation is ready to publish, the tutor changes nothing the
+        student and the family will read."""
+        minute = self._to_board()
+        line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
+        line.with_user(self.tutor_user).family_comment = 'Before'
+        self.grade_session.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.env.invalidate_all()  # a later request: the compute is not stored
+        self.assertTrue(minute.with_user(self.tutor_user).board_family_comment_frozen)
+        with self.assertRaises(UserError):
+            line.with_user(self.tutor_user).write({'family_comment': 'Late'})
+        # The rest of the minute is still the tutor's to finish.
+        line.with_user(self.tutor_user).write({'comments': 'Team comment'})
+        self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})
+        self.env.invalidate_all()
+        line.with_user(self.tutor_user).family_comment = 'After going back'
+        self.assertEqual(line.family_comment, 'After going back')
 
     def test_board_lines_follow_the_minute(self):
         minute = self._to_board()
@@ -267,7 +287,7 @@ class TestMinuteBoardDecisions(TransactionCase):
     def test_a_provisional_pass_still_sits_the_second_sitting(self):
         # Issue #917: only a definitive pass leaves a student out (and locks the grade).
         self._pass_everything()
-        self.line2.is_provisional = True
+        self.line2.grade_session_id.provisional_outcome_ids = self.line2.outcome_id
         self.final_session.unlink()
         session = self._session('4')
         lines = session.grade_outcome_line_ids
@@ -277,15 +297,15 @@ class TestMinuteBoardDecisions(TransactionCase):
 
     def test_only_the_latest_grade_says_whether_it_is_provisional(self):
         self._pass_everything()
-        self.line2.is_provisional = True
+        self.line2.grade_session_id.provisional_outcome_ids = self.line2.outcome_id
         third = self._session('3')
-        third.grade_outcome_line_ids.filtered('is_provisional').is_provisional = False
+        third.provisional_outcome_ids = [Command.clear()]
         self.final_session.unlink()
         self.assertFalse(self._session('4').grade_subject_line_ids)
 
     def test_a_convalidated_module_is_not_sat_whatever_was_provisional(self):
         self._pass_everything()
-        self.line2.is_provisional = True
+        self.line2.grade_session_id.provisional_outcome_ids = self.line2.outcome_id
         self.grade_session.grade_subject_line_ids.is_convalidated = True
         self.final_session.unlink()
         self.assertFalse(self._session('4').grade_subject_line_ids)

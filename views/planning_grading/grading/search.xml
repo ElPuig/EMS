@@ -10,6 +10,7 @@
                     <field name="teaching_teacher_ids" string="Teacher"/>
                     <filter name="state_open" string="Open" domain="[('state', '=', 'open')]"/>
                     <filter name="state_board" string="Board" domain="[('state', '=', 'board')]"/>
+                    <filter name="state_ready" string="Ready to publish" domain="[('state', '=', 'ready')]"/>
                     <filter name="state_published" string="Published" domain="[('state', '=', 'published')]"/>
                     <filter name="state_final" string="Finalised" domain="[('state', '=', 'final')]"/>
                     <filter name="analysis_pending" string="Analysis pending" domain="[('analysis_pending', '=', True)]"/>

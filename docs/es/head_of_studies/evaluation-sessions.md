@@ -36,7 +36,7 @@ Las sesiones están en **Planificación y calificación → Calificaciones → E
 
 1. Abre **Crear sesiones de evaluación**.
 2. Elige el **Modo** y selecciona qué quieres abrir: **Por estudio**, **Por nivel** (todos los estudios de un nivel) o **Por grupo** (uno o más grupos, aunque sean de estudios o niveles distintos).
-3. Deja marcada **Notas provisionales permitidas** si el profesorado puede marcar como provisional la nota de un resultado de aprendizaje en esta evaluación.
+3. Deja marcada **Notas orientativas permitidas** si el profesorado puede marcar como orientativa la nota de un resultado de aprendizaje en esta evaluación.
 4. Revisa la **Propuesta**: una línea por grupo, con las evaluaciones **Ya creadas** y, en **Evaluación**, la que se creará. Si un grupo no debe crearla ahora, elige **No crear**.
 5. Pulsa **Crear sesiones**. Hasta entonces no se crea nada.
 
@@ -48,7 +48,7 @@ Cómo se hace la propuesta:
 - Si unos grupos de la selección ya tienen una evaluación y otros no, se propone a los que les falta. Si todos la tienen, se propone la siguiente.
 - Un grupo tiene una evaluación o no la tiene: no se completa después con más materias.
 
-EMS crea una sesión por cada materia del grupo (sin las tutorías): las que tienen alumnos matriculados y las de su estudio que se imparten en él, aunque no tenga a nadie matriculado. Los grupos sin ningún alumno matriculado no salen en la propuesta. La cuarta evaluación es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación) con notas definitivas (quien tiene alguna nota provisional también va), y un módulo que no tiene pendiente nadie no tiene sesión.
+EMS crea una sesión por cada materia del grupo (sin las tutorías): las que tienen alumnos matriculados y las de su estudio que se imparten en él, aunque no tenga a nadie matriculado. Los grupos sin ningún alumno matriculado no salen en la propuesta. La cuarta evaluación es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación) con notas definitivas (quien tiene alguna nota orientativa también va), y un módulo que no tiene pendiente nadie no tiene sesión. Quien tiene todos los RA aprobados y solo las prácticas suspendidas no va: tiene que repetir las prácticas, no volver a evaluarse.
 
 Al terminar, un mensaje dice cuántos grupos se han creado y cuántos se han dejado fuera, y vuelves a la pantalla donde estabas, con tus filtros.
 
@@ -56,14 +56,14 @@ Al terminar, un mensaje dice cuántos grupos se han creado y cuántos se han dej
 
 ## Modificar una evaluación
 
-La **evaluación** de un grupo son todas las sesiones de una misma convocatoria. Su estado, las notas provisionales y el plazo de reclamaciones se cambian para toda la evaluación a la vez, nunca materia por materia: en la ficha de la sesión son solo de lectura.
+La **evaluación** de un grupo son todas las sesiones de una misma convocatoria. Su estado, las notas orientativas y el plazo de reclamaciones se cambian para toda la evaluación a la vez, nunca materia por materia: en la ficha de la sesión no se pueden cambiar, y el plazo de reclamaciones solo aparece una vez publicada la evaluación.
 
 1. Abre **Modificar la evaluación**.
 2. Elige el **Modo** (por estudio, por nivel o por grupo) y selecciónalos.
 3. No hace falta elegir la evaluación: de cada grupo se cambia la que tiene **en curso** (la primera sin finalizar; si todas lo están, la última, para poder deshacer la finalización). El recuadro **Evaluaciones afectadas** las lista, grupo por grupo, con el estado en el que están.
 4. Cambia solo lo necesario; todo lo que dejes en **No cambiar** se queda como está:
    - **Estado de destino**: solo ofrece los estados a los que pueden pasar (un paso adelante o atrás).
-   - **Notas provisionales**: **Permitir** o **No permitirlas**. Si al prohibirlas ya hay alguna puesta, un aviso dice cuántas son y hay que marcar **Pasarlas a definitivas**. Se pueden seguir cambiando en esta evaluación; las aprobadas quedan bloqueadas en la siguiente.
+   - **Notas orientativas**: **Permitir** o **No permitirlas**. Si al prohibirlas ya hay alguna puesta, un aviso dice cuántas son y hay que marcar **Pasarlas a definitivas**. Se pueden seguir cambiando en esta evaluación; las aprobadas quedan bloqueadas en la siguiente.
    - **Reclamaciones desde** y **Reclamaciones hasta**: cuando la evaluación ya está publicada, para ampliar o cambiar el plazo.
 5. Pulsa **Aplicar**. Al terminar, un mensaje dice cuántos grupos han cambiado y vuelves a la pantalla donde estabas.
 
@@ -87,6 +87,7 @@ Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por
 |--------|---------------|
 | **Abierta** | El profesorado de cada materia y el tutor ponen las notas. |
 | **Junta de evaluación** | Solo el tutor (y la administración) puede modificar las notas. Pasar las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
+| **Lista para publicar** | El profesorado y el tutor ya no pueden cambiar nada: ni notas, ni comentarios, ni el análisis, ni el comentario del tutor para las familias. El jefe de estudios, la dirección y la administración pueden corregir las notas antes de publicar. El alumnado todavía no las ve. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |
 | **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta o algún análisis pendiente. |
 
@@ -107,6 +108,8 @@ Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se
 ---
 
 ## Publicar las notas
+
+Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges en la cuadrícula de cada sesión (**Evaluación por grupo y materia**), con **Aplicar cambios**. En este estado, y solo para los profesores que dependen de ti, la cuadrícula tiene además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
 
 Cuando el estado destino es **Publicada**:
 

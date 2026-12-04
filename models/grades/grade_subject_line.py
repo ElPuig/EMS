@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class EmsGradeSubjectLine(models.Model):
@@ -19,12 +19,16 @@ class EmsGradeSubjectLine(models.Model):
     student_lastname = fields.Char(string="Last name", related="student_id.lastname", store=False)
     image_1920 = fields.Binary(string="Image", related="student_id.image_1920")
 
-    internal_ponderation = fields.Float(string="Internal ponderation (%)", related="grade_session_id.planning_id.internal_ponderation")
-    external_ponderation = fields.Float(string="External ponderation (%)", related="grade_session_id.planning_id.external_ponderation")
-    is_overridden = fields.Boolean(string="Overridden", default=False, help="When set, the teacher's manual internal grade is kept; otherwise the internal grade is computed from the outcomes.")
+    # Copied from the planning, not related: a published or finalised evaluation keeps the weights
+    # it was published with (issue #926, ems.grade_session._ems_refresh_weights).
+    internal_ponderation = fields.Float(string="Internal ponderation (%)", compute="_compute_main_ponderations", store=True)
+    external_ponderation = fields.Float(string="External ponderation (%)", compute="_compute_main_ponderations", store=True)
+    is_overridden = fields.Boolean(string="Overridden", default=False, help="When set, the internal grade typed by hand is kept; otherwise it is computed from the outcomes.")
     internal_score = fields.Integer(string="Internal score", compute="_compute_internal_score", store=True, readonly=False, help="Internal grade (from the outcomes). Computed unless the teacher overrides it.")
     internal_is_scored = fields.Boolean(string="Internal scored", compute="_compute_internal_is_scored", store=True, help="Whether the internal grade is informed (an outcome scored, or the teacher overrode it).")
-    internal_is_complete = fields.Boolean(string="Internal complete", compute="_compute_internal_is_complete", store=True, help="Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is provisional.")
+    internal_is_complete = fields.Boolean(string="Internal complete", compute="_compute_internal_is_complete", store=True, help="Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is orientative.")
+    # What the asterisk marks (issue #929): the centre grade, and the final one that comes from it.
+    internal_is_provisional = fields.Boolean(string="Internal orientative", compute="_compute_internal_is_provisional", store=True, help="Whether some learning outcome behind the internal grade is not evaluated yet or has an orientative grade.")
     external_score = fields.Integer(string="External score", default=0, help="External grade (e.g. work placement); informed manually.")
     external_is_scored = fields.Boolean(string="External scored", default=False, help="Whether the external grade has been informed (an empty external grade is excluded from the subject grade).")
     computed_score = fields.Integer(string="Computed grade", compute="_compute_computed_score", store=True, help="Suggested subject grade applying the planning ponderations.")
@@ -40,6 +44,9 @@ class EmsGradeSubjectLine(models.Model):
     convalidation_grade = fields.Integer(string="Convalidation grade", default=0, readonly=True,
                                          help="Grade the convalidation was resolved with, 0 when it has none. "
                                               "Only meaningful while 'Convalidated' is set.")
+
+    # Read by the tutors' view, whose rows belong to several sessions.
+    can_override = fields.Boolean(string="Can override the centre grade", related="grade_session_id.can_override")
 
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
@@ -88,6 +95,13 @@ class EmsGradeSubjectLine(models.Model):
             internal = 4
         return internal
 
+    @api.depends("grade_session_id.planning_id")
+    def _compute_main_ponderations(self):
+        for subject_line in self:
+            planning = subject_line.grade_session_id.planning_id
+            subject_line.internal_ponderation = planning.internal_ponderation
+            subject_line.external_ponderation = planning.external_ponderation
+
     def _ems_outcome_key(self):
         return (self.grade_session_id.id, self.student_id.id)
 
@@ -130,6 +144,21 @@ class EmsGradeSubjectLine(models.Model):
             lines = outcomes[subject_line._ems_outcome_key()]
             subject_line.internal_is_complete = bool(lines) and all(line.is_scored for line in lines)
 
+    @api.depends(
+        "is_overridden",
+        "is_convalidated",
+        "internal_is_scored",
+        "internal_is_complete",
+        "grade_session_id.grade_outcome_line_ids.is_provisional",
+    )
+    def _compute_internal_is_provisional(self):
+        outcomes = self._ems_outcome_lines_by_student()
+        for subject_line in self:
+            subject_line.internal_is_provisional = bool(
+                not (subject_line.is_overridden or subject_line.is_convalidated) and subject_line.internal_is_scored
+                and (not subject_line.internal_is_complete
+                     or any(outcomes[subject_line._ems_outcome_key()].mapped("is_provisional"))))
+
     @api.model
     def _final_from_parts(self, internal_score, internal_is_scored, external_score, external_is_scored, internal_ponderation, external_ponderation):
         # Weighted subject grade from its internal / external parts; returns (score, is_scored).
@@ -144,6 +173,10 @@ class EmsGradeSubjectLine(models.Model):
         internal_ok = internal_is_scored or internal_weight == 0
         external_ok = external_is_scored or external_weight == 0
         if not (internal_ok and external_ok and (internal_is_scored or external_is_scored)):
+            # A failed centre part fails the module whatever the placement turns out to be: the
+            # grade is definitive and only the placement stays pending (issue #927).
+            if internal_weight > 0 and internal_is_scored and internal_score < 5:
+                return int(internal_score), True
             return 0, False
         # Round half up (int(x + 0.5)).
         computed = int(internal_score * internal_weight + external_score * external_weight + 0.5)
@@ -159,8 +192,8 @@ class EmsGradeSubjectLine(models.Model):
         "internal_is_scored",
         "external_score",
         "external_is_scored",
-        "grade_session_id.planning_id.internal_ponderation",
-        "grade_session_id.planning_id.external_ponderation",
+        "internal_ponderation",
+        "external_ponderation",
         "is_convalidated",
         "convalidation_grade",
     )
@@ -171,9 +204,9 @@ class EmsGradeSubjectLine(models.Model):
                 subject_line.computed_score = subject_line.final_score = subject_line.convalidation_grade
                 subject_line.computed_is_scored = True
                 continue
-            planning = subject_line.grade_session_id.planning_id
-            internal_ponderation = planning.internal_ponderation if planning else 100.0
-            external_ponderation = planning.external_ponderation if planning else 0.0
+            planned = subject_line.grade_session_id.planning_id
+            internal_ponderation = subject_line.internal_ponderation if planned else 100.0
+            external_ponderation = subject_line.external_ponderation if planned else 0.0
             subject_line.computed_score, subject_line.computed_is_scored = self._final_from_parts(
                 subject_line.internal_score, subject_line.internal_is_scored,
                 subject_line.external_score, subject_line.external_is_scored,
@@ -201,6 +234,10 @@ class EmsGradeSubjectLine(models.Model):
         # secretary or admin) asks for the exception with this context key; it only lifts the guard
         # for the external fields, so every other grade stays protected whatever the context says.
         if self.env.context.get('ems_em_grading') and set(vals) <= {'external_score', 'external_is_scored'}:
+            # Except while ready to publish (issue #921): only who manages the evaluation then.
+            sessions = self.grade_session_id
+            if not sessions._ems_user_manages_sessions() and any(session.state == 'ready' for session in sessions):
+                raise sessions._ems_ready_error()
             return super().write(vals)
         # Same for a convalidation: resolved by the Head of Studies whenever the Department answers,
         # whatever state the evaluation is in. Only the convalidation flag is let through.
@@ -212,6 +249,11 @@ class EmsGradeSubjectLine(models.Model):
             # sudo after checking who answers it: a context flag alone, which any RPC can send, is not enough.
             if not (self.env.su and self.env.context.get("ems_grade_claim_apply")):
                 subject_line.grade_session_id._ems_check_can_edit(subject_line.student_id)
+        # Overriding is not grading (issue #928). The official import runs as an administrator and an
+        # accepted claim in sudo.
+        if {"is_overridden", "internal_score"} & set(vals) and not self.env.su \
+                and not all(self.grade_session_id.mapped("can_override")):
+            raise UserError(_("Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."))
         return super().write(vals)
 
     @api.constrains("internal_score", "external_score", "final_score")

@@ -154,6 +154,11 @@ class EmsMinuteBoardStudent(models.Model):
                                         decision=self._ems_decision_labels()[line.decision],
                                         student=line.student_id.name))
 
+    def write(self, vals):
+        if "family_comment" in vals and not self.env.su and any(self.minute_id.mapped("board_family_comment_frozen")):
+            raise UserError(_("This evaluation is ready to publish: only the Head of Studies (or an administrator) can change the comments for the family."))
+        return super().write(vals)
+
     @api.model
     def _ems_decision_labels(self):
         """{decision: its label in the user's language}, for messages built in Python."""
@@ -221,6 +226,23 @@ class EmsMinute(models.Model):
     can_edit_board = fields.Boolean(string="Can edit the board sections", compute="_compute_can_edit_board",
                                     help="Whether the current user writes this minute: whoever only reads it gets "
                                          "the evaluation board's sections read-only.")
+
+    # Issue #921: while the evaluation is ready to publish, what the student and the family are
+    # about to read is only the Head of Studies' to change.
+    board_family_comment_frozen = fields.Boolean(string="Family comments frozen",
+                                                 compute="_compute_board_family_comment_frozen")
+
+    @api.depends("group_id", "grade_round")
+    @api.depends_context("uid")
+    def _compute_board_family_comment_frozen(self):
+        """One search for the whole batch. sudo: the minute's writer need not read every session."""
+        Session = self.env["ems.grade_session"]
+        frozen = set()
+        if not Session._ems_user_manages_sessions():
+            frozen = {(group.id, grade_round) for group, grade_round in Session.sudo()._read_group(
+                [("group_id", "in", self.group_id.ids), ("state", "=", "ready")], groupby=["group_id", "round"])}
+        for minute in self:
+            minute.board_family_comment_frozen = (minute.group_id.id, minute.grade_round) in frozen
 
     @api.depends("board_student_ids.works")
     def _compute_board_working_count(self):

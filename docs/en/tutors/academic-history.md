@@ -23,7 +23,15 @@ The records are ordered **by study and course**, so you can read each study from
 - **Academic result:** *Fully passed*, *Partially passed* (promotes carrying some subject), *Repeating* or *Withdrawn*.
 - **Board decision:** what the student's last evaluation board decided (the second sitting's, or the 3rd evaluation's: *Promotes*, *Gets the title* or *Repeats*), when it recorded it in its minute.
 - **Title obtained:** marked when the student got the title that course.
-- **Subject state:** **Passed / Not passed**, decided **only by the RAs**. A subject with every RA passed is passed even if the work placement (EM) is still pending: in that case the **final grade** stays empty (*Final pending*) until the placement is graded. A failed placement is repeated — it never fails the subject.
+- A module's state and final grade follow the same criteria as Esfer@:
+
+- **Some outcome not graded:** the module is **Not passed** and has no final grade.
+- **Every outcome graded and some failed:** **Not passed**, with the final grade (4 at most), even with the work placement still to be done.
+- **Every outcome passed and the placement still to be done:** **Pending qualification (PQ)**, with no final grade.
+- **Every outcome passed with no placement, or with it passed:** **Passed**, with the final grade.
+- **Failed placement:** **Not passed** until it is done again and passed.
+
+With no final grade the column is empty or reads **PQ**: never a 0. The **EM** column is also empty while the placement is not graded.
 - **Round columns:** each RA shows the grade standing at each round; the resolved grade is the one of the last round in which it was evaluated.
 - **Frozen weights:** the grading weights (internal/EM and per-RA) are the ones in force that course, stored with the record — the history stays valid even if the teaching plan changes later.
 

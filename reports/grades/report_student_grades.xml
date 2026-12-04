@@ -38,8 +38,9 @@
                                     <span class="badge" style="background-color: #ffc107; color: #000;"><t t-out="subject['score']"/>*</span>
                                 </t>
                                 <t t-else="">
-                                    <span t-attf-class="badge o_ems_grade_{{ subject['status'] }}" t-attf-style="background-color: {{ '#198754' if subject['status'] == 'pass' else '#dc3545' }}; color: #fff;" t-out="subject['score']"/>
+                                    <span t-attf-class="badge o_ems_grade_{{ subject['status'] }}" t-attf-style="background-color: {{ '#198754' if subject['status'] == 'pass' else '#dc3545' }}; color: #fff;" t-out="subject['score']"/><t t-if="subject['asterisk']">*</t>
                                 </t>
+                                <i t-if="subject['locked']" class="fa fa-lock ms-1 o_ems_grade_locked"/>
                             </td>
                             <t t-foreach="range(columns)" t-as="column">
                                 <t t-set="outcome" t-value="subject['outcomes'][column] if column &lt; len(subject['outcomes']) else None"/>
@@ -49,7 +50,7 @@
                                 <td t-else="" class="text-center" t-att-title="'%s: %s' % (outcome['acronym'], outcome['name'])"
                                     t-att-style="'background-color: #f3faf6;' if outcome['score'] is not None and outcome['score'] &gt;= 5 else ('background-color: #fdf3f4;' if outcome['score'] is not None else None)">
                                     <t t-if="outcome['score'] is None">-</t>
-                                    <t t-else=""><t t-out="outcome['score']"/><t t-if="outcome['provisional']">*</t><t t-if="outcome['carried']"> ✓</t><t t-if="outcome['previous']"> ↺</t></t>
+                                    <t t-else=""><t t-out="outcome['score']"/><t t-if="outcome['provisional']">*</t><t t-if="outcome['carried']"> ✓</t><t t-if="outcome['previous']"> ↺</t><i t-if="outcome['locked']" class="fa fa-lock ms-1 o_ems_grade_locked"/></t>
                                 </td>
                             </t>
                             <td class="small"><t t-out="subject['notes'] or ''"/></td>
@@ -65,7 +66,10 @@
 
         <template id="student_grades_legend">
             <p class="text-muted small mb-0">
-                * Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome.
+                * Orientative grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome.
+            </p>
+            <p class="text-muted small mb-0">
+                <i class="fa fa-lock me-1"/><span>Passed in a finalised evaluation: this grade will not change any more.</span>
             </p>
         </template>
 

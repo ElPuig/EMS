@@ -81,7 +81,7 @@ The decision is **proposed** by `_ems_board_propose_decisions`, run at the end o
 `action_board_refresh_grades` (so on creation and on every refresh, replacing whatever the tutor chose, by
 the developer's decision), from `_ems_board_subjects`: the modules passed and failed in the course up to
 the minute's round, by the academic record's own rule (`ems.grade_outcome_line._ems_subjects_passed()`: a
-module passes when every outcome's latest scored grade is 5 or more; the work placement never fails it; a
+module passes when every outcome's latest scored grade is 5 or more; a failed work placement fails it (issue #927); a
 convalidated module counts as passed). Two searches for the minute.
 
 - **3rd evaluation:** only a student with every module passed gets one: `graduate` in the last course,
@@ -158,6 +158,9 @@ in the portal.
 `res.partner._ems_portal_board_comments()` gives each round's `family_comment`;
 `_ems_portal_grade_rounds()` adds it to the rounds the portal and the grades' PDF show, which are only
 the published and final ones: the comment appears with the grades, never before.
+
+While a session of the group's round is ready to publish, only the Head of Studies or an administrator
+can change it (issue #921, see [grade_session.md](../grades/grade_session.md)).
 
 ## The evaluation analyses (issue #917)
 

@@ -36,7 +36,7 @@ The sessions themselves are in **Planning and Grading → Grades → Evaluation 
 
 1. Open **Create grade sessions**.
 2. Choose the **Mode** and select what to open: **By study**, **By level** (every study of a level) or **By group** (one or more groups, even of different studies or levels).
-3. Leave **Provisional grades allowed** ticked if teachers may mark a learning outcome's grade as provisional in this evaluation.
+3. Leave **Orientative grades allowed** ticked if teachers may mark a learning outcome's grade as orientative in this evaluation.
 4. Review the **Proposal**: one line per group, with the evaluations **Already created** and, under **Evaluation**, the one that will be created. If a group must not create it now, choose **Don't create**.
 5. Press **Create sessions**. Nothing is created until then.
 
@@ -48,7 +48,7 @@ How the proposal is made:
 - If some groups of the selection already have an evaluation and others do not, it is proposed to those missing it. If all of them have it, the next one is proposed.
 - A group has an evaluation or it does not: it is not completed later with more subjects.
 
-EMS creates one session per subject of the group (tutorships aside): those with enrolled students and those of its study taught to it, even with nobody enrolled. Groups with no enrolled student are not in the proposal. The fourth evaluation is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations) with definitive grades (anyone with a provisional grade sits it too), and a module nobody has pending gets no session.
+EMS creates one session per subject of the group (tutorships aside): those with enrolled students and those of its study taught to it, even with nobody enrolled. Groups with no enrolled student are not in the proposal. The fourth evaluation is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations) with definitive grades (anyone with an orientative grade sits it too), and a module nobody has pending gets no session. A student with every outcome passed and only the work placement failed does not sit it: what they repeat is the placement.
 
 When it ends, a message says how many groups were created and how many were left out, and you are back on the screen you were on, with your filters.
 
@@ -56,14 +56,14 @@ When it ends, a message says how many groups were created and how many were left
 
 ## Modifying an evaluation
 
-A group's **evaluation** is every session of one round. Its state, provisional grades and claims period are changed for the whole evaluation at once, never subject by subject: on the session itself they are read-only.
+A group's **evaluation** is every session of one round. Its state, orientative grades and claims period are changed for the whole evaluation at once, never subject by subject: they cannot be changed on the session itself, and the claims period only shows there once the evaluation is published.
 
 1. Open **Modify evaluation**.
 2. Choose the **Mode** (by study, by level or by group) and select them.
 3. The round is not asked: each group's evaluation **in progress** is changed (the first one not finalised; if all are, the last one, so that the finalisation can be undone). The **Affected evaluations** box lists them, group by group, with their state.
 4. Change only what you need; whatever you leave as **Don't change** stays as it is:
    - **Target state**: only offers the states they can move to (one step forward or back).
-   - **Provisional grades**: **Allow** or **Don't allow**. If some are already given when you forbid them, a warning says how many and you must tick **Make them definitive**. They can still be changed in this evaluation; the passed ones are locked in the next one.
+   - **Orientative grades**: **Allow** or **Don't allow**. If some are already given when you forbid them, a warning says how many and you must tick **Make them definitive**. They can still be changed in this evaluation; the passed ones are locked in the next one.
    - **Claims from** and **Claims until**: once the evaluation is published, to extend or change the period.
 5. Press **Apply**. A message says how many groups changed and you are back where you were.
 
@@ -87,6 +87,7 @@ Once it has been used the tick box is not there and the box says why, group by g
 |-------|---------|
 | **Open** | The teachers of each subject and the tutor grade. |
 | **Evaluation board** | Only the tutor (and the administrator) can change grades. Moving a group's sessions there creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
+| **Ready to publish** | Teachers and the tutor can no longer change anything: grades, comments, the analysis or the tutor's comment for the family. The Head of Studies, the Director and the administrator can correct grades before publishing. Students do not see them yet. |
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
 | **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered or an analysis is pending. |
 
@@ -107,6 +108,8 @@ The analyses of past evaluations are kept at the end of the course, under **Grad
 ---
 
 ## Publishing the grades
+
+Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them in each session's grid (**Evaluation by group and subject**), with **Apply changes**. In this state, and only for the teachers below you, the grid also has the **Override Internal** column, to set the internal grade by hand in an exceptional case.
 
 When the target state is **Published**:
 

@@ -13,14 +13,19 @@ from psycopg2 import IntegrityError
 # outcomes passed kept (issue #881).
 SECOND_SITTING = "4"
 grade_round_selection = [("1", "1a"), ("2", "2a"), ("3", "3a"), (SECOND_SITTING, "Second sitting")]
-grade_state_selection = [("open", "Open"), ("board", "Board"), ("published", "Published"), ("final", "Finalised")]
+# "ready" (issue #921): after the board and before publishing, when only the Head of Studies (and the
+# administrator) may still correct anything.
+grade_state_selection = [("open", "Open"), ("board", "Board"), ("ready", "Ready to publish"),
+                         ("published", "Published"), ("final", "Finalised")]
 # Fields only the Head of Studies (or an administrator) may change on a session: its place in the
 # evaluation calendar and what teachers may do in it (issue #878).
 MANAGED_FIELDS = {"state", "claim_date_from", "claim_date_to", "allow_provisional"}
 # Those that are the same for every subject of a group's evaluation, changed all at once.
 EVALUATION_FIELDS = MANAGED_FIELDS - {"state"}
+# What the students and families have already seen: its weights no longer follow the planning.
+FROZEN_WEIGHT_STATES = ("published", "final")
 # What a grade grid's cell is made of, per line model: the fields that change together (issue #917).
-OUTCOME_CELLS = {"outcome": ("score", "is_scored", "is_provisional")}
+OUTCOME_CELLS = {"outcome": ("score", "is_scored")}
 SUBJECT_CELLS = {"external": ("external_score", "external_is_scored"),
                  "internal": ("is_overridden", "internal_score"),
                  "notes": ("notes",)}
@@ -44,10 +49,10 @@ class EmsGradeSession(models.Model):
     state = fields.Selection(string="State", selection=grade_state_selection, default="open", required=True, tracking=True)
     claim_date_from = fields.Date(string="Claims from", help="First day students may claim a grade of this session once it is published.")
     claim_date_to = fields.Date(string="Claims until", help="Last day students may claim a grade of this session.")
-    allow_provisional = fields.Boolean(string="Provisional grades allowed", default=True, help="Teachers may mark a learning outcome's grade as provisional.")
-    provisional_outcome_ids = fields.Many2many(string="Provisional outcomes", comodel_name="ems.outcome",
+    allow_provisional = fields.Boolean(string="Orientative grades allowed", default=True, help="Teachers may mark a learning outcome's grade as orientative.")
+    provisional_outcome_ids = fields.Many2many(string="Orientative outcomes", comodel_name="ems.outcome",
                                                relation="ems_grade_session_provisional_outcome_rel",
-                                               help="Outcomes whose grades are all provisional: every grade entered in them is marked as provisional.")
+                                               help="Outcomes whose grades are all orientative: every grade entered in them is marked as orientative.")
     teacher_id = fields.Many2one(string="Teacher", comodel_name="hr.employee", domain="[('employee_type', '=', 'teacher')]", default=lambda self: self._default_teacher_id())
 
     # Issue #917: every teacher of the subject in the group shares the session. Not stored: it
@@ -60,6 +65,8 @@ class EmsGradeSession(models.Model):
     planning_id = fields.Many2one(string="Planning", comodel_name="ems.planning", compute="_compute_planning_id", store=True)
     has_planning = fields.Boolean(string="Has planning", compute="_compute_has_planning", store=True)
     can_edit = fields.Boolean(string="Can edit", compute="_compute_can_edit", store=False, help="Whether the current user may edit the grades at the session's current state.")
+    can_override = fields.Boolean(string="Can override the centre grade", compute="_compute_can_override",
+                                  help="Whether the current user may type the centre grade over the one the outcomes give.")
 
     grade_outcome_line_ids = fields.One2many(string="Grades per outcome", comodel_name="ems.grade_outcome_line", inverse_name="grade_session_id")
     grade_subject_line_ids = fields.One2many(string="Subject grades", comodel_name="ems.grade_subject_line", inverse_name="grade_session_id")
@@ -109,6 +116,17 @@ class EmsGradeSession(models.Model):
                     ("course_id", "=", session.env.company.current_course_id.id),
                 ], limit=1) or False
 
+    def _ems_refresh_weights(self):
+        """Copy the planning's weights again into the grade lines of these sessions, except the
+        published and finalised ones, so their centre and final grades follow (issue #926). Marked
+        for recompute rather than written: no grade is edited, so write()'s state guard does not apply."""
+        sessions = self.sudo().filtered(lambda session: session.state not in FROZEN_WEIGHT_STATES)
+        for lines, names in ((sessions.grade_outcome_line_ids, ["ponderation"]),
+                             (sessions.grade_subject_line_ids, ["internal_ponderation", "external_ponderation"])):
+            for name in names:
+                self.env.add_to_compute(lines._fields[name], lines)
+            lines.modified(names)
+
     @api.depends("planning_id")
     def _compute_has_planning(self):
         for session in self:
@@ -117,13 +135,15 @@ class EmsGradeSession(models.Model):
     @api.depends_context("uid")
     @api.depends("state", "group_id")
     def _compute_can_edit(self):
-        # open: everyone in scope; board: only the group's tutor (and admin); published and final:
-        # only admin (issue #879 lets an accepted claim correct a published grade).
+        # open: everyone in scope; board: only the group's tutor (and admin); ready to publish: the
+        # Head of Studies, who corrects what is left before publishing (issue #921), and admin;
+        # published and final: only admin (issue #879 lets an accepted claim correct a published grade).
         # "In scope" mirrors the line rules (security/rules/grading.xml): the teachers of the session (or
         # whoever created it) and the group's tutor scope. Whoever only reads every session (the
-        # Head of Studies, the secretariat) must not be offered an editable grid it cannot save.
+        # secretariat, the Head of Studies outside "ready") must not be offered a grid it cannot save.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
+        manages = self._ems_user_manages_sessions()
         for session in self:
             is_tutor = base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)
             if is_admin:
@@ -132,8 +152,38 @@ class EmsGradeSession(models.Model):
                 session.can_edit = is_tutor or session.create_uid == user or user in session.teaching_user_ids
             elif session.state == "board":
                 session.can_edit = is_tutor
+            elif session.state == "ready":
+                session.can_edit = manages
             else:
                 session.can_edit = False
+
+    @api.depends_context("uid")
+    @api.depends("state", "group_id", "teacher_id")
+    def _compute_can_override(self):
+        # An emergency tool (issue #928): the administrator, and the Head of Studies or Deputy above
+        # the session's teachers (or the Director) while they can edit the grades, i.e. ready.
+        user = self.env.user
+        is_admin = user.has_group("ems.group_academic_admin")
+        is_head = user.has_group("ems.group_head_of_studies")
+        for session in self:
+            session.can_override = is_admin or (
+                is_head and session.state == "ready" and user in session._ems_heads_of_studies())
+
+    def _ems_heads_of_studies(self):
+        """The users who head the studies of this session's teachers (the group's tutor without any):
+        whoever holds that role up their chain of command, themselves included, and the Director."""
+        self.ensure_one()
+        session = self.sudo()
+        users = self.env.company.sudo().director_id.user_id
+        for teacher in session.teaching_teacher_ids or session.group_id.tutor_id:
+            head = teacher.find_head_of_studies()
+            while head and head.user_id not in users:
+                users |= head.user_id
+                head = head.parent_id and head.parent_id.find_head_of_studies()
+        return users
+
+    def _ems_ready_error(self):
+        return UserError(_("This evaluation session is ready to publish; only the Head of Studies (or an administrator) can edit the grades."))
 
     def _ems_check_can_edit(self, student=None):
         """Raise the reason the current user may not edit this session's grades (see can_edit).
@@ -148,6 +198,8 @@ class EmsGradeSession(models.Model):
                 continue
             if session.state == "final":
                 raise UserError(_("This evaluation session is final; only administrators can edit the grades."))
+            if session.state == "ready":
+                raise self._ems_ready_error()
             if session.state == "published":
                 raise UserError(_("The grades of this evaluation session are published; only administrators can edit them."))
             raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))
@@ -212,6 +264,13 @@ class EmsGradeSession(models.Model):
         outcomes = self.planning_id.planning_outcome_ids.mapped("outcome_id") or self.subject_id.outcome_ids
 
         carried = self._ems_carried_grades(students)[self.id]
+        if self.allow_provisional and not self.grade_outcome_line_ids:
+            # A new evaluation starts with the columns that were still provisional ticked (issue #931).
+            # sudo and past write(): whoever creates the sessions does not grade them.
+            super(EmsGradeSession, self.sudo()).write({"provisional_outcome_ids": [
+                Command.link(outcome_id) for outcome_id in {
+                    outcome_id for (_student, outcome_id), (_score, provisional) in carried.items() if provisional}]})
+        placements = self._ems_carried_placements(students)[self.id]
 
         outcome_cmds = []
         subject_cmds = []
@@ -224,13 +283,15 @@ class EmsGradeSession(models.Model):
                     "is_auto_generated": True,
                 }
                 if (student.id, outcome.id) in carried:
-                    vals["score"], provisional = carried[(student.id, outcome.id)]
+                    vals["score"] = carried[(student.id, outcome.id)][0]
                     vals["is_scored"] = True
-                    vals["is_provisional"] = provisional and self.allow_provisional
                 outcome_cmds.append((0, 0, vals))
             convalidation_grade = convalidation._ems_convalidation_grade(student, self.subject_id)
+            placement = placements.get(student.id)
             subject_cmds.append((0, 0, {
                 "student_id": student.id,
+                "external_score": placement or 0,
+                "external_is_scored": placement is not None,
                 "is_convalidated": convalidation_grade is not None,
                 "convalidation_grade": convalidation_grade or 0,
             }))
@@ -267,6 +328,28 @@ class EmsGradeSession(models.Model):
             result[session.id] = carried
         return result
 
+    def _ems_carried_placements(self, students):
+        """{session id: {student id: work placement grade}} informed in an earlier round of the same
+        group and subject, the latest one: what a new round starts from (issue #927). One search
+        for every session."""
+        earlier = self.env["ems.grade_subject_line"].sudo().search([
+            ("student_id", "in", students.ids),
+            ("grade_session_id.group_id", "in", self.group_id.ids),
+            ("grade_session_id.subject_id", "in", self.subject_id.ids),
+            ("grade_session_id.round", "<", max(self.mapped("round"), default="1")),
+            ("external_is_scored", "=", True),
+        ]).sorted(lambda line: line.grade_session_id.round)
+        by_pair = defaultdict(list)
+        for line in earlier:
+            session = line.grade_session_id
+            by_pair[(session.group_id.id, session.subject_id.id)].append(line)
+        return {
+            session.id: {line.student_id.id: line.external_score
+                         for line in by_pair.get((session.group_id.id, session.subject_id.id), ())
+                         if line.grade_session_id.round < session.round}
+            for session in self
+        }
+
     def _ems_is_unused(self):
         """Whether nothing has been done yet in the evaluation these sessions are. Such an
         evaluation may be deleted, which is how a wrongly created one is reverted."""
@@ -287,16 +370,18 @@ class EmsGradeSession(models.Model):
         # A group already past open is used anyway: its grades are not read.
         untouched = sessions.filtered(lambda session: session.group_id not in moved.group_id)
         carried = untouched._ems_carried_grades(untouched.grade_outcome_line_ids.student_id)
+        placements = untouched._ems_carried_placements(untouched.grade_subject_line_ids.student_id)
         for session in untouched:
-            if session._ems_has_new_grades(carried[session.id]):
+            if session._ems_has_new_grades(carried[session.id], placements[session.id]):
                 uses.append((session.group_id, _("grades or comments"), session.subject_id))
         return uses
 
-    def _ems_has_new_grades(self, carried):
-        """Whether this session has a grade or comment other than the `carried` ones."""
+    def _ems_has_new_grades(self, carried, placements):
+        """Whether this session has a grade or comment other than the carried ones."""
         self.ensure_one()
         if self.provisional_outcome_ids or any(
-                line.external_is_scored or line.is_overridden or (line.notes or "").strip()
+                (line.external_is_scored and line.external_score != placements.get(line.student_id.id))
+                or line.is_overridden or (line.notes or "").strip()
                 for line in self.grade_subject_line_ids):
             return True
         return any((line.score if line.is_scored else None) != carried.get((line.student_id.id, line.outcome_id.id), (None,))[0]
@@ -311,7 +396,8 @@ class EmsGradeSession(models.Model):
         domain = [("student_id", "in", students.ids), ("grade_session_id.subject_id", "=", self.subject_id.id),
                   ("grade_session_id.round", "<", self.round)]
         OutcomeLine = self.env["ems.grade_outcome_line"]
-        passed = OutcomeLine._ems_subjects_passed_in(domain)
+        # Outcomes alone: a failed work placement has nothing to sit in the second sitting.
+        passed = OutcomeLine._ems_subjects_passed_in(domain, placement=False)
         latest = OutcomeLine.sudo().search(domain)._ems_latest_grades()
         provisional = {key[0] for key, line in latest.items() if line.is_provisional}
         convalidated = self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)])
@@ -377,9 +463,7 @@ class EmsGradeSession(models.Model):
             return str(data["internal_score"]) if data["is_overridden"] else "-"
         if cell == "external":
             return str(data["external_score"]) if data["external_is_scored"] else "-"
-        if not data["is_scored"]:
-            return "-"
-        return f"{data['score']}*" if data["is_provisional"] else str(data["score"])
+        return str(data["score"]) if data["is_scored"] else "-"
 
     @api.model
     def _ems_grade_conflicts(self, outcome_vals, subject_vals, provisional_outcomes, loaded):
@@ -416,7 +500,7 @@ class EmsGradeSession(models.Model):
             session = self.browse(int(session_id))
             texts = [", ".join(sorted(self.env["ems.outcome"].browse(ids).mapped("acronym"))) or "-"
                      for ids in (before, session.provisional_outcome_ids.ids, outcome_ids)]
-            compare(session.subject_id.name, _("Provisional outcomes"), *texts)
+            compare(session.subject_id.name, _("Orientative outcomes"), *texts)
         return conflicts
 
     @api.model_create_multi
@@ -450,12 +534,12 @@ class EmsGradeSession(models.Model):
         others = self.search([("group_id", "in", self.group_id.ids), ("round", "in", self.mapped("round"))]) - self
         left = others.filtered(lambda session: (session.group_id.id, session.round) in evaluations)
         if left:
-            raise UserError(_("The claims period and the provisional grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\".",
+            raise UserError(_("The claims period and the orientative grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\".",
                               groups=", ".join(sorted(set(left.mapped("group_id.name"))))))
 
     def _ems_check_state_change(self, new_state):
         """A session moves one step at a time, forwards or backwards (issue #878): open, board,
-        published, final. Publishing needs the claims period, which is when students may claim, and
+        ready to publish, published, final. Publishing needs the claims period, which is when students may claim, and
         not an ended one (going back from final does not: it would force the claims open again)."""
         order = [state for state, _label in grade_state_selection]
         labels = dict(self._fields["state"]._description_selection(self.env))
@@ -506,7 +590,7 @@ class EmsGradeSession(models.Model):
 
     def write(self, vals):
         if MANAGED_FIELDS & set(vals) and not self._ems_user_manages_sessions():
-            raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or provisional grades."))
+            raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."))
         # The superuser (data migrations, tests building fixtures) may set any state directly.
         if "state" in vals and not self.env.su:
             self._ems_check_whole_group(vals["state"])
@@ -522,9 +606,13 @@ class EmsGradeSession(models.Model):
                 raise UserError(_("Only administrators can archive or delete evaluation sessions."))
         result = super().write(vals)
         if "provisional_outcome_ids" in vals and any(s.provisional_outcome_ids and not s.allow_provisional for s in self):
-            raise UserError(_("This evaluation session does not allow provisional grades."))
+            raise UserError(_("This evaluation session does not allow orientative grades."))
         if "allow_provisional" in vals and not vals["allow_provisional"]:
             self._ems_make_grades_definitive()
+        elif "provisional_outcome_ids" in vals:
+            self.sudo().grade_outcome_line_ids._ems_apply_column_mark()
+        if "state" in vals and vals["state"] not in FROZEN_WEIGHT_STATES:
+            self._ems_refresh_weights()  # the planning may have changed while it was published
         return result
 
     def _ems_make_grades_definitive(self):
@@ -533,4 +621,4 @@ class EmsGradeSession(models.Model):
         model's and the line's write(): whoever manages the evaluation does not grade it."""
         sessions = self.sudo()
         super(EmsGradeSession, sessions).write({"provisional_outcome_ids": [(5, 0, 0)]})
-        sessions.grade_outcome_line_ids.filtered("is_provisional")._ems_make_definitive()
+        sessions.grade_outcome_line_ids._ems_apply_column_mark()

@@ -2,7 +2,7 @@ from datetime import date
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_level_study_group, create_role_employee, create_role_user, next_student_id
+from .common import create_level_study_group, create_head_of_studies_branch, create_role_employee, create_role_user, next_student_id
 
 
 @tagged('post_install', '-at_install')
@@ -97,7 +97,7 @@ class TestGradeMatrixTour(HttpCase):
         self.assertEqual(set(self.grade_session.grade_outcome_line_ids.mapped('score')), {3})
 
     def _prepare_stats(self):
-        """Four students: one passing both outcomes, one failing RA1 with a provisional RA2, one
+        """Four students: one passing both outcomes, one failing RA1 (RA2 is a provisional column), one
         convalidated and one not evaluated yet; graded by a teacher of the subject."""
         gamma, delta = self.env['res.partner'].create([{
             'name': f'{firstname} {lastname}', 'firstname': firstname, 'lastname': lastname,
@@ -113,11 +113,12 @@ class TestGradeMatrixTour(HttpCase):
             'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id,
         })
         lines = self.grade_session.grade_outcome_line_ids
-        for student, outcome, score, provisional in (
-                (self.student_first, self.outcome1, 8, False), (self.student_first, self.outcome2, 6, False),
-                (self.student_second, self.outcome1, 3, False), (self.student_second, self.outcome2, 7, True)):
+        for student, outcome, score in (
+                (self.student_first, self.outcome1, 8), (self.student_first, self.outcome2, 6),
+                (self.student_second, self.outcome1, 3), (self.student_second, self.outcome2, 7)):
             lines.filtered(lambda line: line.student_id == student and line.outcome_id == outcome).write(
-                {'score': score, 'is_scored': True, 'is_provisional': provisional})
+                {'score': score, 'is_scored': True})
+        self.grade_session.provisional_outcome_ids = self.outcome2
         self.grade_session.grade_subject_line_ids.filtered(lambda line: line.student_id == delta).write(
             {'is_convalidated': True, 'convalidation_grade': 7})
 
@@ -125,6 +126,14 @@ class TestGradeMatrixTour(HttpCase):
         # Issue #919: passed and failed counts at the foot of the grid.
         self._prepare_stats()
         self.start_tour("/odoo", "ems_grade_matrix_stats", login="tour_teacher_grade_stats")
+
+    def test_grade_matrix_override_tour(self):
+        """Issue #928: the Head of Studies above the teacher overrides a centre grade."""
+        self._prepare_stats()
+        create_head_of_studies_branch(self, 'TGMX928', self.teacher_employee)
+        self.grade_session.state = 'ready'
+        self.start_tour("/odoo", "ems_grade_matrix_override", login=self.head_of_studies.login)
+        self.assertEqual(self.grade_session.grade_subject_line_ids.filtered('is_overridden').mapped('internal_score'), [7])
 
     def test_grade_matrix_stats_readonly_tour(self):
         self._prepare_stats()
@@ -136,3 +145,25 @@ class TestGradeMatrixTour(HttpCase):
         self._prepare_stats()
         self.grade_session.planning_id.write({'internal_ponderation': 100.0, 'external_ponderation': 0.0})
         self.start_tour("/odoo", "ems_grade_matrix_stats_no_external", login="tour_teacher_grade_stats")
+
+    def test_grade_matrix_locked_tour(self):
+        """Issue #923: an outcome passed in an earlier evaluation is marked with a padlock drawn with
+        Odoo's own icon font, not an emoji the viewer's system may not have."""
+        self._prepare_stats()
+        self.grade_session.state = 'final'
+        session = self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2',
+            'teacher_id': self.teacher_employee.id,
+        })
+        session.fill_students()
+        self.start_tour("/odoo", "ems_grade_matrix_locked", login="tour_teacher_grade_stats")
+
+    def test_grade_matrix_ready_tour(self):
+        """Issue #921: while ready to publish, the Head of Studies corrects a grade in the grid."""
+        create_role_user(self, 'head_of_studies', 'tour_hos_grade_ready')
+        self.grade_session.fill_students()
+        self.grade_session.state = 'ready'
+        self.start_tour("/odoo", "ems_grade_matrix_entry", login="tour_hos_grade_ready")
+        line = self.grade_session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student_first and line.outcome_id == self.outcome1)
+        self.assertEqual((line.is_scored, line.score), (True, 8))

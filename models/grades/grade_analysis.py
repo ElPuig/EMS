@@ -112,12 +112,13 @@ class EmsGradeSession(models.Model):
     @api.depends_context("uid")
     @api.depends("state", "group_id", "subject_id", "teacher_id")
     def _compute_can_edit_analysis(self):
-        # Whatever the state, until finalised (the grades may already be read-only by then): the
-        # subject's teachers and the group's tutorship chain; the administrator always.
+        # Until finalised (the grades may already be read-only by then), except while the evaluation
+        # is ready to publish, when teachers and tutors change nothing (issue #921): the subject's
+        # teachers and the group's tutorship chain; the administrator always.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
         for session in self:
-            session.can_edit_analysis = is_admin or (session.state != "final" and (
+            session.can_edit_analysis = is_admin or (session.state not in ("ready", "final") and (
                 user in session.sudo().teaching_user_ids or base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)))
 
     def ems_analysis_conflict(self, loaded, values):
@@ -164,7 +165,7 @@ class EmsGradeSession(models.Model):
     def write(self, vals):
         analysis = set(ANALYSIS_FIELDS) & set(vals)
         if analysis and not self.env.su and not all(session.can_edit_analysis for session in self):
-            raise UserError(_("Only the subject's teachers, the group's tutor or an administrator write the evaluation analysis, until the evaluation is finalised."))
+            raise UserError(_("Only the subject's teachers, the group's tutor or an administrator write the evaluation analysis, until the evaluation is finalised and except while it is ready to publish."))
         result = super().write(vals)
         if analysis or vals.get("state") == "board":
             self._ems_sync_analysis_task()

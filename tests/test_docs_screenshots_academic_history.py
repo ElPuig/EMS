@@ -66,6 +66,10 @@ class TestDocsScreenshotsAcademicHistory(DocsScreenshotMixin, HttpCase):
                                          [('RA1: Munta equips microinformàtics', 100.0, 7)])),
                 (0, 0, cls._subject_vals('MP 0225: Xarxes locals', 'passed', 6,
                                          [('RA1: Instal·la xarxes locals', 100.0, 6)])),
+                # Passed at the centre with the work placement still to be done: it reads PQ.
+                (0, 0, dict(cls._subject_vals('MP 0222: Sistemes operatius monolloc', 'passed', 8,
+                                              [('RA1: Instal·la sistemes operatius', 100.0, 8)]),
+                            internal_weight=90.0, external_weight=10.0, final_grade=0, has_final=False)),
             ]})
 
     @classmethod

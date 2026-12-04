@@ -55,7 +55,7 @@ registry.category("web_tour.tours").add("ems_doc_shot_grade_review", {
             run: "edit Revisió de la qualificació del mòdul: es resol com a superat amb un 5.",
         },
         {
-            trigger: ".modal div[name='preview_state'] .badge",
+            trigger: ".modal div[name='preview_result_state'] .badge",
             content: "The preview settled before the screenshot is taken",
         },
     ],

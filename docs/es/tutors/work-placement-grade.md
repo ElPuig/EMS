@@ -44,21 +44,24 @@ La cabecera de cada columna de módulo te dice a dónde va su nota:
 
 Los módulos sin peso de prácticas no aparecen nunca aquí: su nota final no depende de las prácticas.
 
-## Una nota inferior a 5: se repiten las prácticas, no el módulo
+## Una nota inferior a 5: el módulo queda suspendido
 
-Unas prácticas suspendidas nunca suspenden el módulo. El módulo sigue **superado** (eso lo deciden los RA), la nota que has puesto se guarda como constancia, y la nota final sigue **pendiente** hasta que el estudiante vuelva a hacer las prácticas. Cuando las haga, vuelve a calificarlas aquí y la final se completará.
+Para aprobar un módulo hay que tener aprobados todos los RA **y** las prácticas. Con una nota de prácticas inferior a 5 el módulo queda **no superado**, con una nota final de 4 como máximo. Los RA aprobados se conservan: el estudiante solo tiene que repetir las prácticas, y por eso el módulo no entra en la segunda convocatoria. Cuando las repita, vuelve a calificarlas aquí y el módulo quedará superado.
+
+Y al revés: con algún RA suspendido, la nota final del módulo ya es definitiva (4 como máximo) aunque las prácticas estén pendientes; solo quedan pendientes las prácticas.
 
 ## Detalles
 
 - Un módulo ya calificado se puede corregir igualmente: pon la nota nueva y vuelve a aplicar.
 - Poner la nota de las prácticas funciona aunque la sesión de evaluación esté finalizada; de hecho es el caso normal, porque las prácticas suelen acabar después de la junta.
+- La excepción es mientras la evaluación está **Lista para publicar**: entonces el tutor o tutora y la secretaría no pueden poner la nota de las prácticas. Espera a que se publique, o pide la corrección al jefe de estudios.
 - El alumnado que ya no está (bajas y graduados) no aparece nunca: ha dejado el centro y su histórico está cerrado.
 
-## Para secretaría: cerrar las finales pendientes de cursos anteriores
+## Para secretaría: cerrar las prácticas pendientes
 
-La secretaría y la administración usan esta misma pantalla, sin restricción de grupo. Es la vía para cerrar las notas finales que aún quedan pendientes de cursos anteriores — un estudiante que superó todos los RA de un módulo, pero cuya nota final no se pudo calcular porque aún no había hecho las prácticas.
+La secretaría y la administración usan esta misma pantalla, sin restricción de grupo. Es la vía para calificar las prácticas que aún quedan pendientes de cursos anteriores, también las que hay que repetir porque se suspendieron.
 
-Para localizarlas: **Planificación y calificaciones → Calificaciones → Histórico académico**, filtro **Finales pendientes de prácticas**. Cada línea es un módulo de un curso pasado que espera la nota de prácticas — exactamente las casillas que la matriz ofrece bajo una cabecera de **Curso anterior**, y completa su nota final con los pesos congelados en el registro del histórico.
+Para localizarlas: **Planificación y calificaciones → Calificaciones → Histórico académico**, filtro **Prácticas pendientes**. Cada línea es un módulo de un curso pasado con las prácticas por hacer o por repetir — exactamente las casillas que la matriz ofrece bajo una cabecera de **Curso anterior**, y completa su nota final con los pesos congelados en el registro del histórico.
 
 ---
 

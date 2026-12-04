@@ -119,6 +119,11 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
     url: "/odoo/action-ems.action_grade_session_tree",
     steps: () => [
         ...openSeededSession,
+        // Issue #922: neither the claims period (not published yet) nor the provisional switch.
+        {
+            trigger: ".o_form_sheet:not(:has(.o_field_widget[name='claim_date_from'])):not(:has(.o_field_widget[name='allow_provisional']))",
+            content: "No claims period and no provisional check on an open session",
+        },
         stat("passed", "RA1", "1 \\(50%\\)"),
         stat("failed", "RA1", "1 \\(50%\\)"),
         stat("evaluated", "RA1", "2 \\(100%\\)"),
@@ -127,13 +132,15 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         stat("total", "RA1", "4"),
         stat("passed", "RA2", "2 \\(100%\\)"),
         stat("failed", "RA2", "0 \\(0%\\)"),
-        stat("provisional", "RA2", "1"),
+        stat("provisional", "RA2", "2"),
         stat("pending", "external", "3"),
         stat("passed", "internal", "2 \\(67%\\)"),
         stat("failed", "internal", "1 \\(33%\\)"),
         stat("pending", "internal", "1"),
-        stat("passed", "final", "1 \\(100%\\)"),
-        stat("pending", "final", "3"),
+        // Issue #927: Beta's failed outcome makes the final definitive with the placement pending.
+        stat("passed", "final", "1 \\(50%\\)"),
+        stat("failed", "final", "1 \\(50%\\)"),
+        stat("pending", "final", "2"),
         // Gamma is the last row by surname: the outcome's counts follow what is typed.
         editGradeMatrixCell(".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_cell", "2"),
         stat("passed", "RA1", "1 \\(33%\\)"),
@@ -155,10 +162,25 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         },
         stat("failed", "internal", "2 \\(50%\\)"),
         stat("evaluated", "internal", "4 \\(100%\\)"),
-        stat("provisional", "internal", "1"),
-        // An overridden Centre grade counts as typed, before applying, and is not provisional.
+        // Issue #929: the provisional RA2 marks the centre and final grades too.
+        stat("provisional", "internal", "3"),
+        stat("provisional", "final", "1"),
+        // Issue #928: a teacher is not offered to override the centre grade.
         {
-            trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_subject input[type='checkbox']",
+            trigger: ".o_grade_matrix:not(:has(.o_grade_matrix_override))",
+            content: "No override column for a teacher",
+        },
+    ],
+});
+
+// Issue #928: the Head of Studies above the teacher overrides a centre grade, ready to publish.
+registry.category("web_tour.tours").add("ems_grade_matrix_override", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_override input[type='checkbox']",
             content: "Override Gamma's centre grade",
             run: "click",
         },
@@ -167,24 +189,15 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
             content: "Type the overriding grade",
             run: "edit 7 && press Tab",
         },
-        stat("passed", "internal", "3 \\(75%\\)"),
-        stat("failed", "internal", "1 \\(25%\\)"),
-        stat("provisional", "internal", "0"),
         {
             trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
             content: "Apply the override",
             run: "click",
         },
         {
-            trigger: ".modal .modal-footer button.btn-secondary",
-            content: "The pending analysis again: later",
-            run: "click",
-        },
-        {
             trigger: ".o_grade_matrix_toolbar button:disabled",
             content: "Applied",
         },
-        stat("passed", "internal", "3 \\(75%\\)"),
     ],
 });
 
@@ -193,6 +206,10 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_readonly", {
     url: "/odoo/action-ems.action_grade_session_tree",
     steps: () => [
         ...openSeededSession,
+        {
+            trigger: ".o_form_sheet:has(.o_field_widget[name='claim_date_from']):has(.o_field_widget[name='claim_date_to']):not(:has(.o_field_widget[name='allow_provisional']))",
+            content: "A published session shows its claims period (issue #922)",
+        },
         stat("passed", "RA1", "1 \\(50%\\)"),
         stat("total", "final", "4"),
     ],
@@ -207,6 +224,35 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
         {
             trigger: ".o_grade_matrix tfoot tr[data-stat='total'] td[data-col='external']:empty",
             content: "The work placement without weight is not counted",
+        },
+    ],
+});
+
+// Issue #923: the padlock is a Font Awesome glyph. The list groups by evaluation, then group: the
+// second group header of the grid is the second evaluation's.
+registry.category("web_tour.tours").add("ems_grade_matrix_locked", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        {
+            trigger: ".o_list_view tbody tr:nth-child(4) .o_group_name",
+            content: "Expand the second evaluation's group",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view .o_data_row td[name='subject_id']",
+            content: "Open the second evaluation's session",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix td.o_grade_cell_locked",
+            content: "A passed outcome is locked, its padlock drawn with the icon font",
+            run() {
+                const { content, fontFamily } = window.getComputedStyle(this.anchor, "::after");
+                if (!fontFamily.includes("FontAwesome") || content !== '"\uf023"') {
+                    console.error(`Locked cell padlock: ${content} in ${fontFamily}`);
+                }
+            },
         },
     ],
 });

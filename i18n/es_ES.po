@@ -4728,7 +4728,7 @@ msgstr "Enlace al archivo"
 
 #. module: ems
 #. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__final model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__final model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__final model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__final model_terms:ir.ui.view,arch_db:ems.view_grade_session_search model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__final_display
 msgid "Final"
 msgstr "Final"
 
@@ -9584,6 +9584,8 @@ msgstr "Estado / Provincia"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__rating_status
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__status_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__result_state
+#: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__preview_result_state
 msgid "Status"
 msgstr "Estado"
 
@@ -11141,8 +11143,8 @@ msgstr "Día laborable"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__is_overridden
-msgid "When set, the teacher's manual internal grade is kept; otherwise the internal grade is computed from the outcomes."
-msgstr "Cuando está marcado, se mantiene la nota del centro manual del profesor; en caso contrario, la nota del centro se calcula a partir de los RA."
+msgid "When set, the internal grade typed by hand is kept; otherwise it is computed from the outcomes."
+msgstr "Cuando está marcado, se mantiene la nota de centro escrita a mano; en caso contrario, se calcula a partir de los RA."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__computed_is_scored
@@ -12312,8 +12314,8 @@ msgstr "Bloqueado"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__internal_is_complete
-msgid "Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is provisional."
-msgstr "Indica si se han evaluado todos los RA (o se ha sobrescrito la nota del centro). Una nota del centro incompleta es provisional."
+msgid "Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is orientative."
+msgstr "Indica si se han evaluado todos los RA (o se ha sobrescrito la nota del centro). Una nota del centro incompleta es orientativa."
 
 #. module: ems
 #. odoo-python
@@ -12324,8 +12326,8 @@ msgstr "Solo los administradores pueden archivar o eliminar sesiones de evaluaci
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0 code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
-msgid "Provisional grade: some outcomes are still pending."
-msgstr "Nota provisional: quedan RA por evaluar."
+msgid "Orientative grade: some outcomes are still pending or orientative."
+msgstr "Nota orientativa: aún hay resultados de aprendizaje pendientes o con nota orientativa."
 
 #. module: ems
 #. odoo-python
@@ -14198,13 +14200,9 @@ msgstr "Ponderación nota prácticas empresa (%)"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__final_pending
-msgid "Final pending"
-msgstr "Final pendiente"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_year_record_search
-msgid "Finals pending placement"
-msgstr "Finales pendientes de estancia"
+msgid "Placement pending"
+msgstr "Prácticas pendientes"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__academic_result__full model_terms:ir.ui.view,arch_db:ems.view_year_record_search
@@ -14286,6 +14284,8 @@ msgstr "Superado parcialmente"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__state__passed
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__passed
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_result_state__passed
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_state__passed
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record_line__is_passed
 msgid "Passed"
@@ -14293,8 +14293,8 @@ msgstr "Superado"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_student_year_record_subject__final_pending
-msgid "Passed subject whose final grade is still empty, waiting for the work placement (EM) grade."
-msgstr "Asignatura superada cuya nota final sigue vacía, a la espera de la nota de la estancia en la empresa (EM)."
+msgid "The work placement (EM) is still to be done, or done again after a failed one."
+msgstr "Las prácticas en la empresa (EM) aún están por hacer, o por repetir tras unas suspendidas."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__academic_result__repeating model_terms:ir.ui.view,arch_db:ems.view_year_record_search
@@ -14412,6 +14412,8 @@ msgstr "Registro de curso"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__state__failed
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__failed
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_result_state__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_state__failed
 msgid "Not passed"
 msgstr "No superado"
@@ -14583,6 +14585,7 @@ msgstr "Grupo de refuerzo nuevo"
 #. module: ems
 #. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_line__score code:addons/ems/static/src/js/backend/em_matrix_field.js:0 model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__score
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__external_display
 msgid "EM grade"
 msgstr "Nota de las prácticas de empresa"
 
@@ -14659,8 +14662,8 @@ msgstr "Módulos calificados: %s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/em_grading_wizard.py:0
-msgid "%s placement(s) below 5: to be repeated (final still pending)."
-msgstr "Prácticas por debajo de 5 (se deben repetir; la nota final sigue pendiente): %s"
+msgid "%s placement(s) below 5: the module is failed and the placement has to be repeated."
+msgstr "Prácticas con menos de 5: %s. El módulo queda suspendido y hay que repetir las prácticas."
 
 #. module: ems
 #. odoo-python
@@ -14715,17 +14718,8 @@ msgstr "Código de la asignatura"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
-msgid ""
-"Pick the group and grade the students who have finished their work\n"
-"                            placement: the EM grade of a student goes to every module of theirs\n"
-"                            carrying a placement weight — the modules of the course in progress and\n"
-"                            the finals of previous courses still pending. Tick \"Grade per module\"\n"
-"                            only for the exceptions: it turns on one cell per module, so that\n"
-"                            student can get a different grade in each. Empty cells are never\n"
-"                            written. A grade below 5 means the placement is repeated, not the\n"
-"                            module: the grade is kept, but the final stays pending until the\n"
-"                            placement is taken again."
-msgstr "Elige el grupo y califica a los estudiantes que han terminado las prácticas de empresa: la nota EM de un estudiante va a todos sus módulos con peso de prácticas — los del curso en marcha y las finales de cursos anteriores aún pendientes. Marca \"Nota por materia\" solo para las excepciones: activa una casilla por módulo, de forma que ese estudiante puede tener una nota distinta en cada uno. Las casillas vacías nunca se escriben. Una nota inferior a 5 significa que se repiten las prácticas, no el módulo: la nota se guarda, pero la final sigue pendiente hasta que se vuelvan a hacer las prácticas."
+msgid "Pick the group and grade the students who have finished their work\n                            placement: the EM grade of a student goes to every module of theirs\n                            carrying a placement weight — the modules of the course in progress and\n                            the finals of previous courses still pending. Tick \"Grade per module\"\n                            only for the exceptions: it turns on one cell per module, so that\n                            student can get a different grade in each. Empty cells are never\n                            written. A grade below 5 fails the module: the learning outcomes passed\n                            are kept and only the placement has to be done again."
+msgstr "Elige el grupo y califica a los estudiantes que han terminado las prácticas de empresa: la nota EM de un estudiante va a todos sus módulos con peso de prácticas — los del curso en marcha y las finales de cursos anteriores aún pendientes. Marca \"Nota por materia\" solo para las excepciones: activa una casilla por módulo, de forma que ese estudiante puede tener una nota distinta en cada uno. Las casillas vacías nunca se escriben. Una nota inferior a 5 suspende el módulo: los resultados de aprendizaje aprobados se conservan y solo hay que repetir las prácticas."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_order_form_inherit_ems_enrollment
@@ -40356,9 +40350,15 @@ msgstr "Solo para las modalidades de este proyecto. Vacío: ambos proyectos."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_commitment_version__provisional
-#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional
 msgid "Provisional"
 msgstr "Provisional"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional
+msgid "Orientative"
+msgstr "Orientativa"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_commitment_version__superseded_date
@@ -57745,14 +57745,14 @@ msgstr "Último día en que el alumnado puede reclamar una nota de esta sesión.
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
-msgid "Every grade of this outcome, also those entered later, is provisional"
-msgstr "Todas las notas de este RA, también las que se pongan después, son provisionales"
+msgid "Every grade of this outcome, also those entered later, is orientative"
+msgstr "Todas las notas de este RA, también las que se pongan después, son orientativas"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
-msgid "Only the Head of Studies or an administrator can change the evaluation state, claims period or provisional grades."
-msgstr "Solo el jefe de estudios o un administrador pueden cambiar el estado de la evaluación, el plazo de reclamaciones o las notas provisionales."
+msgid "Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."
+msgstr "Solo el jefe de estudios o un administrador pueden cambiar el estado de la evaluación, el plazo de reclamaciones o las notas orientativas."
 
 #. module: ems
 #. odoo-python
@@ -57764,15 +57764,15 @@ msgstr "Solo el jefe de estudios o un administrador pueden crear sesiones de eva
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
-msgid "Provisional grade"
-msgstr "Nota provisional"
+msgid "Orientative grade"
+msgstr "Nota orientativa"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__allow_provisional
-#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__allow_provisional
+#:
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__allow_provisional
-msgid "Provisional grades allowed"
-msgstr "Notas provisionales permitidas"
+msgid "Orientative grades allowed"
+msgstr "Notas orientativas permitidas"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_session_state_wizard__publish_warning
@@ -57783,8 +57783,8 @@ msgstr "Sesiones que se publicarán sin ningún RA con nota."
 #: model:ir.model.fields,help:ems.field_ems_grade_session_wizard__allow_provisional
 #: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__allow_provisional
 #: model:ir.model.fields,help:ems.field_ems_grade_session__allow_provisional
-msgid "Teachers may mark a learning outcome's grade as provisional."
-msgstr "El profesorado puede marcar la nota de un RA como provisional."
+msgid "Teachers may mark a learning outcome's grade as orientative."
+msgstr "El profesorado puede marcar la nota de un RA como orientativa."
 
 #. module: ems
 #. odoo-python
@@ -57801,8 +57801,8 @@ msgstr "Las notas de esta sesión de evaluación están publicadas; solo los adm
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_provisional
-msgid "The teacher marks this grade as provisional (e.g. pending a submission); the student sees it as such. Only when the session allows provisional grades."
-msgstr "El profesor marca esta nota como provisional (p. ej. pendiente de una entrega); el alumno la ve así. Solo si la sesión permite notas provisionales."
+msgid "The grade is not final yet; the student sees it as such. Set by ticking the whole outcome column on the session, never one grade at a time."
+msgstr "La nota todavía no es definitiva; el alumno la ve así. Se marca activando toda la columna del resultado de aprendizaje en la sesión, nunca nota a nota."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
@@ -57811,22 +57811,15 @@ msgstr "Estos módulos no tienen ningún RA con nota. Puedes publicarlos igualme
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_outcome_line.py:0
 #: code:addons/ems/models/grades/grade_session.py:0
-msgid "This evaluation session does not allow provisional grades."
-msgstr "Esta sesión de evaluación no permite notas provisionales."
+msgid "This evaluation session does not allow orientative grades."
+msgstr "Esta sesión de evaluación no permite notas orientativas."
 
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
-msgid "To mark a grade as provisional, type * or p after it (e.g. 6*), or tick \"Provisional\" on the outcome's column to mark all its grades."
-msgstr "Para marcar una nota como provisional, escriba * o p detrás de la nota (p. ej. 6*), o marque «Provisional» en la columna del RA para marcar todas sus notas."
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
-msgid "To mark a grade as provisional, type * or p after it (e.g. 6*)."
-msgstr "Para marcar una nota como provisional, escriba * o p detrás de la nota (p. ej. 6*)."
+msgid "To mark an outcome's grades as orientative, tick \"Orientative\" on its column."
+msgstr "Para marcar como orientativas las notas de un resultado de aprendizaje, marca «Orientativa» en su columna."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__allowed_states
@@ -57837,8 +57830,8 @@ msgstr "Estados permitidos"
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__provisional_outcome_ids
-msgid "Provisional outcomes"
-msgstr "Resultados de aprendizaje provisionales"
+msgid "Orientative outcomes"
+msgstr "Resultados de aprendizaje orientativos"
 
 #. module: ems
 #: model:ir.actions.report,print_report_name:ems.action_report_student_grades
@@ -57903,8 +57896,8 @@ msgstr "Todavía no hay notas publicadas."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_session__provisional_outcome_ids
-msgid "Outcomes whose grades are all provisional: every grade entered in them is marked as provisional."
-msgstr "RA con todas las notas provisionales: cualquier nota que se ponga en ellos se marca como provisional."
+msgid "Outcomes whose grades are all orientative: every grade entered in them is marked as orientative."
+msgstr "RA con todas las notas orientativas: cualquier nota que se ponga en ellos se marca como orientativa."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
@@ -57924,8 +57917,8 @@ msgstr "Anunciar la publicación de las notas"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
-msgid "* Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome."
-msgstr "* Nota provisional: todavía hay algo pendiente. - Aún no evaluado. ✓ Superado en una evaluación anterior. ↺ Nota de una evaluación anterior, no se ha vuelto a evaluar. CV: convalidado. Gris: el módulo no tiene este RA."
+msgid "* Orientative grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome."
+msgstr "* Nota orientativa: todavía hay algo pendiente. - Aún no evaluado. ✓ Superado en una evaluación anterior. ↺ Nota de una evaluación anterior, no se ha vuelto a evaluar. CV: convalidado. Gris: el módulo no tiene este RA."
 
 #. module: ems
 #: model:mail.template,body_html:ems.email_template_grades_published
@@ -59756,8 +59749,8 @@ msgstr "Notas guardadas. Falta el análisis de la evaluación"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_analysis.py:0
-msgid "Only the subject's teachers, the group's tutor or an administrator write the evaluation analysis, until the evaluation is finalised."
-msgstr "El análisis de la evaluación solo lo escriben el profesorado de la asignatura, el tutor del grupo o un administrador, hasta que la evaluación se finaliza."
+msgid "Only the subject's teachers, the group's tutor or an administrator write the evaluation analysis, until the evaluation is finalised and except while it is ready to publish."
+msgstr "El análisis de la evaluación solo lo escriben el profesorado de la asignatura, el tutor del grupo o un administrador, hasta que la evaluación se finaliza, y no mientras está lista para publicar."
 
 #. module: ems
 #. odoo-python
@@ -59831,13 +59824,13 @@ msgstr "Modificar la evaluación"
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_grade_session_state_wizard
-msgid "Modify evaluation wizard: state, provisional grades and claims period of the evaluation in progress of whole levels, studies or groups, or its deletion while unused."
-msgstr "Asistente para modificar la evaluación: estado, notas provisionales y plazo de reclamaciones de la evaluación en curso de niveles, estudios o grupos enteros, o su borrado mientras no se ha usado."
+msgid "Modify evaluation wizard: state, orientative grades and claims period of the evaluation in progress of whole levels, studies or groups, or its deletion while unused."
+msgstr "Asistente para modificar la evaluación: estado, notas orientativas y plazo de reclamaciones de la evaluación en curso de niveles, estudios o grupos enteros, o su borrado mientras no se ha usado."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_locked
-msgid "Whether this outcome was already passed (score >= 5, not provisional) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated."
-msgstr "Indica si este resultado ya se superó (nota >= 5, no provisional) en una evaluación anterior del mismo alumno, grupo y asignatura; un resultado superado no se puede volver a evaluar."
+msgid "Whether this outcome was already passed (score >= 5, not orientative) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated."
+msgstr "Indica si este resultado ya se superó (nota >= 5, no orientativa) en una evaluación anterior del mismo alumno, grupo y asignatura; un resultado superado no se puede volver a evaluar."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__can_delete
@@ -59871,13 +59864,13 @@ msgstr "Tiene sesiones publicadas"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__provisional
-msgid "Provisional grades"
-msgstr "Notas provisionales"
+msgid "Orientative grades"
+msgstr "Notas orientativas"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__provisional_warning
-msgid "Provisional grades given"
-msgstr "Notas provisionales puestas"
+msgid "Orientative grades given"
+msgstr "Notas orientativas puestas"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__provisional__allow
@@ -59914,14 +59907,14 @@ msgstr "El estado de una evaluación cambia para todo el grupo a la vez: %(group
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
-msgid "The claims period and the provisional grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\"."
-msgstr "El plazo de reclamaciones y las notas provisionales son los mismos para toda la evaluación de un grupo: %(groups)s dejaría otras asignaturas distintas. Usa «Modificar la evaluación»."
+msgid "The claims period and the orientative grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\"."
+msgstr "El plazo de reclamaciones y las notas orientativas son los mismos para toda la evaluación de un grupo: %(groups)s dejaría otras asignaturas distintas. Usa «Modificar la evaluación»."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "%(count)s provisional grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one."
-msgstr "Notas provisionales que pasarán a definitivas: %(count)s. Todavía se pueden cambiar en esta evaluación; las aprobadas quedarán bloqueadas en la siguiente."
+msgid "%(count)s orientative grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one."
+msgstr "Notas orientativas que pasarán a definitivas: %(count)s. Todavía se pueden cambiar en esta evaluación; las aprobadas quedarán bloqueadas en la siguiente."
 
 #. module: ems
 #. odoo-python
@@ -59932,8 +59925,8 @@ msgstr "Solo el jefe de estudios o un administrador pueden modificar una evaluac
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "There are provisional grades: confirm that they become definitive."
-msgstr "Hay notas provisionales: confirma que pasan a definitivas."
+msgid "There are orientative grades: confirm that they become definitive."
+msgstr "Hay notas orientativas: confirma que pasan a definitivas."
 
 #. module: ems
 #. odoo-python
@@ -60114,8 +60107,8 @@ msgstr "Sin evaluar"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
-msgid "Of which provisional"
-msgstr "De ellos, provisionales"
+msgid "Of which orientative"
+msgstr "De ellos, orientativas"
 
 #. module: ems
 #. odoo-javascript
@@ -60128,3 +60121,70 @@ msgstr "Convalidados"
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 msgid "Total students"
 msgstr "Total de alumnos"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__ready
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__ready
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
+msgid "Ready to publish"
+msgstr "Lista para publicar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "This evaluation session is ready to publish; only the Head of Studies (or an administrator) can edit the grades."
+msgstr "Esta sesión de evaluación está lista para publicar; solo el jefe de estudios (o un administrador) puede editar las notas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "This evaluation is ready to publish: only the Head of Studies (or an administrator) can change the comments for the family."
+msgstr "Esta evaluación está lista para publicar: solo el jefe de estudios (o un administrador) puede cambiar los comentarios para la familia."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_family_comment_frozen
+msgid "Family comments frozen"
+msgstr "Comentarios para la familia bloqueados"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
+msgid "<i class=\"fa fa-lock me-1\"/><span>Passed in a finalised evaluation: this grade will not change any more.</span>"
+msgstr "<i class=\"fa fa-lock me-1\"/><span>Superado en una evaluación finalizada: esta nota ya no cambiará.</span>"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session__can_override
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__can_override
+msgid "Can override the centre grade"
+msgstr "Puede sobrescribir la nota de centro"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session__can_override
+msgid "Whether the current user may type the centre grade over the one the outcomes give."
+msgstr "Si el usuario actual puede escribir la nota de centro por encima de la que dan los resultados de aprendizaje."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject_line.py:0
+msgid "Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."
+msgstr "Solo el jefe de estudios responsable de este profesor (mientras la evaluación está lista para publicar) o un administrador pueden sobrescribir la nota de centro."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__internal_is_provisional
+msgid "Internal orientative"
+msgstr "Nota de centro orientativa"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_subject_line__internal_is_provisional
+msgid "Whether some learning outcome behind the internal grade is not evaluated yet or has an orientative grade."
+msgstr "Si algún resultado de aprendizaje de la nota de centro aún no está evaluado o tiene una nota orientativa."
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__pending
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_result_state__pending
+msgid "Pending qualification"
+msgstr "Pendiente de calificar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "PQ"
+msgstr "PQ"

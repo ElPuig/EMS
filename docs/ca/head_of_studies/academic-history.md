@@ -25,11 +25,18 @@ Els cicles que un alumne/a va cursar amb un **currículum anterior** (els cicles
 - **Agrupar per curs + estudi:** resultats de cada cohort, any a any.
 - **Filtres de resultat acadèmic:** *Superat íntegrament*, *Superat parcialment*, *Repeteix curs*, *Baixa* — p. ex. quants alumnes d'un estudi van repetir en un curs determinat.
 - **Títol obtingut:** tot l'alumnat que va obtenir el títol en un curs.
-- **Finals pendents d'estada:** mòduls aprovats amb la nota final a l'espera de l'estada (EM) — la llista de treball de les estades pendents d'avaluar.
+- **Estada pendent:** mòduls amb l'estada (EM) per fer, o per repetir.
 
 ## Com llegir les notes
 
-- L'**estat del mòdul** (Superat / No superat) el decideixen **només els resultats d'aprenentatge**: una estada pendent o suspesa mai no suspèn un mòdul, només deixa la nota final buida fins que s'aprovi una nova estada.
+- L'estat d'un mòdul i la seva nota final segueixen el mateix criteri que Esfer@:
+  - **Falta algun RA per qualificar:** el mòdul és **No superat** i no té nota final.
+  - **Tots els RA qualificats i algun suspès:** **No superat**, amb la nota final (4 com a màxim), encara que l'estada estigui per fer.
+  - **Tots els RA aprovats i l'estada per fer:** **Pendent de qualificar (PQ)**, sense nota final.
+  - **Tots els RA aprovats i sense estada, o amb l'estada aprovada:** **Superat**, amb la nota final.
+  - **Estada suspesa:** **No superat** fins que es repeteix i s'aprova.
+
+  Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0. La columna **EM** també queda buida mentre l'estada no està qualificada.
 - Les **ponderacions** desades (interna/EM i per RA) són les vigents aquell curs: l'històric és autocontingut i conserva el seu significat encara que una programació posterior canviï els pesos.
 - El **resultat acadèmic** es proposa automàticament a partir de les notes i de la matrícula de destinació; secretaria/administració pot haver-lo ajustat a mà.
 - Un registre marcat com a **Curs actual** és d'un curs que encara no s'ha tancat: només conté les assignatures convalidades fins ara, sense resultat acadèmic. Els filtres **Curs actual** i **Cursos tancats** els separen a les consultes.

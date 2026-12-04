@@ -15,7 +15,7 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 3. [Navegar entre los alumnos](#navegar-entre-los-alumnos)
 4. [Seleccionar el grupo](#seleccionar-el-grupo)
 5. [Revisar y ajustar las calificaciones](#revisar-y-ajustar-las-calificaciones)
-6. [RA bloqueados y notas provisionales](#ra-bloqueados-y-notas-provisionales)
+6. [RA bloqueados y notas orientativas](#ra-bloqueados-y-notas-orientativas)
 7. [Aplicar los cambios](#aplicar-los-cambios)
 8. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
@@ -38,7 +38,7 @@ La vista muestra **un alumno cada vez** (foto y nombre en la parte superior) con
 - **Filas:** una asignatura por fila (por ejemplo, *MP 0225: Redes locales*).
 - **Columnas de RA:** **RA 1, RA 2… por posición**. Como cada asignatura tiene sus propios resultados de aprendizaje, las columnas son genéricas; pasa el ratón por encima de una celda para ver el acrónimo y el peso del RA. Las celdas **sombreadas con rayas** corresponden a asignaturas que **no tienen ese RA** y no se pueden editar.
 - **Empresa:** nota de prácticas en empresa (parte externa), cuando la asignatura la tiene.
-- **Sobr.**, **Centro**, **Final** y **Comentarios:** las columnas de resumen de la nota del módulo, igual que en la vista de profesores (véase [Cómo se calcula la nota](#cómo-se-calcula-la-nota)).
+- **Centro**, **Final** y **Comentarios:** las columnas de resumen de la nota del módulo, igual que en la vista de profesores (véase [Cómo se calcula la nota](#cómo-se-calcula-la-nota)).
 
 ![Vista de un alumno con todas sus asignaturas](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
@@ -84,16 +84,18 @@ En la imagen, **(1)** muestra una celda seleccionada para editar.
 
 > **Quién puede editar durante la junta:** cuando la evaluación está en estado **Junta de evaluación**, **solo el tutor** (y la administración) puede modificar las notas; el profesorado solo consulta. Es el momento de revisar y cerrar la calificación de cada alumno asignatura por asignatura. Puedes editar las notas de los alumnos que tutorizas en todas las asignaturas que aparecen, también las que se imparten en otro grupo.
 
+Después de la junta, el jefe de estudios pasa la evaluación a **Lista para publicar**: a partir de ahí ya no puedes cambiar notas, comentarios ni el comentario para las familias. Si hace falta una corrección, pídesela al jefe de estudios.
+
 ---
 
-## RA bloqueados y notas provisionales
+## RA bloqueados y notas orientativas
 
 Igual que en la vista de profesores:
 
 - **Colores:** **verde** (nota ≥ 5, aprobado), **rojo** (nota < 5, suspenso), **blanco** (sin informar).
 - **RA bloqueados:** un RA **ya aprobado con una nota definitiva en una evaluación anterior** aparece en **verde con un candado** y no se puede modificar.
-- **Nota del módulo provisional:** mientras queden RA por evaluar, la nota del centro se muestra **en cursiva y con un asterisco** (`*`); cambiará cuando se informen los RA que faltan. La nota final solo aparece cuando todos los RA están evaluados.
-- **Nota de un RA provisional:** escribe la nota seguida de `*` o `p` (por ejemplo `6*`) para marcarla como provisional; el alumno la ve con el asterisco en el portal. La ayuda que hay encima de la cuadrícula te lo recuerda, cuando la sesión permite notas provisionales.
+- **Nota del módulo orientativa:** mientras queden RA por evaluar o con nota orientativa, la nota del centro se muestra **en cursiva y con un asterisco** (`*`); cambiará cuando se informen los RA que faltan. La nota final solo aparece cuando todos los RA están evaluados, y lleva el mismo asterisco mientras alguno tenga nota orientativa.
+- **Nota de un RA orientativa:** se marca por **columna entera** (todos los alumnos del RA o ninguno), desde la cuadrícula de la sesión de la materia. El alumno la ve con el asterisco en el portal.
 
 ---
 
@@ -110,11 +112,11 @@ Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas
 
 ## Cómo se calcula la nota
 
-- **Nota del centro:** media ponderada de los RA **evaluados** según sus pesos (0–10). Si falta alguno, es **provisional**; si algún RA evaluado está suspenso, queda **limitada a 4**.
+- **Nota del centro:** media ponderada de los RA **evaluados** según sus pesos (0–10). Si falta alguno, es **orientativa**; si algún RA evaluado está suspenso, queda **limitada a 4**.
 - **Nota de prácticas en empresa:** se informa en la columna **Empresa**.
 - **Nota final:** combina la nota del centro y la de empresa según los porcentajes de la planificación. Para aprobar hay que **aprobar ambas partes**; si una está suspensa, la final queda limitada a 4.
 - **CV** (tras la nota): el módulo está convalidado para el alumno. Cuenta como aprobado con la nota de la convalidación y no necesita notas. **CV** solo: convalidado sin nota, aprobado pero sin contar para la media. Cuando se completa una convalidación, recibes un aviso (en el buzón de Odoo o por correo) con los módulos convalidados, solo informativo, y el alumno deja de cursar el módulo.
-- **Sobrescribir la nota del centro:** marcando la casilla **Sobr.** puedes fijar manualmente la nota del centro en lugar de dejar que se calcule a partir de los RA.
+- **La nota del centro no se puede escribir a mano:** sale siempre de los RA. Solo en un caso excepcional la sobrescribe el jefe de estudios o la administración.
 
 ---
 

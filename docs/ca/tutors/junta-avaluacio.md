@@ -15,7 +15,7 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 3. [Navegar entre els alumnes](#navegar-entre-els-alumnes)
 4. [Seleccionar el grup](#seleccionar-el-grup)
 5. [Revisar i ajustar les qualificacions](#revisar-i-ajustar-les-qualificacions)
-6. [RA bloquejats i notes provisionals](#ra-bloquejats-i-notes-provisionals)
+6. [RA bloquejats i notes orientatives](#ra-bloquejats-i-notes-orientatives)
 7. [Aplicar els canvis](#aplicar-els-canvis)
 8. [Com es calcula la nota](#com-es-calcula-la-nota)
 
@@ -38,7 +38,7 @@ La vista mostra **un alumne cada vegada** (foto i nom a la part superior) amb **
 - **Files:** una assignatura per fila (per exemple, *MP 0225: Xarxes locals*).
 - **Columnes de RA:** **RA 1, RA 2… per posició**. Com que cada assignatura té els seus propis resultats d'aprenentatge, les columnes són genèriques; passa el ratolí per sobre d'una cel·la per veure l'acrònim i el pes del RA. Les cel·les **ombrejades amb ratlles** corresponen a assignatures que **no tenen aquell RA** i no es poden editar.
 - **Empresa:** nota de pràctiques en empresa (part externa), quan l'assignatura en té.
-- **Sobr.**, **Centre**, **Final** i **Comentaris:** les columnes de resum de la nota del mòdul, igual que a la vista de professors (vegeu [Com es calcula la nota](#com-es-calcula-la-nota)).
+- **Centre**, **Final** i **Comentaris:** les columnes de resum de la nota del mòdul, igual que a la vista de professors (vegeu [Com es calcula la nota](#com-es-calcula-la-nota)).
 
 ![Vista d'un alumne amb totes les seves assignatures](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
@@ -84,16 +84,18 @@ A la imatge, **(1)** mostra una cel·la seleccionada per editar.
 
 > **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació**, **només el tutor** (i l'administració) pot modificar les notes; el professorat només consulta. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
 
+Després de la junta, el cap d'estudis passa l'avaluació a **A punt per publicar**: a partir d'aquí ja no pots canviar notes, comentaris ni el comentari per a les famílies. Si cal una correcció, demana-la al cap d'estudis.
+
 ---
 
-## RA bloquejats i notes provisionals
+## RA bloquejats i notes orientatives
 
 Igual que a la vista de professors:
 
 - **Colors:** **verd** (nota ≥ 5, aprovat), **vermell** (nota < 5, suspès), **blanc** (sense informar).
 - **RA bloquejats:** un RA **ja aprovat amb una nota definitiva en una avaluació anterior** apareix en **verd amb un cadenat** i no es pot modificar.
-- **Nota del mòdul provisional:** mentre quedin RA per avaluar, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`); canviarà quan s'informin els RA que falten. La nota final només apareix quan tots els RA estan avaluats.
-- **Nota d'un RA provisional:** escriu la nota seguida de `*` o `p` (per exemple `6*`) per marcar-la com a provisional; l'alumne la veu amb l'asterisc al portal. L'ajuda que hi ha a sobre de la graella t'ho recorda, quan la sessió permet notes provisionals.
+- **Nota del mòdul orientativa:** mentre quedin RA per avaluar o amb nota orientativa, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`); canviarà quan s'informin els RA que falten. La nota final només apareix quan tots els RA estan avaluats, i porta el mateix asterisc mentre algun tingui nota orientativa.
+- **Nota d'un RA orientativa:** es marca per **columna sencera** (tots els alumnes del RA o cap), des de la graella de la sessió de la matèria. L'alumne la veu amb l'asterisc al portal.
 
 ---
 
@@ -110,11 +112,11 @@ Els canvis es guarden en un **esborrany local** i no es desen fins que prems **A
 
 ## Com es calcula la nota
 
-- **Nota del centre:** mitjana ponderada dels RA **avaluats** segons els seus pesos (0–10). Si en falta algun, és **provisional**; si algun RA avaluat està suspès, queda **limitada a 4**.
+- **Nota del centre:** mitjana ponderada dels RA **avaluats** segons els seus pesos (0–10). Si en falta algun, és **orientativa**; si algun RA avaluat està suspès, queda **limitada a 4**.
 - **Nota de pràctiques en empresa:** s'informa a la columna **Empresa**.
 - **Nota final:** combina la nota del centre i la d'empresa segons els percentatges de la planificació. Per aprovar cal **aprovar totes dues parts**; si una està suspesa, la final queda limitada a 4.
 - **CV** (després de la nota): el mòdul està convalidat per a l'alumne. Compta com a aprovat amb la nota de la convalidació i no necessita notes. **CV** sol: convalidat sense nota, aprovat però sense comptar per a la mitjana. Quan es completa una convalidació, reps un avís (a la bústia de l'Odoo o per correu) amb els mòduls convalidats, només informatiu, i l'alumne deixa de cursar el mòdul.
-- **Sobreescriure la nota del centre:** marcant la casella **Sobr.** pots fixar manualment la nota del centre en lloc de deixar que es calculi a partir dels RA.
+- **La nota del centre no es pot escriure a mà:** surt sempre dels RA. Només en un cas excepcional la sobreescriu el cap d'estudis o l'administració.
 
 ---
 

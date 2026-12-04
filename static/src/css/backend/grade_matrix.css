@@ -226,8 +226,10 @@
     position: relative;
 }
 
+/* Font Awesome's "lock", which Odoo ships: an emoji depends on the viewer's own fonts (issue #923). */
 .o_grade_matrix td.o_grade_cell_locked::after {
-    content: "\1F512";
+    content: "\f023";
+    font-family: FontAwesome;
     position: absolute;
     top: 0;
     right: 1px;

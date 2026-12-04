@@ -36,7 +36,7 @@ Les sessions són a **Planificació i qualificació → Qualificacions → Avalu
 
 1. Obre **Crea sessions d'avaluació**.
 2. Tria el **Mode** i selecciona què vols obrir: **Per estudi**, **Per nivell** (tots els estudis d'un nivell) o **Per grup** (un o més grups, encara que siguin d'estudis o nivells diferents).
-3. Deixa marcada **Notes provisionals permeses** si el professorat pot marcar com a provisional la nota d'un resultat d'aprenentatge en aquesta avaluació.
+3. Deixa marcada **Notes orientatives permeses** si el professorat pot marcar com a orientativa la nota d'un resultat d'aprenentatge en aquesta avaluació.
 4. Revisa la **Proposta**: una línia per grup, amb les avaluacions **Ja creades** i, a **Avaluació**, la que es crearà. Si un grup no ha de crear-la ara, tria **No crear**.
 5. Prem **Crea sessions**. Fins aleshores no es crea res.
 
@@ -48,7 +48,7 @@ Com es fa la proposta:
 - Si uns grups de la selecció ja tenen una avaluació i d'altres no, es proposa als que els falta. Si tots la tenen, es proposa la següent.
 - Un grup té una avaluació o no la té: no es completa després amb més matèries.
 
-EMS crea una sessió per cada matèria del grup (sense les tutories): les que tenen alumnes matriculats i les del seu estudi que s'hi imparteixen, encara que no hi tingui ningú matriculat. Els grups sense cap alumne matriculat no surten a la proposta. La quarta avaluació és la **segona convocatòria**: les seves sessions només inclouen, per a cada mòdul, els alumnes que no l'han aprovat a l'avaluació contínua (la 1a, la 2a i la 3a avaluació) amb notes definitives (qui hi té alguna nota provisional també hi va), i un mòdul que no té pendent ningú no té sessió.
+EMS crea una sessió per cada matèria del grup (sense les tutories): les que tenen alumnes matriculats i les del seu estudi que s'hi imparteixen, encara que no hi tingui ningú matriculat. Els grups sense cap alumne matriculat no surten a la proposta. La quarta avaluació és la **segona convocatòria**: les seves sessions només inclouen, per a cada mòdul, els alumnes que no l'han aprovat a l'avaluació contínua (la 1a, la 2a i la 3a avaluació) amb notes definitives (qui hi té alguna nota orientativa també hi va), i un mòdul que no té pendent ningú no té sessió. Qui té tots els RA aprovats i només l'estada suspesa no hi va: ha de repetir l'estada, no avaluar-se de nou.
 
 En acabar, un missatge diu quants grups s'han creat i quants s'han deixat de banda, i tornes a la pantalla on eres, amb els teus filtres.
 
@@ -56,14 +56,14 @@ En acabar, un missatge diu quants grups s'han creat i quants s'han deixat de ban
 
 ## Modificar una avaluació
 
-L'**avaluació** d'un grup són totes les sessions d'una mateixa convocatòria. El seu estat, les notes provisionals i el termini de reclamacions es canvien per a tota l'avaluació alhora, mai matèria per matèria: a la fitxa de la sessió són només de lectura.
+L'**avaluació** d'un grup són totes les sessions d'una mateixa convocatòria. El seu estat, les notes orientatives i el termini de reclamacions es canvien per a tota l'avaluació alhora, mai matèria per matèria: a la fitxa de la sessió no es poden canviar, i el termini de reclamacions només hi surt un cop publicada l'avaluació.
 
 1. Obre **Modificar l'avaluació**.
 2. Tria el **Mode** (**Per estudi**, **Per nivell** o **Per grup**) i selecciona'ls.
 3. No cal triar l'avaluació: de cada grup es canvia la que té **en curs** (la primera sense finalitzar; si totes ho estan, l'última, per poder desfer la finalització). El requadre **Avaluacions afectades** les llista, grup per grup, amb l'estat on són.
 4. Canvia només el que calgui; tot el que deixis a **No ho canviïs** es queda com està:
    - **Estat destí**: només ofereix els estats als quals poden passar (un pas endavant o enrere).
-   - **Notes provisionals**: **Permet** o **No les permetis**. Si en prohibir-les ja n'hi ha de posades, un avís diu quantes són i cal marcar **Passa-les a definitives**. Es poden continuar canviant en aquesta avaluació; les aprovades queden bloquejades a la següent.
+   - **Notes orientatives**: **Permet** o **No les permetis**. Si en prohibir-les ja n'hi ha de posades, un avís diu quantes són i cal marcar **Passa-les a definitives**. Es poden continuar canviant en aquesta avaluació; les aprovades queden bloquejades a la següent.
    - **Reclamacions des de** i **Reclamacions fins a**: quan l'avaluació ja està publicada, per ampliar o canviar el termini.
 5. Prem **Aplica**. En acabar, un missatge diu quants grups han canviat i tornes a la pantalla on eres.
 
@@ -87,6 +87,7 @@ Quan ja s'ha fet servir, la casella no surt i el requadre diu per què, grup per
 |-------|-------------|
 | **Oberta** | El professorat de cada matèria i el tutor posen les notes. |
 | **Junta d'avaluació** | Només el tutor (i l'administració) pot modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
+| **A punt per publicar** | El professorat i el tutor ja no poden canviar res: ni notes, ni comentaris, ni l'anàlisi, ni el comentari del tutor per a les famílies. El cap d'estudis, la direcció i l'administració poden corregir les notes abans de publicar. L'alumnat encara no les veu. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
 | **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació sense resposta o alguna anàlisi pendent. |
 
@@ -107,6 +108,8 @@ Les anàlisis de les avaluacions passades es conserven en acabar el curs i es co
 ---
 
 ## Publicar les notes
+
+Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes a la graella de cada sessió (**Avaluació per grup i matèria**), amb **Aplica els canvis**. En aquest estat, i només per als professors que depenen de tu, la graella també té la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
 
 Quan l'estat destí és **Publicada**:
 

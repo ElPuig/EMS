@@ -17,7 +17,7 @@ This guide explains the **academic history**: a permanent, per-course summary of
 5. [Applying a grade review](#applying-a-grade-review)
 6. [Adding a previous record](#adding-a-previous-record)
 7. [Adding a previous curriculum record](#adding-a-previous-curriculum-record)
-8. [Finals pending the work placement](#finals-pending-the-work-placement)
+8. [Pending placements](#pending-placements)
 
 ---
 
@@ -26,12 +26,20 @@ This guide explains the **academic history**: a permanent, per-course summary of
 One record per **student and course**, with three levels:
 
 - **Course summary:** study, level, group, tutor and shift of that course, global attendance rate, number of attendance notifications sent to the family, academic result and whether the title was obtained that year.
-- **Subjects:** one line per subject taken, with the group it was taken in (for an ESO optative, the optative itself, e.g. *Mediació (2n ESO)*), the internal grade, the work placement (EM) grade, the final grade, the state (**Passed / Not passed**) and the frozen grading weights in force that course.
+- **Subjects:** one line per subject taken, with the group it was taken in (for an ESO optative, the optative itself, e.g. *Mediació (2n ESO)*), the internal grade, the work placement (EM) grade, the final grade, the state (**Passed / Not passed / Pending qualification**) and the frozen grading weights in force that course.
 - **Learning outcomes (RA):** inside each subject, the grade of every RA round by round, with its weight.
 
 > The history is a **copy, never recalculated**: the values are the ones the grades subsystem computed while the course was running, frozen with the weights of that year's teaching plan. Grades keep their meaning even if the plan changes in later years.
 
-The state of a subject depends **only on the RAs**: a student with every RA passed has **passed the subject**, even if the work placement is still pending — in that case only the **final grade** stays empty until the placement is graded. A failed placement is repeated; it never fails the subject.
+A module's state and final grade follow the same criteria as Esfer@:
+
+- **Some outcome not graded:** the module is **Not passed** and has no final grade.
+- **Every outcome graded and some failed:** **Not passed**, with the final grade (4 at most), even with the work placement still to be done.
+- **Every outcome passed and the placement still to be done:** **Pending qualification (PQ)**, with no final grade.
+- **Every outcome passed with no placement, or with it passed:** **Passed**, with the final grade.
+- **Failed placement:** **Not passed** until it is done again and passed.
+
+With no final grade the column is empty or reads **PQ**: never a 0. The **EM** column is also empty while the placement is not graded.
 
 ## When records are created
 
@@ -69,7 +77,7 @@ A grade review corrects the academic history of a course already closed. Secreta
 5. Read **Course result**: the proposed result is written on the record while **Update the course result** is ticked. Untick it to keep the current one.
 6. Write the **Resolution** and click **Apply review**.
 
-A subject is passed when every learning outcome is resolved at 5 or above. A subject whose work placement (EM) is not graded yet becomes passed with its final grade pending; grade the placement from the work placement screen. *Repeating* and *Withdrawn* are not proposed by a grade review: adjust them by hand on the record.
+A subject is passed when every learning outcome is resolved at 5 or above. A subject whose work placement (EM) is not graded yet reads **Pending qualification (PQ)**; grade the placement from the work placement screen. *Repeating* and *Withdrawn* are not proposed by a grade review: adjust them by hand on the record.
 
 ### Forcing the internal grade manually
 
@@ -110,7 +118,7 @@ Open the student's form and, in the **Actions** dropdown, click **Add a previous
 
 ### Afterwards
 
-If the certificate does not have a module's work placement (EM) grade yet, the module stays passed with its **final grade pending**, and the tutor of the student's current group grades it from the work placement screen.
+If the certificate does not have a module's work placement (EM) grade yet, the module reads **Pending qualification (PQ)**, and the tutor of the student's current group grades it from the work placement screen.
 
 ![Previous record created in the history, with the Previous record ribbon, the origin centre, the certificate and the modules](../../assets/secretary/academic-history-previous-record.png)
 
@@ -133,9 +141,9 @@ A cycle the student studied under a **previous curriculum** (the LOE cycles orga
 
 The record shows as one more line of the student's **Academic history** (**Studies** tab), with its years in the **Course** column and **Previous curriculum** ticked, and in the **Academic history** tab of the student's convalidation requests. Click the line to open it. **Planning and Grading → Grades → Previous curricula** lists all of them. A title obtained at this centre also shows the **Holds a title obtained at this centre** notice on the convalidation request. To correct a grade, the title or the notes later, open the record and edit it.
 
-## Finals pending the work placement
+## Pending placements
 
-Subjects passed whose final grade is waiting for the work placement (EM) show the **Final pending** mark. The **Finals pending placement** filter of the history list gives the work list of placements still to grade: when the placement is evaluated, the final grade of those archived subjects is completed with the frozen weights.
+Modules whose work placement (EM) is still to be done, or repeated after a failed one, show the **Placement pending** mark. The **Placement pending** filter of the history list gives the work list: when the placement is graded, the archived module's final grade and state are completed with the frozen weights.
 
 ---
 

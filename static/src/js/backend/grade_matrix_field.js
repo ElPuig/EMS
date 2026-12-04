@@ -156,7 +156,7 @@ export class GradeMatrixField extends Component {
         return { score: b ? b.score : 0, is_scored: b ? b.is_scored : false, is_provisional: b ? !!b.is_provisional : false };
     }
 
-    // Whether the session lets teachers mark an outcome's grade as provisional (issue #314).
+    // Whether the session lets teachers mark an outcome's column as provisional (issue #314).
     get allowProvisional() {
         return !!this.props.record.data.allow_provisional;
     }
@@ -182,8 +182,8 @@ export class GradeMatrixField extends Component {
         return cols;
     }
 
-    // A ticked outcome stays ticked until the teacher unticks it, and every grade entered in it is
-    // provisional, whatever was typed (the server enforces it too).
+    // A ticked outcome stays ticked until the teacher unticks it, and every grade of it is
+    // provisional (the server enforces it too).
     isColumnProvisional(col) {
         return !!this.buffer.provisionalCols[col.id];
     }
@@ -211,7 +211,7 @@ export class GradeMatrixField extends Component {
         return b ? !!b.is_locked : false;
     }
 
-    _cellSet(row, col, score, is_scored, is_provisional = false) {
+    _cellSet(row, col, score, is_scored) {
         if (this._cellLocked(row, col)) {
             return;  // a passed outcome from an earlier round is final
         }
@@ -226,7 +226,7 @@ export class GradeMatrixField extends Component {
             if (b) {
                 b.score = score;
                 b.is_scored = is_scored;
-                b.is_provisional = is_scored && (is_provisional || this.isColumnProvisional(col));
+                b.is_provisional = is_scored && this.isColumnProvisional(col);
             }
         }
         this.dirty.value = true;
@@ -377,7 +377,7 @@ export class GradeMatrixField extends Component {
     }
 
     cellTitle(row, col) {
-        return this._cellGet(row, col).is_provisional ? _t("Provisional grade") : "";
+        return this._cellGet(row, col).is_provisional ? _t("Orientative grade") : "";
     }
 
     cellClass(row, col, rowIndex, colIndex) {
@@ -408,15 +408,20 @@ export class GradeMatrixField extends Component {
         return this.dirty.value ? "o_grade_cell_stale" : "";
     }
 
+    // Issue #928: only who may override the centre grade sees the column and types over it.
+    get canOverride() {
+        return !this.props.readonly && this.props.record.data.can_override;
+    }
+
     isOverridden(row) {
         const b = this._subjectBuf(row);
         return b ? b.is_overridden : false;
     }
 
-    // A provisional grade: the internal grade is informed but not every outcome has been evaluated yet
-    // (an overridden grade is never provisional). Shown in italics with a trailing "*".
+    // A provisional centre grade: some outcome behind it is not evaluated yet or is provisional
+    // (issue #929, decided by the server). Shown in italics with a trailing "*".
     isProvisional(row) {
-        return !!(row.subject && row.subject.data.internal_is_scored && !row.subject.data.internal_is_complete);
+        return !!(row.subject && row.subject.data.internal_is_provisional);
     }
 
     provisionalMark(row) {
@@ -424,11 +429,11 @@ export class GradeMatrixField extends Component {
     }
 
     provisionalTitle(row) {
-        return this.isProvisional(row) ? _t("Provisional grade: some outcomes are still pending.") : "";
+        return this.isProvisional(row) ? _t("Orientative grade: some outcomes are still pending or orientative.") : "";
     }
 
     internalEditable(row) {
-        return !this.props.readonly && this.isOverridden(row);
+        return this.canOverride && this.isOverridden(row);
     }
 
     internalScore(row) {
@@ -528,7 +533,7 @@ export class GradeMatrixField extends Component {
         if (row.subject?.data.is_convalidated) {
             return { state: "passed" };
         }
-        return this._gradeStatus(row.subject?.data.final_score, this.hasFinal(row));
+        return this._gradeStatus(row.subject?.data.final_score, this.hasFinal(row), this.isProvisional(row));
     }
 
     _countColumn(rows, statusOf) {
@@ -585,7 +590,7 @@ export class GradeMatrixField extends Component {
             { key: "failed", label: _t("Students failed") },
             { key: "evaluated", label: _t("Students evaluated") },
             { key: "pending", label: _t("Students not evaluated") },
-            { key: "provisional", label: _t("Of which provisional"), onlyIfAny: true },
+            { key: "provisional", label: _t("Of which orientative"), onlyIfAny: true },
             { key: "convalidated", label: _t("Students convalidated"), onlyIfAny: true },
             { key: "total", label: _t("Total students") },
         ];
@@ -705,9 +710,9 @@ export class GradeMatrixField extends Component {
 
     _applyMany(entries) {
         for (const { row, col, raw } of entries) {
-            const changes = parseGradeInput(raw, this.allowProvisional);
+            const changes = parseGradeInput(raw);
             if (changes) {
-                this._cellSet(row, col, changes.score, changes.is_scored, changes.is_provisional);
+                this._cellSet(row, col, changes.score, changes.is_scored);
             }
         }
     }
@@ -766,8 +771,8 @@ export class GradeMatrixField extends Component {
         }
         this.edit.selectAll = initial === undefined;
         if (initial === undefined) {
-            const { score, is_scored, is_provisional } = row && col ? this._cellGet(row, col) : {};
-            initial = formatGradeInput(score, is_scored, is_provisional);
+            const { score, is_scored } = row && col ? this._cellGet(row, col) : {};
+            initial = formatGradeInput(score, is_scored);
         }
         this.edit.value = initial;
         this.edit.active = true;
@@ -997,9 +1002,8 @@ export class GradeMatrixField extends Component {
         const loaded = { outcomes: {}, subjects: {}, provisional: {} };
         for (const [id, before] of Object.entries(this._loaded.outcomes)) {
             const b = this.buffer.outcomes[id];
-            if (b && (b.score !== before.score || b.is_scored !== before.is_scored
-                    || b.is_provisional !== before.is_provisional)) {
-                outcomeVals[id] = { score: b.score, is_scored: b.is_scored, is_provisional: b.is_provisional };
+            if (b && (b.score !== before.score || b.is_scored !== before.is_scored)) {
+                outcomeVals[id] = { score: b.score, is_scored: b.is_scored };
                 loaded.outcomes[id] = before;
             }
         }

@@ -45,19 +45,18 @@
                                 <field name="teaching_teacher_ids" widget="many2many_avatar_employee" readonly="1" invisible="not id"/>
                             </group>
                         </group>
-                        <!-- The same for the whole evaluation of the group: set in "Create grade sessions" and
-                             "Modify evaluation" (issue #917). -->
-                        <group col="4">
+                        <!-- The same for the whole evaluation of the group: set in "Modify evaluation" when
+                             publishing (issue #916), so there is nothing to show before (issue #922). -->
+                        <group col="4" name="ems_claims_period" invisible="state not in ('published', 'final')">
                             <group>
                                 <field name="claim_date_from" readonly="1"/>
                             </group>
                             <group>
                                 <field name="claim_date_to" readonly="1"/>
                             </group>
-                            <group>
-                                <field name="allow_provisional" readonly="1"/>
-                            </group>
                         </group>
+                        <!-- Read by the grade matrix; set in "Create grade sessions" and "Modify evaluation". -->
+                        <field name="allow_provisional" invisible="1"/>
 
                         <!-- The subject grades are shown as extra columns inside the matrix widget, so this
                              field is only declared to make its records available to the widget. It is hidden

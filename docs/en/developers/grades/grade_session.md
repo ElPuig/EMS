@@ -240,7 +240,7 @@ Native list aggregates and `_read_group` were ruled out: the grid is a bespoke p
 
 | View | File | Notes |
 |------|------|-------|
-| List/Form | `views/planning_grading/grading/{list,form,search}.xml` | Session management (Head of Studies and admin: claims period and provisional switch, editable in bulk from the list) and the session's grade matrix (`grade_matrix` widget). |
+| List/Form | `views/planning_grading/grading/{list,form,search}.xml` | The sessions and each session's grade matrix (`grade_matrix` widget). The claims period is shown, read-only, only on published and finalised sessions (empty cells in the list otherwise); `allow_provisional` is not shown on the form (the matrix still reads it) and is an optional, hidden column of the list. Both are changed through "Modify evaluation". |
 | Tutors' view | OWL client action (`static/src/js/backend/grade_tutor_matrix.js`), backed by `apply_grade_changes` | One student at a time with every subject; covered by `static/tests/tours/grade_tutor_matrix_tour.js`. |
 | Bulk creation/state wizards | `views/planning_grading/grading/wizard.xml` | See below. |
 

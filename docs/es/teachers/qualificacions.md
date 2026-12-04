@@ -128,7 +128,7 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 
 ## Notas provisionales
 
-**Nota del módulo provisional.** Mientras **queden RA por evaluar**, la nota del centro se muestra **en cursiva y con un asterisco** (`*`): se ha calculado solo con los RA ya evaluados y puede cambiar cuando informes los que faltan. La nota final solo aparece cuando todos los RA están evaluados.
+**Nota del módulo provisional.** Mientras **queden RA por evaluar o con nota provisional**, la nota del centro se muestra **en cursiva y con un asterisco** (`*`): se ha calculado solo con los RA ya evaluados y puede cambiar cuando informes los que faltan. La nota final solo aparece cuando todos los RA están evaluados, y lleva el mismo asterisco mientras alguno sea provisional.
 
 **Nota de un RA provisional.** Puedes marcar como provisional la nota de un RA cuando aún espera algo (una entrega, una recuperación…); el alumno la ve con el asterisco en el portal:
 

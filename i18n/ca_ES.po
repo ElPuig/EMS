@@ -12324,8 +12324,8 @@ msgstr "Només els administradors poden arxivar o eliminar sessions d'avaluació
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0 code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
-msgid "Provisional grade: some outcomes are still pending."
-msgstr "Nota provisional: queden RA per avaluar."
+msgid "Provisional grade: some outcomes are still pending or provisional."
+msgstr "Nota provisional: encara hi ha resultats d'aprenentatge pendents o amb nota provisional."
 
 #. module: ems
 #. odoo-python
@@ -60133,3 +60133,13 @@ msgstr "Si l'usuari actual pot escriure la nota de centre per sobre de la que do
 #: code:addons/ems/models/grades/grade_subject_line.py:0
 msgid "Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."
 msgstr "Només el cap d'estudis responsable d'aquest professor (mentre l'avaluació està a punt per publicar) o un administrador poden sobreescriure la nota de centre."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__internal_is_provisional
+msgid "Internal provisional"
+msgstr "Nota de centre provisional"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_subject_line__internal_is_provisional
+msgid "Whether some learning outcome behind the internal grade is not evaluated yet or has a provisional grade."
+msgstr "Si algun resultat d'aprenentatge de la nota de centre encara no està avaluat o té una nota provisional."

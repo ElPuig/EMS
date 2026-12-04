@@ -128,7 +128,7 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 
 ## Notes provisionals
 
-**Nota del mòdul provisional.** Mentre **quedin RA per avaluar**, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`): s'ha calculat només amb els RA ja avaluats i pot canviar quan informis els que falten. La nota final només apareix quan tots els RA estan avaluats.
+**Nota del mòdul provisional.** Mentre **quedin RA per avaluar o amb nota provisional**, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`): s'ha calculat només amb els RA ja avaluats i pot canviar quan informis els que falten. La nota final només apareix quan tots els RA estan avaluats, i porta el mateix asterisc mentre algun sigui provisional.
 
 **Nota d'un RA provisional.** Pots marcar com a provisional la nota d'un RA quan encara espera alguna cosa (un lliurament, una recuperació…); l'alumne la veu amb l'asterisc al portal:
 

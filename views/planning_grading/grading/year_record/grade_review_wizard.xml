@@ -78,7 +78,7 @@
                                     <field name="preview_internal_grade"/>
                                 </group>
                                 <group>
-                                    <field name="preview_final_grade"/>
+                                    <field name="preview_final_grade" invisible="not preview_has_final"/>
                                 </group>
                             </group>
                             <group col="2">

@@ -511,3 +511,62 @@ class TestYearRecord(TransactionCase):
         record = self._generate(student)
         with self.assertRaises(AccessError):
             record.with_user(self.tutor_user).write({'academic_result': 'full'})
+
+    # --- a module without a final grade (issue #933) --------------------------
+
+    def _history_subject(self, scores, external_weight=10.0, **vals):
+        """An archived module whose outcomes carry `scores` (None: not graded)."""
+        student = self._student('Pending Grade Student')
+        record = self.env['ems.student.year_record'].create({
+            'student_id': student.id, 'course_id': self.current_course.id})
+        graded = [score for score in scores if score is not None]
+        passed = len(graded) == len(scores) and all(score >= 5 for score in graded)
+        internal = int(sum(graded) / len(graded) + 0.5) if graded else 0
+        if graded and not passed:
+            internal = min(internal, 4)
+        return self.env['ems.student.year_record.subject'].create(dict({
+            'record_id': record.id, 'subject_name': 'Pending Grade Subject',
+            'internal_weight': 100.0 - external_weight, 'external_weight': external_weight,
+            'internal_grade': internal, 'state': 'passed' if passed else 'failed',
+            'outcome_record_ids': [(0, 0, {
+                'outcome_name': f'RA{index}', 'weight': 100.0 / len(scores),
+                'final_score': score or 0, 'final_is_scored': score is not None,
+            }) for index, score in enumerate(scores, 1)],
+        }, **vals))
+
+    def _display(self, subject_record):
+        record = subject_record.with_context(lang='en_US')
+        return record.result_state, record.final_display
+
+    def test_display_placement_pending_reads_pq(self):
+        self.assertEqual(self._display(self._history_subject([7, 8])), ('pending', 'PQ'))
+
+    def test_display_incomplete_stays_not_passed_without_grade(self):
+        self.assertEqual(self._display(self._history_subject([7, None])), ('failed', ''))
+
+    def test_display_final_grade(self):
+        subject_record = self._history_subject([4, 4], final_grade=4, has_final=True)
+        self.assertEqual(self._display(subject_record), ('failed', '4'))
+
+    def test_incomplete_module_gets_no_final_from_the_placement(self):
+        subject_record = self._history_subject([3, None])
+        subject_record.apply_external_grade(8)
+        self.assertFalse(subject_record.has_final)
+        self.assertEqual(subject_record.state, 'failed')
+
+    def test_incomplete_module_gets_no_final_when_recomputed(self):
+        subject_record = self._history_subject([3, None])
+        subject_record._recompute_from_outcomes()
+        self.assertFalse(subject_record.has_final)
+
+    def test_complete_failed_module_is_final_with_the_placement_pending(self):
+        subject_record = self._history_subject([3, 4])
+        subject_record._recompute_from_outcomes()
+        self.assertEqual(self._display(subject_record), ('failed', '4'))
+        self.assertTrue(subject_record.final_pending)
+
+    def test_incomplete_module_gets_no_final_when_a_convalidation_is_revoked(self):
+        subject_record = self._history_subject([3, None], external_weight=0.0)
+        subject_record._ems_set_convalidated(True, 6)
+        subject_record._ems_set_convalidated(False)
+        self.assertFalse(subject_record.has_final)

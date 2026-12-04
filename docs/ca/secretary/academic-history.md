@@ -26,12 +26,20 @@ Aquesta guia explica l'**històric acadèmic**: un resum permanent per curs de c
 Un registre per **alumne/a i curs**, amb tres nivells:
 
 - **Resum del curs:** estudi, nivell, grup, tutor/a i torn d'aquell curs, percentatge global d'assistència, nombre de notificacions d'assistència enviades a la família, resultat acadèmic i si va obtenir el títol aquell any.
-- **Mòduls:** una línia per mòdul cursat, amb el grup on es va cursar (per a una optativa d'ESO, la mateixa optativa, p. ex. *Mediació (2n ESO)*), la nota interna, la nota de l'estada (EM), la nota final, l'estat (**Superat / No superat**) i les ponderacions congelades vigents aquell curs.
+- **Mòduls:** una línia per mòdul cursat, amb el grup on es va cursar (per a una optativa d'ESO, la mateixa optativa, p. ex. *Mediació (2n ESO)*), la nota interna, la nota de l'estada (EM), la nota final, l'estat (**Superat / No superat / Pendent de qualificar**) i les ponderacions congelades vigents aquell curs.
 - **Resultats d'aprenentatge (RA):** dins de cada mòdul, la nota de cada RA convocatòria a convocatòria, amb el seu pes.
 
 > L'històric és una **còpia, mai no es recalcula**: els valors són els que el subsistema de notes va calcular durant el curs, congelats amb les ponderacions de la programació d'aquell any. Les notes conserven el seu significat encara que la programació canviï en anys posteriors.
 
-L'estat d'un mòdul depèn dels RA **i** de l'estada: està superat amb tots els RA aprovats i l'estada no suspesa (una estada pendent no el suspèn, però deixa la nota final buida). Una estada suspesa deixa el mòdul **no superat** fins que es repeteix i s'aprova.
+L'estat d'un mòdul i la seva nota final segueixen el mateix criteri que Esfer@:
+
+- **Falta algun RA per qualificar:** el mòdul és **No superat** i no té nota final.
+- **Tots els RA qualificats i algun suspès:** **No superat**, amb la nota final (4 com a màxim), encara que l'estada estigui per fer.
+- **Tots els RA aprovats i l'estada per fer:** **Pendent de qualificar (PQ)**, sense nota final.
+- **Tots els RA aprovats i sense estada, o amb l'estada aprovada:** **Superat**, amb la nota final.
+- **Estada suspesa:** **No superat** fins que es repeteix i s'aprova.
+
+Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0.
 
 ## Quan es creen els registres
 
@@ -69,7 +77,7 @@ Una revisió de qualificacions corregeix l'històric acadèmic d'un curs ja tanc
 5. Llegiu **Resultat del curs**: el resultat proposat s'escriu al registre mentre **Actualitza el resultat del curs** estigui marcat. Desmarqueu-lo per conservar l'actual.
 6. Escriviu la **Resolució** i feu clic a **Aplica la revisió**.
 
-Un mòdul queda superat quan tots els resultats d'aprenentatge es resolen amb 5 o més. Un mòdul amb l'estada (EM) encara sense qualificar queda superat amb la nota final pendent; qualifiqueu l'estada des de la pantalla d'estada. *Repeteix curs* i *Baixa* no els proposa una revisió de qualificacions: ajusteu-los a mà al registre.
+Un mòdul queda superat quan tots els resultats d'aprenentatge es resolen amb 5 o més. Un mòdul amb l'estada (EM) encara sense qualificar queda **Pendent de qualificar (PQ)**; qualifiqueu l'estada des de la pantalla d'estada. *Repeteix curs* i *Baixa* no els proposa una revisió de qualificacions: ajusteu-los a mà al registre.
 
 ### Forçar la nota del centre manualment
 
@@ -110,7 +118,7 @@ Obriu la fitxa de l'alumne/a i, al desplegable **Accions**, feu clic a **Afegeix
 
 ### Després
 
-Si el certificat encara no té la nota de l'estada (EM) d'un mòdul, el mòdul queda superat amb la **nota final pendent** i el tutor/a del grup actual de l'alumne/a la qualifica des de la pantalla d'estada.
+Si el certificat encara no té la nota de l'estada (EM) d'un mòdul, el mòdul queda **Pendent de qualificar (PQ)** i el tutor/a del grup actual de l'alumne/a la qualifica des de la pantalla d'estada.
 
 ![Expedient anterior creat a l'històric, amb la cinta Expedient anterior, el centre de procedència, el certificat i els mòduls](../../assets/secretary/academic-history-previous-record.png)
 

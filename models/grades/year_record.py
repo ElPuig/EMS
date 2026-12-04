@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 # What registering a title does to the student (issue #635), shared by the title wizards.
@@ -561,6 +561,16 @@ class EmsStudentYearRecordSubject(models.Model):
         ('failed', 'Not passed'),
         ('passed', 'Passed'),
     ])
+    # What the history shows of the two fields above, as Esfera does (issue #933): never a 0 for a
+    # final grade that does not exist, and "pending qualification" (PQ) for a module passed at the
+    # centre whose work placement is still to be done. 'state' itself keeps saying passed: the
+    # course result and the grade reviews count the outcomes.
+    result_state = fields.Selection(string="Status", selection=[
+        ('failed', 'Not passed'),
+        ('passed', 'Passed'),
+        ('pending', 'Pending qualification'),
+    ], compute='_compute_result_display')
+    final_display = fields.Char(string="Final", compute='_compute_result_display')
     final_pending = fields.Boolean(string="Placement pending", compute='_compute_final_pending',
                                    store=True,
                                    help="The work placement (EM) is still to be done, or done again after a failed one.")
@@ -604,6 +614,35 @@ class EmsStudentYearRecordSubject(models.Model):
                 subject_record.external_weight > 0
                 and not subject_record.is_convalidated
                 and not (subject_record.external_is_scored and subject_record.external_grade >= 5))
+
+    @api.depends('state', 'final_grade', 'has_final', 'is_convalidated', 'convalidation_grade')
+    def _compute_result_display(self):
+        for subject_record in self:
+            result_state = subject_record.state
+            final = str(subject_record.final_grade) if subject_record.has_final else ""
+            if subject_record.is_convalidated:
+                # Convalidated without a grade: there is none to show.
+                final = final if subject_record.convalidation_grade else ""
+            elif result_state == 'passed' and not subject_record.has_final:
+                result_state, final = 'pending', _("PQ")
+            subject_record.result_state = result_state
+            subject_record.final_display = final
+
+    def _ems_internal_complete(self):
+        """Whether the centre part is closed: every outcome graded, or a grade set by hand. A record
+        with no outcomes (imported, recognised) only has its internal grade."""
+        self.ensure_one()
+        return self.is_overridden or all(self.outcome_record_ids.mapped('final_is_scored'))
+
+    @api.model
+    def _ems_final(self, internal_grade, internal_complete, external_grade, external_is_scored,
+                   internal_weight, external_weight):
+        """(final grade, has final) of an archived subject: none while an outcome is not graded, as
+        in the live evaluations; otherwise the grades model's own formula."""
+        if not internal_complete:
+            return 0, False
+        return self.env['ems.grade_subject_line']._final_from_parts(
+            internal_grade, True, external_grade, external_is_scored, internal_weight, external_weight)
 
     @api.model
     def _ems_state(self, outcomes_passed, external_grade, external_is_scored, external_weight):
@@ -665,8 +704,9 @@ class EmsStudentYearRecordSubject(models.Model):
             state = self._ems_state(
                 bool(outcomes) and subject_record._ems_outcomes_passed(), subject_record.external_grade,
                 subject_record.external_is_scored, subject_record.external_weight)
-            final_grade, has_final = self.env['ems.grade_subject_line']._final_from_parts(
-                subject_record.internal_grade, bool(outcomes.filtered('final_is_scored')),
+            # No outcomes here: the module only ever existed as a convalidation.
+            final_grade, has_final = self._ems_final(
+                subject_record.internal_grade, bool(outcomes) and subject_record._ems_internal_complete(),
                 subject_record.external_grade, subject_record.external_is_scored,
                 subject_record.internal_weight, subject_record.external_weight)
             subject_record.write({
@@ -720,9 +760,9 @@ class EmsStudentYearRecordSubject(models.Model):
             outcome_count and len(scored_outcomes) == outcome_count
             and all(score >= 5 for score, _weight in scored_outcomes),
             external_grade, external_is_scored, external_weight)
-        final_grade, has_final = GradeSubjectLine._final_from_parts(
-            internal_grade, bool(scored_outcomes), external_grade, external_is_scored,
-            internal_weight, external_weight)
+        final_grade, has_final = self._ems_final(
+            internal_grade, bool(outcome_count) and len(scored_outcomes) == outcome_count,
+            external_grade, external_is_scored, internal_weight, external_weight)
         return {
             'internal_grade': internal_grade,
             'is_overridden': False,
@@ -752,10 +792,8 @@ class EmsStudentYearRecordSubject(models.Model):
         grading wizard), completing its final grade with the weights frozen in the record.
         A failed placement fails the subject until it is done again and passed (issue #927)."""
         for subject_record in self:
-            # The internal part of an archived subject is always informed (the record is a
-            # copy of the last round). The formula is the grades model's own, not a rewrite.
-            final_grade, has_final = self.env['ems.grade_subject_line']._final_from_parts(
-                subject_record.internal_grade, True, score, True,
+            final_grade, has_final = self._ems_final(
+                subject_record.internal_grade, subject_record._ems_internal_complete(), score, True,
                 subject_record.internal_weight, subject_record.external_weight)
             subject_record.write({
                 'external_grade': score,

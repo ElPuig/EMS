@@ -23,7 +23,15 @@ Los registros están ordenados **por estudio y curso**, de modo que puede leer c
 - **Resultado académico:** *Superado íntegramente*, *Superado parcialmente* (promociona arrastrando algún módulo), *Repite curso* o *Baja*.
 - **Decisión de la junta:** lo que decidió la última junta de evaluación del alumno (la de la segunda convocatoria, o la de la 3.ª evaluación: *Promociona*, *Titula* o *Repite*), cuando lo registró en el acta.
 - **Título obtenido:** marcado cuando el alumno/a obtuvo el título ese curso.
-- El estado de un módulo depende de los RA **y** de las prácticas: está superado con todos los RA aprobados y las prácticas no suspendidas (unas prácticas pendientes no lo suspenden, pero dejan la nota final vacía). Unas prácticas suspendidas dejan el módulo **no superado** hasta que se repiten y se aprueban.
+- El estado de un módulo y su nota final siguen el mismo criterio que Esfer@:
+
+- **Falta algún RA por calificar:** el módulo es **No superado** y no tiene nota final.
+- **Todos los RA calificados y alguno suspendido:** **No superado**, con la nota final (4 como máximo), aunque las prácticas estén por hacer.
+- **Todos los RA aprobados y las prácticas por hacer:** **Pendiente de calificar (PQ)**, sin nota final.
+- **Todos los RA aprobados y sin prácticas, o con las prácticas aprobadas:** **Superado**, con la nota final.
+- **Prácticas suspendidas:** **No superado** hasta que se repiten y se aprueban.
+
+Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0.
 - **Columnas de convocatoria:** cada RA muestra la nota vigente en cada convocatoria; la nota resuelta es la de la última convocatoria en que se evaluó.
 - **Ponderaciones congeladas:** las ponderaciones (interna/EM y por RA) son las vigentes ese curso, guardadas con el registro — el histórico sigue siendo válido aunque la programación cambie más adelante.
 

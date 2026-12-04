@@ -29,7 +29,14 @@ Cycles a student studied under a **previous curriculum** (the LOE cycles by unit
 
 ## How to read the grades
 
-- A module's state depends on its outcomes **and** the work placement: it is passed with every outcome passed and the placement not failed (a pending placement does not fail it, but leaves the final grade empty). A failed placement leaves the module **not passed** until it is done again and passed.
+- A module's state and final grade follow the same criteria as Esfer@:
+  - **Some outcome not graded:** the module is **Not passed** and has no final grade.
+  - **Every outcome graded and some failed:** **Not passed**, with the final grade (4 at most), even with the work placement still to be done.
+  - **Every outcome passed and the placement still to be done:** **Pending qualification (PQ)**, with no final grade.
+  - **Every outcome passed with no placement, or with it passed:** **Passed**, with the final grade.
+  - **Failed placement:** **Not passed** until it is done again and passed.
+
+  With no final grade the column is empty or reads **PQ**: never a 0.
 - The stored **weights** (internal/EM and per RA) are the ones in force that course: the history is self-contained and keeps its meaning even if a later teaching plan changes the weights.
 - The **academic result** is proposed automatically from grades and the destination enrollment; secretariat/administrators may have adjusted it by hand.
 - A record marked **Current course** belongs to a course not closed yet: it only holds the subjects convalidated so far, with no academic result. The **Current course** and **Closed courses** filters tell them apart in queries.

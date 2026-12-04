@@ -29,7 +29,14 @@ Los ciclos que un alumno/a cursó con un **plan de estudios anterior** (los cicl
 
 ## Cómo leer las notas
 
-- El estado de un módulo depende de los RA **y** de las prácticas: está superado con todos los RA aprobados y las prácticas no suspendidas (unas prácticas pendientes no lo suspenden, pero dejan la nota final vacía). Unas prácticas suspendidas dejan el módulo **no superado** hasta que se repiten y se aprueban.
+- El estado de un módulo y su nota final siguen el mismo criterio que Esfer@:
+  - **Falta algún RA por calificar:** el módulo es **No superado** y no tiene nota final.
+  - **Todos los RA calificados y alguno suspendido:** **No superado**, con la nota final (4 como máximo), aunque las prácticas estén por hacer.
+  - **Todos los RA aprobados y las prácticas por hacer:** **Pendiente de calificar (PQ)**, sin nota final.
+  - **Todos los RA aprobados y sin prácticas, o con las prácticas aprobadas:** **Superado**, con la nota final.
+  - **Prácticas suspendidas:** **No superado** hasta que se repiten y se aprueban.
+
+  Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0.
 - Las **ponderaciones** guardadas (interna/EM y por RA) son las vigentes ese curso: el histórico es autocontenido y conserva su significado aunque una programación posterior cambie los pesos.
 - El **resultado académico** se propone automáticamente a partir de las notas y de la matrícula de destino; secretaría/administración puede haberlo ajustado a mano.
 - Un registro marcado como **Curso actual** es de un curso que todavía no se ha cerrado: solo contiene las asignaturas convalidadas hasta ahora, sin resultado académico. Los filtros **Curso actual** y **Cursos cerrados** los separan en las consultas.

@@ -136,3 +136,15 @@ class TestGradeMatrixTour(HttpCase):
         self._prepare_stats()
         self.grade_session.planning_id.write({'internal_ponderation': 100.0, 'external_ponderation': 0.0})
         self.start_tour("/odoo", "ems_grade_matrix_stats_no_external", login="tour_teacher_grade_stats")
+
+    def test_grade_matrix_locked_tour(self):
+        """Issue #923: an outcome passed in an earlier evaluation is marked with a padlock drawn with
+        Odoo's own icon font, not an emoji the viewer's system may not have."""
+        self._prepare_stats()
+        self.grade_session.state = 'final'
+        session = self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2',
+            'teacher_id': self.teacher_employee.id,
+        })
+        session.fill_students()
+        self.start_tour("/odoo", "ems_grade_matrix_locked", login="tour_teacher_grade_stats")

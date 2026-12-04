@@ -210,3 +210,32 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
         },
     ],
 });
+
+// Issue #923: the padlock is a Font Awesome glyph. The list groups by evaluation, then group: the
+// second group header of the grid is the second evaluation's.
+registry.category("web_tour.tours").add("ems_grade_matrix_locked", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        {
+            trigger: ".o_list_view tbody tr:nth-child(4) .o_group_name",
+            content: "Expand the second evaluation's group",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view .o_data_row td[name='subject_id']",
+            content: "Open the second evaluation's session",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix td.o_grade_cell_locked",
+            content: "A passed outcome is locked, its padlock drawn with the icon font",
+            run() {
+                const { content, fontFamily } = window.getComputedStyle(this.anchor, "::after");
+                if (!fontFamily.includes("FontAwesome") || content !== '"\uf023"') {
+                    console.error(`Locked cell padlock: ${content} in ${fontFamily}`);
+                }
+            },
+        },
+    ],
+});

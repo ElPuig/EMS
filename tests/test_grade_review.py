@@ -248,6 +248,19 @@ class TestGradeReview(TransactionCase):
         self.assertEqual(subject_record.state, 'failed')
         self.assertFalse(subject_record.has_final)
 
+    def test_a_pending_placement_reads_pending_in_the_preview_and_the_log(self):
+        record = self._record()
+        subject_record = self._failed_subject(record)
+        subject_record.write({'internal_weight': 90.0, 'external_weight': 10.0})
+        form = self._form(record)
+        form.subject_record_id = subject_record
+        self._pass_failing_outcomes(form)
+        wizard = form.save()
+        self.assertEqual(wizard.preview_result_state, 'pending')
+        wizard.action_apply()
+        self.assertEqual(subject_record.result_state, 'pending')
+        self.assertIn('Pending qualification', record.student_id.message_ids[0].body)
+
     # --- forcing "Nota del centre" (issue #503) -------------------------------
 
     def test_override_forces_internal_grade_and_recomputes_final(self):

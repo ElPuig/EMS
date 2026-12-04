@@ -86,7 +86,7 @@ registry.category("web_tour.tours").add("ems_grade_review", {
         {
             // The preview is computed from the very same helper that writes the record, so a
             // wrong preview here is a wrong write.
-            trigger: ".modal div[name='preview_state'] .badge:contains('Passed')",
+            trigger: ".modal div[name='preview_result_state'] .badge:contains('Passed')",
             content: "The preview already shows the subject as passed",
         },
         {

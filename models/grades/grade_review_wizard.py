@@ -6,6 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..shared import base
+from .year_record import RESULT_STATES
 
 # A grade review is a formal resolution signed once the academic file of a course is already
 # closed: the frozen history (ems.student.year_record) is by then the only surviving trace of
@@ -82,6 +83,7 @@ class EmsGradeReviewWizard(models.TransientModel):
         ('failed', 'Not passed'),
         ('passed', 'Passed'),
     ])
+    preview_result_state = fields.Selection(string="Status", selection=RESULT_STATES, compute='_compute_preview')
     preview_final_grade = fields.Integer(string="Final grade", compute='_compute_preview')
     preview_has_final = fields.Boolean(string="Has final", compute='_compute_preview')
     current_result = fields.Selection(string="Current course result",
@@ -152,6 +154,7 @@ class EmsGradeReviewWizard(models.TransientModel):
     def _compute_preview(self):
         for wizard in self:
             wizard.preview_state = False
+            wizard.preview_result_state = False
             wizard.preview_final_grade = 0
             wizard.preview_has_final = False
             wizard.proposed_result = wizard.record_id.academic_result
@@ -177,6 +180,8 @@ class EmsGradeReviewWizard(models.TransientModel):
                 wizard.preview_internal_grade, complete,
                 wizard.subject_record_id.external_grade, wizard.subject_record_id.external_is_scored,
                 wizard.internal_weight, wizard.external_weight)
+            wizard.preview_result_state = self.env['ems.student.year_record.subject']._ems_result_state(
+                wizard.preview_state, wizard.preview_has_final)
             others = wizard.record_id.subject_record_ids - wizard.subject_record_id
             wizard.proposed_result = wizard._result_after(others, values['state'])
 
@@ -387,13 +392,13 @@ class EmsGradeReviewWizard(models.TransientModel):
                                                          'final_is_scored': line.is_scored})
         if not changes and self.preview_internal_grade == self.preview_internal_grade_calculated:
             raise UserError(_("The review does not change any learning outcome grade."))
-        previous_state = self.subject_record_id.state
+        previous_state = self.subject_record_id.result_state
         self._history(self.subject_record_id)._recompute_from_outcomes()
         override_message = self._apply_internal_grade_override(self._history(self.subject_record_id))
         changes.append(_("%(subject)s: %(previous)s → %(new)s (grade %(grade)s)",
                          subject=self.subject_record_id.subject_name,
                          previous=self._state_label(previous_state),
-                         new=self._state_label(self.subject_record_id.state),
+                         new=self._state_label(self.subject_record_id.result_state),
                          grade=self.subject_record_id.internal_grade))
         if override_message:
             changes.append(override_message)
@@ -422,7 +427,7 @@ class EmsGradeReviewWizard(models.TransientModel):
         override_message = self._apply_internal_grade_override(subject_record)
         result = [_("Subject added: %(subject)s (%(state)s, grade %(grade)s)",
                   subject=subject_record.subject_name,
-                  state=self._state_label(subject_record.state),
+                  state=self._state_label(subject_record.result_state),
                   grade=subject_record.internal_grade)]
         if override_message:
             result.append(override_message)
@@ -471,7 +476,7 @@ class EmsGradeReviewWizard(models.TransientModel):
         return dict(self.env[model].fields_get([field_name])[field_name]['selection']).get(value, "")
 
     def _state_label(self, state):
-        return self._selection_label('ems.student.year_record.subject', 'state', state)
+        return self._selection_label('ems.student.year_record.subject', 'result_state', state)
 
     def _result_label(self, result):
         return self._selection_label('ems.student.year_record', 'academic_result', result)

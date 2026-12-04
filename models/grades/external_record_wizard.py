@@ -369,8 +369,8 @@ class EmsExternalRecordWizard(models.TransientModel):
             subject_record._force_internal_grade(module.score)
         return _("%(subject)s: %(state)s, grade %(grade)s",
                  subject=subject_record.subject_name,
-                 state=dict(subject_record._fields['state']._description_selection(self.env)).get(
-                     subject_record.state),
+                 state=dict(subject_record._fields['result_state']._description_selection(self.env)).get(
+                     subject_record.result_state),
                  grade=subject_record.internal_grade)
 
     def _create_recognized_subject(self, record, line):

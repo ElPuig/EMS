@@ -9585,6 +9585,7 @@ msgstr "Estado / Provincia"
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__status_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__result_state
+#: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__preview_result_state
 msgid "Status"
 msgstr "Estado"
 
@@ -14284,6 +14285,7 @@ msgstr "Superado parcialmente"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__state__passed
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__passed
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_result_state__passed
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_state__passed
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record_line__is_passed
 msgid "Passed"
@@ -14411,6 +14413,7 @@ msgstr "Registro de curso"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__state__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__failed
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_result_state__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_state__failed
 msgid "Not passed"
 msgstr "No superado"
@@ -60176,6 +60179,7 @@ msgid "Whether some learning outcome behind the internal grade is not evaluated 
 msgstr "Si algún resultado de aprendizaje de la nota de centro aún no está evaluado o tiene una nota orientativa."
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__pending
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_result_state__pending
 msgid "Pending qualification"
 msgstr "Pendiente de calificar"
 

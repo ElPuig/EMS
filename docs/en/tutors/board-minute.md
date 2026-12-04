@@ -105,6 +105,8 @@ The decision of the student's last board (the second sitting's, or the 3rd evalu
 
 The **Tutor's comment for the family** appears in the portal, under that evaluation's grades table (and in the grades' PDF), once the evaluation's grades are **published**. Nothing else of the minute is shown to them.
 
+Write it before the evaluation moves to **Ready to publish**: from then on only the Head of Studies can change it. You can keep completing the rest of the minute.
+
 ---
 
 [← Back to the tutors index](index.md)

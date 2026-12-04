@@ -191,6 +191,7 @@ Cada sessió d'avaluació té un **estat** que determina qui la pot editar:
 |-------|----------------|
 | **Oberta** | El professorat de la matèria i el tutor del grup poden introduir i modificar notes. |
 | **Junta d'avaluació** | Només el **tutor** (i l'administració) pot editar; el professorat només consulta. |
+| **A punt per publicar** | Ni el professorat ni el tutor poden canviar res (notes, comentaris o anàlisi); només el cap d'estudis, la direcció i l'administració corregeixen notes. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot editar l'**administració**. |
 | **Finalitzada** | Només l'**administració**. |
 

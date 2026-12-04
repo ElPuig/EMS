@@ -56,7 +56,7 @@ When it ends, a message says how many groups were created and how many were left
 
 ## Modifying an evaluation
 
-A group's **evaluation** is every session of one round. Its state, provisional grades and claims period are changed for the whole evaluation at once, never subject by subject: on the session itself they are read-only.
+A group's **evaluation** is every session of one round. Its state, provisional grades and claims period are changed for the whole evaluation at once, never subject by subject: they cannot be changed on the session itself, and the claims period only shows there once the evaluation is published.
 
 1. Open **Modify evaluation**.
 2. Choose the **Mode** (by study, by level or by group) and select them.
@@ -87,6 +87,7 @@ Once it has been used the tick box is not there and the box says why, group by g
 |-------|---------|
 | **Open** | The teachers of each subject and the tutor grade. |
 | **Evaluation board** | Only the tutor (and the administrator) can change grades. Moving a group's sessions there creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
+| **Ready to publish** | Teachers and the tutor can no longer change anything: grades, comments, the analysis or the tutor's comment for the family. The Head of Studies, the Director and the administrator can correct grades before publishing. Students do not see them yet. |
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
 | **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered or an analysis is pending. |
 
@@ -107,6 +108,8 @@ The analyses of past evaluations are kept at the end of the course, under **Grad
 ---
 
 ## Publishing the grades
+
+Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them in each session's grid (**Evaluation by group and subject**), with **Apply changes**.
 
 When the target state is **Published**:
 

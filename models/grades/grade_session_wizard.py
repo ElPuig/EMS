@@ -378,7 +378,7 @@ class EmsGradeSessionStateWizard(models.TransientModel):
     def _compute_analysis_warning(self):
         for wizard in self:
             lines = wizard._sessions_to_move()._ems_pending_analysis_lines() \
-                if wizard.target_state in ("board", "published", "final") else []
+                if wizard.target_state in ("board", "ready", "published", "final") else []
             wizard.analysis_warning = "\n".join(lines) or False
 
     def action_apply_state(self):

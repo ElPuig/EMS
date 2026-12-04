@@ -191,6 +191,7 @@ Each grade session has a **state** that determines who can edit it:
 |-------|--------------|
 | **Open** | The teachers of the subject and the group's tutor can enter and modify grades. |
 | **Board** | Only the **tutor** (and the administration) can edit; teachers can only view. |
+| **Ready to publish** | Neither teachers nor the tutor can change anything (grades, comments or analysis); only the Head of Studies, the Director and the administrator correct grades. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
 | **Finalised** | Only the **administration**. |
 

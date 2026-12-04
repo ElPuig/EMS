@@ -105,6 +105,8 @@ La decisión de la última junta del alumno (la de la segunda convocatoria, o la
 
 El **Comentario del tutor para la familia** aparece en el portal, bajo la tabla de notas de esa evaluación (y en el PDF de notas), cuando las notas de la evaluación se **publican**. No ven nada más del acta.
 
+Escríbelo antes de que la evaluación pase a **Lista para publicar**: desde entonces solo lo puede cambiar el jefe de estudios. El resto del acta puedes seguir completándolo.
+
 ---
 
 [← Volver al índice de tutores](index.md)

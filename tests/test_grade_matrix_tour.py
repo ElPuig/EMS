@@ -148,3 +148,13 @@ class TestGradeMatrixTour(HttpCase):
         })
         session.fill_students()
         self.start_tour("/odoo", "ems_grade_matrix_locked", login="tour_teacher_grade_stats")
+
+    def test_grade_matrix_ready_tour(self):
+        """Issue #921: while ready to publish, the Head of Studies corrects a grade in the grid."""
+        create_role_user(self, 'head_of_studies', 'tour_hos_grade_ready')
+        self.grade_session.fill_students()
+        self.grade_session.state = 'ready'
+        self.start_tour("/odoo", "ems_grade_matrix_entry", login="tour_hos_grade_ready")
+        line = self.grade_session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student_first and line.outcome_id == self.outcome1)
+        self.assertEqual((line.is_scored, line.score), (True, 8))

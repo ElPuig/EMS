@@ -38,10 +38,12 @@ sessions; `create()` catches the resulting `IntegrityError` and re-raises as a f
 ```mermaid
 flowchart TD
     A["state: open"] <-->|"write(): Head of Studies / admin, one step"| B["state: board"]
-    B <-->|"write(): Head of Studies / admin, one step"| P["state: published"]
+    B <-->|"write(): Head of Studies / admin, one step"| R["state: ready (to publish)"]
+    R <-->|"write(): Head of Studies / admin, one step"| P["state: published"]
     P <-->|"write(): Head of Studies / admin, one step"| C["state: final"]
     A -. can_edit .-> D["the subject's teachers,\nthe group's tutor scope"]
     B -. can_edit .-> E["the group's tutor scope,\nor an admin"]
+    R -. can_edit .-> H["the Head of Studies (Deputy, Director)\nor an admin"]
     P -. can_edit .-> F["only an admin"]
     C -. can_edit .-> F
 ```
@@ -220,7 +222,7 @@ flowchart TD
 
 | What | Rule |
 |---|---|
-| Written by (`can_edit_analysis`) | The subject's teachers and the group's tutor scope until the session is final, whatever its state; the administrator always. |
+| Written by (`can_edit_analysis`) | The subject's teachers and the group's tutor scope until the session is final, except while it is ready to publish (issue #921); the administrator always. |
 | Blocks | Open to board (skippable with the `ems_skip_analysis_check` context, set by the state wizard's "Move on anyway"); finalising, always. Old and imported evaluations too. |
 | Board minute | A copy of every subject's texts, see [evaluation_board_minute.md](../quality/evaluation_board_minute.md). |
 | Archive | `ems.grade_analysis_record`, created by the course transition before it deletes the sessions. Read by the Heads of Studies, the Director, the quality committee and the administrator (all), and by teachers (their own); nobody writes it, the administrator may delete. The quality committee reads groups, studies and subjects for this. |
@@ -235,6 +237,20 @@ and tasks included).
 The grid's foot (`statRows` in `grade_matrix_field.js`) counts, per column, the students passed, failed, evaluated, not evaluated, provisional, convalidated and the total. It is computed in the browser from what the grid already loads (no field, no RPC; students x columns per render): outcome and External columns read the edit buffer, so they follow what is typed; Centre and Final read the records and are greyed while there are pending edits. Percentages are over passed + failed. A convalidated student counts as passed in Centre and Final, and apart in a column where they have no grade. External is only counted when it has a weight in the planning.
 
 Native list aggregates and `_read_group` were ruled out: the grid is a bespoke pivot over the outcome lines, not a list renderer, and the counts must follow the unapplied edit buffer, which the server does not have.
+
+### Ready to publish (issue #921)
+
+`ready` sits between the board and the publication: teachers and tutors change nothing, and the Head of Studies corrects what is left.
+
+| What | Where |
+|------|-------|
+| Grades, comments, provisional outcome ticks | `can_edit` (only `_ems_user_manages_sessions()`), plus the line record rules `rule_grade_{outcome,subject}_line_head_of_studies` (write, only on `ready` sessions, centre-wide like the session's own rule; reading comes from the student data reader rules). |
+| Work placement (EM) grade | The `ems_em_grading` exception of `ems.grade_subject_line.write()` is refused too, for everyone but who manages the evaluation. |
+| Evaluation analysis | `can_edit_analysis` is false for everyone but the administrator. |
+| Tutor's comment for the family (board minute) | `ems.minute.board.student.write()` refuses it while `ems.minute.board_family_comment_frozen`; the rest of the minute stays editable. |
+| Students and families | Nothing is shown yet: `PORTAL_GRADE_STATES` is `published` and `final`. |
+
+The portal table and the non-official PDF (`res.partner._ems_portal_grade_rounds()`) mark with a padlock, only in a **finalised** evaluation, the outcomes passed definitively (5 or more, not provisional) and the modules that are convalidated, or passed with no provisional outcome.
 
 ## Views
 
@@ -349,8 +365,10 @@ stateDiagram-v2
     [*] --> open: created by the Head of Studies
     open --> board: state wizard
     board --> open: state wizard
-    board --> published: state wizard (optional announcement email)
-    published --> board: state wizard
+    board --> ready: state wizard
+    ready --> board: state wizard
+    ready --> published: state wizard (optional announcement email)
+    published --> ready: state wizard
     published --> final: state wizard
     final --> published: state wizard
     note right of published
@@ -362,8 +380,8 @@ stateDiagram-v2
 
 | Requirement | Design |
 |---|---|
-| New state | `published` between `board` and `final` (`grade_state_selection`). `can_edit` is `False` except for an administrator; an accepted [grade claim](grade_claim.md) writes its one grade. |
-| State changes | One step at a time, forwards or backwards (`_ems_check_state_change`, enforced in `write()` except for the superuser). Publishing needs the claims period, and one that has not ended yet when coming from the board (not when going back from final, which would force the claims open again); finalising needs every [grade claim](grade_claim.md) answered. "Modify evaluation" only offers the states every target session can reach (`allowed_states`, read by the `ems_selection_allowed` widget), with "Don't change" by default. |
+| `published` | Between `ready` and `final` (`grade_state_selection`). `can_edit` is `False` except for an administrator; an accepted [grade claim](grade_claim.md) writes its one grade. |
+| State changes | One step at a time, forwards or backwards (`_ems_check_state_change`, enforced in `write()` except for the superuser). Publishing needs the claims period, and one that has not ended yet when coming from ready to publish (not when going back from final, which would force the claims open again); finalising needs every [grade claim](grade_claim.md) answered. "Modify evaluation" only offers the states every target session can reach (`allowed_states`, read by the `ems_selection_allowed` widget), with "Don't change" by default. |
 | Publish warning | `ems.grade_session_state_wizard.publish_warning`: sessions with no outcome graded at all (a whole subject forgotten), convalidated students aside, from `_ems_empty_grades_summary()` (two queries). Not sessions with only some outcomes empty, the usual state of a term. A warning, not a block. |
 | Claims period | `claim_date_from` / `claim_date_to` (Date) on the session, empty on creation, asked by "Modify evaluation" when publishing and changed there afterwards, for the whole evaluation of a group (`_ems_check_whole_evaluation`); read-only on the form and the list; `from <= to` constraint. |
 | Who manages sessions | `ems.group_head_of_studies` (and the administrator), `MANAGED_FIELDS` in `write()`: create sessions (the wizard writes with `sudo()` after checking it), change states, set the claims period and the provisional switch, and delete an unused evaluation. A rule gives the Head of Studies write access to every session; the grades stay with the line rules. |

@@ -38,7 +38,7 @@ class TestGradeSessionStateWizardTour(HttpCase):
         self.assertEqual(self.grade_session.state, 'board')
 
     def test_grade_session_state_publish_tour(self):
-        self.grade_session.state = 'board'
+        self.grade_session.state = 'ready'
         self.start_tour("/odoo/action-ems.action_grade_session_tree",
                         "ems_grade_session_state_publish", login="tour_hos_state_wizard")
         self.assertEqual(self.grade_session.state, 'published')

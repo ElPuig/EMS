@@ -52,6 +52,7 @@ Unas prácticas suspendidas nunca suspenden el módulo. El módulo sigue **super
 
 - Un módulo ya calificado se puede corregir igualmente: pon la nota nueva y vuelve a aplicar.
 - Poner la nota de las prácticas funciona aunque la sesión de evaluación esté finalizada; de hecho es el caso normal, porque las prácticas suelen acabar después de la junta.
+- La excepción es mientras la evaluación está **Lista para publicar**: entonces el tutor o tutora y la secretaría no pueden poner la nota de las prácticas. Espera a que se publique, o pide la corrección al jefe de estudios.
 - El alumnado que ya no está (bajas y graduados) no aparece nunca: ha dejado el centro y su histórico está cerrado.
 
 ## Para secretaría: cerrar las finales pendientes de cursos anteriores

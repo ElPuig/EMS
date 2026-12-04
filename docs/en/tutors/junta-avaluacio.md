@@ -84,6 +84,8 @@ In the image, **(1)** shows a cell selected for editing.
 
 > **Who can edit during the board:** when the round is in the **Board** state, **only the tutor** (and the administration) can modify the grades; teachers can only view. This is the moment to review and close each student's grades subject by subject. You can edit the grades of the students you tutor in every subject shown, also those taught in another group.
 
+After the board, the Head of Studies moves the evaluation to **Ready to publish**: from then on you can no longer change grades, comments or the comment for the family. Ask the Head of Studies for any correction.
+
 ---
 
 ## Locked outcomes and provisional grades

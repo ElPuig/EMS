@@ -52,6 +52,7 @@ Una estada suspesa no suspèn mai el mòdul. El mòdul continua **superat** (aix
 
 - Un mòdul ja qualificat es pot corregir igualment: poseu la nota nova i torneu a aplicar.
 - Posar la nota de l'estada funciona encara que la sessió d'avaluació estigui finalitzada; de fet és el cas normal, perquè l'estada acostuma a acabar després de la junta.
+- L'excepció és mentre l'avaluació està **A punt per publicar**: llavors el tutor o tutora i la secretaria no poden posar la nota de l'estada. Espereu que es publiqui, o demaneu la correcció al cap d'estudis.
 - L'exalumnat (baixes i graduats) no hi surt mai: ha deixat el centre i el seu històric està tancat.
 
 ## Per a secretaria: tancar les finals pendents de cursos anteriors

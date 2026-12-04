@@ -1,7 +1,7 @@
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
 
-from .common import create_level_study, next_student_id
+from .common import create_level_study, create_role_user, next_student_id
 
 
 class TestEmGradingWizard(TransactionCase):
@@ -256,6 +256,22 @@ class TestEmGradingWizard(TransactionCase):
         line = self._subject_line(student, self.subject1)
         self.assertEqual((line.external_score, line.external_is_scored), (8, True))
         self.assertTrue(line.has_final)
+
+    def test_apply_live_ready_to_publish_blocks_the_tutor(self):
+        """Issue #921: while the evaluation is ready to publish, the tutor changes nothing,
+        the work placement grade included; the administrator still may."""
+        student = self._live_student()
+        self._subject_line(student, self.subject1).grade_session_id.write({'state': 'ready'})
+        self.tutor_user.lang = 'en_US'
+        form = self._form(user=self.tutor_user)
+        self._grade_student(form, 0, 8)
+        with self.assertRaisesRegex(UserError, 'ready to publish'):
+            form.save().action_apply()
+        self.assertFalse(self._subject_line(student, self.subject1).external_is_scored)
+        form = self._form(user=create_role_user(self, 'academic_admin', 'test_admin_em921'))
+        self._grade_student(form, 0, 8)
+        form.save().action_apply()
+        self.assertTrue(self._subject_line(student, self.subject1).external_is_scored)
 
     def test_untouched_students_are_not_written(self):
         finished = self._live_student('AAA Finished')

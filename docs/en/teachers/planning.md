@@ -56,6 +56,8 @@ records every change made to the planning (who changed what, and when).
 
 ## Requesting a change
 
+When a planning's weights are corrected, the grades of the evaluations not yet published (open, in the board or ready to publish) are calculated again on their own. Published and finalised ones do not change.
+
 Plannings are **read-only** for teachers — you can consult your own subjects' ponderations here,
 but creating or editing one is done by the academic administration or Head of Studies/Deputy. If
 a weight needs correcting (e.g. after a new learning outcome is added to a module), let them know

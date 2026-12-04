@@ -48,6 +48,8 @@ Cambiar los pesos de este curso nunca cambia cómo se calcularon las notas de un
 Cuando la transición de curso pasa un estudio al curso siguiente, copia automáticamente sus
 programaciones al curso nuevo, de modo que solo hay que editar las que cambian.
 
+Dentro del curso actual, un cambio de pesos recalcula las notas de las evaluaciones que aún no se han publicado (abiertas, en junta o listas para publicar). Las publicadas y las finalizadas no cambian.
+
 ## Encontrar una programación
 
 ![Lista de programaciones](../../assets/head_of_studies/hos-planning-list.png)

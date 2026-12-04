@@ -98,6 +98,17 @@ class EmsPlanning(models.Model):
             # before post_init_hook backfills it (see check_course_id_required's own comment).
             planning.name = "%s (%s)" % (base, planning.course_id.name) if planning.course_id else base
 
+    def write(self, vals):
+        result = super().write(vals)
+        if {"internal_ponderation", "external_ponderation"} & set(vals):
+            self._ems_refresh_grade_weights()
+        return result
+
+    def _ems_refresh_grade_weights(self):
+        """The new weights reach the evaluations not yet published (issue #926). sudo: whoever
+        maintains the planning need not see them all."""
+        self.env["ems.grade_session"].sudo().search([("planning_id", "in", self.ids)])._ems_refresh_weights()
+
     def _ems_own_subject_domain(self):
         """Domain matching the plannings of the subjects the current user personally teaches
         (via ems.teaching) - the same relation rule_planning_teacher_own_subjects already

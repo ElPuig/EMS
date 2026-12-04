@@ -59,6 +59,8 @@ interna. El historial del formulario registra cada cambio hecho en la programaci
 
 ## Pedir un cambio
 
+Si se corrigen los pesos de una programación, las notas de las evaluaciones que aún no se han publicado (abiertas, en junta o listas para publicar) se vuelven a calcular solas. Las publicadas y las finalizadas no cambian.
+
 Las programaciones son de **solo lectura** para el profesorado — puedes consultar las
 ponderaciones de tus módulos, pero crear una nueva o editarla lo hace la administración
 académica o jefatura de estudios. Si algún peso hay que corregirlo (por ejemplo, tras añadir un

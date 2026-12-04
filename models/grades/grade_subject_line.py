@@ -19,8 +19,10 @@ class EmsGradeSubjectLine(models.Model):
     student_lastname = fields.Char(string="Last name", related="student_id.lastname", store=False)
     image_1920 = fields.Binary(string="Image", related="student_id.image_1920")
 
-    internal_ponderation = fields.Float(string="Internal ponderation (%)", related="grade_session_id.planning_id.internal_ponderation")
-    external_ponderation = fields.Float(string="External ponderation (%)", related="grade_session_id.planning_id.external_ponderation")
+    # Copied from the planning, not related: a published or finalised evaluation keeps the weights
+    # it was published with (issue #926, ems.grade_session._ems_refresh_weights).
+    internal_ponderation = fields.Float(string="Internal ponderation (%)", compute="_compute_main_ponderations", store=True)
+    external_ponderation = fields.Float(string="External ponderation (%)", compute="_compute_main_ponderations", store=True)
     is_overridden = fields.Boolean(string="Overridden", default=False, help="When set, the teacher's manual internal grade is kept; otherwise the internal grade is computed from the outcomes.")
     internal_score = fields.Integer(string="Internal score", compute="_compute_internal_score", store=True, readonly=False, help="Internal grade (from the outcomes). Computed unless the teacher overrides it.")
     internal_is_scored = fields.Boolean(string="Internal scored", compute="_compute_internal_is_scored", store=True, help="Whether the internal grade is informed (an outcome scored, or the teacher overrode it).")
@@ -87,6 +89,13 @@ class EmsGradeSubjectLine(models.Model):
         if any(score < 5 for score, _ponderation in scored_outcomes) and internal > 4:
             internal = 4
         return internal
+
+    @api.depends("grade_session_id.planning_id")
+    def _compute_main_ponderations(self):
+        for subject_line in self:
+            planning = subject_line.grade_session_id.planning_id
+            subject_line.internal_ponderation = planning.internal_ponderation
+            subject_line.external_ponderation = planning.external_ponderation
 
     def _ems_outcome_key(self):
         return (self.grade_session_id.id, self.student_id.id)
@@ -159,8 +168,8 @@ class EmsGradeSubjectLine(models.Model):
         "internal_is_scored",
         "external_score",
         "external_is_scored",
-        "grade_session_id.planning_id.internal_ponderation",
-        "grade_session_id.planning_id.external_ponderation",
+        "internal_ponderation",
+        "external_ponderation",
         "is_convalidated",
         "convalidation_grade",
     )
@@ -171,9 +180,9 @@ class EmsGradeSubjectLine(models.Model):
                 subject_line.computed_score = subject_line.final_score = subject_line.convalidation_grade
                 subject_line.computed_is_scored = True
                 continue
-            planning = subject_line.grade_session_id.planning_id
-            internal_ponderation = planning.internal_ponderation if planning else 100.0
-            external_ponderation = planning.external_ponderation if planning else 0.0
+            planned = subject_line.grade_session_id.planning_id
+            internal_ponderation = subject_line.internal_ponderation if planned else 100.0
+            external_ponderation = subject_line.external_ponderation if planned else 0.0
             subject_line.computed_score, subject_line.computed_is_scored = self._final_from_parts(
                 subject_line.internal_score, subject_line.internal_is_scored,
                 subject_line.external_score, subject_line.external_is_scored,

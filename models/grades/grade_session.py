@@ -13,7 +13,10 @@ from psycopg2 import IntegrityError
 # outcomes passed kept (issue #881).
 SECOND_SITTING = "4"
 grade_round_selection = [("1", "1a"), ("2", "2a"), ("3", "3a"), (SECOND_SITTING, "Second sitting")]
-grade_state_selection = [("open", "Open"), ("board", "Board"), ("published", "Published"), ("final", "Finalised")]
+# "ready" (issue #921): after the board and before publishing, when only the Head of Studies (and the
+# administrator) may still correct anything.
+grade_state_selection = [("open", "Open"), ("board", "Board"), ("ready", "Ready to publish"),
+                         ("published", "Published"), ("final", "Finalised")]
 # Fields only the Head of Studies (or an administrator) may change on a session: its place in the
 # evaluation calendar and what teachers may do in it (issue #878).
 MANAGED_FIELDS = {"state", "claim_date_from", "claim_date_to", "allow_provisional"}
@@ -117,13 +120,15 @@ class EmsGradeSession(models.Model):
     @api.depends_context("uid")
     @api.depends("state", "group_id")
     def _compute_can_edit(self):
-        # open: everyone in scope; board: only the group's tutor (and admin); published and final:
-        # only admin (issue #879 lets an accepted claim correct a published grade).
+        # open: everyone in scope; board: only the group's tutor (and admin); ready to publish: the
+        # Head of Studies, who corrects what is left before publishing (issue #921), and admin;
+        # published and final: only admin (issue #879 lets an accepted claim correct a published grade).
         # "In scope" mirrors the line rules (security/rules/grading.xml): the teachers of the session (or
         # whoever created it) and the group's tutor scope. Whoever only reads every session (the
-        # Head of Studies, the secretariat) must not be offered an editable grid it cannot save.
+        # secretariat, the Head of Studies outside "ready") must not be offered a grid it cannot save.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
+        manages = self._ems_user_manages_sessions()
         for session in self:
             is_tutor = base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)
             if is_admin:
@@ -132,6 +137,8 @@ class EmsGradeSession(models.Model):
                 session.can_edit = is_tutor or session.create_uid == user or user in session.teaching_user_ids
             elif session.state == "board":
                 session.can_edit = is_tutor
+            elif session.state == "ready":
+                session.can_edit = manages
             else:
                 session.can_edit = False
 
@@ -148,6 +155,8 @@ class EmsGradeSession(models.Model):
                 continue
             if session.state == "final":
                 raise UserError(_("This evaluation session is final; only administrators can edit the grades."))
+            if session.state == "ready":
+                raise UserError(_("This evaluation session is ready to publish; only the Head of Studies (or an administrator) can edit the grades."))
             if session.state == "published":
                 raise UserError(_("The grades of this evaluation session are published; only administrators can edit them."))
             raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))
@@ -455,7 +464,7 @@ class EmsGradeSession(models.Model):
 
     def _ems_check_state_change(self, new_state):
         """A session moves one step at a time, forwards or backwards (issue #878): open, board,
-        published, final. Publishing needs the claims period, which is when students may claim, and
+        ready to publish, published, final. Publishing needs the claims period, which is when students may claim, and
         not an ended one (going back from final does not: it would force the claims open again)."""
         order = [state for state, _label in grade_state_selection]
         labels = dict(self._fields["state"]._description_selection(self.env))

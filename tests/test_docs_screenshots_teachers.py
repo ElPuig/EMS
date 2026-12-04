@@ -1562,7 +1562,8 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         sessions = fixture['first_round'] | second_round | board | sessions.exists()
         # Issue #917: the board needs every analysis.
         write_grade_analysis(board)
-        board.write({'state': 'board'})
+        # Publishing starts from "ready to publish" (issue #921).
+        board.write({'state': 'ready'})
         state_action = Action.create({
             'name': "Modificar l'avaluació", 'res_model': 'ems.grade_session_state_wizard',
             'view_mode': 'form', 'target': 'new',

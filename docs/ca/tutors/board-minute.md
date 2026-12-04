@@ -105,6 +105,8 @@ La decisió de l'última junta de l'alumne (la de la segona convocatòria, o la 
 
 El **Comentari del tutor per a la família** apareix al portal, sota la taula de notes d'aquella avaluació (i al PDF de notes), quan les notes de l'avaluació es **publiquen**. No veuen res més de l'acta.
 
+Escriu-lo abans que l'avaluació passi a **A punt per publicar**: des d'aleshores només el pot canviar el cap d'estudis. La resta de l'acta la pots continuar completant.
+
 ---
 
 [← Tornar a l'índex de tutors](index.md)

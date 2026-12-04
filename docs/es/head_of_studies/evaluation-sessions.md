@@ -87,6 +87,7 @@ Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por
 |--------|---------------|
 | **Abierta** | El profesorado de cada materia y el tutor ponen las notas. |
 | **Junta de evaluación** | Solo el tutor (y la administración) puede modificar las notas. Pasar las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
+| **Lista para publicar** | El profesorado y el tutor ya no pueden cambiar nada: ni notas, ni comentarios, ni el análisis, ni el comentario del tutor para las familias. El jefe de estudios, la dirección y la administración pueden corregir las notas antes de publicar. El alumnado todavía no las ve. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |
 | **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta o algún análisis pendiente. |
 
@@ -107,6 +108,8 @@ Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se
 ---
 
 ## Publicar las notas
+
+Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges en la cuadrícula de cada sesión (**Evaluación por grupo y materia**), con **Aplicar cambios**.
 
 Cuando el estado destino es **Publicada**:
 

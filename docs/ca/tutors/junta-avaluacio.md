@@ -84,6 +84,8 @@ A la imatge, **(1)** mostra una cel·la seleccionada per editar.
 
 > **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació**, **només el tutor** (i l'administració) pot modificar les notes; el professorat només consulta. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
 
+Després de la junta, el cap d'estudis passa l'avaluació a **A punt per publicar**: a partir d'aquí ja no pots canviar notes, comentaris ni el comentari per a les famílies. Si cal una correcció, demana-la al cap d'estudis.
+
 ---
 
 ## RA bloquejats i notes provisionals

@@ -84,6 +84,8 @@ En la imagen, **(1)** muestra una celda seleccionada para editar.
 
 > **Quién puede editar durante la junta:** cuando la evaluación está en estado **Junta de evaluación**, **solo el tutor** (y la administración) puede modificar las notas; el profesorado solo consulta. Es el momento de revisar y cerrar la calificación de cada alumno asignatura por asignatura. Puedes editar las notas de los alumnos que tutorizas en todas las asignaturas que aparecen, también las que se imparten en otro grupo.
 
+Después de la junta, el jefe de estudios pasa la evaluación a **Lista para publicar**: a partir de ahí ya no puedes cambiar notas, comentarios ni el comentario para las familias. Si hace falta una corrección, pídesela al jefe de estudios.
+
 ---
 
 ## RA bloqueados y notas provisionales

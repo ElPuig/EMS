@@ -191,6 +191,7 @@ Cada sesión de evaluación tiene un **estado** que determina quién la puede ed
 |--------|--------------------|
 | **Abierta** | El profesorado de la materia y el tutor del grupo pueden introducir y modificar notas. |
 | **Junta de evaluación** | Solo el **tutor** (y la administración) puede editar; el profesorado solo consulta. |
+| **Lista para publicar** | Ni el profesorado ni el tutor pueden cambiar nada (notas, comentarios o análisis); solo el jefe de estudios, la dirección y la administración corrigen notas. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede editar la **administración**. |
 | **Finalizada** | Solo la **administración**. |
 

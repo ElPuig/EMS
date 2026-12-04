@@ -170,8 +170,27 @@ class TestMinuteBoard(TransactionCase):
         minute = self._to_board()
         minute.board_student_ids.filtered(lambda line: line.student_id == self.student).family_comment = 'Keep working on RA2.'
         self.assertEqual(self.student._ems_portal_grade_rounds(), [])
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'published'})
+        for state in ('ready', 'published'):
+            self.grade_session.with_user(self.head_of_studies).write({'state': state})
         self.assertEqual(self.student._ems_portal_grade_rounds()[0]['tutor_comment'], 'Keep working on RA2.')
+
+    def test_family_comment_frozen_while_ready_to_publish(self):
+        """Issue #921: once the evaluation is ready to publish, the tutor changes nothing the
+        student and the family will read."""
+        minute = self._to_board()
+        line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
+        line.with_user(self.tutor_user).family_comment = 'Before'
+        self.grade_session.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.env.invalidate_all()  # a later request: the compute is not stored
+        self.assertTrue(minute.with_user(self.tutor_user).board_family_comment_frozen)
+        with self.assertRaises(UserError):
+            line.with_user(self.tutor_user).write({'family_comment': 'Late'})
+        # The rest of the minute is still the tutor's to finish.
+        line.with_user(self.tutor_user).write({'comments': 'Team comment'})
+        self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})
+        self.env.invalidate_all()
+        line.with_user(self.tutor_user).family_comment = 'After going back'
+        self.assertEqual(line.family_comment, 'After going back')
 
     def test_board_lines_follow_the_minute(self):
         minute = self._to_board()

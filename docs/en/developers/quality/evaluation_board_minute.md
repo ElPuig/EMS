@@ -159,6 +159,9 @@ in the portal.
 `_ems_portal_grade_rounds()` adds it to the rounds the portal and the grades' PDF show, which are only
 the published and final ones: the comment appears with the grades, never before.
 
+While a session of the group's round is ready to publish, only the Head of Studies or an administrator
+can change it (issue #921, see [grade_session.md](../grades/grade_session.md)).
+
 ## The evaluation analyses (issue #917)
 
 `models/quality/minute_board_analysis.py`. While some analysis of the board's sessions is missing, the

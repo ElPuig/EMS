@@ -51,6 +51,11 @@ class ResPartner(models.Model):
             ("grade_session_id", "in", subject_lines.grade_session_id.ids),
         ])
         unchanged = set(outcome_lines._ems_unchanged_from_earlier_round().ids)
+        # Issue #921: in a finalised evaluation, a definitive pass will not change any more.
+        locked = set(outcome_lines.filtered(
+            lambda line: line.grade_session_id.state == "final" and line.is_scored and line.score >= 5
+            and not line.is_provisional).ids)
+        provisional_sessions = set(outcome_lines.filtered("is_provisional").grade_session_id.ids)
         outcomes_by_session = defaultdict(list)
         # Natural order (RA2 before RA10): the table puts each subject's outcomes in columns.
         for line in outcome_lines.sorted(lambda line: [int(part) if part.isdigit() else part
@@ -64,6 +69,7 @@ class ResPartner(models.Model):
                 "carried": line.is_locked,
                 # Failed in an earlier round and not evaluated again: the same grade (issue #879).
                 "previous": not line.is_locked and line.id in unchanged,
+                "locked": line.id in locked,
             })
 
         labels = dict(self.env["ems.grade_session"]._fields["round"]._description_selection(self.env))
@@ -86,6 +92,9 @@ class ResPartner(models.Model):
                 "name": line.subject_id.name,
                 "score": score,
                 "status": status,
+                # A convalidated or definitively passed module of a finalised evaluation.
+                "locked": session.state == "final" and (
+                    status == "convalidated" or (status == "pass" and session.id not in provisional_sessions)),
                 "notes": line.notes,
                 "outcomes": [] if line.is_convalidated else outcomes_by_session[session.id],
                 "claim_from": session.claim_date_from,

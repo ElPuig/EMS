@@ -442,6 +442,7 @@
                                     <field name="board_period_to"/>
                                 </group>
                             </group>
+                            <field name="board_family_comment_frozen" invisible="1"/>
                             <field name="board_withdrawals" placeholder="Withdrawals (students and reasons)" readonly="state == 'approved' or not can_edit_board"/>
                         </div>
                         <div class="o_ems_minute_block" name="block_board_students" invisible="'board_students' not in (section_kinds or '')">
@@ -457,7 +458,7 @@
                                     <field name="evaluated_count" readonly="1" sum="Total"/>
                                     <field name="works"/>
                                     <field name="comments" widget="text"/>
-                                    <field name="family_comment" widget="text"/>
+                                    <field name="family_comment" widget="text" readonly="parent.board_family_comment_frozen"/>
                                     <field name="allowed_decisions" column_invisible="1"/>
                                     <field name="enrollment_order_id" column_invisible="1"/>
                                     <field name="can_propose_enrollment" column_invisible="1"/>

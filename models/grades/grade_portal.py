@@ -55,7 +55,6 @@ class ResPartner(models.Model):
         locked = set(outcome_lines.filtered(
             lambda line: line.grade_session_id.state == "final" and line.is_scored and line.score >= 5
             and not line.is_provisional).ids)
-        provisional_sessions = set(outcome_lines.filtered("is_provisional").grade_session_id.ids)
         outcomes_by_session = defaultdict(list)
         # Natural order (RA2 before RA10): the table puts each subject's outcomes in columns.
         for line in outcome_lines.sorted(lambda line: [int(part) if part.isdigit() else part
@@ -94,7 +93,9 @@ class ResPartner(models.Model):
                 "status": status,
                 # A convalidated or definitively passed module of a finalised evaluation.
                 "locked": session.state == "final" and (
-                    status == "convalidated" or (status == "pass" and session.id not in provisional_sessions)),
+                    status == "convalidated" or (status == "pass" and not line.internal_is_provisional)),
+                # The same asterisk as the grids' final grade (issue #929).
+                "asterisk": line.internal_is_provisional,
                 "notes": line.notes,
                 "outcomes": [] if line.is_convalidated else outcomes_by_session[session.id],
                 "claim_from": session.claim_date_from,

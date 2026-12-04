@@ -27,6 +27,8 @@ class EmsGradeSubjectLine(models.Model):
     internal_score = fields.Integer(string="Internal score", compute="_compute_internal_score", store=True, readonly=False, help="Internal grade (from the outcomes). Computed unless the teacher overrides it.")
     internal_is_scored = fields.Boolean(string="Internal scored", compute="_compute_internal_is_scored", store=True, help="Whether the internal grade is informed (an outcome scored, or the teacher overrode it).")
     internal_is_complete = fields.Boolean(string="Internal complete", compute="_compute_internal_is_complete", store=True, help="Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is provisional.")
+    # What the asterisk marks (issue #929): the centre grade, and the final one that comes from it.
+    internal_is_provisional = fields.Boolean(string="Internal provisional", compute="_compute_internal_is_provisional", store=True, help="Whether some learning outcome behind the internal grade is not evaluated yet or has a provisional grade.")
     external_score = fields.Integer(string="External score", default=0, help="External grade (e.g. work placement); informed manually.")
     external_is_scored = fields.Boolean(string="External scored", default=False, help="Whether the external grade has been informed (an empty external grade is excluded from the subject grade).")
     computed_score = fields.Integer(string="Computed grade", compute="_compute_computed_score", store=True, help="Suggested subject grade applying the planning ponderations.")
@@ -141,6 +143,21 @@ class EmsGradeSubjectLine(models.Model):
                 continue
             lines = outcomes[subject_line._ems_outcome_key()]
             subject_line.internal_is_complete = bool(lines) and all(line.is_scored for line in lines)
+
+    @api.depends(
+        "is_overridden",
+        "is_convalidated",
+        "internal_is_scored",
+        "internal_is_complete",
+        "grade_session_id.grade_outcome_line_ids.is_provisional",
+    )
+    def _compute_internal_is_provisional(self):
+        outcomes = self._ems_outcome_lines_by_student()
+        for subject_line in self:
+            subject_line.internal_is_provisional = bool(
+                not (subject_line.is_overridden or subject_line.is_convalidated) and subject_line.internal_is_scored
+                and (not subject_line.internal_is_complete
+                     or any(outcomes[subject_line._ems_outcome_key()].mapped("is_provisional"))))
 
     @api.model
     def _final_from_parts(self, internal_score, internal_is_scored, external_score, external_is_scored, internal_ponderation, external_ponderation):

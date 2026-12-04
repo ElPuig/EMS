@@ -128,7 +128,7 @@ At the **foot of the grid**, under each outcome column, **External**, **Internal
 
 ## Provisional grades
 
-**A provisional subject grade.** While there are **outcomes still to be evaluated**, the internal grade is shown **in italics with an asterisk** (`*`): it has been computed only with the outcomes already evaluated and may change when you inform the missing ones. The final grade only appears once every outcome is evaluated.
+**A provisional subject grade.** While there are **outcomes still to be evaluated or with a provisional grade**, the internal grade is shown **in italics with an asterisk** (`*`): it has been computed only with the outcomes already evaluated and may change when you inform the missing ones. The final grade only appears once every outcome is evaluated, and carries the same asterisk while any of them is provisional.
 
 **A provisional outcome grade.** You can mark the grade of an outcome as provisional when it is still waiting for something (a submission, a resit…); the student sees it with the asterisk in the portal:
 

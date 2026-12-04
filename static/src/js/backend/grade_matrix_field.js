@@ -418,10 +418,10 @@ export class GradeMatrixField extends Component {
         return b ? b.is_overridden : false;
     }
 
-    // A provisional grade: the internal grade is informed but not every outcome has been evaluated yet
-    // (an overridden grade is never provisional). Shown in italics with a trailing "*".
+    // A provisional centre grade: some outcome behind it is not evaluated yet or is provisional
+    // (issue #929, decided by the server). Shown in italics with a trailing "*".
     isProvisional(row) {
-        return !!(row.subject && row.subject.data.internal_is_scored && !row.subject.data.internal_is_complete);
+        return !!(row.subject && row.subject.data.internal_is_provisional);
     }
 
     provisionalMark(row) {
@@ -429,7 +429,7 @@ export class GradeMatrixField extends Component {
     }
 
     provisionalTitle(row) {
-        return this.isProvisional(row) ? _t("Provisional grade: some outcomes are still pending.") : "";
+        return this.isProvisional(row) ? _t("Provisional grade: some outcomes are still pending or provisional.") : "";
     }
 
     internalEditable(row) {
@@ -533,7 +533,7 @@ export class GradeMatrixField extends Component {
         if (row.subject?.data.is_convalidated) {
             return { state: "passed" };
         }
-        return this._gradeStatus(row.subject?.data.final_score, this.hasFinal(row));
+        return this._gradeStatus(row.subject?.data.final_score, this.hasFinal(row), this.isProvisional(row));
     }
 
     _countColumn(rows, statusOf) {

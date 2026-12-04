@@ -70,6 +70,7 @@
                                 <field name="internal_score"/>
                                 <field name="internal_is_scored"/>
                                 <field name="internal_is_complete"/>
+                                <field name="internal_is_provisional"/>
                                 <field name="external_score"/>
                                 <field name="external_is_scored"/>
                                 <field name="computed_score"/>

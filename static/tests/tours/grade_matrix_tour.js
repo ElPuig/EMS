@@ -162,7 +162,9 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         },
         stat("failed", "internal", "2 \\(50%\\)"),
         stat("evaluated", "internal", "4 \\(100%\\)"),
-        stat("provisional", "internal", "1"),
+        // Issue #929: Beta's provisional RA2 marks its centre and final grades too.
+        stat("provisional", "internal", "2"),
+        stat("provisional", "final", "1"),
         // Issue #928: a teacher is not offered to override the centre grade.
         {
             trigger: ".o_grade_matrix:not(:has(.o_grade_matrix_override))",

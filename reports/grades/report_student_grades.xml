@@ -38,7 +38,7 @@
                                     <span class="badge" style="background-color: #ffc107; color: #000;"><t t-out="subject['score']"/>*</span>
                                 </t>
                                 <t t-else="">
-                                    <span t-attf-class="badge o_ems_grade_{{ subject['status'] }}" t-attf-style="background-color: {{ '#198754' if subject['status'] == 'pass' else '#dc3545' }}; color: #fff;" t-out="subject['score']"/>
+                                    <span t-attf-class="badge o_ems_grade_{{ subject['status'] }}" t-attf-style="background-color: {{ '#198754' if subject['status'] == 'pass' else '#dc3545' }}; color: #fff;" t-out="subject['score']"/><t t-if="subject['asterisk']">*</t>
                                 </t>
                                 <i t-if="subject['locked']" class="fa fa-lock ms-1 o_ems_grade_locked"/>
                             </td>

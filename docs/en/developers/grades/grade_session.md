@@ -238,6 +238,10 @@ The grid's foot (`statRows` in `grade_matrix_field.js`) counts, per column, the 
 
 Native list aggregates and `_read_group` were ruled out: the grid is a bespoke pivot over the outcome lines, not a list renderer, and the counts must follow the unapplied edit buffer, which the server does not have.
 
+### The asterisk of the centre grade (issue #929)
+
+`ems.grade_subject_line.internal_is_provisional` (stored) is set while some outcome behind the centre grade is not evaluated or has a provisional grade; an overridden or convalidated line never is. Both grids (italics, `*`, the "of which provisional" counts of the centre and final columns), the portal and its PDF read it. `has_final` is unaffected: a final grade with every outcome evaluated exists, with the asterisk.
+
 ### Weights and the planning (issue #926)
 
 The weights are copied into the lines (`ems.grade_outcome_line.ponderation`, `ems.grade_subject_line.internal_ponderation`/`external_ponderation`, stored computes). Changing a planning (`ems.planning` main split, or its `ems.planning_outcome` rows) calls `ems.grade_session._ems_refresh_weights()`, which recomputes them, and so the centre and final grades, for every session that is not published or finalised. Those keep the weights they were published with, and get the current ones if they go back to an earlier state.

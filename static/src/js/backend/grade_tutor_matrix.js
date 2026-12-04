@@ -74,7 +74,7 @@ export class GradeTutorMatrix extends Component {
             "grade_session_id", "round", "tutorship_group_id",
             "subject_id", "subject_name", "student_id", "student_firstname", "student_lastname",
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
-            "internal_is_complete", "external_score", "external_is_scored", "computed_score",
+            "internal_is_complete", "internal_is_provisional", "external_score", "external_is_scored", "computed_score",
             "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
         ];
         const [allSubjectLines, roundInfo] = await Promise.all([
@@ -175,6 +175,7 @@ export class GradeTutorMatrix extends Component {
                     internal_score: sl.internal_score,
                     internal_is_scored: sl.internal_is_scored,
                     internal_is_complete: sl.internal_is_complete,
+                    internal_is_provisional: sl.internal_is_provisional,
                     computed_score: sl.computed_score,
                     computed_is_scored: sl.computed_is_scored,
                     final_score: sl.final_score,
@@ -432,7 +433,7 @@ export class GradeTutorMatrix extends Component {
     // A provisional grade: the internal grade is informed but not every outcome has been evaluated yet
     // (an overridden grade is never provisional). Shown in italics with a trailing "*".
     isProvisional(row) {
-        return !!(row.model.internal_is_scored && !row.model.internal_is_complete);
+        return !!row.model.internal_is_provisional;
     }
 
     provisionalMark(row) {
@@ -440,7 +441,7 @@ export class GradeTutorMatrix extends Component {
     }
 
     provisionalTitle(row) {
-        return this.isProvisional(row) ? _t("Provisional grade: some outcomes are still pending.") : "";
+        return this.isProvisional(row) ? _t("Provisional grade: some outcomes are still pending or provisional.") : "";
     }
 
     internalScore(row) {

@@ -1418,6 +1418,23 @@ class TestGradeSession(TransactionCase):
         line.with_user(admin).write({'is_overridden': False})
         self.assertFalse(line.is_overridden)
 
+    def test_a_provisional_outcome_marks_the_centre_grade(self):
+        """Issue #929: every outcome graded, one of them provisional: the centre and final grades are
+        not definitive yet, in the grids and in the portal."""
+        session = self._new_session()
+        session.fill_students()
+        lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
+        lines.write({'score': 8, 'is_scored': True})
+        subject_line = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1)
+        subject_line.write({'external_score': 7, 'external_is_scored': True})
+        self.assertFalse(subject_line.internal_is_provisional)
+        lines[0].is_provisional = True
+        self.assertEqual((subject_line.internal_is_provisional, subject_line.has_final), (True, True))
+        session.write(dict(CLAIMS, state='published'))
+        self.assertTrue(self.student1._ems_portal_grade_rounds()[0]['subjects'][0]['asterisk'])
+        subject_line.write({'is_overridden': True, 'internal_score': 8})
+        self.assertFalse(subject_line.internal_is_provisional)
+
     def test_portal_marks_the_grades_that_will_not_change(self):
         session = self._new_session()
         session.fill_students()

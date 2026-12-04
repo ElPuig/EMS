@@ -92,8 +92,8 @@ class EmsGradeSessionWizard(models.TransientModel):
     # each with the evaluation to create for it, or none.
     line_ids = fields.One2many(string="Proposal", comodel_name="ems.grade_session_wizard_line", inverse_name="wizard_id",
                                compute="_compute_line_ids", store=True, readonly=False)
-    allow_provisional = fields.Boolean(string="Provisional grades allowed", default=True,
-                                       help="Teachers may mark a learning outcome's grade as provisional.")
+    allow_provisional = fields.Boolean(string="Orientative grades allowed", default=True,
+                                       help="Teachers may mark a learning outcome's grade as orientative.")
     blocked_warning = fields.Text(string="Evaluations not finalised", compute="_compute_blocked_warning",
                                   help="Groups that get nothing until their evaluation is finalised.")
 
@@ -232,13 +232,13 @@ class EmsGradeSessionWizardLine(models.TransientModel):
 class EmsGradeSessionStateWizard(models.TransientModel):
     _name = "ems.grade_session_state_wizard"
     _inherit = ["ems.grade_scope_mixin"]
-    _description = "Modify evaluation wizard: state, provisional grades and claims period of the evaluation in progress of whole levels, studies or groups, or its deletion while unused."
+    _description = "Modify evaluation wizard: state, orientative grades and claims period of the evaluation in progress of whole levels, studies or groups, or its deletion while unused."
 
     target_state = fields.Selection(string="Target state", selection=[(KEEP, "Don't change")] + grade_state_selection,
                                     compute="_compute_target_state", store=True, readonly=False)
-    provisional = fields.Selection(string="Provisional grades", selection=[(KEEP, "Don't change"), ("allow", "Allow"), ("forbid", "Don't allow")],
+    provisional = fields.Selection(string="Orientative grades", selection=[(KEEP, "Don't change"), ("allow", "Allow"), ("forbid", "Don't allow")],
                                    default=KEEP, required=True)
-    provisional_warning = fields.Text(string="Provisional grades given", compute="_compute_provisional_warning")
+    provisional_warning = fields.Text(string="Orientative grades given", compute="_compute_provisional_warning")
     confirm_provisional = fields.Boolean(string="Make them definitive")
     going_back = fields.Boolean(string="Going back", compute="_compute_going_back")
     has_published = fields.Boolean(string="Has published sessions", compute="_compute_has_published")
@@ -364,7 +364,7 @@ class EmsGradeSessionStateWizard(models.TransientModel):
             count = wizard.provisional == "forbid" and self.env["ems.grade_outcome_line"].sudo().search_count([
                 ("grade_session_id", "in", wizard._target_sessions().ids),
                 ("is_provisional", "=", True), ("is_scored", "=", True)])
-            wizard.provisional_warning = _("%(count)s provisional grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one.",
+            wizard.provisional_warning = _("%(count)s orientative grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one.",
                                            count=count) if count else False
 
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
@@ -396,7 +396,7 @@ class EmsGradeSessionStateWizard(models.TransientModel):
         settings = {}
         if self.provisional != KEEP:
             if self.provisional_warning and not self.confirm_provisional:
-                raise UserError(_("There are provisional grades: confirm that they become definitive."))
+                raise UserError(_("There are orientative grades: confirm that they become definitive."))
             settings["allow_provisional"] = self.provisional == "allow"
         # Those too far behind the target raise when written.
         moving = self._sessions_to_move()

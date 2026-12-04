@@ -12312,8 +12312,8 @@ msgstr "Bloquejat"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__internal_is_complete
-msgid "Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is provisional."
-msgstr "Indica si s'han avaluat tots els RA (o s'ha sobreescrit la nota del centre). Una nota del centre incompleta és provisional."
+msgid "Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is orientative."
+msgstr "Indica si s'han avaluat tots els RA (o s'ha sobreescrit la nota del centre). Una nota del centre incompleta és orientativa."
 
 #. module: ems
 #. odoo-python
@@ -12324,8 +12324,8 @@ msgstr "Només els administradors poden arxivar o eliminar sessions d'avaluació
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0 code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
-msgid "Provisional grade: some outcomes are still pending or provisional."
-msgstr "Nota provisional: encara hi ha resultats d'aprenentatge pendents o amb nota provisional."
+msgid "Orientative grade: some outcomes are still pending or orientative."
+msgstr "Nota orientativa: encara hi ha resultats d'aprenentatge pendents o amb nota orientativa."
 
 #. module: ems
 #. odoo-python
@@ -40335,9 +40335,13 @@ msgstr ""
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_commitment_version__provisional
-#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional
 msgid "Provisional"
 msgstr "Provisional"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional
+msgid "Orientative"
+msgstr "Orientativa"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_commitment_version__superseded_date
@@ -57706,14 +57710,14 @@ msgstr "Últim dia en què l'alumnat pot reclamar una nota d'aquesta sessió."
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
-msgid "Every grade of this outcome, also those entered later, is provisional"
-msgstr "Totes les notes d'aquest RA, també les que es posin després, són provisionals"
+msgid "Every grade of this outcome, also those entered later, is orientative"
+msgstr "Totes les notes d'aquest RA, també les que es posin després, són orientatives"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
-msgid "Only the Head of Studies or an administrator can change the evaluation state, claims period or provisional grades."
-msgstr "Només el cap d'estudis o un administrador poden canviar l'estat de l'avaluació, el termini de reclamacions o les notes provisionals."
+msgid "Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."
+msgstr "Només el cap d'estudis o un administrador poden canviar l'estat de l'avaluació, el termini de reclamacions o les notes orientatives."
 
 #. module: ems
 #. odoo-python
@@ -57725,15 +57729,15 @@ msgstr "Només el cap d'estudis o un administrador poden crear sessions d'avalua
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
-msgid "Provisional grade"
-msgstr "Nota provisional"
+msgid "Orientative grade"
+msgstr "Nota orientativa"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__allow_provisional
 #:
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__allow_provisional
-msgid "Provisional grades allowed"
-msgstr "Notes provisionals permeses"
+msgid "Orientative grades allowed"
+msgstr "Notes orientatives permeses"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_session_state_wizard__publish_warning
@@ -57744,8 +57748,8 @@ msgstr "Sessions que es publicaran sense cap RA amb nota."
 #: model:ir.model.fields,help:ems.field_ems_grade_session_wizard__allow_provisional
 #: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__allow_provisional
 #: model:ir.model.fields,help:ems.field_ems_grade_session__allow_provisional
-msgid "Teachers may mark a learning outcome's grade as provisional."
-msgstr "El professorat pot marcar la nota d'un RA com a provisional."
+msgid "Teachers may mark a learning outcome's grade as orientative."
+msgstr "El professorat pot marcar la nota d'un RA com a orientativa."
 
 #. module: ems
 #. odoo-python
@@ -57773,14 +57777,14 @@ msgstr "Aquests mòduls no tenen cap RA amb nota. Els podeu publicar igualment:"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
-msgid "This evaluation session does not allow provisional grades."
-msgstr "Aquesta sessió d'avaluació no permet notes provisionals."
+msgid "This evaluation session does not allow orientative grades."
+msgstr "Aquesta sessió d'avaluació no permet notes orientatives."
 
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
-msgid "To mark an outcome's grades as provisional, tick \"Provisional\" on its column."
-msgstr "Per marcar com a provisionals les notes d'un resultat d'aprenentatge, marqueu «Provisional» a la seva columna."
+msgid "To mark an outcome's grades as orientative, tick \"Orientative\" on its column."
+msgstr "Per marcar com a orientatives les notes d'un resultat d'aprenentatge, marqueu «Orientativa» a la seva columna."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__allowed_states
@@ -57791,8 +57795,8 @@ msgstr "Estats permesos"
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__provisional_outcome_ids
-msgid "Provisional outcomes"
-msgstr "Resultats d'aprenentatge provisionals"
+msgid "Orientative outcomes"
+msgstr "Resultats d'aprenentatge orientatius"
 
 #. module: ems
 #: model:ir.actions.report,print_report_name:ems.action_report_student_grades
@@ -57857,8 +57861,8 @@ msgstr "Encara no hi ha notes publicades."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_session__provisional_outcome_ids
-msgid "Outcomes whose grades are all provisional: every grade entered in them is marked as provisional."
-msgstr "RA amb totes les notes provisionals: qualsevol nota que s'hi posi es marca com a provisional."
+msgid "Outcomes whose grades are all orientative: every grade entered in them is marked as orientative."
+msgstr "RA amb totes les notes orientatives: qualsevol nota que s'hi posi es marca com a orientativa."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
@@ -57878,8 +57882,8 @@ msgstr "Anuncia la publicació de les notes"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
-msgid "* Provisional grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome."
-msgstr "* Nota provisional: encara hi ha alguna cosa pendent. - Encara no avaluat. ✓ Superat en una avaluació anterior. ↺ Nota d'una avaluació anterior, no s'ha tornat a avaluar. CV: convalidat. Gris: el mòdul no té aquest RA."
+msgid "* Orientative grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome."
+msgstr "* Nota orientativa: encara hi ha alguna cosa pendent. - Encara no avaluat. ✓ Superat en una avaluació anterior. ↺ Nota d'una avaluació anterior, no s'ha tornat a avaluar. CV: convalidat. Gris: el mòdul no té aquest RA."
 
 #. module: ems
 #: model:mail.template,body_html:ems.email_template_grades_published
@@ -59784,13 +59788,13 @@ msgstr "Modificar l'avaluació"
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_grade_session_state_wizard
-msgid "Modify evaluation wizard: state, provisional grades and claims period of the evaluation in progress of whole levels, studies or groups, or its deletion while unused."
-msgstr "Assistent per modificar l'avaluació: estat, notes provisionals i termini de reclamacions de l'avaluació en curs de nivells, estudis o grups sencers, o la seva supressió mentre no s'ha fet servir."
+msgid "Modify evaluation wizard: state, orientative grades and claims period of the evaluation in progress of whole levels, studies or groups, or its deletion while unused."
+msgstr "Assistent per modificar l'avaluació: estat, notes orientatives i termini de reclamacions de l'avaluació en curs de nivells, estudis o grups sencers, o la seva supressió mentre no s'ha fet servir."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_locked
-msgid "Whether this outcome was already passed (score >= 5, not provisional) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated."
-msgstr "Indica si aquest resultat ja es va superar (nota >= 5, no provisional) en una avaluació anterior del mateix alumne, grup i assignatura; un resultat superat no es pot tornar a avaluar."
+msgid "Whether this outcome was already passed (score >= 5, not orientative) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated."
+msgstr "Indica si aquest resultat ja es va superar (nota >= 5, no orientativa) en una avaluació anterior del mateix alumne, grup i assignatura; un resultat superat no es pot tornar a avaluar."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__can_delete
@@ -59824,13 +59828,13 @@ msgstr "Té sessions publicades"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__provisional
-msgid "Provisional grades"
-msgstr "Notes provisionals"
+msgid "Orientative grades"
+msgstr "Notes orientatives"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__provisional_warning
-msgid "Provisional grades given"
-msgstr "Notes provisionals posades"
+msgid "Orientative grades given"
+msgstr "Notes orientatives posades"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__provisional__allow
@@ -59867,14 +59871,14 @@ msgstr "L'estat d'una avaluació canvia per a tot el grup alhora: %(groups)s dei
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
-msgid "The claims period and the provisional grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\"."
-msgstr "El termini de reclamacions i les notes provisionals són els mateixos per a tota l'avaluació d'un grup: %(groups)s deixaria altres assignatures diferents. Fes servir «Modificar l'avaluació»."
+msgid "The claims period and the orientative grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\"."
+msgstr "El termini de reclamacions i les notes orientatives són els mateixos per a tota l'avaluació d'un grup: %(groups)s deixaria altres assignatures diferents. Fes servir «Modificar l'avaluació»."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "%(count)s provisional grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one."
-msgstr "Notes provisionals que passaran a definitives: %(count)s. Encara es poden canviar en aquesta avaluació; les aprovades quedaran bloquejades a la següent."
+msgid "%(count)s orientative grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one."
+msgstr "Notes orientatives que passaran a definitives: %(count)s. Encara es poden canviar en aquesta avaluació; les aprovades quedaran bloquejades a la següent."
 
 #. module: ems
 #. odoo-python
@@ -59885,8 +59889,8 @@ msgstr "Només el cap d'estudis o un administrador poden modificar una avaluaci�
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session_wizard.py:0
-msgid "There are provisional grades: confirm that they become definitive."
-msgstr "Hi ha notes provisionals: confirma que passen a definitives."
+msgid "There are orientative grades: confirm that they become definitive."
+msgstr "Hi ha notes orientatives: confirma que passen a definitives."
 
 #. module: ems
 #. odoo-python
@@ -60066,8 +60070,8 @@ msgstr "Sense avaluar"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
-msgid "Of which provisional"
-msgstr "Dels quals, provisionals"
+msgid "Of which orientative"
+msgstr "Dels quals, orientatives"
 
 #. module: ems
 #. odoo-javascript
@@ -60129,10 +60133,10 @@ msgstr "Només el cap d'estudis responsable d'aquest professor (mentre l'avaluac
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__internal_is_provisional
-msgid "Internal provisional"
-msgstr "Nota de centre provisional"
+msgid "Internal orientative"
+msgstr "Nota de centre orientativa"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__internal_is_provisional
-msgid "Whether some learning outcome behind the internal grade is not evaluated yet or has a provisional grade."
-msgstr "Si algun resultat d'aprenentatge de la nota de centre encara no està avaluat o té una nota provisional."
+msgid "Whether some learning outcome behind the internal grade is not evaluated yet or has an orientative grade."
+msgstr "Si algun resultat d'aprenentatge de la nota de centre encara no està avaluat o té una nota orientativa."

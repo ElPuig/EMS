@@ -17,7 +17,7 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 5. [RA bloquejats](#ra-bloquejats)
 6. [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)
 7. [Resum d'aprovats i suspesos](#resum-daprovats-i-suspesos)
-8. [Notes provisionals](#notes-provisionals)
+8. [Notes orientatives](#notes-orientatives)
 9. [Aplicar els canvis](#aplicar-els-canvis)
 10. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
 11. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
@@ -84,7 +84,7 @@ Les notes són nombres enters del **0 al 10**.
 
 Si un alumne **ja va aprovar un RA en una avaluació anterior amb una nota definitiva** (igual o superior a 5), aquell RA no es pot tornar a avaluar. La cel·la apareix en **verd amb un cadenat** i mostra la nota que ja tenia; no es pot editar, esborrar ni enganxar-hi a sobre.
 
-Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5) o amb una nota **provisional** sí que es poden tornar a avaluar: la cel·la parteix de la nota anterior, però la pots modificar.
+Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5) o amb una nota **orientativa** sí que es poden tornar a avaluar: la cel·la parteix de la nota anterior, però la pots modificar.
 
 ![RA bloquejat amb el cadenat de aprovat en una avaluació anterior](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
@@ -115,30 +115,30 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 | **Suspesos** | Alumnes amb una nota inferior a 5, en nombre i en percentatge. |
 | **Avaluats** | Aprovats més suspesos: és el 100% dels percentatges. |
 | **Sense avaluar** | Alumnes que encara no tenen nota en aquella columna. |
-| **Dels quals, provisionals** | Notes provisionals (a **Centre**, les marcades amb un asterisc). Només surt quan n'hi ha alguna. |
+| **Dels quals, orientatives** | Notes orientatives (a **Centre**, les marcades amb un asterisc). Només surt quan n'hi ha alguna. |
 | **Convalidats** | Alumnes amb el mòdul convalidat i sense nota en aquella columna. A **Centre** i **Final** compten com a aprovats. Només surt quan n'hi ha alguna. |
 | **Total d'alumnes** | Tots els alumnes de la graella. |
 
-- Compta tot el que es veu a la graella, també les notes provisionals i les notes dels RA ja superats en avaluacions anteriors.
+- Compta tot el que es veu a la graella, també les notes orientatives i les notes dels RA ja superats en avaluacions anteriors.
 - Les columnes de RA i **Empresa** es recalculen mentre escrius. **Centre** i **Final** es veuen en gris fins que prems **Aplica els canvis**.
 - Si el mòdul té part d'empresa, **Final** no té dades fins que s'informa aquella nota. Si no en té, la columna **Empresa** queda sense recompte.
 - A la segona convocatòria, el total són els alumnes que s'hi presenten.
 
 ---
 
-## Notes provisionals
+## Notes orientatives
 
-**Nota del mòdul provisional.** Mentre **quedin RA per avaluar o amb nota provisional**, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`): s'ha calculat només amb els RA ja avaluats i pot canviar quan informis els que falten. La nota final només apareix quan tots els RA estan avaluats, i porta el mateix asterisc mentre algun sigui provisional.
+**Nota del mòdul orientativa.** Mentre **quedin RA per avaluar o amb nota orientativa**, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`): s'ha calculat només amb els RA ja avaluats i pot canviar quan informis els que falten. La nota final només apareix quan tots els RA estan avaluats, i porta el mateix asterisc mentre algun tingui nota orientativa.
 
-**Nota d'un RA provisional.** Pots marcar com a provisional la nota d'un RA quan encara espera alguna cosa (un lliurament, una recuperació…); l'alumne la veu amb l'asterisc al portal:
+**Nota d'un RA orientativa.** Pots marcar com a orientativa la nota d'un RA quan encara espera alguna cosa (un lliurament, una recuperació…); l'alumne la veu amb l'asterisc al portal:
 
-Es marca **tot el RA**: marca **Provisional** a la capçalera de la columna. Totes les notes d'aquest RA passen a ser provisionals, també les que posis després i les que vinguin d'una reclamació, de la importació oficial o d'alumnes afegits més tard, mentre la casella estigui marcada. Desmarca-la per tornar a tenir notes definitives. No es pot marcar una sola nota.
+Es marca **tot el RA**: marca **Orientativa** a la capçalera de la columna. Totes les notes d'aquest RA passen a ser orientatives, també les que posis després i les que vinguin d'una reclamació, de la importació oficial o d'alumnes afegits més tard, mentre la casella estigui marcada. Desmarca-la per tornar a tenir notes definitives. No es pot marcar una sola nota.
 
-L'ajuda que hi ha a sobre de la graella ho recorda. La casella només apareix quan l'avaluació permet notes provisionals, que és l'opció per defecte; el cap d'estudis ho decideix per a tota l'avaluació d'un grup. Un alumne amb alguna nota provisional en un mòdul passa també a la segona convocatòria d'aquell mòdul.
+L'ajuda que hi ha a sobre de la graella ho recorda. La casella només apareix quan l'avaluació permet notes orientatives, que és l'opció per defecte; el cap d'estudis ho decideix per a tota l'avaluació d'un grup. Un alumne amb alguna nota orientativa en un mòdul passa també a la segona convocatòria d'aquell mòdul.
 
-![La casella «Provisional» marcada al RA3 (1) i l'ajuda de sobre la graella (2)](../../assets/teachers/teachers-08-provisional.png)
+![La casella «Orientativa» marcada al RA3 (1) i l'ajuda de sobre la graella (2)](../../assets/teachers/teachers-08-provisional.png)
 
-A la imatge, **(1)** és la casella **Provisional** d'un RA i **(2)** l'ajuda.
+A la imatge, **(1)** és la casella **Orientativa** d'un RA i **(2)** l'ajuda.
 
 ---
 
@@ -203,7 +203,7 @@ L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió,
 
 ## Com es calcula la nota
 
-- **Nota del centre:** mitjana ponderada dels RA **avaluats** segons els seus pesos, en escala del 0 al 10. Si falta algun RA per avaluar, es calcula només amb els avaluats i és **provisional** (vegeu [Notes provisionals](#notes-provisionals)). Si algun RA avaluat està suspès (inferior a 5), la nota del centre queda **limitada a 4** (no es pot aprovar el mòdul amb un RA suspès o pendent).
+- **Nota del centre:** mitjana ponderada dels RA **avaluats** segons els seus pesos, en escala del 0 al 10. Si falta algun RA per avaluar, es calcula només amb els avaluats i és **orientativa** (vegeu [Notes orientatives](#notes-orientatives)). Si algun RA avaluat està suspès (inferior a 5), la nota del centre queda **limitada a 4** (no es pot aprovar el mòdul amb un RA suspès o pendent).
 - **Nota de pràctiques en empresa:** s'informa manualment a la columna **Empresa**.
 - **Nota final:** combina la nota del centre i la d'empresa segons els percentatges de la [programació](planning.md). Per aprovar el mòdul cal **aprovar totes dues parts**; si una part està suspesa, la nota final queda limitada a 4.
 - **La nota del centre no es pot escriure a mà:** surt sempre dels RA. En un cas excepcional, només la pot sobreescriure el cap d'estudis (mentre l'avaluació està **A punt per publicar**) o l'administració.

@@ -15,7 +15,7 @@
                 </button>
                 <span t-if="dirty.value" class="o_grade_matrix_hint ms-2">Pending changes — the computed grades will be recalculated on apply.</span>
                 <span t-if="showProvisional" class="o_grade_matrix_hint ms-2">
-                    <i class="fa fa-info-circle me-1"/>To mark an outcome's grades as provisional, tick "Provisional" on its column.
+                    <i class="fa fa-info-circle me-1"/>To mark an outcome's grades as orientative, tick "Orientative" on its column.
                 </span>
             </div>
             <table class="table table-sm table-bordered mb-0">
@@ -44,10 +44,10 @@
                             <th class="text-center o_grade_matrix_col" t-att-class="col.isExternal ? 'o_grade_matrix_sep' : ''">
                                 <t t-esc="col.label"/>-<t t-esc="formatPonderation(col.ponderation)"/>%
                                 <label t-if="showProvisional and !col.isExternal" class="o_grade_matrix_provisional_toggle"
-                                       title="Every grade of this outcome, also those entered later, is provisional">
+                                       title="Every grade of this outcome, also those entered later, is orientative">
                                     <input type="checkbox" class="form-check-input me-1"
                                            t-att-checked="isColumnProvisional(col)"
-                                           t-on-change="(ev) => this.onColumnProvisional(col, ev)"/>Provisional
+                                           t-on-change="(ev) => this.onColumnProvisional(col, ev)"/>Orientative
                                 </label>
                                 <span class="o_grade_matrix_resizer" t-on-mousedown="(ev) => this.onResizeStart('ra_' + col.id, ev)"/>
                             </th>

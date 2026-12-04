@@ -377,7 +377,7 @@ export class GradeMatrixField extends Component {
     }
 
     cellTitle(row, col) {
-        return this._cellGet(row, col).is_provisional ? _t("Provisional grade") : "";
+        return this._cellGet(row, col).is_provisional ? _t("Orientative grade") : "";
     }
 
     cellClass(row, col, rowIndex, colIndex) {
@@ -429,7 +429,7 @@ export class GradeMatrixField extends Component {
     }
 
     provisionalTitle(row) {
-        return this.isProvisional(row) ? _t("Provisional grade: some outcomes are still pending or provisional.") : "";
+        return this.isProvisional(row) ? _t("Orientative grade: some outcomes are still pending or orientative.") : "";
     }
 
     internalEditable(row) {
@@ -590,7 +590,7 @@ export class GradeMatrixField extends Component {
             { key: "failed", label: _t("Students failed") },
             { key: "evaluated", label: _t("Students evaluated") },
             { key: "pending", label: _t("Students not evaluated") },
-            { key: "provisional", label: _t("Of which provisional"), onlyIfAny: true },
+            { key: "provisional", label: _t("Of which orientative"), onlyIfAny: true },
             { key: "convalidated", label: _t("Students convalidated"), onlyIfAny: true },
             { key: "total", label: _t("Total students") },
         ];

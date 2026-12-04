@@ -26,9 +26,9 @@ class EmsGradeSubjectLine(models.Model):
     is_overridden = fields.Boolean(string="Overridden", default=False, help="When set, the internal grade typed by hand is kept; otherwise it is computed from the outcomes.")
     internal_score = fields.Integer(string="Internal score", compute="_compute_internal_score", store=True, readonly=False, help="Internal grade (from the outcomes). Computed unless the teacher overrides it.")
     internal_is_scored = fields.Boolean(string="Internal scored", compute="_compute_internal_is_scored", store=True, help="Whether the internal grade is informed (an outcome scored, or the teacher overrode it).")
-    internal_is_complete = fields.Boolean(string="Internal complete", compute="_compute_internal_is_complete", store=True, help="Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is provisional.")
+    internal_is_complete = fields.Boolean(string="Internal complete", compute="_compute_internal_is_complete", store=True, help="Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is orientative.")
     # What the asterisk marks (issue #929): the centre grade, and the final one that comes from it.
-    internal_is_provisional = fields.Boolean(string="Internal provisional", compute="_compute_internal_is_provisional", store=True, help="Whether some learning outcome behind the internal grade is not evaluated yet or has a provisional grade.")
+    internal_is_provisional = fields.Boolean(string="Internal orientative", compute="_compute_internal_is_provisional", store=True, help="Whether some learning outcome behind the internal grade is not evaluated yet or has an orientative grade.")
     external_score = fields.Integer(string="External score", default=0, help="External grade (e.g. work placement); informed manually.")
     external_is_scored = fields.Boolean(string="External scored", default=False, help="Whether the external grade has been informed (an empty external grade is excluded from the subject grade).")
     computed_score = fields.Integer(string="Computed grade", compute="_compute_computed_score", store=True, help="Suggested subject grade applying the planning ponderations.")

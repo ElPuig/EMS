@@ -207,7 +207,7 @@ L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió,
 - **Nota del centre:** mitjana ponderada dels RA **avaluats** segons els seus pesos, en escala del 0 al 10. Si falta algun RA per avaluar, es calcula només amb els avaluats i és **provisional** (vegeu [Notes provisionals](#notes-provisionals)). Si algun RA avaluat està suspès (inferior a 5), la nota del centre queda **limitada a 4** (no es pot aprovar el mòdul amb un RA suspès o pendent).
 - **Nota de pràctiques en empresa:** s'informa manualment a la columna **Empresa**.
 - **Nota final:** combina la nota del centre i la d'empresa segons els percentatges de la [programació](planning.md). Per aprovar el mòdul cal **aprovar totes dues parts**; si una part està suspesa, la nota final queda limitada a 4.
-- **La nota del centre no es pot escriure a mà:** surt sempre dels RA. En un cas excepcional, només la pot sobreescriure el cap d'estudis (mentre l'avaluació és **A punt per publicar**) o l'administració.
+- **La nota del centre no es pot escriure a mà:** surt sempre dels RA. En un cas excepcional, només la pot sobreescriure el cap d'estudis (mentre l'avaluació està **A punt per publicar**) o l'administració.
 
 ---
 

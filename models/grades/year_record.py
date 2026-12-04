@@ -571,6 +571,7 @@ class EmsStudentYearRecordSubject(models.Model):
         ('pending', 'Pending qualification'),
     ], compute='_compute_result_display')
     final_display = fields.Char(string="Final", compute='_compute_result_display')
+    external_display = fields.Char(string="EM grade", compute='_compute_result_display')
     final_pending = fields.Boolean(string="Placement pending", compute='_compute_final_pending',
                                    store=True,
                                    help="The work placement (EM) is still to be done, or done again after a failed one.")
@@ -615,7 +616,8 @@ class EmsStudentYearRecordSubject(models.Model):
                 and not subject_record.is_convalidated
                 and not (subject_record.external_is_scored and subject_record.external_grade >= 5))
 
-    @api.depends('state', 'final_grade', 'has_final', 'is_convalidated', 'convalidation_grade')
+    @api.depends('state', 'final_grade', 'has_final', 'is_convalidated', 'convalidation_grade',
+                 'external_grade', 'external_is_scored')
     def _compute_result_display(self):
         for subject_record in self:
             result_state = subject_record.state
@@ -627,6 +629,8 @@ class EmsStudentYearRecordSubject(models.Model):
                 result_state, final = 'pending', _("PQ")
             subject_record.result_state = result_state
             subject_record.final_display = final
+            subject_record.external_display = str(subject_record.external_grade) \
+                if subject_record.external_is_scored else ""
 
     def _ems_internal_complete(self):
         """Whether the centre part is closed: every outcome graded, or a grade set by hand. A record

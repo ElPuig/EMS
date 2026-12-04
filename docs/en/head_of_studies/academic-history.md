@@ -36,7 +36,7 @@ Cycles a student studied under a **previous curriculum** (the LOE cycles by unit
   - **Every outcome passed with no placement, or with it passed:** **Passed**, with the final grade.
   - **Failed placement:** **Not passed** until it is done again and passed.
 
-  With no final grade the column is empty or reads **PQ**: never a 0.
+  With no final grade the column is empty or reads **PQ**: never a 0. The **EM** column is also empty while the placement is not graded.
 - The stored **weights** (internal/EM and per RA) are the ones in force that course: the history is self-contained and keeps its meaning even if a later teaching plan changes the weights.
 - The **academic result** is proposed automatically from grades and the destination enrollment; secretariat/administrators may have adjusted it by hand.
 - A record marked **Current course** belongs to a course not closed yet: it only holds the subjects convalidated so far, with no academic result. The **Current course** and **Closed courses** filters tell them apart in queries.

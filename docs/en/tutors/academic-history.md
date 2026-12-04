@@ -31,7 +31,7 @@ The records are ordered **by study and course**, so you can read each study from
 - **Every outcome passed with no placement, or with it passed:** **Passed**, with the final grade.
 - **Failed placement:** **Not passed** until it is done again and passed.
 
-With no final grade the column is empty or reads **PQ**: never a 0.
+With no final grade the column is empty or reads **PQ**: never a 0. The **EM** column is also empty while the placement is not graded.
 - **Round columns:** each RA shows the grade standing at each round; the resolved grade is the one of the last round in which it was evaluated.
 - **Frozen weights:** the grading weights (internal/EM and per-RA) are the ones in force that course, stored with the record — the history stays valid even if the teaching plan changes later.
 

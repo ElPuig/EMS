@@ -238,6 +238,10 @@ The grid's foot (`statRows` in `grade_matrix_field.js`) counts, per column, the 
 
 Native list aggregates and `_read_group` were ruled out: the grid is a bespoke pivot over the outcome lines, not a list renderer, and the counts must follow the unapplied edit buffer, which the server does not have.
 
+### Provisional grades are marked per column only (issue #931)
+
+`ems.grade_session.provisional_outcome_ids` is the only thing a user sets. `ems.grade_outcome_line.is_provisional` follows it (`_ems_apply_column_mark()`, run on create, on grading, and when the ticks or `allow_provisional` change): scored, column ticked, session allowing it and not locked. Whatever a client sends for `is_provisional` is dropped, and the official import, an accepted claim and students added later take the column's mark. A new session starts with the columns whose carried grades were provisional already ticked.
+
 ### The asterisk of the centre grade (issue #929)
 
 `ems.grade_subject_line.internal_is_provisional` (stored) is set while some outcome behind the centre grade is not evaluated or has a provisional grade; an overridden or convalidated line never is. Both grids (italics, `*`, the "of which provisional" counts of the centre and final columns), the portal and its PDF read it. `has_final` is unaffected: a final grade with every outcome evaluated exists, with the asterisk.

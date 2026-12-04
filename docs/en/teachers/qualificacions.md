@@ -132,10 +132,9 @@ At the **foot of the grid**, under each outcome column, **External**, **Internal
 
 **A provisional outcome grade.** You can mark the grade of an outcome as provisional when it is still waiting for something (a submission, a resit…); the student sees it with the asterisk in the portal:
 
-- **One grade:** type the grade followed by `*` or `p` (for example `6*` or `6p`). The cell shows `6*` in italics. Typing the grade again without the mark makes it final.
-- **The whole outcome:** tick **Provisional** in the outcome's column header. Every grade of that outcome becomes provisional, also those you enter later, while the box stays ticked. Untick it to enter final grades again.
+It is marked for the **whole outcome**: tick **Provisional** in the column header. Every grade of that outcome becomes provisional, also those you enter later and those coming from a claim, the official import or students added afterwards, while the box stays ticked. Untick it to have final grades again. A single grade cannot be marked.
 
-The hint above the grid reminds you of both ways. They only appear when the evaluation allows provisional grades, which is the default; the Head of Studies decides it for a group's whole evaluation. A student with any provisional grade in a module also sits that module's second sitting.
+The hint above the grid reminds you of it. The box only appears when the evaluation allows provisional grades, which is the default; the Head of Studies decides it for a group's whole evaluation. A student with any provisional grade in a module also sits that module's second sitting.
 
 ![The "Provisional" box ticked on RA3 (1) and the hint above the grid (2)](../../assets/teachers/teachers-08-provisional.png)
 

@@ -23,11 +23,8 @@ class EmsGradeOutcomeLine(models.Model):
     is_scored = fields.Boolean(string="Scored", default=False, help="Whether the score has been informed (an empty score is excluded from the subject grade).")
     is_locked = fields.Boolean(string="Locked", compute="_compute_is_locked", store=False, help="Whether this outcome was already passed (score >= 5, not provisional) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated.")
     is_lock_released = fields.Boolean(string="Lock released", default=False, help="Set when the official grade import overwrites this line: the cross-round lock is released for this line only, so the imported grade is shown without the padlock. Earlier rounds are left untouched, preserving their history.")
-    is_provisional = fields.Boolean(string="Provisional", default=False, help="The teacher marks this grade as provisional (e.g. pending a submission); the student sees it as such. Only when the session allows provisional grades.")
+    is_provisional = fields.Boolean(string="Provisional", default=False, help="The grade is not final yet; the student sees it as such. Set by ticking the whole outcome column on the session, never one grade at a time.")
     is_auto_generated = fields.Boolean(default=False)
-
-    # Read by the tutors' view, which may show lines of sessions the tutor cannot read (issue #878).
-    allow_provisional = fields.Boolean(string="Provisional grades allowed", related="grade_session_id.allow_provisional")
 
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
@@ -85,22 +82,18 @@ class EmsGradeOutcomeLine(models.Model):
             # A passed outcome from an earlier round cannot be re-evaluated (no exception, not even for admins).
             if scoring and line.is_locked and not bypass_lock:
                 raise UserError(_("This learning outcome was already passed in an earlier round; its grade cannot be modified."))
-            if vals.get("is_provisional") and not line.grade_session_id.allow_provisional:
-                raise UserError(_("This evaluation session does not allow provisional grades."))
-        # An emptied grade is no longer provisional either.
-        if "is_scored" in vals and not vals["is_scored"]:
-            vals = dict(vals, is_provisional=False)
+        # The mark is the column's, never one grade's (issue #931): whatever is sent is dropped.
+        vals = {name: value for name, value in vals.items() if name != "is_provisional"}
         result = super().write(vals)
-        if scoring and not bypass_lock:
-            # A grade entered in an outcome the teacher ticked as "Provisional" is provisional too,
-            # whatever was typed (issue #878). Not an official import's grade. sudo: the student's
-            # tutor may grade a session of another group they cannot read.
-            provisional = self.sudo().filtered(lambda line: line.is_scored and not line.is_provisional
-                                        and line.grade_session_id.allow_provisional
-                                        and line.outcome_id in line.grade_session_id.provisional_outcome_ids)
-            if provisional:
-                super(EmsGradeOutcomeLine, provisional).write({"is_provisional": True})
+        if scoring:
+            self._ems_apply_column_mark()
         return result
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._ems_apply_column_mark()
+        return lines
 
     @api.constrains("score")
     def _check_score(self):
@@ -113,9 +106,20 @@ class EmsGradeOutcomeLine(models.Model):
         for line in self:
             line.display_name = "%s | %s" % (line.student_id.display_name or "", line.outcome_id.display_name or "")
 
-    def _ems_make_definitive(self):
-        """Drop the provisional mark, past write(): the caller has checked who may."""
-        super(EmsGradeOutcomeLine, self).write({"is_provisional": False})
+    def _ems_apply_column_mark(self):
+        """A grade is provisional exactly when its outcome's column is ticked on the session: every
+        grade of the column or none, whoever writes it (teacher, claim, official import, a student
+        added later). A passed outcome locked from an earlier round stays definitive. Past write():
+        the caller has checked who may. sudo: the student's tutor may grade a session of another
+        group they cannot read."""
+        lines = self.sudo()
+        marked = lines.filtered(lambda line: line.is_scored and line.grade_session_id.allow_provisional
+                                and line.outcome_id in line.grade_session_id.provisional_outcome_ids
+                                and not line.is_locked)
+        for provisional, changed in ((True, marked.filtered(lambda line: not line.is_provisional)),
+                                     (False, (lines - marked).filtered("is_provisional"))):
+            if changed:
+                super(EmsGradeOutcomeLine, changed).write({"is_provisional": provisional})
 
     def _ems_scores_by_round(self):
         """{(student id, subject id, outcome id): {round: score}} over the scored lines of these:

@@ -1,3 +1,4 @@
+from odoo import Command
 import re
 from datetime import date, timedelta
 
@@ -286,7 +287,7 @@ class TestMinuteBoardDecisions(TransactionCase):
     def test_a_provisional_pass_still_sits_the_second_sitting(self):
         # Issue #917: only a definitive pass leaves a student out (and locks the grade).
         self._pass_everything()
-        self.line2.is_provisional = True
+        self.line2.grade_session_id.provisional_outcome_ids = self.line2.outcome_id
         self.final_session.unlink()
         session = self._session('4')
         lines = session.grade_outcome_line_ids
@@ -296,15 +297,15 @@ class TestMinuteBoardDecisions(TransactionCase):
 
     def test_only_the_latest_grade_says_whether_it_is_provisional(self):
         self._pass_everything()
-        self.line2.is_provisional = True
+        self.line2.grade_session_id.provisional_outcome_ids = self.line2.outcome_id
         third = self._session('3')
-        third.grade_outcome_line_ids.filtered('is_provisional').is_provisional = False
+        third.provisional_outcome_ids = [Command.clear()]
         self.final_session.unlink()
         self.assertFalse(self._session('4').grade_subject_line_ids)
 
     def test_a_convalidated_module_is_not_sat_whatever_was_provisional(self):
         self._pass_everything()
-        self.line2.is_provisional = True
+        self.line2.grade_session_id.provisional_outcome_ids = self.line2.outcome_id
         self.grade_session.grade_subject_line_ids.is_convalidated = True
         self.final_session.unlink()
         self.assertFalse(self._session('4').grade_subject_line_ids)

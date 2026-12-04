@@ -57765,7 +57765,7 @@ msgstr "Nota provisional"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard__allow_provisional
-#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__allow_provisional
+#:
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__allow_provisional
 msgid "Provisional grades allowed"
 msgstr "Notas provisionales permitidas"
@@ -57797,8 +57797,8 @@ msgstr "Las notas de esta sesión de evaluación están publicadas; solo los adm
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_provisional
-msgid "The teacher marks this grade as provisional (e.g. pending a submission); the student sees it as such. Only when the session allows provisional grades."
-msgstr "El profesor marca esta nota como provisional (p. ej. pendiente de una entrega); el alumno la ve así. Solo si la sesión permite notas provisionales."
+msgid "The grade is not final yet; the student sees it as such. Set by ticking the whole outcome column on the session, never one grade at a time."
+msgstr "La nota todavía no es definitiva; el alumno la ve así. Se marca activando toda la columna del resultado de aprendizaje en la sesión, nunca nota a nota."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
@@ -57807,7 +57807,6 @@ msgstr "Estos módulos no tienen ningún RA con nota. Puedes publicarlos igualme
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_outcome_line.py:0
 #: code:addons/ems/models/grades/grade_session.py:0
 msgid "This evaluation session does not allow provisional grades."
 msgstr "Esta sesión de evaluación no permite notas provisionales."
@@ -57815,14 +57814,8 @@ msgstr "Esta sesión de evaluación no permite notas provisionales."
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
-msgid "To mark a grade as provisional, type * or p after it (e.g. 6*), or tick \"Provisional\" on the outcome's column to mark all its grades."
-msgstr "Para marcar una nota como provisional, escriba * o p detrás de la nota (p. ej. 6*), o marque «Provisional» en la columna del RA para marcar todas sus notas."
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
-msgid "To mark a grade as provisional, type * or p after it (e.g. 6*)."
-msgstr "Para marcar una nota como provisional, escriba * o p detrás de la nota (p. ej. 6*)."
+msgid "To mark an outcome's grades as provisional, tick \"Provisional\" on its column."
+msgstr "Para marcar como provisionales las notas de un resultado de aprendizaje, marca «Provisional» en su columna."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_state_wizard__allowed_states

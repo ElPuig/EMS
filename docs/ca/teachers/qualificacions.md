@@ -132,10 +132,9 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 
 **Nota d'un RA provisional.** Pots marcar com a provisional la nota d'un RA quan encara espera alguna cosa (un lliurament, una recuperació…); l'alumne la veu amb l'asterisc al portal:
 
-- **Una nota:** escriu la nota seguida de `*` o `p` (per exemple `6*` o `6p`). La cel·la mostra `6*` en cursiva. Si tornes a escriure la nota sense la marca, deixa de ser provisional.
-- **Tot el RA:** marca **Provisional** a la capçalera de la columna del RA. Totes les notes d'aquest RA passen a ser provisionals, també les que posis després, mentre la casella estigui marcada. Desmarca-la per tornar a posar notes definitives.
+Es marca **tot el RA**: marca **Provisional** a la capçalera de la columna. Totes les notes d'aquest RA passen a ser provisionals, també les que posis després i les que vinguin d'una reclamació, de la importació oficial o d'alumnes afegits més tard, mentre la casella estigui marcada. Desmarca-la per tornar a tenir notes definitives. No es pot marcar una sola nota.
 
-L'ajuda que hi ha a sobre de la graella recorda totes dues maneres. Només apareixen quan l'avaluació permet notes provisionals, que és l'opció per defecte; el cap d'estudis ho decideix per a tota l'avaluació d'un grup. Un alumne amb alguna nota provisional en un mòdul passa també a la segona convocatòria d'aquell mòdul.
+L'ajuda que hi ha a sobre de la graella ho recorda. La casella només apareix quan l'avaluació permet notes provisionals, que és l'opció per defecte; el cap d'estudis ho decideix per a tota l'avaluació d'un grup. Un alumne amb alguna nota provisional en un mòdul passa també a la segona convocatòria d'aquell mòdul.
 
 ![La casella «Provisional» marcada al RA3 (1) i l'ajuda de sobre la graella (2)](../../assets/teachers/teachers-08-provisional.png)
 

@@ -120,7 +120,7 @@ export class GradeTutorMatrix extends Component {
                 ["student_id", "in", [...new Set(subjectLines.map((sl) => sl.student_id[0]))]],
             ],
             [
-                "grade_session_id", "allow_provisional", "subject_id", "student_id", "outcome_id",
+                "grade_session_id", "subject_id", "student_id", "outcome_id",
                 "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked",
             ]
         );
@@ -317,7 +317,7 @@ export class GradeTutorMatrix extends Component {
         };
     }
 
-    _cellSet(row, col, score, is_scored, is_provisional = false) {
+    _cellSet(row, col, score, is_scored) {
         if (col.kind === "external") {
             const b = this.buffer.subjects[row.subjectLineId];
             if (b) {
@@ -336,7 +336,7 @@ export class GradeTutorMatrix extends Component {
             // A passed outcome from an earlier round is final and cannot be re-evaluated.
             b.score = score;
             b.is_scored = is_scored;
-            b.is_provisional = is_scored && is_provisional;
+            b.is_provisional = is_scored && b.is_provisional;
             this.dirty.value = true;
         }
     }
@@ -582,11 +582,9 @@ export class GradeTutorMatrix extends Component {
     }
 
     _applyOne(row, col, raw) {
-        const ol = col.kind === "external" ? null : row.outcomes[col.pos];
-        const allowProvisional = !!ol && ol.allow_provisional;
-        const changes = parseGradeInput(raw, allowProvisional);
+        const changes = parseGradeInput(raw);
         if (changes) {
-            this._cellSet(row, col, changes.score, changes.is_scored, changes.is_provisional);
+            this._cellSet(row, col, changes.score, changes.is_scored);
         }
     }
 
@@ -628,8 +626,8 @@ export class GradeTutorMatrix extends Component {
         }
         this.edit.selectAll = initial === undefined;
         if (initial === undefined) {
-            const { score, is_scored, is_provisional } = this._cellGet(row, col);
-            initial = formatGradeInput(score, is_scored, is_provisional);
+            const { score, is_scored } = this._cellGet(row, col);
+            initial = formatGradeInput(score, is_scored);
         }
         this.edit.value = initial;
         this.edit.active = true;
@@ -816,8 +814,8 @@ export class GradeTutorMatrix extends Component {
         const loaded = { outcomes: {}, subjects: {} };
         for (const [id, b] of Object.entries(this.buffer.outcomes)) {
             const raw = this._outRaw[id];
-            if (raw && (b.score !== raw.score || b.is_scored !== raw.is_scored || b.is_provisional !== raw.is_provisional)) {
-                outcomeVals[id] = { score: b.score, is_scored: b.is_scored, is_provisional: b.is_provisional };
+            if (raw && (b.score !== raw.score || b.is_scored !== raw.is_scored)) {
+                outcomeVals[id] = { score: b.score, is_scored: b.is_scored };
                 loaded.outcomes[id] = raw;
             }
         }

@@ -6,7 +6,7 @@ from odoo.addons.ems.models.grades.grade_session_wizard import _usage_lines
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
 
-from .common import create_level_study, create_role_user, mock_outgoing_email, next_student_id
+from .common import create_head_of_studies_branch, create_level_study, create_role_user, mock_outgoing_email, next_student_id
 
 # A claims period still ahead: publishing refuses an ended one (issue #916).
 CLAIMS = {'claim_date_from': date.today() + timedelta(days=30), 'claim_date_to': date.today() + timedelta(days=35)}
@@ -1389,6 +1389,34 @@ class TestGradeSession(TransactionCase):
     def test_ready_to_publish_is_not_in_the_portal(self):
         session, _tutor_user = self._ready_session()
         self.assertFalse(self.student1._ems_portal_grade_rounds())
+
+    def test_only_the_head_of_studies_of_the_branch_overrides_the_centre_grade(self):
+        """Issue #928: neither teachers nor tutors, and a Head of Studies only over their own branch
+        and while ready to publish; the administrator always."""
+        create_head_of_studies_branch(self, 'TGS928', self.teacher_employee)
+        own_head, other_head = self.head_of_studies, self.other_head_of_studies
+        session = self._new_session()
+        session.fill_students()
+        line = session.grade_subject_line_ids[0]
+        vals = {'is_overridden': True, 'internal_score': 9}
+        for user in (self.teacher_user, own_head):
+            self.assertFalse(session.with_user(user).can_override)
+            with self.assertRaises(UserError):
+                line.with_user(user).write(vals)
+        session.state = 'ready'
+        self.assertFalse(session.with_user(other_head).can_override)
+        with self.assertRaises(UserError):
+            line.with_user(other_head).write(vals)
+        for user in (own_head, create_role_user(self, 'director', 'test_director928')):
+            self.env.company.director_id = self.env['hr.employee'].search([('user_id', '=', user.id)]) or \
+                self.env['hr.employee'].create({'name': 'Director 928', 'user_id': user.id, 'employee_type': 'teacher'})
+            self.assertTrue(session.with_user(user).can_override, user.login)
+        line.with_user(own_head).write(vals)
+        self.assertEqual((line.is_overridden, line.internal_score), (True, 9))
+        admin = create_role_user(self, 'academic_admin', 'test_admin928')
+        session.state = 'open'
+        line.with_user(admin).write({'is_overridden': False})
+        self.assertFalse(line.is_overridden)
 
     def test_portal_marks_the_grades_that_will_not_change(self):
         session = self._new_session()

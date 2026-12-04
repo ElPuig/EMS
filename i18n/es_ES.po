@@ -11141,8 +11141,8 @@ msgstr "Día laborable"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__is_overridden
-msgid "When set, the teacher's manual internal grade is kept; otherwise the internal grade is computed from the outcomes."
-msgstr "Cuando está marcado, se mantiene la nota del centro manual del profesor; en caso contrario, la nota del centro se calcula a partir de los RA."
+msgid "When set, the internal grade typed by hand is kept; otherwise it is computed from the outcomes."
+msgstr "Cuando está marcado, se mantiene la nota de centro escrita a mano; en caso contrario, se calcula a partir de los RA."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__computed_is_scored
@@ -60153,3 +60153,20 @@ msgstr "Comentarios para la familia bloqueados"
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
 msgid "<i class=\"fa fa-lock me-1\"/><span>Passed in a finalised evaluation: this grade will not change any more.</span>"
 msgstr "<i class=\"fa fa-lock me-1\"/><span>Superado en una evaluación finalizada: esta nota ya no cambiará.</span>"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session__can_override
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__can_override
+msgid "Can override the centre grade"
+msgstr "Puede sobrescribir la nota de centro"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session__can_override
+msgid "Whether the current user may type the centre grade over the one the outcomes give."
+msgstr "Si el usuario actual puede escribir la nota de centro por encima de la que dan los resultados de aprendizaje."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject_line.py:0
+msgid "Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."
+msgstr "Solo el jefe de estudios responsable de este profesor (mientras la evaluación está lista para publicar) o un administrador pueden sobrescribir la nota de centro."

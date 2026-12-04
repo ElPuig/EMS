@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class EmsGradeSubjectLine(models.Model):
@@ -23,7 +23,7 @@ class EmsGradeSubjectLine(models.Model):
     # it was published with (issue #926, ems.grade_session._ems_refresh_weights).
     internal_ponderation = fields.Float(string="Internal ponderation (%)", compute="_compute_main_ponderations", store=True)
     external_ponderation = fields.Float(string="External ponderation (%)", compute="_compute_main_ponderations", store=True)
-    is_overridden = fields.Boolean(string="Overridden", default=False, help="When set, the teacher's manual internal grade is kept; otherwise the internal grade is computed from the outcomes.")
+    is_overridden = fields.Boolean(string="Overridden", default=False, help="When set, the internal grade typed by hand is kept; otherwise it is computed from the outcomes.")
     internal_score = fields.Integer(string="Internal score", compute="_compute_internal_score", store=True, readonly=False, help="Internal grade (from the outcomes). Computed unless the teacher overrides it.")
     internal_is_scored = fields.Boolean(string="Internal scored", compute="_compute_internal_is_scored", store=True, help="Whether the internal grade is informed (an outcome scored, or the teacher overrode it).")
     internal_is_complete = fields.Boolean(string="Internal complete", compute="_compute_internal_is_complete", store=True, help="Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is provisional.")
@@ -42,6 +42,9 @@ class EmsGradeSubjectLine(models.Model):
     convalidation_grade = fields.Integer(string="Convalidation grade", default=0, readonly=True,
                                          help="Grade the convalidation was resolved with, 0 when it has none. "
                                               "Only meaningful while 'Convalidated' is set.")
+
+    # Read by the tutors' view, whose rows belong to several sessions.
+    can_override = fields.Boolean(string="Can override the centre grade", related="grade_session_id.can_override")
 
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
@@ -229,6 +232,11 @@ class EmsGradeSubjectLine(models.Model):
             # sudo after checking who answers it: a context flag alone, which any RPC can send, is not enough.
             if not (self.env.su and self.env.context.get("ems_grade_claim_apply")):
                 subject_line.grade_session_id._ems_check_can_edit(subject_line.student_id)
+        # Overriding is not grading (issue #928). The official import runs as an administrator and an
+        # accepted claim in sudo.
+        if {"is_overridden", "internal_score"} & set(vals) and not self.env.su \
+                and not all(self.grade_session_id.mapped("can_override")):
+            raise UserError(_("Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."))
         return super().write(vals)
 
     @api.constrains("internal_score", "external_score", "final_score")

@@ -11141,8 +11141,8 @@ msgstr "Dia laborable"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__is_overridden
-msgid "When set, the teacher's manual internal grade is kept; otherwise the internal grade is computed from the outcomes."
-msgstr "Quan està marcat, es manté la nota del centre manual del professor; altrament, la nota del centre es calcula a partir dels RA."
+msgid "When set, the internal grade typed by hand is kept; otherwise it is computed from the outcomes."
+msgstr "Quan està marcat, es manté la nota del centre escrita a mà; altrament, es calcula a partir dels RA."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__computed_is_scored
@@ -60116,3 +60116,20 @@ msgstr "Comentaris per a la família bloquejats"
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
 msgid "<i class=\"fa fa-lock me-1\"/><span>Passed in a finalised evaluation: this grade will not change any more.</span>"
 msgstr "<i class=\"fa fa-lock me-1\"/><span>Superat en una avaluació finalitzada: aquesta nota ja no canviarà.</span>"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_session__can_override
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__can_override
+msgid "Can override the centre grade"
+msgstr "Pot sobreescriure la nota de centre"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_session__can_override
+msgid "Whether the current user may type the centre grade over the one the outcomes give."
+msgstr "Si l'usuari actual pot escriure la nota de centre per sobre de la que donen els resultats d'aprenentatge."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject_line.py:0
+msgid "Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."
+msgstr "Només el cap d'estudis responsable d'aquest professor (mentre l'avaluació és a punt per publicar) o un administrador poden sobreescriure la nota de centre."

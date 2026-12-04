@@ -38,7 +38,7 @@ The view shows **one student at a time** (photo and name at the top) with **all 
 - **Rows:** one subject per row (for example, *MP 0225*).
 - **Outcome columns:** **RA 1, RA 2… by position**. Because each subject has its own learning outcomes, the columns are generic; hover over a cell to see the outcome's acronym and weight. The **hatched, greyed cells** correspond to subjects that **do not have that outcome** and cannot be edited.
 - **External:** the work-placement grade (external part), when the subject has one.
-- **Ovr.**, **Int.**, **Final** and **Comments:** the subject-grade summary columns, the same as in the teachers' view (see [How the grade is computed](#how-the-grade-is-computed)). Hover over the abbreviated headers to see their full name (*Override Internal*, *Internal*).
+- **Int.**, **Final** and **Comments:** the subject-grade summary columns, the same as in the teachers' view (see [How the grade is computed](#how-the-grade-is-computed)). Hover over the abbreviated headers to see their full name (*Internal*).
 
 ![View of one student with all their subjects](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 

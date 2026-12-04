@@ -38,7 +38,7 @@ La vista muestra **un alumno cada vez** (foto y nombre en la parte superior) con
 - **Filas:** una asignatura por fila (por ejemplo, *MP 0225: Redes locales*).
 - **Columnas de RA:** **RA 1, RA 2… por posición**. Como cada asignatura tiene sus propios resultados de aprendizaje, las columnas son genéricas; pasa el ratón por encima de una celda para ver el acrónimo y el peso del RA. Las celdas **sombreadas con rayas** corresponden a asignaturas que **no tienen ese RA** y no se pueden editar.
 - **Empresa:** nota de prácticas en empresa (parte externa), cuando la asignatura la tiene.
-- **Sobr.**, **Centro**, **Final** y **Comentarios:** las columnas de resumen de la nota del módulo, igual que en la vista de profesores (véase [Cómo se calcula la nota](#cómo-se-calcula-la-nota)).
+- **Centro**, **Final** y **Comentarios:** las columnas de resumen de la nota del módulo, igual que en la vista de profesores (véase [Cómo se calcula la nota](#cómo-se-calcula-la-nota)).
 
 ![Vista de un alumno con todas sus asignaturas](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
@@ -116,7 +116,7 @@ Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas
 - **Nota de prácticas en empresa:** se informa en la columna **Empresa**.
 - **Nota final:** combina la nota del centro y la de empresa según los porcentajes de la planificación. Para aprobar hay que **aprobar ambas partes**; si una está suspensa, la final queda limitada a 4.
 - **CV** (tras la nota): el módulo está convalidado para el alumno. Cuenta como aprobado con la nota de la convalidación y no necesita notas. **CV** solo: convalidado sin nota, aprobado pero sin contar para la media. Cuando se completa una convalidación, recibes un aviso (en el buzón de Odoo o por correo) con los módulos convalidados, solo informativo, y el alumno deja de cursar el módulo.
-- **Sobrescribir la nota del centro:** marcando la casilla **Sobr.** puedes fijar manualmente la nota del centro en lugar de dejar que se calcule a partir de los RA.
+- **La nota del centro no se puede escribir a mano:** sale siempre de los RA. Solo en un caso excepcional la sobrescribe el jefe de estudios o la administración.
 
 ---
 

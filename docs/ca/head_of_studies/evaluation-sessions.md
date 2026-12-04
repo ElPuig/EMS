@@ -109,7 +109,7 @@ Les anàlisis de les avaluacions passades es conserven en acabar el curs i es co
 
 ## Publicar les notes
 
-Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes a la graella de cada sessió (**Avaluació per grup i matèria**), amb **Aplica els canvis**.
+Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes a la graella de cada sessió (**Avaluació per grup i matèria**), amb **Aplica els canvis**. En aquest estat, i només per als professors que depenen de tu, la graella també té la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
 
 Quan l'estat destí és **Publicada**:
 

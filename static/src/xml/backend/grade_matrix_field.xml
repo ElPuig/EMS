@@ -52,7 +52,7 @@
                                 <span class="o_grade_matrix_resizer" t-on-mousedown="(ev) => this.onResizeStart('ra_' + col.id, ev)"/>
                             </th>
                         </t>
-                        <th class="text-center o_grade_matrix_col o_grade_matrix_sep">Override Internal</th>
+                        <th t-if="canOverride" class="text-center o_grade_matrix_col o_grade_matrix_sep o_grade_matrix_override">Override Internal</th>
                         <th class="text-center o_grade_matrix_col" t-esc="internalHeader"/>
                         <th class="text-center o_grade_matrix_col">Final</th>
                         <th class="o_grade_matrix_col o_grade_matrix_notes_h">
@@ -87,8 +87,8 @@
                                 <span t-else="" t-esc="cellValue(row, col)"/>
                             </td>
                         </t>
-                        <td class="text-center o_grade_matrix_sep o_grade_matrix_subject">
-                            <input type="checkbox" t-att-checked="isOverridden(row)" t-att-disabled="props.readonly"
+                        <td t-if="canOverride" class="text-center o_grade_matrix_sep o_grade_matrix_subject o_grade_matrix_override">
+                            <input type="checkbox" t-att-checked="isOverridden(row)"
                                    t-on-change="(ev) => this.onToggleOverride(row, ev)"
                                    t-on-keydown="(ev) => ev.stopPropagation()"/>
                         </td>

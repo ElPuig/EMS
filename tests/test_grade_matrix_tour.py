@@ -2,7 +2,7 @@ from datetime import date
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_level_study_group, create_role_employee, create_role_user, next_student_id
+from .common import create_level_study_group, create_head_of_studies_branch, create_role_employee, create_role_user, next_student_id
 
 
 @tagged('post_install', '-at_install')
@@ -125,6 +125,14 @@ class TestGradeMatrixTour(HttpCase):
         # Issue #919: passed and failed counts at the foot of the grid.
         self._prepare_stats()
         self.start_tour("/odoo", "ems_grade_matrix_stats", login="tour_teacher_grade_stats")
+
+    def test_grade_matrix_override_tour(self):
+        """Issue #928: the Head of Studies above the teacher overrides a centre grade."""
+        self._prepare_stats()
+        create_head_of_studies_branch(self, 'TGMX928', self.teacher_employee)
+        self.grade_session.state = 'ready'
+        self.start_tour("/odoo", "ems_grade_matrix_override", login=self.head_of_studies.login)
+        self.assertEqual(self.grade_session.grade_subject_line_ids.filtered('is_overridden').mapped('internal_score'), [7])
 
     def test_grade_matrix_stats_readonly_tour(self):
         self._prepare_stats()

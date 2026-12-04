@@ -51,7 +51,7 @@ En obrir la sessió es mostra una graella tipus full de càlcul:
 - **Files:** un alumne per fila, amb foto, nom i cognoms.
 - **Columnes de RA:** una columna per cada resultat d'aprenentatge del mòdul, amb el seu acrònim i el seu pes (per exemple, **RA1-60%**).
 - **Columna Empresa:** la nota de pràctiques en empresa (part externa), quan el mòdul en té.
-- **Columnes de nota del mòdul:** **Sobreescriure centre**, **Centre**, **Final** i **Comentaris** (vegeu [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)).
+- **Columnes de nota del mòdul:** **Centre**, **Final** i **Comentaris** (vegeu [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)).
 
 ![Vista general de la graella de qualificacions](../../assets/teachers/teachers-02-graella.png)
 
@@ -97,12 +97,11 @@ A la dreta de les columnes de RA hi ha les columnes que resumeixen la nota del m
 | Columna | Significat |
 |---------|------------|
 | **Empresa** | Nota de pràctiques en empresa (part externa). S'informa manualment, com un RA més. |
-| **Sobreescriure centre** | Casella per **sobreescriure la nota del centre**. En marcar-la, pots fixar manualment la nota del centre en lloc de deixar que es calculi a partir dels RA. |
 | **Centre** | **Nota del centre**, calculada automàticament a partir dels RA segons els seus pesos. |
 | **Final** | **Nota final** del mòdul, que combina la nota del centre i la d'empresa segons els percentatges de la planificació. Si la nota va seguida de **CV**, el mòdul està convalidat per a aquest alumne: compta com a aprovat amb la nota de la convalidació. **CV** sol vol dir que s'ha convalidat sense nota: aprovat, però sense cap nota que compti per a la mitjana. |
 | **Comentaris** | Observació lliure per alumne (opcional). |
 
-![Columnes de nota del mòdul: Empresa, Sobreescriure centre, Centre, Final i Comentaris](../../assets/teachers/teachers-05-columnes-nota.png)
+![Columnes de nota del mòdul: Empresa, Centre, Final i Comentaris](../../assets/teachers/teachers-05-columnes-nota.png)
 
 ---
 
@@ -208,7 +207,7 @@ L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió,
 - **Nota del centre:** mitjana ponderada dels RA **avaluats** segons els seus pesos, en escala del 0 al 10. Si falta algun RA per avaluar, es calcula només amb els avaluats i és **provisional** (vegeu [Notes provisionals](#notes-provisionals)). Si algun RA avaluat està suspès (inferior a 5), la nota del centre queda **limitada a 4** (no es pot aprovar el mòdul amb un RA suspès o pendent).
 - **Nota de pràctiques en empresa:** s'informa manualment a la columna **Empresa**.
 - **Nota final:** combina la nota del centre i la d'empresa segons els percentatges de la [programació](planning.md). Per aprovar el mòdul cal **aprovar totes dues parts**; si una part està suspesa, la nota final queda limitada a 4.
-- **Sobreescriure la nota del centre:** si marques la casella **Sobr.**, pots fixar manualment la nota del centre en lloc de deixar que es calculi a partir dels RA.
+- **La nota del centre no es pot escriure a mà:** surt sempre dels RA. En un cas excepcional, només la pot sobreescriure el cap d'estudis (mentre l'avaluació és **A punt per publicar**) o l'administració.
 
 ---
 

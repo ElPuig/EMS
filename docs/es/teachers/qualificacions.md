@@ -51,7 +51,7 @@ Al abrir la sesión se muestra una cuadrícula tipo hoja de cálculo:
 - **Filas:** un alumno por fila, con foto, nombre y apellidos.
 - **Columnas de RA:** una columna por cada resultado de aprendizaje del módulo, con su acrónimo y su peso (por ejemplo, **RA1-60%**).
 - **Columna Empresa:** la nota de prácticas en empresa (parte externa), cuando el módulo la tiene.
-- **Columnas de nota del módulo:** **Sobrescribir centro**, **Centro**, **Final** y **Comentarios** (véase [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)).
+- **Columnas de nota del módulo:** **Centro**, **Final** y **Comentarios** (véase [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)).
 
 ![Vista general de la cuadrícula de calificaciones](../../assets/teachers/teachers-02-graella.png)
 
@@ -97,12 +97,11 @@ A la derecha de las columnas de RA están las columnas que resumen la nota del m
 | Columna | Significado |
 |---------|-------------|
 | **Empresa** | Nota de prácticas en empresa (parte externa). Se informa manualmente, como un RA más. |
-| **Sobrescribir centro** | Casilla para **sobrescribir la nota del centro**. Al marcarla, puedes fijar manualmente la nota del centro en lugar de dejar que se calcule a partir de los RA. |
 | **Centro** | **Nota del centro**, calculada automáticamente a partir de los RA según sus pesos. |
 | **Final** | **Nota final** del módulo, que combina la nota del centro y la de empresa según los porcentajes de la planificación. Si la nota va seguida de **CV**, el módulo está convalidado para ese alumno: cuenta como aprobado con la nota de la convalidación. **CV** solo significa que se ha convalidado sin nota: aprobado, pero sin ninguna nota que cuente para la media. |
 | **Comentarios** | Observación libre por alumno (opcional). |
 
-![Columnas de nota del módulo: Empresa, Sobrescribir centro, Centro, Final y Comentarios](../../assets/teachers/teachers-05-columnes-nota.png)
+![Columnas de nota del módulo: Empresa, Centro, Final y Comentarios](../../assets/teachers/teachers-05-columnes-nota.png)
 
 ---
 
@@ -208,7 +207,7 @@ El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la
 - **Nota del centro:** media ponderada de los RA **evaluados** según sus pesos, en escala del 0 al 10. Si falta algún RA por evaluar, se calcula solo con los evaluados y es **provisional** (véase [Notas provisionales](#notas-provisionales)). Si algún RA evaluado está suspenso (inferior a 5), la nota del centro queda **limitada a 4** (no se puede aprobar el módulo con un RA suspenso o pendiente).
 - **Nota de prácticas en empresa:** se informa manualmente en la columna **Empresa**.
 - **Nota final:** combina la nota del centro y la de empresa según los porcentajes de la [programación](planning.md). Para aprobar el módulo hay que **aprobar ambas partes**; si una parte está suspensa, la nota final queda limitada a 4.
-- **Sobrescribir la nota del centro:** si marcas la casilla **Sobrescribir centro**, puedes fijar manualmente la nota del centro en lugar de dejar que se calcule a partir de los RA.
+- **La nota del centro no se puede escribir a mano:** sale siempre de los RA. En un caso excepcional, solo la puede sobrescribir el jefe de estudios (mientras la evaluación está **Lista para publicar**) o la administración.
 
 ---
 

@@ -59,6 +59,10 @@ primera — un aviso te informa de que esto ha ocurrido. Un alumno marcado como 
 fecha de la justificación cubra también el segundo período. Puedes cambiar libremente cualquiera
 de los estados copiados.
 
+La copia también se hace cuando el profesorado cambia de un período a otro, siempre que sea la misma
+asignatura y tú impartas ambos: por ejemplo, un primer período que compartes con un compañero y un
+segundo que das solo.
+
 ---
 
 ## Marcar la asistencia

@@ -4,7 +4,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
 from .common import (create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user,
-                     mock_outgoing_email, next_student_id)
+                     mock_outgoing_email, next_student_id, write_grade_analysis)
 
 
 def build_claim_fixture(cls):
@@ -219,6 +219,7 @@ class TestGradeClaim(TransactionCase):
         with self.assertRaises(UserError):
             self.grade_session.with_user(head).write({'state': 'final'})
         claim.with_user(self.teacher_user).ems_accept(5)
+        write_grade_analysis(self.grade_session)
         self.grade_session.with_user(head).write({'state': 'final'})
         self.assertEqual(self.grade_session.state, 'final')
 

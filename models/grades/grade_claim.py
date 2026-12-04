@@ -110,7 +110,7 @@ class EmsGradeClaim(models.Model):
             claim.escalation_deadline = deadline
 
     @api.depends_context("uid")
-    @api.depends("state", "session_id.teacher_id", "student_id.tutor_id")
+    @api.depends("state", "session_id.teaching_user_ids", "student_id.tutor_id")
     def _compute_can_answer(self):
         for claim in self:
             claim.can_answer = claim.state in PENDING_STATES and claim._ems_user_answers()
@@ -142,7 +142,7 @@ class EmsGradeClaim(models.Model):
         if self._ems_user_mediates():
             return True
         if self.state == "teacher":
-            return self.env.user in self.session_id.teacher_id.sudo().acting_user_ids
+            return self.env.user in self.session_id.sudo().teaching_user_ids
         if self.state == "tutor":
             return base.EmsBase.user_acts_as_tutor(self, self.student_id.tutor_id)
         return False
@@ -257,11 +257,11 @@ class EmsGradeClaim(models.Model):
     # --- answering (backend) ----------------------------------------------------------------------
 
     def _ems_answer_users(self):
-        """Who gets the answering task: the session's teacher in the first instance, the student's
+        """Who gets the answering task: the session's teachers in the first instance, the student's
         tutor in the second. Mediators find it in the claims' list."""
         self.ensure_one()
         if self.state == "teacher":
-            return self.session_id.teacher_id.sudo().acting_user_ids
+            return self.session_id.sudo().teaching_user_ids
         if self.state == "tutor":
             return self.student_id.tutor_id.sudo().user_id
         return self.env["res.users"]

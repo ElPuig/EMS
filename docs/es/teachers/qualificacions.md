@@ -16,10 +16,13 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 4. [Introducir las notas de los RA](#introducir-las-notas-de-los-ra)
 5. [RA bloqueados](#ra-bloqueados)
 6. [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)
-7. [Notas provisionales](#notas-provisionales)
-8. [Aplicar los cambios](#aplicar-los-cambios)
-9. [Estados de la evaluación](#estados-de-la-evaluación)
-10. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
+7. [Resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos)
+8. [Notas provisionales](#notas-provisionales)
+9. [Aplicar los cambios](#aplicar-los-cambios)
+10. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
+11. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
+12. [Estados de la evaluación](#estados-de-la-evaluación)
+13. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
 ---
 
@@ -79,9 +82,9 @@ Las notas son números enteros del **0 al 10**.
 
 ## RA bloqueados
 
-Si un alumno **ya aprobó un RA en una evaluación anterior** (nota igual o superior a 5), ese RA no se puede volver a evaluar. La celda aparece en **verde con un candado** y muestra la nota que ya tenía; no se puede editar, borrar ni pegar encima.
+Si un alumno **ya aprobó un RA en una evaluación anterior con una nota definitiva** (nota igual o superior a 5), ese RA no se puede volver a evaluar. La celda aparece en **verde con un candado** y muestra la nota que ya tenía; no se puede editar, borrar ni pegar encima.
 
-Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5) sí se pueden volver a evaluar: la celda parte de la nota anterior, pero la puedes modificar.
+Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5) o con una nota **provisional** sí se pueden volver a evaluar: la celda parte de la nota anterior, pero la puedes modificar.
 
 ![RA bloqueado con el candado de aprobado en una evaluación anterior](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
@@ -103,6 +106,27 @@ A la derecha de las columnas de RA están las columnas que resumen la nota del m
 
 ---
 
+## Resumen de aprobados y suspendidos
+
+Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y **Final**, está el recuento del grupo:
+
+| Fila | Qué cuenta |
+|------|------------|
+| **Aprobados** | Alumnos con una nota igual o superior a 5, en número y en porcentaje. |
+| **Suspendidos** | Alumnos con una nota inferior a 5, en número y en porcentaje. |
+| **Evaluados** | Aprobados más suspendidos: es el 100% de los porcentajes. |
+| **Sin evaluar** | Alumnos que todavía no tienen nota en esa columna. |
+| **De ellos, provisionales** | Notas provisionales (en **Centro**, las marcadas con un asterisco). Solo aparece cuando hay alguna. |
+| **Convalidados** | Alumnos con el módulo convalidado y sin nota en esa columna. En **Centro** y **Final** cuentan como aprobados. Solo aparece cuando hay alguno. |
+| **Total de alumnos** | Todos los alumnos de la cuadrícula. |
+
+- Cuenta todo lo que se ve en la cuadrícula, también las notas provisionales y las notas de los RA ya superados en evaluaciones anteriores.
+- Las columnas de RA y **Empresa** se recalculan mientras escribes. **Centro** y **Final** se ven en gris hasta que pulsas **Aplicar cambios**.
+- Si el módulo tiene parte de empresa, **Final** no tiene datos hasta que se informa esa nota. Si no la tiene, la columna **Empresa** queda sin recuento.
+- En la segunda convocatoria, el total son los alumnos que se presentan.
+
+---
+
 ## Notas provisionales
 
 **Nota del módulo provisional.** Mientras **queden RA por evaluar**, la nota del centro se muestra **en cursiva y con un asterisco** (`*`): se ha calculado solo con los RA ya evaluados y puede cambiar cuando informes los que faltan. La nota final solo aparece cuando todos los RA están evaluados.
@@ -112,7 +136,7 @@ A la derecha de las columnas de RA están las columnas que resumen la nota del m
 - **Una nota:** escribe la nota seguida de `*` o `p` (por ejemplo `6*` o `6p`). La celda muestra `6*` en cursiva. Si vuelves a escribir la nota sin la marca, deja de ser provisional.
 - **Todo el RA:** marca **Provisional** en la cabecera de la columna del RA. Todas las notas de ese RA pasan a ser provisionales, también las que pongas después, mientras la casilla esté marcada. Desmárcala para volver a poner notas definitivas.
 
-La ayuda que hay encima de la cuadrícula recuerda las dos maneras. Solo aparecen cuando la sesión permite notas provisionales, que es la opción por defecto; el jefe de estudios las puede desactivar en una sesión.
+La ayuda que hay encima de la cuadrícula recuerda las dos maneras. Solo aparecen cuando la evaluación permite notas provisionales, que es la opción por defecto; la jefatura de estudios lo decide para toda la evaluación de un grupo. Un alumno con alguna nota provisional en un módulo pasa también a la segunda convocatoria de ese módulo.
 
 ![La casilla «Provisional» marcada en el RA3 (1) y la ayuda encima de la cuadrícula (2)](../../assets/teachers/teachers-08-provisional.png)
 
@@ -132,13 +156,40 @@ La cuadrícula trabaja con un **borrador local**: todo lo que escribes, pegas o 
 
 ---
 
+## El análisis de la evaluación
+
+Cada evaluación de cada materia necesita, además de las notas, su **análisis**, debajo de la cuadrícula:
+
+- **Análisis de los resultados**
+- **Propuestas de mejora**
+- **Cumplimiento de la programación**
+- **Análisis de la armonización**: solo es obligatorio cuando otros grupos del estudio tienen la materia con un profesorado distinto.
+
+![El aviso rojo y los campos del análisis](../../assets/teachers/teachers-09-analisi.png)
+
+Para el análisis de los resultados tienes las cifras en el [resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos).
+
+Mientras falte alguna parte, un **aviso rojo** sobre la cuadrícula dice cuántas has escrito y cuáles faltan; **Escribirlo ahora** te lleva a los campos. Cada vez que aplicas notas con el análisis pendiente se abre una ventana para escribirlo (puedes elegir **Más tarde**), y tienes la tarea en tu resumen diario hasta que lo completes. Las notas se guardan igualmente.
+
+Se puede escribir mientras la evaluación no esté finalizada. Sin él el grupo no pasa a la junta (salvo que la jefatura de estudios lo fuerce), el tutor no puede enviar el acta a aprobar y la evaluación no se puede finalizar.
+
+---
+
+## Cuando la materia la imparte más de una persona
+
+Todo el profesorado que imparte la materia en el grupo comparte **la misma sesión**: puede poner notas y comentarios, escribir el análisis (uno solo) y responder las reclamaciones. La columna y el campo **Profesores** dicen quiénes son.
+
+Si otra persona cambia una nota, un comentario o un texto mientras tú lo tenías abierto, EMS no lo sobrescribe sin avisar: en las notas, una ventana muestra su valor y el tuyo y puedes elegir **Sobrescribir con las mías** o **Cancelar**; en el análisis, no se guarda nada y ves el texto de la otra persona, con el tuyo todavía en pantalla.
+
+---
+
 ## Estados de la evaluación
 
 Cada sesión de evaluación tiene un **estado** que determina quién la puede editar:
 
 | Estado | Quién puede editar |
 |--------|--------------------|
-| **Abierta** | El profesor de la sesión y el tutor del grupo pueden introducir y modificar notas. |
+| **Abierta** | El profesorado de la materia y el tutor del grupo pueden introducir y modificar notas. |
 | **Junta de evaluación** | Solo el **tutor** (y la administración) puede editar; el profesorado solo consulta. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede editar la **administración**. |
 | **Finalizada** | Solo la **administración**. |

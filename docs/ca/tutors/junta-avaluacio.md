@@ -91,7 +91,7 @@ A la imatge, **(1)** mostra una cel·la seleccionada per editar.
 Igual que a la vista de professors:
 
 - **Colors:** **verd** (nota ≥ 5, aprovat), **vermell** (nota < 5, suspès), **blanc** (sense informar).
-- **RA bloquejats:** un RA **ja aprovat en una avaluació anterior** apareix en **verd amb un cadenat** i no es pot modificar.
+- **RA bloquejats:** un RA **ja aprovat amb una nota definitiva en una avaluació anterior** apareix en **verd amb un cadenat** i no es pot modificar.
 - **Nota del mòdul provisional:** mentre quedin RA per avaluar, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`); canviarà quan s'informin els RA que falten. La nota final només apareix quan tots els RA estan avaluats.
 - **Nota d'un RA provisional:** escriu la nota seguida de `*` o `p` (per exemple `6*`) per marcar-la com a provisional; l'alumne la veu amb l'asterisc al portal. L'ajuda que hi ha a sobre de la graella t'ho recorda, quan la sessió permet notes provisionals.
 
@@ -103,6 +103,7 @@ Els canvis es guarden en un **esborrany local** i no es desen fins que prems **A
 
 - Mentre hi hagi canvis pendents apareix l'avís **«Canvis pendents: les notes es recalcularan en aplicar.»** i les columnes calculades (Centre, Final) es mostren en **gris**.
 - En prémer **Aplica els canvis**, es desa tot de cop i el sistema recalcula les notes del mòdul.
+- Si una altra persona ha canviat alguna d'aquelles notes mentre les tenies obertes, no es desa res fins que triïs **Sobreescriu amb les meves** o **Cancel·la**.
 - Si intentes **canviar de grup o sortir de la vista sense aplicar**, el sistema t'avisa perquè no perdis la feina.
 
 ---

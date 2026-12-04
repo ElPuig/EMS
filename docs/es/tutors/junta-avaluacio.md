@@ -91,7 +91,7 @@ En la imagen, **(1)** muestra una celda seleccionada para editar.
 Igual que en la vista de profesores:
 
 - **Colores:** **verde** (nota ≥ 5, aprobado), **rojo** (nota < 5, suspenso), **blanco** (sin informar).
-- **RA bloqueados:** un RA **ya aprobado en una evaluación anterior** aparece en **verde con un candado** y no se puede modificar.
+- **RA bloqueados:** un RA **ya aprobado con una nota definitiva en una evaluación anterior** aparece en **verde con un candado** y no se puede modificar.
 - **Nota del módulo provisional:** mientras queden RA por evaluar, la nota del centro se muestra **en cursiva y con un asterisco** (`*`); cambiará cuando se informen los RA que faltan. La nota final solo aparece cuando todos los RA están evaluados.
 - **Nota de un RA provisional:** escribe la nota seguida de `*` o `p` (por ejemplo `6*`) para marcarla como provisional; el alumno la ve con el asterisco en el portal. La ayuda que hay encima de la cuadrícula te lo recuerda, cuando la sesión permite notas provisionales.
 
@@ -103,6 +103,7 @@ Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas
 
 - Mientras haya cambios pendientes aparece el aviso **«Cambios pendientes: las notas se recalcularán al aplicar.»** y las columnas calculadas (Centro, Final) se muestran en **gris**.
 - Al pulsar **Aplicar los cambios**, se guarda todo de golpe y el sistema recalcula las notas del módulo.
+- Si otra persona ha cambiado alguna de esas notas mientras las tenías abiertas, no se guarda nada hasta que elijas **Sobrescribir con las mías** o **Cancelar**.
 - Si intentas **cambiar de grupo o salir de la vista sin aplicar**, el sistema te avisa para que no pierdas el trabajo.
 
 ---

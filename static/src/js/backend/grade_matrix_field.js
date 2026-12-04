@@ -8,6 +8,7 @@ import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { formatGradeInput, parseGradeInput } from "./grade_input";
+import { applyGradeChanges } from "./grade_apply";
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
 // learning outcome, plus the external grade and the subject-level columns (internal / computed / final /
@@ -64,6 +65,10 @@ export class GradeMatrixField extends Component {
         onWillUpdateProps((nextProps) => {
             const list = (props) => props.record.data[props.name];
             if (nextProps.record !== this.props.record || list(nextProps) !== list(this.props)) {
+                // Saving the rest of the form reloads the same session: unapplied grades stay.
+                if (this.dirty.value && nextProps.record.resId === this.props.record.resId) {
+                    return;
+                }
                 this._syncBuffer(nextProps);
             }
         });
@@ -101,7 +106,7 @@ export class GradeMatrixField extends Component {
     _syncBuffer(props = this.props) {
         const outcomes = {};
         for (const line of props.record.data[props.name].records) {
-            outcomes[line.id] = {
+            outcomes[line.resId] = {
                 score: line.data.score,
                 is_scored: line.data.is_scored,
                 is_provisional: line.data.is_provisional,
@@ -110,7 +115,7 @@ export class GradeMatrixField extends Component {
         }
         const subjects = {};
         for (const line of props.record.data.grade_subject_line_ids?.records || []) {
-            subjects[line.id] = {
+            subjects[line.resId] = {
                 external_score: line.data.external_score,
                 external_is_scored: line.data.external_is_scored,
                 is_overridden: line.data.is_overridden,
@@ -120,17 +125,24 @@ export class GradeMatrixField extends Component {
         }
         this.buffer.outcomes = outcomes;
         this.buffer.subjects = subjects;
+        // What the screen was loaded with: what changed is told against it, not against records
+        // that may have been reloaded since.
+        this._loaded = {
+            outcomes: Object.fromEntries(Object.entries(outcomes).map(([id, values]) => [id, { ...values }])),
+            subjects: Object.fromEntries(Object.entries(subjects).map(([id, values]) => [id, { ...values }])),
+            provisional: Object.keys(this._savedProvisionalCols(props)).map(Number).sort(),
+        };
         this.buffer.provisionalCols = this._savedProvisionalCols(props);
         this.dirty.value = false;
     }
 
     _outcomeBuf(row, col) {
         const rec = row.cells[col.id];
-        return rec ? this.buffer.outcomes[rec.id] : null;
+        return rec ? this.buffer.outcomes[rec.resId] : null;
     }
 
     _subjectBuf(row) {
-        return row.subject ? this.buffer.subjects[row.subject.id] : null;
+        return row.subject ? this.buffer.subjects[row.subject.resId] : null;
     }
 
     // {score, is_scored} for a grid cell, read from the buffer (the external column maps to the subject
@@ -305,9 +317,9 @@ export class GradeMatrixField extends Component {
             return `width:${width}px`;
         }
         if (key.startsWith("ra_")) {
-            return "width:70px";
+            return "width:78px";
         }
-        const fixed = { internal: 72, check: 108, final: 72 };
+        const fixed = { internal: 78, check: 108, final: 78 };
         return fixed[key] ? `width:${fixed[key]}px` : "";
     }
 
@@ -370,10 +382,7 @@ export class GradeMatrixField extends Component {
 
     cellClass(row, col, rowIndex, colIndex) {
         const { score, is_scored, is_provisional } = this._cellGet(row, col);
-        let cls = "";
-        if (is_scored) {
-            cls = score >= 5 ? "o_grade_cell_pass" : "o_grade_cell_fail";
-        }
+        let cls = this._statusClass(this._gradeStatus(score, is_scored));
         if (is_provisional) {
             cls += " o_grade_cell_provisional";
         }
@@ -465,11 +474,7 @@ export class GradeMatrixField extends Component {
     }
 
     finalCellClass(row) {
-        let cls = "o_grade_matrix_final";
-        if (this.hasFinal(row)) {
-            const passed = row.subject.data.is_convalidated || row.subject.data.final_score >= 5;
-            cls += passed ? " o_grade_cell_pass" : " o_grade_cell_fail";
-        }
+        let cls = `o_grade_matrix_final ${this._statusClass(this._finalStatus(row))}`;
         if (this.isProvisional(row)) {
             cls += " o_grade_matrix_provisional";
         }
@@ -482,6 +487,118 @@ export class GradeMatrixField extends Component {
     notesValue(row) {
         const b = this._subjectBuf(row);
         return b ? b.notes || "" : "";
+    }
+
+    // ── Passed / failed: the cells' colour and the foot counts (issue #919) ──────
+
+    _statusClass({ state }) {
+        return { passed: "o_grade_cell_pass", failed: "o_grade_cell_fail" }[state] || "";
+    }
+
+    // How a student stands in a column: passed, failed, pending or convalidated, plus whether that
+    // grade is provisional. It reads what the cell shows: outcomes and external from the buffer, the
+    // computed grades from the records.
+    _gradeStatus(score, isScored, provisional = false) {
+        if (!isScored) {
+            return { state: "pending" };
+        }
+        return { state: score >= 5 ? "passed" : "failed", provisional };
+    }
+
+    _columnStatus(row, col) {
+        const { score, is_scored, is_provisional } = this._cellGet(row, col);
+        if (!is_scored && row.subject?.data.is_convalidated) {
+            return { state: "convalidated" };
+        }
+        return this._gradeStatus(score, is_scored, is_provisional);
+    }
+
+    _internalStatus(row) {
+        if (row.subject?.data.is_convalidated) {
+            return { state: "passed" };
+        }
+        if (this.isOverridden(row)) {
+            return this._gradeStatus(this._subjectBuf(row).internal_score, true);
+        }
+        return this._gradeStatus(
+            row.subject?.data.internal_score, row.subject?.data.internal_is_scored, this.isProvisional(row));
+    }
+
+    _finalStatus(row) {
+        if (row.subject?.data.is_convalidated) {
+            return { state: "passed" };
+        }
+        return this._gradeStatus(row.subject?.data.final_score, this.hasFinal(row));
+    }
+
+    _countColumn(rows, statusOf) {
+        const count = { passed: 0, failed: 0, pending: 0, convalidated: 0, provisional: 0, total: rows.length };
+        for (const row of rows) {
+            const { state, provisional } = statusOf(row);
+            count[state]++;
+            if (provisional) {
+                count.provisional++;
+            }
+        }
+        count.evaluated = count.passed + count.failed;
+        return count;
+    }
+
+    // Percentages are over the evaluated students; the failed one is what is left, so both add up to 100.
+    _formatStat(key, count) {
+        if (!["passed", "failed", "evaluated"].includes(key)) {
+            return String(count[key]);
+        }
+        if (!count.evaluated) {
+            return key === "evaluated" ? "0" : "-";
+        }
+        const passedPercent = Math.round((count.passed * 100) / count.evaluated);
+        const percent = { passed: passedPercent, failed: 100 - passedPercent, evaluated: 100 }[key];
+        return `${count[key]} (${percent}%)`;
+    }
+
+    // The table's foot: one line per figure, one cell per column of the grid.
+    get statRows() {
+        const rows = this.rows;
+        if (!rows.length) {
+            return [];
+        }
+        const blank = (key) => ({ key, count: null });
+        const columns = this.columns.map((col) => {
+            if (col.isExternal && !col.ponderation) {
+                return { ...blank("external"), className: "o_grade_matrix_sep" };
+            }
+            return {
+                key: col.isExternal ? "external" : col.label,
+                className: col.isExternal ? "o_grade_matrix_sep" : "",
+                count: this._countColumn(rows, (row) => this._columnStatus(row, col)),
+            };
+        });
+        columns.push(
+            { ...blank("override"), className: "o_grade_matrix_sep" },
+            { key: "internal", className: this.staleClass(), count: this._countColumn(rows, (row) => this._internalStatus(row)) },
+            { key: "final", className: this.staleClass(), count: this._countColumn(rows, (row) => this._finalStatus(row)) },
+            blank("notes"),
+        );
+        const figures = [
+            { key: "passed", label: _t("Students passed") },
+            { key: "failed", label: _t("Students failed") },
+            { key: "evaluated", label: _t("Students evaluated") },
+            { key: "pending", label: _t("Students not evaluated") },
+            { key: "provisional", label: _t("Of which provisional"), onlyIfAny: true },
+            { key: "convalidated", label: _t("Students convalidated"), onlyIfAny: true },
+            { key: "total", label: _t("Total students") },
+        ];
+        return figures
+            .filter((figure) => !figure.onlyIfAny || columns.some((column) => column.count?.[figure.key]))
+            .map((figure) => ({
+                ...figure,
+                cells: columns.map((column) => ({
+                    key: column.key,
+                    className: column.className,
+                    value: column.count ? this._formatStat(figure.key, column.count) : "",
+                })),
+            }));
     }
 
     // ── Subject-cell handlers (buffer only) ──────────────────────────────────
@@ -870,54 +987,78 @@ export class GradeMatrixField extends Component {
         // (each awaited update flushed a render), which looked like the grades appearing cell by cell and
         // was slow for big pastes. The header fields are read-only on a saved session, so the form record
         // is never dirty here and going straight to the ORM is safe.
+        // The analysis typed so far is saved first: reloading after the grades would drop it.
+        if (await this.props.record.isDirty() && !(await this.props.record.save())) {
+            return;
+        }
         const outcomeVals = {};
-        for (const line of this.lines) {
-            const b = this.buffer.outcomes[line.id];
-            if (b && (b.score !== line.data.score || b.is_scored !== line.data.is_scored
-                    || b.is_provisional !== line.data.is_provisional)) {
-                outcomeVals[line.resId] = { score: b.score, is_scored: b.is_scored, is_provisional: b.is_provisional };
+        // What each changed line held when it was loaded, so the server can tell whether somebody
+        // else changed it meanwhile.
+        const loaded = { outcomes: {}, subjects: {}, provisional: {} };
+        for (const [id, before] of Object.entries(this._loaded.outcomes)) {
+            const b = this.buffer.outcomes[id];
+            if (b && (b.score !== before.score || b.is_scored !== before.is_scored
+                    || b.is_provisional !== before.is_provisional)) {
+                outcomeVals[id] = { score: b.score, is_scored: b.is_scored, is_provisional: b.is_provisional };
+                loaded.outcomes[id] = before;
             }
         }
         const subjectVals = {};
-        for (const line of this.subjectLines) {
-            const b = this.buffer.subjects[line.id];
+        for (const [id, before] of Object.entries(this._loaded.subjects)) {
+            const b = this.buffer.subjects[id];
             if (!b) {
                 continue;
             }
             const changes = {};
-            if (b.external_score !== line.data.external_score) {
-                changes.external_score = b.external_score;
+            for (const name of ["external_score", "external_is_scored", "is_overridden"]) {
+                if (b[name] !== before[name]) {
+                    changes[name] = b[name];
+                }
             }
-            if (b.external_is_scored !== line.data.external_is_scored) {
-                changes.external_is_scored = b.external_is_scored;
-            }
-            if (b.is_overridden !== line.data.is_overridden) {
-                changes.is_overridden = b.is_overridden;
-            }
-            if ((b.notes || "") !== (line.data.notes || "")) {
+            if ((b.notes || "") !== (before.notes || "")) {
                 changes.notes = b.notes;
             }
             // The manual internal grade is only meaningful (and written) while overridden.
-            if (b.is_overridden && b.internal_score !== line.data.internal_score) {
+            if (b.is_overridden && b.internal_score !== before.internal_score) {
                 changes.internal_score = b.internal_score;
             }
             if (Object.keys(changes).length) {
-                subjectVals[line.resId] = changes;
+                subjectVals[id] = changes;
+                loaded.subjects[id] = before;
             }
         }
         const provisionalOutcomes = {};
         const ticked = Object.keys(this.buffer.provisionalCols).map(Number).sort();
-        const saved = Object.keys(this._savedProvisionalCols()).map(Number).sort();
-        if (ticked.join() !== saved.join()) {
-            provisionalOutcomes[this.props.record.resId] = ticked;
+        const sessionId = this.props.record.resId;
+        if (ticked.join() !== this._loaded.provisional.join()) {
+            provisionalOutcomes[sessionId] = ticked;
+            loaded.provisional[sessionId] = this._loaded.provisional;
         }
         if (Object.keys(outcomeVals).length || Object.keys(subjectVals).length
                 || Object.keys(provisionalOutcomes).length) {
-            await this.orm.call("ems.grade_session", "apply_grade_changes",
-                [outcomeVals, subjectVals, provisionalOutcomes]);
+            const written = await applyGradeChanges(this.orm, this.dialog,
+                [outcomeVals, subjectVals, provisionalOutcomes], loaded);
+            if (!written) {
+                return;  // the buffer stays as typed
+            }
             await this.props.record.load();
         }
         this._syncBuffer();
+        await this._askForAnalysis();
+    }
+
+    // Offered after every save of the grades while the analysis is missing (issue #917).
+    async _askForAnalysis() {
+        const { data, resId } = this.props.record;
+        if (!data.analysis_pending || !data.can_edit_analysis) {
+            return;
+        }
+        const action = await this.orm.call("ems.grade_session", "action_open_analysis", [[resId]]);
+        await this.env.services.action.doAction(action, {
+            onClose: async () => {
+                await this.props.record.load();
+            },
+        });
     }
 }
 

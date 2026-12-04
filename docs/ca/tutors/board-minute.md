@@ -13,8 +13,9 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 1. [On la trobes](#on-la-trobes)
 2. [Què ja conté](#què-ja-conté)
 3. [Completar-la](#completar-la)
-4. [Les decisions de la junta](#les-decisions-de-la-junta)
-5. [Què veuen les famílies](#què-veuen-les-famílies)
+4. [L'anàlisi de les matèries](#lanàlisi-de-les-matèries)
+5. [Les decisions de la junta](#les-decisions-de-la-junta)
+6. [Què veuen les famílies](#què-veuen-les-famílies)
 
 ---
 
@@ -46,6 +47,16 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i prem **Enviar a aprovar**.
 
 El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Treballa**, els dos comentaris i, a partir de la 2a avaluació, la decisió de la junta i **Abandona**.
+
+---
+
+## L'anàlisi de les matèries
+
+L'acta porta la secció **Anàlisis de l'avaluació**, amb el que el professorat ha escrit de cada matèria. EMS la copia de les sessions i l'actualitza mentre l'acta està en esborrany o en reunió; no s'hi escriu a mà.
+
+Mentre falti alguna anàlisi, un avís a dalt de l'acta diu de quina matèria, de qui i què hi falta, i **no la pots enviar a aprovar**. El que hagis escrit a l'acta es conserva. Si cal enviar-la igualment, ho fa el cap d'estudis amb **Accions → Envia igualment**.
+
+![La secció d'anàlisis de l'acta, amb una matèria pendent](../../assets/tutors/acta-junta-04-analisis.png)
 
 ---
 

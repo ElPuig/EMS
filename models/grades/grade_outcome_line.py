@@ -21,7 +21,7 @@ class EmsGradeOutcomeLine(models.Model):
     ponderation = fields.Float(string="Ponderation (%)", compute="_compute_ponderation", store=True)
     score = fields.Integer(string="Score")
     is_scored = fields.Boolean(string="Scored", default=False, help="Whether the score has been informed (an empty score is excluded from the subject grade).")
-    is_locked = fields.Boolean(string="Locked", compute="_compute_is_locked", store=False, help="Whether this outcome was already passed (score >= 5) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated.")
+    is_locked = fields.Boolean(string="Locked", compute="_compute_is_locked", store=False, help="Whether this outcome was already passed (score >= 5, not provisional) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated.")
     is_lock_released = fields.Boolean(string="Lock released", default=False, help="Set when the official grade import overwrites this line: the cross-round lock is released for this line only, so the imported grade is shown without the padlock. Earlier rounds are left untouched, preserving their history.")
     is_provisional = fields.Boolean(string="Provisional", default=False, help="The teacher marks this grade as provisional (e.g. pending a submission); the student sees it as such. Only when the session allows provisional grades.")
     is_auto_generated = fields.Boolean(default=False)
@@ -40,8 +40,8 @@ class EmsGradeOutcomeLine(models.Model):
 
     @api.depends("student_id", "outcome_id", "grade_session_id.group_id", "grade_session_id.subject_id", "grade_session_id.round", "is_lock_released")
     def _compute_is_locked(self):
-        # A passed outcome (score >= 5) from an earlier round of the same group and subject is final: it
-        # must not be re-evaluated. This crosses grade sessions, so it is recomputed on read (store=False),
+        # A passed outcome (score >= 5, not provisional) from an earlier round of the same group and
+        # subject is final: it must not be re-evaluated. This crosses grade sessions, so it is recomputed on read (store=False),
         # like grade_session.can_edit. One query for the whole batch: a search_count per line took 12 s
         # to open a tutor's view of 1,400 lines (issue #878). sudo: it is a safety lock, so it counts
         # every earlier grade, not only those the reader may see.
@@ -59,6 +59,7 @@ class EmsGradeOutcomeLine(models.Model):
                 ("grade_session_id.round", "<", max(sessions.mapped("round"))),
                 ("is_scored", "=", True),
                 ("score", ">=", 5),
+                ("is_provisional", "=", False),
             ]):
                 earlier = passed.grade_session_id
                 passed_rounds[(passed.student_id.id, passed.outcome_id.id, earlier.group_id.id,
@@ -112,6 +113,10 @@ class EmsGradeOutcomeLine(models.Model):
         for line in self:
             line.display_name = "%s | %s" % (line.student_id.display_name or "", line.outcome_id.display_name or "")
 
+    def _ems_make_definitive(self):
+        """Drop the provisional mark, past write(): the caller has checked who may."""
+        super(EmsGradeOutcomeLine, self).write({"is_provisional": False})
+
     def _ems_scores_by_round(self):
         """{(student id, subject id, outcome id): {round: score}} over the scored lines of these:
         what the carry-over into a new round and the claims' "carried over unchanged" both read."""
@@ -119,6 +124,12 @@ class EmsGradeOutcomeLine(models.Model):
         for line in self.filtered("is_scored"):
             scores[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][line.grade_session_id.round] = line.score
         return scores
+
+    def _ems_latest_grades(self):
+        """{(student id, subject id, outcome id): the scored line of the latest round} over these
+        lines: what a new round starts from, and what says whether a grade is still provisional."""
+        return {(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id): line
+                for line in self.filtered("is_scored").sorted(lambda line: line.grade_session_id.round)}
 
     def _ems_subjects_passed(self):
         """{(student id, subject id): passed} over these lines: a subject is passed when every one

@@ -1,13 +1,15 @@
+from datetime import date, timedelta
 from unittest.mock import patch
 
 from odoo import Command
+from odoo.addons.ems.models.grades.grade_session_wizard import _usage_lines
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import Form, TransactionCase
 
 from .common import create_level_study, create_role_user, mock_outgoing_email, next_student_id
 
-# The creation wizard requires the claims period (issue #878).
-CLAIMS = {'claim_date_from': '2027-01-10', 'claim_date_to': '2027-01-15'}
+# A claims period still ahead: publishing refuses an ended one (issue #916).
+CLAIMS = {'claim_date_from': date.today() + timedelta(days=30), 'claim_date_to': date.today() + timedelta(days=35)}
 
 
 class TestGradeSession(TransactionCase):
@@ -528,20 +530,21 @@ class TestGradeSession(TransactionCase):
     def test_state_wizard_bulk_transition(self):
         session = self._new_session(grade_round='1')
         wizard = self.env['ems.grade_session_state_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'round': '1', 'target_state': 'board',
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'target_state': 'board',
         })
         wizard.action_apply_state()
         self.assertEqual(session.state, 'board')
 
     def test_wizard_creates_sessions_by_study(self):
-        wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS, 'round': '1',
-        })
+        # The claims period is asked when publishing, not months before (issue #916).
+        wizard = self._study_wizard(self._head_of_studies())
+        self.assertEqual(wizard.line_ids.mapped('action'), ['1'])
         wizard.action_create_sessions()
         session = self.env['ems.grade_session'].search([
             ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id), ('round', '=', '1'),
         ])
         self.assertEqual(len(session), 1)
+        self.assertFalse(session.claim_date_from or session.claim_date_to)
         # 2 students x 2 outcomes
         self.assertEqual(len(session.grade_outcome_line_ids), 4)
 
@@ -554,7 +557,7 @@ class TestGradeSession(TransactionCase):
             'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': tutorship.id,
         })
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS, 'round': '1',
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         wizard.action_create_sessions()
         self.assertFalse(self.env['ems.grade_session'].search([
@@ -566,27 +569,20 @@ class TestGradeSession(TransactionCase):
             'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id,
         })
         wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS, 'round': '2',
+            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         wizard.action_create_sessions()
         session = self.env['ems.grade_session'].search([
-            ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id), ('round', '=', '2'),
+            ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id),
         ])
         self.assertEqual(session.teacher_id, self.teacher_employee)
-
-    def test_wizard_skips_existing(self):
-        self._new_session(grade_round='1')
-        wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS, 'round': '1',
-        })
-        with self.assertRaises(UserError):
-            wizard.action_create_sessions()
 
     # ------------------------------------------------------------------
     # Evaluation lifecycle (issue #878)
     # ------------------------------------------------------------------
     def _head_of_studies(self):
-        return create_role_user(self, 'head_of_studies', 'test_hos_grade878')
+        return (self.env['res.users'].search([('login', '=', 'test_hos_grade878')])
+                or create_role_user(self, 'head_of_studies', 'test_hos_grade878'))
 
     def test_published_is_read_only_except_admin(self):
         tutor_user, tutor_employee = self._make_teacher('test_tutor_published', 'Tutor Published')
@@ -611,41 +607,437 @@ class TestGradeSession(TransactionCase):
         with self.assertRaises(ValidationError):
             session.write({'claim_date_from': '2027-01-20', 'claim_date_to': '2027-01-10'})
 
-    def test_head_of_studies_creates_sessions_with_claim_period(self):
-        wizard = self.env['ems.grade_session_wizard'].with_user(self._head_of_studies()).create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+    # ------------------------------------------------------------------
+    # By group, and the evaluation to create (issue #916)
+    # ------------------------------------------------------------------
+    def _second_group(self):
+        group = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id,
         })
-        wizard.action_create_sessions()
-        session = self.env['ems.grade_session'].search([
-            ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id),
-        ])
-        self.assertEqual(len(session), 1)
-        self.assertEqual(str(session.claim_date_from), '2027-01-10')
-        self.assertEqual(str(session.claim_date_to), '2027-01-15')
-        self.assertEqual(len(session.grade_outcome_line_ids), 4)
-
-    def test_wizard_round_is_incremental(self):
-        first = self.env['ems.grade_session_wizard'].create({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS})
-        self.assertEqual(first.round, '1')
-        self._new_session(grade_round='1')
-        wizard = self.env['ems.grade_session_wizard'].create({
-            'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], **CLAIMS,
+        student = self.env['res.partner'].create({
+            'name': 'Student Three', 'contact_type': 'student', 'student_id': next_student_id()})
+        self.env['ems.enrollment'].create({
+            'student_id': student.id, 'group_id': group.id, 'subject_id': self.subject.id,
         })
-        self.assertEqual(wizard.round, '2')
-        wizard.action_create_sessions()
-        self.assertTrue(self.env['ems.grade_session'].search([
-            ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id), ('round', '=', '2'),
-        ]))
+        return group
 
-    def test_state_wizard_on_selected_sessions(self):
+    def _creation_wizard(self, user, **vals):
+        return self.env['ems.grade_session_wizard'].with_user(user).create(vals)
+
+    def _study_wizard(self, user):
+        return self._creation_wizard(user, mode='study', study_ids=[Command.set(self.study.ids)])
+
+    def _line(self, wizard, group):
+        return wizard.line_ids.filtered(lambda line: line.group_id == group)
+
+    def _sessions_of(self, group):
+        return self.env['ems.grade_session'].with_context(active_test=False).search([('group_id', '=', group.id)])
+
+    def test_wizard_creates_sessions_by_group(self):
+        other = self._second_group()
+        wizard = self._creation_wizard(self._head_of_studies(), mode='group', group_ids=[Command.set(other.ids)])
+        wizard.action_create_sessions()
+        self.assertEqual(self._sessions_of(other).mapped('round'), ['1'])
+        self.assertFalse(self._sessions_of(self.group))
+
+    def test_wizard_accepts_several_groups(self):
+        second, third = self._second_group(), self.env['ems.group'].create({
+            'course': 1, 'acronym': 'C', 'level_id': self.level.id, 'study_id': self.study.id,
+        })
+        self.env['ems.enrollment'].create({
+            'student_id': self.student1.id, 'group_id': third.id, 'subject_id': self.subject.id,
+        })
+        wizard = self._creation_wizard(self._head_of_studies(), mode='group',
+                                       group_ids=[Command.set((self.group | third).ids)])
+        self.assertEqual(wizard.line_ids.group_id, self.group | third)
+        wizard.action_create_sessions()
+        self.assertEqual((len(self._sessions_of(self.group)), len(self._sessions_of(third))), (1, 1))
+        self.assertFalse(self._sessions_of(second))
+
+    def test_wizard_batches_of_groups_mixing_levels_and_studies(self):
+        # The evaluations are opened in batches of groups, on different days, whatever their level.
+        level, study = create_level_study(self, 'TGL2', study={'code': 'TGSTD2', 'acronym': 'TGS2'})
+        self.subject.study_ids = [Command.link(study.id)]
+        other = self.env['ems.group'].create({'course': 1, 'acronym': 'A', 'level_id': level.id, 'study_id': study.id})
+        self.env['ems.enrollment'].create({
+            'student_id': self.student1.id, 'group_id': other.id, 'subject_id': self.subject.id,
+        })
+        later = self._second_group()
+        hos = self._head_of_studies()
+        self._creation_wizard(hos, mode='group', group_ids=[Command.set((self.group | other).ids)]).action_create_sessions()
+        # Next week's batch is still the 1st evaluation.
+        wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set(later.ids)])
+        self.assertEqual(wizard.line_ids.mapped('action'), ['1'])
+        wizard.action_create_sessions()
+        self.assertEqual([self._sessions_of(group).round for group in (self.group, other, later)], ['1', '1', '1'])
+        # Once finalised, the 2nd evaluation of a mixed batch is detected the same way.
+        self.env['ems.grade_session'].search([('group_id', 'in', (self.group | other).ids)]).state = 'final'
+        wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set((self.group | other).ids)])
+        self.assertEqual(wizard.line_ids.mapped('action'), ['2', '2'])
+
+    def test_wizard_proposal_leaves_out_the_groups_already_done(self):
+        hos = self._head_of_studies()
+        other = self._second_group()
+        self._creation_wizard(hos, mode='group', group_ids=[Command.set(self.group.ids)]).action_create_sessions()
+
+        wizard = self._study_wizard(hos)
+        done, pending = self._line(wizard, self.group), self._line(wizard, other)
+        self.assertEqual((done.action, done.allowed_actions), ('skip', 'skip'))
+        self.assertEqual(done.existing, '1a (Open)')
+        self.assertEqual((pending.action, pending.allowed_actions, pending.existing), ('1', 'skip,1', False))
+        self.assertIn(self.group.name, wizard.blocked_warning)
+        self.assertNotIn(other.name, wizard.blocked_warning)
+        # Nothing is created until the button.
+        self.assertFalse(self._sessions_of(other))
+
+        action = wizard.action_create_sessions()
+        self.assertEqual(action['tag'], 'display_notification')
+        self.assertIn('Groups left out: 1', action['params']['message'])
+        # The wizard reloads the screen it was opened from.
+        self.assertEqual(action['params']['next']['tag'], 'soft_reload')
+        self.assertEqual(len(self._sessions_of(other)), 1)
+        self.assertEqual(len(self._sessions_of(self.group)), 1)
+
+    def test_wizard_proposes_the_next_round_once_complete(self):
+        self._new_session(grade_round='1').state = 'final'
+        wizard = self._study_wizard(self._head_of_studies())
+        self.assertEqual(wizard.line_ids.mapped('action'), ['2'])
+        self.assertFalse(wizard.blocked_warning)
+        action = wizard.action_create_sessions()
+        self.assertEqual((action['params']['type'], action['params']['next']['tag']), ('success', 'soft_reload'))
+        self.assertEqual(sorted(self._sessions_of(self.group).mapped('round')), ['1', '2'])
+
+    def test_no_evaluation_opens_before_the_previous_is_finalised(self):
+        # Issue #916: published is not enough, the previous one must be finalised.
+        hos = self._head_of_studies()
         session = self._new_session(grade_round='1')
-        other = self._new_session(grade_round='2')
-        wizard = self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).with_context(
-            active_model='ems.grade_session', active_ids=[session.id],
-        ).create({'target_state': 'board'})
+        for state in ('open', 'board', 'published'):
+            session.state = state
+            wizard = self._study_wizard(hos)
+            self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('skip', 'skip'))
+            self.assertIn(self.group.name, wizard.blocked_warning)
+        wizard.line_ids.action = '2'
+        with self.assertRaises(UserError):
+            wizard.action_create_sessions()
+        session.state = 'final'
+        wizard = self._study_wizard(hos)
+        self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('2', 'skip,2'))
+
+    def test_wizard_group_left_behind_does_not_jump_an_evaluation(self):
+        other = self._second_group()
+        self._new_session(grade_round='1').state = 'final'
+        self._new_session(grade_round='2')
+        wizard = self._study_wizard(self._head_of_studies())
+        self.assertEqual(self._line(wizard, self.group).action, 'skip')
+        self.assertEqual(self._line(wizard, other).action, '1')
+
+    def test_wizard_does_not_complete_a_group_that_has_the_evaluation(self):
+        # Issue #916: a group has an evaluation or it does not.
+        self._new_session(grade_round='1')
+        subject = self.env['ems.subject'].create({
+            'code': 'TGSUB2', 'acronym': 'TGS2', 'name': 'Second subject', 'study_ids': [Command.link(self.study.id)]})
+        self.env['ems.enrollment'].create({'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': subject.id})
+        wizard = self._study_wizard(self._head_of_studies())
+        self.assertEqual(wizard.line_ids.mapped('action'), ['skip'])
+        wizard.line_ids.action = '1'
+        with self.assertRaises(UserError):
+            wizard.action_create_sessions()
+        self.assertEqual(len(self._sessions_of(self.group)), 1)
+
+    def test_wizard_opens_the_subjects_taught_to_the_group_with_no_student(self):
+        Subject = self.env['ems.subject']
+        taught, tutorship, foreign = (Subject.create({
+            'code': code, 'acronym': code, 'name': code, 'study_ids': [Command.link(self.study.id)] if linked else [],
+            'is_tutorship': is_tutorship}) for code, is_tutorship, linked in (
+                ('TGTAU', False, True), ('TGTUT2', True, True), ('TGFOR', False, False)))
+        empty = self.env['ems.group'].create({'course': 1, 'acronym': 'D', 'level_id': self.level.id, 'study_id': self.study.id})
+        for group in (self.group, empty):
+            for subject in (taught, tutorship, foreign):
+                self.env['ems.teaching'].create({
+                    'teacher_id': self.teacher_employee.id, 'group_id': group.id, 'subject_id': subject.id})
+        wizard = self._study_wizard(self._head_of_studies())
+        # A group with no student at all gets nothing, whatever it is taught.
+        self.assertEqual(wizard.line_ids.group_id, self.group)
+        wizard.action_create_sessions()
+        sessions = self._sessions_of(self.group)
+        self.assertEqual(sessions.subject_id, self.subject | taught)
+        empty_session = sessions.filtered(lambda session: session.subject_id == taught)
+        self.assertFalse(empty_session.grade_subject_line_ids)
+        self.assertEqual(empty_session.teacher_id, self.teacher_employee)
+
+    def test_wizard_keeps_what_was_chosen_by_hand(self):
+        hos = self._head_of_studies()
+        other = self._second_group()
+        self._new_session(grade_round='1').state = 'final'
+        wizard = self._study_wizard(hos)
+        self._line(wizard, self.group).action = '2'
+        self._line(wizard, other).action = 'skip'
+        wizard.action_create_sessions()
+        self.assertEqual(sorted(self._sessions_of(self.group).mapped('round')), ['1', '2'])
+        self.assertFalse(self._sessions_of(other))
+
+    def test_wizard_with_every_group_left_out(self):
+        wizard = self._study_wizard(self._head_of_studies())
+        wizard.line_ids.action = 'skip'
+        with self.assertRaises(UserError):
+            wizard.action_create_sessions()
+        self.assertFalse(self._sessions_of(self.group))
+
+    def test_wizard_checks_the_proposal_again_before_creating(self):
+        # The sessions may change between the proposal and the button.
+        hos = self._head_of_studies()
+        wizard = self._study_wizard(hos)
+        self.assertEqual(wizard.line_ids.mapped('action'), ['1'])
+        self._new_session(grade_round='1')
+        with self.assertRaisesRegex(UserError, 'not finalised'):
+            wizard.action_create_sessions()
+        self.assertEqual(len(self._sessions_of(self.group)), 1)
+
+    def test_wizard_needs_a_scope_and_someone_enrolled(self):
+        hos = self._head_of_studies()
+        with self.assertRaisesRegex(UserError, 'at least one'):
+            self._creation_wizard(hos, mode='group').action_create_sessions()
+        empty = self.env['ems.group'].create({'course': 1, 'acronym': 'E', 'level_id': self.level.id, 'study_id': self.study.id})
+        wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set(empty.ids)])
+        self.assertFalse(wizard.line_ids)
+        with self.assertRaisesRegex(UserError, 'No grade sessions were created'):
+            wizard.action_create_sessions()
+
+    def test_wizard_offers_no_round_after_the_second_sitting(self):
+        self._new_session(grade_round='4')
+        wizard = self._study_wizard(self._head_of_studies())
+        self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('skip', 'skip'))
+
+    def test_wizard_counts_an_archived_session_as_existing(self):
+        other = self._second_group()
+        self._new_session(grade_round='1').action_archive()
+        wizard = self._study_wizard(self._head_of_studies())
+        self.assertEqual(self._line(wizard, self.group).action, 'skip')
+        # Archived: it does not hold the next evaluation back.
+        self.assertEqual(self._line(wizard, self.group).allowed_actions, 'skip,2')
+        wizard.action_create_sessions()
+        self.assertEqual(len(self._sessions_of(other)), 1)
+        self.assertEqual(len(self._sessions_of(self.group)), 1)
+
+    def test_wizard_proposal_on_an_unsaved_form(self):
+        # The proposal is computed in the open form (onchange), where records are not saved yet.
+        self._new_session(grade_round='1').state = 'final'
+        with Form(self.env['ems.grade_session_wizard'].with_user(self._head_of_studies())) as form:
+            form.mode = 'group'
+            form.group_ids.add(self.group)
+            with form.line_ids.edit(0) as line:
+                self.assertEqual((line.action, line.existing), ('2', '1a (Finalised)'))
+        form.record.action_create_sessions()
+        self.assertEqual(sorted(self._sessions_of(self.group).mapped('round')), ['1', '2'])
+
+    def test_state_wizard_by_group(self):
+        other = self._second_group()
+        session = self._new_session()
+        other_session = self.env['ems.grade_session'].create({
+            'group_id': other.id, 'subject_id': self.subject.id, 'round': '1',
+        })
+        wizard = self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).create({
+            'mode': 'group', 'group_ids': [Command.set(other.ids)], 'target_state': 'board',
+        })
         wizard.action_apply_state()
-        self.assertEqual(session.state, 'board')
-        self.assertEqual(other.state, 'open')
+        self.assertEqual((session.state, other_session.state), ('open', 'board'))
+
+    def _sibling_session(self, **vals):
+        """Another subject's session of the same group, in the same round unless told otherwise."""
+        subject = self.env['ems.subject'].create({
+            'code': 'TGSIB', 'acronym': 'TGSI', 'name': 'Sibling Subject', 'study_ids': [(4, self.study.id)]})
+        return self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': subject.id, 'round': '1', **vals})
+
+    def _state_wizard(self, **vals):
+        return self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).create({
+            'mode': 'group', 'group_ids': [Command.set(self.group.ids)], **vals})
+
+    def test_wizard_sets_provisional_grades_for_the_whole_evaluation(self):
+        # Issue #917: chosen when creating, for every subject of the evaluation.
+        wizard = self._study_wizard(self._head_of_studies())
+        self.assertTrue(wizard.allow_provisional)
+        wizard.allow_provisional = False
+        wizard.action_create_sessions()
+        self.assertEqual(self._sessions_of(self.group).mapped('allow_provisional'), [False])
+
+    def test_evaluation_settings_are_not_changed_from_one_subject(self):
+        session = self._new_session()
+        sibling = self._sibling_session()
+        hos = self._head_of_studies()
+        for vals in ({'allow_provisional': False}, CLAIMS):
+            with self.assertRaises(UserError):
+                session.with_user(hos).write(vals)
+            (session | sibling).with_user(hos).write(vals)
+        self.assertFalse(sibling.allow_provisional)
+
+    def test_forbidding_provisional_grades_makes_them_definitive_once_confirmed(self):
+        session = self._new_session()
+        session.fill_students()
+        line = session.grade_outcome_line_ids[0]
+        line.write({'score': 6, 'is_scored': True, 'is_provisional': True})
+        session.provisional_outcome_ids = line.outcome_id
+        wizard = self._state_wizard(provisional='forbid')
+        self.assertIn('1 provisional grade', wizard.provisional_warning)
+        with self.assertRaisesRegex(UserError, 'become definitive'):
+            wizard.action_apply_state()
+        wizard.confirm_provisional = True
+        wizard.action_apply_state()
+        self.assertFalse(session.allow_provisional or line.is_provisional or session.provisional_outcome_ids)
+        self.assertEqual((session.state, line.score), ('open', 6))
+        # Still editable in this evaluation.
+        line.with_user(self.teacher_user).write({'score': 7, 'is_scored': True})
+        self.assertEqual(line.score, 7)
+
+    def test_only_a_definitive_pass_locks_the_next_evaluation(self):
+        first = self._new_session(grade_round='1')
+        first.fill_students()
+        definitive, provisional = first.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
+        definitive.write({'score': 6, 'is_scored': True})
+        provisional.write({'score': 8, 'is_scored': True, 'is_provisional': True})
+        second = self._new_session(grade_round='2')
+        second.fill_students()
+        carried = {line.outcome_id: line for line in second.grade_outcome_line_ids if line.student_id == self.student1}
+        self.assertTrue(carried[definitive.outcome_id].is_locked)
+        pending = carried[provisional.outcome_id]
+        self.assertEqual((pending.is_locked, pending.score, pending.is_provisional), (False, 8, True))
+        pending.with_user(self.teacher_user).write({'score': 4, 'is_scored': True, 'is_provisional': False})
+        self.assertEqual(pending.score, 4)
+
+    def test_unused_evaluation_can_be_deleted_to_take_the_previous_one_back(self):
+        first = self._new_session(grade_round='1')
+        first.fill_students()
+        first.grade_outcome_line_ids[0].write({'score': 6, 'is_scored': True})
+        first.write(dict(CLAIMS, state='final'))
+        second = self._new_session(grade_round='2')
+        second.fill_students()
+        wizard = self._state_wizard()
+        # What was carried over is not a use of the evaluation.
+        self.assertTrue(wizard.can_delete)
+        wizard.delete_evaluation = True
+        wizard.action_apply_state()
+        self.assertFalse(second.exists())
+        wizard = self._state_wizard(target_state='published')
+        wizard.write(CLAIMS)
+        wizard.action_apply_state()
+        self.assertEqual(first.state, 'published')
+
+    def test_only_the_first_groups_of_a_long_list_are_named(self):
+        uses = [(self.env['ems.group'].new({'name': f'G{number:02}'}), 'claims', self.env['ems.subject'])
+                for number in range(12)]
+        lines = _usage_lines(uses).splitlines()
+        self.assertEqual((len(lines), lines[0], '2' in lines[-1]), (11, 'G00: claims', True))
+
+    def test_used_evaluation_cannot_be_deleted(self):
+        session = self._new_session()
+        session.fill_students()
+        line = session.grade_outcome_line_ids[0]
+        subject_line = session.grade_subject_line_ids[0]
+        self.assertTrue(session._ems_is_unused())
+        for record, vals, undo in (
+                (line, {'score': 3, 'is_scored': True}, {'score': 0, 'is_scored': False}),
+                (subject_line, {'notes': 'Good'}, {'notes': False}),
+                (subject_line, {'external_score': 5, 'external_is_scored': True}, {'external_is_scored': False}),
+                (session, {'analysis_results': 'Fine'}, {'analysis_results': False})):
+            record.write(vals)
+            self.assertFalse(session._ems_is_unused(), vals)
+            wizard = self._state_wizard(delete_evaluation=True)
+            self.assertFalse(wizard.can_delete)
+            with self.assertRaisesRegex(UserError, 'already been used'):
+                wizard.action_apply_state()
+            record.write(undo)
+        self.assertTrue(session._ems_is_unused())
+        # The wizard says why (issue #917).
+        subject_line.notes = 'Good'
+        wizard = self._state_wizard()
+        self.assertEqual(wizard.delete_blockers, f'{self.group.name}: grades or comments ({self.subject.acronym})')
+        subject_line.notes = False
+        # Once in the board there is a minute, even back to open.
+        session.with_context(ems_skip_analysis_check=True).state = 'board'
+        self.assertFalse(session._ems_is_unused())
+        session.state = 'open'
+        self.assertFalse(session._ems_is_unused())
+        self.assertIn('board minute', self._state_wizard().delete_blockers)
+
+    def test_wizard_with_nothing_to_change(self):
+        self._new_session()
+        with self.assertRaisesRegex(UserError, 'Choose what to change'):
+            self._state_wizard().action_apply_state()
+
+    def test_wizard_extends_the_claims_period_without_moving(self):
+        session = self._new_session()
+        session.write(dict(CLAIMS, state='published'))
+        wizard = self._state_wizard()
+        self.assertTrue(wizard.has_published)
+        wizard.claim_date_to = CLAIMS['claim_date_to'] + timedelta(days=2)
+        wizard.action_apply_state()
+        self.assertEqual((session.state, session.claim_date_to), ('published', CLAIMS['claim_date_to'] + timedelta(days=2)))
+
+    def test_state_wizard_reports_groups_not_subjects(self):
+        self._new_session()
+        self._sibling_session()
+        action = self._state_wizard(target_state='board').action_apply_state()
+        self.assertEqual(action['params']['message'], 'Groups changed: 1.')
+
+    def test_state_changes_for_the_whole_group(self):
+        # Issue #916: no subject leaves the others of its group and evaluation behind.
+        session = self._new_session()
+        sibling = self._sibling_session()
+        next_round = self._new_session(grade_round='2')
+        hos = self._head_of_studies()
+        with self.assertRaises(UserError):
+            session.with_user(hos).write({'state': 'board'})
+        (session | sibling).with_user(hos).write({'state': 'board'})
+        self.assertEqual((session.state, sibling.state, next_round.state), ('board', 'board', 'open'))
+        with self.assertRaises(UserError):
+            sibling.with_user(hos).write({'state': 'open'})
+        self._state_wizard(target_state='open').action_apply_state()
+        self.assertEqual((session.state, sibling.state), ('open', 'open'))
+
+    def test_state_is_not_changed_from_a_session_or_a_selection(self):
+        self.assertFalse(self.env.ref('ems.action_grade_session_state_wizard_selection', raise_if_not_found=False))
+        self.assertNotIn('ems_actions', self.env['ems.grade_session'].get_view(
+            self.env.ref('ems.view_grade_session_form').id, 'form')['arch'])
+
+    def test_state_wizard_finds_the_evaluation_in_progress(self):
+        # Issue #916: it is not asked. The earliest not finalised, else the latest, per group.
+        first = self._new_session(grade_round='1')
+        first.write(dict(CLAIMS, state='final'))
+        second = self._new_session(grade_round='2')
+        other = self._second_group()
+        other_first = self.env['ems.grade_session'].create({'group_id': other.id, 'subject_id': self.subject.id, 'round': '1'})
+        wizard = self._state_wizard(group_ids=[Command.set((self.group | other).ids)])
+        # Nothing moves unless asked (issue #917).
+        self.assertEqual(wizard.target_state, 'keep')
+        wizard.target_state = 'board'
+        self.assertIn('2a (Open)', wizard.summary)
+        self.assertIn('1a (Open)', wizard.summary)
+        wizard.action_apply_state()
+        self.assertEqual((first.state, second.state, other_first.state), ('final', 'board', 'board'))
+        # Everything finalised: the latest one, to undo its finalisation.
+        second.write(dict(CLAIMS, state='final'))
+        wizard = self._state_wizard(target_state='published')
+        wizard.write(CLAIMS)
+        wizard.action_apply_state()
+        self.assertEqual((first.state, second.state), ('final', 'published'))
+
+    def test_a_late_session_catches_up_with_its_group(self):
+        # A session created after the others were finalised: it moves alone until it reaches them.
+        session = self._new_session()
+        session.write(dict(CLAIMS, state='final'))
+        late = self._sibling_session()
+        wizard = self._state_wizard()
+        self.assertEqual((wizard.allowed_states, wizard.target_state), ('keep,board', 'keep'))
+        wizard.target_state = 'board'
+        wizard.action_apply_state()
+        self.assertEqual((session.state, late.state), ('final', 'board'))
+        # One step apart now: both meet in the published state.
+        wizard = self._state_wizard()
+        self.assertEqual(wizard.allowed_states, 'keep,published')
+        wizard.target_state = 'published'
+        wizard.write(CLAIMS)
+        wizard.action_apply_state()
+        self.assertEqual((session.state, late.state), ('published', 'published'))
 
     def test_state_moves_one_step_both_ways(self):
         session = self._new_session()
@@ -665,18 +1057,89 @@ class TestGradeSession(TransactionCase):
         with self.assertRaises(UserError):
             session.with_user(self._head_of_studies()).write({'state': 'published'})
 
+    def _publish_wizard(self, **vals):
+        return self._state_wizard(target_state='published', **vals)
+
+    def test_publishing_wizard_sets_the_claim_period(self):
+        sessions = self._new_session() | self._sibling_session()
+        sessions.state = 'board'
+        wizard = self._publish_wizard()
+        self.assertFalse(wizard.claim_date_from or wizard.claim_date_to)
+        with self.assertRaises(UserError):
+            wizard.action_apply_state()
+        wizard.write(CLAIMS)
+        wizard.action_apply_state()
+        for session in sessions:
+            self.assertEqual((session.state, session.claim_date_from, session.claim_date_to),
+                             ('published', CLAIMS['claim_date_from'], CLAIMS['claim_date_to']))
+
+    def test_publishing_wizard_prefills_a_shared_claim_period(self):
+        sessions = self._new_session() | self._sibling_session()
+        sessions.write(dict(CLAIMS, state='board'))
+        wizard = self._publish_wizard()
+        self.assertEqual((wizard.claim_date_from, wizard.claim_date_to),
+                         (CLAIMS['claim_date_from'], CLAIMS['claim_date_to']))
+        # Different periods: none is proposed, so none silently overwrites the other.
+        sessions[0].claim_date_to += timedelta(days=1)
+        wizard = self._publish_wizard()
+        self.assertFalse(wizard.claim_date_from or wizard.claim_date_to)
+
+    def test_publish_refuses_an_ended_claim_period(self):
+        today = self.env['ems.datetime_utils'].get_local_today()
+        session = self._new_session()
+        session.write({'state': 'board', 'claim_date_from': today - timedelta(days=5),
+                       'claim_date_to': today - timedelta(days=1)})
+        with self.assertRaises(UserError):
+            session.with_user(self._head_of_studies()).write({'state': 'published'})
+        with self.assertRaises(UserError):
+            self._publish_wizard().action_apply_state()
+        # Its last day still counts.
+        wizard = self._publish_wizard()
+        wizard.claim_date_to = today
+        wizard.action_apply_state()
+        self.assertEqual(session.state, 'published')
+
+    def test_reopening_a_finalised_session_keeps_its_ended_claim_period(self):
+        # Undoing "final" must not force the claims to open again.
+        today = self.env['ems.datetime_utils'].get_local_today()
+        session = self._new_session()
+        session.write({'state': 'final', 'claim_date_from': today - timedelta(days=5),
+                       'claim_date_to': today - timedelta(days=1)})
+        self._publish_wizard().action_apply_state()
+        self.assertEqual(session.state, 'published')
+
     def test_publish_warning_lists_ungraded_subjects(self):
         # Issue #878: only a session with no outcome graded at all is listed (a forgotten subject),
         # not one with some outcomes still empty, the usual state of a term.
         session = self._new_session()
         session.fill_students()
-        wizard = self.env['ems.grade_session_state_wizard'].with_context(
-            active_model='ems.grade_session', active_ids=[session.id],
-        ).create({'target_state': 'published'})
+        wizard = self._publish_wizard()
         self.assertIn(session.display_name, wizard.publish_warning)
         session.grade_outcome_line_ids[0].write({'score': 6, 'is_scored': True})
         wizard.invalidate_recordset(['publish_warning'])
         self.assertFalse(wizard.publish_warning)
+
+    def test_publish_warning_leaves_out_the_sessions_already_published(self):
+        published = self._new_session()
+        late = self._sibling_session(**CLAIMS)
+        self.env['ems.outcome'].create({
+            'code': 'TGSIB_01RA', 'acronym': 'RA1', 'name': 'Sibling outcome', 'subject_id': late.subject_id.id})
+        self.env['ems.enrollment'].create({
+            'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': late.subject_id.id})
+        (published | late).fill_students()
+        published.write(dict(CLAIMS, state='published'))
+        late.state = 'board'
+        wizard = self._publish_wizard()
+        self.assertIn(late.display_name, wizard.publish_warning or '')
+        self.assertNotIn(published.display_name, wizard.publish_warning or '')
+
+    def test_state_wizard_needs_a_scope_with_sessions(self):
+        hos = self._head_of_studies()
+        wizard = self.env['ems.grade_session_state_wizard'].with_user(hos).create({'mode': 'group'})
+        with self.assertRaisesRegex(UserError, 'at least one'):
+            wizard.action_apply_state()
+        with self.assertRaisesRegex(UserError, 'No grade sessions were found'):
+            self._state_wizard().action_apply_state()
 
     def test_provisional_outcome_allowed_by_default(self):
         session = self._new_session()
@@ -697,20 +1160,17 @@ class TestGradeSession(TransactionCase):
     def test_state_wizard_offers_only_adjacent_states(self):
         # Issue #878: the dropdown lists the previous and the next state, next by default.
         session = self._new_session()
-        Wizard = self.env['ems.grade_session_state_wizard'].with_context(
-            active_model='ems.grade_session', active_ids=[session.id])
-        wizard = Wizard.create({})
-        self.assertEqual(wizard.allowed_states, 'board')
-        self.assertEqual(wizard.target_state, 'board')
+        wizard = self._state_wizard()
+        self.assertEqual(wizard.allowed_states, 'keep,board')
+        self.assertEqual(wizard.target_state, 'keep')
         session.state = 'board'
-        wizard = Wizard.create({})
-        self.assertEqual(wizard.allowed_states, 'open,published')
-        self.assertEqual(wizard.target_state, 'published')
+        wizard = self._state_wizard()
+        self.assertEqual(wizard.allowed_states, 'keep,open,published')
         # Mixed states: only what every session can reach.
-        other = self._new_session(grade_round='2')
+        other = self._sibling_session()
         other.state = 'published'
-        wizard = Wizard.with_context(active_ids=[session.id, other.id]).create({})
-        self.assertEqual(wizard.allowed_states, 'board,published')
+        wizard = self._state_wizard()
+        self.assertEqual(wizard.allowed_states, 'keep,board,published')
 
     def test_provisional_outcome_column_marks_new_grades(self):
         # Issue #878: a ticked outcome makes every grade entered in it provisional, even typed
@@ -785,9 +1245,7 @@ class TestGradeSession(TransactionCase):
             'group_id': self.group.id, 'subject_id': subject2.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         sessions.fill_students()
         sessions.write(dict(CLAIMS, state='board'))
-        wizard = self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).with_context(
-            active_model='ems.grade_session', active_ids=sessions.ids, queue_job__no_delay=True,
-        ).create({'target_state': 'published', 'announce': True})
+        wizard = self._publish_wizard(announce=True).with_context(queue_job__no_delay=True)
         wizard.action_apply_state()
         mails = self.env['mail.mail'].search([('email_to', 'in', ['student.one@example.com', 'student.two@example.com'])])
         self.assertEqual(sorted(mails.mapped('email_to')), ['student.one@example.com', 'student.two@example.com'])
@@ -832,8 +1290,3 @@ class TestGradeSession(TransactionCase):
             ['student_id', 'tutorship_group_id'])
         self.assertEqual([line['student_id'][0] for line in subject_lines], [repeater.id])
         self.assertEqual(subject_lines[0]['tutorship_group_id'][0], group2.id)
-
-    def test_creation_requires_claim_period(self):
-        wizard = self.env['ems.grade_session_wizard'].create({'mode': 'study', 'study_ids': [(6, 0, [self.study.id])]})
-        with self.assertRaises(UserError):
-            wizard.action_create_sessions()

@@ -335,6 +335,87 @@ class TestAttendanceSessionHeader(TransactionCase):
         self.assertFalse(lines.filtered(lambda l: l.student_id == self.student1).active)
         self.assertTrue(lines.filtered(lambda l: l.student_id == self.student2).active)
 
+    def _other_template_session(self, teachers, subject=None, start_time=11.0):
+        """A session today, at start_time, of another template teaching `subject` (this class's by
+        default) to the same students, with `teachers`."""
+        template = self.env['ems.attendance_template'].create({
+            'teacher_ids': [(6, 0, teachers.ids)], 'study_ids': [(6, 0, [self.study.id])],
+            'subject_id': (subject or self.subject).id, 'group_ids': [(6, 0, [self.group.id])],
+            'start_date': date(2020, 1, 1), 'end_date': date(2030, 12, 31),
+        })
+        schedule = self.env['ems.attendance_schedule'].create({
+            'attendance_template_id': template.id, 'weekday': str(self.today.weekday()),
+            'start_time': start_time, 'end_time': start_time + 1, 'space_id': self.space.id,
+            'student_ids': [(6, 0, [self.student1.id, self.student2.id])],
+        })
+        return self.env['ems.attendance_session_header'].create({
+            'attendance_schedule_id': schedule.id, 'date': self.today,
+            'mode': 'scheduled', 'session_teacher_id': teachers[:1].id,
+        })
+
+    def _next_period_after(self, first, start_time=12.0, as_teacher=True):
+        """Marks student1 as a miss in `first`, then self.teacher takes this class's own template
+        (only them) at start_time and returns student1's line."""
+        miss = self.env.ref('ems.attendance_status_miss')
+        first.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1).status_id = miss
+        schedule = self.env['ems.attendance_schedule'].create({
+            'attendance_template_id': self.template.id, 'weekday': str(self.today.weekday()),
+            'start_time': start_time, 'end_time': start_time + 1, 'space_id': self.space.id,
+            'student_ids': [(6, 0, [self.student1.id, self.student2.id])],
+        })
+        if as_teacher:
+            # As in the roll-call screen: the previous period must be readable under the teacher's
+            # own record rules. At 21:00, outside their hours, so no automatic check-in.
+            second = self._take_roll_call_at(self._today_at(21), schedule)
+        else:
+            # As someone who reads every session (an admin): only the search domain decides, not
+            # the teacher's record rules.
+            second = self.env['ems.attendance_session_header'].create({
+                'attendance_schedule_id': schedule.id, 'date': self.today,
+                'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+            })
+        return second.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
+
+    def _co_teacher(self):
+        return self.env['hr.employee'].create({'name': 'Co-teacher (Attendance Session)', 'employee_type': 'teacher'})
+
+    def test_continuation_from_a_co_taught_period_sharing_a_teacher(self):
+        """Issue #908: the first period taught by A+B and the second by A alone are two templates;
+        same subject and a shared teacher, so the second still continues the first."""
+        first = self._other_template_session(self.teacher | self._co_teacher())
+        line = self._next_period_after(first)
+        self.assertEqual(line.status_id, self.env.ref('ems.attendance_status_miss'))
+
+    def test_no_continuation_without_a_shared_teacher(self):
+        first = self._other_template_session(self._co_teacher())
+        line = self._next_period_after(first, as_teacher=False)
+        self.assertEqual(line.status_id, self.env.ref('ems.attendance_status_attended'))
+
+    def test_no_continuation_from_another_subject(self):
+        other_subject = self.env['ems.subject'].create({
+            'code': 'TAS002', 'acronym': 'TAS2', 'name': 'Other Subject (Attendance Session)',
+            'study_ids': [(6, 0, [self.study.id])],
+        })
+        first = self._other_template_session(self.teacher, subject=other_subject)
+        line = self._next_period_after(first, as_teacher=False)
+        self.assertEqual(line.status_id, self.env.ref('ems.attendance_status_attended'))
+
+    def test_continuation_skips_a_later_period_already_taken(self):
+        """The previous period is the last one ending before this one starts, even when a later
+        period of the same class was taken first."""
+        first = self._other_template_session(self.teacher | self._co_teacher())
+        later = self.env['ems.attendance_schedule'].create({
+            'attendance_template_id': first.attendance_schedule_id.attendance_template_id.id,
+            'weekday': str(self.today.weekday()), 'start_time': 14.0, 'end_time': 15.0,
+            'space_id': self.space.id, 'student_ids': [(6, 0, [self.student1.id, self.student2.id])],
+        })
+        self.env['ems.attendance_session_header'].create({
+            'attendance_schedule_id': later.id, 'date': self.today,
+            'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+        })
+        line = self._next_period_after(first)
+        self.assertEqual(line.status_id, self.env.ref('ems.attendance_status_miss'))
+
     # --- copy / unlink -------------------------------------------------------------------
 
     def test_copy_is_blocked(self):

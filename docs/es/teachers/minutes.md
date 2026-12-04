@@ -48,6 +48,9 @@ veáis (la de una reunión a la que se os convocó, la de vuestro departamento) 
    indicad la **sala**. Si la reunión no es presencial, escribid dónde se hace en el campo **Lugar** (una
    videollamada, una lista de correo...).
 
+   Si ya habíais reservado vosotros mismos esa sala para esa hora, el acta os lo indica y os ofrece
+   **Usar mi reserva**: marcadla para que la reunión ocupe el tiempo que dura (ved [Reserva de espacios](space-reservation.md)).
+
    ![Formulario de un acta de departamento en preparación: tipo, departamento, fecha y hora, duración, carácter, modalidad, sala y asistencia](../../assets/teachers/actes-02-preparar.png)
 
    (1) El tipo de acta, (2) de quién es la reunión, (3) la fecha y hora, (4) la sala y (5) cómo se recoge la asistencia.

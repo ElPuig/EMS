@@ -256,6 +256,22 @@
                                 </table>
                             </t>
 
+                            <t t-if="doc.board_analysis_ids">
+                                <h4>Evaluation analyses</h4>
+                                <t t-foreach="doc.board_analysis_ids" t-as="analysis">
+                                    <p><strong t-out="analysis.subject_id.display_name"/> - <span t-out="analysis.teacher_names or ''"/></p>
+                                    <p t-if="analysis.status">Pending: <span t-out="analysis.status"/></p>
+                                    <table>
+                                        <tbody>
+                                            <tr t-if="analysis.analysis_results"><td>Results analysis</td><td style="white-space: pre-line;" t-out="analysis.analysis_results"/></tr>
+                                            <tr t-if="analysis.analysis_improvements"><td>Improvement proposals</td><td style="white-space: pre-line;" t-out="analysis.analysis_improvements"/></tr>
+                                            <tr t-if="analysis.analysis_planning"><td>Planning accomplishment</td><td style="white-space: pre-line;" t-out="analysis.analysis_planning"/></tr>
+                                            <tr t-if="analysis.analysis_harmonization"><td>Harmonization analysis</td><td style="white-space: pre-line;" t-out="analysis.analysis_harmonization"/></tr>
+                                        </tbody>
+                                    </table>
+                                </t>
+                            </t>
+
                             <t t-if="doc.agreement_ids">
                                 <h4>Agreements</h4>
                                 <table>

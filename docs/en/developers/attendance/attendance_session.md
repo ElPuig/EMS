@@ -54,8 +54,8 @@ classes, a continuation). It checks every session of the day, under `sudo()` and
 ```mermaid
 flowchart TD
     A["create() with no lines yet\n(ORM creation — onchange never fires outside a form)"] --> B["_auto_populate_lines()"]
-    B --> C["find the most recent OTHER session\nsame date, same template, same weekday,\nordered by end_time desc"]
-    C --> D{"found AND its end_time\n<= this session's start_time?"}
+    B --> C["_previous_period(): the last OTHER session today\nending by this one's start, same subject + topic,\nsharing a template teacher and a student\n(any template)"]
+    C --> D{"found?"}
     D -- yes --> E["CONTINUATION: one line per\nprevious session's line\n_setup_next_session_line_data()"]
     D -- no --> F["FRESH: one line per\ntemplate.student_ids\n_setup_new_line_data() — default 'attended'"]
     E --> G["justified -> miss\ndelayed -> attended\nelse -> carried as-is"]
@@ -70,6 +70,17 @@ period is presumed to have arrived by the second (`attended`), while a `justifie
 in the first carries forward as an unconfirmed `miss` in the second (not automatically
 re-justified — the justification's own date range decides that, via the prevision check
 below).
+
+The previous period is looked up by class, not by template (`_previous_period()`, issue #908): the
+same subject and topic, taught by at least one of this slot's template teachers, to at least one of
+its students (removed lines included, `active_test=False`). A template's teachers are part of its
+identity, so a first period co-taught by A and B and a second one taught by A alone are two
+templates, yet the same class for the students. Requiring a shared student rather than a shared
+group keeps a split into a reinforcement group continuous, while two different groups of the same
+subject and teacher never continue each other. Only sessions ending by this one's start count, so a
+later period taken first is skipped. `create_scheduled_session()` uses the same method for the
+`is_continuation` banner. One indexed query per session created (~5 ms measured on this box's
+5,893 sessions).
 
 **`ems.attendance_justification.get_current_justification_by_student(start_date, end_date)`**
 returns the justification covering each student over the session's period, as a dict keyed by

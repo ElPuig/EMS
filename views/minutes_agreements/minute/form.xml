@@ -33,6 +33,9 @@
                             <button name="action_submit" string="Send for approval" type="object"
                                     invisible="not can_edit or state != 'draft' or type_kind != 'record'"
                                     confirm="The record is sent to whoever approves it, and can no longer be written until it comes back. Send it?"/>
+                            <button name="action_submit_without_analysis" string="Send anyway" type="object"
+                                    invisible="not can_force_analysis"
+                                    confirm="Some evaluation analyses are missing: the minute will show them as pending. Send it for approval anyway?"/>
                             <button name="action_send_draft" string="Send the draft to the participants" type="object"
                                     invisible="not can_edit or state not in ('meeting', 'to_approve') or type_kind != 'meeting' or modality == 'email'"
                                     confirm="Everybody convened, whether they came or not, will get it: the staff, a link to the draft's PDF; the guests, the PDF attached. Send it?"/>
@@ -61,6 +64,11 @@
                         <field name="can_intervene" invisible="1"/>
                         <field name="state" widget="statusbar"/>
                     </header>
+                    <field name="can_force_analysis" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" name="board_analysis_alert" invisible="not board_analysis_warning">
+                        <p class="fw-bold mb-1">The minute cannot be sent for approval, the evaluation analysis is missing:</p>
+                        <field name="board_analysis_warning" readonly="1" nolabel="1"/>
+                    </div>
                     <sheet>
                         <div class="oe_title">
                             <!-- The code is the title: it builds up as the type, the scope and the
@@ -112,6 +120,13 @@
                                 <field name="nature" widget="radio" options="{'horizontal': true}" invisible="type_kind == 'record'"/>
                                 <field name="modality" widget="radio" options="{'horizontal': true}" invisible="type_kind != 'meeting'"/>
                                 <field name="space_id" options="{'no_create': True}" invisible="(modality == 'online' and type_kind != 'record') or modality == 'email'"/>
+                                <!-- Issue #911: the room is already reserved by the minute's creator; the
+                                     meeting takes that reservation over only when ticked. -->
+                                <field name="absorbable_reservation_ids" invisible="1"/>
+                                <div class="alert alert-info mb-0" role="status" colspan="2" invisible="not absorbable_reservation_ids">
+                                    <field name="absorb_reservation_message" nolabel="1" readonly="1"/>
+                                </div>
+                                <field name="absorb_own_reservation" invisible="not absorbable_reservation_ids"/>
                                 <field name="place_text" placeholder="A video call, a mailing list..." invisible="(modality == 'in-person' and type_kind != 'record') or modality == 'email'"/>
                                 <field name="call_sent_datetime" invisible="not call_sent_datetime"/>
                                 <field name="attendance_mode" widget="radio" options="{'horizontal': true}" invisible="type_kind != 'meeting' or modality == 'email'"/>
@@ -459,6 +474,22 @@
                                             icon="fa-external-link" title="Open the enrollment proposal"
                                             column_invisible="parent.grade_round not in ('3', '4')"
                                             invisible="not can_open_enrollment"/>
+                                </list>
+                            </field>
+                        </div>
+
+                        <div class="o_ems_minute_block" name="block_board_analysis" invisible="'board_analysis' not in (section_kinds or '')">
+                            <h3>Evaluation analyses</h3>
+                            <!-- Copied from the grade sessions by EMS (issue #917). -->
+                            <field name="board_analysis_ids" readonly="1">
+                                <list>
+                                    <field name="subject_id"/>
+                                    <field name="teacher_names"/>
+                                    <field name="status" decoration-danger="status"/>
+                                    <field name="analysis_results" widget="text"/>
+                                    <field name="analysis_improvements" widget="text"/>
+                                    <field name="analysis_planning" widget="text"/>
+                                    <field name="analysis_harmonization" widget="text"/>
                                 </list>
                             </field>
                         </div>

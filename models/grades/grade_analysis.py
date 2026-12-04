@@ -1,0 +1,232 @@
+# -*- coding: utf-8 -*-
+
+"""The evaluation analysis (issue #917): what the teachers of a subject write about each evaluation
+of a group, mandatory before the board and the finalisation, and its archive once the live sessions
+are gone."""
+
+from collections import defaultdict
+
+from odoo import api, fields, models, _
+from odoo.exceptions import AccessError, UserError
+
+from ..shared import base
+from .grade_session import grade_round_selection
+
+ANALYSIS_FIELDS = ("analysis_results", "analysis_improvements", "analysis_planning", "analysis_harmonization")
+# Only required when other groups of the study have the subject with a different team of teachers.
+HARMONIZATION_FIELD = "analysis_harmonization"
+# Set by whoever may let an evaluation move on without every analysis (the state wizard's and the
+# board minute's "anyway", both checking who asks).
+SKIP_ANALYSIS = "ems_skip_analysis_check"
+ANALYSIS_TASK = "ems.mail_activity_grade_analysis"
+
+
+class EmsGradeSession(models.Model):
+    _inherit = "ems.grade_session"
+
+    analysis_results = fields.Text(string="Results analysis")
+    analysis_improvements = fields.Text(string="Improvement proposals")
+    analysis_planning = fields.Text(string="Planning accomplishment")
+    analysis_harmonization = fields.Text(string="Harmonization analysis",
+                                         help="Mandatory only when other groups of the study have the subject with a different team of teachers.")
+    analysis_pending = fields.Boolean(string="Analysis pending", compute="_compute_analysis_state", search="_search_analysis_pending")
+    analysis_badge = fields.Char(string="Analysis", compute="_compute_analysis_state")
+    analysis_notice = fields.Char(string="Analysis notice", compute="_compute_analysis_state")
+    can_edit_analysis = fields.Boolean(string="Can edit the analysis", compute="_compute_can_edit_analysis")
+
+    # --- what is required ------------------------------------------------------------------------
+
+    def _ems_harmonization_sessions(self):
+        """The ids of these sessions whose subject another group of the study has with a different
+        team of teachers (ems.teaching). One search."""
+        teams = defaultdict(lambda: defaultdict(set))
+        for teaching in self.env["ems.teaching"].sudo().search([
+                ("subject_id", "in", self.subject_id.ids), ("group_id.study_id", "in", self.group_id.study_id.ids)]):
+            teams[(teaching.group_id.study_id.id, teaching.subject_id.id)][teaching.group_id.id].add(teaching.teacher_id.id)
+        required = set()
+        for session in self:
+            by_group = teams.get((session.group_id.study_id.id, session.subject_id.id), {})
+            team = by_group.get(session.group_id.id) or set(session.teacher_id.ids)
+            if any(other != team for group_id, other in by_group.items() if group_id != session.group_id.id):
+                required.add(session._origin.id)
+        return required
+
+    def _ems_required_analysis(self):
+        """{session id: the analysis fields it must have}. Only a session with some student who is
+        not convalidated asks for one. Two queries for every session."""
+        evaluated = {session.id for session, in self.env["ems.grade_subject_line"].sudo()._read_group(
+            [("grade_session_id", "in", self._origin.ids), ("is_convalidated", "=", False)], ["grade_session_id"])}
+        harmonized = self._ems_harmonization_sessions()
+        return {
+            session_id: tuple(name for name in ANALYSIS_FIELDS if name != HARMONIZATION_FIELD or session_id in harmonized)
+            for session_id in evaluated
+        }
+
+    def _ems_missing_analysis(self, required=None):
+        """{session id: the required analysis fields still empty}, only for the sessions missing any."""
+        required = self._ems_required_analysis() if required is None else required
+        missing = {session._origin.id: [name for name in required.get(session._origin.id, ()) if not (session[name] or "").strip()]
+                   for session in self}
+        return {session_id: names for session_id, names in missing.items() if names}
+
+    def _ems_analysis_labels(self, names):
+        return ", ".join(self._fields[name]._description_string(self.env) for name in names)
+
+    def _ems_pending_analysis_lines(self):
+        """One line per session with something missing: what it is, who writes it and what."""
+        missing = self._ems_missing_analysis()
+        return [
+            _("%(session)s - %(teachers)s: %(missing)s", session=session.display_name,
+              teachers=", ".join(session.teaching_teacher_ids.mapped("name")) or "-",
+              missing=session._ems_analysis_labels(missing[session.id]))
+            for session in self if session.id in missing
+        ]
+
+    @api.depends(*ANALYSIS_FIELDS, "group_id", "subject_id", "teacher_id")
+    @api.depends_context("lang")
+    def _compute_analysis_state(self):
+        required = self._ems_required_analysis()
+        missing = self._ems_missing_analysis(required)
+        for session in self:
+            names = missing.get(session._origin.id, [])
+            total = len(required.get(session._origin.id, ()))
+            session.analysis_pending = bool(names)
+            session.analysis_badge = _("Analysis pending") if names else False
+            session.analysis_notice = _("Mandatory: evaluation analysis (%(done)s of %(total)s). Missing: %(missing)s.",
+                                        done=total - len(names), total=total,
+                                        missing=session._ems_analysis_labels(names)) if names else False
+
+    def _search_analysis_pending(self, operator, value):
+        if operator not in ("=", "!=") or not isinstance(value, bool):
+            raise NotImplementedError(_("Unsupported search on analysis_pending"))
+        pending = list(self.search([("state", "!=", "final")])._ems_missing_analysis())
+        return [("id", "in" if (operator == "=") == value else "not in", pending)]
+
+    def _ems_uses(self):
+        return super()._ems_uses() + [
+            (session.group_id, _("evaluation analysis"), session.subject_id) for session in self.sudo()
+            if any((session[name] or "").strip() for name in ANALYSIS_FIELDS)]
+
+    # --- who writes it ----------------------------------------------------------------------------
+
+    @api.depends_context("uid")
+    @api.depends("state", "group_id", "subject_id", "teacher_id")
+    def _compute_can_edit_analysis(self):
+        # Whatever the state, until finalised (the grades may already be read-only by then): the
+        # subject's teachers and the group's tutorship chain; the administrator always.
+        user = self.env.user
+        is_admin = user.has_group("ems.group_academic_admin")
+        for session in self:
+            session.can_edit_analysis = is_admin or (session.state != "final" and (
+                user in session.sudo().teaching_user_ids or base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)))
+
+    def ems_analysis_conflict(self, loaded, values):
+        """The message to show instead of saving `values` over what somebody else wrote since the
+        form was loaded with `loaded`, or False (issue #917)."""
+        self.ensure_one()
+        self.check_access("read")
+        theirs = [
+            f"{self._ems_analysis_labels([name])}:\n{self[name]}"
+            for name in ANALYSIS_FIELDS
+            if name in values and (self[name] or "") not in ((loaded.get(name) or ""), (values[name] or ""))
+        ]
+        if not theirs:
+            return False
+        return _("Somebody else wrote this meanwhile, so nothing has been saved. What you typed is still on screen: join both texts, then reload the page and save them.\n\n%(texts)s",
+                 texts="\n\n".join(theirs))
+
+    def action_open_analysis(self):
+        """The analysis on its own, in a dialog (asked after saving grades while it is missing)."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Grades saved. The evaluation analysis is missing"),
+            "res_model": self._name,
+            "res_id": self.id,
+            "view_mode": "form",
+            "views": [(self.env.ref("ems.view_grade_session_analysis_form").id, "form")],
+            "target": "new",
+        }
+
+    # --- the task and the copies ------------------------------------------------------------------
+
+    def _ems_sync_analysis_task(self):
+        """A quiet "Write the evaluation analysis" task for each teacher of the session, done for all
+        of them once it is complete."""
+        activity_type = self.env.ref(ANALYSIS_TASK)
+        today = self.env["ems.datetime_utils"].get_local_today()
+        sessions = self.sudo()
+        required = sessions._ems_required_analysis()
+        missing = sessions._ems_missing_analysis(required)
+        for session in sessions.filtered(lambda session: session.id in required):
+            session._ems_sync_user_tasks(activity_type, session.teaching_user_ids, today, done=session.id not in missing)
+
+    def write(self, vals):
+        analysis = set(ANALYSIS_FIELDS) & set(vals)
+        if analysis and not self.env.su and not all(session.can_edit_analysis for session in self):
+            raise UserError(_("Only the subject's teachers, the group's tutor or an administrator write the evaluation analysis, until the evaluation is finalised."))
+        result = super().write(vals)
+        if analysis or vals.get("state") == "board":
+            self._ems_sync_analysis_task()
+        return result
+
+    @api.model
+    def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None, loaded=None):
+        result = super().apply_grade_changes(outcome_vals, subject_vals, provisional_outcomes, loaded)
+        if result is True:
+            # The task exists from the first grade saved, not only once the board comes.
+            sessions = self.env["ems.grade_outcome_line"].browse([int(key) for key in outcome_vals]).grade_session_id
+            sessions |= self.env["ems.grade_subject_line"].browse([int(key) for key in subject_vals]).grade_session_id
+            sessions._ems_sync_analysis_task()
+        return result
+
+    def _ems_check_state_change(self, new_state):
+        """No evaluation reaches the board without its analysis, unless whoever moves it says so;
+        none is finalised without it."""
+        super()._ems_check_state_change(new_state)
+        if new_state == "board" and not self.env.context.get(SKIP_ANALYSIS):
+            moving = self.filtered(lambda session: session.state == "open")
+        elif new_state == "final":
+            moving = self.filtered(lambda session: session.state != "final")
+        else:
+            return
+        lines = moving._ems_pending_analysis_lines()
+        if lines:
+            raise UserError(_("The evaluation analysis is missing:\n%(lines)s", lines="\n".join(lines)))
+
+    def _ems_archive_analysis(self, course):
+        """Keep the written analyses of these sessions, which the course transition deletes."""
+        self.env["ems.grade_analysis_record"].sudo().create([{
+            "course_id": course.id,
+            "study_id": session.group_id.study_id.id,
+            "group_id": session.group_id.id,
+            "subject_id": session.subject_id.id,
+            "round": session.round,
+            "teacher_ids": [(6, 0, session.teaching_teacher_ids.ids)],
+            **{name: session[name] for name in ANALYSIS_FIELDS},
+        } for session in self if any(session[name] for name in ANALYSIS_FIELDS)])
+
+
+class EmsGradeAnalysisRecord(models.Model):
+    """The evaluation analysis of a past evaluation, kept when the course transition deletes its
+    session (issue #917). Read only."""
+    _name = "ems.grade_analysis_record"
+    _description = "Archived evaluation analysis of a subject in a group."
+    _order = "course_id desc, study_id, group_id, subject_id, round"
+
+    course_id = fields.Many2one(string="Course", comodel_name="ems.course", required=True, index=True)
+    study_id = fields.Many2one(string="Study", comodel_name="ems.study", index=True)
+    group_id = fields.Many2one(string="Group", comodel_name="ems.group")
+    subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", required=True, index=True)
+    round = fields.Selection(string="Round", selection=grade_round_selection, required=True)
+    teacher_ids = fields.Many2many(string="Teachers", comodel_name="hr.employee")
+    analysis_results = fields.Text(string="Results analysis")
+    analysis_improvements = fields.Text(string="Improvement proposals")
+    analysis_planning = fields.Text(string="Planning accomplishment")
+    analysis_harmonization = fields.Text(string="Harmonization analysis")
+
+    @api.depends("group_id", "subject_id", "round", "course_id")
+    def _compute_display_name(self):
+        labels = dict(self._fields["round"]._description_selection(self.env))
+        for record in self:
+            record.display_name = f"{record.group_id.name or ''} {record.subject_id.display_name} ({labels.get(record.round, '')}) {record.course_id.name}"

@@ -237,6 +237,7 @@ class EmsGradeSession(models.Model):
         outcomes = self.planning_id.planning_outcome_ids.mapped("outcome_id") or self.subject_id.outcome_ids
 
         carried = self._ems_carried_grades(students)[self.id]
+        placements = self._ems_carried_placements(students)[self.id]
 
         outcome_cmds = []
         subject_cmds = []
@@ -254,8 +255,11 @@ class EmsGradeSession(models.Model):
                     vals["is_provisional"] = provisional and self.allow_provisional
                 outcome_cmds.append((0, 0, vals))
             convalidation_grade = convalidation._ems_convalidation_grade(student, self.subject_id)
+            placement = placements.get(student.id)
             subject_cmds.append((0, 0, {
                 "student_id": student.id,
+                "external_score": placement or 0,
+                "external_is_scored": placement is not None,
                 "is_convalidated": convalidation_grade is not None,
                 "convalidation_grade": convalidation_grade or 0,
             }))
@@ -292,6 +296,28 @@ class EmsGradeSession(models.Model):
             result[session.id] = carried
         return result
 
+    def _ems_carried_placements(self, students):
+        """{session id: {student id: work placement grade}} informed in an earlier round of the same
+        group and subject, the latest one: what a new round starts from (issue #927). One search
+        for every session."""
+        earlier = self.env["ems.grade_subject_line"].sudo().search([
+            ("student_id", "in", students.ids),
+            ("grade_session_id.group_id", "in", self.group_id.ids),
+            ("grade_session_id.subject_id", "in", self.subject_id.ids),
+            ("grade_session_id.round", "<", max(self.mapped("round"), default="1")),
+            ("external_is_scored", "=", True),
+        ]).sorted(lambda line: line.grade_session_id.round)
+        by_pair = defaultdict(list)
+        for line in earlier:
+            session = line.grade_session_id
+            by_pair[(session.group_id.id, session.subject_id.id)].append(line)
+        return {
+            session.id: {line.student_id.id: line.external_score
+                         for line in by_pair.get((session.group_id.id, session.subject_id.id), ())
+                         if line.grade_session_id.round < session.round}
+            for session in self
+        }
+
     def _ems_is_unused(self):
         """Whether nothing has been done yet in the evaluation these sessions are. Such an
         evaluation may be deleted, which is how a wrongly created one is reverted."""
@@ -312,16 +338,18 @@ class EmsGradeSession(models.Model):
         # A group already past open is used anyway: its grades are not read.
         untouched = sessions.filtered(lambda session: session.group_id not in moved.group_id)
         carried = untouched._ems_carried_grades(untouched.grade_outcome_line_ids.student_id)
+        placements = untouched._ems_carried_placements(untouched.grade_subject_line_ids.student_id)
         for session in untouched:
-            if session._ems_has_new_grades(carried[session.id]):
+            if session._ems_has_new_grades(carried[session.id], placements[session.id]):
                 uses.append((session.group_id, _("grades or comments"), session.subject_id))
         return uses
 
-    def _ems_has_new_grades(self, carried):
-        """Whether this session has a grade or comment other than the `carried` ones."""
+    def _ems_has_new_grades(self, carried, placements):
+        """Whether this session has a grade or comment other than the carried ones."""
         self.ensure_one()
         if self.provisional_outcome_ids or any(
-                line.external_is_scored or line.is_overridden or (line.notes or "").strip()
+                (line.external_is_scored and line.external_score != placements.get(line.student_id.id))
+                or line.is_overridden or (line.notes or "").strip()
                 for line in self.grade_subject_line_ids):
             return True
         return any((line.score if line.is_scored else None) != carried.get((line.student_id.id, line.outcome_id.id), (None,))[0]
@@ -336,7 +364,8 @@ class EmsGradeSession(models.Model):
         domain = [("student_id", "in", students.ids), ("grade_session_id.subject_id", "=", self.subject_id.id),
                   ("grade_session_id.round", "<", self.round)]
         OutcomeLine = self.env["ems.grade_outcome_line"]
-        passed = OutcomeLine._ems_subjects_passed_in(domain)
+        # Outcomes alone: a failed work placement has nothing to sit in the second sitting.
+        passed = OutcomeLine._ems_subjects_passed_in(domain, placement=False)
         latest = OutcomeLine.sudo().search(domain)._ems_latest_grades()
         provisional = {key[0] for key, line in latest.items() if line.is_provisional}
         convalidated = self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)])

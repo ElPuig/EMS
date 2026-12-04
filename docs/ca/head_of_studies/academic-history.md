@@ -25,11 +25,11 @@ Els cicles que un alumne/a va cursar amb un **currículum anterior** (els cicles
 - **Agrupar per curs + estudi:** resultats de cada cohort, any a any.
 - **Filtres de resultat acadèmic:** *Superat íntegrament*, *Superat parcialment*, *Repeteix curs*, *Baixa* — p. ex. quants alumnes d'un estudi van repetir en un curs determinat.
 - **Títol obtingut:** tot l'alumnat que va obtenir el títol en un curs.
-- **Finals pendents d'estada:** mòduls aprovats amb la nota final a l'espera de l'estada (EM) — la llista de treball de les estades pendents d'avaluar.
+- **Estada pendent:** mòduls amb l'estada (EM) per fer, o per repetir.
 
 ## Com llegir les notes
 
-- L'**estat del mòdul** (Superat / No superat) el decideixen **només els resultats d'aprenentatge**: una estada pendent o suspesa mai no suspèn un mòdul, només deixa la nota final buida fins que s'aprovi una nova estada.
+- L'estat d'un mòdul depèn dels RA **i** de l'estada: està superat amb tots els RA aprovats i l'estada no suspesa (una estada pendent no el suspèn, però deixa la nota final buida). Una estada suspesa deixa el mòdul **no superat** fins que es repeteix i s'aprova.
 - Les **ponderacions** desades (interna/EM i per RA) són les vigents aquell curs: l'històric és autocontingut i conserva el seu significat encara que una programació posterior canviï els pesos.
 - El **resultat acadèmic** es proposa automàticament a partir de les notes i de la matrícula de destinació; secretaria/administració pot haver-lo ajustat a mà.
 - Un registre marcat com a **Curs actual** és d'un curs que encara no s'ha tancat: només conté les assignatures convalidades fins ara, sense resultat acadèmic. Els filtres **Curs actual** i **Cursos tancats** els separen a les consultes.

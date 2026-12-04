@@ -48,7 +48,7 @@ Com es fa la proposta:
 - Si uns grups de la selecció ja tenen una avaluació i d'altres no, es proposa als que els falta. Si tots la tenen, es proposa la següent.
 - Un grup té una avaluació o no la té: no es completa després amb més matèries.
 
-EMS crea una sessió per cada matèria del grup (sense les tutories): les que tenen alumnes matriculats i les del seu estudi que s'hi imparteixen, encara que no hi tingui ningú matriculat. Els grups sense cap alumne matriculat no surten a la proposta. La quarta avaluació és la **segona convocatòria**: les seves sessions només inclouen, per a cada mòdul, els alumnes que no l'han aprovat a l'avaluació contínua (la 1a, la 2a i la 3a avaluació) amb notes definitives (qui hi té alguna nota provisional també hi va), i un mòdul que no té pendent ningú no té sessió.
+EMS crea una sessió per cada matèria del grup (sense les tutories): les que tenen alumnes matriculats i les del seu estudi que s'hi imparteixen, encara que no hi tingui ningú matriculat. Els grups sense cap alumne matriculat no surten a la proposta. La quarta avaluació és la **segona convocatòria**: les seves sessions només inclouen, per a cada mòdul, els alumnes que no l'han aprovat a l'avaluació contínua (la 1a, la 2a i la 3a avaluació) amb notes definitives (qui hi té alguna nota provisional també hi va), i un mòdul que no té pendent ningú no té sessió. Qui té tots els RA aprovats i només l'estada suspesa no hi va: ha de repetir l'estada, no avaluar-se de nou.
 
 En acabar, un missatge diu quants grups s'han creat i quants s'han deixat de banda, i tornes a la pantalla on eres, amb els teus filtres.
 

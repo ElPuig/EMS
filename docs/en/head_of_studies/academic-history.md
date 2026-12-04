@@ -25,11 +25,11 @@ Cycles a student studied under a **previous curriculum** (the LOE cycles by unit
 - **Group by course + study:** results of each cohort, year by year.
 - **Academic result filters:** *Fully passed*, *Partially passed*, *Repeating*, *Withdrawn* — e.g. how many students of a study repeated in a given course.
 - **Title obtained:** every student who obtained the title in a course.
-- **Finals pending placement:** passed subjects whose final grade is still waiting for the work placement (EM) — the pending work list for placement grading.
+- **Placement pending:** modules whose work placement (EM) is still to be done, or to be repeated.
 
 ## How to read the grades
 
-- The **subject state** (Passed / Not passed) is decided **only by the learning outcomes**: a pending or failed work placement never fails a subject, it only leaves the final grade empty until a new placement is passed.
+- A module's state depends on its outcomes **and** the work placement: it is passed with every outcome passed and the placement not failed (a pending placement does not fail it, but leaves the final grade empty). A failed placement leaves the module **not passed** until it is done again and passed.
 - The stored **weights** (internal/EM and per RA) are the ones in force that course: the history is self-contained and keeps its meaning even if a later teaching plan changes the weights.
 - The **academic result** is proposed automatically from grades and the destination enrollment; secretariat/administrators may have adjusted it by hand.
 - A record marked **Current course** belongs to a course not closed yet: it only holds the subjects convalidated so far, with no academic result. The **Current course** and **Closed courses** filters tell them apart in queries.

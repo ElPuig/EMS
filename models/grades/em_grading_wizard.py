@@ -190,15 +190,15 @@ class EmsEmGradingWizard(models.TransientModel):
     def action_apply(self):
         """Write the EM grade of every module the user graded — the student's single grade
         (every module of theirs) or, when the student is graded per module, the grade of each
-        cell. A grade below 5 means the placement is repeated, never the subject: the grade is
-        kept but not marked as scored, so the subject stays passed with its final pending."""
+        cell. A grade below 5 fails the module, and the placement has to be done again
+        (issue #927)."""
         self.ensure_one()
         if not self._user_can_manage_group(self.group_id):
             raise UserError(_("You can only grade the work placement of a group you tutor."))
         by_student = {student_line.student_id: student_line
                       for student_line in self.student_line_ids}
         graded = 0
-        to_repeat = 0
+        failed = 0
         for line in self.line_ids:
             student_line = by_student.get(line.student_id)
             if student_line and student_line.per_module:
@@ -212,7 +212,6 @@ class EmsEmGradingWizard(models.TransientModel):
             else:
                 continue
             self._check_line_in_scope(line)
-            is_scored = score >= 5
             if line.subject_line_id:
                 # Sudo (ACL: the secretary only reads grade lines) + the ems_em_grading key,
                 # which lifts the session-state guard for the external fields only: the EM
@@ -220,20 +219,19 @@ class EmsEmGradingWizard(models.TransientModel):
                 # blocks. The group ownership check above is what authorises the write.
                 line.subject_line_id.sudo().with_context(ems_em_grading=True).write({
                     'external_score': score,
-                    'external_is_scored': is_scored,
+                    'external_is_scored': True,
                 })
             else:
                 line.subject_record_id.sudo().apply_external_grade(score)
-            if is_scored:
-                graded += 1
-            else:
-                to_repeat += 1
-        if not graded and not to_repeat:
+            graded += 1
+            if score < 5:
+                failed += 1
+        if not graded:
             raise UserError(_("Enter the work placement grade of at least one student."))
         message = _("%s module(s) graded.") % graded
-        if to_repeat:
-            message += " " + _("%s placement(s) below 5: to be repeated (final still pending).") \
-                % to_repeat
+        if failed:
+            message += " " + _("%s placement(s) below 5: the module is failed and the placement has to be repeated.") \
+                % failed
         # Refresh the grids so the applied grades show up as already graded, and stay on the
         # wizard: the tutor usually grades a few students, comes back and grades more.
         self._fill_lines()
@@ -243,7 +241,7 @@ class EmsEmGradingWizard(models.TransientModel):
             'params': {
                 'title': _("Work placement (EM)"),
                 'message': message,
-                'type': 'warning' if to_repeat else 'success',
+                'type': 'warning' if failed else 'success',
                 'sticky': False,
                 # Reopen the wizard on its refreshed lines. An act_window built by hand must
                 # carry `views`: the web client reads action.views (view_mode alone is only

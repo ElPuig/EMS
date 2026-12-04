@@ -278,7 +278,9 @@ class TestYearRecord(TransactionCase):
         record = self._generate(student)
         subject_rec = record.subject_record_ids.filtered(lambda s: s.subject_id == self.subject1)
         self.assertEqual(subject_rec.state, 'failed')
-        self.assertFalse(subject_rec.final_pending)
+        # The failed outcome makes the grade definitive; only the placement stays to be done.
+        self.assertEqual((subject_rec.has_final, subject_rec.final_grade), (True, 4))
+        self.assertTrue(subject_rec.final_pending)
 
     def test_generate_state_failed_when_unscored(self):
         student = self._student('Unscored Student')

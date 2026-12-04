@@ -25,11 +25,11 @@ Los ciclos que un alumno/a cursó con un **plan de estudios anterior** (los cicl
 - **Agrupar por curso + estudio:** resultados de cada cohorte, año a año.
 - **Filtros de resultado académico:** *Superado íntegramente*, *Superado parcialmente*, *Repite curso*, *Baja* — p. ej. cuántos alumnos de un estudio repitieron en un curso determinado.
 - **Título obtenido:** todo el alumnado que obtuvo el título en un curso.
-- **Finales pendientes de estancia:** módulos aprobados con la nota final a la espera de la estancia (EM) — la lista de trabajo de las estancias pendientes de evaluar.
+- **Prácticas pendientes:** módulos con las prácticas (EM) por hacer, o por repetir.
 
 ## Cómo leer las notas
 
-- El **estado del módulo** (Superado / No superado) lo deciden **solo los resultados de aprendizaje**: una estancia pendiente o suspendida nunca suspende un módulo, solo deja la nota final vacía hasta que se apruebe una nueva estancia.
+- El estado de un módulo depende de los RA **y** de las prácticas: está superado con todos los RA aprobados y las prácticas no suspendidas (unas prácticas pendientes no lo suspenden, pero dejan la nota final vacía). Unas prácticas suspendidas dejan el módulo **no superado** hasta que se repiten y se aprueban.
 - Las **ponderaciones** guardadas (interna/EM y por RA) son las vigentes ese curso: el histórico es autocontenido y conserva su significado aunque una programación posterior cambie los pesos.
 - El **resultado académico** se propone automáticamente a partir de las notas y de la matrícula de destino; secretaría/administración puede haberlo ajustado a mano.
 - Un registro marcado como **Curso actual** es de un curso que todavía no se ha cerrado: solo contiene las asignaturas convalidadas hasta ahora, sin resultado académico. Los filtros **Curso actual** y **Cursos cerrados** los separan en las consultas.

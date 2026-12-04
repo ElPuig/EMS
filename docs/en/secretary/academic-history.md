@@ -17,7 +17,7 @@ This guide explains the **academic history**: a permanent, per-course summary of
 5. [Applying a grade review](#applying-a-grade-review)
 6. [Adding a previous record](#adding-a-previous-record)
 7. [Adding a previous curriculum record](#adding-a-previous-curriculum-record)
-8. [Finals pending the work placement](#finals-pending-the-work-placement)
+8. [Pending placements](#pending-placements)
 
 ---
 
@@ -31,7 +31,7 @@ One record per **student and course**, with three levels:
 
 > The history is a **copy, never recalculated**: the values are the ones the grades subsystem computed while the course was running, frozen with the weights of that year's teaching plan. Grades keep their meaning even if the plan changes in later years.
 
-The state of a subject depends **only on the RAs**: a student with every RA passed has **passed the subject**, even if the work placement is still pending — in that case only the **final grade** stays empty until the placement is graded. A failed placement is repeated; it never fails the subject.
+A module's state depends on its outcomes **and** the work placement: it is passed with every outcome passed and the placement not failed (a pending placement does not fail it, but leaves the final grade empty). A failed placement leaves the module **not passed** until it is done again and passed.
 
 ## When records are created
 
@@ -133,9 +133,9 @@ A cycle the student studied under a **previous curriculum** (the LOE cycles orga
 
 The record shows as one more line of the student's **Academic history** (**Studies** tab), with its years in the **Course** column and **Previous curriculum** ticked, and in the **Academic history** tab of the student's convalidation requests. Click the line to open it. **Planning and Grading → Grades → Previous curricula** lists all of them. A title obtained at this centre also shows the **Holds a title obtained at this centre** notice on the convalidation request. To correct a grade, the title or the notes later, open the record and edit it.
 
-## Finals pending the work placement
+## Pending placements
 
-Subjects passed whose final grade is waiting for the work placement (EM) show the **Final pending** mark. The **Finals pending placement** filter of the history list gives the work list of placements still to grade: when the placement is evaluated, the final grade of those archived subjects is completed with the frozen weights.
+Modules whose work placement (EM) is still to be done, or repeated after a failed one, show the **Placement pending** mark. The **Placement pending** filter of the history list gives the work list: when the placement is graded, the archived module's final grade and state are completed with the frozen weights.
 
 ---
 

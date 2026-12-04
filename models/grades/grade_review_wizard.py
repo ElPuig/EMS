@@ -189,6 +189,11 @@ class EmsGradeReviewWizard(models.TransientModel):
             if wizard.preview_internal_grade < 0 or wizard.preview_internal_grade > 10:
                 raise ValidationError(_("The forced internal grade must be within the range [0, 10]."))
             passed = wizard.preview_internal_grade >= 5
+            record = wizard.subject_record_id
+            # A failed work placement fails the subject whatever its outcomes say (issue #927).
+            if record.external_weight > 0 and record.external_is_scored and record.external_grade < 5 \
+                    and passed == (wizard.preview_internal_grade_calculated >= 5):
+                continue
             if passed and wizard.preview_state != 'passed':
                 raise ValidationError(_(
                     "At least one learning outcome is below 5, so the subject is not passed - "

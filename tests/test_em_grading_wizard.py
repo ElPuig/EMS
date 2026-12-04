@@ -233,17 +233,29 @@ class TestEmGradingWizard(TransactionCase):
         self.assertEqual(line.final_score, 6)
         self.assertTrue(line.has_final)
 
-    def test_apply_live_failed_repeats_the_placement(self):
+    def test_apply_live_failed_placement_fails_the_module(self):
         student = self._live_student()
         form = self._form()
         self._grade_student(form, 0, 3)
         form.save().action_apply()
         line = self._subject_line(student, self.subject1)
-        # The grade is kept for the record but not marked: no final, the subject stays
-        # passed and the placement is repeated.
-        self.assertEqual(line.external_score, 3)
-        self.assertFalse(line.external_is_scored)
-        self.assertFalse(line.has_final)
+        self.assertEqual((line.external_score, line.external_is_scored), (3, True))
+        self.assertEqual((line.has_final, line.final_score), (True, 4))
+        outcomes = self.env['ems.grade_outcome_line'].search([
+            ('student_id', '=', student.id), ('grade_session_id.subject_id', '=', self.subject1.id)])
+        key = (student.id, self.subject1.id)
+        self.assertFalse(outcomes._ems_subjects_passed()[key])
+        # Nothing to sit again in the second sitting: every outcome is passed.
+        self.assertTrue(outcomes._ems_subjects_passed(placement=False)[key])
+        second = self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject1.id, 'round': '4'})
+        second.fill_students()
+        self.assertNotIn(student, second.grade_subject_line_ids.student_id)
+        # The next round starts from the placement grade already informed.
+        third = self._session(self.subject1, round='2')
+        carried = third.grade_subject_line_ids.filtered(lambda line: line.student_id == student)
+        self.assertEqual((carried.external_score, carried.external_is_scored), (3, True))
+        self.assertTrue(third._ems_is_unused())
 
     def test_apply_live_on_final_session(self):
         """The EM arrives after the rounds are closed: a finalised session must not
@@ -363,18 +375,20 @@ class TestEmGradingWizard(TransactionCase):
         self.assertFalse(subject_record.final_pending)
         self.assertEqual(subject_record.state, 'passed')
 
-    def test_apply_archived_failed_keeps_final_pending(self):
+    def test_apply_archived_failed_placement_until_done_again(self):
         student = self._student('EM Archived Failed')
         self._enroll(student, self.subject1)
         subject_record = self._archived_subject(student)
         form = self._form()
         self._grade_student(form, 0, 4)
         form.save().action_apply()
-        self.assertEqual(subject_record.external_grade, 4)
-        self.assertFalse(subject_record.external_is_scored)
-        self.assertFalse(subject_record.has_final)
-        self.assertTrue(subject_record.final_pending)
-        self.assertEqual(subject_record.state, 'passed')
+        self.assertEqual((subject_record.external_grade, subject_record.external_is_scored), (4, True))
+        self.assertEqual((subject_record.has_final, subject_record.final_grade), (True, 4))
+        self.assertEqual((subject_record.state, subject_record.final_pending), ('failed', True))
+        form = self._form()
+        self._grade_student(form, 0, 8)
+        form.save().action_apply()
+        self.assertEqual((subject_record.state, subject_record.final_pending), ('passed', False))
 
     # --- ownership and validation --------------------------------------------
 

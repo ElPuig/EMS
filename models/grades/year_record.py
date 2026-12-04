@@ -429,10 +429,9 @@ class EmsStudentYearRecord(models.Model):
     @api.model
     def _outcome_vals_and_state(self, student, subject):
         """One dict per learning outcome (RA) with its scores by round, plus the
-        subject's binary state: passed when every RA resolves >= 5, failed when
-        some RA fails (or is never scored) after all rounds. The state depends
-        ONLY on the RAs — a pending or failed work placement (EM) never fails a
-        subject: the student repeats the placement, not the subject."""
+        subject's binary state: passed when every RA resolves >= 5 and the work
+        placement (EM) is not failed, failed otherwise (issue #927). A pending
+        placement fails nothing."""
         lines = self.env['ems.grade_outcome_line'].search([
             ('student_id', '=', student.id),
             ('grade_session_id.subject_id', '=', subject.id)])
@@ -554,18 +553,17 @@ class EmsStudentYearRecordSubject(models.Model):
     external_is_scored = fields.Boolean(string="External scored", default=False)
     final_grade = fields.Integer(string="Final grade")
     has_final = fields.Boolean(string="Has final", default=False)
-    # Binary state determined ONLY by the RAs: a failed or pending work placement (EM)
-    # never fails a subject (the student repeats the placement, not the subject).
+    # Binary state: the outcomes and the work placement, which fails the subject when failed
+    # (a pending one does not, see _ems_state).
     # 'Not passed' (not 'Failed'): it also covers RAs never scored, and avoids
     # colliding with the 'Failed' msgid already used by the notification states.
     state = fields.Selection(string="State", selection=[
         ('failed', 'Not passed'),
         ('passed', 'Passed'),
     ])
-    final_pending = fields.Boolean(string="Final pending", compute='_compute_final_pending',
+    final_pending = fields.Boolean(string="Placement pending", compute='_compute_final_pending',
                                    store=True,
-                                   help="Passed subject whose final grade is still empty, "
-                                        "waiting for the work placement (EM) grade.")
+                                   help="The work placement (EM) is still to be done, or done again after a failed one.")
     notes = fields.Char(string="Comments")
     attendance_rate = fields.Float(string="Attendance (%)")
     # Copied from the live grade line, and kept in sync afterwards for a convalidation resolved
@@ -597,13 +595,30 @@ class EmsStudentYearRecordSubject(models.Model):
                                          comodel_name='ems.student.year_record.outcome',
                                          inverse_name='subject_record_id')
 
-    @api.depends('state', 'external_weight', 'has_final')
+    @api.depends('external_weight', 'external_grade', 'external_is_scored', 'is_convalidated')
     def _compute_final_pending(self):
+        # The work placement is still to be done (or done again): whatever the outcomes, it is
+        # only the placement that can be graded afterwards.
         for subject_record in self:
             subject_record.final_pending = (
-                subject_record.state == 'passed'
-                and subject_record.external_weight > 0
-                and not subject_record.has_final)
+                subject_record.external_weight > 0
+                and not subject_record.is_convalidated
+                and not (subject_record.external_is_scored and subject_record.external_grade >= 5))
+
+    @api.model
+    def _ems_state(self, outcomes_passed, external_grade, external_is_scored, external_weight):
+        """A subject is passed when its outcomes are and its work placement is not failed."""
+        failed_placement = external_weight > 0 and external_is_scored and external_grade < 5
+        return 'passed' if outcomes_passed and not failed_placement else 'failed'
+
+    def _ems_outcomes_passed(self):
+        """Whether the frozen outcomes are all passed; a record with none (imported, from another
+        centre) only has its internal grade to say so."""
+        self.ensure_one()
+        outcomes = self.outcome_record_ids
+        if not outcomes:
+            return self.internal_grade >= 5
+        return all(outcome.final_is_scored and outcome.final_score >= 5 for outcome in outcomes)
 
     @api.depends('subject_name')
     def _compute_display_name(self):
@@ -647,8 +662,9 @@ class EmsStudentYearRecordSubject(models.Model):
                 })
                 continue
             outcomes = subject_record.outcome_record_ids
-            passed = bool(outcomes) and all(
-                outcome.final_is_scored and outcome.final_score >= 5 for outcome in outcomes)
+            state = self._ems_state(
+                bool(outcomes) and subject_record._ems_outcomes_passed(), subject_record.external_grade,
+                subject_record.external_is_scored, subject_record.external_weight)
             final_grade, has_final = self.env['ems.grade_subject_line']._final_from_parts(
                 subject_record.internal_grade, bool(outcomes.filtered('final_is_scored')),
                 subject_record.external_grade, subject_record.external_is_scored,
@@ -657,7 +673,7 @@ class EmsStudentYearRecordSubject(models.Model):
                 'is_convalidated': False,
                 'convalidation_grade': 0,
                 'convalidation_number': False,
-                'state': 'passed' if passed else 'failed',
+                'state': state,
                 'final_grade': final_grade,
                 'has_final': has_final,
             })
@@ -700,8 +716,10 @@ class EmsStudentYearRecordSubject(models.Model):
         come from the very same code."""
         GradeSubjectLine = self.env['ems.grade_subject_line']
         internal_grade = GradeSubjectLine._internal_from_outcomes(scored_outcomes)
-        state = 'passed' if outcome_count and len(scored_outcomes) == outcome_count \
-            and all(score >= 5 for score, _weight in scored_outcomes) else 'failed'
+        state = self._ems_state(
+            outcome_count and len(scored_outcomes) == outcome_count
+            and all(score >= 5 for score, _weight in scored_outcomes),
+            external_grade, external_is_scored, external_weight)
         final_grade, has_final = GradeSubjectLine._final_from_parts(
             internal_grade, bool(scored_outcomes), external_grade, external_is_scored,
             internal_weight, external_weight)
@@ -732,22 +750,20 @@ class EmsStudentYearRecordSubject(models.Model):
     def apply_external_grade(self, score):
         """Write the work placement (EM) grade on an archived subject (called by the EM
         grading wizard), completing its final grade with the weights frozen in the record.
-
-        A grade below 5 means the placement is repeated, never the subject: the grade is
-        kept for the record but not marked as scored, so the subject stays passed with its
-        final pending until the student takes the placement again."""
+        A failed placement fails the subject until it is done again and passed (issue #927)."""
         for subject_record in self:
-            is_scored = score >= 5
             # The internal part of an archived subject is always informed (the record is a
             # copy of the last round). The formula is the grades model's own, not a rewrite.
             final_grade, has_final = self.env['ems.grade_subject_line']._final_from_parts(
-                subject_record.internal_grade, True, score, is_scored,
+                subject_record.internal_grade, True, score, True,
                 subject_record.internal_weight, subject_record.external_weight)
             subject_record.write({
                 'external_grade': score,
-                'external_is_scored': is_scored,
+                'external_is_scored': True,
                 'final_grade': final_grade,
                 'has_final': has_final,
+                'state': self._ems_state(
+                    subject_record._ems_outcomes_passed(), score, True, subject_record.external_weight),
             })
 
 

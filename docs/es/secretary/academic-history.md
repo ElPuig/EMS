@@ -17,7 +17,7 @@ Esta guía explica el **histórico académico**: un resumen permanente por curso
 5. [Aplicar una revisión de calificaciones](#aplicar-una-revisión-de-calificaciones)
 6. [Añadir un expediente anterior](#añadir-un-expediente-anterior)
 7. [Añadir un expediente de un plan de estudios anterior](#añadir-un-expediente-de-un-plan-de-estudios-anterior)
-8. [Finales pendientes de la estancia](#finales-pendientes-de-la-estancia)
+8. [Prácticas pendientes](#prácticas-pendientes)
 
 ---
 
@@ -31,7 +31,7 @@ Un registro por **alumno/a y curso**, con tres niveles:
 
 > El histórico es una **copia, nunca se recalcula**: los valores son los que el subsistema de notas calculó durante el curso, congelados con las ponderaciones de la programación de ese año. Las notas conservan su significado aunque la programación cambie en años posteriores.
 
-El estado de un módulo depende **solo de los RA**: un alumno con todos los RA aprobados tiene el **módulo aprobado**, aunque la estancia esté pendiente — en ese caso solo la **nota final** queda vacía hasta que se evalúe la estancia. Una estancia suspendida se repite; nunca suspende el módulo.
+El estado de un módulo depende de los RA **y** de las prácticas: está superado con todos los RA aprobados y las prácticas no suspendidas (unas prácticas pendientes no lo suspenden, pero dejan la nota final vacía). Unas prácticas suspendidas dejan el módulo **no superado** hasta que se repiten y se aprueban.
 
 ## Cuándo se crean los registros
 
@@ -133,9 +133,9 @@ Un ciclo que el alumno/a cursó con un **plan de estudios anterior** (los ciclos
 
 El expediente aparece como una línea más del **Histórico académico** del alumno/a (pestaña **Estudios**), con los años en la columna **Curso** y **Plan de estudios anterior** marcado, y en la pestaña **Histórico académico** de las solicitudes de convalidación del alumno/a. Haced clic en la línea para abrirlo. **Planificación y evaluación → Notas → Planes de estudios anteriores** los muestra todos. Un título obtenido en este centro también hace aparecer el aviso **Tiene una titulación obtenida en el centro** en la solicitud de convalidación. Para corregir más adelante una nota, el título o las observaciones, abrid el expediente y modificadlo.
 
-## Finales pendientes de la estancia
+## Prácticas pendientes
 
-Los módulos aprobados con la nota final a la espera de la estancia (EM) muestran la marca **Final pendiente**. El filtro **Finales pendientes de estancia** de la lista del histórico da la lista de trabajo de las estancias pendientes de evaluar: cuando se evalúa la estancia, la nota final de esos módulos archivados se completa con las ponderaciones congeladas.
+Los módulos con las prácticas (EM) por hacer, o por repetir porque se suspendieron, muestran la marca **Prácticas pendientes**. El filtro **Prácticas pendientes** de la lista del histórico da la lista de trabajo: cuando se evalúan las prácticas, la nota final y el estado del módulo archivado se completan con las ponderaciones congeladas.
 
 ---
 

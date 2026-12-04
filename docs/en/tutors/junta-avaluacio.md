@@ -15,7 +15,7 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 3. [Navigating between students](#navigating-between-students)
 4. [Selecting the group](#selecting-the-group)
 5. [Reviewing and adjusting the grades](#reviewing-and-adjusting-the-grades)
-6. [Locked outcomes and provisional grades](#locked-outcomes-and-provisional-grades)
+6. [Locked outcomes and orientative grades](#locked-outcomes-and-orientative-grades)
 7. [Applying the changes](#applying-the-changes)
 8. [How the grade is computed](#how-the-grade-is-computed)
 
@@ -88,14 +88,14 @@ After the board, the Head of Studies moves the evaluation to **Ready to publish*
 
 ---
 
-## Locked outcomes and provisional grades
+## Locked outcomes and orientative grades
 
 The same as in the teachers' view:
 
 - **Colours:** **green** (grade ≥ 5, pass), **red** (grade < 5, fail), **white** (not informed).
 - **Locked outcomes:** an outcome **already passed with a definitive grade in an earlier round** appears **green with a padlock** and cannot be modified.
-- **Provisional subject grade:** while there are outcomes still to be evaluated or with a provisional grade, the internal grade is shown **in italics with an asterisk** (`*`); it will change when the missing outcomes are informed. The final grade only appears once every outcome is evaluated, and carries the same asterisk while any of them is provisional.
-- **Provisional outcome grade:** it is marked for the **whole column** (every student of the outcome or none), from the subject session's grid. The student sees it with the asterisk in the portal.
+- **Orientative subject grade:** while there are outcomes still to be evaluated or with an orientative grade, the internal grade is shown **in italics with an asterisk** (`*`); it will change when the missing outcomes are informed. The final grade only appears once every outcome is evaluated, and carries the same asterisk while any of them is orientative.
+- **Orientative outcome grade:** it is marked for the **whole column** (every student of the outcome or none), from the subject session's grid. The student sees it with the asterisk in the portal.
 
 ---
 
@@ -112,7 +112,7 @@ The changes are stored in a **local draft** and are not saved until you press **
 
 ## How the grade is computed
 
-- **Internal grade:** weighted average of the **evaluated** outcomes according to their weights (0–10). If any is missing, it is **provisional**; if any evaluated outcome is failed, it is **capped at 4**.
+- **Internal grade:** weighted average of the **evaluated** outcomes according to their weights (0–10). If any is missing, it is **orientative**; if any evaluated outcome is failed, it is **capped at 4**.
 - **Work-placement grade:** informed in the **External** column.
 - **Final grade:** combines the internal and external grades according to the planning percentages. To pass, **both parts must be passed**; if one is failed, the final grade is capped at 4.
 - **CV** (after the grade): the subject is convalidated for the student. It counts as passed with the convalidation's grade and needs no grades. **CV** alone: convalidated without a grade, passed but not counted towards the average. When a convalidation is completed, you get a notice (in Odoo's inbox or by email) with the convalidated subjects, for your information only, and the student stops taking the subject.

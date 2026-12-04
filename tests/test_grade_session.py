@@ -911,7 +911,7 @@ class TestGradeSession(TransactionCase):
         line.write({'score': 6, 'is_scored': True, 'is_provisional': True})
         session.provisional_outcome_ids = line.outcome_id
         wizard = self._state_wizard(provisional='forbid')
-        self.assertIn('1 provisional grade', wizard.provisional_warning)
+        self.assertIn('1 orientative grade', wizard.provisional_warning)
         with self.assertRaisesRegex(UserError, 'become definitive'):
             wizard.action_apply_state()
         wizard.confirm_provisional = True

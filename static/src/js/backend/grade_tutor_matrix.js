@@ -388,7 +388,7 @@ export class GradeTutorMatrix extends Component {
             return "";
         }
         const title = `${ol.outcome_acronym || ""} · ${this.formatPonderation(ol.ponderation)}%`;
-        return this._cellGet(row, col).is_provisional ? `${title} · ${_t("Provisional grade")}` : title;
+        return this._cellGet(row, col).is_provisional ? `${title} · ${_t("Orientative grade")}` : title;
     }
 
     cellClass(row, col, rowIndex, colIndex) {
@@ -441,7 +441,7 @@ export class GradeTutorMatrix extends Component {
     }
 
     provisionalTitle(row) {
-        return this.isProvisional(row) ? _t("Provisional grade: some outcomes are still pending or provisional.") : "";
+        return this.isProvisional(row) ? _t("Orientative grade: some outcomes are still pending or orientative.") : "";
     }
 
     internalScore(row) {

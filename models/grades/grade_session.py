@@ -49,10 +49,10 @@ class EmsGradeSession(models.Model):
     state = fields.Selection(string="State", selection=grade_state_selection, default="open", required=True, tracking=True)
     claim_date_from = fields.Date(string="Claims from", help="First day students may claim a grade of this session once it is published.")
     claim_date_to = fields.Date(string="Claims until", help="Last day students may claim a grade of this session.")
-    allow_provisional = fields.Boolean(string="Provisional grades allowed", default=True, help="Teachers may mark a learning outcome's grade as provisional.")
-    provisional_outcome_ids = fields.Many2many(string="Provisional outcomes", comodel_name="ems.outcome",
+    allow_provisional = fields.Boolean(string="Orientative grades allowed", default=True, help="Teachers may mark a learning outcome's grade as orientative.")
+    provisional_outcome_ids = fields.Many2many(string="Orientative outcomes", comodel_name="ems.outcome",
                                                relation="ems_grade_session_provisional_outcome_rel",
-                                               help="Outcomes whose grades are all provisional: every grade entered in them is marked as provisional.")
+                                               help="Outcomes whose grades are all orientative: every grade entered in them is marked as orientative.")
     teacher_id = fields.Many2one(string="Teacher", comodel_name="hr.employee", domain="[('employee_type', '=', 'teacher')]", default=lambda self: self._default_teacher_id())
 
     # Issue #917: every teacher of the subject in the group shares the session. Not stored: it
@@ -502,7 +502,7 @@ class EmsGradeSession(models.Model):
             session = self.browse(int(session_id))
             texts = [", ".join(sorted(self.env["ems.outcome"].browse(ids).mapped("acronym"))) or "-"
                      for ids in (before, session.provisional_outcome_ids.ids, outcome_ids)]
-            compare(session.subject_id.name, _("Provisional outcomes"), *texts)
+            compare(session.subject_id.name, _("Orientative outcomes"), *texts)
         return conflicts
 
     @api.model_create_multi
@@ -536,7 +536,7 @@ class EmsGradeSession(models.Model):
         others = self.search([("group_id", "in", self.group_id.ids), ("round", "in", self.mapped("round"))]) - self
         left = others.filtered(lambda session: (session.group_id.id, session.round) in evaluations)
         if left:
-            raise UserError(_("The claims period and the provisional grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\".",
+            raise UserError(_("The claims period and the orientative grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\".",
                               groups=", ".join(sorted(set(left.mapped("group_id.name"))))))
 
     def _ems_check_state_change(self, new_state):
@@ -592,7 +592,7 @@ class EmsGradeSession(models.Model):
 
     def write(self, vals):
         if MANAGED_FIELDS & set(vals) and not self._ems_user_manages_sessions():
-            raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or provisional grades."))
+            raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."))
         # The superuser (data migrations, tests building fixtures) may set any state directly.
         if "state" in vals and not self.env.su:
             self._ems_check_whole_group(vals["state"])
@@ -608,7 +608,7 @@ class EmsGradeSession(models.Model):
                 raise UserError(_("Only administrators can archive or delete evaluation sessions."))
         result = super().write(vals)
         if "provisional_outcome_ids" in vals and any(s.provisional_outcome_ids and not s.allow_provisional for s in self):
-            raise UserError(_("This evaluation session does not allow provisional grades."))
+            raise UserError(_("This evaluation session does not allow orientative grades."))
         if "allow_provisional" in vals and not vals["allow_provisional"]:
             self._ems_make_grades_definitive()
         elif "provisional_outcome_ids" in vals:

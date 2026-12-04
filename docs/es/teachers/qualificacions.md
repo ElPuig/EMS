@@ -17,7 +17,7 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 5. [RA bloqueados](#ra-bloqueados)
 6. [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)
 7. [Resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos)
-8. [Notas provisionales](#notas-provisionales)
+8. [Notas orientativas](#notas-orientativas)
 9. [Aplicar los cambios](#aplicar-los-cambios)
 10. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
 11. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
@@ -84,7 +84,7 @@ Las notas son números enteros del **0 al 10**.
 
 Si un alumno **ya aprobó un RA en una evaluación anterior con una nota definitiva** (nota igual o superior a 5), ese RA no se puede volver a evaluar. La celda aparece en **verde con un candado** y muestra la nota que ya tenía; no se puede editar, borrar ni pegar encima.
 
-Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5) o con una nota **provisional** sí se pueden volver a evaluar: la celda parte de la nota anterior, pero la puedes modificar.
+Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5) o con una nota **orientativa** sí se pueden volver a evaluar: la celda parte de la nota anterior, pero la puedes modificar.
 
 ![RA bloqueado con el candado de aprobado en una evaluación anterior](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
@@ -115,30 +115,30 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 | **Suspendidos** | Alumnos con una nota inferior a 5, en número y en porcentaje. |
 | **Evaluados** | Aprobados más suspendidos: es el 100% de los porcentajes. |
 | **Sin evaluar** | Alumnos que todavía no tienen nota en esa columna. |
-| **De ellos, provisionales** | Notas provisionales (en **Centro**, las marcadas con un asterisco). Solo aparece cuando hay alguna. |
+| **De ellos, orientativas** | Notas orientativas (en **Centro**, las marcadas con un asterisco). Solo aparece cuando hay alguna. |
 | **Convalidados** | Alumnos con el módulo convalidado y sin nota en esa columna. En **Centro** y **Final** cuentan como aprobados. Solo aparece cuando hay alguno. |
 | **Total de alumnos** | Todos los alumnos de la cuadrícula. |
 
-- Cuenta todo lo que se ve en la cuadrícula, también las notas provisionales y las notas de los RA ya superados en evaluaciones anteriores.
+- Cuenta todo lo que se ve en la cuadrícula, también las notas orientativas y las notas de los RA ya superados en evaluaciones anteriores.
 - Las columnas de RA y **Empresa** se recalculan mientras escribes. **Centro** y **Final** se ven en gris hasta que pulsas **Aplicar cambios**.
 - Si el módulo tiene parte de empresa, **Final** no tiene datos hasta que se informa esa nota. Si no la tiene, la columna **Empresa** queda sin recuento.
 - En la segunda convocatoria, el total son los alumnos que se presentan.
 
 ---
 
-## Notas provisionales
+## Notas orientativas
 
-**Nota del módulo provisional.** Mientras **queden RA por evaluar o con nota provisional**, la nota del centro se muestra **en cursiva y con un asterisco** (`*`): se ha calculado solo con los RA ya evaluados y puede cambiar cuando informes los que faltan. La nota final solo aparece cuando todos los RA están evaluados, y lleva el mismo asterisco mientras alguno sea provisional.
+**Nota del módulo orientativa.** Mientras **queden RA por evaluar o con nota orientativa**, la nota del centro se muestra **en cursiva y con un asterisco** (`*`): se ha calculado solo con los RA ya evaluados y puede cambiar cuando informes los que faltan. La nota final solo aparece cuando todos los RA están evaluados, y lleva el mismo asterisco mientras alguno tenga nota orientativa.
 
-**Nota de un RA provisional.** Puedes marcar como provisional la nota de un RA cuando aún espera algo (una entrega, una recuperación…); el alumno la ve con el asterisco en el portal:
+**Nota de un RA orientativa.** Puedes marcar como orientativa la nota de un RA cuando aún espera algo (una entrega, una recuperación…); el alumno la ve con el asterisco en el portal:
 
-Se marca **todo el RA**: marca **Provisional** en la cabecera de la columna. Todas las notas de ese RA pasan a ser provisionales, también las que pongas después y las que vengan de una reclamación, de la importación oficial o de alumnado añadido más tarde, mientras la casilla esté marcada. Desmárcala para volver a tener notas definitivas. No se puede marcar una sola nota.
+Se marca **todo el RA**: marca **Orientativa** en la cabecera de la columna. Todas las notas de ese RA pasan a ser orientativas, también las que pongas después y las que vengan de una reclamación, de la importación oficial o de alumnado añadido más tarde, mientras la casilla esté marcada. Desmárcala para volver a tener notas definitivas. No se puede marcar una sola nota.
 
-La ayuda que hay encima de la cuadrícula lo recuerda. La casilla solo aparece cuando la evaluación permite notas provisionales, que es la opción por defecto; la jefatura de estudios lo decide para toda la evaluación de un grupo. Un alumno con alguna nota provisional en un módulo pasa también a la segunda convocatoria de ese módulo.
+La ayuda que hay encima de la cuadrícula lo recuerda. La casilla solo aparece cuando la evaluación permite notas orientativas, que es la opción por defecto; la jefatura de estudios lo decide para toda la evaluación de un grupo. Un alumno con alguna nota orientativa en un módulo pasa también a la segunda convocatoria de ese módulo.
 
-![La casilla «Provisional» marcada en el RA3 (1) y la ayuda encima de la cuadrícula (2)](../../assets/teachers/teachers-08-provisional.png)
+![La casilla «Orientativa» marcada en el RA3 (1) y la ayuda encima de la cuadrícula (2)](../../assets/teachers/teachers-08-provisional.png)
 
-En la imagen, **(1)** es la casilla **Provisional** de un RA y **(2)** la ayuda.
+En la imagen, **(1)** es la casilla **Orientativa** de un RA y **(2)** la ayuda.
 
 ---
 
@@ -203,7 +203,7 @@ El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la
 
 ## Cómo se calcula la nota
 
-- **Nota del centro:** media ponderada de los RA **evaluados** según sus pesos, en escala del 0 al 10. Si falta algún RA por evaluar, se calcula solo con los evaluados y es **provisional** (véase [Notas provisionales](#notas-provisionales)). Si algún RA evaluado está suspenso (inferior a 5), la nota del centro queda **limitada a 4** (no se puede aprobar el módulo con un RA suspenso o pendiente).
+- **Nota del centro:** media ponderada de los RA **evaluados** según sus pesos, en escala del 0 al 10. Si falta algún RA por evaluar, se calcula solo con los evaluados y es **orientativa** (véase [Notas orientativas](#notas-orientativas)). Si algún RA evaluado está suspenso (inferior a 5), la nota del centro queda **limitada a 4** (no se puede aprobar el módulo con un RA suspenso o pendiente).
 - **Nota de prácticas en empresa:** se informa manualmente en la columna **Empresa**.
 - **Nota final:** combina la nota del centro y la de empresa según los porcentajes de la [programación](planning.md). Para aprobar el módulo hay que **aprobar ambas partes**; si una parte está suspensa, la nota final queda limitada a 4.
 - **La nota del centro no se puede escribir a mano:** sale siempre de los RA. En un caso excepcional, solo la puede sobrescribir el jefe de estudios (mientras la evaluación está **Lista para publicar**) o la administración.

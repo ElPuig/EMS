@@ -276,7 +276,7 @@ the client still writes it through the guard path.
 
 ### Creating sessions and lines (issue #938)
 
-| Action | Teacher of the slot (`acting_user_ids`) | Any other teacher | Administrator |
+| Action | Teacher of the slot (`acting_user_ids`) and their chiefs and Director (`tutor_scope_user_ids`) | Any other teacher | Administrator |
 |--------|-----------------------------------------|-------------------|---------------|
 | Take the roll-call today | Yes | Yes (guard mode) | Yes |
 | Take it on another day, or move a session's date or slot | Yes | No (`_check_may_take_class`) | Yes |
@@ -289,8 +289,9 @@ the client still writes it through the guard path.
   own rule (`rule_attendance_session_line_teacher_create`), based on the session, since a rule on
   `create_uid` is always true for a new record. `write()` checks the target session when a line
   actually moves.
-- Chiefs above the slot's teacher get no extra right here, as they have none over that teacher's
-  sessions.
+- The chiefs of the slot's teacher (Department/Seminar Chief, Head of Studies or Deputy up the
+  `parent_id` chain, and the Director) take the past class as their own session. Over the sessions
+  the teacher already took, the record rules give them nothing new.
 
 ---
 

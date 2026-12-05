@@ -159,7 +159,8 @@ class EmsAttendanceSessionHeader(models.Model):
     @api.constrains('date', 'attendance_schedule_id')
     def _check_may_take_class(self):
         """Issue #938: somebody else's class is only taken on its own day, the one the guard mode
-        shows. Its teachers (and an administrator) may also take it later. Here and not only in
+        shows. Its teachers, whoever is above them in the hierarchy and an administrator may also
+        take it later. Here and not only in
         create_scheduled_session(), so a plain create() or write() can't do it either. Not an
         ir.rule: on a new record 'create_uid' already satisfies the sessions' own rule."""
         user = self.env.user
@@ -167,9 +168,13 @@ class EmsAttendanceSessionHeader(models.Model):
             return
         today = self.env['ems.datetime_utils'].get_local_today()
         for session in self:
-            if session.date != today \
-                    and user not in session.sudo().attendance_schedule_id.attendance_template_id.teacher_ids.acting_user_ids:
-                raise AccessError(_("Only the teachers of this class can take its roll-call on another day."))
+            if session.date == today:
+                continue
+            teachers = session.sudo().attendance_schedule_id.attendance_template_id.teacher_ids
+            # tutor_scope_user_ids: the teacher plus their chiefs up the chain and the Director.
+            # Only walked for somebody who does not teach the class.
+            if user not in teachers.acting_user_ids and user not in teachers.tutor_scope_user_ids:
+                raise AccessError(_("Only the teachers of this class and their chiefs can take its roll-call on another day."))
 
     @api.model
     def _taken_time_slots(self, date):

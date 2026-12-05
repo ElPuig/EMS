@@ -8,7 +8,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 from .common import (
-    create_level_study, create_role_employee, create_role_user, make_working_day, mock_outgoing_email, next_student_id,
+    create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user, make_working_day, mock_outgoing_email, next_student_id,
 )
 
 
@@ -591,6 +591,18 @@ class TestAttendanceSessionHeader(TransactionCase):
         result = self.env['ems.attendance_session_header'].with_user(self.teacher_user).create_scheduled_session(
             self._past_day().isoformat(), self.schedule.id)
         self.assertTrue(result['id'])
+
+    def test_chiefs_above_the_teacher_take_their_past_class(self):
+        create_head_of_studies_branch(self, 'TASH', self.teacher)
+        for day_offset, user in ((7, self.department_chief), (14, self.head_of_studies)):
+            result = self.env['ems.attendance_session_header'].with_user(user).create_scheduled_session(
+                (self.today - timedelta(days=day_offset)).isoformat(), self.schedule.id)
+            self.assertTrue(result['id'])
+        # Not a chief of another branch.
+        for user in (self.other_department_chief, self.other_head_of_studies):
+            with self.assertRaises(AccessError):
+                self.env['ems.attendance_session_header'].with_user(user).create_scheduled_session(
+                    (self.today - timedelta(days=21)).isoformat(), self.schedule.id)
 
     def test_administrator_takes_any_past_class(self):
         admin_user = create_role_user(self, 'academic_admin', 'test_past_admin_tas', name='Past Admin')

@@ -206,18 +206,9 @@ class ems_settings(models.TransientModel):
       allowed = self.convalidation_level_ids.sudo()
       Level.search([('allows_convalidation', '=', True), ('id', 'not in', allowed.ids)]).allows_convalidation = False
       allowed.filtered(lambda level: not level.allows_convalidation).allows_convalidation = True
-      if self.auto_checkout_mode != 'ems':
-         return
-      cron = self.env.ref('hr_attendance.hr_attendance_check_out_cron', raise_if_not_found=False)
-      if not cron:
-         return
-      utils = self.env['ems.datetime_utils']
-      cron.sudo().write({
-         'active': True,
-         'interval_number': 1,
-         'interval_type': 'hours',
-         'nextcall': utils.next_occurrence_utc(self.auto_checkout_time),
-      })
+      cron = self.env['res.company']._ems_sync_auto_checkout_cron()
+      if cron:
+         cron.nextcall = self.env['ems.datetime_utils'].next_occurrence_utc(self.auto_checkout_time)
 
    @api.model
    def _get_latest_ems_release(self, timeout):

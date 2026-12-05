@@ -149,6 +149,7 @@ Technical reference for developers working on the EMS module.
 | [Form "Actions" dropdown](shared/actions_dropdown.md) | One header button listing a form's actions on its record, each entry keeping its own `invisible=`/`groups=`/`confirm=` - used instead of loose header buttons or the cog menu on the contact form |
 | [Archive instead of delete](shared/in_use_guard.md) | `ems.in_use_guard.mixin`: a record can only be deleted while nothing points at it; the academic catalog is archived instead (issue #52) |
 | [Own records first in dropdowns](shared/mine_first_mixin.md) | `ems.mine_first_mixin`: departments, workgroups and groups offer the user's own first; departments shown in the reader's language |
+| [Upgrades reload every module](shared/upgrades.md) | `-u all` on every upgrade and deploy, and what EMS sets again after native data reloads (issue #902) |
 | [Task assignment](shared/task_assignment.md) | `mail.activity.type`'s `ems_task_assignment`/`ems_assignee_ids` — an explicit, config-driven recipient list decoupled from security groups |
 | [Daily summary](shared/daily_summary.md) | One message per person at the moment chosen in their profile: pending tasks, a tutor's attendance issues and queued informative notices (`ems.info_notice`); by email or in the EMS inbox |
 | [Chatter conversations and their answers by email](shared/chatter_email_answers.md) | Who follows a contact (nobody for creating it), how an emailed answer is filed on the chatter (answers address, incoming mail server), and why a development machine reads no mailbox |

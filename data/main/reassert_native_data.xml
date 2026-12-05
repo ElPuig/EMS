@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Issue #902: upgrades reload the native modules (-u all), which puts their data back. Set
+         again what EMS needs differently; idempotent, runs on every install and upgrade. -->
+    <function model="res.company" name="_ems_reassert_native_data"/>
+</odoo>

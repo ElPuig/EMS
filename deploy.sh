@@ -84,7 +84,9 @@ restore_backup() {
     # this reconciliation itself fails, otherwise production is left down AND undeployable (2026-07-12
     # incident: this step failed, 'set -e' killed the function here, and both the service restart and
     # the 'git checkout main' below never ran).
-    # Same module list as upgrade.sh: the OCA repos keep update.sh's freshly pulled code.
+    # The restored release's own module list (its upgrade.sh's one), when it has the helper: an
+    # older release may not set back what a wider upgrade puts back (issue #902).
+    [ -f scripts/odoo_modules.sh ] && source scripts/odoo_modules.sh
     local modules
     modules=$(ems_modules_to_upgrade /etc/odoo/odoo.conf ems)
     if ! sudo -u odoo bash -c "odoo -d ems -u $modules --stop-after-init -c /etc/odoo/odoo.conf"; then

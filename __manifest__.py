@@ -580,6 +580,7 @@
         'data/main/ems.certificate.type.xml',
         'data/main/ems.workgroup.xml',
         'data/main/sync_quality_committee.xml',
+        'data/main/reassert_native_data.xml',
         'data/cat/hr.job.csv',
         'data/cat/hr.leave.type.csv',
         'data/cat/product.template-generic.csv',

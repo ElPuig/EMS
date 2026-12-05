@@ -410,6 +410,38 @@ class ems_company(models.Model):
                 (old_director | company.director_id).update_director_role()
         return res
 
+    @api.model
+    def _ems_reassert_native_data(self):
+        """Issue #902: every upgrade reloads the native modules (-u all), which puts their own data
+        back. What EMS needs differently is set again here, run on every install and upgrade
+        (data/main/reassert_native_data.xml), after those modules."""
+        self._ems_sync_auto_checkout_cron()
+        self._ems_archive_unused_standard_calendar()
+
+    @api.model
+    def _ems_sync_auto_checkout_cron(self):
+        """With the EMS auto check-out, hr_attendance's cron runs hourly (its own data says every 4
+        hours). Returns the cron it set, if any."""
+        cron = self.env.ref('hr_attendance.hr_attendance_check_out_cron', raise_if_not_found=False)
+        if not cron or self.env.company.auto_checkout_mode != 'ems':
+            return None
+        cron.sudo().write({'active': True, 'interval_number': 1, 'interval_type': 'hours'})
+        return cron.sudo()
+
+    @api.model
+    def _ems_archive_unused_standard_calendar(self):
+        """Odoo recreates its generic working calendar when it was deleted. Archived while nobody
+        uses it; a new installation's company does, so it stays there."""
+        calendar = self.env.ref('resource.resource_calendar_std', raise_if_not_found=False)
+        if not calendar:
+            return
+        domain = [('resource_calendar_id', '=', calendar.id)]
+        if self.env['res.company'].sudo().search_count(domain, limit=1) \
+                or self.env['resource.resource'].sudo().with_context(active_test=False).search_count(
+                    [('calendar_id', '=', calendar.id)], limit=1):
+            return
+        calendar.sudo().active = False
+
     def _register_hook(self):
         """Freezes the centre's own data and, outside automated test runs (a throwaway test
         database never runs install.sh/devel.sh/deploy.sh and never needs to), checks this

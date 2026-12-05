@@ -58,3 +58,7 @@ The student (and the family of a minor) gets an email each time a claim is answe
 ---
 
 [← Back to the teachers index](index.md)
+
+## Claims on a PDAC
+
+A loss of the right to continuous assessment (**PDAC**) can be claimed in the evaluation it is set in; whoever accepts it types the corrected grade. In later evaluations, once carried over, it can no longer be claimed.

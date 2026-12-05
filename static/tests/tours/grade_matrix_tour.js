@@ -105,6 +105,28 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pager", {
     ],
 });
 
+// Issue #934: the outcomes' columns in natural order, RA2 before RA10.
+registry.category("web_tour.tours").add("ems_grade_matrix_ra_order", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        {
+            trigger: ".o_list_view .o_group_header:contains('TGMX1A')",
+            content: "Expand the seeded sessions' group",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view .o_data_row td[name='subject_id']:contains('Order Subject (Grade Matrix Tour)')",
+            content: "Open the session with ten outcomes or more",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix thead tr:has(th:nth-child(3):contains('RA1-')):has(th:nth-child(4):contains('RA2-')):has(th:nth-child(5):contains('RA10-'))",
+            content: "RA1, RA2, RA10",
+        },
+    ],
+});
+
 // Issue #919: the counts at the foot of the grid. Selected by data attributes, never by label.
 function stat(row, col, text) {
     return {
@@ -141,15 +163,19 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         stat("passed", "final", "1 \\(50%\\)"),
         stat("failed", "final", "1 \\(50%\\)"),
         stat("pending", "final", "2"),
-        // Issue #934: an outcome without a grade says so (Gamma); not the placement, nor a
-        // convalidated student (Delta, third row).
+        // Issue #934: an outcome or placement without a grade says so (Gamma); not a convalidated
+        // student's (Delta, third row).
         {
             trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_cell_pending:contains('Pending')",
             content: "Gamma's outcomes are pending",
         },
         {
-            trigger: ".o_grade_matrix tbody:not(:has(tr:nth-child(3) td.o_grade_cell_pending)):not(:has(td.o_grade_cell_pending.o_grade_matrix_sep))",
-            content: "Neither the convalidated student nor the work placement column",
+            trigger: ".o_grade_matrix tbody:not(:has(tr:nth-child(3) td.o_grade_cell_pending))",
+            content: "Nothing pending for the convalidated student",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
+            content: "Gamma's work placement is pending",
         },
         // Gamma is the last row by surname: the outcome's counts follow what is typed.
         editGradeMatrixCell(".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_cell", "2"),
@@ -234,6 +260,10 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
         {
             trigger: ".o_grade_matrix tfoot tr[data-stat='total'] td[data-col='external']:empty",
             content: "The work placement without weight is not counted",
+        },
+        {
+            trigger: ".o_grade_matrix tbody:not(:has(td.o_grade_matrix_sep.o_grade_cell_pending))",
+            content: "Nor pending (issue #934)",
         },
     ],
 });

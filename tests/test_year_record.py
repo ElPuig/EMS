@@ -571,6 +571,18 @@ class TestYearRecord(TransactionCase):
         subject_record._ems_set_convalidated(False)
         self.assertFalse(subject_record.has_final)
 
+    def test_outcomes_are_listed_in_the_curriculum_order(self):
+        # RA2 before RA10 (issue #934), which their names alone would not give.
+        outcomes = self.env['ems.outcome'].create([{
+            'code': f'YRSUB1_{number:02d}RA', 'acronym': f'RA{number}', 'name': 'Ordered',
+            'subject_id': self.subject1.id,
+        } for number in (10, 3)])
+        subject_record = self._history_subject([])
+        subject_record.write({'outcome_record_ids': [
+            (0, 0, {'outcome_id': outcome.id, 'outcome_name': outcome.display_name}) for outcome in outcomes]})
+        subject_record.invalidate_recordset(['outcome_record_ids'])
+        self.assertEqual(subject_record.outcome_record_ids.outcome_id.mapped('acronym'), ['RA3', 'RA10'])
+
     def test_display_placement_grade_empty_until_graded(self):
         subject_record = self._history_subject([7, 8]).with_context(lang='en_US')
         self.assertEqual(subject_record.external_display, "")

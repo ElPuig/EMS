@@ -27,7 +27,12 @@ export function formatGradeInput(score, isScored, isProvisional) {
     return isProvisional ? `${score}*` : String(score);
 }
 
-// What both grids show in a learning outcome's cell while it has no grade (issue #934).
+// What both grids show in an outcome's or the work placement's cell while it has no grade (issue #934).
 export function pendingGradeLabel() {
     return _t("Pending");
+}
+
+// Learning outcomes' acronyms in natural order, RA2 before RA10 (issue #934).
+export function compareAcronyms(a, b) {
+    return (a || "").localeCompare(b || "", undefined, { numeric: true });
 }

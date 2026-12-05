@@ -72,7 +72,7 @@
                         <colgroup>
                             <col t-att-style="subjectColStyle()"/>
                             <t t-foreach="columns" t-as="col" t-key="col.id">
-                                <col t-att-style="col.kind === 'external' ? 'width:46px' : 'width:54px'"/>
+                                <col style="width:54px"/>
                             </t>
                             <col style="width:56px"/>
                             <col style="width:50px"/>

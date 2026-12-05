@@ -825,7 +825,7 @@ class EmsStudentYearRecordOutcome(models.Model):
     _description = 'Student academic year record: one learning outcome (RA) of a subject.'
     # Same reason as its parent's _rec_name just above.
     _rec_name = 'outcome_name'
-    _order = 'outcome_name asc'
+    _order = 'outcome_id, outcome_name'  # the curriculum's order: RA2 before RA10
 
     subject_record_id = fields.Many2one(string="Subject record",
                                         comodel_name='ems.student.year_record.subject',

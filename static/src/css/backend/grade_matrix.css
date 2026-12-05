@@ -264,7 +264,7 @@
     user-select: none;
 }
 
-/* An outcome without a grade (issue #934): its label must not read like a grade. */
+/* A grade still to be entered (issue #934): its label must not read like a grade. */
 .o_grade_matrix td.o_grade_cell_pending > span {
     font-size: 0.75em;
     color: #6c757d;

@@ -498,7 +498,7 @@ class EmsGradeSession(models.Model):
             if before is None:
                 continue
             session = self.browse(int(session_id))
-            texts = [", ".join(sorted(self.env["ems.outcome"].browse(ids).mapped("acronym"))) or "-"
+            texts = [", ".join(self.env["ems.outcome"].browse(ids).sorted("code").mapped("acronym")) or "-"
                      for ids in (before, session.provisional_outcome_ids.ids, outcome_ids)]
             compare(session.subject_id.name, _("Orientative outcomes"), *texts)
         return conflicts

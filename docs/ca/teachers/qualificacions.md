@@ -88,7 +88,7 @@ Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5
 
 ![RA bloquejat amb el cadenat de aprovat en una avaluació anterior](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
-Mentre un RA no té nota, la seva casella diu **Pendent**. Per escriure-la, fes-ho com sempre; si l'esborres, torna a quedar pendent.
+Mentre un RA no té nota, la seva casella diu **Pendent**, igual que la d'**Empresa** en els mòduls amb pes d'estada. Per escriure-la, fes-ho com sempre; si l'esborres, torna a quedar pendent.
 
 ---
 

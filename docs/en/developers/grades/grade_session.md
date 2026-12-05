@@ -242,9 +242,13 @@ Native list aggregates and `_read_group` were ruled out: the grid is a bespoke p
 
 `ems.grade_session.provisional_outcome_ids` is the only thing a user sets. `ems.grade_outcome_line.is_provisional` follows it (`_ems_apply_column_mark()`, run on create, on grading, and when the ticks or `allow_provisional` change): scored, column ticked, session allowing it and not locked. Whatever a client sends for `is_provisional` is dropped, and the official import, an accepted claim and students added later take the column's mark. A new session starts with the columns whose carried grades were provisional already ticked.
 
-### An outcome without a grade (issue #934)
+### Order of the learning outcomes (issue #934)
 
-While a learning outcome has no grade, both grids, the portal and the grades' PDF read **Pending**, as the portal already did for a module without a grade. The grids share the label (`pendingGradeLabel()`, `grade_input.js`) and mark the cell `o_grade_cell_pending`; the work placement column, a convalidated subject and a cell the subject does not have stay empty, and the cell's edit box opens empty. The academic record is not an evaluation in progress and keeps its own display.
+Learning outcomes are always listed RA1, RA2 … RA10: both grids compare their acronyms with `compareAcronyms()` (`grade_input.js`), the portal splits them into numbers (`grade_portal.py`), and the server side orders by the outcome's zero-padded `code` (the academic record's outcomes through `outcome_id`).
+
+### A grade still to be entered (issue #934)
+
+While a learning outcome has no grade, both grids, the portal and the grades' PDF read **Pending**, as the portal already did for a module without a grade. The grids share the label (`pendingGradeLabel()`, `grade_input.js`) and mark the cell `o_grade_cell_pending`; the grids do the same in the External cell of a module with a work-placement weight (the portal has no such column); a convalidated subject, a placement without weight and a cell the subject does not have stay empty, and the cell's edit box opens empty. The academic record is not an evaluation in progress and keeps its own display.
 
 ### The asterisk of the centre grade (issue #929)
 

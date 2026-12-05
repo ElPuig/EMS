@@ -1504,6 +1504,30 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture(form_url, '.o_form_view', 'teachers-09-analisi.png',
                       login='doc_shot_teacher', wait_for="div[name='ems_analysis'] textarea")
 
+    def test_capture_pdac_and_second_sitting(self):
+        """Issue #934: a loss of the right to continuous assessment in the grid, and a second sitting
+        with outcomes not sat."""
+        fixture = self._grading_fixture()
+        students, second_round, sessions = fixture['students'], fixture['second_round'], fixture['sessions']
+        second_round.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == students[4] and line.outcome_id.acronym in ('RA3', 'RA4')
+        ).write({'is_pdac': True})
+        self.env.ref('ems.action_grade_session_tree').domain = str([('subject_id', '=', second_round.subject_id.id)])
+        url = '/odoo/action-ems.action_grade_session_tree/%d'
+        grid = '.o_grade_matrix tbody tr'
+        self._capture(url % second_round.id, '.o_grade_matrix', 'teachers-10-pdac.png',
+                      login='doc_shot_teacher', wait_for=grid)
+        sessions.write({'state': 'final'})
+        second_sitting = self.env['ems.grade_session'].create({
+            'group_id': second_round.group_id.id, 'subject_id': second_round.subject_id.id, 'round': '4',
+            'teacher_id': self.teacher_employee.id,
+        })
+        second_sitting.fill_students()
+        lines = second_sitting.grade_outcome_line_ids
+        lines.filtered(lambda line: not line.is_scored)[::3].write({'score': 6, 'is_scored': True})
+        self._capture(url % second_sitting.id, '.o_grade_matrix', 'teachers-11-segona-convocatoria.png',
+                      login='doc_shot_teacher', wait_for=grid)
+
     def test_capture_evaluation_lifecycle(self):
         """Issue #878: provisional grades, the session's states, the Head of Studies' wizards and
         the student's grades on the portal."""

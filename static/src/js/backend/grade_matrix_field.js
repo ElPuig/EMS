@@ -8,8 +8,8 @@ import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import {
-    compareAcronyms, formatGradeInput, GRADE_KEYS, missingGradeLabel, parseGradeInput, pdacTitle,
-    SECOND_SITTING,
+    compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingFinalLabel,
+    missingGradeLabel, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
@@ -385,7 +385,6 @@ export class GradeMatrixField extends Component {
         return pond ? `${_t("Internal")}-${this.formatPonderation(pond)}%` : _t("Internal");
     }
 
-    // RA / external cells (from the buffer).
     get isSecondSitting() {
         return this.props.record.data.round === SECOND_SITTING;
     }
@@ -397,6 +396,7 @@ export class GradeMatrixField extends Component {
         return !!buffer && this._columnStatus(row, col).state === "pending";
     }
 
+    // RA / external cells (from the buffer).
     cellValue(row, col) {
         if (this._isPendingCell(row, col)) {
             return missingGradeLabel(!col.isExternal && this.isSecondSitting);
@@ -482,15 +482,12 @@ export class GradeMatrixField extends Component {
             : this._isPendingCentre(row) ? missingGradeLabel(this.isSecondSitting) : "";
     }
 
-    // A centre or final grade that cannot be computed yet (issue #934); a convalidated subject
-    // has its own display.
     _isPendingCentre(row) {
-        return !!row.subject && !row.subject.data.is_convalidated && !this.isOverridden(row)
-            && !row.subject.data.internal_is_scored;
+        return !!row.subject && isCentreMissing(row.subject.data, this.isOverridden(row));
     }
 
     _isPendingFinal(row) {
-        return !!row.subject && !row.subject.data.is_convalidated && !this.hasFinal(row);
+        return !!row.subject && isFinalMissing(row.subject.data);
     }
 
     internalCellClass(row) {
@@ -526,8 +523,7 @@ export class GradeMatrixField extends Component {
                 : _t("CV");
         }
         if (this._isPendingFinal(row)) {
-            // With a centre grade, only the work placement is missing: that one is pending.
-            return missingGradeLabel(this.isSecondSitting && !row.subject.data.internal_is_scored);
+            return missingFinalLabel(row.subject.data, this.isSecondSitting);
         }
         return this.hasFinal(row) ? this.formatScore(row.subject.data.final_score) + this.provisionalMark(row) : "";
     }
@@ -826,7 +822,7 @@ export class GradeMatrixField extends Component {
         const row = this.rows[this.sel.r1];
         const col = this.columns[this.sel.c1];
         if (row && col && (this._cellLocked(row, col) || this._pdacKept(row, col))) {
-            return;  // a passed outcome from an earlier round, or a saved PDAC, cannot be edited
+            return;  // a passed outcome from an earlier round, or a carried PDAC, cannot be edited
         }
         this.edit.selectAll = initial === undefined;
         if (initial === undefined) {

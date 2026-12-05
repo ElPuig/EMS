@@ -15,14 +15,16 @@ This guide explains how teachers record and review the grades for their subjects
 3. [The grading grid](#the-grading-grid)
 4. [Entering the outcome grades](#entering-the-outcome-grades)
 5. [Locked outcomes](#locked-outcomes)
-6. [The subject-grade columns](#the-subject-grade-columns)
-7. [Passed and failed summary](#passed-and-failed-summary)
-8. [Orientative grades](#orientative-grades)
-9. [Applying the changes](#applying-the-changes)
-10. [The evaluation analysis](#the-evaluation-analysis)
-11. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
-12. [Evaluation states](#evaluation-states)
-13. [How the grade is computed](#how-the-grade-is-computed)
+6. [Loss of the right to continuous assessment (PDAC)](#loss-of-the-right-to-continuous-assessment-pdac)
+7. [Second sitting](#second-sitting)
+8. [The subject-grade columns](#the-subject-grade-columns)
+9. [Passed and failed summary](#passed-and-failed-summary)
+10. [Orientative grades](#orientative-grades)
+11. [Applying the changes](#applying-the-changes)
+12. [The evaluation analysis](#the-evaluation-analysis)
+13. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
+14. [Evaluation states](#evaluation-states)
+15. [How the grade is computed](#how-the-grade-is-computed)
 
 ---
 
@@ -78,6 +80,8 @@ Grades are whole numbers from **0 to 10**.
 
 > **Important:** The changes you make in the grid are **not saved** until you press **Apply changes** (see [Applying the changes](#applying-the-changes)).
 
+While a learning outcome has no grade, its cell reads **Pending**, and so does the **External** cell of a module with a work-placement weight. The **Internal** and **Final** columns also read **Pending** while the grade cannot be computed. Type the grade as usual; if you delete it, the cell is pending again.
+
 ---
 
 ## Locked outcomes
@@ -88,9 +92,6 @@ Outcomes **failed** (below 5) or with an **orientative** grade in an earlier eva
 
 ![Outcome locked with the padlock for passed in an earlier round](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
-While a learning outcome has no grade, its cell reads **Pending**, and so does the **External** cell of a module with a work-placement weight. The **Internal** and **Final** columns also read **Pending** while the grade cannot be computed. Type the grade as usual; if you delete it, the cell is pending again.
-
-**In the second sitting** an outcome without a grade is not pending: its cell reads **Did not sit**. The module is failed, with the weighted average of the grades there are, 4 at most. With no grade at all, **Internal** and **Final** read **Did not sit** too. There is nothing to type for a student who does not sit.
 
 ---
 
@@ -101,6 +102,16 @@ While a learning outcome has no grade, its cell reads **Pending**, and so does t
 - There is no comment to write: the student and their family read, on the portal and the PDF, for instance "Loss of the right to continuous assessment: RA2, RA3.", or "whole module".
 - It stays in the following evaluations. In the second sitting the cell is blank again and can be graded.
 - In the evaluation you set it in, you can correct it, also by accepting a claim. Once it is **carried over** from the previous one, only the Head of Studies removes it, while the evaluation is **Ready to publish**.
+
+![Grid with a student's PDAC](../../assets/teachers/teachers-10-pdac.png)
+
+---
+
+## Second sitting
+
+**In the second sitting** an outcome without a grade is not pending: its cell reads **Did not sit**. The module is failed, with the weighted average of the grades there are, 4 at most. With no grade at all, **Internal** and **Final** read **Did not sit** too. There is nothing to type for a student who does not sit.
+
+![Second sitting grid with outcomes not sat](../../assets/teachers/teachers-11-segona-convocatoria.png)
 
 ---
 

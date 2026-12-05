@@ -384,8 +384,11 @@ class EmsGradeSession(models.Model):
                 or line.is_overridden or (line.notes or "").strip()
                 for line in self.grade_subject_line_ids):
             return True
-        return any((line.score if line.is_scored else None) != carried.get((line.student_id.id, line.outcome_id.id), (None,))[0]
-                   for line in self.grade_outcome_line_ids)
+        for line in self.grade_outcome_line_ids:
+            start = carried.get((line.student_id.id, line.outcome_id.id))
+            if ((line.score, line.is_pdac) if line.is_scored else None) != (start and (start[0], start[2])):
+                return True
+        return False
 
     def _ems_students_passed_before(self, students):
         """Those of `students` who definitively passed this session's subject before its round (a

@@ -21,14 +21,14 @@ class EmsGradeOutcomeLine(models.Model):
     ponderation = fields.Float(string="Ponderation (%)", compute="_compute_ponderation", store=True)
     score = fields.Integer(string="Score")
     is_scored = fields.Boolean(string="Scored", default=False, help="Whether the score has been informed (an empty score is excluded from the subject grade).")
-    is_locked = fields.Boolean(string="Locked", compute="_compute_is_locked", store=False, help="Whether this outcome was already passed (score >= 5, not orientative) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated.")
+    is_locked = fields.Boolean(string="Locked", compute="_compute_earlier_grade_flags", store=False, help="Whether this outcome was already passed (score >= 5, not orientative) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated.")
     is_lock_released = fields.Boolean(string="Lock released", default=False, help="Set when the official grade import overwrites this line: the cross-round lock is released for this line only, so the imported grade is shown without the padlock. Earlier rounds are left untouched, preserving their history.")
     is_provisional = fields.Boolean(string="Orientative", default=False, help="The grade is not final yet; the student sees it as such. Set by ticking the whole outcome column on the session, never one grade at a time.")
     is_auto_generated = fields.Boolean(default=False)
     # PDAC (issue #934): typed as "P" in the grids. A definitive 1 that only who may override the
     # centre grade takes back, carried to the later evaluations up to the second sitting.
     is_pdac = fields.Boolean(string="Continuous assessment lost", default=False)
-    is_pdac_carried = fields.Boolean(string="Loss carried over", compute="_compute_is_pdac_carried",
+    is_pdac_carried = fields.Boolean(string="Loss carried over", compute="_compute_earlier_grade_flags",
                                      help="The loss of continuous assessment comes from the previous evaluation.")
 
     # Used only for access-rule filtering.
@@ -40,61 +40,54 @@ class EmsGradeOutcomeLine(models.Model):
             planning_outcome = line.grade_session_id.planning_id.planning_outcome_ids.filtered(lambda po: po.outcome_id == line.outcome_id)
             line.ponderation = planning_outcome[:1].ponderation
 
-    @api.depends("student_id", "outcome_id", "grade_session_id.group_id", "grade_session_id.subject_id", "grade_session_id.round", "is_lock_released")
-    def _compute_is_locked(self):
-        # A passed outcome (score >= 5, not provisional) from an earlier round of the same group and
-        # subject is final: it must not be re-evaluated. This crosses grade sessions, so it is recomputed on read (store=False),
-        # like grade_session.can_edit. One query for the whole batch: a search_count per line took 12 s
-        # to open a tutor's view of 1,400 lines (issue #878). sudo: it is a safety lock, so it counts
-        # every earlier grade, not only those the reader may see.
-        to_check = self.filtered(lambda line: not line.is_lock_released and line.student_id and line.outcome_id
-                                 and line.grade_session_id.group_id and line.grade_session_id.subject_id
-                                 and line.grade_session_id.round)
-        passed_rounds = defaultdict(list)
-        if to_check:
-            sessions = to_check.grade_session_id
-            for passed in self.sudo().search([
-                ("student_id", "in", to_check.student_id.ids),
-                ("outcome_id", "in", to_check.outcome_id.ids),
-                ("grade_session_id.group_id", "in", sessions.group_id.ids),
-                ("grade_session_id.subject_id", "in", sessions.subject_id.ids),
-                ("grade_session_id.round", "<", max(sessions.mapped("round"))),
-                ("is_scored", "=", True),
-                ("score", ">=", 5),
-                ("is_provisional", "=", False),
-            ]):
-                earlier = passed.grade_session_id
-                passed_rounds[(passed.student_id.id, passed.outcome_id.id, earlier.group_id.id,
-                               earlier.subject_id.id)].append(earlier.round)
+    @api.depends("student_id", "outcome_id", "grade_session_id.group_id", "grade_session_id.subject_id",
+                 "grade_session_id.round", "is_lock_released", "is_pdac")
+    def _compute_earlier_grade_flags(self):
+        # What the grades of earlier rounds (same student, outcome, group and subject) say of each line:
+        # - locked: a passed outcome (5 or more, not provisional) is final and not re-evaluated;
+        # - PDAC carried over: the grade this one started from, the latest earlier one, is a PDAC too.
+        # This crosses grade sessions, so both are recomputed on read (store=False), like
+        # grade_session.can_edit. One search for the locks of the whole batch (a search_count per line
+        # took 12 s to open a tutor's view of 1,400 lines, issue #878), and one more only for the few
+        # lines holding a PDAC.
+        passed = self.filtered(lambda line: not line.is_lock_released)._ems_earlier_grades(
+            [("score", ">=", 5), ("is_provisional", "=", False)])
+        lost = self.filtered("is_pdac")._ems_earlier_grades()
         for line in self:
-            session = line.grade_session_id
-            rounds = passed_rounds.get((line.student_id.id, line.outcome_id.id, session.group_id.id,
-                                        session.subject_id.id), ()) if line in to_check else ()
-            # round is a single-digit selection, so a string comparison orders it.
-            line.is_locked = any(earlier_round < session.round for earlier_round in rounds)
+            line.is_locked = bool(passed.get(line))
+            line.is_pdac_carried = bool(lost.get(line)) and max(lost[line])[1]
 
-    @api.depends("is_pdac", "student_id", "outcome_id", "grade_session_id.group_id", "grade_session_id.subject_id",
-                 "grade_session_id.round")
-    def _compute_is_pdac_carried(self):
-        # Carried over: the grade this one started from, the latest of an earlier round of the same
-        # group and subject, is a PDAC too. One search. sudo: a safety lock, as is_locked.
-        lost = self.filtered("is_pdac")
-        earlier = self.sudo().search([
-            ("student_id", "in", lost.student_id.ids), ("outcome_id", "in", lost.outcome_id.ids),
-            ("grade_session_id.group_id", "in", lost.grade_session_id.group_id.ids),
-            ("grade_session_id.subject_id", "in", lost.grade_session_id.subject_id.ids),
-            ("is_scored", "=", True),
-        ]) if lost else self.browse()
-        rounds = defaultdict(dict)
-        for line in earlier:
+    def _ems_earlier_grades(self, domain=()):
+        """{line: [(round, is it a PDAC)] of its scored lines of earlier rounds (same student, outcome,
+        group and subject) matching `domain`}. One search. sudo: what reads it are safety locks, so it
+        counts every earlier grade, not only those the reader may see."""
+        def key(line):
             session = line.grade_session_id
-            rounds[(line.student_id.id, line.outcome_id.id, session.group_id.id, session.subject_id.id)][
-                session.round] = line.is_pdac
+            return (line.student_id.id, line.outcome_id.id, session.group_id.id, session.subject_id.id)
+
+        keys, last_round = {}, ""
         for line in self:
             session = line.grade_session_id
-            by_round = rounds.get((line.student_id.id, line.outcome_id.id, session.group_id.id, session.subject_id.id), {})
-            previous = [session_round for session_round in by_round if session_round < session.round]
-            line.is_pdac_carried = line.is_pdac and bool(previous) and by_round[max(previous)]
+            line_key, session_round = key(line), session.round
+            if all(line_key) and session_round:
+                keys[line] = (line_key, session_round)
+                last_round = max(last_round, session_round)
+        grades = defaultdict(list)
+        # Nothing to look for in the first round.
+        if last_round > "1":
+            for earlier in self.sudo().search([
+                ("student_id", "in", list({line_key[0] for line_key, _round in keys.values()})),
+                ("outcome_id", "in", list({line_key[1] for line_key, _round in keys.values()})),
+                ("grade_session_id.group_id", "in", list({line_key[2] for line_key, _round in keys.values()})),
+                ("grade_session_id.subject_id", "in", list({line_key[3] for line_key, _round in keys.values()})),
+                ("grade_session_id.round", "<", last_round),
+                ("is_scored", "=", True),
+                *domain,
+            ]):
+                grades[key(earlier)].append((earlier.grade_session_id.round, earlier.is_pdac))
+        # round is a single-digit selection, so a string comparison orders it.
+        return {line: [grade for grade in grades.get(line_key, ()) if grade[0] < session_round]
+                for line, (line_key, session_round) in keys.items()}
 
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.
@@ -232,7 +225,7 @@ class EmsGradeOutcomeLine(models.Model):
         return passed
 
     def _ems_unchanged_from_earlier_round(self):
-        """The scored lines of these whose grade is the one their outcome had in the latest earlier
+        """The scored lines of these whose grade (the number, and whether it is a PDAC) is the one their outcome had in the latest earlier
         round that scored it (same student and subject): carried over, not evaluated again (issue
         #879). What the portal marks as coming from an earlier evaluation and what cannot be claimed
         again; a failed outcome the teacher grades again with another score is a new grade. One
@@ -246,11 +239,14 @@ class EmsGradeOutcomeLine(models.Model):
             ("grade_session_id.round", "<", max(scored.grade_session_id.mapped("round"))),
             ("is_scored", "=", True),
         ])
-        scores = earlier._ems_scores_by_round()
+        grades = defaultdict(dict)
+        for line in earlier:
+            grades[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][
+                line.grade_session_id.round] = (line.score, line.is_pdac)
         unchanged = self.browse()
         for line in scored:
-            by_round = scores.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})
+            by_round = grades.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})
             previous = [session_round for session_round in by_round if session_round < line.grade_session_id.round]
-            if previous and by_round[max(previous)] == line.score:
+            if previous and by_round[max(previous)] == (line.score, line.is_pdac):
                 unchanged |= line
         return unchanged

@@ -4,6 +4,7 @@ from collections import defaultdict
 
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
+
 from .grade_session import SECOND_SITTING
 
 

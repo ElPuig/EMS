@@ -8,8 +8,8 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import {
-    compareAcronyms, formatGradeInput, GRADE_KEYS, missingGradeLabel, parseGradeInput, pdacTitle,
-    SECOND_SITTING,
+    compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingFinalLabel,
+    missingGradeLabel, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
@@ -124,7 +124,8 @@ export class GradeTutorMatrix extends Component {
             ],
             [
                 "grade_session_id", "subject_id", "student_id", "outcome_id",
-                "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked", "is_pdac", "is_pdac_carried",
+                "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked",
+                "is_pdac", "is_pdac_carried",
             ]
         );
 
@@ -490,14 +491,12 @@ export class GradeTutorMatrix extends Component {
             : "";
     }
 
-    // A centre or final grade that cannot be computed yet (issue #934); a convalidated subject
-    // has its own display.
     _isPendingCentre(row) {
-        return !row.model.is_convalidated && !this.isOverridden(row) && !row.model.internal_is_scored;
+        return isCentreMissing(row.model, this.isOverridden(row));
     }
 
     _isPendingFinal(row) {
-        return !row.model.is_convalidated && !row.model.has_final;
+        return isFinalMissing(row.model);
     }
 
     internalCellClass(row) {
@@ -523,8 +522,7 @@ export class GradeTutorMatrix extends Component {
                 : _t("CV");
         }
         if (this._isPendingFinal(row)) {
-            // With a centre grade, only the work placement is missing: that one is pending.
-            return missingGradeLabel(row.model.second_sitting && !row.model.internal_is_scored);
+            return missingFinalLabel(row.model, row.model.second_sitting);
         }
         return row.model.has_final ? this.formatScore(row.model.final_score) + this.provisionalMark(row) : "";
     }
@@ -678,7 +676,7 @@ export class GradeTutorMatrix extends Component {
         const col = this.columns[this.sel.c];
         const cell = row && col ? this._cellGet(row, col) : null;
         if (!cell || cell.disabled || cell.locked || this._pdacKept(row, col)) {
-            return;  // disabled (n/a), locked (passed in an earlier round) or a saved PDAC
+            return;  // disabled (n/a), locked (passed in an earlier round) or a carried PDAC
         }
         this.edit.selectAll = initial === undefined;
         if (initial === undefined) {

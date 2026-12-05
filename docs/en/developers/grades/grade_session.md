@@ -252,7 +252,7 @@ The history never shows a 0 nobody gave: the views hide the cell of an outcome's
 
 ### Loss of the right to continuous assessment, PDAC (issue #934)
 
-`ems.grade_outcome_line.is_pdac`, typed as `P`/`PDAC` in either grid (`parseGradeInput()`); over a selection in the session's grid it fills it. It forces a scored 1 that is never orientative. Any other write on such a line takes it back: free in the evaluation it was set in (an accepted grade claim included), but once carried over (`is_pdac_carried`: the latest earlier grade is a PDAC too) it needs `ems.grade_session.can_override` (the issue #928 rule: administrator, or the Head of Studies/Deputy of the branch or the Director while ready to publish); the official grade import may overwrite it. `_ems_carried_grades()` carries it to the 2nd and 3rd evaluations; the second sitting starts blank, as for any failed outcome. The cell reads **PDAC**; the portal and PDF add `_ems_pdac_note()`, the full sentence naming the outcomes (or "whole module"), above the teacher's comment. The academic record keeps the 1.
+`ems.grade_outcome_line.is_pdac`, typed as `P`/`PDAC` in either grid (`parseGradeInput()`); over a selection in the session's grid it fills it. It forces a scored 1 that is never orientative. Any other write on such a line takes it back: free in the evaluation it was set in (an accepted grade claim included), but once carried over (`is_pdac_carried`: the latest earlier grade is a PDAC too) it needs `ems.grade_session.can_override` (the issue #928 rule: administrator, or the Head of Studies/Deputy of the branch or the Director while ready to publish); the official grade import may overwrite it. The lock of passed outcomes and `is_pdac_carried` are one compute (`_compute_earlier_grade_flags()`), over `_ems_earlier_grades()`: one search of the earlier passes for the whole batch, plus one only for the lines holding a PDAC. A PDAC and a real 1 are different grades (claims, `_ems_has_new_grades()`). `_ems_carried_grades()` carries it to the 2nd and 3rd evaluations; the second sitting starts blank, as for any failed outcome. The cell reads **PDAC**; the portal and PDF add `_ems_pdac_note()`, the full sentence naming the outcomes (or "whole module"), above the teacher's comment. The academic record keeps the 1.
 
 ### An outcome not sat in the second sitting (issue #934)
 
@@ -264,7 +264,7 @@ While a learning outcome has no grade, both grids, the portal and the grades' PD
 
 ### The asterisk of the centre grade (issue #929)
 
-`ems.grade_subject_line.internal_is_provisional` (stored) is set while some outcome behind the centre grade is not evaluated or has a provisional grade; an overridden or convalidated line never is. Both grids (italics, `*`, the "of which provisional" counts of the centre and final columns), the portal and its PDF read it. `has_final` is unaffected: a final grade with every outcome evaluated exists, with the asterisk.
+`ems.grade_subject_line.internal_is_provisional` (stored) is set while some outcome behind the centre grade is not evaluated or has a provisional grade; an overridden or convalidated line never is, nor a second sitting's blank outcome, which was not sat. Both grids (italics, `*`, the "of which provisional" counts of the centre and final columns), the portal and its PDF read it. `has_final` is unaffected: a final grade with every outcome evaluated exists, with the asterisk.
 
 ### Weights and the planning (issue #926)
 

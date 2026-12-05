@@ -55,5 +55,20 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_final.o_grade_cell_pending:contains('Pending')",
             content: "And the final grade that cannot be computed yet",
         },
+        // Issue #934: "P" in the tutors' view too.
+        editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "p"),
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('PDAC')",
+            content: "The cell reads PDAC",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply it",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied",
+        },
     ],
 });

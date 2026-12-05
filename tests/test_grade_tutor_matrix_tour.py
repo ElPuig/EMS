@@ -85,3 +85,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.assertEqual(len(line), 1)
         self.assertTrue(line.is_scored)
         self.assertEqual(line.score, 7)
+        second = self.env['ems.grade_outcome_line'].search([
+            ('grade_session_id', '=', self.grade_session.id), ('student_id', '=', self.student_second.id),
+            ('outcome_id', '=', self.outcome.id)])
+        self.assertEqual((second.is_pdac, second.score), (True, 1))

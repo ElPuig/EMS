@@ -15,14 +15,16 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 3. [La cuadrícula de calificaciones](#la-cuadrícula-de-calificaciones)
 4. [Introducir las notas de los RA](#introducir-las-notas-de-los-ra)
 5. [RA bloqueados](#ra-bloqueados)
-6. [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)
-7. [Resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos)
-8. [Notas orientativas](#notas-orientativas)
-9. [Aplicar los cambios](#aplicar-los-cambios)
-10. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
-11. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
-12. [Estados de la evaluación](#estados-de-la-evaluación)
-13. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
+6. [Pérdida del derecho a evaluación continua (PDAC)](#pérdida-del-derecho-a-evaluación-continua-pdac)
+7. [Segunda convocatoria](#segunda-convocatoria)
+8. [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)
+9. [Resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos)
+10. [Notas orientativas](#notas-orientativas)
+11. [Aplicar los cambios](#aplicar-los-cambios)
+12. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
+13. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
+14. [Estados de la evaluación](#estados-de-la-evaluación)
+15. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
 ---
 
@@ -78,6 +80,8 @@ Las notas son números enteros del **0 al 10**.
 
 > **Importante:** Los cambios que haces en la cuadrícula **no se guardan** hasta que pulsas **Aplicar los cambios** (véase [Aplicar los cambios](#aplicar-los-cambios)).
 
+Mientras un RA no tiene nota, su casilla dice **Pendiente**, igual que la de **Empresa** en los módulos con peso de prácticas. Las columnas **Centro** y **Final** también dicen **Pendiente** mientras la nota no se puede calcular. Para escribirla, hazlo como siempre; si la borras, vuelve a quedar pendiente.
+
 ---
 
 ## RA bloqueados
@@ -88,9 +92,6 @@ Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5
 
 ![RA bloqueado con el candado de aprobado en una evaluación anterior](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
-Mientras un RA no tiene nota, su casilla dice **Pendiente**, igual que la de **Empresa** en los módulos con peso de prácticas. Las columnas **Centro** y **Final** también dicen **Pendiente** mientras la nota no se puede calcular. Para escribirla, hazlo como siempre; si la borras, vuelve a quedar pendiente.
-
-**En la segunda convocatoria** un RA sin nota no está pendiente: la casilla dice **No presentado**. El módulo queda suspendido, con la media ponderada de las notas que hay y un máximo de 4. Si no hay ninguna nota, **Centro** y **Final** también dicen **No presentado**. No hace falta que escribas nada a quien no se presenta.
 
 ---
 
@@ -101,6 +102,16 @@ Mientras un RA no tiene nota, su casilla dice **Pendiente**, igual que la de **E
 - No hace falta escribir ningún comentario: el alumno y la familia ven en el portal y en el PDF, por ejemplo, «Pérdida del derecho a evaluación continua: RA2, RA3.», o «módulo entero».
 - Se mantiene en las evaluaciones siguientes. En la segunda convocatoria la casilla vuelve a estar vacía y se puede evaluar.
 - En la evaluación en la que la pones puedes corregirla, también al aceptar una reclamación. Cuando ya viene **arrastrada** de la anterior, solo la quita el jefe de estudios con la evaluación **Lista para publicar**.
+
+![Rejilla con la PDAC de un alumno](../../assets/teachers/teachers-10-pdac.png)
+
+---
+
+## Segunda convocatoria
+
+**En la segunda convocatoria** un RA sin nota no está pendiente: la casilla dice **No presentado**. El módulo queda suspendido, con la media ponderada de las notas que hay y un máximo de 4. Si no hay ninguna nota, **Centro** y **Final** también dicen **No presentado**. No hace falta que escribas nada a quien no se presenta.
+
+![Rejilla de una segunda convocatoria con RA no presentados](../../assets/teachers/teachers-11-segona-convocatoria.png)
 
 ---
 

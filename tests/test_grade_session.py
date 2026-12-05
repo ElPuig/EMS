@@ -938,6 +938,32 @@ class TestGradeSession(TransactionCase):
         session.grade_outcome_line_ids.filtered(lambda item: item.student_id == self.student1).write({'is_pdac': True})
         self.assertEqual(subject()['pdac_note'], 'Loss of the right to continuous assessment: whole module.')
 
+    def test_pdac_over_an_earlier_one_is_a_new_grade(self):
+        # A real 1 in the 1st evaluation, lost in the 2nd: same number, another grade.
+        first = self._new_session()
+        first.fill_students()
+        old = first.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1)
+        old.write({'score': 1, 'is_scored': True})
+        first.state = 'final'
+        second = self._new_session(grade_round='2')
+        second.fill_students()
+        new = second.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1)
+        self.assertFalse(second._ems_uses())
+        self.assertEqual(new._ems_unchanged_from_earlier_round(), new)
+        new.with_user(self.teacher_user).write({'is_pdac': True})
+        self.assertFalse(new.is_pdac_carried)
+        self.assertFalse(new._ems_unchanged_from_earlier_round())
+        self.assertTrue(second._ems_uses())
+
+    def test_pdac_conflict_is_told_apart_from_a_one(self):
+        session, line = self._pdac_session()
+        loaded = {'outcomes': {str(line.id): {'score': 0, 'is_scored': False, 'is_pdac': False}}}
+        result = session.apply_grade_changes(
+            {str(line.id): {'score': 1, 'is_scored': True, 'is_pdac': False}}, {}, loaded=loaded)
+        self.assertEqual([(c['theirs'], c['yours']) for c in result['conflicts']], [('PDAC', '1')])
+
     def test_wizard_offers_no_round_after_the_second_sitting(self):
         self._new_session(grade_round='4')
         wizard = self._study_wizard(self._head_of_studies())

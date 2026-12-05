@@ -49,6 +49,21 @@ export function missingGradeLabel(didNotSit = false) {
     return didNotSit ? _t("Did not sit") : _t("Pending");
 }
 
+// A centre or final grade that cannot be computed yet; a convalidated subject has its own display.
+// `subject` holds the grade subject line's values.
+export function isCentreMissing(subject, overridden) {
+    return !subject.is_convalidated && !overridden && !subject.internal_is_scored;
+}
+
+export function isFinalMissing(subject) {
+    return !subject.is_convalidated && !subject.has_final;
+}
+
+// With a centre grade, only the work placement is missing from the final one: that is pending.
+export function missingFinalLabel(subject, secondSitting) {
+    return missingGradeLabel(secondSitting && !subject.internal_is_scored);
+}
+
 // Learning outcomes' acronyms in natural order, RA2 before RA10 (issue #934).
 export function compareAcronyms(a, b) {
     return (a || "").localeCompare(b || "", undefined, { numeric: true });

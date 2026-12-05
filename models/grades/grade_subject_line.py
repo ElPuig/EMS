@@ -231,7 +231,8 @@ class EmsGradeSubjectLine(models.Model):
             subject_line.final_score = subject_line.computed_score
 
     @api.depends("is_overridden", "is_convalidated", "grade_session_id.round",
-                 "grade_session_id.grade_outcome_line_ids.is_scored")
+                 "grade_session_id.grade_outcome_line_ids.is_scored",
+                 "grade_session_id.grade_outcome_line_ids.is_lock_released")
     def _compute_is_not_sat(self):
         # Sat: some grade in an outcome that did not come already passed (locked) from before.
         second = self.filtered(lambda line: line.grade_session_id.round == SECOND_SITTING

@@ -81,7 +81,9 @@ itself as close to exception-proof as possible (see the `_do()` convention in `l
 
 ## `reload_request(message=...)`
 
-Fires a `"reload_request"` bus message on the *user* channel (`self.env.user._bus_send`) so
+Fires a `"reload_request"` bus message on the *user* channel (`res.users._ems_reload_request()`, which
+anything else that changes a record in the background calls directly; a form with unsaved changes
+ignores it) so
 an open form can soft-refresh without a full page reload. The docstring note about needing
 `cr.commit()` for a real progress bar is aspirational — not implemented, since no current
 consumer needs incremental progress reporting mid-run.

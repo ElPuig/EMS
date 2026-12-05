@@ -24,11 +24,7 @@ class EmsMultithreading(models.AbstractModel):
     # Requests a soft data reload for the current form (updates just the changes, without reloading the window).
     def reload_request(self, message="Data updated on server side, client reload requested."):
         # NOTE: for something like a progress bar, cr.commit() is needed. Otherwise, the message is sent on process completion.
-        self.env.user._bus_send("reload_request", {
-            "model": self._name,
-            "record_id": self.id,
-            "message": message
-        })
+        self.env.user._ems_reload_request(self, message)
 
     # Allows running the 'func' method in a new thread with retries (due to BBDD commit's concurrent exception).
     def run_in_thread(self, setup, compute, store, callback, max_retries=5, *args, **kwargs):

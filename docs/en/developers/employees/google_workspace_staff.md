@@ -119,6 +119,48 @@ in EMS. Three pieces close it, the same on `res.partner`:
   layer both retry; the retry sees the address the first one saved and adopts it. This covers any
   other path into `_gw_create_account()` too, e.g. the reactivation fallback below.
 
+### An account Google kept and EMS did not (#876)
+
+Google creates the account outside the database transaction. If anything fails afterwards (an
+error, or a serialization failure that queue_job retries), everything EMS wrote is rolled back and
+the account stays in Google: `work_email` is empty, and the next attempt gets a 409 for that
+address. Before #876 it then moved on to the next candidate and created a second account.
+
+```mermaid
+flowchart TD
+    A[users.insert candidate] -->|accepted| N[New account]
+    A -->|409 taken| B{users.get: theirs?}
+    B -->|no, or 403/404| C[Next candidate]
+    B -->|yes| D{Ever signed in?}
+    D -->|no| E[New password, then as a new account]
+    D -->|yes| F[Link it, password untouched]
+```
+
+`_gw_insert_account()` runs that loop; `_gw_own_account()` calls it theirs only when all three match: `recoveryEmail` equals the
+employee's `private_email` (case-insensitive), `orgUnitPath` is the one EMS creates this employee
+type in, and `primaryEmail` is the candidate (not an alias of another account). An account moved to
+another unit, or edited so it no longer recovers through the personal email, is treated as someone
+else's.
+
+- Never signed in (`lastLoginTime` is the epoch): the password of the failed attempt is lost, so
+  `_gw_reset_password()` sets a new one and the credentials are delivered as usual.
+- Already signed in (the welcome email of the failed attempt may have gone out): only `work_email`
+  and the EMS user are set. Its Google groups stay unmanaged (`google_ws_groups_managed` false),
+  as for any account EMS did not just create.
+
+An employee already left without an address needs no migration: **Create Google account** goes
+through the same path.
+
+### Telling the open form (#876)
+
+The creation runs in a job, so the form the user just saved shows no corporate email. While
+`google_ws_creation_pending` is true the form shows a notice, and `_gw_create_account()` ends with
+`res.users._ems_reload_request()`, the
+`reload_request` bus message `form_reload.js` already handles (see
+[multithreading](../shared/multithreading.md)). It goes to the user the job runs as, i.e. whoever
+saved the record, and is not applied to a form with unsaved changes. A job that fails sends nothing:
+the failure is in the queue.
+
 ### `action_relink_google_signin()`
 
 Repairs "Sign in with Google" for an employee who **already has** an EMS user whose

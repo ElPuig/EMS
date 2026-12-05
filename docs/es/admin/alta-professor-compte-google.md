@@ -65,7 +65,11 @@ Una vez rellenados los datos, guarda la ficha (Odoo la guarda automáticamente a
 
 ## Qué ocurre después
 
-Al guardar la ficha, si están todos los datos requeridos (nombre y correo privado), el sistema crea automáticamente la cuenta de Google Workspace en segundo plano:
+Al guardar la ficha, si están todos los datos requeridos (nombre y correo privado), el sistema crea automáticamente la cuenta de Google Workspace en segundo plano. Mientras tanto, la ficha muestra un aviso y, cuando la cuenta ya está creada, se refresca sola y muestra el correo corporativo (si tiene cambios sin guardar, no se refresca: guárdelos y vuelva a cargar la página).
+
+![Ficha del profesor con el aviso de que la cuenta de Google se está creando](../../assets/admin/alta-professor-04-compte-en-creacio.png)
+
+Al crear la cuenta:
 
 - Asigna un correo corporativo `@elpuig.xeill.net` (el nombre de usuario sugerido, o uno generado a partir del nombre si no hay ninguno o ya está ocupado).
 - Genera una contraseña temporal (que habrá que cambiar en el primer inicio de sesión).
@@ -79,6 +83,7 @@ No hace falta pulsar nada más. Si faltaba algún dato obligatorio, complételo 
 
 ## Casos especiales
 
+- **La cuenta existe en Google, pero la ficha no muestra el correo:** ocurre si la creación se interrumpió cuando Google ya había creado la cuenta. Elija **Crear cuenta de Google** en el menú **Acciones**: EMS reconoce que es la cuenta de esta persona (tiene su correo privado como correo de recuperación y está en la unidad organizativa del profesorado o del PAS) y la vincula a la ficha en lugar de crear otra. Si nadie había entrado todavía, le pone una contraseña temporal nueva y envía las credenciales; si ya se había usado, no le cambia la contraseña.
 - **El profesor ya tenía un correo corporativo:** si el campo de correo de trabajo ya contenía una dirección `@elpuig.xeill.net`, el sistema la adopta tal cual y no crea una nueva. Si ese profesor todavía no tiene usuario EMS, aparece la opción **Crear usuario EMS** en el menú **Acciones** de la ficha en lugar de **Crear cuenta de Google** — solo crea/vincula el usuario EMS, sin tocar la cuenta de Google.
 - **El profesor tiene un correo de trabajo de otro dominio:** el sistema no lo sobrescribe automáticamente; se publica un aviso en el historial de mensajes de la ficha para que se revise manualmente.
 - **Asignación manual del correo:** la casilla **Asignar correo corporativo manualmente**, en la ficha del profesor, permite que Recursos Humanos introduzca el correo de trabajo a mano, para casos excepcionales. **Cuando está marcada, el sistema no genera ninguna cuenta automáticamente.** Una vez escrita una dirección corporativa, aparece el botón **Crear usuario EMS** para crear/vincular el usuario EMS correspondiente.

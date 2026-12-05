@@ -417,13 +417,21 @@ def allow_every_absence_change(env):
     })
 
 
+def _remove_public_holidays_on(env, day):
+    holidays = env['resource.calendar.leaves']
+    while holiday := holidays._ems_public_holiday_on(day):
+        holiday.sudo().unlink()
+
+
 def course_monday(env):
     """A Monday inside the current course's window. Inside the window because the absence form's
-    own health-allowance computation filters on it (see hr.leave._compute_ems_health_allowance)."""
+    own health-allowance computation filters on it (see hr.leave._compute_ems_health_allowance).
+    Any public holiday this database has on it is removed for the test."""
     from datetime import timedelta
     day = env.company.current_course_id.date_range()[0] + timedelta(days=30)
     while day.weekday() != 0:
         day += timedelta(days=1)
+    _remove_public_holidays_on(env, day)
     return day
 
 
@@ -568,8 +576,9 @@ def shift_ems_clock(case, hour=10.0, weekdays=None):
     return target
 
 
-def make_working_day(case, day):
-    """Removes the public holidays around `day` (in the test's own rolled-back transaction), for
+def make_working_day(case, day, until=None):
+    """Removes the public holidays around `day`, or around every day from `day` to `until` (in the
+    test's own rolled-back transaction), for
     a fixture built on the real "today" that needs it to be a day the centre works: on a public
     holiday nothing is expected of anybody, whatever timetable the fixture gives them, so such a
     suite failed whenever it ran on one (found on 2026-10-12). A day either side goes too: the
@@ -577,7 +586,7 @@ def make_working_day(case, day):
     from datetime import datetime, time, timedelta
     case.env['resource.calendar.leaves'].sudo().search([
         ('resource_id', '=', False),
-        ('date_from', '<=', datetime.combine(day + timedelta(days=1), time.max)),
+        ('date_from', '<=', datetime.combine((until or day) + timedelta(days=1), time.max)),
         ('date_to', '>=', datetime.combine(day - timedelta(days=1), time.min)),
     ]).unlink()
 
@@ -1090,9 +1099,7 @@ def next_open_monday(env):
     day = env['ems.datetime_utils'].get_local_today() + timedelta(days=1)
     while day.weekday() != 0:
         day += timedelta(days=1)
-    holidays = env['resource.calendar.leaves']
-    while holiday := holidays._ems_public_holiday_on(day):
-        holiday.sudo().unlink()
+    _remove_public_holidays_on(env, day)
     return day
 
 

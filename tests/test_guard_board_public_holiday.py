@@ -20,7 +20,9 @@ class TestGuardBoardPublicHoliday(GuardDutyBoardCase):
 
     def setUp(self):
         super().setUp()
-        make_working_day(self, self.day)
+        # Up to the last day the tests below declare as a holiday: one the database already has
+        # there (Christmas) would overlap theirs, which is refused.
+        make_working_day(self, self.day, until=self.day + timedelta(days=18))
         self._schedule_class(self.teacher_a, self.group_a, 'TGBPH Calendar A')
         self._absence(self.teacher_a, self.day)
 

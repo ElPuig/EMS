@@ -197,7 +197,8 @@ default it shows everyone's, not just yours; use the **Show only mine** filter t
 or the **Archived** filter to see sessions that no longer count (e.g. because the underlying
 schedule was archived by a course transition). Opening a session here is read-only: you can review
 who was marked with which status, any notes, and — per student — how many strikes were issued
-during that session, with a button to see their full detail.
+during that session, with a button to see their full detail. You can't delete a session from here (only
+the administrator can): delete your own with **Delete session** on the roll-call screen.
 
 > If you need to change something in a past session instead of just reviewing it, go back through
 > **Current** in **Manual** mode and pick that session from the selector — the History list itself

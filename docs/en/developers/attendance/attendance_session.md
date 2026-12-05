@@ -280,12 +280,17 @@ have none of these limits (`_ems_unlimited_roll_call()`).
 |-----------|---------|-------------|
 | Create a session | In their own name, never in the future: their own class on any date, any class of today (guard duty), a class they were sent to cover | `_ems_check_roll_call_offered()` in `create()` |
 | Change a session | Never | ACL |
-| Delete a session | Their own (the "Delete session" button) | ACL + record rule |
+| Delete a session | Their own, with the roll-call's "Delete session" button; the History offers Delete to the administrator only | ACL + record rule |
 | Create or delete a line | Never: lines come and go with their session | ACL |
 | Change a line | Only a teacher of the session, only `status_id`, `notes`, `active`; status and notes are locked once justified or removed | `write()`, `_ems_check_roll_call_write()` |
 | Change a line on guard duty or cover | Same fields and locks, sessions of today or covered by them | `write_guard_session_line()` |
 | Justify, or undo a justification | Whoever may justify the student | `_ems_write_checked()`: the line's record rules, then `sudo()` |
 | A justified student came to class | See "A justified student comes to class" | `change_justified_status()` |
+
+The guard limit is the day, not the current slot, on purpose: the screen filters the slot only when it
+loads, and a guard must still be able to note a late arrival after the bell.
+
+Field-level `groups=` was not used to lock the other line fields: it also hides them from reading.
 
 The tutor record rule on lines still grants write: justifications and `change_justified_status()`
 check it. A direct `write()` additionally requires being a teacher of the session.

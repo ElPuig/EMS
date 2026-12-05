@@ -497,6 +497,21 @@ class EmsAttendanceSessionHeader(models.Model):
             record.create_notification_entries(issue_status_by_tutor, notification_status_eta=notification_status_eta)
         return records
 
+    # Teachers delete their own sessions from the roll-call screen only: the History also opens
+    # colleagues' sessions to some roles, where Delete could only fail (issue #940). Done here
+    # because Odoo accepts no groups on an inherited view, nor an expression on the form's root.
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type='form', **options):
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        return key + (self.env['ems.attendance_session_line']._ems_unlimited_roll_call(),)
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == 'form' and not self.env['ems.attendance_session_line']._ems_unlimited_roll_call():
+            arch.set('delete', '0')
+        return arch, view
+
     def copy(self, default=None):
         raise UserError(_("Attendance sessions cannot be duplicated."))
 
@@ -510,16 +525,18 @@ class EmsAttendanceSessionHeader(models.Model):
                 raise ValidationError(_("A roll-call can't be taken for a future date."))
             template = session.attendance_schedule_id.sudo().attendance_template_id
             if (session.session_teacher_id.user_id != self.env.user
-                    or not (self.env.user in template.teacher_ids.acting_user_ids
-                            or session.date == today or session._ems_is_covered_by_user())):
+                    or not (self.env.user in template.teacher_ids.acting_user_ids or session._ems_open_to_guard())):
                 raise AccessError(self._roll_call_not_offered_message())
 
     def _roll_call_not_offered_message(self):
         return _("You can only take your own roll-calls, today's ones on guard duty and those of the classes you cover.")
 
-    def _ems_is_covered_by_user(self):
-        """Whether the user was sent to cover this session's class (issue #856)."""
+    def _ems_open_to_guard(self):
+        """Whether this colleague's class is open to the user: today's (guard duty), or one they
+        were sent to cover (issue #856)."""
         self.ensure_one()
+        if self.date == self.get_local_today():
+            return True
         employee = self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
         domain = employee and self._covered_class_domain(fields.Date.to_string(self.date), employee)
         return bool(domain) and bool(self.sudo().search_count([('id', '=', self.id)] + domain['session']))
@@ -756,8 +773,7 @@ class EmsAttendanceSessionHeader(models.Model):
         Line = self.env['ems.attendance_session_line']
         line = Line.sudo().browse(line_id)
         if not Line._ems_unlimited_roll_call():
-            session = self.browse(line.attendance_session_id.id)
-            if not (session.sudo().date == self.get_local_today() or session.sudo()._ems_is_covered_by_user()):
+            if not line.attendance_session_id._ems_open_to_guard():
                 raise AccessError(self._roll_call_not_offered_message())
             line._ems_check_roll_call_write(values)
         line.write(values)
@@ -974,12 +990,13 @@ class EmsAttendanceSessionLine(models.Model):
 
     def write(self, vals):
         if not self._ems_unlimited_roll_call():
-            self.check_access('write')
-            # A tutor reaches colleagues' lines only through justifications (their record rule),
-            # never by editing them: directly, only the session's own teachers write.
+            # On top of the ACL and record rules, which super().write() checks: a tutor
+            # reaches colleagues' lines only through justifications (their record rule), never by
+            # editing them. The substitutes are only worked out when the cheaper checks fail.
+            user = self.env.user
             for session in self.sudo().attendance_session_id:
-                if self.env.user not in (session.create_uid | session.template_teacher_ids.acting_user_ids
-                                         | session.session_teacher_id.user_id):
+                if not (user == session.session_teacher_id.user_id or user == session.create_uid
+                        or user in session.template_teacher_ids.acting_user_ids):
                     raise AccessError(_("Only the teachers of a session can change its roll-call."))
             self._ems_check_roll_call_write(vals)
         if vals.get("active") is False and self.filtered("strike_ids"):

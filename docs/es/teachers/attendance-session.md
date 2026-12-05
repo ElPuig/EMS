@@ -198,7 +198,8 @@ antigua — por defecto muestra las de todo el mundo, no solo las tuyas; usa el 
 solo las mías** para acotarlo, o el filtro **Archivadas** para ver sesiones que ya no cuentan (por
 ejemplo, porque el horario subyacente se archivó en una transición de curso). Abrir una sesión
 aquí es de solo lectura: puedes revisar quién quedó marcado con qué estado, las notas y, por
-alumno, cuántos strikes se pusieron durante esa sesión, con un botón para ver su detalle completo.
+alumno, cuántos strikes se pusieron durante esa sesión, con un botón para ver su detalle completo. Desde aquí no se puede eliminar ninguna sesión (solo
+el administrador): elimina las tuyas con **Eliminar sesión** en la pantalla de pasar lista.
 
 > Si necesitas cambiar algo de una sesión pasada en lugar de solo consultarla, vuelve a **Actual**
 > en modo **Manual** y selecciona esa sesión desde el selector — la lista del Historial no permite

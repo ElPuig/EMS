@@ -141,6 +141,16 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         stat("passed", "final", "1 \\(50%\\)"),
         stat("failed", "final", "1 \\(50%\\)"),
         stat("pending", "final", "2"),
+        // Issue #934: an outcome without a grade says so (Gamma); not the placement, nor a
+        // convalidated student (Delta, third row).
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_cell_pending:contains('Pending')",
+            content: "Gamma's outcomes are pending",
+        },
+        {
+            trigger: ".o_grade_matrix tbody:not(:has(tr:nth-child(3) td.o_grade_cell_pending)):not(:has(td.o_grade_cell_pending.o_grade_matrix_sep))",
+            content: "Neither the convalidated student nor the work placement column",
+        },
         // Gamma is the last row by surname: the outcome's counts follow what is typed.
         editGradeMatrixCell(".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_cell", "2"),
         stat("passed", "RA1", "1 \\(33%\\)"),

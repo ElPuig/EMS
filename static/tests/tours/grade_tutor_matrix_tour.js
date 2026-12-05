@@ -39,5 +39,9 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             trigger: ".o_grade_tutor_name:contains('Beta')",
             content: "Second student is now shown - pagination renders correctly too",
         },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_cell_pending:contains('Pending')",
+            content: "Issue #934: an outcome without a grade says so",
+        },
     ],
 });

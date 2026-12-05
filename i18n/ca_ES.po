@@ -8036,6 +8036,7 @@ msgid "Payment plan"
 msgstr "Pla de pagament"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__status
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_correction__state__pending
@@ -8076,6 +8077,8 @@ msgstr "Pla de pagament"
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
 #: model_terms:ir.ui.view,arch_db:ems.report_certificate_document
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+#: code:addons/ems/static/src/js/backend/grade_input.js:0
 msgid "Pending"
 msgstr "Pendent"
 
@@ -57882,8 +57885,8 @@ msgstr "Anuncia la publicació de les notes"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
-msgid "* Orientative grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome."
-msgstr "* Nota orientativa: encara hi ha alguna cosa pendent. - Encara no avaluat. ✓ Superat en una avaluació anterior. ↺ Nota d'una avaluació anterior, no s'ha tornat a avaluar. CV: convalidat. Gris: el mòdul no té aquest RA."
+msgid "* Orientative grade: something is still pending. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome."
+msgstr "* Nota orientativa: encara hi ha alguna cosa pendent. ✓ Superat en una avaluació anterior. ↺ Nota d'una avaluació anterior, no s'ha tornat a avaluar. CV: convalidat. Gris: el mòdul no té aquest RA."
 
 #. module: ems
 #: model:mail.template,body_html:ems.email_template_grades_published

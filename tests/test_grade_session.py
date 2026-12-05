@@ -1268,6 +1268,10 @@ class TestGradeSession(TransactionCase):
         outcomes = {outcome['acronym']: outcome for outcome in subject['outcomes']}
         self.assertEqual((outcomes['RA1']['score'], outcomes['RA1']['provisional']), (8, True))
         self.assertIsNone(outcomes['RA2']['score'])
+        # Issue #934: the portal and its PDF say so, as for a module without a grade.
+        report = self.env['ir.actions.report'].with_context(lang='en_US')
+        html = report._render_qweb_html('ems.report_student_grades', self.student1.ids)[0].decode()
+        self.assertRegex(html, r'o_ems_grade_pending_outcome[^>]*>Pending<')
 
     def test_announce_publication_one_email_per_student_and_round(self):
         # Issue #878: ticking "Announce the publication" queues one email per student and round,

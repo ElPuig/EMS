@@ -88,6 +88,8 @@ Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5
 
 ![RA bloqueado con el candado de aprobado en una evaluación anterior](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
+Mientras un RA no tiene nota, su casilla dice **Pendiente**. Para escribirla, hazlo como siempre; si la borras, vuelve a quedar pendiente.
+
 ---
 
 ## Las columnas de nota del módulo

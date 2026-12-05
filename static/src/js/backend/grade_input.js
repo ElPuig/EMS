@@ -1,5 +1,7 @@
 /** @odoo-module **/
 
+import { _t } from "@web/core/l10n/translation";
+
 // What a teacher types in a grade cell, shared by the session's grade matrix and the tutors' view.
 // A number from 0 to 10 (rounded, comma or dot), empty to clear it. Whether the grade is provisional
 // is never typed: the whole outcome column is ticked on the session (issue #931).
@@ -23,4 +25,9 @@ export function formatGradeInput(score, isScored, isProvisional) {
         return "";
     }
     return isProvisional ? `${score}*` : String(score);
+}
+
+// What both grids show in a learning outcome's cell while it has no grade (issue #934).
+export function pendingGradeLabel() {
+    return _t("Pending");
 }

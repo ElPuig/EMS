@@ -7,7 +7,7 @@ import { useSetupAction } from "@web/search/action_hook";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
-import { formatGradeInput, parseGradeInput } from "./grade_input";
+import { formatGradeInput, parseGradeInput, pendingGradeLabel } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
 
@@ -371,10 +371,20 @@ export class GradeTutorMatrix extends Component {
         document.addEventListener("mouseup", onUp);
     }
 
+    // A learning outcome still to be graded (issue #934): not the work placement column, a
+    // convalidated subject, nor a cell the subject does not have.
+    _isPendingOutcome(row, col) {
+        const { is_scored, disabled } = this._cellGet(row, col);
+        return col.kind !== "external" && !disabled && !is_scored && !row.model.is_convalidated;
+    }
+
     cellValue(row, col) {
         const { score, is_scored, is_provisional, disabled } = this._cellGet(row, col);
         if (disabled) {
             return "";
+        }
+        if (this._isPendingOutcome(row, col)) {
+            return pendingGradeLabel();
         }
         return formatGradeInput(score, is_scored, is_provisional);
     }
@@ -408,6 +418,9 @@ export class GradeTutorMatrix extends Component {
         }
         if (col.kind === "external") {
             cls += " o_grade_matrix_sep";
+        }
+        if (this._isPendingOutcome(row, col)) {
+            cls += " o_grade_cell_pending";
         }
         if (rowIndex === this.sel.r && colIndex === this.sel.c) {
             cls += " o_grade_cell_anchor";

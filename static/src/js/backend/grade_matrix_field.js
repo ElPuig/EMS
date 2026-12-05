@@ -7,7 +7,7 @@ import { useSetupAction } from "@web/search/action_hook";
 import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
-import { formatGradeInput, parseGradeInput } from "./grade_input";
+import { formatGradeInput, parseGradeInput, pendingGradeLabel } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
@@ -371,7 +371,16 @@ export class GradeMatrixField extends Component {
     }
 
     // RA / external cells (from the buffer).
+    // A learning outcome still to be graded (issue #934): not the work placement column, nor a
+    // convalidated subject.
+    _isPendingOutcome(row, col) {
+        return !col.isExternal && !!this._outcomeBuf(row, col) && this._columnStatus(row, col).state === "pending";
+    }
+
     cellValue(row, col) {
+        if (this._isPendingOutcome(row, col)) {
+            return pendingGradeLabel();
+        }
         const { score, is_scored, is_provisional } = this._cellGet(row, col);
         return formatGradeInput(score, is_scored, is_provisional);
     }
@@ -385,6 +394,9 @@ export class GradeMatrixField extends Component {
         let cls = this._statusClass(this._gradeStatus(score, is_scored));
         if (is_provisional) {
             cls += " o_grade_cell_provisional";
+        }
+        if (this._isPendingOutcome(row, col)) {
+            cls += " o_grade_cell_pending";
         }
         if (this._cellLocked(row, col)) {
             cls += " o_grade_cell_locked";

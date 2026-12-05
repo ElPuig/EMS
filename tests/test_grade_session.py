@@ -836,6 +836,27 @@ class TestGradeSession(TransactionCase):
         with self.assertRaisesRegex(UserError, 'No grade sessions were created'):
             wizard.action_create_sessions()
 
+    def test_second_sitting_blank_outcome_is_not_sat_and_fails_the_module(self):
+        # Issue #934: RA1 not sat, RA2 with a 9: the module fails (4 at most) and is final, whether
+        # or not the work placement is graded.
+        session = self._new_session(grade_round='4')
+        session.fill_students()
+        session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome2
+        ).write({'score': 9, 'is_scored': True})
+        sat = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1)
+        self.assertEqual((sat.internal_score, sat.internal_is_provisional, sat.final_score, sat.has_final),
+                         (4, False, 4, True))
+        # Nothing sat at all: no grade to compute.
+        absent = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student2)
+        self.assertEqual((absent.internal_is_scored, absent.has_final), (False, False))
+        session.write(dict(CLAIMS, state='published'))
+        report = self.env['ir.actions.report'].with_context(lang='en_US')
+        for student in (self.student1, self.student2):
+            html = report._render_qweb_html('ems.report_student_grades', student.ids)[0].decode()
+            self.assertRegex(html, r'o_ems_grade_pending_outcome[^>]*>Did not sit<')
+        self.assertEqual(self.student2._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'not_sat')
+
     def test_wizard_offers_no_round_after_the_second_sitting(self):
         self._new_session(grade_round='4')
         wizard = self._study_wizard(self._head_of_studies())

@@ -6,6 +6,8 @@ from collections import defaultdict
 from odoo import models
 from odoo.tools import format_date
 
+from .grade_session import SECOND_SITTING
+
 # Session states whose grades the student sees (issue #878): published (claims period) and final.
 PORTAL_GRADE_STATES = ("published", "final")
 
@@ -64,6 +66,7 @@ class ResPartner(models.Model):
                 "name": line.outcome_id.name,
                 "score": line.score if line.is_scored else None,
                 "provisional": line.is_provisional,
+                "not_sat": not line.is_scored and line.grade_session_id.round == SECOND_SITTING,
                 # Passed in an earlier round of the same subject: carried over, not re-evaluated.
                 "carried": line.is_locked,
                 # Failed in an earlier round and not evaluated again: the same grade (issue #879).
@@ -85,7 +88,7 @@ class ResPartner(models.Model):
             elif line.internal_is_scored:
                 status, score = "provisional", line.internal_score
             else:
-                status, score = "pending", None
+                status, score = "not_sat" if session.round == SECOND_SITTING else "pending", None
             rounds[session.round].append({
                 "code": line.subject_id.code,
                 "name": line.subject_id.name,

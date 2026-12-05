@@ -7,7 +7,9 @@ import { useSetupAction } from "@web/search/action_hook";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
-import { compareAcronyms, formatGradeInput, parseGradeInput, pendingGradeLabel } from "./grade_input";
+import {
+    compareAcronyms, formatGradeInput, missingGradeLabel, parseGradeInput, SECOND_SITTING,
+} from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
 
@@ -181,6 +183,7 @@ export class GradeTutorMatrix extends Component {
                     final_score: sl.final_score,
                     has_final: sl.has_final,
                     is_convalidated: sl.is_convalidated,
+                    second_sitting: sl.round === SECOND_SITTING,
                 },
             });
         }
@@ -387,7 +390,7 @@ export class GradeTutorMatrix extends Component {
             return "";
         }
         if (this._isPendingCell(row, col)) {
-            return pendingGradeLabel();
+            return missingGradeLabel(col.kind !== "external" && row.model.second_sitting);
         }
         return formatGradeInput(score, is_scored, is_provisional);
     }
@@ -466,7 +469,7 @@ export class GradeTutorMatrix extends Component {
             return this.formatScore(b.internal_score);
         }
         if (this._isPendingCentre(row)) {
-            return pendingGradeLabel();
+            return missingGradeLabel(row.model.second_sitting);
         }
         return row.model.internal_is_scored
             ? this.formatScore(row.model.internal_score) + this.provisionalMark(row)
@@ -506,7 +509,8 @@ export class GradeTutorMatrix extends Component {
                 : _t("CV");
         }
         if (this._isPendingFinal(row)) {
-            return pendingGradeLabel();
+            // With a centre grade, only the work placement is missing: that one is pending.
+            return missingGradeLabel(row.model.second_sitting && !row.model.internal_is_scored);
         }
         return row.model.has_final ? this.formatScore(row.model.final_score) + this.provisionalMark(row) : "";
     }

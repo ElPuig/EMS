@@ -90,6 +90,8 @@ Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5
 
 Mientras un RA no tiene nota, su casilla dice **Pendiente**, igual que la de **Empresa** en los módulos con peso de prácticas. Las columnas **Centro** y **Final** también dicen **Pendiente** mientras la nota no se puede calcular. Para escribirla, hazlo como siempre; si la borras, vuelve a quedar pendiente.
 
+**En la segunda convocatoria** un RA sin nota no está pendiente: la casilla dice **No presentado**. El módulo queda suspendido, con la media ponderada de las notas que hay y un máximo de 4. Si no hay ninguna nota, **Centro** y **Final** también dicen **No presentado**. No hace falta que escribas nada a quien no se presenta.
+
 ---
 
 ## Las columnas de nota del módulo
@@ -136,7 +138,7 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 
 Se marca **todo el RA**: marca **Orientativa** en la cabecera de la columna. Todas las notas de ese RA pasan a ser orientativas, también las que pongas después y las que vengan de una reclamación, de la importación oficial o de alumnado añadido más tarde, mientras la casilla esté marcada. Desmárcala para volver a tener notas definitivas. No se puede marcar una sola nota.
 
-La ayuda que hay encima de la cuadrícula lo recuerda. La casilla solo aparece cuando la evaluación permite notas orientativas, que es la opción por defecto; la jefatura de estudios lo decide para toda la evaluación de un grupo. Un alumno con alguna nota orientativa en un módulo pasa también a la segunda convocatoria de ese módulo.
+La ayuda que hay encima de la cuadrícula lo recuerda. La casilla solo aparece cuando la evaluación permite notas orientativas, que es la opción por defecto; la jefatura de estudios lo decide para toda la evaluación de un grupo. Un alumno con alguna nota orientativa en un módulo pasa también a la siguiente convocatoria de ese módulo.
 
 ![La casilla «Orientativa» marcada en el RA3 (1) y la ayuda encima de la cuadrícula (2)](../../assets/teachers/teachers-08-provisional.png)
 

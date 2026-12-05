@@ -90,6 +90,8 @@ Outcomes **failed** (below 5) or with an **orientative** grade in an earlier eva
 
 While a learning outcome has no grade, its cell reads **Pending**, and so does the **External** cell of a module with a work-placement weight. The **Internal** and **Final** columns also read **Pending** while the grade cannot be computed. Type the grade as usual; if you delete it, the cell is pending again.
 
+**In the second sitting** an outcome without a grade is not pending: its cell reads **Did not sit**. The module is failed, with the weighted average of the grades there are, 4 at most. With no grade at all, **Internal** and **Final** read **Did not sit** too. There is nothing to type for a student who does not sit.
+
 ---
 
 ## The subject-grade columns
@@ -136,7 +138,7 @@ At the **foot of the grid**, under each outcome column, **External**, **Internal
 
 It is marked for the **whole outcome**: tick **Orientative** in the column header. Every grade of that outcome becomes orientative, also those you enter later and those coming from a claim, the official import or students added afterwards, while the box stays ticked. Untick it to have final grades again. A single grade cannot be marked.
 
-The hint above the grid reminds you of it. The box only appears when the evaluation allows orientative grades, which is the default; the Head of Studies decides it for a group's whole evaluation. A student with any orientative grade in a module also sits that module's second sitting.
+The hint above the grid reminds you of it. The box only appears when the evaluation allows orientative grades, which is the default; the Head of Studies decides it for a group's whole evaluation. A student with any orientative grade in a module also goes on to that module's next sitting.
 
 ![The "Orientative" box ticked on RA3 (1) and the hint above the grid (2)](../../assets/teachers/teachers-08-provisional.png)
 

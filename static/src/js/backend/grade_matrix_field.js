@@ -7,7 +7,9 @@ import { useSetupAction } from "@web/search/action_hook";
 import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
-import { compareAcronyms, formatGradeInput, parseGradeInput, pendingGradeLabel } from "./grade_input";
+import {
+    compareAcronyms, formatGradeInput, missingGradeLabel, parseGradeInput, SECOND_SITTING,
+} from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
@@ -371,6 +373,10 @@ export class GradeMatrixField extends Component {
     }
 
     // RA / external cells (from the buffer).
+    get isSecondSitting() {
+        return this.props.record.data.round === SECOND_SITTING;
+    }
+
     // A grade still to be entered (issue #934): an outcome's, or the work placement's when it has a
     // weight; not a convalidated subject's.
     _isPendingCell(row, col) {
@@ -380,7 +386,7 @@ export class GradeMatrixField extends Component {
 
     cellValue(row, col) {
         if (this._isPendingCell(row, col)) {
-            return pendingGradeLabel();
+            return missingGradeLabel(!col.isExternal && this.isSecondSitting);
         }
         const { score, is_scored, is_provisional } = this._cellGet(row, col);
         return formatGradeInput(score, is_scored, is_provisional);
@@ -456,7 +462,7 @@ export class GradeMatrixField extends Component {
         }
         return row.subject && row.subject.data.internal_is_scored
             ? this.formatScore(row.subject.data.internal_score) + this.provisionalMark(row)
-            : this._isPendingCentre(row) ? pendingGradeLabel() : "";
+            : this._isPendingCentre(row) ? missingGradeLabel(this.isSecondSitting) : "";
     }
 
     // A centre or final grade that cannot be computed yet (issue #934); a convalidated subject
@@ -503,7 +509,8 @@ export class GradeMatrixField extends Component {
                 : _t("CV");
         }
         if (this._isPendingFinal(row)) {
-            return pendingGradeLabel();
+            // With a centre grade, only the work placement is missing: that one is pending.
+            return missingGradeLabel(this.isSecondSitting && !row.subject.data.internal_is_scored);
         }
         return this.hasFinal(row) ? this.formatScore(row.subject.data.final_score) + this.provisionalMark(row) : "";
     }

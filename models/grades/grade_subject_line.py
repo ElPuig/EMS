@@ -4,6 +4,7 @@ from collections import defaultdict
 
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
+from .grade_session import SECOND_SITTING
 
 
 class EmsGradeSubjectLine(models.Model):
@@ -63,6 +64,7 @@ class EmsGradeSubjectLine(models.Model):
         "grade_session_id.grade_outcome_line_ids.score",
         "grade_session_id.grade_outcome_line_ids.is_scored",
         "grade_session_id.grade_outcome_line_ids.ponderation",
+        "grade_session_id.round",
     )
     def _compute_internal_score(self):
         # Computed-but-writable: computed from the outcomes unless the teacher overrides it, in which case
@@ -71,9 +73,13 @@ class EmsGradeSubjectLine(models.Model):
         for subject_line in self:
             if subject_line.is_overridden:
                 continue
-            scored = outcomes[subject_line._ems_outcome_key()].filtered("is_scored")
-            subject_line.internal_score = self._internal_from_outcomes(
-                [(line.score, line.ponderation) for line in scored])
+            lines = outcomes[subject_line._ems_outcome_key()]
+            scored = lines.filtered("is_scored")
+            internal = self._internal_from_outcomes([(line.score, line.ponderation) for line in scored])
+            # An outcome not sat in the second sitting fails the module (issue #934).
+            if subject_line.grade_session_id.round == SECOND_SITTING and lines - scored:
+                internal = min(internal, 4)
+            subject_line.internal_score = internal
 
     @api.model
     def _internal_from_outcomes(self, scored_outcomes):
@@ -132,6 +138,7 @@ class EmsGradeSubjectLine(models.Model):
         "is_overridden",
         "is_convalidated",
         "grade_session_id.grade_outcome_line_ids.is_scored",
+        "grade_session_id.round",
     )
     def _compute_internal_is_complete(self):
         # Kept apart from _compute_internal_score for the same reason as _compute_internal_is_scored: the
@@ -142,7 +149,9 @@ class EmsGradeSubjectLine(models.Model):
                 subject_line.internal_is_complete = True
                 continue
             lines = outcomes[subject_line._ems_outcome_key()]
-            subject_line.internal_is_complete = bool(lines) and all(line.is_scored for line in lines)
+            # In the second sitting a blank outcome is one not sat, nothing left to evaluate (#934).
+            subject_line.internal_is_complete = bool(lines) and (
+                subject_line.grade_session_id.round == SECOND_SITTING or all(line.is_scored for line in lines))
 
     @api.depends(
         "is_overridden",

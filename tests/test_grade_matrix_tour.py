@@ -111,6 +111,18 @@ class TestGradeMatrixTour(HttpCase):
         }).fill_students()
         self.start_tour("/odoo", "ems_grade_matrix_ra_order", login="admin")
 
+    def test_grade_matrix_second_sitting_tour(self):
+        self.grade_session.action_archive()
+        self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4',
+            'teacher_id': self.teacher_employee.id,
+        }).fill_students()
+        user = create_role_user(self, 'teacher', 'tour_teacher_second_sitting')
+        employee = create_role_employee(self, user)
+        self.env['ems.teaching'].create({
+            'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        self.start_tour("/odoo", "ems_grade_matrix_second_sitting", login="tour_teacher_second_sitting")
+
     def _prepare_stats(self):
         """Four students: one passing both outcomes, one failing RA1 (RA2 is a provisional column), one
         convalidated and one not evaluated yet; graded by a teacher of the subject."""

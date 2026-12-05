@@ -250,6 +250,10 @@ Learning outcomes are always listed RA1, RA2 … RA10: both grids compare their 
 
 The history never shows a 0 nobody gave: the views hide the cell of an outcome's round or resolved grade that is not scored (`round*_is_scored`, `final_is_scored`), the grade review's previous grade likewise, and the centre grade of a module with nothing graded (`has_internal_grade`).
 
+### An outcome not sat in the second sitting (issue #934)
+
+In a second sitting session (`round == SECOND_SITTING`) failed outcomes start blank (issue #881), and a blank one is **not sat**, never pending: `internal_is_complete` is true, and with any blank the centre grade is capped at 4, so the module gets a failing, definitive final grade. With nothing graded there is no centre or final grade. Grids, portal and PDF read **Did not sit** (`missingGradeLabel()`, `grade_input.js`); a work placement still to be graded stays **Pending**. Reporting NP to Esfera and not using up the sitting are issue #936.
+
 ### A grade still to be entered (issue #934)
 
 While a learning outcome has no grade, both grids, the portal and the grades' PDF read **Pending**, as the portal already did for a module without a grade. The grids share the label (`pendingGradeLabel()`, `grade_input.js`) and mark the cell `o_grade_cell_pending`; the grids do the same in the External cell of a module with a work-placement weight (the portal has no such column) and in the Internal and Final cells while there is no grade to compute; a convalidated subject, a placement without weight and a cell the subject does not have stay empty, and the cell's edit box opens empty. The academic record is not an evaluation in progress and keeps its own display.

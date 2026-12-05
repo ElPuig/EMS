@@ -27,9 +27,12 @@ export function formatGradeInput(score, isScored, isProvisional) {
     return isProvisional ? `${score}*` : String(score);
 }
 
-// What both grids show in a grade cell (outcome, placement, centre, final) with no grade (issue #934).
-export function pendingGradeLabel() {
-    return _t("Pending");
+export const SECOND_SITTING = "4";
+
+// What both grids show in a grade cell with no grade (issue #934): still pending, or, for an outcome
+// of the second sitting and the grades that come from it, not sat.
+export function missingGradeLabel(didNotSit = false) {
+    return didNotSit ? _t("Did not sit") : _t("Pending");
 }
 
 // Learning outcomes' acronyms in natural order, RA2 before RA10 (issue #934).

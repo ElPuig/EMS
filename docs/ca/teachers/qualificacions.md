@@ -90,6 +90,8 @@ Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5
 
 Mentre un RA no té nota, la seva casella diu **Pendent**, igual que la d'**Empresa** en els mòduls amb pes d'estada. Les columnes **Centre** i **Final** també diuen **Pendent** mentre la nota no es pot calcular. Per escriure-la, fes-ho com sempre; si l'esborres, torna a quedar pendent.
 
+**A la segona convocatòria** un RA sense nota no és pendent: la casella diu **No presentat**. El mòdul queda suspès, amb la mitjana ponderada de les notes que hi ha i un màxim de 4. Si no hi ha cap nota, **Centre** i **Final** també diuen **No presentat**. No cal que escriguis res a qui no s'hi presenta.
+
 ---
 
 ## Les columnes de nota del mòdul
@@ -136,7 +138,7 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 
 Es marca **tot el RA**: marca **Orientativa** a la capçalera de la columna. Totes les notes d'aquest RA passen a ser orientatives, també les que posis després i les que vinguin d'una reclamació, de la importació oficial o d'alumnes afegits més tard, mentre la casella estigui marcada. Desmarca-la per tornar a tenir notes definitives. No es pot marcar una sola nota.
 
-L'ajuda que hi ha a sobre de la graella ho recorda. La casella només apareix quan l'avaluació permet notes orientatives, que és l'opció per defecte; el cap d'estudis ho decideix per a tota l'avaluació d'un grup. Un alumne amb alguna nota orientativa en un mòdul passa també a la segona convocatòria d'aquell mòdul.
+L'ajuda que hi ha a sobre de la graella ho recorda. La casella només apareix quan l'avaluació permet notes orientatives, que és l'opció per defecte; el cap d'estudis ho decideix per a tota l'avaluació d'un grup. Un alumne amb alguna nota orientativa en un mòdul passa també a la següent convocatòria d'aquell mòdul.
 
 ![La casella «Orientativa» marcada al RA3 (1) i l'ajuda de sobre la graella (2)](../../assets/teachers/teachers-08-provisional.png)
 

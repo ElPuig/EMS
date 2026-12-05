@@ -127,6 +127,23 @@ registry.category("web_tour.tours").add("ems_grade_matrix_ra_order", {
     ],
 });
 
+// Issue #934: in the second sitting a blank outcome reads "Did not sit", never "Pending".
+registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child:has(td.o_grade_matrix_final.o_grade_cell_pending:contains('Did not sit')) td.o_grade_matrix_cell.o_grade_cell_pending:contains('Did not sit')",
+            content: "Neither the outcomes nor the final grade are pending",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
+            content: "The work placement still is",
+        },
+    ],
+});
+
 // Issue #919: the counts at the foot of the grid. Selected by data attributes, never by label.
 function stat(row, col, text) {
     return {

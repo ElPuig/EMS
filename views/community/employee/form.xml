@@ -248,12 +248,15 @@
 
                 <field name="job_title" position="replace">
                     <!-- Issue #815: a PAS member's job position is their department's, set on the department. -->
-                    <field name="job_id" placeholder="Job Position" invisible="employee_type == 'asp'"/>
+                    <field name="job_id" placeholder="Job Position" invisible="employee_type == 'asp'"
+                           context="{'default_employee_type': employee_type}"/>
                 </field>
 
                 <!-- The native one, in the work information block (the one above is ours, under the name). -->
                 <xpath expr="(//field[@name='job_id'])[2]" position="attributes">
                     <attribute name="invisible">employee_type == 'asp'</attribute>
+                    <!-- A position created from the dropdown takes this employee's type (issue #832). -->
+                    <attribute name="context">{'default_employee_type': employee_type}</attribute>
                 </xpath>
 
                 <field name="category_ids" position="replace">

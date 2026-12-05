@@ -39,7 +39,7 @@ sequenceDiagram
         Q->>EMP: work_email = chosen address
         Q->>U: _ems_create_user(google_id)
         Note over U: login/email = work_email<br/>groups: internal (+ Teacher if teacher)<br/>oauth_uid = google_id, provider = Google
-        U-->>EMP: user_id linked + _sync_security_groups()
+        U-->>EMP: user_id linked (write() syncs the security groups)
         Q->>EMP: _gw_deliver_credentials() (PDF + welcome mail)
     end
 ```
@@ -65,10 +65,8 @@ Idempotent; everything runs `sudo()` (callers are queue jobs or buttons limited 
 5. `user._ems_link_google_signin(google_id)` (`res.users`, `models/shared/google_signin.py`,
    shared with the student portal sign-in) sets `oauth_uid` + `oauth_provider_id`
    when the id is known and not taken by another user (auth_oauth unique constraint).
-6. Link `employee.user_id`, call `_sync_security_groups()` so role/job-mapped
-   groups apply immediately (the `write()` trigger only fires on
-   `role_ids`/`job_id`/`tutorship_ids`), and post a chatter summary
-   (created/re-linked + whether Google sign-in was pre-linked).
+6. Link `employee.user_id` (that `write()` applies the role/job-mapped groups) and
+   post a chatter summary (created/re-linked + whether Google sign-in was pre-linked).
 
 Call sites inside `_gw_create_account()`:
 

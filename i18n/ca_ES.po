@@ -60229,3 +60229,8 @@ msgstr "Segona convocatòria sense cap resultat d'aprenentatge avaluat: la nota 
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Did not sit</span>"
 msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">No presentat</span>"
+
+#. module: ems
+#: model:hr.job,name:ems.job_social_integrator
+msgid "Social integrator"
+msgstr "Integrador/a social"

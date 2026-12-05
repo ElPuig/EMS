@@ -87,9 +87,20 @@ La cuenta de usuario del profesor se actualiza de inmediato: se concede el grupo
 
 ---
 
+## Categorías profesionales
+
+En **Comunidad educativa → Configuración → Recursos humanos → Categorías profesionales** está el catálogo de categorías. Pueden mantenerlo quienes gestionan empleados.
+
+![Formulario de una categoría profesional](../../assets/admin/job-position-form.png)
+
+- **Tipo de empleado** (obligatorio): profesorado o PAS. Cada categoría solo se ofrece en las fichas de su tipo. Si crea una desde el desplegable de una ficha o de un departamento, el tipo ya viene relleno.
+- **Grupo de seguridad**: solo lo ven y lo cambian los administradores. Quien tiene la categoría recibe ese permiso, y lo pierde al dejarla. Si cambia el grupo de una categoría, se actualizan todas las personas que la tienen.
+
+Las categorías **Secretaría** e **Integrador/a social** ya llevan su grupo. El **Integrador/a social** (TIS) da el mismo acceso que tiene el equipo de orientación: no hace falta añadir ningún permiso a mano.
+
 ## Categoría profesional de un departamento (PAS)
 
-En el formulario de un departamento PAS (**Empleados → Departamentos**), elija su **Categoría profesional** (solo pueden quienes gestionan empleados) (p. ej. Secretaría para Secretariat). Todo el personal PAS del departamento la adopta y no se muestra en la ficha del empleado. Si cambia la categoría del departamento, o mueve a un empleado a otro departamento, se actualiza. La categoría sigue concediendo su grupo de seguridad (p. ej. Secretaría). El listado de departamentos muestra el gestor que se aplica, también el que el departamento comparte con su padre.
+En el formulario de un departamento PAS (**Empleados → Departamentos**), elija su **Categoría profesional** (solo pueden quienes gestionan empleados) (p. ej. Secretaría para Secretariat). Todo el personal PAS del departamento la adopta y no se muestra en la ficha del empleado. Si cambia la categoría del departamento, o mueve a un empleado a otro departamento, se actualiza. Si lo mueve a un departamento sin categoría (o lo saca del departamento), pierde la que le había dado el anterior y el permiso que concedía. La categoría sigue concediendo su grupo de seguridad (p. ej. Secretaría). El listado de departamentos muestra el gestor que se aplica, también el que el departamento comparte con su padre.
 
 ## Quitar un rol
 

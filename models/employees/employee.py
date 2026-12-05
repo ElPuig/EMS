@@ -675,7 +675,8 @@ class ems_employee_base(models.AbstractModel):
     def _ems_role_job_groups(self):
         """Security groups granted by this employee's current roles and job position."""
         self.ensure_one()
-        groups = self.role_ids.group_id | self.job_id.group_id
+        # sudo: a position's group is only readable by administrators, whoever syncs it.
+        groups = self.role_ids.group_id | self.sudo().job_id.group_id
         # Issue #899: a role grants a single group, and the Secretary also manages the staff's
         # schedules, which the secretariat staff holding 'group_secretary' must not.
         if self.env.ref('ems.role_secretary', raise_if_not_found=False) in self.role_ids:
@@ -694,16 +695,24 @@ class ems_employee_base(models.AbstractModel):
         data/custom/hr.department.csv (issue #510). Archived employees are synced too: a departed
         teacher's tutorship is usually cleared after archiving them."""
         previous_groups = previous_groups or {}
+        # Users needing the same change are written together: a position's group can change for
+        # more than a hundred holders at once.
+        changes = defaultdict(lambda: self.env['res.users'].sudo())
+        synced = []
         for employee in self.sudo().with_context(active_test=False):
             user = employee.user_id
             if not user:
                 continue
             should_have = employee._ems_role_job_groups()
             lost = previous_groups.get(employee.id, self.env['res.groups']) - should_have
-            commands = [(4, group.id) for group in should_have - user.groups_id]
-            commands += [(3, group.id) for group in lost & user.groups_id]
+            commands = tuple((4, group.id) for group in should_have - user.groups_id)
+            commands += tuple((3, group.id) for group in lost & user.groups_id)
             if commands:
-                user.write({'groups_id': commands})
+                changes[commands] |= user
+            synced.append((employee, should_have))
+        for commands, users in changes.items():
+            users.write({'groups_id': list(commands)})
+        for employee, should_have in synced:
             self._sync_secretary_home_action(employee, should_have)
 
     def _sync_secretary_home_action(self, sudo_employee, should_have):
@@ -727,15 +736,28 @@ class ems_employee_base(models.AbstractModel):
             # NOTE: I don't know why, but unlink (3, ID) does not arrive when unlinked from '_onchange_role_ids' (I tried everything!!!), but a remove... (2, ID)
             for command in vals["tutorship_ids"]:
                 if command[0] == 2: command[0] = 3
-        sync_groups = {'role_ids', 'tutorship_ids', 'job_id'} & vals.keys()
+        sync_groups = {'role_ids', 'tutorship_ids', 'job_id', 'user_id'} & vals.keys()
         previous_groups = {employee.id: employee._ems_role_job_groups() for employee in self} if sync_groups else {}
+        # Issue #815: the ASP staff's job position is their department's.
+        moving = 'department_id' in vals and 'job_id' not in vals
+        inherited = self._ems_with_inherited_job(vals['department_id']) if moving else self.browse()
         res = super(ems_employee_base, self).write(vals)
         if sync_groups:
             self._sync_security_groups(previous_groups)
-        if 'department_id' in vals and 'job_id' not in vals:
-            # Issue #815: the ASP staff's job position is their department's.
+        if moving:
             self.filtered(lambda employee: employee.employee_type == 'asp').department_id._apply_job_to_members()
+            # Issue #832: the job taken from the old department (and its security group) does not
+            # follow the employee to a department without one.
+            inherited.filtered(lambda employee: not employee.sudo().department_id.job_id).write({'job_id': False})
         return res
+
+    def _ems_with_inherited_job(self, new_department_id):
+        """The ASP staff among these who are leaving a department whose job position they hold."""
+        # sudo only to compare: the department's job is restricted to employee managers.
+        return self.browse(self.sudo().filtered(
+            lambda employee: employee.employee_type == 'asp' and employee.job_id
+            and employee.job_id == employee.department_id.job_id
+            and employee.department_id.id != new_department_id).ids)
                         
     @api.model
     def _get_employee_working_now(self):
@@ -1027,6 +1049,8 @@ class ems_employee(models.AbstractModel):
             if vals.get('schedule_import_code') and not vals.get('name'):
                 vals['name'] = vals['schedule_import_code']
         employees = super().create(vals_list)
+        # A user linked from the start gets what the roles and job position given here grant.
+        employees.filtered('user_id')._sync_security_groups()
         employees.filtered(lambda employee: employee.employee_type == 'asp' and not employee.job_id).department_id._apply_job_to_members()
         # NOTE: every teacher gets their OWN calendar, always — 'resource_calendar_id' arrives
         # already pre-filled by resource.mixin's client-side default (the company's shared

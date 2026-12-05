@@ -87,9 +87,20 @@ El compte d'usuari del professor s'actualitza immediatament: es concedeix el gru
 
 ---
 
+## Categories professionals
+
+A **Comunitat Educativa → Configuració → Recursos humans → Categories professionals** hi ha el catàleg de categories. El poden mantenir els qui gestionen empleats.
+
+![Formulari d'una categoria professional](../../assets/admin/job-position-form.png)
+
+- **Tipus d'empleat** (obligatori): professorat o PAS. Cada categoria només s'ofereix a les fitxes del seu tipus. Si en creeu una des del desplegable d'una fitxa o d'un departament, el tipus ja ve emplenat.
+- **Grup de seguretat**: només el veuen i el canvien els administradors. Qui té la categoria rep aquest permís, i el perd en deixar-la. Si canvieu el grup d'una categoria, s'actualitzen totes les persones que la tenen.
+
+Les categories **Secretaria** i **Integrador/a social** ja porten el seu grup. L'**Integrador/a social** (TIS) dona el mateix accés que té l'equip d'orientació: no cal afegir cap permís a mà.
+
 ## Categoria professional d'un departament (PAS)
 
-Al formulari d'un departament PAS (**Empleats → Departaments**), trieu-ne la **Categoria professional** (només ho poden fer qui gestiona empleats) (p. ex. Secretaria per a Secretariat). Tot el personal PAS del departament l'adopta i no es mostra a la fitxa de l'empleat. Si canvieu la categoria professional del departament, o moveu un empleat a un altre departament, s'actualitza. La categoria professional continua concedint el seu grup de seguretat (p. ex. Secretaria). El llistat de departaments mostra el gestor que s'aplica, també el que el departament comparteix amb el seu pare.
+Al formulari d'un departament PAS (**Empleats → Departaments**), trieu-ne la **Categoria professional** (només ho poden fer qui gestiona empleats) (p. ex. Secretaria per a Secretariat). Tot el personal PAS del departament l'adopta i no es mostra a la fitxa de l'empleat. Si canvieu la categoria professional del departament, o moveu un empleat a un altre departament, s'actualitza. Si el moveu a un departament sense categoria (o el traieu del departament), perd la que li havia donat l'anterior i el permís que concedia. La categoria professional continua concedint el seu grup de seguretat (p. ex. Secretaria). El llistat de departaments mostra el gestor que s'aplica, també el que el departament comparteix amb el seu pare.
 
 ## Treure un rol
 

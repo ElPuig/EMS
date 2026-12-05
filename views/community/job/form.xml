@@ -2,21 +2,19 @@
     <data>
         <record model="ir.ui.view" id="view_job_form">
             <field name="name">ems.job.form</field>
-            <field name="model">hr.job</field>            
-            <field name="inherit_id" ref="hr.view_hr_job_form"/> 
-            <field name="arch" type="xml">                                                      
-                <xpath expr="//group[@name='recruitment2']" position="attributes">
-                    <attribute name="invisible">1</attribute>
-                </xpath>                     
-
-                <field name="contract_type_id" position="attributes">
-                    <attribute name="invisible">1</attribute>                  
-                </field>
-
-                <field name="department_id" position="replace">
-                    <field name="employee_type" />               
-                </field>
-            </field>		      
-        </record>   
+            <field name="model">hr.job</field>
+            <field name="inherit_id" ref="hr.view_hr_job_form"/>
+            <field name="arch" type="xml">
+                <!-- Odoo's own fields live in the "Recruitment" page, which is hidden. -->
+                <xpath expr="//div[hasclass('oe_title')]" position="after">
+                    <group>
+                        <group name="ems_job">
+                            <field name="employee_type" required="1"/>
+                            <field name="group_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                </xpath>
+            </field>
+        </record>
     </data>
 </odoo>

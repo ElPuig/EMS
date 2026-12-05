@@ -268,6 +268,9 @@ Both writes from the screen on a class the user does not teach go through
 | Any other teacher | Only lines of a session dated today (company's day), with `sudo()` |
 | Anyone else | `AccessError` |
 
+Not done with an `ir.rule`: a rule cannot limit which fields are written, so letting every teacher
+write today's lines would also open `student_id` or the session through a plain ORM `write()`.
+
 The second row matters for a covered class the guard started: it is theirs from then on, although
 the client still writes it through the guard path.
 

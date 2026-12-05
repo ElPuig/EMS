@@ -5,7 +5,7 @@ from unittest.mock import patch
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase
 
-from .common import create_role_employee, create_role_user, mock_outgoing_email
+from .common import create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email
 
 
 @tagged('post_install', '-at_install')
@@ -51,6 +51,23 @@ class TestQualityMinuteTour(HttpCase):
             'name': 'Annex.pdf', 'raw': b'%PDF-1.4', 'mimetype': 'application/pdf', 'res_model': 'ems.minute', 'res_id': minute.id})
         minute.action_start_meeting()
         self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_minute_read_only", login="minute.reader@example.com")
+
+    def test_previous_minute_the_writer_cannot_read_tour(self):
+        """Issue #912: a teacher writing a minute whose previous one they cannot read sees which one
+        it is, with no button to a PDF they could not open."""
+        writer, other = (
+            create_role_employee(self, create_role_user(self, 'teacher', f'minute.previous.{key}@example.com', name=f'Previous Tour {key}'))
+            for key in ('writer', 'other'))
+        scope = {'type_id': self.env.ref('__import__.minute_type_teaching_team').id,
+                 'group_id': create_level_study_group(self, 'MPT')[2].id, 'approver_employee_id': other.id}
+        previous = self.env['ems.minute'].create({
+            **scope, 'redactor_employee_id': other.id, 'attendee_ids': [(6, 0, other.ids)]})
+        minute = self.env['ems.minute'].create({
+            **scope, 'redactor_employee_id': writer.id, 'attendee_ids': [(6, 0, writer.ids)]})
+        self.assertEqual(minute.previous_minute_id, previous)
+        url = f"/odoo/action-ems.action_minute/{minute.id}"
+        self.start_tour(url, "ems_minute_previous_unreadable", login="minute.previous.writer@example.com")
+        self.start_tour(url, "ems_minute_previous_readable", login="minute.previous.other@example.com")
 
     def test_attendance_lists_exclude_each_other_tour(self):
         alpha, beta = (

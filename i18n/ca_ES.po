@@ -59321,6 +59321,11 @@ msgid "Mark who facilitates the team among its members before sending the minute
 msgstr "Cal indicar qui és el facilitador de l'equip entre els seus membres abans d'enviar l'acta a aprovar."
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__can_open_previous
+msgid "Can open the previous minute"
+msgstr "Pot obrir l'acta anterior"
+
+#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__absorbable_reservation_ids
 msgid "Own reservations of the room"
 msgstr "Reserves pròpies de la sala"

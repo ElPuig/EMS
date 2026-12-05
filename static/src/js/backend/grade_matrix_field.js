@@ -456,7 +456,18 @@ export class GradeMatrixField extends Component {
         }
         return row.subject && row.subject.data.internal_is_scored
             ? this.formatScore(row.subject.data.internal_score) + this.provisionalMark(row)
-            : "";
+            : this._isPendingCentre(row) ? pendingGradeLabel() : "";
+    }
+
+    // A centre or final grade that cannot be computed yet (issue #934); a convalidated subject
+    // has its own display.
+    _isPendingCentre(row) {
+        return !!row.subject && !row.subject.data.is_convalidated && !this.isOverridden(row)
+            && !row.subject.data.internal_is_scored;
+    }
+
+    _isPendingFinal(row) {
+        return !!row.subject && !row.subject.data.is_convalidated && !this.hasFinal(row);
     }
 
     internalCellClass(row) {
@@ -466,6 +477,9 @@ export class GradeMatrixField extends Component {
         let cls = this.staleClass();
         if (this.isProvisional(row)) {
             cls += " o_grade_matrix_provisional";
+        }
+        if (this._isPendingCentre(row)) {
+            cls += " o_grade_cell_pending";
         }
         return cls;
     }
@@ -488,6 +502,9 @@ export class GradeMatrixField extends Component {
                 ? `${this.formatScore(row.subject.data.final_score)} ${_t("CV")}`
                 : _t("CV");
         }
+        if (this._isPendingFinal(row)) {
+            return pendingGradeLabel();
+        }
         return this.hasFinal(row) ? this.formatScore(row.subject.data.final_score) + this.provisionalMark(row) : "";
     }
 
@@ -498,6 +515,9 @@ export class GradeMatrixField extends Component {
         }
         if (this.dirty.value) {
             cls += " o_grade_cell_stale";
+        }
+        if (this._isPendingFinal(row)) {
+            cls += " o_grade_cell_pending";
         }
         return cls;
     }
@@ -592,8 +612,10 @@ export class GradeMatrixField extends Component {
                 count: this._countColumn(rows, (row) => this._columnStatus(row, col)),
             };
         });
+        if (this.canOverride) {
+            columns.push({ ...blank("override"), className: "o_grade_matrix_sep" });
+        }
         columns.push(
-            { ...blank("override"), className: "o_grade_matrix_sep" },
             { key: "internal", className: this.staleClass(), count: this._countColumn(rows, (row) => this._internalStatus(row)) },
             { key: "final", className: this.staleClass(), count: this._countColumn(rows, (row) => this._finalStatus(row)) },
             blank("notes"),

@@ -465,9 +465,22 @@ export class GradeTutorMatrix extends Component {
         if (b && b.is_overridden) {
             return this.formatScore(b.internal_score);
         }
+        if (this._isPendingCentre(row)) {
+            return pendingGradeLabel();
+        }
         return row.model.internal_is_scored
             ? this.formatScore(row.model.internal_score) + this.provisionalMark(row)
             : "";
+    }
+
+    // A centre or final grade that cannot be computed yet (issue #934); a convalidated subject
+    // has its own display.
+    _isPendingCentre(row) {
+        return !row.model.is_convalidated && !this.isOverridden(row) && !row.model.internal_is_scored;
+    }
+
+    _isPendingFinal(row) {
+        return !row.model.is_convalidated && !row.model.has_final;
     }
 
     internalCellClass(row) {
@@ -477,6 +490,9 @@ export class GradeTutorMatrix extends Component {
         let cls = this.staleClass();
         if (this.isProvisional(row)) {
             cls += " o_grade_matrix_provisional";
+        }
+        if (this._isPendingCentre(row)) {
+            cls += " o_grade_cell_pending";
         }
         return cls;
     }
@@ -488,6 +504,9 @@ export class GradeTutorMatrix extends Component {
             return row.model.final_score
                 ? `${this.formatScore(row.model.final_score)} ${_t("CV")}`
                 : _t("CV");
+        }
+        if (this._isPendingFinal(row)) {
+            return pendingGradeLabel();
         }
         return row.model.has_final ? this.formatScore(row.model.final_score) + this.provisionalMark(row) : "";
     }
@@ -503,6 +522,9 @@ export class GradeTutorMatrix extends Component {
         }
         if (this.dirty.value) {
             cls += " o_grade_cell_stale";
+        }
+        if (this._isPendingFinal(row)) {
+            cls += " o_grade_cell_pending";
         }
         return cls;
     }

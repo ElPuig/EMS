@@ -152,6 +152,11 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         stat("pending", "RA1", "1"),
         stat("convalidated", "RA1", "1"),
         stat("total", "RA1", "4"),
+        // Without the override column, the foot has no cell for it either (it shifted the figures).
+        {
+            trigger: ".o_grade_matrix tfoot tr[data-stat='total']:not(:has(td[data-col='override']))",
+            content: "The foot's columns match the grid's",
+        },
         stat("passed", "RA2", "2 \\(100%\\)"),
         stat("failed", "RA2", "0 \\(0%\\)"),
         stat("provisional", "RA2", "2"),
@@ -176,6 +181,10 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         {
             trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
             content: "Gamma's work placement is pending",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(4):has(td.o_grade_matrix_subject.o_grade_cell_pending:contains('Pending')) td.o_grade_matrix_final.o_grade_cell_pending:contains('Pending')",
+            content: "And the centre and final grades that cannot be computed yet",
         },
         // Gamma is the last row by surname: the outcome's counts follow what is typed.
         editGradeMatrixCell(".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_cell", "2"),

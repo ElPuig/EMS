@@ -88,7 +88,7 @@ Outcomes **failed** (below 5) or with an **orientative** grade in an earlier eva
 
 ![Outcome locked with the padlock for passed in an earlier round](../../assets/teachers/teachers-04-ra-bloquejat.png)
 
-While a learning outcome has no grade, its cell reads **Pending**, and so does the **External** cell of a module with a work-placement weight. Type the grade as usual; if you delete it, the cell is pending again.
+While a learning outcome has no grade, its cell reads **Pending**, and so does the **External** cell of a module with a work-placement weight. The **Internal** and **Final** columns also read **Pending** while the grade cannot be computed. Type the grade as usual; if you delete it, the cell is pending again.
 
 ---
 

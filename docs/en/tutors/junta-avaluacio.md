@@ -113,7 +113,7 @@ The changes are stored in a **local draft** and are not saved until you press **
 ## How the grade is computed
 
 - **Internal grade:** weighted average of the **evaluated** outcomes according to their weights (0–10). If any is missing, it is **orientative**; if any evaluated outcome is failed, it is **capped at 4**.
-- **Outcome or work placement without a grade:** its cell reads **Pending** until one is typed (the placement's, only in modules with a work-placement weight).
+- **Outcome or work placement without a grade:** its cell reads **Pending** until one is typed (the placement's, only in modules with a work-placement weight). **Internal** and **Final** also read **Pending** while they cannot be computed.
 - **Work-placement grade:** informed in the **External** column.
 - **Final grade:** combines the internal and external grades according to the planning percentages. To pass, **both parts must be passed**; if one is failed, the final grade is capped at 4.
 - **CV** (after the grade): the subject is convalidated for the student. It counts as passed with the convalidation's grade and needs no grades. **CV** alone: convalidated without a grade, passed but not counted towards the average. When a convalidation is completed, you get a notice (in Odoo's inbox or by email) with the convalidated subjects, for your information only, and the student stops taking the subject.

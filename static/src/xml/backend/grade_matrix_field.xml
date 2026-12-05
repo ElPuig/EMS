@@ -98,9 +98,9 @@
                                    t-att-value="internalScore(row)"
                                    t-on-change="(ev) => this.onInternalChange(row, ev)"
                                    t-on-keydown="(ev) => this.onSubjectInputKeydown(ev, row, 'internal')"/>
-                            <t t-else="" t-esc="internalScore(row)"/>
+                            <span t-else="" t-esc="internalScore(row)"/>
                         </td>
-                        <td class="text-center" t-att-class="finalCellClass(row)" t-att-title="provisionalTitle(row)" t-esc="finalScore(row)"/>
+                        <td class="text-center" t-att-class="finalCellClass(row)" t-att-title="provisionalTitle(row)"><span t-esc="finalScore(row)"/></td>
                         <td class="o_grade_matrix_notes">
                             <span t-if="props.readonly" t-esc="notesValue(row)"/>
                             <input t-else="" type="text"

@@ -27,7 +27,7 @@ export function formatGradeInput(score, isScored, isProvisional) {
     return isProvisional ? `${score}*` : String(score);
 }
 
-// What both grids show in an outcome's or the work placement's cell while it has no grade (issue #934).
+// What both grids show in a grade cell (outcome, placement, centre, final) with no grade (issue #934).
 export function pendingGradeLabel() {
     return _t("Pending");
 }

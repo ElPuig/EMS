@@ -51,5 +51,9 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
             content: "And so does the work placement",
         },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_final.o_grade_cell_pending:contains('Pending')",
+            content: "And the final grade that cannot be computed yet",
+        },
     ],
 });

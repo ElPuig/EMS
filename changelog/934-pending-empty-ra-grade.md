@@ -1,9 +1,12 @@
 # Changes
 
 ## Grades still to be entered read "Pending":
-- While an evaluation is in progress, an outcome with no grade reads "Pending" in the session's grade grid, the tutors' view, the students' portal and the non-official grades PDF, instead of an empty cell or a dash. The grids do the same for the work placement grade of the modules that have one.
+- While an evaluation is in progress, an outcome with no grade reads "Pending" in the session's grade grid, the tutors' view, the students' portal and the non-official grades PDF, instead of an empty cell or a dash. The grids do the same for the work placement grade of the modules that have one, and for the centre and final grades that cannot be computed yet.
 
 # Fixes
+
+## Grade grid totals under the wrong column:
+- For whoever cannot override the centre grade, the counts at the foot of the grid are back under their own columns.
 
 ## Blank grades in the academic history:
 - A learning outcome or a centre grade that was never given is shown blank instead of 0.

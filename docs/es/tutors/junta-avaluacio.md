@@ -113,7 +113,7 @@ Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas
 ## Cómo se calcula la nota
 
 - **Nota del centro:** media ponderada de los RA **evaluados** según sus pesos (0–10). Si falta alguno, es **orientativa**; si algún RA evaluado está suspenso, queda **limitada a 4**.
-- **RA o empresa sin nota:** la casilla dice **Pendiente** hasta que se escribe (la de empresa, solo en los módulos con peso de prácticas).
+- **RA o empresa sin nota:** la casilla dice **Pendiente** hasta que se escribe (la de empresa, solo en los módulos con peso de prácticas). **Centro** y **Final** también dicen **Pendiente** mientras no se pueden calcular.
 - **Nota de prácticas en empresa:** se informa en la columna **Empresa**.
 - **Nota final:** combina la nota del centro y la de empresa según los porcentajes de la planificación. Para aprobar hay que **aprobar ambas partes**; si una está suspensa, la final queda limitada a 4.
 - **CV** (tras la nota): el módulo está convalidado para el alumno. Cuenta como aprobado con la nota de la convalidación y no necesita notas. **CV** solo: convalidado sin nota, aprobado pero sin contar para la media. Cuando se completa una convalidación, recibes un aviso (en el buzón de Odoo o por correo) con los módulos convalidados, solo informativo, y el alumno deja de cursar el módulo.

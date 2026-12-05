@@ -1,5 +1,8 @@
 # Changes
 
+## Loss of continuous assessment in the teachers' manual:
+- How to record it: a 1 in the affected outcomes and a fixed comment.
+
 ## Outcomes not sat in the second sitting:
 - A blank outcome in a second sitting reads "Did not sit" and the module is failed (the weighted average of its grades, 4 at most) instead of staying pending.
 

@@ -94,6 +94,15 @@ While a learning outcome has no grade, its cell reads **Pending**, and so does t
 
 ---
 
+## Loss of the right to continuous assessment (PDAC)
+
+- Enter a **1** in the affected outcomes. For the whole module, in every outcome you can still grade (those passed with a definitive grade are locked).
+- Type in **Comments**, exactly: `PDAC: RA2, RA3` (the affected outcomes) or `PDAC: mòdul sencer`.
+- The student and their family see the comment on the portal.
+- The comment does not carry over to the next evaluation: type it again.
+
+---
+
 ## The subject-grade columns
 
 To the right of the outcome columns are the columns that summarise the subject grade:

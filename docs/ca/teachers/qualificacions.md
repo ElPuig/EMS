@@ -94,6 +94,15 @@ Mentre un RA no té nota, la seva casella diu **Pendent**, igual que la d'**Empr
 
 ---
 
+## Pèrdua del dret a l'avaluació contínua (PDAC)
+
+- Posa un **1** als RA afectats. Si és el mòdul sencer, a tots els RA que encara pots qualificar (els aprovats amb nota definitiva estan bloquejats).
+- Escriu a **Comentaris**, tal com està: `PDAC: RA2, RA3` (els RA afectats) o `PDAC: mòdul sencer`.
+- L'alumne i la família veuen el comentari al portal.
+- El comentari no passa a l'avaluació següent: torna-l'hi a escriure.
+
+---
+
 ## Les columnes de nota del mòdul
 
 A la dreta de les columnes de RA hi ha les columnes que resumeixen la nota del mòdul:

@@ -94,6 +94,15 @@ Mientras un RA no tiene nota, su casilla dice **Pendiente**, igual que la de **E
 
 ---
 
+## Pérdida del derecho a evaluación continua (PDAC)
+
+- Pon un **1** en los RA afectados. Si es el módulo entero, en todos los RA que aún puedes calificar (los aprobados con nota definitiva están bloqueados).
+- Escribe en **Comentarios**, tal cual: `PDAC: RA2, RA3` (los RA afectados) o `PDAC: mòdul sencer`.
+- El alumno y la familia ven el comentario en el portal.
+- El comentario no pasa a la siguiente evaluación: vuelve a escribirlo.
+
+---
+
 ## Las columnas de nota del módulo
 
 A la derecha de las columnas de RA están las columnas que resumen la nota del módulo:

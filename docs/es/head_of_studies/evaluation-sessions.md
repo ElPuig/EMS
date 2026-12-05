@@ -136,3 +136,5 @@ En **Gestión de evaluaciones → Ajustes de la junta de evaluación** está el 
 ---
 
 [← Volver al índice del jefe de estudios](index.md)
+
+**Pérdida del derecho a evaluación continua (PDAC):** el profesorado la pone escribiendo **P** y no puede quitarla. Con la evaluación **Lista para publicar**, podéis quitarla escribiendo la nota correcta en la casilla.

@@ -3,6 +3,21 @@
 import { registry } from "@web/core/registry";
 import { editGradeMatrixCell } from "@ems/../tests/tours/grade_matrix_helpers";
 
+// A cell that does not open its edit box.
+function editGradeMatrixCellRefused(selector) {
+    return {
+        trigger: selector,
+        content: "Double-clicking opens no edit box",
+        run: async (helpers) => {
+            helpers.anchor.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            if (helpers.anchor.querySelector("input.o_grade_matrix_input")) {
+                throw new Error("A saved PDAC opened its edit box for a teacher.");
+            }
+        },
+    };
+}
+
 // The action groups by round then group (see menu.xml), so the seeded session starts inside a
 // collapsed group row, named after ems.group's computed name (study acronym, course, acronym).
 const openSeededSession = [
@@ -140,6 +155,66 @@ registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
         {
             trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
             content: "The work placement still is",
+        },
+    ],
+});
+
+// Issue #934: "P" typed in a cell is the loss of continuous assessment; over a selection, it fills it.
+registry.category("web_tour.tours").add("ems_grade_matrix_pdac", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "p"),
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('PDAC')",
+            content: "The cell reads PDAC",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(2) td.o_grade_matrix_cell",
+            content: "Select two outcomes of the second student and type P",
+            run: async (helpers) => {
+                const root = document.querySelector(".o_grade_matrix");
+                const key = (name, shiftKey = false) =>
+                    root.dispatchEvent(new KeyboardEvent("keydown", { key: name, shiftKey, bubbles: true }));
+                helpers.anchor.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+                document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                key("ArrowRight", true);
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                key("P");
+                let input = null;
+                for (let i = 0; i < 50 && !input; i++) {
+                    await new Promise((resolve) => setTimeout(resolve, 20));
+                    input = root.querySelector("input.o_grade_matrix_input");
+                }
+                input.focus();
+                input.blur();
+            },
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(2) td.o_grade_matrix_cell:contains('PDAC') + td.o_grade_matrix_cell:contains('PDAC')",
+            content: "Both selected cells are PDAC",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply",
+            run: "click",
+        },
+        {
+            trigger: ".modal .modal-footer button.btn-secondary",
+            content: "The pending analysis is offered: later",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied",
+        },
+        // A teacher cannot take it back once saved.
+        editGradeMatrixCellRefused(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell"),
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('PDAC')",
+            content: "Still PDAC",
         },
     ],
 });

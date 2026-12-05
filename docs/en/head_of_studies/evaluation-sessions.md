@@ -136,3 +136,5 @@ The texts every new evaluation board minute starts with in **Group difficulties*
 ---
 
 [← Back to the Head of Studies index](index.md)
+
+**Loss of the right to continuous assessment (PDAC):** teachers set it by typing **P** and cannot remove it. While the evaluation is **Ready to publish**, you can remove it by typing the right grade in the cell.

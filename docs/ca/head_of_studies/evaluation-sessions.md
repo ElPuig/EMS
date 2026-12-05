@@ -136,3 +136,5 @@ A **Gestió d'avaluacions → Ajustos de la junta d'avaluació** hi ha el percen
 ---
 
 [← Tornar a l'índex del cap d'estudis](index.md)
+
+**Pèrdua del dret a l'avaluació contínua (PDAC):** el professorat la posa escrivint **P** i no la pot treure. Amb l'avaluació **A punt per publicar**, la podeu treure escrivint la nota correcta a la casella.

@@ -96,10 +96,11 @@ Mientras un RA no tiene nota, su casilla dice **Pendiente**, igual que la de **E
 
 ## Pérdida del derecho a evaluación continua (PDAC)
 
-- Pon un **1** en los RA afectados. Si es el módulo entero, en todos los RA que aún puedes calificar (los aprobados con nota definitiva están bloqueados).
-- Escribe en **Comentarios**, tal cual: `PDAC: RA2, RA3` (los RA afectados) o `PDAC: mòdul sencer`.
-- El alumno y la familia ven el comentario en el portal.
-- El comentario no pasa a la siguiente evaluación: vuelve a escribirlo.
+- Escribe **P** en la casilla de cada RA afectado: aparece **PDAC** y cuenta como un 1.
+- **Módulo entero:** selecciona las casillas de RA del alumno (arrastrando o con Mayús y las flechas) y escribe **P**: se rellenan todas. Los RA aprobados con nota definitiva no cambian.
+- No hace falta escribir ningún comentario: el alumno y la familia ven en el portal y en el PDF, por ejemplo, «Pérdida del derecho a evaluación continua: RA2, RA3.», o «módulo entero».
+- Se mantiene en las evaluaciones siguientes. En la segunda convocatoria la casilla vuelve a estar vacía y se puede evaluar.
+- Una vez aplicada, el profesorado no puede quitarla. La quita el jefe de estudios cuando la evaluación está **Lista para publicar**, escribiendo la nota correcta.
 
 ---
 

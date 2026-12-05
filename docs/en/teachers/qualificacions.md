@@ -96,10 +96,11 @@ While a learning outcome has no grade, its cell reads **Pending**, and so does t
 
 ## Loss of the right to continuous assessment (PDAC)
 
-- Enter a **1** in the affected outcomes. For the whole module, in every outcome you can still grade (those passed with a definitive grade are locked).
-- Type in **Comments**, exactly: `PDAC: RA2, RA3` (the affected outcomes) or `PDAC: mòdul sencer`.
-- The student and their family see the comment on the portal.
-- The comment does not carry over to the next evaluation: type it again.
+- Type **P** in the cell of each affected outcome: it reads **PDAC** and counts as a 1.
+- **Whole module:** select the student's outcome cells (by dragging, or with Shift and the arrows) and type **P**: all of them are filled. Outcomes passed with a definitive grade do not change.
+- There is no comment to write: the student and their family read, on the portal and the PDF, for instance "Loss of the right to continuous assessment: RA2, RA3.", or "whole module".
+- It stays in the following evaluations. In the second sitting the cell is blank again and can be graded.
+- Once applied, teachers cannot remove it. The Head of Studies does, while the evaluation is **Ready to publish**, by typing the right grade.
 
 ---
 

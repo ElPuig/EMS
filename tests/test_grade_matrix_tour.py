@@ -123,6 +123,15 @@ class TestGradeMatrixTour(HttpCase):
             'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         self.start_tour("/odoo", "ems_grade_matrix_second_sitting", login="tour_teacher_second_sitting")
 
+    def test_grade_matrix_pdac_tour(self):
+        user = create_role_user(self, 'teacher', 'tour_teacher_pdac')
+        employee = create_role_employee(self, user)
+        self.env['ems.teaching'].create({
+            'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        self.start_tour("/odoo", "ems_grade_matrix_pdac", login="tour_teacher_pdac")
+        pdac = self.grade_session.grade_outcome_line_ids.filtered('is_pdac')
+        self.assertEqual((len(pdac), set(pdac.mapped('score'))), (3, {1}))
+
     def _prepare_stats(self):
         """Four students: one passing both outcomes, one failing RA1 (RA2 is a provisional column), one
         convalidated and one not evaluated yet; graded by a teacher of the subject."""

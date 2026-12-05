@@ -96,10 +96,11 @@ Mentre un RA no té nota, la seva casella diu **Pendent**, igual que la d'**Empr
 
 ## Pèrdua del dret a l'avaluació contínua (PDAC)
 
-- Posa un **1** als RA afectats. Si és el mòdul sencer, a tots els RA que encara pots qualificar (els aprovats amb nota definitiva estan bloquejats).
-- Escriu a **Comentaris**, tal com està: `PDAC: RA2, RA3` (els RA afectats) o `PDAC: mòdul sencer`.
-- L'alumne i la família veuen el comentari al portal.
-- El comentari no passa a l'avaluació següent: torna-l'hi a escriure.
+- Escriu **P** a la casella de cada RA afectat: hi surt **PDAC** i compta com un 1.
+- **Mòdul sencer:** selecciona les caselles de RA de l'alumne (arrossegant o amb Maj i les fletxes) i escriu **P**: s'omplen totes. Els RA aprovats amb nota definitiva no canvien.
+- No cal escriure cap comentari: l'alumne i la família veuen al portal i al PDF, per exemple, «Pèrdua del dret a l'avaluació contínua: RA2, RA3.», o «mòdul sencer».
+- Es manté a les avaluacions següents. A la 2a convocatòria la casella torna a estar buida i s'hi pot avaluar.
+- Un cop aplicada, el professorat no la pot treure. La treu el cap d'estudis quan l'avaluació està **A punt per publicar**, escrivint la nota correcta.
 
 ---
 

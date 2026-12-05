@@ -25,6 +25,9 @@ class EmsGradeOutcomeLine(models.Model):
     is_lock_released = fields.Boolean(string="Lock released", default=False, help="Set when the official grade import overwrites this line: the cross-round lock is released for this line only, so the imported grade is shown without the padlock. Earlier rounds are left untouched, preserving their history.")
     is_provisional = fields.Boolean(string="Orientative", default=False, help="The grade is not final yet; the student sees it as such. Set by ticking the whole outcome column on the session, never one grade at a time.")
     is_auto_generated = fields.Boolean(default=False)
+    # PDAC (issue #934): typed as "P" in the grids. A definitive 1 that only who may override the
+    # centre grade takes back, carried to the later evaluations up to the second sitting.
+    is_pdac = fields.Boolean(string="Continuous assessment lost", default=False)
 
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
@@ -70,7 +73,8 @@ class EmsGradeOutcomeLine(models.Model):
 
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.
-        scoring = "score" in vals or "is_scored" in vals
+        scoring = bool({"score", "is_scored", "is_pdac"} & set(vals))
+        marking = vals.get("is_pdac")
         # The official grade importer may overwrite a locked outcome: the file is the source of
         # truth. This bypass is set only by ems.grade_import_wizard, never on manual editing.
         bypass_lock = self.env.context.get("ems_grade_import_bypass_lock")
@@ -82,6 +86,14 @@ class EmsGradeOutcomeLine(models.Model):
             # A passed outcome from an earlier round cannot be re-evaluated (no exception, not even for admins).
             if scoring and line.is_locked and not bypass_lock:
                 raise UserError(_("This learning outcome was already passed in an earlier round; its grade cannot be modified."))
+            # Any other grade written over a PDAC takes it back. can_override is asked as the user, also
+            # when the write comes in sudo (an accepted claim).
+            if scoring and line.is_pdac and not marking and not bypass_lock \
+                    and not line.grade_session_id.with_user(self.env.user).can_override:
+                raise UserError(_("The loss of the right to continuous assessment can only be removed by the Head of "
+                                  "Studies while the evaluation is ready to publish."))
+        if scoring:
+            vals = self._ems_pdac_vals({**vals, "is_pdac": bool(marking)})
         # The mark is the column's, never one grade's (issue #931): whatever is sent is dropped.
         vals = {name: value for name, value in vals.items() if name != "is_provisional"}
         result = super().write(vals)
@@ -89,9 +101,14 @@ class EmsGradeOutcomeLine(models.Model):
             self._ems_apply_column_mark()
         return result
 
+    @api.model
+    def _ems_pdac_vals(self, vals):
+        """A PDAC is a 1, whatever else comes with it."""
+        return {**vals, "score": 1, "is_scored": True} if vals.get("is_pdac") else vals
+
     @api.model_create_multi
     def create(self, vals_list):
-        lines = super().create(vals_list)
+        lines = super().create([self._ems_pdac_vals(vals) for vals in vals_list])
         lines._ems_apply_column_mark()
         return lines
 
@@ -115,11 +132,22 @@ class EmsGradeOutcomeLine(models.Model):
         lines = self.sudo()
         marked = lines.filtered(lambda line: line.is_scored and line.grade_session_id.allow_provisional
                                 and line.outcome_id in line.grade_session_id.provisional_outcome_ids
-                                and not line.is_locked)
+                                and not line.is_locked and not line.is_pdac)
         for provisional, changed in ((True, marked.filtered(lambda line: not line.is_provisional)),
                                      (False, (lines - marked).filtered("is_provisional"))):
             if changed:
                 super(EmsGradeOutcomeLine, changed).write({"is_provisional": provisional})
+
+    def _ems_pdac_note(self):
+        """What the student and family read when these outcomes (one student's, one module's) hold a
+        PDAC: which ones, in full words."""
+        lost = self.filtered("is_pdac")
+        if not lost:
+            return ""
+        if lost == self:
+            return _("Loss of the right to continuous assessment: whole module.")
+        return _("Loss of the right to continuous assessment: %(outcomes)s.",
+                 outcomes=", ".join(lost.outcome_id.sorted("code").mapped("acronym")))
 
     def _ems_scores_by_round(self):
         """{(student id, subject id, outcome id): {round: score}} over the scored lines of these:

@@ -857,6 +857,75 @@ class TestGradeSession(TransactionCase):
             self.assertRegex(html, r'o_ems_grade_pending_outcome[^>]*>Did not sit<')
         self.assertEqual(self.student2._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'not_sat')
 
+    # ------------------------------------------------------------------
+    # Loss of the right to continuous assessment, PDAC (issue #934)
+    # ------------------------------------------------------------------
+    def _pdac_session(self):
+        session = self._new_session()
+        session.fill_students()
+        lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
+        line = lines.filtered(lambda line: line.outcome_id == self.outcome1)
+        self.env['ems.grade_session'].with_user(self.teacher_user).apply_grade_changes(
+            {str(line.id): {'score': 9, 'is_scored': True, 'is_pdac': True}}, {})
+        return session, line
+
+    def test_pdac_counts_as_a_one(self):
+        session = self._new_session()
+        session.provisional_outcome_ids = self.outcome1
+        session.fill_students()
+        line = session.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome1)[0]
+        line.with_user(self.teacher_user).write({'is_pdac': True})
+        # Whatever else was sent: a definitive 1, even in an orientative column.
+        self.assertEqual((line.score, line.is_scored, line.is_provisional), (1, True, False))
+
+    def test_pdac_is_only_removed_by_the_head_of_studies_while_ready(self):
+        create_head_of_studies_branch(self, 'TGS934', self.teacher_employee)
+        session, line = self._pdac_session()
+        removals = ({'score': 7, 'is_scored': True, 'is_pdac': False}, {'score': 7}, {'is_scored': False},
+                    {'is_pdac': False})
+        for vals in removals:
+            with self.assertRaises(UserError):
+                line.with_user(self.teacher_user).write(vals)
+        with self.assertRaises(UserError):
+            line.with_user(self.head_of_studies).write(removals[0])
+        session.write(dict(CLAIMS, state='ready'))
+        line.with_user(self.head_of_studies).write(removals[0])
+        self.assertEqual((line.score, line.is_pdac), (7, False))
+
+    def test_pdac_is_carried_until_the_second_sitting(self):
+        session, line = self._pdac_session()
+        session.state = 'final'
+
+        def carried(grade_round):
+            new = self._new_session(grade_round=grade_round)
+            new.fill_students()
+            carried_line = new.grade_outcome_line_ids.filtered(
+                lambda item: item.student_id == line.student_id and item.outcome_id == line.outcome_id)
+            new.state = 'final'
+            return carried_line.is_pdac, carried_line.is_scored, carried_line.is_locked
+
+        self.assertEqual(carried('2'), (True, True, False))
+        self.assertEqual(carried('3'), (True, True, False))
+        # The second sitting is theirs to sit: blank and gradeable.
+        self.assertEqual(carried('4'), (False, False, False))
+
+    def test_pdac_is_explained_in_full_to_the_family(self):
+        session, line = self._pdac_session()
+        session.grade_subject_line_ids.filtered(lambda s: s.student_id == self.student1).notes = 'Come to class'
+        session.write(dict(CLAIMS, state='published'))
+        report = self.env['ir.actions.report'].with_context(lang='en_US')
+
+        def subject():
+            return self.student1.with_context(lang='en_US')._ems_portal_grade_rounds()[0]['subjects'][0]
+
+        self.assertEqual(subject()['pdac_note'], 'Loss of the right to continuous assessment: RA1.')
+        self.assertEqual(subject()['notes'], 'Come to class')
+        html = report._render_qweb_html('ems.report_student_grades', self.student1.ids)[0].decode()
+        self.assertIn('Loss of the right to continuous assessment: RA1.', html)
+        self.assertRegex(html, r'>\s*PDAC\s*<')
+        session.grade_outcome_line_ids.filtered(lambda item: item.student_id == self.student1).write({'is_pdac': True})
+        self.assertEqual(subject()['pdac_note'], 'Loss of the right to continuous assessment: whole module.')
+
     def test_wizard_offers_no_round_after_the_second_sitting(self):
         self._new_session(grade_round='4')
         wizard = self._study_wizard(self._head_of_studies())

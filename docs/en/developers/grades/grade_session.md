@@ -250,6 +250,10 @@ Learning outcomes are always listed RA1, RA2 … RA10: both grids compare their 
 
 The history never shows a 0 nobody gave: the views hide the cell of an outcome's round or resolved grade that is not scored (`round*_is_scored`, `final_is_scored`), the grade review's previous grade likewise, and the centre grade of a module with nothing graded (`has_internal_grade`).
 
+### Loss of the right to continuous assessment, PDAC (issue #934)
+
+`ems.grade_outcome_line.is_pdac`, typed as `P`/`PDAC` in either grid (`parseGradeInput()`); over a selection in the session's grid it fills it. It forces a scored 1 that is never orientative. Any other write on such a line takes it back and needs `ems.grade_session.can_override` (the issue #928 rule: administrator, or the Head of Studies/Deputy of the branch or the Director while ready to publish), also for an accepted grade claim; the official grade import may overwrite it. `_ems_carried_grades()` carries it to the 2nd and 3rd evaluations; the second sitting starts blank, as for any failed outcome. The cell reads **PDAC**; the portal and PDF add `_ems_pdac_note()`, the full sentence naming the outcomes (or "whole module"), above the teacher's comment. The academic record keeps the 1.
+
 ### An outcome not sat in the second sitting (issue #934)
 
 In a second sitting session (`round == SECOND_SITTING`) failed outcomes start blank (issue #881), and a blank one is **not sat**, never pending: `internal_is_complete` is true, and with any blank the centre grade is capped at 4, so the module gets a failing, definitive final grade. With nothing graded there is no centre or final grade. Grids, portal and PDF read **Did not sit** (`missingGradeLabel()`, `grade_input.js`); a work placement still to be graded stays **Pending**. Reporting NP to Esfera and not using up the sitting are issue #936.

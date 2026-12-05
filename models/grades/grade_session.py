@@ -25,7 +25,7 @@ EVALUATION_FIELDS = MANAGED_FIELDS - {"state"}
 # What the students and families have already seen: its weights no longer follow the planning.
 FROZEN_WEIGHT_STATES = ("published", "final")
 # What a grade grid's cell is made of, per line model: the fields that change together (issue #917).
-OUTCOME_CELLS = {"outcome": ("score", "is_scored")}
+OUTCOME_CELLS = {"outcome": ("score", "is_scored", "is_pdac")}
 SUBJECT_CELLS = {"external": ("external_score", "external_is_scored"),
                  "internal": ("is_overridden", "internal_score"),
                  "notes": ("notes",)}
@@ -269,7 +269,7 @@ class EmsGradeSession(models.Model):
             # sudo and past write(): whoever creates the sessions does not grade them.
             super(EmsGradeSession, self.sudo()).write({"provisional_outcome_ids": [
                 Command.link(outcome_id) for outcome_id in {
-                    outcome_id for (_student, outcome_id), (_score, provisional) in carried.items() if provisional}]})
+                    outcome_id for (_student, outcome_id), (_score, provisional, _pdac) in carried.items() if provisional}]})
         placements = self._ems_carried_placements(students)[self.id]
 
         outcome_cmds = []
@@ -283,7 +283,7 @@ class EmsGradeSession(models.Model):
                     "is_auto_generated": True,
                 }
                 if (student.id, outcome.id) in carried:
-                    vals["score"] = carried[(student.id, outcome.id)][0]
+                    vals["score"], _provisional, vals["is_pdac"] = carried[(student.id, outcome.id)]
                     vals["is_scored"] = True
                 outcome_cmds.append((0, 0, vals))
             convalidation_grade = convalidation._ems_convalidation_grade(student, self.subject_id)
@@ -298,7 +298,7 @@ class EmsGradeSession(models.Model):
         self.write({"grade_subject_line_ids": subject_cmds, "grade_outcome_line_ids": outcome_cmds})
 
     def _ems_carried_grades(self, students):
-        """{session id: {(student id, outcome id): (score, provisional)}}, what a new grade line of
+        """{session id: {(student id, outcome id): (score, provisional, PDAC)}}, what a new grade line of
         each of these sessions starts from: every evaluated outcome from an earlier round of the same
         group and subject, with the grade of the most recent one. Definitive passed outcomes stay
         locked (see grade_outcome_line.is_locked); the others are editable and keep their previous
@@ -319,7 +319,7 @@ class EmsGradeSession(models.Model):
         for session in self:
             lines = OutcomeLine.browse(by_pair.get((session.group_id.id, session.subject_id.id), [])).with_prefetch(
                 earlier._prefetch_ids).filtered(lambda line: line.grade_session_id.round < session.round)
-            carried = {(student_id, outcome_id): (line.score, line.is_provisional)
+            carried = {(student_id, outcome_id): (line.score, line.is_provisional, line.is_pdac)
                        for (student_id, __, outcome_id), line in lines._ems_latest_grades().items()}
             if session.round == SECOND_SITTING:
                 # A failed outcome is graded again from scratch: one the student does not sit stays
@@ -463,6 +463,8 @@ class EmsGradeSession(models.Model):
             return str(data["internal_score"]) if data["is_overridden"] else "-"
         if cell == "external":
             return str(data["external_score"]) if data["external_is_scored"] else "-"
+        if data.get("is_pdac"):
+            return "PDAC"
         return str(data["score"]) if data["is_scored"] else "-"
 
     @api.model

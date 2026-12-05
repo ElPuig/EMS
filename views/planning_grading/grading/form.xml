@@ -95,6 +95,7 @@
                                 <field name="is_scored"/>
                                 <field name="is_locked"/>
                                 <field name="is_provisional"/>
+                                <field name="is_pdac"/>
                             </list>
                         </field>
 

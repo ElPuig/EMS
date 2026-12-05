@@ -107,7 +107,7 @@
                                         t-on-mousedown="(ev) => this.onCellMouseDown(row_index, col_index, ev)"
                                         t-on-dblclick="() => this.onCellDblClick(row_index, col_index)">
                                         <input t-if="isEditingAt(row_index, col_index)"
-                                               type="text" inputmode="numeric"
+                                               type="text"
                                                class="o_grade_matrix_input"
                                                t-ref="editInput"
                                                t-att-value="edit.value"

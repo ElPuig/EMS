@@ -60203,3 +60203,33 @@ msgstr "Tiene nota de centro"
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "Did not sit"
 msgstr "No presentado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_outcome_line.py:0
+msgid "The loss of the right to continuous assessment can only be removed by the Head of Studies while the evaluation is ready to publish."
+msgstr "La pérdida del derecho a evaluación continua solo la puede quitar el jefe de estudios mientras la evaluación está lista para publicar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_outcome_line.py:0
+msgid "Loss of the right to continuous assessment: whole module."
+msgstr "Pérdida del derecho a evaluación continua: módulo entero."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_outcome_line.py:0
+#, python-format
+msgid "Loss of the right to continuous assessment: %(outcomes)s."
+msgstr "Pérdida del derecho a evaluación continua: %(outcomes)s."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_input.js:0
+msgid "Loss of the right to continuous assessment"
+msgstr "Pérdida del derecho a evaluación continua"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_pdac
+msgid "Continuous assessment lost"
+msgstr "Evaluación continua perdida"

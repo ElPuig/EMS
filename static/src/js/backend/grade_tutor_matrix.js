@@ -8,7 +8,8 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import {
-    compareAcronyms, formatGradeInput, missingGradeLabel, parseGradeInput, SECOND_SITTING,
+    compareAcronyms, formatGradeInput, GRADE_KEYS, missingGradeLabel, parseGradeInput, pdacTitle,
+    SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
@@ -123,7 +124,7 @@ export class GradeTutorMatrix extends Component {
             ],
             [
                 "grade_session_id", "subject_id", "student_id", "outcome_id",
-                "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked",
+                "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked", "is_pdac",
             ]
         );
 
@@ -137,8 +138,9 @@ export class GradeTutorMatrix extends Component {
         const studentsMap = new Map();
         const outBuf = {}, subBuf = {}, outRaw = {}, subRaw = {};
         for (const ol of outcomeLines) {
-            outBuf[ol.id] = { score: ol.score, is_scored: ol.is_scored, is_provisional: ol.is_provisional, is_locked: ol.is_locked };
-            outRaw[ol.id] = { score: ol.score, is_scored: ol.is_scored, is_provisional: ol.is_provisional };
+            const { score, is_scored, is_provisional, is_locked, is_pdac } = ol;
+            outBuf[ol.id] = { score, is_scored, is_provisional, is_locked, is_pdac };
+            outRaw[ol.id] = { score, is_scored, is_provisional, is_pdac };
         }
         for (const sl of subjectLines) {
             const v = {
@@ -314,16 +316,23 @@ export class GradeTutorMatrix extends Component {
             score: b ? b.score : 0,
             is_scored: b ? b.is_scored : false,
             is_provisional: b ? !!b.is_provisional : false,
+            is_pdac: b ? !!b.is_pdac : false,
             disabled: false,
             locked: b ? !!b.is_locked : false,
             outcome: ol,
         };
     }
 
-    _cellSet(row, col, score, is_scored) {
+    // A saved loss of continuous assessment is only taken back by who may override the centre grade.
+    _pdacKept(row, col) {
+        const ol = col.kind !== "external" && row.outcomes[col.pos];
+        return !!ol && !!this._outRaw[ol.id]?.is_pdac && !row.canOverride;
+    }
+
+    _cellSet(row, col, score, is_scored, is_pdac = false) {
         if (col.kind === "external") {
             const b = this.buffer.subjects[row.subjectLineId];
-            if (b) {
+            if (b && !is_pdac) {
                 b.external_score = score;
                 b.external_is_scored = is_scored;
                 this.dirty.value = true;
@@ -335,11 +344,12 @@ export class GradeTutorMatrix extends Component {
             return;  // disabled cell
         }
         const b = this.buffer.outcomes[ol.id];
-        if (b && !b.is_locked) {
+        if (b && !b.is_locked && !this._pdacKept(row, col)) {
             // A passed outcome from an earlier round is final and cannot be re-evaluated.
             b.score = score;
             b.is_scored = is_scored;
-            b.is_provisional = is_scored && b.is_provisional;
+            b.is_pdac = is_pdac;
+            b.is_provisional = is_scored && !is_pdac && b.is_provisional;
             this.dirty.value = true;
         }
     }
@@ -385,14 +395,14 @@ export class GradeTutorMatrix extends Component {
     }
 
     cellValue(row, col) {
-        const { score, is_scored, is_provisional, disabled } = this._cellGet(row, col);
+        const { score, is_scored, is_provisional, disabled, is_pdac } = this._cellGet(row, col);
         if (disabled) {
             return "";
         }
         if (this._isPendingCell(row, col)) {
             return missingGradeLabel(col.kind !== "external" && row.model.second_sitting);
         }
-        return formatGradeInput(score, is_scored, is_provisional);
+        return formatGradeInput(score, is_scored, is_provisional, is_pdac);
     }
 
     cellTitle(row, col) {
@@ -404,7 +414,11 @@ export class GradeTutorMatrix extends Component {
             return "";
         }
         const title = `${ol.outcome_acronym || ""} · ${this.formatPonderation(ol.ponderation)}%`;
-        return this._cellGet(row, col).is_provisional ? `${title} · ${_t("Orientative grade")}` : title;
+        const { is_provisional, is_pdac } = this._cellGet(row, col);
+        if (is_pdac) {
+            return `${title} · ${pdacTitle()}`;
+        }
+        return is_provisional ? `${title} · ${_t("Orientative grade")}` : title;
     }
 
     cellClass(row, col, rowIndex, colIndex) {
@@ -626,7 +640,7 @@ export class GradeTutorMatrix extends Component {
     _applyOne(row, col, raw) {
         const changes = parseGradeInput(raw);
         if (changes) {
-            this._cellSet(row, col, changes.score, changes.is_scored);
+            this._cellSet(row, col, changes.score, changes.is_scored, changes.is_pdac);
         }
     }
 
@@ -663,13 +677,13 @@ export class GradeTutorMatrix extends Component {
         const row = this.rows[this.sel.r];
         const col = this.columns[this.sel.c];
         const cell = row && col ? this._cellGet(row, col) : null;
-        if (!cell || cell.disabled || cell.locked) {
-            return;  // disabled (n/a) or locked (passed in an earlier round)
+        if (!cell || cell.disabled || cell.locked || this._pdacKept(row, col)) {
+            return;  // disabled (n/a), locked (passed in an earlier round) or a saved PDAC
         }
         this.edit.selectAll = initial === undefined;
         if (initial === undefined) {
-            const { score, is_scored } = this._cellGet(row, col);
-            initial = formatGradeInput(score, is_scored);
+            const { score, is_scored, is_pdac } = this._cellGet(row, col);
+            initial = formatGradeInput(score, is_scored, false, is_pdac);
         }
         this.edit.value = initial;
         this.edit.active = true;
@@ -782,7 +796,7 @@ export class GradeTutorMatrix extends Component {
             case "Backspace":
             case "Delete": ev.preventDefault(); this._clearCell(); return;
             default:
-                if (/^[0-9]$/.test(ev.key)) {
+                if (GRADE_KEYS.test(ev.key)) {
                     ev.preventDefault();
                     this._startEdit(ev.key);
                 }
@@ -856,8 +870,8 @@ export class GradeTutorMatrix extends Component {
         const loaded = { outcomes: {}, subjects: {} };
         for (const [id, b] of Object.entries(this.buffer.outcomes)) {
             const raw = this._outRaw[id];
-            if (raw && (b.score !== raw.score || b.is_scored !== raw.is_scored)) {
-                outcomeVals[id] = { score: b.score, is_scored: b.is_scored };
+            if (raw && (b.score !== raw.score || b.is_scored !== raw.is_scored || b.is_pdac !== raw.is_pdac)) {
+                outcomeVals[id] = { score: b.score, is_scored: b.is_scored, is_pdac: !!b.is_pdac };
                 loaded.outcomes[id] = raw;
             }
         }

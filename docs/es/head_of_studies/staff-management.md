@@ -51,7 +51,7 @@ Cuando una plaza ya tiene departamento, horario, etc., pero todavía no hay nadi
 ![La plaza pasada a Docente nominal: aparecen el Correo electrónico privado y el nombre de usuario de Google sugerido](../../assets/head_of_studies/hos-staff-management-vacancy-identify.png)
 
 3. Sustituid el **Nombre** por el nombre real de la persona y rellenad su **Correo electrónico privado**.
-4. Haced clic en **Guardar**. En unos momentos se crean automáticamente la cuenta de Google y el usuario de EMS, la cinta desaparece y el historial de mensajes de la ficha recoge el código de plaza que tenía. El horario, las asignaturas y las listas de asistencia se mantienen.
+4. Haced clic en **Guardar**. En unos momentos se crean automáticamente la cuenta de Google y el usuario de EMS, la cinta desaparece y el historial de mensajes de la ficha recoge el código de plaza que tenía. El horario, las asignaturas y las listas de asistencia se mantienen. Mientras se crea la cuenta, la ficha muestra un aviso y, al terminar, se refresca sola y muestra el correo corporativo.
 
 Una vez guardada como docente nominal, la ficha ya no muestra **Tipo de alta**: no se puede volver a convertir en plaza.
 
@@ -82,7 +82,7 @@ Las acciones que gestionan la cuenta corporativa están arriba de la ficha, agru
 
 | Botón | Cuándo aparece | Qué hace |
 |-------|----------------|----------|
-| **Crear cuenta de Google** | El profesorado no tiene cuenta corporativa y no se está creando ninguna | Crea la cuenta de Google Workspace y el usuario de EMS en un solo paso. Solo hace falta si no se ha podido crear automáticamente |
+| **Crear cuenta de Google** | El profesorado no tiene cuenta corporativa y no se está creando ninguna | Crea la cuenta de Google Workspace y el usuario de EMS en un solo paso. Solo hace falta si no se ha podido crear automáticamente. Si la cuenta quedó creada en Google pero la ficha no muestra el correo, la recupera en lugar de crear otra |
 | **Crear usuario de EMS** | El correo corporativo ya existe, pero no hay ningún usuario de EMS vinculado | Solo vincula o crea el usuario de EMS, no toca nada de Google |
 | **Suspender cuenta de Google** | La cuenta está activa | La suspende (por ejemplo, cuando la persona deja el centro) |
 | **Reactivar cuenta de Google** | La cuenta está suspendida | La vuelve a activar |

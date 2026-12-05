@@ -82,7 +82,7 @@ Les accions que gestionen el compte corporatiu són a dalt de la fitxa, agrupade
 
 | Botó | Quan apareix | Què fa |
 |------|--------------|--------|
-| **Crea el compte de Google** | El professorat no té compte corporatiu i no se n'està creant cap | Crea el compte de Google Workspace i l'usuari d'EMS en un sol pas. Només cal si no s'ha pogut crear automàticament. Si el compte va quedar creat a Google però la fitxa no mostra el correu, el recupera en lloc de crear-ne un altre |
+| **Crea el compte de Google** | El professorat no té compte corporatiu i no se n'està creant cap | Crea el compte de Google Workspace i l'usuari d'EMS en un sol pas. Només cal si no s'ha pogut crear automàticament. Si el compte va quedar creat a Google, però la fitxa no mostra el correu, el recupera en lloc de crear-ne un altre |
 | **Crea l'usuari d'EMS** | El correu corporatiu ja existeix, però no hi ha cap usuari d'EMS vinculat | Només vincula o crea l'usuari d'EMS, no toca res de Google |
 | **Suspèn el compte de Google** | El compte és actiu | El suspèn (per exemple, quan la persona deixa el centre) |
 | **Reactiva el compte de Google** | El compte està suspès | El torna a activar |

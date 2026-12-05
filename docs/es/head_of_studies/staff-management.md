@@ -82,7 +82,7 @@ Las acciones que gestionan la cuenta corporativa están arriba de la ficha, agru
 
 | Botón | Cuándo aparece | Qué hace |
 |-------|----------------|----------|
-| **Crear cuenta de Google** | El profesorado no tiene cuenta corporativa y no se está creando ninguna | Crea la cuenta de Google Workspace y el usuario de EMS en un solo paso. Solo hace falta si no se ha podido crear automáticamente. Si la cuenta quedó creada en Google pero la ficha no muestra el correo, la recupera en lugar de crear otra |
+| **Crear cuenta de Google** | El profesorado no tiene cuenta corporativa y no se está creando ninguna | Crea la cuenta de Google Workspace y el usuario de EMS en un solo paso. Solo hace falta si no se ha podido crear automáticamente. Si la cuenta quedó creada en Google, pero la ficha no muestra el correo, la recupera en lugar de crear otra |
 | **Crear usuario de EMS** | El correo corporativo ya existe, pero no hay ningún usuario de EMS vinculado | Solo vincula o crea el usuario de EMS, no toca nada de Google |
 | **Suspender cuenta de Google** | La cuenta está activa | La suspende (por ejemplo, cuando la persona deja el centro) |
 | **Reactivar cuenta de Google** | La cuenta está suspendida | La vuelve a activar |

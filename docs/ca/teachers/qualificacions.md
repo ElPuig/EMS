@@ -100,7 +100,7 @@ Mentre un RA no té nota, la seva casella diu **Pendent**, igual que la d'**Empr
 - **Mòdul sencer:** selecciona les caselles de RA de l'alumne (arrossegant o amb Maj i les fletxes) i escriu **P**: s'omplen totes. Els RA aprovats amb nota definitiva no canvien.
 - No cal escriure cap comentari: l'alumne i la família veuen al portal i al PDF, per exemple, «Pèrdua del dret a l'avaluació contínua: RA2, RA3.», o «mòdul sencer».
 - Es manté a les avaluacions següents. A la 2a convocatòria la casella torna a estar buida i s'hi pot avaluar.
-- Un cop aplicada, el professorat no la pot treure. La treu el cap d'estudis quan l'avaluació està **A punt per publicar**, escrivint la nota correcta.
+- A l'avaluació on la poses la pots corregir, també si accepteu una reclamació. Quan ja ve **arrossegada** de l'anterior, només la treu el cap d'estudis amb l'avaluació **A punt per publicar**.
 
 ---
 

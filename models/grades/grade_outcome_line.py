@@ -28,6 +28,8 @@ class EmsGradeOutcomeLine(models.Model):
     # PDAC (issue #934): typed as "P" in the grids. A definitive 1 that only who may override the
     # centre grade takes back, carried to the later evaluations up to the second sitting.
     is_pdac = fields.Boolean(string="Continuous assessment lost", default=False)
+    is_pdac_carried = fields.Boolean(string="Loss carried over", compute="_compute_is_pdac_carried",
+                                     help="The loss of continuous assessment comes from the previous evaluation.")
 
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
@@ -71,6 +73,29 @@ class EmsGradeOutcomeLine(models.Model):
             # round is a single-digit selection, so a string comparison orders it.
             line.is_locked = any(earlier_round < session.round for earlier_round in rounds)
 
+    @api.depends("is_pdac", "student_id", "outcome_id", "grade_session_id.group_id", "grade_session_id.subject_id",
+                 "grade_session_id.round")
+    def _compute_is_pdac_carried(self):
+        # Carried over: the grade this one started from, the latest of an earlier round of the same
+        # group and subject, is a PDAC too. One search. sudo: a safety lock, as is_locked.
+        lost = self.filtered("is_pdac")
+        earlier = self.sudo().search([
+            ("student_id", "in", lost.student_id.ids), ("outcome_id", "in", lost.outcome_id.ids),
+            ("grade_session_id.group_id", "in", lost.grade_session_id.group_id.ids),
+            ("grade_session_id.subject_id", "in", lost.grade_session_id.subject_id.ids),
+            ("is_scored", "=", True),
+        ]) if lost else self.browse()
+        rounds = defaultdict(dict)
+        for line in earlier:
+            session = line.grade_session_id
+            rounds[(line.student_id.id, line.outcome_id.id, session.group_id.id, session.subject_id.id)][
+                session.round] = line.is_pdac
+        for line in self:
+            session = line.grade_session_id
+            by_round = rounds.get((line.student_id.id, line.outcome_id.id, session.group_id.id, session.subject_id.id), {})
+            previous = [session_round for session_round in by_round if session_round < session.round]
+            line.is_pdac_carried = line.is_pdac and bool(previous) and by_round[max(previous)]
+
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.
         scoring = bool({"score", "is_scored", "is_pdac"} & set(vals))
@@ -86,12 +111,12 @@ class EmsGradeOutcomeLine(models.Model):
             # A passed outcome from an earlier round cannot be re-evaluated (no exception, not even for admins).
             if scoring and line.is_locked and not bypass_lock:
                 raise UserError(_("This learning outcome was already passed in an earlier round; its grade cannot be modified."))
-            # Any other grade written over a PDAC takes it back. can_override is asked as the user, also
-            # when the write comes in sudo (an accepted claim).
-            if scoring and line.is_pdac and not marking and not bypass_lock \
+            # Any other grade written over a PDAC takes it back: free in the evaluation it was set in, not
+            # once carried over. can_override is asked as the user, also in sudo (an accepted claim).
+            if scoring and line.is_pdac_carried and not marking and not bypass_lock \
                     and not line.grade_session_id.with_user(self.env.user).can_override:
-                raise UserError(_("The loss of the right to continuous assessment can only be removed by the Head of "
-                                  "Studies while the evaluation is ready to publish."))
+                raise UserError(_("A loss of the right to continuous assessment carried over from an earlier evaluation "
+                                  "can only be removed by the Head of Studies while the evaluation is ready to publish."))
         if scoring:
             vals = self._ems_pdac_vals({**vals, "is_pdac": bool(marking)})
         # The mark is the column's, never one grade's (issue #931): whatever is sent is dropped.

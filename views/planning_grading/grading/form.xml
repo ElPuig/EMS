@@ -96,6 +96,7 @@
                                 <field name="is_locked"/>
                                 <field name="is_provisional"/>
                                 <field name="is_pdac"/>
+                                <field name="is_pdac_carried"/>
                             </list>
                         </field>
 

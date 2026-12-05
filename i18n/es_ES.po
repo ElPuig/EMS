@@ -60207,8 +60207,8 @@ msgstr "No presentado"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_outcome_line.py:0
-msgid "The loss of the right to continuous assessment can only be removed by the Head of Studies while the evaluation is ready to publish."
-msgstr "La pérdida del derecho a evaluación continua solo la puede quitar el jefe de estudios mientras la evaluación está lista para publicar."
+msgid "A loss of the right to continuous assessment carried over from an earlier evaluation can only be removed by the Head of Studies while the evaluation is ready to publish."
+msgstr "Una pérdida del derecho a evaluación continua arrastrada de una evaluación anterior solo la puede quitar el jefe de estudios mientras la evaluación está lista para publicar."
 
 #. module: ems
 #. odoo-python
@@ -60233,3 +60233,13 @@ msgstr "Pérdida del derecho a evaluación continua"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_pdac
 msgid "Continuous assessment lost"
 msgstr "Evaluación continua perdida"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_pdac_carried
+msgid "Loss carried over"
+msgstr "Pérdida arrastrada"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_pdac_carried
+msgid "The loss of continuous assessment comes from the previous evaluation."
+msgstr "La pérdida de la evaluación continua viene de la evaluación anterior."

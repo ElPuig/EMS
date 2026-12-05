@@ -124,7 +124,7 @@ export class GradeTutorMatrix extends Component {
             ],
             [
                 "grade_session_id", "subject_id", "student_id", "outcome_id",
-                "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked", "is_pdac",
+                "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked", "is_pdac", "is_pdac_carried",
             ]
         );
 
@@ -138,9 +138,9 @@ export class GradeTutorMatrix extends Component {
         const studentsMap = new Map();
         const outBuf = {}, subBuf = {}, outRaw = {}, subRaw = {};
         for (const ol of outcomeLines) {
-            const { score, is_scored, is_provisional, is_locked, is_pdac } = ol;
+            const { score, is_scored, is_provisional, is_locked, is_pdac, is_pdac_carried } = ol;
             outBuf[ol.id] = { score, is_scored, is_provisional, is_locked, is_pdac };
-            outRaw[ol.id] = { score, is_scored, is_provisional, is_pdac };
+            outRaw[ol.id] = { score, is_scored, is_provisional, is_pdac, is_pdac_carried };
         }
         for (const sl of subjectLines) {
             const v = {
@@ -323,10 +323,10 @@ export class GradeTutorMatrix extends Component {
         };
     }
 
-    // A saved loss of continuous assessment is only taken back by who may override the centre grade.
+    // A loss of continuous assessment carried over is only taken back by who may override the centre grade.
     _pdacKept(row, col) {
         const ol = col.kind !== "external" && row.outcomes[col.pos];
-        return !!ol && !!this._outRaw[ol.id]?.is_pdac && !row.canOverride;
+        return !!ol && !!this._outRaw[ol.id]?.is_pdac_carried && !row.canOverride;
     }
 
     _cellSet(row, col, score, is_scored, is_pdac = false) {

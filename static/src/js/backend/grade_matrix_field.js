@@ -114,6 +114,7 @@ export class GradeMatrixField extends Component {
                 is_scored: line.data.is_scored,
                 is_provisional: line.data.is_provisional,
                 is_pdac: line.data.is_pdac,
+                is_pdac_carried: line.data.is_pdac_carried,
                 is_locked: line.data.is_locked,
             };
         }
@@ -218,10 +219,10 @@ export class GradeMatrixField extends Component {
         return b ? !!b.is_locked : false;
     }
 
-    // A saved loss of continuous assessment is only taken back by who may override the centre grade.
+    // A loss of continuous assessment carried over is only taken back by who may override the centre grade.
     _pdacKept(row, col) {
         const rec = !col.isExternal && row.cells[col.id];
-        return !!rec && !!this._loaded.outcomes[rec.resId]?.is_pdac && !this.canOverride;
+        return !!rec && !!this._loaded.outcomes[rec.resId]?.is_pdac_carried && !this.canOverride;
     }
 
     _cellSet(row, col, score, is_scored, is_pdac = false) {

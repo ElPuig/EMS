@@ -130,7 +130,19 @@ class TestGradeMatrixTour(HttpCase):
             'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         self.start_tour("/odoo", "ems_grade_matrix_pdac", login="tour_teacher_pdac")
         pdac = self.grade_session.grade_outcome_line_ids.filtered('is_pdac')
-        self.assertEqual((len(pdac), set(pdac.mapped('score'))), (3, {1}))
+        # Three marked, one of them corrected afterwards.
+        self.assertEqual((len(pdac), set(pdac.mapped('score'))), (2, {1}))
+
+        pdac_students = self.grade_session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student_first)
+        pdac_students.write({'is_pdac': True})
+        self.grade_session.state = 'final'
+        self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2',
+            'teacher_id': self.teacher_employee.id,
+        }).fill_students()
+        self.grade_session.action_archive()
+        self.start_tour("/odoo", "ems_grade_matrix_pdac_carried", login="tour_teacher_pdac")
 
     def _prepare_stats(self):
         """Four students: one passing both outcomes, one failing RA1 (RA2 is a provisional column), one

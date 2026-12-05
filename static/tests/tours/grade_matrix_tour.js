@@ -210,7 +210,35 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pdac", {
             trigger: ".o_grade_matrix_toolbar button:disabled",
             content: "Applied",
         },
-        // A teacher cannot take it back once saved.
+        // In the evaluation it was set in, the teacher corrects it.
+        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "7"),
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('7')",
+            content: "Corrected in the same evaluation",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply the correction",
+            run: "click",
+        },
+        {
+            trigger: ".modal .modal-footer button.btn-secondary",
+            content: "The pending analysis is offered: later",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied",
+        },
+    ],
+});
+
+// A PDAC carried over from an earlier evaluation: not the teacher's to take back.
+registry.category("web_tour.tours").add("ems_grade_matrix_pdac_carried", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
         editGradeMatrixCellRefused(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell"),
         {
             trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('PDAC')",

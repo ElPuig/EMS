@@ -878,9 +878,21 @@ class TestGradeSession(TransactionCase):
         # Whatever else was sent: a definitive 1, even in an orientative column.
         self.assertEqual((line.score, line.is_scored, line.is_provisional), (1, True, False))
 
-    def test_pdac_is_only_removed_by_the_head_of_studies_while_ready(self):
+    def test_pdac_is_corrected_in_its_own_evaluation(self):
+        _session, line = self._pdac_session()
+        self.assertFalse(line.is_pdac_carried)
+        line.with_user(self.teacher_user).write({'score': 7, 'is_scored': True, 'is_pdac': False})
+        self.assertEqual((line.score, line.is_pdac), (7, False))
+
+    def test_pdac_carried_over_is_only_removed_by_the_head_of_studies_while_ready(self):
         create_head_of_studies_branch(self, 'TGS934', self.teacher_employee)
-        session, line = self._pdac_session()
+        first, first_line = self._pdac_session()
+        first.state = 'final'
+        session = self._new_session(grade_round='2')
+        session.fill_students()
+        line = session.grade_outcome_line_ids.filtered(
+            lambda item: item.student_id == first_line.student_id and item.outcome_id == first_line.outcome_id)
+        self.assertTrue(line.is_pdac_carried)
         removals = ({'score': 7, 'is_scored': True, 'is_pdac': False}, {'score': 7}, {'is_scored': False},
                     {'is_pdac': False})
         for vals in removals:

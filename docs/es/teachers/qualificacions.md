@@ -100,7 +100,7 @@ Mientras un RA no tiene nota, su casilla dice **Pendiente**, igual que la de **E
 - **Módulo entero:** selecciona las casillas de RA del alumno (arrastrando o con Mayús y las flechas) y escribe **P**: se rellenan todas. Los RA aprobados con nota definitiva no cambian.
 - No hace falta escribir ningún comentario: el alumno y la familia ven en el portal y en el PDF, por ejemplo, «Pérdida del derecho a evaluación continua: RA2, RA3.», o «módulo entero».
 - Se mantiene en las evaluaciones siguientes. En la segunda convocatoria la casilla vuelve a estar vacía y se puede evaluar.
-- Una vez aplicada, el profesorado no puede quitarla. La quita el jefe de estudios cuando la evaluación está **Lista para publicar**, escribiendo la nota correcta.
+- En la evaluación en la que la pones puedes corregirla, también al aceptar una reclamación. Cuando ya viene **arrastrada** de la anterior, solo la quita el jefe de estudios con la evaluación **Lista para publicar**.
 
 ---
 

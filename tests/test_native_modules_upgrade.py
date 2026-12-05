@@ -60,9 +60,10 @@ class TestNativeModulesUpgrade(TransactionCase):
         self.env['res.company']._ems_reassert_native_data()
         self.assertTrue(standard.active)
 
-    def test_attendance_menu_keeps_ems_translations(self):
-        menu = self.env.ref('hr_attendance.menu_hr_attendance_root')
+    def test_attendance_menu_and_action_keep_ems_translations(self):
+        records = self.env.ref('hr_attendance.menu_hr_attendance_root'), self.env.ref('hr_attendance.hr_attendance_action')
         installed = dict(self.env['res.lang'].get_installed())
         for lang, name in (('ca_ES', "Assistència del personal"), ('es_ES', "Asistencia del personal")):
             if lang in installed:
-                self.assertEqual(menu.with_context(lang=lang).name, name)
+                for record in records:
+                    self.assertEqual(record.with_context(lang=lang).name, name, record._name)

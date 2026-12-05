@@ -60231,6 +60231,7 @@ msgid "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">D
 msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">No presentat</span>"
 
 #. module: ems
+#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_action
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_root
 msgid "Employee Attendances"
 msgstr "Assistència del personal"

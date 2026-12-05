@@ -23,7 +23,7 @@ again each time:
 |---|---|
 | `hr_attendance.hr_attendance_check_out_cron` (every 4 hours) | `_ems_sync_auto_checkout_cron()`: hourly with the EMS auto check-out; its next run is left alone |
 | `resource.resource_calendar_std` (recreated if deleted) | `_ems_archive_unused_standard_calendar()`: archived while no company or resource uses it |
-| `hr_attendance.menu_hr_attendance_root` translation | EMS's own entry in `i18n/{ca_ES,es_ES}.po` |
+| `hr_attendance.menu_hr_attendance_root` and `hr_attendance_action` translations | EMS's own entry in `i18n/{ca_ES,es_ES}.po` |
 | XML records EMS overrides | Reloaded with EMS's data, after the native modules |
 
 A change made by hand in the app to a native record without `noupdate` (a renamed menu, a cron

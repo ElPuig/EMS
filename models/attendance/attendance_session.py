@@ -6,7 +6,6 @@ from collections import defaultdict
 from markupsafe import Markup
 
 from odoo import models, fields, api, _
-from ..shared import base
 from .attendance_schedule import EmsAttendanceSchedule
 from datetime import datetime, timedelta
 from odoo.exceptions import ValidationError, UserError, AccessError
@@ -253,7 +252,6 @@ class EmsAttendanceSessionHeader(models.Model):
             "student_id": student_id,
             "status_id": status_id or self.env.ref("ems.attendance_status_attended").id,
             "notes": notes,
-            "is_auto_generated" : True
         }
 
     def _setup_next_session_line_data(self, previous):
@@ -267,13 +265,11 @@ class EmsAttendanceSessionHeader(models.Model):
                 "student_id": previous.student_id,
                 "status_id": miss.id,
                 "notes": None,
-                "is_auto_generated": True,
             }
         return {
             "student_id": previous.student_id,
             "status_id": attended.id if previous.status_id in (delayed, delayed_severe) else previous.status_id.id,
             "notes": previous.notes,
-            "is_auto_generated": True,
         }
 
     def _auto_checkin_teacher(self, teacher, date, schedule=None):
@@ -457,7 +453,9 @@ class EmsAttendanceSessionHeader(models.Model):
         if lines:
             def _to_id(v):
                 return v.id if hasattr(v, '_name') else v
-            self.env['ems.attendance_session_line'].create([
+            # sudo(): no teacher may create a line on its own (it would never be notified), only
+            # along with a session they are allowed to create (issue #940).
+            self.env['ems.attendance_session_line'].sudo().create([
                 {k: _to_id(v) for k, v in line.items()} | {'attendance_session_id': self.id}
                 for line in lines
             ])
@@ -756,9 +754,6 @@ class EmsAttendanceSessionLine(models.Model):
     # justification (and its notes), so undoing it is just putting the justified status back.
     came_despite_justification = fields.Boolean(string="Came despite the justification", copy=False)
 
-    # This field is used to filter the availabe students within the view (avoiding the selection of repeated students on attendance session form).
-    inuse_student_ids = fields.Many2many('res.partner', compute='_compute_inuse_student_ids', store=False)
-
     # The teacher_ids/session_teacher_id are used just for permission filtering pruposes.
     template_teacher_ids = fields.Many2many(string="Template's teachers", related="attendance_session_id.template_teacher_ids", store=False)
     session_teacher_id = fields.Many2one(string="Session's teacher", related="attendance_session_id.session_teacher_id", store=False)
@@ -803,8 +798,6 @@ class EmsAttendanceSessionLine(models.Model):
     # (issue #713): their status is kept for a restore, but counts neither as attended nor absent.
     roll_call_label = fields.Char(string="Roll-call", compute="_compute_roll_call_label")
 
-    # Used to know if the student can be chosen manually or not (should be disabled, otherwise a justified student can be swaped for another).
-    is_auto_generated = fields.Boolean(default=False)
     notes = fields.Text("Notes")
     strike_ids = fields.One2many(string="Strikes", comodel_name="ems.strike", inverse_name="attendance_session_line_id")
     # store=True so it can be used as a pivot/graph measure (the 'Attendance reports' screen).
@@ -949,20 +942,6 @@ class EmsAttendanceSessionLine(models.Model):
         # NOTE: this is used within the 'details_table' template in order to render custom fields.
         return eval(field)
 
-    # Allow justification (absence prevission) on manually added entries.
-    @api.onchange("student_id")
-    def _onchange_student_id(self):
-        for line in self:
-            if not line.is_auto_generated:
-                data = line.attendance_session_id._setup_new_line_data(line.student_id)
-                data["is_auto_generated"] = False
-                session = line.attendance_session_id
-                prevision = self.env['ems.attendance_justification'].get_current_justification_by_student(
-                    session.start_date, session.end_date).get(line.student_id.id)
-                if prevision:
-                    data = prevision.perform_justification(line._justification_vals(), True)
-                line.write(data)
-
     def _update_notification(self):
         session = self.attendance_session_id
 
@@ -1015,13 +994,6 @@ class EmsAttendanceSessionLine(models.Model):
             status_by_tutor = dict()
             session.collect_issue_status_data(self, status_by_tutor, create == 1)
             session.create_notification_entries(status_by_tutor, rectification=(create == 1))
-
-    @api.depends('attendance_session_id')
-    def _compute_inuse_student_ids(self):
-        # EmsAttendanceSessionLine doesn't inherit ems.base, so this calls the helper
-        # unbound (same pattern as contact.py's get_user_is_admin/_is_tutor_readonly calls).
-        base.EmsBase.compute_exclusion_ids(self, 'inuse_student_ids', lambda line: line.attendance_session_id,
-                                            'attendance_session_id.attendance_session_line_ids.student_id')
 
     @api.depends('attendance_session_id', 'student_id')
     def _compute_display_name(self):

@@ -237,6 +237,30 @@ class TestAttendanceSessionHeader(TransactionCase):
         self.assertEqual(session.space_id, other_space)
         self.assertNotEqual(session.space_id, self.schedule2.space_id)
 
+    # --- lines are only born with their session (issue #940) ---------------------------
+
+    def test_teacher_creating_a_session_gets_its_lines(self):
+        session = self.env['ems.attendance_session_header'].with_user(self.teacher_user).create({
+            'attendance_schedule_id': self.schedule.id, 'date': self.today,
+            'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+        })
+        self.assertEqual(session.attendance_session_line_ids.student_id, self.student1 | self.student2)
+
+    def test_teacher_cannot_add_a_line_to_an_existing_session(self):
+        """A line added on its own would never be notified (issue #165)."""
+        session = self.env['ems.attendance_session_header'].with_user(self.teacher_user).create({
+            'attendance_schedule_id': self.schedule.id, 'date': self.today,
+            'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+        })
+        student = self.env['res.partner'].create(
+            {'name': 'Session Student 3', 'contact_type': 'student', 'student_id': next_student_id()})
+        vals = {'student_id': student.id, 'status_id': self.env.ref('ems.attendance_status_miss').id}
+        with self.assertRaises(AccessError):
+            self.env['ems.attendance_session_line'].with_user(self.teacher_user).create(
+                dict(vals, attendance_session_id=session.id))
+        with self.assertRaises(AccessError):
+            session.write({'attendance_session_line_ids': [(0, 0, vals)]})
+
     # --- sql constraint ----------------------------------------------------------------
 
     def test_duplicate_session_same_schedule_and_date_raises(self):
@@ -262,7 +286,6 @@ class TestAttendanceSessionHeader(TransactionCase):
             set(session.attendance_session_line_ids.mapped('student_id')),
             {self.student1, self.student2},
         )
-        self.assertTrue(all(session.attendance_session_line_ids.mapped('is_auto_generated')))
 
     def test_continuation_session_carries_over_previous_status(self):
         first = self.env['ems.attendance_session_header'].create({
@@ -713,10 +736,6 @@ class TestAttendanceSessionLine(TransactionCase):
     def test_compute_display_name(self):
         line = self._line()
         self.assertIn(self.student.display_name, line.display_name)
-
-    def test_inuse_student_ids_includes_all_session_students(self):
-        line = self._line()
-        self.assertIn(self.student, line.inuse_student_ids)
 
     def test_marking_miss_creates_issue_tracking_data_without_sending(self):
         """Verifies the notification *data* pipeline (issue_tutor/student/status

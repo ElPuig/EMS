@@ -273,10 +273,13 @@ it is turned off.
 
 ## Session line: fields worth noting
 
+Lines are only born with their session (`_auto_populate_lines`, with `sudo()`), which is also what
+generates their notices: teachers have no create access on `ems.attendance_session_line` (issue #940),
+so none can be added afterwards. Only the administrator can.
+
 | Field | Notes |
 |-------|-------|
 | `active` | `False` = removed from this roll-call (not required to attend) — see "Removing a student from the roll-call" above. |
-| `is_auto_generated` | Distinguishes a line the system created (from `_auto_populate_lines`) from one a teacher manually added — a manually-added line can be re-targeted to a different student (`_onchange_student_id`), an auto-generated one can't (would silently break the "no duplicate student per session" expectation the view enforces). |
 | `absence_rate` | `0`/`100`, not a boolean — lets the "Attendance reports" pivot/graph's default `avg` measure resolve directly to a percentage. |
 | `group_ids`/`study_ids` | `related` (from the header's own `group_ids`/`study_ids`), each with an explicit custom `relation`/`column1`/`column2` — a `related` M2M field doesn't auto-derive a relation table the way a compute-based one does; the explicit names here also keep them under PostgreSQL's 63-character identifier limit. |
 | `strike_count` | Stored so it works as a pivot/graph measure; a strike is created separately (`ems.strike`, see [`strike.md`](../coexistence/strike.md)) and merely links back via `attendance_session_line_id`. |

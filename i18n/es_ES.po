@@ -6036,7 +6036,7 @@ msgid "Inuse Group"
 msgstr "Grupo en uso"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__inuse_student_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__inuse_student_ids
+#: model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__inuse_student_ids
 msgid "Inuse Student"
 msgstr "Estudiante en uso"
 
@@ -6052,7 +6052,7 @@ msgid "Invalid Quantity"
 msgstr "Cantidad no válida"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__is_auto_generated model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_auto_generated
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_auto_generated
 msgid "Is Auto Generated"
 msgstr "Es autogenerado"
 

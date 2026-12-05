@@ -8,8 +8,8 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import {
-    compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingFinalLabel,
-    missingGradeLabel, parseGradeInput, pdacTitle, SECOND_SITTING,
+    compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
+    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
@@ -79,6 +79,7 @@ export class GradeTutorMatrix extends Component {
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
             "internal_is_complete", "internal_is_provisional", "external_score", "external_is_scored", "computed_score",
             "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
+            "is_not_sat",
         ];
         const [allSubjectLines, roundInfo] = await Promise.all([
             this.orm.searchRead(
@@ -186,6 +187,7 @@ export class GradeTutorMatrix extends Component {
                     final_score: sl.final_score,
                     has_final: sl.has_final,
                     is_convalidated: sl.is_convalidated,
+                    is_not_sat: sl.is_not_sat,
                     second_sitting: sl.round === SECOND_SITTING,
                 },
             });
@@ -524,8 +526,11 @@ export class GradeTutorMatrix extends Component {
                 ? `${this.formatScore(row.model.final_score)} ${_t("CV")}`
                 : _t("CV");
         }
+        if (row.model.is_not_sat) {
+            return NOT_SAT_FINAL;
+        }
         if (this._isPendingFinal(row)) {
-            return missingFinalLabel(row.model, row.model.second_sitting);
+            return missingGradeLabel();
         }
         return row.model.has_final ? this.formatScore(row.model.final_score) + this.provisionalMark(row) : "";
     }

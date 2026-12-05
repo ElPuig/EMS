@@ -938,6 +938,36 @@ class TestGradeSession(TransactionCase):
         session.grade_outcome_line_ids.filtered(lambda item: item.student_id == self.student1).write({'is_pdac': True})
         self.assertEqual(subject()['pdac_note'], 'Loss of the right to continuous assessment: whole module.')
 
+    def test_second_sitting_with_nothing_sat_is_np(self):
+        # Issue #934: both passed RA1 before and have RA2 to sit. One sits it and fails (the sitting
+        # is used up), the other does not sit at all (NP): the same centre grade, another final one.
+        first = self._new_session(grade_round='3')
+        first.fill_students()
+        first.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome1).write(
+            {'score': 7, 'is_scored': True})
+        first.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome2).write(
+            {'score': 3, 'is_scored': True})
+        first.state = 'final'
+        session = self._new_session(grade_round='4')
+        session.fill_students()
+        session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome2
+        ).write({'score': 2, 'is_scored': True})
+        sat, absent = [session.grade_subject_line_ids.filtered(lambda line: line.student_id == student)
+                       for student in (self.student1, self.student2)]
+        self.assertEqual((sat.is_not_sat, sat.internal_score, sat.has_final, sat.final_score), (False, 4, True, 4))
+        self.assertEqual((absent.is_not_sat, absent.internal_score, absent.has_final), (True, 4, False))
+        # The work placement does not turn it into a grade.
+        absent.write({'external_score': 8, 'external_is_scored': True})
+        self.assertEqual((absent.is_not_sat, absent.has_final), (True, False))
+        session.write(dict(CLAIMS, state='published'))
+        self.assertEqual(self.student2._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'not_sat')
+        self.assertEqual(self.student1._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'fail')
+        # The academic record keeps it: "NP" where the final grade goes.
+        values = {subject['subject_id']: subject for subject in
+                  self.env['ems.student.year_record']._subject_vals(self.student2, {})}
+        self.assertEqual((values[self.subject.id]['is_not_sat'], values[self.subject.id]['has_final']), (True, False))
+
     def test_there_is_no_pdac_in_the_second_sitting(self):
         # There an outcome is left blank (not sat) or gets the grade it deserves.
         session = self._new_session(grade_round='4')

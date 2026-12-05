@@ -256,7 +256,7 @@ The history never shows a 0 nobody gave: the views hide the cell of an outcome's
 
 ### An outcome not sat in the second sitting (issue #934)
 
-In a second sitting session (`round == SECOND_SITTING`) failed outcomes start blank (issue #881), and a blank one is **not sat**, never pending: `internal_is_complete` is true, and with any blank the centre grade is capped at 4, so the module gets a failing, definitive final grade. With nothing graded there is no centre or final grade. Grids, portal and PDF read **Did not sit** (`missingGradeLabel()`, `grade_input.js`); a work placement still to be graded stays **Pending**. Reporting NP to Esfera and not using up the sitting are issue #936.
+In a second sitting session (`round == SECOND_SITTING`) failed outcomes start blank (issue #881), and a blank one is **not sat**, never pending: `internal_is_complete` is true, and with any blank the centre grade is capped at 4, so the module gets a failing, definitive final grade. `ems.grade_subject_line.is_not_sat` marks a student with no grade in any outcome that did not come locked: no final grade whatever the work placement, the grids' Final column reads **NP** (so Esfera does not use up the sitting) and the portal **Did not sit**; the academic record copies it and reads NP until a grade review. Sitting any outcome (a typed 0 included) gives the failing final grade. Grids, portal and PDF read **Did not sit** (`missingGradeLabel()`, `grade_input.js`); a work placement still to be graded stays **Pending**. Reporting NP to Esfera and not using up the sitting are issue #936.
 
 ### A grade still to be entered (issue #934)
 

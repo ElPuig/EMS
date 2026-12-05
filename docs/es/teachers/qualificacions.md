@@ -109,7 +109,10 @@ Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5
 
 ## Segunda convocatoria
 
-**En la segunda convocatoria** un RA sin nota no está pendiente: la casilla dice **No presentado**. El módulo queda suspendido, con la media ponderada de las notas que hay y un máximo de 4. Si no hay ninguna nota, **Centro** y **Final** también dicen **No presentado**. No hace falta que escribas nada a quien no se presenta.
+**En la segunda convocatoria** un RA sin nota no está pendiente: la casilla dice **No presentado**. El módulo queda suspendido, con la media ponderada de las notas que hay y un máximo de 4. No hace falta que escribas nada a quien no se presenta.
+
+- **Se presenta a algún RA:** el módulo tiene nota final (suspendida si queda alguno sin nota) y se gasta la convocatoria.
+- **No se presenta a ninguno:** en **Final** sale **NP** y no se gasta la convocatoria. **Centro** mantiene la media de los RA que ya tenía aprobados o, si no tenía ninguno, dice **No presentado**.
 
 ![Rejilla de una segunda convocatoria con RA no presentados](../../assets/teachers/teachers-11-segona-convocatoria.png)
 

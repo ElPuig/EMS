@@ -416,6 +416,7 @@ class EmsStudentYearRecord(models.Model):
                 'external_is_scored': last.external_is_scored,
                 'final_grade': last.final_score,
                 'has_final': last.has_final,
+                'is_not_sat': last.is_not_sat,
                 'is_convalidated': last.is_convalidated,
                 'convalidation_grade': last.convalidation_grade,
                 'convalidation_number': convalidation.name or False,
@@ -582,6 +583,8 @@ class EmsStudentYearRecordSubject(models.Model):
     final_pending = fields.Boolean(string="Placement pending", compute='_compute_final_pending',
                                    store=True,
                                    help="The work placement (EM) is still to be done, or done again after a failed one.")
+    # Issue #934: a second sitting not sat, read "NP" where the final grade goes (as Esfera).
+    is_not_sat = fields.Boolean(string="Did not sit", default=False, readonly=True)
     notes = fields.Char(string="Comments")
     attendance_rate = fields.Float(string="Attendance (%)")
     # Copied from the live grade line, and kept in sync afterwards for a convalidation resolved
@@ -631,7 +634,7 @@ class EmsStudentYearRecordSubject(models.Model):
                 or any(subject_record.outcome_record_ids.mapped('final_is_scored')))
 
     @api.depends('state', 'final_grade', 'has_final', 'is_convalidated', 'convalidation_grade',
-                 'external_grade', 'external_is_scored')
+                 'external_grade', 'external_is_scored', 'is_not_sat')
     def _compute_result_display(self):
         for subject_record in self:
             result_state = self._ems_result_state(
@@ -640,6 +643,8 @@ class EmsStudentYearRecordSubject(models.Model):
             if subject_record.is_convalidated:
                 # Convalidated without a grade: there is none to show.
                 final = final if subject_record.convalidation_grade else ""
+            elif subject_record.is_not_sat:
+                final = "NP"
             elif result_state == 'pending':
                 final = _("PQ")
             subject_record.result_state = result_state
@@ -761,12 +766,12 @@ class EmsStudentYearRecordSubject(models.Model):
         for subject_record in self.filtered(lambda record: not record.is_convalidated
                                             and not record.is_recognized):
             outcomes = subject_record.outcome_record_ids
-            subject_record.write(self._values_from_outcomes(
+            subject_record.write(dict(self._values_from_outcomes(
                 [(outcome.final_score, outcome.weight)
                  for outcome in outcomes.filtered('final_is_scored')],
                 len(outcomes),
                 subject_record.external_grade, subject_record.external_is_scored,
-                subject_record.internal_weight, subject_record.external_weight))
+                subject_record.internal_weight, subject_record.external_weight), is_not_sat=False))
 
     @api.model
     def _values_from_outcomes(self, scored_outcomes, outcome_count,
@@ -807,6 +812,7 @@ class EmsStudentYearRecordSubject(models.Model):
             subject_record.write({
                 'internal_grade': grade,
                 'is_overridden': True,
+                'is_not_sat': False,
                 'final_grade': final_grade,
                 'has_final': has_final,
             })
@@ -819,6 +825,8 @@ class EmsStudentYearRecordSubject(models.Model):
             final_grade, has_final = self._ems_final(
                 subject_record.internal_grade, subject_record._ems_internal_complete(), score, True,
                 subject_record.internal_weight, subject_record.external_weight)
+            if subject_record.is_not_sat:
+                final_grade, has_final = 0, False
             subject_record.write({
                 'external_grade': score,
                 'external_is_scored': True,

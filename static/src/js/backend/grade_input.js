@@ -55,14 +55,13 @@ export function isCentreMissing(subject, overridden) {
     return !subject.is_convalidated && !overridden && !subject.internal_is_scored;
 }
 
+// A final grade still to come; a second sitting not sat has its own: "NP".
 export function isFinalMissing(subject) {
-    return !subject.is_convalidated && !subject.has_final;
+    return !subject.is_convalidated && !subject.is_not_sat && !subject.has_final;
 }
 
-// With a centre grade, only the work placement is missing from the final one: that is pending.
-export function missingFinalLabel(subject, secondSitting) {
-    return missingGradeLabel(secondSitting && !subject.internal_is_scored);
-}
+// What the final column reads for a second sitting with nothing sat (Esfera's code).
+export const NOT_SAT_FINAL = "NP";
 
 // Learning outcomes' acronyms in natural order, RA2 before RA10 (issue #934).
 export function compareAcronyms(a, b) {

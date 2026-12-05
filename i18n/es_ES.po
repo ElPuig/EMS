@@ -60201,6 +60201,8 @@ msgstr "Tiene nota de centro"
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_input.js:0
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__is_not_sat
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__is_not_sat
 msgid "Did not sit"
 msgstr "No presentado"
 
@@ -60249,3 +60251,8 @@ msgstr "La pérdida de la evaluación continua viene de la evaluación anterior.
 #: code:addons/ems/models/grades/grade_session.py:0
 msgid "There is no loss of the right to continuous assessment in the second sitting: leave the cell blank if the student did not sit, or type the grade."
 msgstr "En la segunda convocatoria no hay pérdida del derecho a evaluación continua: dejad la casilla en blanco si el alumno no se ha presentado, o escribid la nota."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_subject_line__is_not_sat
+msgid "Second sitting with no outcome evaluated in it: the final grade is NP."
+msgstr "Segunda convocatoria sin ningún resultado de aprendizaje evaluado: la nota final es NP."

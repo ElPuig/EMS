@@ -8,8 +8,8 @@ import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import {
-    compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingFinalLabel,
-    missingGradeLabel, parseGradeInput, pdacTitle, SECOND_SITTING,
+    compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
+    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
@@ -522,8 +522,11 @@ export class GradeMatrixField extends Component {
                 ? `${this.formatScore(row.subject.data.final_score)} ${_t("CV")}`
                 : _t("CV");
         }
+        if (row.subject?.data.is_not_sat) {
+            return NOT_SAT_FINAL;
+        }
         if (this._isPendingFinal(row)) {
-            return missingFinalLabel(row.subject.data, this.isSecondSitting);
+            return missingGradeLabel();
         }
         return this.hasFinal(row) ? this.formatScore(row.subject.data.final_score) + this.provisionalMark(row) : "";
     }

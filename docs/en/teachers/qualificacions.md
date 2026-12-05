@@ -109,7 +109,10 @@ Outcomes **failed** (below 5) or with an **orientative** grade in an earlier eva
 
 ## Second sitting
 
-**In the second sitting** an outcome without a grade is not pending: its cell reads **Did not sit**. The module is failed, with the weighted average of the grades there are, 4 at most. With no grade at all, **Internal** and **Final** read **Did not sit** too. There is nothing to type for a student who does not sit.
+**In the second sitting** an outcome without a grade is not pending: its cell reads **Did not sit**. The module is failed, with the weighted average of the grades there are, 4 at most. There is nothing to type for a student who does not sit.
+
+- **Sits some outcome:** the module gets a final grade (failed if any is left without a grade) and the sitting is used up.
+- **Sits none:** **Final** reads **NP** and the sitting is not used up. **Internal** keeps the average of the outcomes already passed or, with none, reads **Did not sit**.
 
 ![Second sitting grid with outcomes not sat](../../assets/teachers/teachers-11-segona-convocatoria.png)
 

@@ -88,10 +88,12 @@ class ResPartner(models.Model):
                 status = "convalidated"
             elif line.has_final:
                 status = "pass" if line.final_score >= 5 else "fail"
+            elif line.is_not_sat:
+                status, score = "not_sat", None
             elif line.internal_is_scored:
                 status, score = "provisional", line.internal_score
             else:
-                status, score = "not_sat" if session.round == SECOND_SITTING else "pending", None
+                status, score = "pending", None
             rounds[session.round].append({
                 "code": line.subject_id.code,
                 "name": line.subject_id.name,

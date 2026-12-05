@@ -149,8 +149,8 @@ registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
     steps: () => [
         ...openSeededSession,
         {
-            trigger: ".o_grade_matrix tbody tr:first-child:has(td.o_grade_matrix_final.o_grade_cell_pending:contains('Did not sit')) td.o_grade_matrix_cell.o_grade_cell_pending:contains('Did not sit')",
-            content: "Neither the outcomes nor the final grade are pending",
+            trigger: ".o_grade_matrix tbody tr:first-child:has(td.o_grade_matrix_final:contains('NP')) td.o_grade_matrix_cell.o_grade_cell_pending:contains('Did not sit')",
+            content: "Outcomes not sat, and the final grade NP",
         },
         {
             trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",

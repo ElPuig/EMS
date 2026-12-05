@@ -109,7 +109,10 @@ Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5
 
 ## Segona convocatòria
 
-**A la segona convocatòria** un RA sense nota no és pendent: la casella diu **No presentat**. El mòdul queda suspès, amb la mitjana ponderada de les notes que hi ha i un màxim de 4. Si no hi ha cap nota, **Centre** i **Final** també diuen **No presentat**. No cal que escriguis res a qui no s'hi presenta.
+**A la segona convocatòria** un RA sense nota no és pendent: la casella diu **No presentat**. El mòdul queda suspès, amb la mitjana ponderada de les notes que hi ha i un màxim de 4. No cal que escriguis res a qui no s'hi presenta.
+
+- **Es presenta a algun RA:** el mòdul té nota final (suspesa si n'hi ha cap sense nota) i es gasta la convocatòria.
+- **No es presenta a cap:** a **Final** surt **NP** i no es gasta la convocatòria. **Centre** manté la mitjana dels RA que ja tenia aprovats o, si no en tenia cap, diu **No presentat**.
 
 ![Graella d'una segona convocatòria amb RA no presentats](../../assets/teachers/teachers-11-segona-convocatoria.png)
 

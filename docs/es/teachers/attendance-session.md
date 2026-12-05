@@ -171,7 +171,7 @@ Marcar estados, añadir notas y poner strikes funciona exactamente igual que en 
 sesiones. El botón **Eliminar sesión** no está disponible en modo Guardia — solo el docente titular
 de la franja (o un administrador) puede eliminar una sesión cubierta en guardia.
 
-En una clase que no es tuya solo puedes cambiar **el mismo día**. Si después consultas desde
+En una clase que no es tuya solo puedes pasar lista y hacer cambios **el mismo día**. Si después consultas desde
 **Manual** una clase que cubriste y que empezó otra persona, la verás, pero no la podrás modificar:
 pídeselo a su docente o al tutor del alumno.
 

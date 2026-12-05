@@ -60241,3 +60241,9 @@ msgstr "El mode guàrdia no pot canviar aquests camps: %s"
 #: code:addons/ems/models/attendance/attendance_session.py:0
 msgid "Guard mode only allows changing today's roll-calls."
 msgstr "El mode guàrdia només permet canviar les llistes d'avui."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Only the teachers of this class can take its roll-call on another day."
+msgstr "Només els professors d'aquesta classe en poden passar llista un altre dia."

@@ -169,6 +169,12 @@ class EmsGradeSession(models.Model):
             session.can_override = is_admin or (
                 is_head and session.state == "ready" and user in session._ems_heads_of_studies())
 
+    def _ems_check_pdac_allowed(self):
+        # Issue #934: in the second sitting an outcome is left blank (not sat) or gets its grade.
+        if any(session.round == SECOND_SITTING for session in self):
+            raise UserError(_("There is no loss of the right to continuous assessment in the second sitting: leave "
+                              "the cell blank if the student did not sit, or type the grade."))
+
     def _ems_heads_of_studies(self):
         """The users who head the studies of this session's teachers (the group's tutor without any):
         whoever holds that role up their chain of command, themselves included, and the Director."""

@@ -1,7 +1,7 @@
 # Changes
 
 ## Loss of the right to continuous assessment (PDAC):
-- Typing "P" in a grade cell marks it (a 1, over a whole selection at once); it carries over to the later evaluations until the second sitting, families read it in full words. It can be corrected in the evaluation it was set in; once carried over, only the Head of Studies removes it while the evaluation is ready to publish.
+- Typing "P" in a grade cell marks it (a 1, over a whole selection at once); it carries over to the later evaluations until the second sitting (which takes none), families read it in full words. It can be corrected in the evaluation it was set in; once carried over, only the Head of Studies removes it while the evaluation is ready to publish.
 
 ## Outcomes not sat in the second sitting:
 - A blank outcome in a second sitting reads "Did not sit" and the module is failed (the weighted average of its grades, 4 at most) instead of staying pending.

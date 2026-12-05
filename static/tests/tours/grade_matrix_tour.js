@@ -156,6 +156,12 @@ registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
             trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
             content: "The work placement still is",
         },
+        // There is no loss of continuous assessment in the second sitting: "p" writes nothing.
+        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "p"),
+        {
+            trigger: ".o_grade_matrix:has(.o_grade_matrix_toolbar button:disabled) tbody tr:first-child td.o_grade_matrix_cell.o_grade_cell_pending:contains('Did not sit')",
+            content: "Still not sat, and nothing to apply",
+        },
     ],
 });
 

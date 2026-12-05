@@ -331,6 +331,9 @@ export class GradeTutorMatrix extends Component {
     }
 
     _cellSet(row, col, score, is_scored, is_pdac = false) {
+        if (is_pdac && row.model.second_sitting) {
+            return;  // there is no PDAC in the second sitting
+        }
         if (col.kind === "external") {
             const b = this.buffer.subjects[row.subjectLineId];
             if (b && !is_pdac) {

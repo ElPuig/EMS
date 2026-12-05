@@ -110,6 +110,8 @@ class EmsGradeOutcomeLine(models.Model):
                     and not line.grade_session_id.with_user(self.env.user).can_override:
                 raise UserError(_("A loss of the right to continuous assessment carried over from an earlier evaluation "
                                   "can only be removed by the Head of Studies while the evaluation is ready to publish."))
+        if marking:
+            self.grade_session_id._ems_check_pdac_allowed()
         if scoring:
             vals = self._ems_pdac_vals({**vals, "is_pdac": bool(marking)})
         # The mark is the column's, never one grade's (issue #931): whatever is sent is dropped.
@@ -126,6 +128,8 @@ class EmsGradeOutcomeLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        self.env["ems.grade_session"].browse(
+            [vals["grade_session_id"] for vals in vals_list if vals.get("is_pdac")])._ems_check_pdac_allowed()
         lines = super().create([self._ems_pdac_vals(vals) for vals in vals_list])
         lines._ems_apply_column_mark()
         return lines

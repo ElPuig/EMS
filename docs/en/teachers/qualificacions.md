@@ -100,7 +100,7 @@ Outcomes **failed** (below 5) or with an **orientative** grade in an earlier eva
 - Type **P** in the cell of each affected outcome: it reads **PDAC** and counts as a 1.
 - **Whole module:** select the student's outcome cells (by dragging, or with Shift and the arrows) and type **P**: all of them are filled. Outcomes passed with a definitive grade do not change.
 - There is no comment to write: the student and their family read, on the portal and the PDF, for instance "Loss of the right to continuous assessment: RA2, RA3.", or "whole module".
-- It stays in the following evaluations. In the second sitting the cell is blank again and can be graded.
+- It stays in the following evaluations. In the second sitting the cell is blank again and can be graded. There is no PDAC there: a student who does not sit is left blank.
 - In the evaluation you set it in, you can correct it, also by accepting a claim. Once it is **carried over** from the previous one, only the Head of Studies removes it, while the evaluation is **Ready to publish**.
 
 ![Grid with a student's PDAC](../../assets/teachers/teachers-10-pdac.png)

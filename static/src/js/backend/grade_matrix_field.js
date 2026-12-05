@@ -226,8 +226,8 @@ export class GradeMatrixField extends Component {
     }
 
     _cellSet(row, col, score, is_scored, is_pdac = false) {
-        if (this._cellLocked(row, col) || this._pdacKept(row, col) || (is_pdac && col.isExternal)) {
-            return;  // a passed outcome from an earlier round is final; the placement has no PDAC
+        if (this._cellLocked(row, col) || this._pdacKept(row, col) || (is_pdac && (col.isExternal || this.isSecondSitting))) {
+            return;  // a passed outcome from an earlier round is final; no PDAC for the placement or the second sitting
         }
         if (col.isExternal) {
             const b = this._subjectBuf(row);

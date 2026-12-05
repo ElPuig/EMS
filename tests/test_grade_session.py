@@ -938,6 +938,18 @@ class TestGradeSession(TransactionCase):
         session.grade_outcome_line_ids.filtered(lambda item: item.student_id == self.student1).write({'is_pdac': True})
         self.assertEqual(subject()['pdac_note'], 'Loss of the right to continuous assessment: whole module.')
 
+    def test_there_is_no_pdac_in_the_second_sitting(self):
+        # There an outcome is left blank (not sat) or gets the grade it deserves.
+        session = self._new_session(grade_round='4')
+        session.fill_students()
+        line = session.grade_outcome_line_ids[0]
+        with self.assertRaisesRegex(UserError, 'second sitting'):
+            line.with_user(self.teacher_user).with_context(lang='en_US').write({'is_pdac': True})
+        with self.assertRaisesRegex(UserError, 'second sitting'):
+            self.env['ems.grade_outcome_line'].with_context(lang='en_US').create({
+                'grade_session_id': session.id, 'student_id': self.student1.id,
+                'outcome_id': self.outcome1.id, 'is_pdac': True})
+
     def test_pdac_over_an_earlier_one_is_a_new_grade(self):
         # A real 1 in the 1st evaluation, lost in the 2nd: same number, another grade.
         first = self._new_session()

@@ -100,7 +100,7 @@ Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5
 - Escriu **P** a la casella de cada RA afectat: hi surt **PDAC** i compta com un 1.
 - **Mòdul sencer:** selecciona les caselles de RA de l'alumne (arrossegant o amb Maj i les fletxes) i escriu **P**: s'omplen totes. Els RA aprovats amb nota definitiva no canvien.
 - No cal escriure cap comentari: l'alumne i la família veuen al portal i al PDF, per exemple, «Pèrdua del dret a l'avaluació contínua: RA2, RA3.», o «mòdul sencer».
-- Es manté a les avaluacions següents. A la 2a convocatòria la casella torna a estar buida i s'hi pot avaluar.
+- Es manté a les avaluacions següents. A la 2a convocatòria la casella torna a estar buida i s'hi pot avaluar. Allà no es pot posar PDAC: qui no s'hi presenta es deixa en blanc.
 - A l'avaluació on la poses la pots corregir, també en acceptar una reclamació. Quan ja ve **arrossegada** de l'anterior, només la treu el cap d'estudis amb l'avaluació **A punt per publicar**.
 
 ![Graella amb la PDAC d'un alumne](../../assets/teachers/teachers-10-pdac.png)

@@ -135,3 +135,5 @@ subelement
 AGAI
 PDAC
 NP
+Maj
+Mayús

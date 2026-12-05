@@ -60261,3 +60261,8 @@ msgstr "En la segunda convocatoria no hay pérdida del derecho a evaluación con
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__is_not_sat
 msgid "Second sitting with no outcome evaluated in it: the final grade is NP."
 msgstr "Segunda convocatoria sin ningún resultado de aprendizaje evaluado: la nota final es NP."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+msgid "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Did not sit</span>"
+msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">No presentado</span>"

@@ -260,7 +260,7 @@ In a second sitting session (`round == SECOND_SITTING`) failed outcomes start bl
 
 ### A grade still to be entered (issue #934)
 
-While a learning outcome has no grade, both grids, the portal and the grades' PDF read **Pending**, as the portal already did for a module without a grade. The grids share the label (`pendingGradeLabel()`, `grade_input.js`) and mark the cell `o_grade_cell_pending`; the grids do the same in the External cell of a module with a work-placement weight (the portal has no such column) and in the Internal and Final cells while there is no grade to compute; a convalidated subject, a placement without weight and a cell the subject does not have stay empty, and the cell's edit box opens empty. The academic record is not an evaluation in progress and keeps its own display.
+While a learning outcome has no grade, both grids, the portal and the grades' PDF read **Pending**, as the portal already did for a module without a grade. The grids share the label (`missingGradeLabel()`, `grade_input.js`) and mark the cell `o_grade_cell_pending`; the grids do the same in the External cell of a module with a work-placement weight (the portal has no such column) and in the Internal and Final cells while there is no grade to compute; a convalidated subject, a placement without weight and a cell the subject does not have stay empty, and the cell's edit box opens empty. The academic record is not an evaluation in progress and keeps its own display.
 
 ### The asterisk of the centre grade (issue #929)
 

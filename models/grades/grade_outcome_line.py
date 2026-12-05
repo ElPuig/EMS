@@ -171,13 +171,14 @@ class EmsGradeOutcomeLine(models.Model):
         return _("Loss of the right to continuous assessment: %(outcomes)s.",
                  outcomes=", ".join(lost.outcome_id.sorted("code").mapped("acronym")))
 
-    def _ems_scores_by_round(self):
-        """{(student id, subject id, outcome id): {round: score}} over the scored lines of these:
-        what the carry-over into a new round and the claims' "carried over unchanged" both read."""
-        scores = defaultdict(dict)
+    def _ems_lines_by_round(self):
+        """{(student id, subject id, outcome id): {round: line}} over the scored lines of these: what
+        a subject being passed and a grade "carried over unchanged" both read."""
+        lines = defaultdict(dict)
         for line in self.filtered("is_scored"):
-            scores[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][line.grade_session_id.round] = line.score
-        return scores
+            key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
+            lines[key][line.grade_session_id.round] = line
+        return lines
 
     def _ems_latest_grades(self):
         """{(student id, subject id, outcome id): the scored line of the latest round} over these
@@ -191,13 +192,13 @@ class EmsGradeOutcomeLine(models.Model):
         and its work placement is not failed (issue #927; a pending one fails nothing). The academic
         record's subject state and the evaluation board's failed modules share this rule.
         `placement=False` looks at the outcomes alone: what is left to sit in the second sitting."""
-        scores = self._ems_scores_by_round()
+        lines_by_round = self._ems_lines_by_round()
         passed = {}
         for line in self:
             key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
-            by_round = scores.get(key)
+            by_round = lines_by_round.get(key)
             # round is a single-digit selection, so max() on the string is the latest scored round.
-            outcome_passed = bool(by_round) and by_round[max(by_round)] >= 5
+            outcome_passed = bool(by_round) and by_round[max(by_round)].score >= 5
             passed[key[:2]] = passed.get(key[:2], True) and outcome_passed
         if placement:
             for key in self._ems_failed_placements():
@@ -229,11 +230,12 @@ class EmsGradeOutcomeLine(models.Model):
         return passed
 
     def _ems_unchanged_from_earlier_round(self):
-        """The scored lines of these whose grade (the number, and whether it is a PDAC) is the one their outcome had in the latest earlier
-        round that scored it (same student and subject): carried over, not evaluated again (issue
-        #879). What the portal marks as coming from an earlier evaluation and what cannot be claimed
-        again; a failed outcome the teacher grades again with another score is a new grade. One
-        search. sudo: callers scope the lines to one student."""
+        """The scored lines of these whose grade (the number, and whether it is a PDAC) is the one
+        their outcome had in the latest earlier round that scored it (same student and subject):
+        carried over, not evaluated again (issue #879). What the portal marks as coming from an
+        earlier evaluation and what cannot be claimed again; a failed outcome the teacher grades
+        again with another score is a new grade. One search. sudo: callers scope the lines to one
+        student."""
         scored = self.filtered("is_scored")
         if not scored:
             return self.browse()
@@ -243,14 +245,13 @@ class EmsGradeOutcomeLine(models.Model):
             ("grade_session_id.round", "<", max(scored.grade_session_id.mapped("round"))),
             ("is_scored", "=", True),
         ])
-        grades = defaultdict(dict)
-        for line in earlier:
-            grades[(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)][
-                line.grade_session_id.round] = (line.score, line.is_pdac)
+        lines_by_round = earlier._ems_lines_by_round()
         unchanged = self.browse()
         for line in scored:
-            by_round = grades.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})
+            by_round = lines_by_round.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})
             previous = [session_round for session_round in by_round if session_round < line.grade_session_id.round]
-            if previous and by_round[max(previous)] == (line.score, line.is_pdac):
-                unchanged |= line
+            if previous:
+                before = by_round[max(previous)]
+                if (before.score, before.is_pdac) == (line.score, line.is_pdac):
+                    unchanged |= line
         return unchanged

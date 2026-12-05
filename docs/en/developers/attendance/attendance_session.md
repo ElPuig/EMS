@@ -271,6 +271,27 @@ it is turned off.
 
 ---
 
+## What a teacher may write (issue #940)
+
+The server allows by RPC only what the screens offer. Administrators and system code (`sudo()`)
+have none of these limits (`_ems_unlimited_roll_call()`).
+
+| Operation | Teacher | Enforced by |
+|-----------|---------|-------------|
+| Create a session | In their own name, never in the future: their own class on any date, any class of today (guard duty), a class they were sent to cover | `_ems_check_roll_call_offered()` in `create()` |
+| Change a session | Never | ACL |
+| Delete a session | Their own (the "Delete session" button) | ACL + record rule |
+| Create or delete a line | Never: lines come and go with their session | ACL |
+| Change a line | Only a teacher of the session, only `status_id`, `notes`, `active`; status and notes are locked once justified or removed | `write()`, `_ems_check_roll_call_write()` |
+| Change a line on guard duty or cover | Same fields and locks, sessions of today or covered by them | `write_guard_session_line()` |
+| Justify, or undo a justification | Whoever may justify the student | `_ems_write_checked()`: the line's record rules, then `sudo()` |
+| A justified student came to class | See "A justified student comes to class" | `change_justified_status()` |
+
+The tutor record rule on lines still grants write: justifications and `change_justified_status()`
+check it. A direct `write()` additionally requires being a teacher of the session.
+
+---
+
 ## Session line: fields worth noting
 
 Lines are only born with their session (`_auto_populate_lines`, with `sudo()`), which is also what

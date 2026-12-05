@@ -1,8 +1,9 @@
 # Changes
 
-## Attendance lines are only created with their session:
+## The server only allows what the roll-call screens offer:
 
-- Teachers can no longer add a student line to an existing attendance session (only possible by RPC, no screen offered it): such a line was never notified to the family or the tutor. The roll-call creates its lines as before; administrators keep the right.
+- Teachers can no longer, by calling the server directly, add or delete attendance lines, edit a session, change anything but status, notes and removal on a line, or edit the roll-call of a colleague's session (tutors included: they justify instead).
+- A roll-call can only be taken in the teacher's own name: their own classes up to today, today's on guard duty and the classes they cover. Administrators have no limits.
 
 # Internal changes
 

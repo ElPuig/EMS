@@ -60266,3 +60266,27 @@ msgstr "Segunda convocatoria sin ningún resultado de aprendizaje evaluado: la n
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Did not sit</span>"
 msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">No presentado</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "You can only take your own roll-calls, today's ones on guard duty and those of the classes you cover."
+msgstr "Solo puedes pasar tus listas, las de hoy en guardia y las de las clases que cubres."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Only the status and the notes of a roll-call can be changed, or a student removed from it."
+msgstr "De una lista solo se pueden cambiar el estado y las observaciones, o quitar un alumno."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "The status and notes of a justified or removed student are locked."
+msgstr "El estado y las observaciones de un alumno justificado o quitado de la lista están bloqueados."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Only the teachers of a session can change its roll-call."
+msgstr "Solo los profesores de una sesión pueden cambiar su lista."

@@ -15,6 +15,8 @@ _logger = logging.getLogger(__name__)
 
 # What a justified line can be switched to, besides justified itself (issue #811): only the ordinary absence stays locked.
 JUSTIFIED_OVERRIDE_TARGETS = ('attended', 'delayed', 'delayed_severe')
+# All the roll-call screen changes on a line (issue #940).
+ROLL_CALL_FIELDS = {'status_id', 'notes', 'active'}
 
 class EmsAttendanceSessionHeader(models.Model):
     _name = "ems.attendance_session_header"
@@ -470,6 +472,9 @@ class EmsAttendanceSessionHeader(models.Model):
         # NOTE: Optional, but computed here for optimization
         notification_status_eta = self._get_notification_status_eta()
 
+        if not self.env['ems.attendance_session_line']._ems_unlimited_roll_call():
+            records._ems_check_roll_call_offered()
+
         for record in records:
             if not record.attendance_session_line_ids:
                 record._auto_populate_lines()
@@ -494,6 +499,30 @@ class EmsAttendanceSessionHeader(models.Model):
 
     def copy(self, default=None):
         raise UserError(_("Attendance sessions cannot be duplicated."))
+
+    def _ems_check_roll_call_offered(self):
+        """A new session must be one the roll-call screen offers its user, whoever calls (issue
+        #940): in their own name, not in the future, and of their own class, of today (guard
+        duty) or of a class they were sent to cover."""
+        today = self.get_local_today()
+        for session in self:
+            if session.date > today:
+                raise ValidationError(_("A roll-call can't be taken for a future date."))
+            template = session.attendance_schedule_id.sudo().attendance_template_id
+            if (session.session_teacher_id.user_id != self.env.user
+                    or not (self.env.user in template.teacher_ids.acting_user_ids
+                            or session.date == today or session._ems_is_covered_by_user())):
+                raise AccessError(self._roll_call_not_offered_message())
+
+    def _roll_call_not_offered_message(self):
+        return _("You can only take your own roll-calls, today's ones on guard duty and those of the classes you cover.")
+
+    def _ems_is_covered_by_user(self):
+        """Whether the user was sent to cover this session's class (issue #856)."""
+        self.ensure_one()
+        employee = self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
+        domain = employee and self._covered_class_domain(fields.Date.to_string(self.date), employee)
+        return bool(domain) and bool(self.sudo().search_count([('id', '=', self.id)] + domain['session']))
 
     def unlink(self):
         # NOTE: removing the session removes also the statuses (database cascade, so their queued
@@ -724,7 +753,14 @@ class EmsAttendanceSessionHeader(models.Model):
         if not (self.env.user.has_group('ems.group_teacher') or
                 self.env.user.has_group('ems.group_academic_admin')):
             raise AccessError(_("Guard mode requires teacher access."))
-        self.env['ems.attendance_session_line'].sudo().browse(line_id).write(values)
+        Line = self.env['ems.attendance_session_line']
+        line = Line.sudo().browse(line_id)
+        if not Line._ems_unlimited_roll_call():
+            session = self.browse(line.attendance_session_id.id)
+            if not (session.sudo().date == self.get_local_today() or session.sudo()._ems_is_covered_by_user()):
+                raise AccessError(self._roll_call_not_offered_message())
+            line._ems_check_roll_call_write(values)
+        line.write(values)
         return True
 
 # NOTE: moved here because the status is strongly related to the session, it has no own list or form (as happens with the
@@ -862,21 +898,21 @@ class EmsAttendanceSessionLine(models.Model):
 
     @api.model
     def _line_to_override_justification(self, line_id, guard):
-        """The line (sudo when the user may act on it without owning its session), if they may:
+        """The line (sudo), if the user may act on it:
         an administrator, a guard teacher in guard mode, or whoever the line's own record rules let
         write it (the session's teacher, the student's tutor and the chiefs above them, issue #483)."""
         line = self.browse(line_id).exists()
         user = self.env.user
         if not line:
             raise UserError(_("The line does not exist any more."))
-        if user.has_group('ems.group_academic_admin') or user.has_group('base.group_system'):
+        if self._ems_unlimited_roll_call():
             return line.sudo()
         if guard:
             if not user.has_group('ems.group_teacher'):
                 raise AccessError(_("Guard mode requires teacher access."))
             return line.sudo()
         line.check_access('write')
-        return line
+        return line.sudo()
 
     def _queue_tutor_notice(self, compose):
         """Tells the student's tutor, in their next daily summary (never an email on the spot).
@@ -913,7 +949,39 @@ class EmsAttendanceSessionLine(models.Model):
 
         return records
 
+    @api.model
+    def _ems_unlimited_roll_call(self):
+        """Whether the roll-call screen's limits don't apply: system code and administrators."""
+        return (self.env.su or self.env.user.has_group('ems.group_academic_admin')
+                or self.env.user.has_group('base.group_system'))
+
+    def _ems_check_roll_call_write(self, vals):
+        """What the roll-call screen allows on a line: its status, its notes and removing or
+        restoring the student; status and notes are locked once justified or removed."""
+        if set(vals) - ROLL_CALL_FIELDS:
+            raise AccessError(_("Only the status and the notes of a roll-call can be changed, or a student removed from it."))
+        if set(vals) - {'active'} and any(
+                # Restoring and setting the status at once is fine: both are allowed.
+                not vals.get('active', line.active) or line.attendance_justification_id or line.attendance_prevision_id
+                for line in self):
+            raise AccessError(_("The status and notes of a justified or removed student are locked."))
+
+    def _ems_write_checked(self, vals):
+        """For the writes of other fields EMS makes on behalf of a user (justifications): the
+        user's own right on the line (ACL and record rules) first, then the write as system."""
+        self.check_access('write')
+        return self.sudo().write(vals)
+
     def write(self, vals):
+        if not self._ems_unlimited_roll_call():
+            self.check_access('write')
+            # A tutor reaches colleagues' lines only through justifications (their record rule),
+            # never by editing them: directly, only the session's own teachers write.
+            for session in self.sudo().attendance_session_id:
+                if self.env.user not in (session.create_uid | session.template_teacher_ids.acting_user_ids
+                                         | session.session_teacher_id.user_id):
+                    raise AccessError(_("Only the teachers of a session can change its roll-call."))
+            self._ems_check_roll_call_write(vals)
         if vals.get("active") is False and self.filtered("strike_ids"):
             raise UserError(_("A student with strikes in this session can't be removed from the roll-call."))
         if vals.get("active") is True and "not_expected_reason" not in vals:

@@ -16,6 +16,8 @@ _logger = logging.getLogger(__name__)
 
 # What a justified line can be switched to, besides justified itself (issue #811): only the ordinary absence stays locked.
 JUSTIFIED_OVERRIDE_TARGETS = ('attended', 'delayed', 'delayed_severe')
+# What the roll-call screen writes on a line: the only fields the guard mode may touch (issue #884).
+GUARD_LINE_FIELDS = {'status_id', 'notes', 'active'}
 
 class EmsAttendanceSessionHeader(models.Model):
     _name = "ems.attendance_session_header"
@@ -721,12 +723,12 @@ class EmsAttendanceSessionHeader(models.Model):
 
     @api.model
     def write_guard_session_line(self, line_id, values):
-        # Guard teachers need write access to lines in sessions they don't own.
-        # sudo() is required — same justification as get_guard_sessions().
-        if not (self.env.user.has_group('ems.group_teacher') or
-                self.env.user.has_group('ems.group_academic_admin')):
-            raise AccessError(_("Guard mode requires teacher access."))
-        self.env['ems.attendance_session_line'].sudo().browse(line_id).write(values)
+        """The roll-call screen's write on a class the user does not teach (guard mode, or a class
+        they were sent to): only what that screen changes (issue #884)."""
+        forbidden = set(values) - GUARD_LINE_FIELDS
+        if forbidden:
+            raise AccessError(_("Guard mode cannot change these fields: %s", ', '.join(sorted(forbidden))))
+        self.env['ems.attendance_session_line']._roll_call_line(line_id, guard=True).write(values)
         return True
 
 # NOTE: moved here because the status is strongly related to the session, it has no own list or form (as happens with the
@@ -844,7 +846,7 @@ class EmsAttendanceSessionLine(models.Model):
         between justified, attended, minor delay and severe delay, keeping its justification
         and notes, and tells the student's tutor in their daily summary. Going back to
         justified is the undo."""
-        line = self._line_to_override_justification(line_id, guard)
+        line = self._roll_call_line(line_id, guard)
         justified = self.env.ref('ems.attendance_status_justified')
         status = self.env['ems.attendance_status'].browse(status_id)
         if not (line.attendance_justification_id or line.attendance_prevision_id) \
@@ -868,22 +870,26 @@ class EmsAttendanceSessionLine(models.Model):
         return True
 
     @api.model
-    def _line_to_override_justification(self, line_id, guard):
-        """The line (sudo when the user may act on it without owning its session), if they may:
-        an administrator, a guard teacher in guard mode, or whoever the line's own record rules let
-        write it (the session's teacher, the student's tutor and the chiefs above them, issue #483)."""
+    def _roll_call_line(self, line_id, guard):
+        """The line, if the user may change it from the roll-call screen: an administrator, or
+        whoever the line's own record rules let write it (the session's teacher, the student's tutor
+        and the chiefs above them, issue #483). With `guard`, also any teacher on the day's
+        roll-calls, returned with sudo() since they do not own them: the guard mode and the classes
+        a guard teacher is sent to only ever show today's (issue #884)."""
         line = self.browse(line_id).exists()
         user = self.env.user
         if not line:
             raise UserError(_("The line does not exist any more."))
         if user.has_group('ems.group_academic_admin') or user.has_group('base.group_system'):
             return line.sudo()
-        if guard:
-            if not user.has_group('ems.group_teacher'):
-                raise AccessError(_("Guard mode requires teacher access."))
-            return line.sudo()
-        line.check_access('write')
-        return line
+        if not guard or line.has_access('write'):
+            line.check_access('write')
+            return line
+        if not user.has_group('ems.group_teacher'):
+            raise AccessError(_("Guard mode requires teacher access."))
+        if line.sudo().attendance_session_id.date != self.env['ems.datetime_utils'].get_local_today():
+            raise AccessError(_("Guard mode only allows changing today's roll-calls."))
+        return line.sudo()
 
     def _queue_tutor_notice(self, compose):
         """Tells the student's tutor, in their next daily summary (never an email on the spot).

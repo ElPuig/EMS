@@ -60229,3 +60229,15 @@ msgstr "Segona convocatòria sense cap resultat d'aprenentatge avaluat: la nota 
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Did not sit</span>"
 msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">No presentat</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Guard mode cannot change these fields: %s"
+msgstr "El mode guàrdia no pot canviar aquests camps: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Guard mode only allows changing today's roll-calls."
+msgstr "El mode guàrdia només permet canviar les llistes d'avui."

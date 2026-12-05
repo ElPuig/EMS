@@ -252,6 +252,25 @@ of the caller - `teacher_ids` is required on the template, so there always is on
 same-day continuation (mirroring `_auto_populate_lines`' own check, so the client can decide
 whether to show a "continuing from period 1" hint before the roll-call even loads).
 
+### What the guard path may write (issue #884)
+
+Both writes from the screen on a class the user does not teach go through
+`ems.attendance_session_line._roll_call_line(line_id, guard)`:
+
+- `write_guard_session_line` only accepts the fields the screen changes (`GUARD_LINE_FIELDS`:
+  `status_id`, `notes`, `active`); anything else raises `AccessError`, whoever calls it.
+- `change_justified_status(..., guard=True)` is limited to the justified override's own statuses.
+
+| Who | Which lines |
+|-----|-------------|
+| Administrator | Any |
+| Whoever the record rules already let write it (session's teacher, student's tutor and chiefs above) | Any date, with their own rights (no `sudo()`) |
+| Any other teacher | Only lines of a session dated today (company's day), with `sudo()` |
+| Anyone else | `AccessError` |
+
+The second row matters for a covered class the guard started: it is theirs from then on, although
+the client still writes it through the guard path.
+
 ---
 
 ## Justified Miss picked by hand (`_check_manual_justified`, issue #587)
@@ -356,7 +375,7 @@ flowchart LR
 | Who | Allowed |
 |-----|---------|
 | Session's teacher | Yes, through their own record rules (`check_access('write')`) |
-| Guard teacher (`guard=True`) | Yes, any teacher, the same rule as `write_guard_session_line` |
+| Guard teacher (`guard=True`) | Any teacher, on today's sessions only (`_roll_call_line`, see "What the guard path may write") |
 | Student's tutor and the chiefs above them | Yes, whoever owns the session: the line's own record rules (`tutor_scope_user_ids`, issue #483) let them write it |
 | Administrator | Yes |
 | Anyone else | `AccessError` |

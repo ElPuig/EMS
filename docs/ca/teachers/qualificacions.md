@@ -15,14 +15,16 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 3. [La graella de qualificacions](#la-graella-de-qualificacions)
 4. [Introduir les notes dels RA](#introduir-les-notes-dels-ra)
 5. [RA bloquejats](#ra-bloquejats)
-6. [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)
-7. [Resum d'aprovats i suspesos](#resum-daprovats-i-suspesos)
-8. [Notes orientatives](#notes-orientatives)
-9. [Aplicar els canvis](#aplicar-els-canvis)
-10. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
-11. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
-12. [Estats de l'avaluació](#estats-de-lavaluació)
-13. [Com es calcula la nota](#com-es-calcula-la-nota)
+6. [Pèrdua del dret a l'avaluació contínua (PDAC)](#pèrdua-del-dret-a-lavaluació-contínua-pdac)
+7. [Segona convocatòria](#segona-convocatòria)
+8. [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)
+9. [Resum d'aprovats i suspesos](#resum-daprovats-i-suspesos)
+10. [Notes orientatives](#notes-orientatives)
+11. [Aplicar els canvis](#aplicar-els-canvis)
+12. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
+13. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
+14. [Estats de l'avaluació](#estats-de-lavaluació)
+15. [Com es calcula la nota](#com-es-calcula-la-nota)
 
 ---
 
@@ -78,6 +80,8 @@ Les notes són nombres enters del **0 al 10**.
 
 > **Important:** Els canvis que fas a la graella **no es desen** fins que prems **Aplica els canvis** (vegeu [Aplicar els canvis](#aplicar-els-canvis)).
 
+Mentre un RA no té nota, la seva casella diu **Pendent**, igual que la d'**Empresa** en els mòduls amb pes d'estada. Les columnes **Centre** i **Final** també diuen **Pendent** mentre la nota no es pot calcular. Per escriure-la, fes-ho com sempre; si l'esborres, torna a quedar pendent.
+
 ---
 
 ## RA bloquejats
@@ -87,6 +91,30 @@ Si un alumne **ja va aprovar un RA en una avaluació anterior amb una nota defin
 Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5) o amb una nota **orientativa** sí que es poden tornar a avaluar: la cel·la parteix de la nota anterior, però la pots modificar.
 
 ![RA bloquejat amb el cadenat de aprovat en una avaluació anterior](../../assets/teachers/teachers-04-ra-bloquejat.png)
+
+
+---
+
+## Pèrdua del dret a l'avaluació contínua (PDAC)
+
+- Escriu **P** a la casella de cada RA afectat: hi surt **PDAC** i compta com un 1.
+- **Mòdul sencer:** selecciona les caselles de RA de l'alumne (arrossegant o amb Maj i les fletxes) i escriu **P**: s'omplen totes. Els RA aprovats amb nota definitiva no canvien.
+- No cal escriure cap comentari: l'alumne i la família veuen al portal i al PDF, per exemple, «Pèrdua del dret a l'avaluació contínua: RA2, RA3.», o «mòdul sencer».
+- Es manté a les avaluacions següents. A la 2a convocatòria la casella torna a estar buida i s'hi pot avaluar. Allà no es pot posar PDAC: qui no s'hi presenta es deixa en blanc.
+- A l'avaluació on la poses la pots corregir, també en acceptar una reclamació. Quan ja ve **arrossegada** de l'anterior, només la treu el cap d'estudis amb l'avaluació **A punt per publicar**.
+
+![Graella amb la PDAC d'un alumne](../../assets/teachers/teachers-10-pdac.png)
+
+---
+
+## Segona convocatòria
+
+**A la segona convocatòria** un RA sense nota no és pendent: la casella diu **No presentat**. El mòdul queda suspès, amb la mitjana ponderada de les notes que hi ha i un màxim de 4. No cal que escriguis res a qui no s'hi presenta.
+
+- **Es presenta a algun RA:** el mòdul té nota final (suspesa si n'hi ha cap sense nota) i es gasta la convocatòria.
+- **No es presenta a cap:** a **Final** surt **NP** i no es gasta la convocatòria. **Centre** manté la mitjana dels RA que ja tenia aprovats o, si no en tenia cap, diu **No presentat**.
+
+![Graella d'una segona convocatòria amb RA no presentats](../../assets/teachers/teachers-11-segona-convocatoria.png)
 
 ---
 
@@ -134,7 +162,7 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 
 Es marca **tot el RA**: marca **Orientativa** a la capçalera de la columna. Totes les notes d'aquest RA passen a ser orientatives, també les que posis després i les que vinguin d'una reclamació, de la importació oficial o d'alumnes afegits més tard, mentre la casella estigui marcada. Desmarca-la per tornar a tenir notes definitives. No es pot marcar una sola nota.
 
-L'ajuda que hi ha a sobre de la graella ho recorda. La casella només apareix quan l'avaluació permet notes orientatives, que és l'opció per defecte; el cap d'estudis ho decideix per a tota l'avaluació d'un grup. Un alumne amb alguna nota orientativa en un mòdul passa també a la segona convocatòria d'aquell mòdul.
+L'ajuda que hi ha a sobre de la graella ho recorda. La casella només apareix quan l'avaluació permet notes orientatives, que és l'opció per defecte; el cap d'estudis ho decideix per a tota l'avaluació d'un grup. Un alumne amb alguna nota orientativa en un mòdul passa també a la següent convocatòria d'aquell mòdul.
 
 ![La casella «Orientativa» marcada al RA3 (1) i l'ajuda de sobre la graella (2)](../../assets/teachers/teachers-08-provisional.png)
 

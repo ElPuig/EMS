@@ -113,6 +113,8 @@ Els canvis es guarden en un **esborrany local** i no es desen fins que prems **A
 ## Com es calcula la nota
 
 - **Nota del centre:** mitjana ponderada dels RA **avaluats** segons els seus pesos (0–10). Si en falta algun, és **orientativa**; si algun RA avaluat està suspès, queda **limitada a 4**.
+- **RA o empresa sense nota:** la casella diu **Pendent** fins que s'escriu (la d'empresa, només en els mòduls amb pes d'estada). **Centre** i **Final** també diuen **Pendent** mentre no es poden calcular.
+- **Segona convocatòria:** un RA sense nota diu **No presentat**, i el mòdul queda suspès (la mitjana de les notes que hi ha, màxim 4). Si no es presenta a cap RA, **Final** diu **NP**.
 - **Nota de pràctiques en empresa:** s'informa a la columna **Empresa**.
 - **Nota final:** combina la nota del centre i la d'empresa segons els percentatges de la planificació. Per aprovar cal **aprovar totes dues parts**; si una està suspesa, la final queda limitada a 4.
 - **CV** (després de la nota): el mòdul està convalidat per a l'alumne. Compta com a aprovat amb la nota de la convalidació i no necessita notes. **CV** sol: convalidat sense nota, aprovat però sense comptar per a la mitjana. Quan es completa una convalidació, reps un avís (a la bústia de l'Odoo o per correu) amb els mòduls convalidats, només informatiu, i l'alumne deixa de cursar el mòdul.

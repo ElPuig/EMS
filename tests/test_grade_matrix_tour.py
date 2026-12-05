@@ -96,6 +96,54 @@ class TestGradeMatrixTour(HttpCase):
         # The change discarded at the pager's warning was not saved.
         self.assertEqual(set(self.grade_session.grade_outcome_line_ids.mapped('score')), {3})
 
+    def test_grade_matrix_ra_order_tour(self):
+        subject = self.env['ems.subject'].create({
+            'code': 'TGMX003', 'acronym': 'TGMO', 'name': 'Order Subject (Grade Matrix Tour)',
+            'study_ids': [(4, self.study.id)],
+        })
+        self.env['ems.outcome'].create([{
+            'code': f'TGMX003_{number:02d}RA', 'acronym': f'RA{number}', 'name': 'Outcome', 'subject_id': subject.id,
+        } for number in (10, 2, 1)])
+        self.env['ems.enrollment'].create({
+            'student_id': self.student_first.id, 'group_id': self.group.id, 'subject_id': subject.id})
+        self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id,
+        }).fill_students()
+        self.start_tour("/odoo", "ems_grade_matrix_ra_order", login="admin")
+
+    def test_grade_matrix_second_sitting_tour(self):
+        self.grade_session.action_archive()
+        self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4',
+            'teacher_id': self.teacher_employee.id,
+        }).fill_students()
+        user = create_role_user(self, 'teacher', 'tour_teacher_second_sitting')
+        employee = create_role_employee(self, user)
+        self.env['ems.teaching'].create({
+            'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        self.start_tour("/odoo", "ems_grade_matrix_second_sitting", login="tour_teacher_second_sitting")
+
+    def test_grade_matrix_pdac_tour(self):
+        user = create_role_user(self, 'teacher', 'tour_teacher_pdac')
+        employee = create_role_employee(self, user)
+        self.env['ems.teaching'].create({
+            'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        self.start_tour("/odoo", "ems_grade_matrix_pdac", login="tour_teacher_pdac")
+        pdac = self.grade_session.grade_outcome_line_ids.filtered('is_pdac')
+        # Three marked, one of them corrected afterwards.
+        self.assertEqual((len(pdac), set(pdac.mapped('score'))), (2, {1}))
+
+        pdac_students = self.grade_session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student_first)
+        pdac_students.write({'is_pdac': True})
+        self.grade_session.state = 'final'
+        self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2',
+            'teacher_id': self.teacher_employee.id,
+        }).fill_students()
+        self.grade_session.action_archive()
+        self.start_tour("/odoo", "ems_grade_matrix_pdac_carried", login="tour_teacher_pdac")
+
     def _prepare_stats(self):
         """Four students: one passing both outcomes, one failing RA1 (RA2 is a provisional column), one
         convalidated and one not evaluated yet; graded by a teacher of the subject."""

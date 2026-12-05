@@ -836,6 +836,176 @@ class TestGradeSession(TransactionCase):
         with self.assertRaisesRegex(UserError, 'No grade sessions were created'):
             wizard.action_create_sessions()
 
+    def test_second_sitting_blank_outcome_is_not_sat_and_fails_the_module(self):
+        # Issue #934: RA1 not sat, RA2 with a 9: the module fails (4 at most) and is final, whether
+        # or not the work placement is graded.
+        session = self._new_session(grade_round='4')
+        session.fill_students()
+        session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome2
+        ).write({'score': 9, 'is_scored': True})
+        sat = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1)
+        self.assertEqual((sat.internal_score, sat.internal_is_provisional, sat.final_score, sat.has_final),
+                         (4, False, 4, True))
+        # Nothing sat at all: no grade to compute.
+        absent = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student2)
+        self.assertEqual((absent.internal_is_scored, absent.has_final), (False, False))
+        session.write(dict(CLAIMS, state='published'))
+        report = self.env['ir.actions.report'].with_context(lang='en_US')
+        for student in (self.student1, self.student2):
+            html = report._render_qweb_html('ems.report_student_grades', student.ids)[0].decode()
+            self.assertRegex(html, r'o_ems_grade_pending_outcome[^>]*>Did not sit<')
+        self.assertEqual(self.student2._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'not_sat')
+
+    # ------------------------------------------------------------------
+    # Loss of the right to continuous assessment, PDAC (issue #934)
+    # ------------------------------------------------------------------
+    def _pdac_session(self):
+        session = self._new_session()
+        session.fill_students()
+        lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
+        line = lines.filtered(lambda line: line.outcome_id == self.outcome1)
+        self.env['ems.grade_session'].with_user(self.teacher_user).apply_grade_changes(
+            {str(line.id): {'score': 9, 'is_scored': True, 'is_pdac': True}}, {})
+        return session, line
+
+    def test_pdac_counts_as_a_one(self):
+        session = self._new_session()
+        session.provisional_outcome_ids = self.outcome1
+        session.fill_students()
+        line = session.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome1)[0]
+        line.with_user(self.teacher_user).write({'is_pdac': True})
+        # Whatever else was sent: a definitive 1, even in an orientative column.
+        self.assertEqual((line.score, line.is_scored, line.is_provisional), (1, True, False))
+
+    def test_pdac_is_corrected_in_its_own_evaluation(self):
+        _session, line = self._pdac_session()
+        self.assertFalse(line.is_pdac_carried)
+        line.with_user(self.teacher_user).write({'score': 7, 'is_scored': True, 'is_pdac': False})
+        self.assertEqual((line.score, line.is_pdac), (7, False))
+
+    def test_pdac_carried_over_is_only_removed_by_the_head_of_studies_while_ready(self):
+        create_head_of_studies_branch(self, 'TGS934', self.teacher_employee)
+        first, first_line = self._pdac_session()
+        first.state = 'final'
+        session = self._new_session(grade_round='2')
+        session.fill_students()
+        line = session.grade_outcome_line_ids.filtered(
+            lambda item: item.student_id == first_line.student_id and item.outcome_id == first_line.outcome_id)
+        self.assertTrue(line.is_pdac_carried)
+        removals = ({'score': 7, 'is_scored': True, 'is_pdac': False}, {'score': 7}, {'is_scored': False},
+                    {'is_pdac': False})
+        for vals in removals:
+            with self.assertRaises(UserError):
+                line.with_user(self.teacher_user).write(vals)
+        with self.assertRaises(UserError):
+            line.with_user(self.head_of_studies).write(removals[0])
+        session.write(dict(CLAIMS, state='ready'))
+        line.with_user(self.head_of_studies).write(removals[0])
+        self.assertEqual((line.score, line.is_pdac), (7, False))
+
+    def test_pdac_is_carried_until_the_second_sitting(self):
+        session, line = self._pdac_session()
+        session.state = 'final'
+
+        def carried(grade_round):
+            new = self._new_session(grade_round=grade_round)
+            new.fill_students()
+            carried_line = new.grade_outcome_line_ids.filtered(
+                lambda item: item.student_id == line.student_id and item.outcome_id == line.outcome_id)
+            new.state = 'final'
+            return carried_line.is_pdac, carried_line.is_scored, carried_line.is_locked
+
+        self.assertEqual(carried('2'), (True, True, False))
+        self.assertEqual(carried('3'), (True, True, False))
+        # The second sitting is theirs to sit: blank and gradeable.
+        self.assertEqual(carried('4'), (False, False, False))
+
+    def test_pdac_is_explained_in_full_to_the_family(self):
+        session, line = self._pdac_session()
+        session.grade_subject_line_ids.filtered(lambda s: s.student_id == self.student1).notes = 'Come to class'
+        session.write(dict(CLAIMS, state='published'))
+        report = self.env['ir.actions.report'].with_context(lang='en_US')
+
+        def subject():
+            return self.student1.with_context(lang='en_US')._ems_portal_grade_rounds()[0]['subjects'][0]
+
+        self.assertEqual(subject()['pdac_note'], 'Loss of the right to continuous assessment: RA1.')
+        self.assertEqual(subject()['notes'], 'Come to class')
+        html = report._render_qweb_html('ems.report_student_grades', self.student1.ids)[0].decode()
+        self.assertIn('Loss of the right to continuous assessment: RA1.', html)
+        self.assertRegex(html, r'>\s*PDAC\s*<')
+        session.grade_outcome_line_ids.filtered(lambda item: item.student_id == self.student1).write({'is_pdac': True})
+        self.assertEqual(subject()['pdac_note'], 'Loss of the right to continuous assessment: whole module.')
+
+    def test_second_sitting_with_nothing_sat_is_np(self):
+        # Issue #934: both passed RA1 before and have RA2 to sit. One sits it and fails (the sitting
+        # is used up), the other does not sit at all (NP): the same centre grade, another final one.
+        first = self._new_session(grade_round='3')
+        first.fill_students()
+        first.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome1).write(
+            {'score': 7, 'is_scored': True})
+        first.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome2).write(
+            {'score': 3, 'is_scored': True})
+        first.state = 'final'
+        session = self._new_session(grade_round='4')
+        session.fill_students()
+        session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome2
+        ).write({'score': 2, 'is_scored': True})
+        sat, absent = [session.grade_subject_line_ids.filtered(lambda line: line.student_id == student)
+                       for student in (self.student1, self.student2)]
+        self.assertEqual((sat.is_not_sat, sat.internal_score, sat.has_final, sat.final_score), (False, 4, True, 4))
+        self.assertEqual((absent.is_not_sat, absent.internal_score, absent.has_final), (True, 4, False))
+        # The work placement does not turn it into a grade.
+        absent.write({'external_score': 8, 'external_is_scored': True})
+        self.assertEqual((absent.is_not_sat, absent.has_final), (True, False))
+        session.write(dict(CLAIMS, state='published'))
+        self.assertEqual(self.student2._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'not_sat')
+        self.assertEqual(self.student1._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'fail')
+        # The academic record keeps it: "NP" where the final grade goes.
+        values = {subject['subject_id']: subject for subject in
+                  self.env['ems.student.year_record']._subject_vals(self.student2, {})}
+        self.assertEqual((values[self.subject.id]['is_not_sat'], values[self.subject.id]['has_final']), (True, False))
+
+    def test_there_is_no_pdac_in_the_second_sitting(self):
+        # There an outcome is left blank (not sat) or gets the grade it deserves.
+        session = self._new_session(grade_round='4')
+        session.fill_students()
+        line = session.grade_outcome_line_ids[0]
+        with self.assertRaisesRegex(UserError, 'second sitting'):
+            line.with_user(self.teacher_user).with_context(lang='en_US').write({'is_pdac': True})
+        with self.assertRaisesRegex(UserError, 'second sitting'):
+            self.env['ems.grade_outcome_line'].with_context(lang='en_US').create({
+                'grade_session_id': session.id, 'student_id': self.student1.id,
+                'outcome_id': self.outcome1.id, 'is_pdac': True})
+
+    def test_pdac_over_an_earlier_one_is_a_new_grade(self):
+        # A real 1 in the 1st evaluation, lost in the 2nd: same number, another grade.
+        first = self._new_session()
+        first.fill_students()
+        old = first.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1)
+        old.write({'score': 1, 'is_scored': True})
+        first.state = 'final'
+        second = self._new_session(grade_round='2')
+        second.fill_students()
+        new = second.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1)
+        self.assertFalse(second._ems_uses())
+        self.assertEqual(new._ems_unchanged_from_earlier_round(), new)
+        new.with_user(self.teacher_user).write({'is_pdac': True})
+        self.assertFalse(new.is_pdac_carried)
+        self.assertFalse(new._ems_unchanged_from_earlier_round())
+        self.assertTrue(second._ems_uses())
+
+    def test_pdac_conflict_is_told_apart_from_a_one(self):
+        session, line = self._pdac_session()
+        loaded = {'outcomes': {str(line.id): {'score': 0, 'is_scored': False, 'is_pdac': False}}}
+        result = session.apply_grade_changes(
+            {str(line.id): {'score': 1, 'is_scored': True, 'is_pdac': False}}, {}, loaded=loaded)
+        self.assertEqual([(c['theirs'], c['yours']) for c in result['conflicts']], [('PDAC', '1')])
+
     def test_wizard_offers_no_round_after_the_second_sitting(self):
         self._new_session(grade_round='4')
         wizard = self._study_wizard(self._head_of_studies())
@@ -1268,6 +1438,10 @@ class TestGradeSession(TransactionCase):
         outcomes = {outcome['acronym']: outcome for outcome in subject['outcomes']}
         self.assertEqual((outcomes['RA1']['score'], outcomes['RA1']['provisional']), (8, True))
         self.assertIsNone(outcomes['RA2']['score'])
+        # Issue #934: the portal and its PDF say so, as for a module without a grade.
+        report = self.env['ir.actions.report'].with_context(lang='en_US')
+        html = report._render_qweb_html('ems.report_student_grades', self.student1.ids)[0].decode()
+        self.assertRegex(html, r'o_ems_grade_pending_outcome[^>]*>Pending<')
 
     def test_announce_publication_one_email_per_student_and_round(self):
         # Issue #878: ticking "Announce the publication" queues one email per student and round,

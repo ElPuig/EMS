@@ -34,6 +34,9 @@
                                 <t t-elif="subject['status'] == 'pending'">
                                     <span class="badge" style="background-color: #f8f9fa; color: #000;">Pending</span>
                                 </t>
+                                <t t-elif="subject['status'] == 'not_sat'">
+                                    <span class="badge" style="background-color: #f8f9fa; color: #000;">Did not sit</span>
+                                </t>
                                 <t t-elif="subject['status'] == 'provisional'">
                                     <span class="badge" style="background-color: #ffc107; color: #000;"><t t-out="subject['score']"/>*</span>
                                 </t>
@@ -49,11 +52,18 @@
                                 <!-- Barely a hint of green (passed) or red (failed): a student's page, not the board's grid. -->
                                 <td t-else="" class="text-center" t-att-title="'%s: %s' % (outcome['acronym'], outcome['name'])"
                                     t-att-style="'background-color: #f3faf6;' if outcome['score'] is not None and outcome['score'] &gt;= 5 else ('background-color: #fdf3f4;' if outcome['score'] is not None else None)">
-                                    <t t-if="outcome['score'] is None">-</t>
-                                    <t t-else=""><t t-out="outcome['score']"/><t t-if="outcome['provisional']">*</t><t t-if="outcome['carried']"> ✓</t><t t-if="outcome['previous']"> ↺</t><i t-if="outcome['locked']" class="fa fa-lock ms-1 o_ems_grade_locked"/></t>
+                                    <t t-if="outcome['score'] is None">
+                                        <span t-if="outcome['not_sat']" class="o_ems_grade_pending_outcome" style="font-size: 0.7em; color: #6c757d;">Did not sit</span>
+                                        <span t-else="" class="o_ems_grade_pending_outcome" style="font-size: 0.7em; color: #6c757d;">Pending</span>
+                                    </t>
+                                    <t t-else=""><t t-if="outcome['pdac']">PDAC</t><t t-else="" t-out="outcome['score']"/><t t-if="outcome['provisional']">*</t><t t-if="outcome['carried']"> ✓</t><t t-if="outcome['previous']"> ↺</t><i t-if="outcome['locked']" class="fa fa-lock ms-1 o_ems_grade_locked"/></t>
                                 </td>
                             </t>
-                            <td class="small"><t t-out="subject['notes'] or ''"/></td>
+                            <td class="small">
+                                <!-- Issue #934: the loss of continuous assessment, in full, above the teacher's comment. -->
+                                <div t-if="subject['pdac_note']" class="fw-bold o_ems_grades_pdac" t-out="subject['pdac_note']"/>
+                                <t t-out="subject['notes'] or ''"/>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -66,7 +76,7 @@
 
         <template id="student_grades_legend">
             <p class="text-muted small mb-0">
-                * Orientative grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome.
+                * Orientative grade: something is still pending. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome.
             </p>
             <p class="text-muted small mb-0">
                 <i class="fa fa-lock me-1"/><span>Passed in a finalised evaluation: this grade will not change any more.</span>

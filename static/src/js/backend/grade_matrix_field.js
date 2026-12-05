@@ -7,7 +7,10 @@ import { useSetupAction } from "@web/search/action_hook";
 import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
-import { formatGradeInput, parseGradeInput } from "./grade_input";
+import {
+    compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
+    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
+} from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
@@ -110,6 +113,8 @@ export class GradeMatrixField extends Component {
                 score: line.data.score,
                 is_scored: line.data.is_scored,
                 is_provisional: line.data.is_provisional,
+                is_pdac: line.data.is_pdac,
+                is_pdac_carried: line.data.is_pdac_carried,
                 is_locked: line.data.is_locked,
             };
         }
@@ -153,7 +158,10 @@ export class GradeMatrixField extends Component {
             return { score: b ? b.external_score : 0, is_scored: b ? b.external_is_scored : false };
         }
         const b = this._outcomeBuf(row, col);
-        return { score: b ? b.score : 0, is_scored: b ? b.is_scored : false, is_provisional: b ? !!b.is_provisional : false };
+        return {
+            score: b ? b.score : 0, is_scored: b ? b.is_scored : false,
+            is_provisional: b ? !!b.is_provisional : false, is_pdac: b ? !!b.is_pdac : false,
+        };
     }
 
     // Whether the session lets teachers mark an outcome's column as provisional (issue #314).
@@ -170,7 +178,7 @@ export class GradeMatrixField extends Component {
     _columnGradedBuffers(col) {
         return this.rows
             .map((row) => this._outcomeBuf(row, col))
-            .filter((b) => b && b.is_scored && !b.is_locked);
+            .filter((b) => b && b.is_scored && !b.is_locked && !b.is_pdac);
     }
 
     // The outcomes ticked as "Provisional", saved on the session: {outcomeId: true}.
@@ -211,9 +219,15 @@ export class GradeMatrixField extends Component {
         return b ? !!b.is_locked : false;
     }
 
-    _cellSet(row, col, score, is_scored) {
-        if (this._cellLocked(row, col)) {
-            return;  // a passed outcome from an earlier round is final
+    // A loss of continuous assessment carried over is only taken back by who may override the centre grade.
+    _pdacKept(row, col) {
+        const rec = !col.isExternal && row.cells[col.id];
+        return !!rec && !!this._loaded.outcomes[rec.resId]?.is_pdac_carried && !this.canOverride;
+    }
+
+    _cellSet(row, col, score, is_scored, is_pdac = false) {
+        if (this._cellLocked(row, col) || this._pdacKept(row, col) || (is_pdac && (col.isExternal || this.isSecondSitting))) {
+            return;  // a passed outcome from an earlier round is final; no PDAC for the placement or the second sitting
         }
         if (col.isExternal) {
             const b = this._subjectBuf(row);
@@ -226,7 +240,8 @@ export class GradeMatrixField extends Component {
             if (b) {
                 b.score = score;
                 b.is_scored = is_scored;
-                b.is_provisional = is_scored && this.isColumnProvisional(col);
+                b.is_pdac = is_pdac;
+                b.is_provisional = is_scored && !is_pdac && this.isColumnProvisional(col);
             }
         }
         this.dirty.value = true;
@@ -246,7 +261,7 @@ export class GradeMatrixField extends Component {
                 });
             }
         }
-        const cols = [...columns.values()].sort((a, b) => a.label.localeCompare(b.label));
+        const cols = [...columns.values()].sort((a, b) => compareAcronyms(a.label, b.label));
         // The external grade behaves like an RA column (selectable, pasteable): it is the last column of
         // the grid but maps to the subject line's external_score / external_is_scored.
         const externalPond = this.subjectLines.length ? this.subjectLines[0].data.external_ponderation : 0;
@@ -370,14 +385,32 @@ export class GradeMatrixField extends Component {
         return pond ? `${_t("Internal")}-${this.formatPonderation(pond)}%` : _t("Internal");
     }
 
+    get isSecondSitting() {
+        return this.props.record.data.round === SECOND_SITTING;
+    }
+
+    // A grade still to be entered (issue #934): an outcome's, or the work placement's when it has a
+    // weight; not a convalidated subject's.
+    _isPendingCell(row, col) {
+        const buffer = col.isExternal ? col.ponderation && this._subjectBuf(row) : this._outcomeBuf(row, col);
+        return !!buffer && this._columnStatus(row, col).state === "pending";
+    }
+
     // RA / external cells (from the buffer).
     cellValue(row, col) {
-        const { score, is_scored, is_provisional } = this._cellGet(row, col);
-        return formatGradeInput(score, is_scored, is_provisional);
+        if (this._isPendingCell(row, col)) {
+            return missingGradeLabel(!col.isExternal && this.isSecondSitting);
+        }
+        const { score, is_scored, is_provisional, is_pdac } = this._cellGet(row, col);
+        return formatGradeInput(score, is_scored, is_provisional, is_pdac);
     }
 
     cellTitle(row, col) {
-        return this._cellGet(row, col).is_provisional ? _t("Orientative grade") : "";
+        const { is_provisional, is_pdac } = this._cellGet(row, col);
+        if (is_pdac) {
+            return pdacTitle();
+        }
+        return is_provisional ? _t("Orientative grade") : "";
     }
 
     cellClass(row, col, rowIndex, colIndex) {
@@ -385,6 +418,9 @@ export class GradeMatrixField extends Component {
         let cls = this._statusClass(this._gradeStatus(score, is_scored));
         if (is_provisional) {
             cls += " o_grade_cell_provisional";
+        }
+        if (this._isPendingCell(row, col)) {
+            cls += " o_grade_cell_pending";
         }
         if (this._cellLocked(row, col)) {
             cls += " o_grade_cell_locked";
@@ -443,7 +479,15 @@ export class GradeMatrixField extends Component {
         }
         return row.subject && row.subject.data.internal_is_scored
             ? this.formatScore(row.subject.data.internal_score) + this.provisionalMark(row)
-            : "";
+            : this._isPendingCentre(row) ? missingGradeLabel(this.isSecondSitting) : "";
+    }
+
+    _isPendingCentre(row) {
+        return !!row.subject && isCentreMissing(row.subject.data, this.isOverridden(row));
+    }
+
+    _isPendingFinal(row) {
+        return !!row.subject && isFinalMissing(row.subject.data);
     }
 
     internalCellClass(row) {
@@ -453,6 +497,9 @@ export class GradeMatrixField extends Component {
         let cls = this.staleClass();
         if (this.isProvisional(row)) {
             cls += " o_grade_matrix_provisional";
+        }
+        if (this._isPendingCentre(row)) {
+            cls += " o_grade_cell_pending";
         }
         return cls;
     }
@@ -475,6 +522,12 @@ export class GradeMatrixField extends Component {
                 ? `${this.formatScore(row.subject.data.final_score)} ${_t("CV")}`
                 : _t("CV");
         }
+        if (row.subject?.data.is_not_sat) {
+            return NOT_SAT_FINAL;
+        }
+        if (this._isPendingFinal(row)) {
+            return missingGradeLabel();
+        }
         return this.hasFinal(row) ? this.formatScore(row.subject.data.final_score) + this.provisionalMark(row) : "";
     }
 
@@ -485,6 +538,9 @@ export class GradeMatrixField extends Component {
         }
         if (this.dirty.value) {
             cls += " o_grade_cell_stale";
+        }
+        if (this._isPendingFinal(row)) {
+            cls += " o_grade_cell_pending";
         }
         return cls;
     }
@@ -579,8 +635,10 @@ export class GradeMatrixField extends Component {
                 count: this._countColumn(rows, (row) => this._columnStatus(row, col)),
             };
         });
+        if (this.canOverride) {
+            columns.push({ ...blank("override"), className: "o_grade_matrix_sep" });
+        }
         columns.push(
-            { ...blank("override"), className: "o_grade_matrix_sep" },
             { key: "internal", className: this.staleClass(), count: this._countColumn(rows, (row) => this._internalStatus(row)) },
             { key: "final", className: this.staleClass(), count: this._countColumn(rows, (row) => this._finalStatus(row)) },
             blank("notes"),
@@ -712,7 +770,7 @@ export class GradeMatrixField extends Component {
         for (const { row, col, raw } of entries) {
             const changes = parseGradeInput(raw);
             if (changes) {
-                this._cellSet(row, col, changes.score, changes.is_scored);
+                this._cellSet(row, col, changes.score, changes.is_scored, changes.is_pdac);
             }
         }
     }
@@ -766,13 +824,13 @@ export class GradeMatrixField extends Component {
         }
         const row = this.rows[this.sel.r1];
         const col = this.columns[this.sel.c1];
-        if (row && col && this._cellLocked(row, col)) {
-            return;  // a passed outcome from an earlier round cannot be edited
+        if (row && col && (this._cellLocked(row, col) || this._pdacKept(row, col))) {
+            return;  // a passed outcome from an earlier round, or a carried PDAC, cannot be edited
         }
         this.edit.selectAll = initial === undefined;
         if (initial === undefined) {
-            const { score, is_scored } = row && col ? this._cellGet(row, col) : {};
-            initial = formatGradeInput(score, is_scored);
+            const { score, is_scored, is_pdac } = row && col ? this._cellGet(row, col) : {};
+            initial = formatGradeInput(score, is_scored, false, is_pdac);
         }
         this.edit.value = initial;
         this.edit.active = true;
@@ -790,7 +848,12 @@ export class GradeMatrixField extends Component {
         const col = this.columns[this.sel.c1];
         this.edit.active = false;
         if (row && col) {
-            this._applyOne(row, col, this.edit.value);
+            if (parseGradeInput(this.edit.value)?.is_pdac) {
+                // A PDAC fills the whole selection: a student's module in one go.
+                this._applySelection(this.edit.value);
+            } else {
+                this._applyOne(row, col, this.edit.value);
+            }
         }
     }
 
@@ -856,15 +919,21 @@ export class GradeMatrixField extends Component {
             case "Backspace":
             case "Delete": ev.preventDefault(); this._clearSelection(); return;
             default:
-                if (/^[0-9]$/.test(ev.key)) {
+                if (GRADE_KEYS.test(ev.key)) {
                     ev.preventDefault();
-                    this._moveTo(this.sel.r1, this.sel.c1, false);  // collapse to anchor
+                    if (!/^p$/i.test(ev.key)) {
+                        this._moveTo(this.sel.r1, this.sel.c1, false);  // collapse to anchor
+                    }
                     this._startEdit(ev.key);
                 }
         }
     }
 
     _clearSelection() {
+        this._applySelection("");
+    }
+
+    _applySelection(raw) {
         const rows = this.rows;
         const cols = this.columns;
         const rMin = Math.min(this.sel.r1, this.sel.r2);
@@ -875,7 +944,7 @@ export class GradeMatrixField extends Component {
         for (let r = rMin; r <= rMax; r++) {
             for (let c = cMin; c <= cMax; c++) {
                 if (rows[r] && cols[c]) {
-                    entries.push({ row: rows[r], col: cols[c], raw: "" });
+                    entries.push({ row: rows[r], col: cols[c], raw });
                 }
             }
         }
@@ -1002,8 +1071,8 @@ export class GradeMatrixField extends Component {
         const loaded = { outcomes: {}, subjects: {}, provisional: {} };
         for (const [id, before] of Object.entries(this._loaded.outcomes)) {
             const b = this.buffer.outcomes[id];
-            if (b && (b.score !== before.score || b.is_scored !== before.is_scored)) {
-                outcomeVals[id] = { score: b.score, is_scored: b.is_scored };
+            if (b && (b.score !== before.score || b.is_scored !== before.is_scored || b.is_pdac !== before.is_pdac)) {
+                outcomeVals[id] = { score: b.score, is_scored: b.is_scored, is_pdac: !!b.is_pdac };
                 loaded.outcomes[id] = before;
             }
         }

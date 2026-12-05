@@ -110,6 +110,22 @@ class TestGradeClaim(TransactionCase):
         self.assertEqual(self.env['mail.mail'].search_count([('email_to', '=', 'claim.student@example.com')]),
                          mails_before + 1)
 
+    def test_pdac_is_claimed_where_it_is_set_not_where_it_is_carried(self):
+        # Issue #934: the teacher corrects it by accepting the claim; once carried over it is the
+        # same grade as before, so it is not claimed again.
+        self.line1.write({'is_pdac': True})
+        self._publish()
+        self._file().with_user(self.teacher_user).ems_accept(6)
+        self.assertEqual((self.line1.score, self.line1.is_pdac), (6, False))
+        self.line1.write({'is_pdac': True})
+        self.grade_session.state = 'final'
+        second = self.env['ems.grade_session'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
+            'claim_date_from': self.today - timedelta(days=1), 'claim_date_to': self.today + timedelta(days=3)})
+        second.fill_students()
+        second.state = 'published'
+        self.assertEqual(self.Claim._ems_claimable_items(self.student, self.student), [])
+
     def test_deny_then_tutor_second_instance(self):
         self._publish()
         claim = self._file()

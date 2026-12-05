@@ -5,6 +5,8 @@ from collections import defaultdict
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
+from .grade_session import SECOND_SITTING
+
 
 class EmsGradeSubjectLine(models.Model):
     _name = "ems.grade_subject_line"
@@ -29,6 +31,9 @@ class EmsGradeSubjectLine(models.Model):
     internal_is_complete = fields.Boolean(string="Internal complete", compute="_compute_internal_is_complete", store=True, help="Whether every learning outcome has been evaluated (or the internal grade was overridden). An incomplete internal grade is orientative.")
     # What the asterisk marks (issue #929): the centre grade, and the final one that comes from it.
     internal_is_provisional = fields.Boolean(string="Internal orientative", compute="_compute_internal_is_provisional", store=True, help="Whether some learning outcome behind the internal grade is not evaluated yet or has an orientative grade.")
+    # Issue #934: not sitting is not failing - the sitting is not used up, and Esfera gets "NP".
+    is_not_sat = fields.Boolean(string="Did not sit", compute="_compute_is_not_sat", store=True,
+                                help="Second sitting with no outcome evaluated in it: the final grade is NP.")
     external_score = fields.Integer(string="External score", default=0, help="External grade (e.g. work placement); informed manually.")
     external_is_scored = fields.Boolean(string="External scored", default=False, help="Whether the external grade has been informed (an empty external grade is excluded from the subject grade).")
     computed_score = fields.Integer(string="Computed grade", compute="_compute_computed_score", store=True, help="Suggested subject grade applying the planning ponderations.")
@@ -63,6 +68,7 @@ class EmsGradeSubjectLine(models.Model):
         "grade_session_id.grade_outcome_line_ids.score",
         "grade_session_id.grade_outcome_line_ids.is_scored",
         "grade_session_id.grade_outcome_line_ids.ponderation",
+        "grade_session_id.round",
     )
     def _compute_internal_score(self):
         # Computed-but-writable: computed from the outcomes unless the teacher overrides it, in which case
@@ -71,9 +77,13 @@ class EmsGradeSubjectLine(models.Model):
         for subject_line in self:
             if subject_line.is_overridden:
                 continue
-            scored = outcomes[subject_line._ems_outcome_key()].filtered("is_scored")
-            subject_line.internal_score = self._internal_from_outcomes(
-                [(line.score, line.ponderation) for line in scored])
+            lines = outcomes[subject_line._ems_outcome_key()]
+            scored = lines.filtered("is_scored")
+            internal = self._internal_from_outcomes([(line.score, line.ponderation) for line in scored])
+            # An outcome not sat in the second sitting fails the module (issue #934).
+            if subject_line.grade_session_id.round == SECOND_SITTING and lines - scored:
+                internal = min(internal, 4)
+            subject_line.internal_score = internal
 
     @api.model
     def _internal_from_outcomes(self, scored_outcomes):
@@ -132,6 +142,7 @@ class EmsGradeSubjectLine(models.Model):
         "is_overridden",
         "is_convalidated",
         "grade_session_id.grade_outcome_line_ids.is_scored",
+        "grade_session_id.round",
     )
     def _compute_internal_is_complete(self):
         # Kept apart from _compute_internal_score for the same reason as _compute_internal_is_scored: the
@@ -142,7 +153,9 @@ class EmsGradeSubjectLine(models.Model):
                 subject_line.internal_is_complete = True
                 continue
             lines = outcomes[subject_line._ems_outcome_key()]
-            subject_line.internal_is_complete = bool(lines) and all(line.is_scored for line in lines)
+            # In the second sitting a blank outcome is one not sat, nothing left to evaluate (#934).
+            subject_line.internal_is_complete = bool(lines) and (
+                subject_line.grade_session_id.round == SECOND_SITTING or all(line.is_scored for line in lines))
 
     @api.depends(
         "is_overridden",
@@ -217,14 +230,28 @@ class EmsGradeSubjectLine(models.Model):
             # by the dependency is suppressed while the field is protected).
             subject_line.final_score = subject_line.computed_score
 
-    @api.depends("computed_is_scored", "internal_is_complete")
+    @api.depends("is_overridden", "is_convalidated", "grade_session_id.round",
+                 "grade_session_id.grade_outcome_line_ids.is_scored",
+                 "grade_session_id.grade_outcome_line_ids.is_lock_released")
+    def _compute_is_not_sat(self):
+        # Sat: some grade in an outcome that did not come already passed (locked) from before.
+        second = self.filtered(lambda line: line.grade_session_id.round == SECOND_SITTING
+                               and not (line.is_overridden or line.is_convalidated))
+        second.grade_session_id.grade_outcome_line_ids.mapped("is_locked")  # one search for all of them
+        outcomes = second._ems_outcome_lines_by_student()
+        for subject_line in self:
+            subject_line.is_not_sat = subject_line in second and not any(
+                line.is_scored and not line.is_locked for line in outcomes[subject_line._ems_outcome_key()])
+
+    @api.depends("computed_is_scored", "internal_is_complete", "is_not_sat")
     def _compute_has_final(self):
         for subject_line in self:
             # A final grade only exists for a complete evaluation: every weighted component informed
             # (handled by computed_is_scored) AND every outcome evaluated or the internal grade overridden
             # (internal_is_complete). While the evaluation is incomplete the subject stays pending, with no
             # provisional final; the provisional grade is only shown on the internal ("Centre") column.
-            subject_line.has_final = subject_line.computed_is_scored and subject_line.internal_is_complete
+            subject_line.has_final = (subject_line.computed_is_scored and subject_line.internal_is_complete
+                                      and not subject_line.is_not_sat)
 
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.

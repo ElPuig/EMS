@@ -58,3 +58,7 @@ L'alumne (i la família d'un menor d'edat) rep un correu cada vegada que es resp
 ---
 
 [← Tornar a l'índex del professorat](index.md)
+
+## Reclamacions d'una PDAC
+
+Una pèrdua del dret a l'avaluació contínua (**PDAC**) es pot reclamar a l'avaluació on es posa; qui l'accepta escriu la nota corregida. A les avaluacions següents, quan ve arrossegada, ja no es pot reclamar.

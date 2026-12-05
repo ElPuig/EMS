@@ -571,6 +571,35 @@ class TestYearRecord(TransactionCase):
         subject_record._ems_set_convalidated(False)
         self.assertFalse(subject_record.has_final)
 
+    def test_outcomes_are_listed_in_the_curriculum_order(self):
+        # RA2 before RA10 (issue #934), which their names alone would not give.
+        outcomes = self.env['ems.outcome'].create([{
+            'code': f'YRSUB1_{number:02d}RA', 'acronym': f'RA{number}', 'name': 'Ordered',
+            'subject_id': self.subject1.id,
+        } for number in (10, 3)])
+        subject_record = self._history_subject([])
+        subject_record.write({'outcome_record_ids': [
+            (0, 0, {'outcome_id': outcome.id, 'outcome_name': outcome.display_name}) for outcome in outcomes]})
+        subject_record.invalidate_recordset(['outcome_record_ids'])
+        self.assertEqual(subject_record.outcome_record_ids.outcome_id.mapped('acronym'), ['RA3', 'RA10'])
+
+    def test_a_module_not_sat_reads_np_until_it_is_reviewed(self):
+        # Issue #934: no final grade, whatever the work placement; a grade review gives it one.
+        subject_record = self._history_subject([7, None], is_not_sat=True)
+        self.assertEqual(self._display(subject_record), ('failed', 'NP'))
+        subject_record.apply_external_grade(8)
+        self.assertEqual(self._display(subject_record), ('failed', 'NP'))
+        subject_record.outcome_record_ids.write({'final_score': 6, 'final_is_scored': True})
+        subject_record._recompute_from_outcomes()
+        self.assertFalse(subject_record.is_not_sat)
+        self.assertNotEqual(subject_record.final_display, 'NP')
+
+    def test_centre_grade_only_exists_once_something_is_graded(self):
+        # Issue #934: the views leave it blank instead of showing a 0 nobody gave.
+        self.assertFalse(self._history_subject([None, None]).has_internal_grade)
+        self.assertTrue(self._history_subject([0, None]).has_internal_grade)
+        self.assertTrue(self._history_subject([None], internal_grade=6).has_internal_grade)
+
     def test_display_placement_grade_empty_until_graded(self):
         subject_record = self._history_subject([7, 8]).with_context(lang='en_US')
         self.assertEqual(subject_record.external_display, "")

@@ -24,12 +24,20 @@ class TestGradeTutorMatrixTour(HttpCase):
             'code': 'TGTM001_01RA', 'acronym': 'RA1', 'name': 'Outcome 1 (Grade Tutor Matrix Tour)',
             'subject_id': cls.subject.id,
         })
+        cls.outcome2, cls.outcome10 = cls.env['ems.outcome'].create([{
+            'code': f'TGTM001_{number:02d}RA', 'acronym': f'RA{number}', 'name': 'Outcome',
+            'subject_id': cls.subject.id,
+        } for number in (2, 10)])
         cls.env['ems.planning'].create({
             'study_id': cls.study.id,
             'subject_id': cls.subject.id,
             'internal_ponderation': 90.0,
             'external_ponderation': 10.0,
-            'planning_outcome_ids': [(0, 0, {'outcome_id': cls.outcome.id, 'ponderation': 100.0})],
+            'planning_outcome_ids': [
+                (0, 0, {'outcome_id': cls.outcome.id, 'ponderation': 60.0}),
+                (0, 0, {'outcome_id': cls.outcome2.id, 'ponderation': 20.0}),
+                (0, 0, {'outcome_id': cls.outcome10.id, 'ponderation': 20.0}),
+            ],
         })
         # Firstname/lastname chosen so 'Alpha' sorts first (the matrix's default sort is by
         # lastname) - the tour edits the first-shown student's first cell, then pages to the
@@ -77,3 +85,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.assertEqual(len(line), 1)
         self.assertTrue(line.is_scored)
         self.assertEqual(line.score, 7)
+        second = self.env['ems.grade_outcome_line'].search([
+            ('grade_session_id', '=', self.grade_session.id), ('student_id', '=', self.student_second.id),
+            ('outcome_id', '=', self.outcome.id)])
+        self.assertEqual((second.is_pdac, second.score), (True, 1))

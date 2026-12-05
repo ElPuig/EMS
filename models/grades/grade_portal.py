@@ -6,6 +6,8 @@ from collections import defaultdict
 from odoo import models
 from odoo.tools import format_date
 
+from .grade_session import SECOND_SITTING
+
 # Session states whose grades the student sees (issue #878): published (claims period) and final.
 PORTAL_GRADE_STATES = ("published", "final")
 
@@ -56,14 +58,18 @@ class ResPartner(models.Model):
             lambda line: line.grade_session_id.state == "final" and line.is_scored and line.score >= 5
             and not line.is_provisional).ids)
         outcomes_by_session = defaultdict(list)
+        lines_by_session = defaultdict(outcome_lines.browse)
         # Natural order (RA2 before RA10): the table puts each subject's outcomes in columns.
         for line in outcome_lines.sorted(lambda line: [int(part) if part.isdigit() else part
                                                        for part in re.split(r"(\d+)", line.outcome_id.acronym or "")]):
+            lines_by_session[line.grade_session_id.id] |= line
             outcomes_by_session[line.grade_session_id.id].append({
                 "acronym": line.outcome_id.acronym,
                 "name": line.outcome_id.name,
                 "score": line.score if line.is_scored else None,
                 "provisional": line.is_provisional,
+                "pdac": line.is_pdac,
+                "not_sat": not line.is_scored and line.grade_session_id.round == SECOND_SITTING,
                 # Passed in an earlier round of the same subject: carried over, not re-evaluated.
                 "carried": line.is_locked,
                 # Failed in an earlier round and not evaluated again: the same grade (issue #879).
@@ -82,6 +88,8 @@ class ResPartner(models.Model):
                 status = "convalidated"
             elif line.has_final:
                 status = "pass" if line.final_score >= 5 else "fail"
+            elif line.is_not_sat:
+                status, score = "not_sat", None
             elif line.internal_is_scored:
                 status, score = "provisional", line.internal_score
             else:
@@ -97,6 +105,7 @@ class ResPartner(models.Model):
                 # The same asterisk as the grids' final grade (issue #929).
                 "asterisk": line.internal_is_provisional,
                 "notes": line.notes,
+                "pdac_note": "" if line.is_convalidated else lines_by_session[session.id]._ems_pdac_note(),
                 "outcomes": [] if line.is_convalidated else outcomes_by_session[session.id],
                 "claim_from": session.claim_date_from,
                 "claim_to": session.claim_date_to,

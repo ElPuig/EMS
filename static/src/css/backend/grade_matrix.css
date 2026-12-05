@@ -264,6 +264,14 @@
     user-select: none;
 }
 
+/* A grade still to be entered (issue #934): its label must not read like a grade. */
+.o_grade_matrix td.o_grade_cell_pending > span {
+    font-size: 0.75em;
+    font-weight: normal;
+    font-style: normal;
+    color: #6c757d;
+}
+
 /* Translucent tint so the pass/fail colour still shows through the selection. */
 .o_grade_matrix td.o_grade_cell_selected {
     box-shadow: inset 0 0 0 9999px rgba(113, 75, 103, 0.10);

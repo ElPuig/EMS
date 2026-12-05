@@ -8036,6 +8036,7 @@ msgid "Payment plan"
 msgstr "Pla de pagament"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__status
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_correction__state__pending
@@ -8076,6 +8077,8 @@ msgstr "Pla de pagament"
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
 #: model_terms:ir.ui.view,arch_db:ems.report_certificate_document
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+#: code:addons/ems/static/src/js/backend/grade_input.js:0
 msgid "Pending"
 msgstr "Pendent"
 
@@ -57882,8 +57885,8 @@ msgstr "Anuncia la publicació de les notes"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
-msgid "* Orientative grade: something is still pending. - Not evaluated yet. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome."
-msgstr "* Nota orientativa: encara hi ha alguna cosa pendent. - Encara no avaluat. ✓ Superat en una avaluació anterior. ↺ Nota d'una avaluació anterior, no s'ha tornat a avaluar. CV: convalidat. Gris: el mòdul no té aquest RA."
+msgid "* Orientative grade: something is still pending. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome."
+msgstr "* Nota orientativa: encara hi ha alguna cosa pendent. ✓ Superat en una avaluació anterior. ↺ Nota d'una avaluació anterior, no s'ha tornat a avaluar. CV: convalidat. Gris: el mòdul no té aquest RA."
 
 #. module: ems
 #: model:mail.template,body_html:ems.email_template_grades_published
@@ -60156,3 +60159,68 @@ msgstr "Pendent de qualificar"
 #: code:addons/ems/models/grades/year_record.py:0
 msgid "PQ"
 msgstr "PQ"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__has_internal_grade
+msgid "Has centre grade"
+msgstr "Té nota de centre"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_input.js:0
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__is_not_sat
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__is_not_sat
+msgid "Did not sit"
+msgstr "No presentat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_outcome_line.py:0
+msgid "A loss of the right to continuous assessment carried over from an earlier evaluation can only be removed by the Head of Studies while the evaluation is ready to publish."
+msgstr "Una pèrdua del dret a l'avaluació contínua arrossegada d'una avaluació anterior només la pot treure el cap d'estudis mentre l'avaluació està a punt per publicar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_outcome_line.py:0
+msgid "Loss of the right to continuous assessment: whole module."
+msgstr "Pèrdua del dret a l'avaluació contínua: mòdul sencer."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_outcome_line.py:0
+#, python-format
+msgid "Loss of the right to continuous assessment: %(outcomes)s."
+msgstr "Pèrdua del dret a l'avaluació contínua: %(outcomes)s."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_input.js:0
+msgid "Loss of the right to continuous assessment"
+msgstr "Pèrdua del dret a l'avaluació contínua"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_pdac
+msgid "Continuous assessment lost"
+msgstr "Avaluació contínua perduda"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_pdac_carried
+msgid "Loss carried over"
+msgstr "Pèrdua arrossegada"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_pdac_carried
+msgid "The loss of continuous assessment comes from the previous evaluation."
+msgstr "La pèrdua de l'avaluació contínua ve de l'avaluació anterior."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_session.py:0
+msgid "There is no loss of the right to continuous assessment in the second sitting: leave the cell blank if the student did not sit, or type the grade."
+msgstr "A la segona convocatòria no hi ha pèrdua del dret a l'avaluació contínua: deixeu la casella en blanc si l'alumne no s'ha presentat, o escriviu-hi la nota."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_subject_line__is_not_sat
+msgid "Second sitting with no outcome evaluated in it: the final grade is NP."
+msgstr "Segona convocatòria sense cap resultat d'aprenentatge avaluat: la nota final és NP."

@@ -662,6 +662,21 @@ la versió 18.0.0.25.0." The callout is a footnote, not the documentation's main
 surrounding prose must still state the current rule directly and plainly, not read like a
 changelog entry.
 
+## Manuals, guides and videos show what EMS really does (developer, 2026-12-05)
+
+Everything a manual, guide, slide deck or video shows must come out of EMS: every grade, text,
+state, colour, mark and example result. *"No queremos hacer una guía o manual que no sea fiel a lo
+que realmente hace EMS."* **How to apply:**
+- Never write an example's results by hand or from what the rules are expected to give: run the
+  case in EMS (a throwaway test with fictitious data, or a screenshot of it) and copy what it shows,
+  with its exact wording.
+- This includes hand-built tables that imitate a screen (an HTML table in a guide): verify every
+  cell against EMS.
+- If what is asked differs from what EMS does today (a planned feature, a wished-for wording),
+  don't write it as current behaviour: say so and ask, either to build it in EMS first or to
+  document what EMS does now.
+- Re-verify the existing examples whenever the behaviour they show changes.
+
 ## Optional tooling: qmd for searching `docs/` (2026-08-10)
 
 [qmd](https://github.com/tobi/qmd) is a local, MIT-licensed hybrid search tool (BM25 + vector

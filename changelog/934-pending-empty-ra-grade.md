@@ -5,5 +5,8 @@
 
 # Fixes
 
+## Blank grades in the academic history:
+- A learning outcome or a centre grade that was never given is shown blank instead of 0.
+
 ## Learning outcomes order:
 - A module with ten or more learning outcomes lists them in order (RA1, RA2 … RA10) in the grade grids and the academic record.

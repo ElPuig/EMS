@@ -576,6 +576,8 @@ class EmsStudentYearRecordSubject(models.Model):
     result_state = fields.Selection(string="Status", selection=RESULT_STATES,
                                     compute='_compute_result_display')
     final_display = fields.Char(string="Final", compute='_compute_result_display')
+    # Whether the centre grade means anything: the views leave it blank otherwise (issue #934).
+    has_internal_grade = fields.Boolean(string="Has centre grade", compute='_compute_has_internal_grade')
     external_display = fields.Char(string="EM grade", compute='_compute_result_display')
     final_pending = fields.Boolean(string="Placement pending", compute='_compute_final_pending',
                                    store=True,
@@ -620,6 +622,13 @@ class EmsStudentYearRecordSubject(models.Model):
                 subject_record.external_weight > 0
                 and not subject_record.is_convalidated
                 and not (subject_record.external_is_scored and subject_record.external_grade >= 5))
+
+    @api.depends('internal_grade', 'is_overridden', 'outcome_record_ids.final_is_scored')
+    def _compute_has_internal_grade(self):
+        for subject_record in self:
+            subject_record.has_internal_grade = bool(
+                subject_record.internal_grade or subject_record.is_overridden
+                or any(subject_record.outcome_record_ids.mapped('final_is_scored')))
 
     @api.depends('state', 'final_grade', 'has_final', 'is_convalidated', 'convalidation_grade',
                  'external_grade', 'external_is_scored')

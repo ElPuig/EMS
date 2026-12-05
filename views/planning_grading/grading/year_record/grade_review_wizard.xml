@@ -60,6 +60,7 @@
                                      in edit mode, so up to the first click every column of an
                                      editable list looks equally editable. -->
                                 <field name="previous_score" readonly="1" class="text-muted"
+                                       invisible="not previous_is_scored"
                                        column_invisible="parent.operation == 'add'"/>
                                 <field name="previous_is_scored" readonly="1" class="text-muted"
                                        optional="hide"

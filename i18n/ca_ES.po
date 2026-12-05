@@ -60154,3 +60154,8 @@ msgstr "Pendent de qualificar"
 #: code:addons/ems/models/grades/year_record.py:0
 msgid "PQ"
 msgstr "PQ"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__has_internal_grade
+msgid "Has centre grade"
+msgstr "Té nota de centre"

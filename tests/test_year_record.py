@@ -583,6 +583,12 @@ class TestYearRecord(TransactionCase):
         subject_record.invalidate_recordset(['outcome_record_ids'])
         self.assertEqual(subject_record.outcome_record_ids.outcome_id.mapped('acronym'), ['RA3', 'RA10'])
 
+    def test_centre_grade_only_exists_once_something_is_graded(self):
+        # Issue #934: the views leave it blank instead of showing a 0 nobody gave.
+        self.assertFalse(self._history_subject([None, None]).has_internal_grade)
+        self.assertTrue(self._history_subject([0, None]).has_internal_grade)
+        self.assertTrue(self._history_subject([None], internal_grade=6).has_internal_grade)
+
     def test_display_placement_grade_empty_until_graded(self):
         subject_record = self._history_subject([7, 8]).with_context(lang='en_US')
         self.assertEqual(subject_record.external_display, "")

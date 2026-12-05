@@ -246,6 +246,10 @@ Native list aggregates and `_read_group` were ruled out: the grid is a bespoke p
 
 Learning outcomes are always listed RA1, RA2 … RA10: both grids compare their acronyms with `compareAcronyms()` (`grade_input.js`), the portal splits them into numbers (`grade_portal.py`), and the server side orders by the outcome's zero-padded `code` (the academic record's outcomes through `outcome_id`).
 
+### Blank grades in the academic history (issue #934)
+
+The history never shows a 0 nobody gave: the views hide the cell of an outcome's round or resolved grade that is not scored (`round*_is_scored`, `final_is_scored`), the grade review's previous grade likewise, and the centre grade of a module with nothing graded (`has_internal_grade`).
+
 ### A grade still to be entered (issue #934)
 
 While a learning outcome has no grade, both grids, the portal and the grades' PDF read **Pending**, as the portal already did for a module without a grade. The grids share the label (`pendingGradeLabel()`, `grade_input.js`) and mark the cell `o_grade_cell_pending`; the grids do the same in the External cell of a module with a work-placement weight (the portal has no such column); a convalidated subject, a placement without weight and a cell the subject does not have stay empty, and the cell's edit box opens empty. The academic record is not an evaluation in progress and keeps its own display.

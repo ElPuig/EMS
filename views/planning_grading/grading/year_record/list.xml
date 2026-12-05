@@ -66,7 +66,8 @@
                            decoration-success="result_state == 'passed'"
                            decoration-warning="result_state == 'pending'"
                            decoration-danger="result_state == 'failed'"/>
-                    <field name="internal_grade"/>
+                    <field name="has_internal_grade" column_invisible="1"/>
+                    <field name="internal_grade" invisible="not has_internal_grade"/>
                     <field name="final_display" class="text-end"/>
                     <field name="final_pending" optional="show"/>
                     <field name="review_date" optional="hide"/>

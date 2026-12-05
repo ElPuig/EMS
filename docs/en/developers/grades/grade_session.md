@@ -242,9 +242,29 @@ Native list aggregates and `_read_group` were ruled out: the grid is a bespoke p
 
 `ems.grade_session.provisional_outcome_ids` is the only thing a user sets. `ems.grade_outcome_line.is_provisional` follows it (`_ems_apply_column_mark()`, run on create, on grading, and when the ticks or `allow_provisional` change): scored, column ticked, session allowing it and not locked. Whatever a client sends for `is_provisional` is dropped, and the official import, an accepted claim and students added later take the column's mark. A new session starts with the columns whose carried grades were provisional already ticked.
 
+### Order of the learning outcomes (issue #934)
+
+Learning outcomes are always listed RA1, RA2 … RA10: both grids compare their acronyms with `compareAcronyms()` (`grade_input.js`), the portal splits them into numbers (`grade_portal.py`), and the server side orders by the outcome's zero-padded `code` (the academic record's outcomes through `outcome_id`).
+
+### Blank grades in the academic history (issue #934)
+
+The history never shows a 0 nobody gave: the views hide the cell of an outcome's round or resolved grade that is not scored (`round*_is_scored`, `final_is_scored`), the grade review's previous grade likewise, and the centre grade of a module with nothing graded (`has_internal_grade`).
+
+### Loss of the right to continuous assessment, PDAC (issue #934)
+
+`ems.grade_outcome_line.is_pdac`, typed as `P`/`PDAC` in either grid (`parseGradeInput()`); over a selection in the session's grid it fills it. It forces a scored 1 that is never orientative. Any other write on such a line takes it back: free in the evaluation it was set in (an accepted grade claim included), but once carried over (`is_pdac_carried`: the latest earlier grade is a PDAC too) it needs `ems.grade_session.can_override` (the issue #928 rule: administrator, or the Head of Studies/Deputy of the branch or the Director while ready to publish); the official grade import may overwrite it. The lock of passed outcomes and `is_pdac_carried` are one compute (`_compute_earlier_grade_flags()`), over `_ems_earlier_grades()`: one search of the earlier passes for the whole batch, plus one only for the lines holding a PDAC. A PDAC and a real 1 are different grades (claims, `_ems_has_new_grades()`). `_ems_carried_grades()` carries it to the 2nd and 3rd evaluations; the second sitting starts blank, as for any failed outcome, and takes no PDAC (`_ems_check_pdac_allowed()`; the grids ignore a `P` there). The cell reads **PDAC**; the portal and PDF add `_ems_pdac_note()`, the full sentence naming the outcomes (or "whole module"), above the teacher's comment. The academic record keeps the 1.
+
+### An outcome not sat in the second sitting (issue #934)
+
+In a second sitting session (`round == SECOND_SITTING`) failed outcomes start blank (issue #881), and a blank one is **not sat**, never pending: `internal_is_complete` is true, and with any blank the centre grade is capped at 4, so the module gets a failing, definitive final grade. `ems.grade_subject_line.is_not_sat` marks a student with no grade in any outcome that did not come locked: no final grade whatever the work placement, the grids' Final column reads **NP** (so Esfera does not use up the sitting) and the portal **Did not sit**; the academic record copies it and reads NP until a grade review. Sitting any outcome (a typed 0 included) gives the failing final grade. Grids, portal and PDF read **Did not sit** (`missingGradeLabel()`, `grade_input.js`); a work placement still to be graded stays **Pending**. Reporting NP to Esfera and not using up the sitting are issue #936.
+
+### A grade still to be entered (issue #934)
+
+While a learning outcome has no grade, both grids, the portal and the grades' PDF read **Pending**, as the portal already did for a module without a grade. The grids share the label (`missingGradeLabel()`, `grade_input.js`) and mark the cell `o_grade_cell_pending`; the grids do the same in the External cell of a module with a work-placement weight (the portal has no such column) and in the Internal and Final cells while there is no grade to compute; a convalidated subject, a placement without weight and a cell the subject does not have stay empty, and the cell's edit box opens empty. The academic record is not an evaluation in progress and keeps its own display.
+
 ### The asterisk of the centre grade (issue #929)
 
-`ems.grade_subject_line.internal_is_provisional` (stored) is set while some outcome behind the centre grade is not evaluated or has a provisional grade; an overridden or convalidated line never is. Both grids (italics, `*`, the "of which provisional" counts of the centre and final columns), the portal and its PDF read it. `has_final` is unaffected: a final grade with every outcome evaluated exists, with the asterisk.
+`ems.grade_subject_line.internal_is_provisional` (stored) is set while some outcome behind the centre grade is not evaluated or has a provisional grade; an overridden or convalidated line never is, nor a second sitting's blank outcome, which was not sat. Both grids (italics, `*`, the "of which provisional" counts of the centre and final columns), the portal and its PDF read it. `has_final` is unaffected: a final grade with every outcome evaluated exists, with the asterisk.
 
 ### Weights and the planning (issue #926)
 

@@ -78,6 +78,7 @@
                                 <field name="is_overridden"/>
                                 <field name="final_score"/>
                                 <field name="has_final"/>
+                                <field name="is_not_sat"/>
                                 <field name="is_convalidated"/>
                                 <field name="notes"/>
                             </list>
@@ -95,6 +96,8 @@
                                 <field name="is_scored"/>
                                 <field name="is_locked"/>
                                 <field name="is_provisional"/>
+                                <field name="is_pdac"/>
+                                <field name="is_pdac_carried"/>
                             </list>
                         </field>
 

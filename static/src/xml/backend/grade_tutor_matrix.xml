@@ -72,7 +72,7 @@
                         <colgroup>
                             <col t-att-style="subjectColStyle()"/>
                             <t t-foreach="columns" t-as="col" t-key="col.id">
-                                <col t-att-style="col.kind === 'external' ? 'width:46px' : 'width:38px'"/>
+                                <col style="width:54px"/>
                             </t>
                             <col style="width:56px"/>
                             <col style="width:50px"/>
@@ -107,7 +107,7 @@
                                         t-on-mousedown="(ev) => this.onCellMouseDown(row_index, col_index, ev)"
                                         t-on-dblclick="() => this.onCellDblClick(row_index, col_index)">
                                         <input t-if="isEditingAt(row_index, col_index)"
-                                               type="text" inputmode="numeric"
+                                               type="text"
                                                class="o_grade_matrix_input"
                                                t-ref="editInput"
                                                t-att-value="edit.value"
@@ -128,9 +128,9 @@
                                            t-att-value="internalScore(row)"
                                            t-on-change="(ev) => this.onInternalChange(row, ev)"
                                            t-on-keydown="(ev) => this.onSubjectInputKeydown(ev, row, 'internal')"/>
-                                    <t t-else="" t-esc="internalScore(row)"/>
+                                    <span t-else="" t-esc="internalScore(row)"/>
                                 </td>
-                                <td class="text-center" t-att-class="finalCellClass(row)" t-att-title="provisionalTitle(row)" t-esc="finalScore(row)"/>
+                                <td class="text-center" t-att-class="finalCellClass(row)" t-att-title="provisionalTitle(row)"><span t-esc="finalScore(row)"/></td>
                                 <td class="o_grade_matrix_notes">
                                     <input type="text"
                                            class="o_grade_matrix_notesinput"

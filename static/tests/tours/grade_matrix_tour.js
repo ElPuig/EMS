@@ -3,6 +3,21 @@
 import { registry } from "@web/core/registry";
 import { editGradeMatrixCell } from "@ems/../tests/tours/grade_matrix_helpers";
 
+// A cell that does not open its edit box.
+function editGradeMatrixCellRefused(selector) {
+    return {
+        trigger: selector,
+        content: "Double-clicking opens no edit box",
+        run: async (helpers) => {
+            helpers.anchor.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            if (helpers.anchor.querySelector("input.o_grade_matrix_input")) {
+                throw new Error("A saved PDAC opened its edit box for a teacher.");
+            }
+        },
+    };
+}
+
 // The action groups by round then group (see menu.xml), so the seeded session starts inside a
 // collapsed group row, named after ems.group's computed name (study acronym, course, acronym).
 const openSeededSession = [
@@ -105,6 +120,139 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pager", {
     ],
 });
 
+// Issue #934: the outcomes' columns in natural order, RA2 before RA10.
+registry.category("web_tour.tours").add("ems_grade_matrix_ra_order", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        {
+            trigger: ".o_list_view .o_group_header:contains('TGMX1A')",
+            content: "Expand the seeded sessions' group",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view .o_data_row td[name='subject_id']:contains('Order Subject (Grade Matrix Tour)')",
+            content: "Open the session with ten outcomes or more",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix thead tr:has(th:nth-child(3):contains('RA1-')):has(th:nth-child(4):contains('RA2-')):has(th:nth-child(5):contains('RA10-'))",
+            content: "RA1, RA2, RA10",
+        },
+    ],
+});
+
+// Issue #934: in the second sitting a blank outcome reads "Did not sit", never "Pending".
+registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child:has(td.o_grade_matrix_final:contains('NP')) td.o_grade_matrix_cell.o_grade_cell_pending:contains('Did not sit')",
+            content: "Outcomes not sat, and the final grade NP",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
+            content: "The work placement still is",
+        },
+        // There is no loss of continuous assessment in the second sitting: "p" writes nothing.
+        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "p"),
+        {
+            trigger: ".o_grade_matrix:has(.o_grade_matrix_toolbar button:disabled) tbody tr:first-child td.o_grade_matrix_cell.o_grade_cell_pending:contains('Did not sit')",
+            content: "Still not sat, and nothing to apply",
+        },
+    ],
+});
+
+// Issue #934: "P" typed in a cell is the loss of continuous assessment; over a selection, it fills it.
+registry.category("web_tour.tours").add("ems_grade_matrix_pdac", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "p"),
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('PDAC')",
+            content: "The cell reads PDAC",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(2) td.o_grade_matrix_cell",
+            content: "Select two outcomes of the second student and type P",
+            run: async (helpers) => {
+                const root = document.querySelector(".o_grade_matrix");
+                const key = (name, shiftKey = false) =>
+                    root.dispatchEvent(new KeyboardEvent("keydown", { key: name, shiftKey, bubbles: true }));
+                helpers.anchor.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+                document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                key("ArrowRight", true);
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                key("P");
+                let input = null;
+                for (let i = 0; i < 50 && !input; i++) {
+                    await new Promise((resolve) => setTimeout(resolve, 20));
+                    input = root.querySelector("input.o_grade_matrix_input");
+                }
+                input.focus();
+                input.blur();
+            },
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(2) td.o_grade_matrix_cell:contains('PDAC') + td.o_grade_matrix_cell:contains('PDAC')",
+            content: "Both selected cells are PDAC",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply",
+            run: "click",
+        },
+        {
+            trigger: ".modal .modal-footer button.btn-secondary",
+            content: "The pending analysis is offered: later",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied",
+        },
+        // In the evaluation it was set in, the teacher corrects it.
+        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "7"),
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('7')",
+            content: "Corrected in the same evaluation",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply the correction",
+            run: "click",
+        },
+        {
+            trigger: ".modal .modal-footer button.btn-secondary",
+            content: "The pending analysis is offered: later",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied",
+        },
+    ],
+});
+
+// A PDAC carried over from an earlier evaluation: not the teacher's to take back.
+registry.category("web_tour.tours").add("ems_grade_matrix_pdac_carried", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        editGradeMatrixCellRefused(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell"),
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('PDAC')",
+            content: "Still PDAC",
+        },
+    ],
+});
+
 // Issue #919: the counts at the foot of the grid. Selected by data attributes, never by label.
 function stat(row, col, text) {
     return {
@@ -130,6 +278,11 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         stat("pending", "RA1", "1"),
         stat("convalidated", "RA1", "1"),
         stat("total", "RA1", "4"),
+        // Without the override column, the foot has no cell for it either (it shifted the figures).
+        {
+            trigger: ".o_grade_matrix tfoot tr[data-stat='total']:not(:has(td[data-col='override']))",
+            content: "The foot's columns match the grid's",
+        },
         stat("passed", "RA2", "2 \\(100%\\)"),
         stat("failed", "RA2", "0 \\(0%\\)"),
         stat("provisional", "RA2", "2"),
@@ -141,6 +294,24 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         stat("passed", "final", "1 \\(50%\\)"),
         stat("failed", "final", "1 \\(50%\\)"),
         stat("pending", "final", "2"),
+        // Issue #934: an outcome or placement without a grade says so (Gamma); not a convalidated
+        // student's (Delta, third row).
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_cell_pending:contains('Pending')",
+            content: "Gamma's outcomes are pending",
+        },
+        {
+            trigger: ".o_grade_matrix tbody:not(:has(tr:nth-child(3) td.o_grade_cell_pending))",
+            content: "Nothing pending for the convalidated student",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
+            content: "Gamma's work placement is pending",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(4):has(td.o_grade_matrix_subject.o_grade_cell_pending:contains('Pending')) td.o_grade_matrix_final.o_grade_cell_pending:contains('Pending')",
+            content: "And the centre and final grades that cannot be computed yet",
+        },
         // Gamma is the last row by surname: the outcome's counts follow what is typed.
         editGradeMatrixCell(".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_cell", "2"),
         stat("passed", "RA1", "1 \\(33%\\)"),
@@ -224,6 +395,10 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
         {
             trigger: ".o_grade_matrix tfoot tr[data-stat='total'] td[data-col='external']:empty",
             content: "The work placement without weight is not counted",
+        },
+        {
+            trigger: ".o_grade_matrix tbody:not(:has(td.o_grade_matrix_sep.o_grade_cell_pending))",
+            content: "Nor pending (issue #934)",
         },
     ],
 });

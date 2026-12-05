@@ -58,3 +58,7 @@ El alumno (y la familia de un menor de edad) recibe un correo cada vez que se re
 ---
 
 [← Volver al índice del profesorado](index.md)
+
+## Reclamaciones de una PDAC
+
+Una pérdida del derecho a evaluación continua (**PDAC**) se puede reclamar en la evaluación en la que se pone; quien la acepta escribe la nota corregida. En las evaluaciones siguientes, cuando viene arrastrada, ya no se puede reclamar.

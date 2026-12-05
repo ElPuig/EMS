@@ -49,6 +49,11 @@ registry.category("web_tour.tours").add("ems_year_record_list_and_subject", {
             trigger: ".modal .o_data_cell:contains('Year Record Tour Outcome')",
             content: "The nested outcome list rendered inside the subject dialog",
         },
+        {
+            // Issue #934: an evaluation without a grade reads blank, never 0.
+            trigger: ".modal .o_data_row:has(td[name='final_score']:contains('8')) td[name='round2_score']:not(:contains('0'))",
+            content: "The second round, never graded, is blank",
+        },
     ],
 });
 

@@ -15,14 +15,16 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 3. [La cuadrícula de calificaciones](#la-cuadrícula-de-calificaciones)
 4. [Introducir las notas de los RA](#introducir-las-notas-de-los-ra)
 5. [RA bloqueados](#ra-bloqueados)
-6. [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)
-7. [Resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos)
-8. [Notas orientativas](#notas-orientativas)
-9. [Aplicar los cambios](#aplicar-los-cambios)
-10. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
-11. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
-12. [Estados de la evaluación](#estados-de-la-evaluación)
-13. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
+6. [Pérdida del derecho a evaluación continua (PDAC)](#pérdida-del-derecho-a-evaluación-continua-pdac)
+7. [Segunda convocatoria](#segunda-convocatoria)
+8. [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)
+9. [Resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos)
+10. [Notas orientativas](#notas-orientativas)
+11. [Aplicar los cambios](#aplicar-los-cambios)
+12. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
+13. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
+14. [Estados de la evaluación](#estados-de-la-evaluación)
+15. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
 ---
 
@@ -78,6 +80,8 @@ Las notas son números enteros del **0 al 10**.
 
 > **Importante:** Los cambios que haces en la cuadrícula **no se guardan** hasta que pulsas **Aplicar los cambios** (véase [Aplicar los cambios](#aplicar-los-cambios)).
 
+Mientras un RA no tiene nota, su casilla dice **Pendiente**, igual que la de **Empresa** en los módulos con peso de prácticas. Las columnas **Centro** y **Final** también dicen **Pendiente** mientras la nota no se puede calcular. Para escribirla, hazlo como siempre; si la borras, vuelve a quedar pendiente.
+
 ---
 
 ## RA bloqueados
@@ -87,6 +91,30 @@ Si un alumno **ya aprobó un RA en una evaluación anterior con una nota definit
 Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5) o con una nota **orientativa** sí se pueden volver a evaluar: la celda parte de la nota anterior, pero la puedes modificar.
 
 ![RA bloqueado con el candado de aprobado en una evaluación anterior](../../assets/teachers/teachers-04-ra-bloquejat.png)
+
+
+---
+
+## Pérdida del derecho a evaluación continua (PDAC)
+
+- Escribe **P** en la casilla de cada RA afectado: aparece **PDAC** y cuenta como un 1.
+- **Módulo entero:** selecciona las casillas de RA del alumno (arrastrando o con Mayús y las flechas) y escribe **P**: se rellenan todas. Los RA aprobados con nota definitiva no cambian.
+- No hace falta escribir ningún comentario: el alumno y la familia ven en el portal y en el PDF, por ejemplo, «Pérdida del derecho a evaluación continua: RA2, RA3.», o «módulo entero».
+- Se mantiene en las evaluaciones siguientes. En la segunda convocatoria la casilla vuelve a estar vacía y se puede evaluar. Allí no se puede poner PDAC: quien no se presenta se deja en blanco.
+- En la evaluación en la que la pones puedes corregirla, también al aceptar una reclamación. Cuando ya viene **arrastrada** de la anterior, solo la quita el jefe de estudios con la evaluación **Lista para publicar**.
+
+![Rejilla con la PDAC de un alumno](../../assets/teachers/teachers-10-pdac.png)
+
+---
+
+## Segunda convocatoria
+
+**En la segunda convocatoria** un RA sin nota no está pendiente: la casilla dice **No presentado**. El módulo queda suspendido, con la media ponderada de las notas que hay y un máximo de 4. No hace falta que escribas nada a quien no se presenta.
+
+- **Se presenta a algún RA:** el módulo tiene nota final (suspendida si queda alguno sin nota) y se gasta la convocatoria.
+- **No se presenta a ninguno:** en **Final** sale **NP** y no se gasta la convocatoria. **Centro** mantiene la media de los RA que ya tenía aprobados o, si no tenía ninguno, dice **No presentado**.
+
+![Rejilla de una segunda convocatoria con RA no presentados](../../assets/teachers/teachers-11-segona-convocatoria.png)
 
 ---
 
@@ -134,7 +162,7 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 
 Se marca **todo el RA**: marca **Orientativa** en la cabecera de la columna. Todas las notas de ese RA pasan a ser orientativas, también las que pongas después y las que vengan de una reclamación, de la importación oficial o de alumnado añadido más tarde, mientras la casilla esté marcada. Desmárcala para volver a tener notas definitivas. No se puede marcar una sola nota.
 
-La ayuda que hay encima de la cuadrícula lo recuerda. La casilla solo aparece cuando la evaluación permite notas orientativas, que es la opción por defecto; la jefatura de estudios lo decide para toda la evaluación de un grupo. Un alumno con alguna nota orientativa en un módulo pasa también a la segunda convocatoria de ese módulo.
+La ayuda que hay encima de la cuadrícula lo recuerda. La casilla solo aparece cuando la evaluación permite notas orientativas, que es la opción por defecto; la jefatura de estudios lo decide para toda la evaluación de un grupo. Un alumno con alguna nota orientativa en un módulo pasa también a la siguiente convocatoria de ese módulo.
 
 ![La casilla «Orientativa» marcada en el RA3 (1) y la ayuda encima de la cuadrícula (2)](../../assets/teachers/teachers-08-provisional.png)
 

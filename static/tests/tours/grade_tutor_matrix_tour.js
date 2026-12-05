@@ -17,6 +17,10 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             content: "The tutor matrix loaded with the first (only) tutored group/student",
         },
         {
+            trigger: ".o_grade_tutor tbody tr:first-child:has(td:nth-child(3)[title^='RA2 ']):has(td:nth-child(4)[title^='RA10 '])",
+            content: "Issue #934: the outcomes in natural order",
+        },
+        {
             trigger: ".o_grade_tutor_name:contains('Alpha')",
             content: "First student (sorted by lastname) is shown",
         },
@@ -38,6 +42,33 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
         {
             trigger: ".o_grade_tutor_name:contains('Beta')",
             content: "Second student is now shown - pagination renders correctly too",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_cell_pending:contains('Pending')",
+            content: "Issue #934: an outcome without a grade says so",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
+            content: "And so does the work placement",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_final.o_grade_cell_pending:contains('Pending')",
+            content: "And the final grade that cannot be computed yet",
+        },
+        // Issue #934: "P" in the tutors' view too.
+        editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "p"),
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('PDAC')",
+            content: "The cell reads PDAC",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply it",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied",
         },
     ],
 });

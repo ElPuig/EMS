@@ -51,7 +51,7 @@ When a post already has its department, schedule and so on but nobody filling it
 ![The vacancy switched to Named teacher: the Private Email and the suggested Google username appear](../../assets/head_of_studies/hos-staff-management-vacancy-identify.png)
 
 3. Replace the **Name** with the person's real name and fill in their **Private Email**.
-4. Click **Save**. The Google account and the EMS user are created automatically in a few moments, the ribbon disappears, and the record's message history notes the vacancy code it had. The schedule, subjects and attendance lists stay as they are.
+4. Click **Save**. The Google account and the EMS user are created automatically in a few moments, the ribbon disappears, and the record's message history notes the vacancy code it had. The schedule, subjects and attendance lists stay as they are. While the account is being created the record shows a notice and, once done, it refreshes on its own and shows the corporate email.
 
 Once saved as a named teacher, the record no longer shows **Staffing type**: it can't be turned back into a vacancy.
 
@@ -82,7 +82,7 @@ The actions that manage the teacher's corporate account are at the top of their 
 
 | Button | When it appears | What it does |
 |--------|-----------------|--------------|
-| **Create Google account** | The teacher has no corporate account and none is being created | Creates the Google Workspace account and the EMS user in one step. Only needed when the automatic creation wasn't possible |
+| **Create Google account** | The teacher has no corporate account and none is being created | Creates the Google Workspace account and the EMS user in one step. Only needed when the automatic creation wasn't possible. If the account was left in Google but the record shows no email, it recovers it instead of creating another one |
 | **Create EMS User** | The corporate email already exists, but there is no EMS user linked to it | Only links or creates the EMS user — it does not touch Google |
 | **Suspend Google account** | The account is active | Suspends it (for example, when the teacher leaves the centre) |
 | **Reactivate Google account** | The account is suspended | Reactivates it |

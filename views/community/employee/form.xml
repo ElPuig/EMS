@@ -92,6 +92,13 @@
                         <field name="google_ws_deactivation_date" readonly="1" nolabel="1"
                                class="oe_inline"/>.
                     </div>
+                    <!-- Issue #876: the account is created in the background; the form reloads
+                         on its own when it is done (res.users._ems_reload_request()). -->
+                    <div class="alert alert-info" role="status" name="google_creation_pending_alert"
+                         invisible="not google_ws_creation_pending"
+                         groups="ems.group_academic_admin,hr.group_hr_user">
+                        The Google account is being created. The corporate email will show up here in a few moments.
+                    </div>
                     <!-- Issue #444's follow-up (2026-09-12) - moved here from inside the "Schedule"
                     page (developer feedback: burying it in a tab meant the teacher/whoever edited
                     their schedule had no way to notice a pending conflict without opening that tab
@@ -248,12 +255,15 @@
 
                 <field name="job_title" position="replace">
                     <!-- Issue #815: a PAS member's job position is their department's, set on the department. -->
-                    <field name="job_id" placeholder="Job Position" invisible="employee_type == 'asp'"/>
+                    <field name="job_id" placeholder="Job Position" invisible="employee_type == 'asp'"
+                           context="{'default_employee_type': employee_type}"/>
                 </field>
 
                 <!-- The native one, in the work information block (the one above is ours, under the name). -->
                 <xpath expr="(//field[@name='job_id'])[2]" position="attributes">
                     <attribute name="invisible">employee_type == 'asp'</attribute>
+                    <!-- A position created from the dropdown takes this employee's type (issue #832). -->
+                    <attribute name="context">{'default_employee_type': employee_type}</attribute>
                 </xpath>
 
                 <field name="category_ids" position="replace">

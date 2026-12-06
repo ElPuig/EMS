@@ -375,6 +375,16 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
             login='doc_shot_admin', wait_for="div[name='private_email'] input", max_height=560,
             marks=[("div[name='private_email'] input", '1', 'center')],
         )
+        # What happens next: the saved record while the account is created in the background.
+        self.env.company.write({'google_ws_enabled': True, 'google_ws_dry_run': True})
+        teacher = self.env['hr.employee'].create({
+            'name': 'Marta Puig Soler', 'employee_type': 'teacher', 'private_email': 'marta.puig@example.com',
+        })
+        self._capture(
+            '/odoo/action-ems.action_employee_kanban/%d' % teacher.id, '.o_action_manager',
+            'alta-professor-04-compte-en-creacio.png', login='doc_shot_admin',
+            wait_for="div[name='google_creation_pending_alert']", max_height=440,
+        )
 
     def test_capture_task_assignment(self):
         # Made-up assignees in place of whoever this box has on the list (rolled back).

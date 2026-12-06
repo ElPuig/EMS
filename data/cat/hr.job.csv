@@ -4,6 +4,7 @@ id,active,name,employee_type,group_id/id
 "ems.job_conversation",1,"Conversational Auxiliary",teacher,
 "ems.job_concierje",1,"Concierje",asp,
 "ems.job_secretary",1,"Secretary",asp,ems.group_secretary
+"ems.job_social_integrator",1,"Social integrator",asp,ems.group_orientation
 "hr.job_ceo",0,"CEO",,
 "hr.job_consultant",0,"Consultant",,
 "hr.job_developer",0,"Developer",,

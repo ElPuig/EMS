@@ -4,7 +4,7 @@ from unittest.mock import patch
 from odoo.tests import HttpCase, tagged
 from odoo.tests.common import ChromeBrowser
 
-from .common import create_level_study, create_role_user, mock_outgoing_email, shift_ems_clock
+from .common import create_level_study, create_role_user, make_working_day, mock_outgoing_email, shift_ems_clock
 
 
 @tagged('post_install', '-at_install')
@@ -170,6 +170,9 @@ class TestGuardDutyBoardTour(HttpCase):
         # which hr_holidays itself then refuses to approve.
         today = now.date()
         monday = today - timedelta(days=today.weekday())
+        # This week and the next one the tour moves to: on a public holiday the board draws no
+        # absences table, and an absence cannot be approved for it.
+        make_working_day(self, monday, until=monday + timedelta(days=7))
         self.env['hr.leave'].create({
             'employee_id': teacher.id,
             'holiday_status_id': self.env.ref('ems.leave_type_justified').id,

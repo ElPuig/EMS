@@ -477,63 +477,108 @@ class HrEmployeeGoogleWorkspace(models.Model):
         if recovery_phone:
             base_body['recoveryPhone'] = recovery_phone
 
-        # Pick the first candidate that Google accepts. Existence is resolved on
-        # insert() via the 409 conflict (the suggested login falls back to the
-        # generated candidates when it is already taken).
-        email = None
-        google_id = False
+        email, google_id, recovered = None, False, False
         if dry_run:
             email = candidates[0]
             _logger.info("[GW dry-run] users().insert payload: %s",
                          dict(base_body, primaryEmail=email, password='***'))
         else:
-            for cand in candidates:
-                body = dict(base_body, primaryEmail=cand)
-                try:
-                    created = service.users().insert(body=body).execute()
-                    email = cand
-                    google_id = created.get('id')
-                    break
-                except HttpError as e:
-                    status = self._gw()._gw_http_status(e)
-                    if status == 409:
-                        # Email already taken in Google: try the next candidate.
-                        continue
-                    _logger.exception("Google Workspace account creation failed for %s", self.name)
-                    if status == 403:
-                        raise UserError(_(
-                            "Google Workspace: not authorized to create accounts in OU "
-                            "%(ou)s. The service account's custom admin role must be "
-                            "granted access to this Organizational Unit in Google Admin."
-                        ) % {'ou': ou}) from e
-                    raise
+            email, google_id, recovered = self._gw_insert_account(service, base_body, candidates)
             if not email:
                 self.message_post(body=_(
                     "Google Workspace: all candidate emails already exist in Google."))
+                self.env.user._ems_reload_request(self)
                 return
+
+        # Someone has already signed in to it: they have a password that works.
+        in_use = bool(recovered) and not recovered.get('lastLoginTime', '').startswith('1970-')
+        if recovered and not in_use:
+            # Nobody got (or kept) the password of the attempt that created it.
+            password = gw._gw_reset_password(email)
 
         # Save the corporate email on the employee
         # A brand-new account: EMS keeps its Google groups from now on (issue #708).
         emp.write({'work_email': email, 'google_ws_missing_notice_sent': False,
-                   'google_ws_groups_managed': True, 'google_ws_group_ids': [(5, 0, 0)],
+                   'google_ws_groups_managed': not in_use, 'google_ws_group_ids': [(5, 0, 0)],
                    'google_ws_removed_group_ids': [(5, 0, 0)]})
 
         # Create the EMS user (login = corporate email, Google sign-in pre-linked)
         self._ems_create_user(google_id=google_id)
 
-        # Deliver credentials: PDF attachment (always) + email (if personal email exists)
-        pdf_saved, emailed = self._gw_deliver_credentials(email, password)
-
-        self.message_post(body=_(
-            "Google Workspace account created: %(email)s (OU %(ou)s)%(dry)s. "
-            "%(pdf)s%(mail)s."
-        ) % {
-            'email': email,
-            'ou': ou,
-            'dry': _(" [dry-run]") if dry_run else '',
-            **self._gw_delivery_note(pdf_saved, emailed),
-        })
+        if in_use:
+            self.message_post(body=_(
+                "Google Workspace: the account %s already existed for this person and has been "
+                "linked to them. Its password was not changed.") % email)
+        else:
+            # Deliver credentials: PDF attachment (always) + email (if personal email exists)
+            pdf_saved, emailed = self._gw_deliver_credentials(email, password)
+            action_msg = (_("Google Workspace account recovered from an earlier attempt: "
+                            "%(email)s (OU %(ou)s)%(dry)s. %(pdf)s%(mail)s.") if recovered
+                          else _("Google Workspace account created: %(email)s (OU %(ou)s)%(dry)s. "
+                                 "%(pdf)s%(mail)s."))
+            self.message_post(body=action_msg % {
+                'email': email,
+                'ou': ou,
+                'dry': _(" [dry-run]") if dry_run else '',
+                **self._gw_delivery_note(pdf_saved, emailed),
+            })
         emp._gw_enqueue_groups(GW_GROUP_SYNC_DELAY)
+        # Created in the background: an open form would not show the new address (issue #876).
+        self.env.user._ems_reload_request(self)
+
+    def _gw_insert_account(self, service, base_body, candidates):
+        """Create the Google account on the first candidate address that is free, or find this
+        employee's own account on a taken one (issue #876).
+
+        Existence is resolved on insert() via the 409 conflict (the suggested login falls back
+        to the generated candidates when it is already taken). Returns (email, Google id,
+        recovered account data or False); the email is None when every candidate is someone else's.
+        """
+        self.ensure_one()
+        ou = base_body['orgUnitPath']
+        for candidate in candidates:
+            try:
+                created = service.users().insert(body=dict(base_body, primaryEmail=candidate)).execute()
+                return candidate, created.get('id'), False
+            except HttpError as e:
+                status = self._gw()._gw_http_status(e)
+                if status == 409:
+                    account = self._gw_own_account(service, candidate, ou)
+                    if account:
+                        return candidate, account.get('id'), account
+                    continue
+                _logger.exception("Google Workspace account creation failed for %s", self.name)
+                if status == 403:
+                    raise UserError(_(
+                        "Google Workspace: not authorized to create accounts in OU "
+                        "%(ou)s. The service account's custom admin role must be "
+                        "granted access to this Organizational Unit in Google Admin."
+                    ) % {'ou': ou}) from e
+                raise
+        return None, False, False
+
+    def _gw_own_account(self, service, email, ou):
+        """The Google account `email` when it is this employee's, else False.
+
+        Google keeps an account even when the transaction that created it is rolled back (a
+        failed or retried job), leaving EMS without the address (issue #876). It is theirs when
+        it sits in the organizational unit EMS creates them in and recovers through their own
+        personal email. An account outside the managed units answers 403.
+        """
+        self.ensure_one()
+        try:
+            account = service.users().get(userKey=email).execute()
+        except HttpError as e:
+            if self._gw()._gw_http_status(e) in (403, 404):
+                return False
+            raise
+        personal_email = (self.sudo().private_email or '').strip().lower()
+        if (personal_email
+                and (account.get('recoveryEmail') or '').lower() == personal_email
+                and account.get('orgUnitPath') == ou
+                and account.get('primaryEmail') == email):
+            return account
+        return False
 
     def _gw_delivery_note(self, pdf_saved, emailed):
         """The 'pdf'/'mail' parts of the chatter note that follows a credentials delivery."""
@@ -802,10 +847,8 @@ class HrEmployeeGoogleWorkspace(models.Model):
             created = True
 
         signin_linked = user._ems_link_google_signin(google_id)
+        # Linking the user also grants what the employee's roles and job position carry.
         emp.write({'user_id': user.id})
-        # The write() trigger only syncs role/job groups on role_ids/job_id
-        # changes, so apply them explicitly now that the user exists.
-        emp._sync_security_groups()
         action_msg = (_("EMS user created: %s.") if created
                       else _("EMS user re-linked: %s.")) % user.login
         signin_msg = (_("Sign in with Google is pre-linked.") if signin_linked

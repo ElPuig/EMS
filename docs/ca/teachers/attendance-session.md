@@ -171,6 +171,10 @@ Marcar estats, afegir notes i posar strikes funciona exactament igual que a les 
 sessions. El botó **Eliminar sessió** no està disponible en mode Guàrdia — només el docent titular
 de la franja (o un administrador) pot eliminar una sessió coberta en guàrdia.
 
+En una classe que no és teva només pots passar llista i fer canvis **el mateix dia**. Si després consultes des de
+**Manual** una classe que vas cobrir i que va començar una altra persona, la veuràs, però no la
+podràs modificar: demana-ho al seu professor o al tutor de l'alumne.
+
 ---
 
 ## Fitxatge d'entrada automàtic
@@ -197,7 +201,8 @@ antiga — per defecte mostra les de tothom, no només les teves; fes servir el 
 les meves** per acotar-lo, o el filtre **Arxivades** per veure sessions que ja no compten (per
 exemple, perquè l'horari subjacent es va arxivar en una transició de curs). Obrir una sessió aquí
 és de només lectura: pots revisar qui va quedar marcat amb quin estat, les notes i, per alumne,
-quants strikes es van posar durant aquella sessió, amb un botó per veure'n el detall complet.
+quants strikes es van posar durant aquella sessió, amb un botó per veure'n el detall complet. Des d'aquí no es pot eliminar cap sessió (només
+l'administrador): elimina les teves amb **Eliminar sessió** a la pantalla de passar llista.
 
 > Si necessites canviar alguna cosa d'una sessió passada, en lloc de només consultar-la, torna a
 > **Actual** en mode **Manual** i selecciona aquella sessió des del selector — la llista de

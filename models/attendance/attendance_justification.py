@@ -400,7 +400,7 @@ class EmsAttendanceJustification(models.Model):
                 justification.attendance_session_line_ids = justification._covered_lines()
             for line in justification.attendance_session_line_ids:
                 if line.status_id in unjustified:
-                    line.write(justification.perform_justification(line._justification_vals()))
+                    line._ems_write_checked(justification.perform_justification(line._justification_vals()))
         return records
 
     def write(self, vals):
@@ -425,9 +425,9 @@ class EmsAttendanceJustification(models.Model):
                 old_lines = old_lines_map[justification.id]
                 new_lines = justification.attendance_session_line_ids
                 for old_line in old_lines - new_lines:
-                    old_line.write(justification.remove_justification(old_line))
+                    old_line._ems_write_checked(justification.remove_justification(old_line))
                 for new_line in new_lines - old_lines:
-                    new_line.write(justification.perform_justification(new_line._justification_vals()))
+                    new_line._ems_write_checked(justification.perform_justification(new_line._justification_vals()))
         return updated
 
     def unlink(self):
@@ -438,6 +438,6 @@ class EmsAttendanceJustification(models.Model):
         for justification in self:
             for line in justification.attendance_session_line_ids:
                 if line.status_id in justified or line.came_despite_justification:
-                    line.write(justification.remove_justification(line))
+                    line._ems_write_checked(justification.remove_justification(line))
 
         return super().unlink()

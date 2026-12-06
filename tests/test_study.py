@@ -107,6 +107,17 @@ class TestStudy(TransactionCase):
         self.assertTrue(attachments)
         self.assertTrue(all(attachments.mapped('res_id')))
 
+    def test_every_official_curriculum_belongs_to_a_study(self):
+        """Each curriculum shipped in data/cat/attachments/ (xmlid ems.cur_*) is listed by a study
+        in data/cat/ems.study.csv: one left out shows in no study's tab and stays unlinked
+        (issue #893, where a duplicated entry replaced the Tecnologia i Digitalització one)."""
+        curricula = self.env['ir.model.data'].search([
+            ('module', '=', 'ems'), ('model', '=', 'ir.attachment'), ('name', '=like', 'cur\\_%')])
+        self.assertTrue(curricula)
+        orphans = self.env['ir.attachment'].browse(curricula.mapped('res_id')).filtered(
+            lambda attachment: attachment.res_model != 'ems.study' or not attachment.res_id)
+        self.assertFalse(orphans, f"Curricula in no study: {orphans.mapped('name')}")
+
     def test_removed_attachment_is_deleted(self):
         """Removing a file from a study deletes it: the form's upload widget has no list of
         existing files to pick from, so a detached file could never be reattached."""

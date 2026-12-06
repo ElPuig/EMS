@@ -6036,7 +6036,7 @@ msgid "Inuse Group"
 msgstr "Grupo en uso"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__inuse_student_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__inuse_student_ids
+#: model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__inuse_student_ids
 msgid "Inuse Student"
 msgstr "Estudiante en uso"
 
@@ -6052,7 +6052,7 @@ msgid "Invalid Quantity"
 msgstr "Cantidad no válida"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__is_auto_generated model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_auto_generated
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_auto_generated
 msgid "Is Auto Generated"
 msgstr "Es autogenerado"
 
@@ -9127,8 +9127,8 @@ msgstr "Selecciona los estudios específicos a los que aplica. Si Niveles y Estu
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_authorization_template__auth_type
-msgid "Select the specific type to automatically update the student's file."
-msgstr "Selecciona el tipo específico para actualizar automáticamente el expediente del estudiante.Selecciona el tipo específico para actualizar automáticamente el expediente del alumno.Selecciona el tipo específico para actualizar automáticamente el expediente del alumno/a."
+msgid "Select the specific type to automatically update the student's file. 'Share with Family' forms are only asked of adult students: the day a student turns 18, the answer their family gave is cancelled and the student is asked."
+msgstr "Selecciona el tipo específico para actualizar automáticamente el expediente del alumno. Los formularios «Compartir con la familia» solo se piden al alumnado mayor de edad: el día que un alumno cumple 18 años, la respuesta que dio su familia se anula y se le pregunta a él."
 
 #. module: ems
 #. odoo-python
@@ -17152,7 +17152,7 @@ msgstr "Tema (opcional)"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/enrollment/authorization_send_wizard.py:0
+#: code:addons/ems/models/enrollment/partner_authorization.py:0
 msgid "%(student)s: %(names)s has no email"
 msgstr "%(student)s: %(names)s no tiene correo electrónico"
 
@@ -17177,7 +17177,7 @@ msgstr "%s omitidos (ya solicitadas)"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/enrollment/authorization_send_wizard.py:0
+#: code:addons/ems/models/enrollment/partner_authorization.py:0
 msgid "%s: no family contact to notify"
 msgstr "%s: no hay ningún contacto familiar al que notificar"
 
@@ -58342,13 +58342,11 @@ msgstr "%(count)s reclamación(es) de notas de estas sesiones aún no tienen res
 msgid "<strong>Tutor's comment</strong>"
 msgstr "<strong>Comentario del tutor</strong>"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__a
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty_default__area__a
 msgid "A. Prior knowledge and basic competences"
 msgstr "A. Conocimientos previos y competencias básicas"
-
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__b
@@ -58356,14 +58354,11 @@ msgstr "A. Conocimientos previos y competencias básicas"
 msgid "B. Expectations and interests"
 msgstr "B. Expectativas e intereses"
 
-
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__c
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty_default__area__c
 msgid "C. Study techniques and habits"
 msgstr "C. Técnicas y hábitos de estudio"
-
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__d
@@ -58371,61 +58366,51 @@ msgstr "C. Técnicas y hábitos de estudio"
 msgid "D. Behaviour"
 msgstr "D. Comportamiento"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__area model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__area
 msgid "Difficulty"
 msgstr "Dificultad"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_difficulty_ids model_terms:ir.ui.view,arch_db:ems.report_minute model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Group difficulties"
 msgstr "Dificultades del grupo"
-
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_section__kind__board_difficulties
 msgid "Group difficulties (evaluation board)"
 msgstr "Dificultades del grupo (junta de evaluación)"
 
-
 #. module: ems
 #: model:ir.model,name:ems.model_ems_minute_board_difficulty
 msgid "Group difficulty reviewed by an evaluation board."
 msgstr "Dificultad del grupo revisada en una junta de evaluación."
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__diagnosis model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Group result or diagnosis"
 msgstr "Resultado o diagnóstico del grupo"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__high
 msgid "High"
 msgstr "Alta"
-
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute_board_difficulty__tests
 msgid "How the difficulty was detected: an initial questionnaire, an interview, observation..."
 msgstr "Cómo se ha detectado la dificultad: un cuestionario inicial, una entrevista, la observación..."
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__low
 msgid "Low"
 msgstr "Baja"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__medium
 msgid "Medium"
 msgstr "Media"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__evaluated_count model_terms:ir.ui.view,arch_db:ems.report_minute
@@ -58433,73 +58418,61 @@ msgstr "Media"
 msgid "Outcomes evaluated"
 msgstr "RA evaluados"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__passed_count model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_outcomes_passed
 msgid "Outcomes passed"
 msgstr "RA aprobados"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_section__kind__board_students
 msgid "Per-student comments (evaluation board)"
 msgstr "Comentarios por alumno (junta de evaluación)"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__priority model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Priority"
 msgstr "Prioridad"
 
-
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__family_comment
 msgid "Shown to the student and the family in the portal and the grades' PDF once the round's grades are published."
 msgstr "Se muestra al alumno y a la familia en el portal y en el PDF de notas cuando se publican las notas de la evaluación."
-
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_minute model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Statistics"
 msgstr "Datos estadísticos"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_section__kind__board_statistics
 msgid "Statistics (evaluation board)"
 msgstr "Datos estadísticos (junta de evaluación)"
-
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__comments
 msgid "Stay in the minute: never shown to the student or the family."
 msgstr "Quedan en el acta: nunca se muestran al alumno ni a la familia."
 
-
 #. module: ems
 #: model:ir.model,name:ems.model_ems_minute_board_student
 msgid "Student reviewed by an evaluation board."
 msgstr "Alumno revisado en una junta de evaluación."
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_absence_count model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Students missing more than 25% of the hours"
 msgstr "Alumnos que faltan más del 25% de las horas"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_working_count model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Students who work"
 msgstr "Alumnado que trabaja"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_unjustified_count model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Students with unjustified absences above 5% of the hours"
 msgstr "Alumnos con faltas injustificadas por encima del 5% de las horas"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__comments model_terms:ir.ui.view,arch_db:ems.report_minute
@@ -58507,25 +58480,21 @@ msgstr "Alumnos con faltas injustificadas por encima del 5% de las horas"
 msgid "Teaching team's comments"
 msgstr "Comentarios del equipo docente"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__objectives model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__objectives
 msgid "Teaching team's objectives"
 msgstr "Objetivos del equipo docente"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_period_from
 msgid "Term from"
 msgstr "Trimestre desde"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_period_to
 msgid "Term until"
 msgstr "Trimestre hasta"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__tests model_terms:ir.ui.view,arch_db:ems.report_minute
@@ -58533,13 +58502,10 @@ msgstr "Trimestre hasta"
 msgid "Tests"
 msgstr "Pruebas"
 
-
-
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute__grade_round
 msgid "The round an evaluation board's minute is about."
 msgstr "La evaluación de la que trata el acta de la junta."
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__family_comment
@@ -58547,25 +58513,21 @@ msgstr "La evaluación de la que trata el acta de la junta."
 msgid "Tutor's comment for the family"
 msgstr "Comentario del tutor para la familia"
 
-
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Update the outcomes from the grades"
 msgstr "Actualizar los RA a partir de las notas"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_withdrawals model_terms:ir.ui.view,arch_db:ems.report_minute model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Withdrawals (students and reasons)"
 msgstr "Bajas (alumnado y motivos)"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__works
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Works"
 msgstr "Trabaja"
-
 
 #. module: ems
 #: model:mail.activity.type,name:ems.mail_activity_board_minute_write
@@ -60266,3 +60228,55 @@ msgstr "Segunda convocatoria sin ningún resultado de aprendizaje evaluado: la n
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Did not sit</span>"
 msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">No presentado</span>"
+
+#. module: ems
+#: model:hr.job,name:ems.job_social_integrator
+msgid "Social integrator"
+msgstr "Integrador/a social"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
+msgid "The Google account is being created. The corporate email will show up here in a few moments."
+msgstr "Se está creando la cuenta de Google. El correo corporativo aparecerá aquí en unos instantes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "Google Workspace: the account %s already existed for this person and has been linked to them. Its password was not changed."
+msgstr "Google Workspace: la cuenta %s ya existía para esta persona y se le ha vinculado. No se le ha cambiado la contraseña."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "Google Workspace account recovered from an earlier attempt: %(email)s (OU %(ou)s)%(dry)s. %(pdf)s%(mail)s."
+msgstr "Cuenta de Google Workspace recuperada de un intento anterior: %(email)s (OU %(ou)s)%(dry)s. %(pdf)s%(mail)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "You can only take your own roll-calls, today's ones on guard duty and those of the classes you cover."
+msgstr "Solo puedes pasar tus listas, las de hoy en guardia y las de las clases que cubres."
+
+#. module: ems
+#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_action
+#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_root
+msgid "Employee Attendances"
+msgstr "Asistencia del personal"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Only the status and the notes of a roll-call can be changed, or a student removed from it."
+msgstr "De una lista solo se pueden cambiar el estado y las observaciones, o quitar un alumno."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "The status and notes of a justified or removed student are locked."
+msgstr "El estado y las observaciones de un alumno justificado o quitado de la lista están bloqueados."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Only the teachers of a session can change its roll-call."
+msgstr "Solo los profesores de una sesión pueden cambiar su lista."

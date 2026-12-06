@@ -26,36 +26,19 @@ odoo_psql_setup() {
     fi
 }
 
-# Prints the comma-separated module list to pass to 'odoo -u' for database $2 (odoo.conf $1): ems
-# plus every *installed* module found in any third-party addons_path folder (the OCA repos, e.g.
-# queue/ and partner-contact/ - whatever update.sh git-pulls, discovered from the conf rather than
-# hardcoded, so a newly added repo is picked up on its own).
+# Prints the module list to pass to 'odoo -u': every installed module, native ones included.
 #
-# 'odoo -u ems' only upgrades ems and the modules depending on it, never ems' own dependencies. So
-# without this, update.sh refreshes an OCA repo's code but its database side (schema, data, field
-# translations, migrations) never follows - found 2026-09-26 in production, where queue_job's new
-# code paused its job runner ("database ems schema is outdated, -u queue_job required") and no
-# notice email left the queue for four days.
+# 'odoo -u ems' only upgrades ems and the modules depending on it, never ems' own dependencies, while
+# upgrade.sh (apt) and update.sh (git) refresh their code. Their database side (schema, data, access
+# rights, views, translations, migrations) then never follows: on 2026-09-26 production's queue_job
+# runner paused itself ("schema is outdated") and no notice email left the queue for four days, and
+# native access rights, rules and views stayed as installed (issue #902).
 #
-# Odoo's own addons folder (identified as the one shipping 'base') is skipped: -u on those modules
-# would reload most of Odoo for nothing. On a failed module lookup, falls back to plain 'ems' (the
-# previous behaviour) with a warning rather than aborting the upgrade.
+# What a native reload puts back and EMS needs differently is set again by EMS itself on every
+# upgrade (res.company._ems_reassert_native_data).
+#
+# A function, not a constant, and with the same arguments as before: deploy-check.yml runs from main
+# and sources this file from the PR's checkout.
 ems_modules_to_upgrade() {
-    local conf="$1" db="$2" installed dir manifest module modules="ems"
-    odoo_psql_setup "$conf" "$db"
-    if ! installed=$(sudo -u odoo bash -c "PGPASSWORD='$DB_PASS' psql $PSQL_ARGS -Atc \"SELECT name FROM ir_module_module WHERE state = 'installed'\""); then
-        echo "WARNING: could not list installed modules - upgrading ems only." >&2
-        echo "$modules"
-        return
-    fi
-    for dir in $(odoo_conf_get "$conf" addons_path | tr ',' ' '); do
-        [ -f "$dir/base/__manifest__.py" ] && continue
-        for manifest in "$dir"/*/__manifest__.py; do
-            [ -f "$manifest" ] || continue
-            module=$(basename "$(dirname "$manifest")")
-            grep -qx "$module" <<< "$installed" || continue
-            grep -qx "$module" <<< "${modules//,/$'\n'}" || modules="$modules,$module"
-        done
-    done
-    echo "$modules"
+    echo "all"
 }

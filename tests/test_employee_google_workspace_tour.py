@@ -5,7 +5,9 @@ from dateutil.relativedelta import relativedelta
 
 from odoo.tests import tagged, HttpCase
 
-from .common import cancel_google_account_creation, force_user_language_to_english, mock_outgoing_email
+from .common import (
+    cancel_google_account_creation, create_role_user, force_user_language_to_english, mock_outgoing_email,
+)
 
 
 @tagged('post_install', '-at_install')
@@ -84,3 +86,10 @@ class TestEmployeeGoogleWorkspaceTour(HttpCase):
         self.assertFalse(vacancy.schedule_import_code)
         self.assertEqual(vacancy.private_email, 'gw.tour.identified@example.com')
         self.assertTrue(vacancy.google_ws_creation_pending)
+
+    def test_google_creation_pending_tour(self):
+        self.env.company.write({'google_ws_enabled': True, 'google_ws_dry_run': True})
+        create_role_user(self, 'secretary', 'test_gw_pending_secretary', email='secretary.876@example.com')
+        teacher = self._seed_teacher('GW Tour Creating')  # ready: its account is queued
+        self.start_tour('/odoo/action-ems.action_employee_kanban/%s' % teacher.id,
+                        'ems_employee_google_creation_pending', login='test_gw_pending_secretary')

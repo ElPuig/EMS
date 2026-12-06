@@ -15,6 +15,8 @@ class TestAttendedDespiteJustification(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         mock_outgoing_email(cls)
+        # The company's day, the only one the guard mode accepts (date.today() is UTC).
+        today = cls.env['ems.datetime_utils'].get_local_today()
         cls.level, cls.study = create_level_study(cls, 'TCDJ', level={'name': 'Test Level (Came Despite Justification)'}, study={
             'code': 'TCDJ', 'name': 'Test Study (Came Despite Justification)', 'date': date.today(),
         })
@@ -49,12 +51,12 @@ class TestAttendedDespiteJustification(TransactionCase):
             'start_date': date(2020, 1, 1), 'end_date': date(2030, 12, 31),
         })
         schedule = cls.env['ems.attendance_schedule'].create({
-            'attendance_template_id': template.id, 'weekday': str(date.today().weekday()),
+            'attendance_template_id': template.id, 'weekday': str(today.weekday()),
             'start_time': 8.0, 'end_time': 9.0, 'space_id': cls.space.id,
             'student_ids': [(6, 0, [cls.student.id])],
         })
         cls.session = cls.env['ems.attendance_session_header'].create({
-            'attendance_schedule_id': schedule.id, 'date': date.today(),
+            'attendance_schedule_id': schedule.id, 'date': today,
             'mode': 'scheduled', 'session_teacher_id': cls.teacher.id,
         })
         cls.line = cls.session.attendance_session_line_ids.filtered(lambda line: line.student_id == cls.student)

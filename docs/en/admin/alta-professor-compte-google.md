@@ -65,7 +65,11 @@ Once the data is filled in, save the record (Odoo saves automatically when navig
 
 ## What Happens Next
 
-When the record is saved, if all the required data is present (name and private email), the system automatically creates the Google Workspace account in the background:
+When the record is saved, if all the required data is present (name and private email), the system automatically creates the Google Workspace account in the background. Meanwhile the record shows a notice and, once the account exists, it refreshes on its own and shows the corporate email (not if you have unsaved changes: save them and reload the page).
+
+![Teacher record with the notice that the Google account is being created](../../assets/admin/alta-professor-04-compte-en-creacio.png)
+
+When the account is created:
 
 - Assigns a corporate email `@elpuig.xeill.net` (the suggested username, or one generated from the name if none was given or it is already taken).
 - Generates a temporary password (which must be changed on first login).
@@ -79,6 +83,7 @@ You don't need to press anything else. If some required data was missing, comple
 
 ## Special Cases
 
+- **The account exists in Google, but the record shows no email:** this happens if the creation was interrupted after Google had already created the account. Choose **Create Google account** in the **Actions** menu: EMS recognises it as this person's account (it has their private email as recovery email and sits in the teachers' or ASP organizational unit) and links it to the record instead of creating another one. If nobody had signed in yet, it sets a new temporary password and sends the credentials; if it had already been used, its password is not changed.
 - **The teacher already had a corporate email:** if the work email field already contained an `@elpuig.xeill.net` address, the system adopts it as-is and does not create a new one. If that teacher has no EMS user yet, a **Create EMS User** entry appears in the record's **Actions** menu instead of **Create Google account** — it only links/creates the EMS user, without touching the Google account.
 - **The teacher has a work email from another domain:** the system does not overwrite it automatically; a notice is posted in the record's message log for manual review.
 - **Manual email assignment:** the **Assign corporate email manually** checkbox, on the teacher's record, lets Human Resources enter the work email by hand, for exceptional cases. **When checked, the system does not generate any account automatically.** After typing a corporate address, the **Create EMS User** button appears to create/link the EMS user for it.

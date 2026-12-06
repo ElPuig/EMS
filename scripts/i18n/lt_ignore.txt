@@ -137,3 +137,6 @@ PDAC
 NP
 Maj
 Mayús
+TIS
+OU
+%(ou)s)%(dry)s

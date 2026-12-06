@@ -18,12 +18,15 @@ patch(FormController.prototype, {
         super.setup(...arguments);
         this.busService = useService("bus_service");
 
-        this.myReloadListener = (payload, {id: notifyID}) => {
+        this.myReloadListener = async (payload) => {
             const { model, record_id } = payload;
 
             // Main model (parent)
             if (this.props.resModel === model && this.model.root.resId == record_id) {
-                this.model.root.load();
+                // Never over changes the user hasn't saved: loading would discard them.
+                if (!(await this.model.root.isDirty())) {
+                    this.model.root.load();
+                }
                 return;
             }
 

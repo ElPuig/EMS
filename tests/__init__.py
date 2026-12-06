@@ -66,6 +66,7 @@ from . import test_employee_tour
 from . import test_workgroup
 from . import test_mine_first
 from . import test_job
+from . import test_job_position_tour
 from . import test_teaching
 from . import test_teaching_tour
 from . import test_tracking
@@ -204,6 +205,7 @@ from . import test_attendance_template_color_tour
 from . import test_withdrawal_tour
 from . import test_enrollment_header
 from . import test_authorization_send_wizard
+from . import test_authorization_adults_only
 from . import test_authorization_send_wizard_tour
 from . import test_docs_screenshots
 from . import test_docs_screenshots_head_of_studies
@@ -258,6 +260,7 @@ from . import test_limesurvey_api
 from . import test_limesurvey_orchestration
 from . import test_limesurvey_header
 from . import test_limesurvey_recipient
+from . import test_limesurvey_recipient_delete
 from . import test_limesurvey_block_tour
 from . import test_shared_mixins
 from . import test_grade_matrix_tour
@@ -412,3 +415,5 @@ from . import test_enrollment_study_change
 from . import test_enrollment_study_change_tour
 from . import test_hr_naming_translations
 from . import test_grade_analysis_tour
+from . import test_docs_screenshots_job
+from . import test_native_modules_upgrade

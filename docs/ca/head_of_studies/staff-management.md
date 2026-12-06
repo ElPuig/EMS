@@ -51,7 +51,7 @@ Quan una plaça ja té departament, horari, etc., però encara no hi ha ningú q
 ![La plaça passada a Docent nominal: apareixen el Correu electrònic privat i el nom d'usuari de Google suggerit](../../assets/head_of_studies/hos-staff-management-vacancy-identify.png)
 
 3. Substituïu el **Nom** pel nom real de la persona i ompliu el seu **Correu electrònic privat**.
-4. Feu clic a **Desa**. En pocs moments es creen automàticament el compte de Google i l'usuari d'EMS, la cinta desapareix i l'historial de missatges de la fitxa recull el codi de plaça que tenia. L'horari, les assignatures i les llistes d'assistència es mantenen.
+4. Feu clic a **Desa**. En pocs moments es creen automàticament el compte de Google i l'usuari d'EMS, la cinta desapareix i l'historial de missatges de la fitxa recull el codi de plaça que tenia. L'horari, les assignatures i les llistes d'assistència es mantenen. Mentre es crea el compte, la fitxa mostra un avís i, en acabar, es refresca sola i mostra el correu corporatiu.
 
 Un cop desada com a docent nominal, la fitxa ja no mostra **Tipus d'alta**: no es pot tornar a convertir en plaça.
 
@@ -82,7 +82,7 @@ Les accions que gestionen el compte corporatiu són a dalt de la fitxa, agrupade
 
 | Botó | Quan apareix | Què fa |
 |------|--------------|--------|
-| **Crea el compte de Google** | El professorat no té compte corporatiu i no se n'està creant cap | Crea el compte de Google Workspace i l'usuari d'EMS en un sol pas. Només cal si no s'ha pogut crear automàticament |
+| **Crea el compte de Google** | El professorat no té compte corporatiu i no se n'està creant cap | Crea el compte de Google Workspace i l'usuari d'EMS en un sol pas. Només cal si no s'ha pogut crear automàticament. Si el compte va quedar creat a Google, però la fitxa no mostra el correu, el recupera en lloc de crear-ne un altre. |
 | **Crea l'usuari d'EMS** | El correu corporatiu ja existeix, però no hi ha cap usuari d'EMS vinculat | Només vincula o crea l'usuari d'EMS, no toca res de Google |
 | **Suspèn el compte de Google** | El compte és actiu | El suspèn (per exemple, quan la persona deixa el centre) |
 | **Reactiva el compte de Google** | El compte està suspès | El torna a activar |

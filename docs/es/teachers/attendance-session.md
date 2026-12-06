@@ -171,6 +171,10 @@ Marcar estados, añadir notas y poner strikes funciona exactamente igual que en 
 sesiones. El botón **Eliminar sesión** no está disponible en modo Guardia — solo el docente titular
 de la franja (o un administrador) puede eliminar una sesión cubierta en guardia.
 
+En una clase que no es tuya solo puedes pasar lista y hacer cambios **el mismo día**. Si después consultas desde
+**Manual** una clase que cubriste y que empezó otra persona, la verás, pero no la podrás modificar:
+pídeselo a su docente o al tutor del alumno.
+
 ---
 
 ## Fichaje de entrada automático
@@ -198,7 +202,8 @@ antigua — por defecto muestra las de todo el mundo, no solo las tuyas; usa el 
 solo las mías** para acotarlo, o el filtro **Archivadas** para ver sesiones que ya no cuentan (por
 ejemplo, porque el horario subyacente se archivó en una transición de curso). Abrir una sesión
 aquí es de solo lectura: puedes revisar quién quedó marcado con qué estado, las notas y, por
-alumno, cuántos strikes se pusieron durante esa sesión, con un botón para ver su detalle completo.
+alumno, cuántos strikes se pusieron durante esa sesión, con un botón para ver su detalle completo. Desde aquí no se puede eliminar ninguna sesión (solo
+el administrador): elimina las tuyas con **Eliminar sesión** en la pantalla de pasar lista.
 
 > Si necesitas cambiar algo de una sesión pasada en lugar de solo consultarla, vuelve a **Actual**
 > en modo **Manual** y selecciona esa sesión desde el selector — la lista del Historial no permite

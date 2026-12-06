@@ -288,12 +288,16 @@ def run_action(self, title, action, status_w, status_ok, status_ko, compute, per
 
             if not success: self.chatter(message)
             self.notify(title, message, "success" if success else "warning")
-            self.is_running = False
-            self.state = status_ok if success else status_ko
+            # A recipient deleted by store() (action_delete) has nothing left to update, and writing
+            # on it raises MissingError for whoever has a record rule (the committee's "own" one),
+            # which undoes the delete (issue #191).
+            if self.exists():
+                self.is_running = False
+                self.state = status_ok if success else status_ko
 
-            if self._name == 'ems.limesurvey_recipient':
-                if error and not self.error: self.error = error
-                elif not error: self.error = False
+                if self._name == 'ems.limesurvey_recipient':
+                    if error and not self.error: self.error = error
+                    elif not error: self.error = False
             self.reload_request()
 
         try:

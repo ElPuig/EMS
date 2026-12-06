@@ -394,7 +394,7 @@ class SaleOrder(models.Model):
             valid_lines = order.order_line.filtered(lambda l: l.product_template_id)
             order.ems_existing_product_ids = valid_lines.mapped('product_template_id')
     
-    @api.onchange('ems_level_id', 'ems_study_id')
+    @api.onchange('partner_id', 'ems_level_id', 'ems_study_id')
     def _onchange_ems_level_study_for_authorizations(self):
         """Autofills authorizations based on the selected Level and Study."""
         for order in self:
@@ -412,7 +412,7 @@ class SaleOrder(models.Model):
         templates = self.env['ems.authorization.template'].search(
             [('apply_on_enrollment', '=', True)]
         ).filtered(
-            lambda template: template._matches_scope(self.ems_level_id, self.ems_study_id))
+            lambda template: template._matches_student(self.partner_id, self.ems_level_id, self.ems_study_id))
         commands = []
         to_remove = self.ems_authorization_ids.filtered(
             lambda a: a.template_id not in templates

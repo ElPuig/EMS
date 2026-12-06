@@ -36,8 +36,8 @@ odoo_psql_setup "$CONF" ems
 # source: https://github.com/OCA/queue/tree/18.0/queue_job#known-issues-roadmap
 sudo -u odoo bash -c "PGPASSWORD='$DB_PASS' psql $PSQL_ARGS -c \"UPDATE queue_job SET state='pending' WHERE state IN ('started', 'enqueued');\""
 
-# Not just ems: its installed OCA dependencies too, or their code (refreshed by update.sh) runs
-# against a stale schema - see ems_modules_to_upgrade in scripts/odoo_modules.sh.
+# Every installed module, or the code refreshed above (apt) and by update.sh (git) runs against a
+# stale database - see ems_modules_to_upgrade in scripts/odoo_modules.sh.
 MODULES=$(ems_modules_to_upgrade "$CONF" ems)
 echo "Upgrading modules: $MODULES"
 sudo -u odoo bash -c "odoo -d ems -u $MODULES --i18n-overwrite --stop-after-init -c $CONF --dev=all"

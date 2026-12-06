@@ -74,7 +74,10 @@ PostgreSQL's own clock (`create_date`, `cr.now()`) can't be moved, so the shifte
 be earlier than it, or code refusing future dates (a strike "can't be dated in the future") would
 reject records stamped by the real clock. `weekdays` (a collection of `date.weekday()` numbers,
 0=Monday) moves it further on to the next of those days, for a fixture that needs a school day:
-the guard duty board's tour passes `range(5)`, since the board shows no weekend.
+the guard duty board's tour passes `range(5)`, since the board shows no weekend. Such a day is also
+made a working day: the public holidays around it are removed (`make_working_day`, inside the test's
+own transaction), since on a holiday nobody is expected and the screens under test show nothing
+(a database with the centre's real calendar failed the tour on a Monday holiday, issue #941).
 
 The shift is computed in UTC, so it holds across a daylight saving change: a run on a summer-time
 Friday shifted to the Monday after the change lands on that Monday's `hour`, not an hour off
@@ -93,6 +96,15 @@ schedule = cls.env['ems.attendance_schedule'].create({
 
 A test that needs a specific instant (comparing against a cutoff) still patches
 `fields.Datetime.now` itself, as described in CLAUDE.md's "Time-relative fixtures".
+
+## Public holidays (`make_working_day`, `next_open_monday`, `course_monday`)
+
+A fixture's dates must be working days whatever the calendar of the database it runs on holds: on a public holiday nothing is expected of anybody, the guard duty board draws no absences, an absence is worth no days, and a second holiday on the same dates is refused. Each helper removes the public holidays inside the test's own rolled-back transaction:
+
+- `next_open_monday(env)` / `course_monday(env)`: return a Monday (the next one / one inside the current course) with its holidays removed.
+- `make_working_day(case, day, until=None)`: for a day the fixture computes itself, or the whole range `day`..`until`. A tour that moves to another week, or a test that declares holidays of its own further on, passes `until`.
+
+To check a suite against a given date, run it under `faketime` (see below) on a working week, a public holiday and a vacation.
 
 ## `make_synchronous_run_in_thread(record)`
 

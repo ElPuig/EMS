@@ -2,7 +2,7 @@
 
 ## Overview
 
-`models/employees/job.py` extends Odoo's `hr.job` with two fields: which EMS employee type the position applies to, and an optional security group to auto-grant. It has no custom methods of its own — `group_id` is consumed entirely from `hr.employee`'s side (`_sync_security_groups()`), already covered by [the role hierarchy doc](role_hierarchy.md) and `test_employee_role_group_sync.py`'s `test_assign_job_secretary_adds_group`/`test_unassign_job_secretary_removes_group`.
+`models/employees/job.py` extends Odoo's `hr.job` with two fields: which EMS employee type the position applies to, and an optional security group granted to whoever holds it.
 
 **Module file:** `models/employees/job.py`
 
@@ -14,8 +14,24 @@
 
 | Field | Type | Required | Stored | Description |
 |-------|------|----------|--------|-------------|
-| `employee_type` | `Selection` (`asp`/`teacher`) | No | Yes | Which EMS employee type this job position applies to — drives the domain on `hr.employee.job_id` (`views/community/job/form.xml` replaces the native `department_id` field with this one) |
-| `group_id` | `Many2one → res.groups` | No | Yes | If set, every employee holding this job position is automatically added to this security group (see `hr.employee._sync_security_groups()`) |
+| `employee_type` | `Selection` (`asp`/`teacher`) | In the form | Yes | Which employee type the position applies to: `hr.employee.job_id`'s domain, so a position without it is offered to nobody. Required in the view only: Odoo's own archived positions (loaded by `hr`) have none |
+| `group_id` | `Many2one → res.groups` | No | Yes | Every employee holding the position is added to this group. `groups="ems.group_academic_admin,base.group_system"`, `copy=False` |
+
+Odoo does not apply a field's `groups` on `create()` (nor to a `default_group_id` in the context), so `create()` re-checks it when a new position ends up with a group.
+
+### Catalog (`data/cat/hr.job.csv`)
+
+`ems.job_secretary` grants `ems.group_secretary`; `ems.job_social_integrator` (the TIS staff) grants `ems.group_orientation`, the guidance team's access. `migrations/18.0.0.55.7/pre-migrate.py` links a position typed by hand ("Integració social" and similar names) to that XML ID before the data loads, and types as `teacher` the untyped positions whose name starts with "Professor".
+
+### Keeping the holders' groups in step
+
+```mermaid
+flowchart LR
+    W["write() changing group_id, or unlink()"] --> P["_ems_holders_groups(): holders (archived too) and what they get now"]
+    P --> S["super(), then holders._sync_security_groups(previous)"]
+```
+
+A `write()` repeating the group the position already has syncs nobody: every upgrade rewrites the catalog's positions. Giving or taking the position on one employee is synced from `hr.employee` (see [role hierarchy](role_hierarchy.md)).
 
 ---
 
@@ -36,13 +52,11 @@ Loading a `.po` file never overwrites a translation that already exists, except 
 
 ## Access Control
 
-Defined in `security/ir.model.access.csv` (lines 10–12).
-
-| Role | Create | Read | Write | Delete | Group XML ID |
-|------|:------:|:----:|:-----:|:------:|--------------|
-| Administrator | ✓ | ✓ | ✓ | ✓ | `ems.group_academic_admin` |
-| Teacher | — | ✓ | — | — | `ems.group_teacher` |
-| Secretary | — | ✓ | — | — | `ems.group_secretary` |
+| Role | Create | Read | Write | Delete | Security Group | Where |
+|------|:------:|:----:|:-----:|:------:|:--------------:|-------|
+| Academic administrator | ✓ | ✓ | ✓ | ✓ | read/write | `security/ir.model.access.csv` |
+| HR officer (secretary, Head of Studies, TAC) | ✓ | ✓ | ✓ | ✓ | — | Odoo's `hr.group_hr_user` ACL |
+| Teacher | — | ✓ | — | — | — | `security/ir.model.access.csv` |
 
 ---
 
@@ -50,7 +64,10 @@ Defined in `security/ir.model.access.csv` (lines 10–12).
 
 | View | File | Notes |
 |------|------|-------|
-| Form | `views/community/job/form.xml` | Inherits `hr.view_hr_job_form`; hides recruitment/contract-type sections not used by EMS, replaces `department_id` with `employee_type` |
-| Action + Menu | `views/community/job/menu.xml` | `action_job_tree`, under Community → Configuration → HR (sequence 3) |
+| Form | `views/community/job/form.xml` | Inherits `hr.view_hr_job_form` and adds Employee Type and Security Group under the title: Odoo's own fields sit in a hidden "Recruitment" page |
+| List | `views/community/job/list.xml` | Adds the Employee Type column |
+| Action + Menu | `views/community/job/menu.xml` | `action_job_tree`, under Community → Configuration → Human resources |
 
-**No browser tour for this model.** `hr.job`'s "New" quick-create form is a separate, minimal native Odoo view (just the name field, not a real `<input>` — a contenteditable-style hero title, which made it impractical to drive from a tour without disproportionate effort for a 2-field extension). Risk here is low: no custom JS widgets, the arch changes are simple attribute-level XPaths already validated by a clean `./upgrade.sh`, and the fields themselves are covered by `tests/test_job.py`. Revisit if `views/community/job/form.xml` grows more complex.
+The `job_id` dropdowns of the employee and department forms pass `default_employee_type`, so a position created from them is typed.
+
+Tests: `tests/test_job.py`, `tests/test_job_position_tour.py` (secretary creating one, administrator seeing the group, creation from a department's dropdown).

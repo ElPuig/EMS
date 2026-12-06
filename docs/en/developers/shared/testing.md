@@ -94,6 +94,15 @@ schedule = cls.env['ems.attendance_schedule'].create({
 A test that needs a specific instant (comparing against a cutoff) still patches
 `fields.Datetime.now` itself, as described in CLAUDE.md's "Time-relative fixtures".
 
+## Public holidays (`make_working_day`, `next_open_monday`, `course_monday`)
+
+A fixture's dates must be working days whatever the calendar of the database it runs on holds: on a public holiday nothing is expected of anybody, the guard duty board draws no absences, an absence is worth no days, and a second holiday on the same dates is refused. Each helper removes the public holidays inside the test's own rolled-back transaction:
+
+- `next_open_monday(env)` / `course_monday(env)`: return a Monday (the next one / one inside the current course) with its holidays removed.
+- `make_working_day(case, day, until=None)`: for a day the fixture computes itself, or the whole range `day`..`until`. A tour that moves to another week, or a test that declares holidays of its own further on, passes `until`.
+
+To check a suite against a given date, run it under `faketime` (see below) on a working week, a public holiday and a vacation.
+
 ## `make_synchronous_run_in_thread(record)`
 
 Every LimeSurvey test that exercises `run_action()`/action methods needs `run_in_thread`

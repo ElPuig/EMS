@@ -120,3 +120,20 @@ registry.category("web_tour.tours").add("ems_erasmus_ranking_interviews", {
         },
     ],
 });
+
+// Issue #945: the Erasmus team recomputes the record average of a closed call from its Actions.
+registry.category("web_tour.tours").add("ems_erasmus_recompute_average", {
+    test: true,
+    steps: () => [
+        ...clickAction("action_recompute_grade_average", "Recompute the record average"),
+        {
+            trigger: ".modal-footer .btn-primary",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: ".o-mail-Message-body li:contains('Erasmus Test Student')",
+            content: "The history lists the average that changed",
+        },
+    ],
+});

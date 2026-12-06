@@ -500,7 +500,7 @@ Art. 12 of the call: up to 100 points, 50 to be eligible (`ems.erasmus.call.min_
 
 | | Criterion | Field(s) on the application | Who / how |
 |---|---|---|---|
-| A | Record average x 4 (max 40) | `grade_average`, `grade_line_ids` | **Computed by EMS at closing** (below). Never typed by hand. |
+| A | Record average x 4 (max 40) | `grade_average`, `grade_line_ids` | **Computed by EMS at closing**, recomputable until the provisional resolution (below). Typed by hand only from the previous studies' certificate when EMS has no average (`grade_average_certificate`). |
 | B | Interview: general (max 20) + English (max 15) | `interview_general`, `interview_english` | Mean of the submitted interviews (below). |
 | C | Language certificate (B1 2.5, B2 5, C1 7.5, C2 10) | `language_level` | Erasmus team. |
 | D | Fewer opportunities (10 or 0) | `fewer_opportunities_check` | Erasmus team only (confidential). |
@@ -517,7 +517,21 @@ application is left out of the ranking.
 *Close applications* (`ems.erasmus.call.action_close`) freezes, for every application that was
 submitted (states *submitted*, *corrections requested*, *admitted*, *excluded*), the data the
 score is based on (`_ems_freeze_scoring_data`, sets `scoring_frozen_date`). Later changes in
-grades or warnings never change it.
+warnings never change F.
+
+**Recomputing A (issue #945).** *Recompute the record average*
+(`ems.erasmus.call.action_recompute_grade_average`, Erasmus team, a closed students' call without a
+published provisional resolution) runs `_ems_freeze_grade_average()` again on the same applications:
+the average and its module lines from the grades EMS has now (e.g. after the 1st assessment), as many
+times as needed. Each run posts to the call's chatter which averages changed, from what to what. The
+provisional resolution is the limit because it makes the scores public; the call's rules leave the
+date to the coordinator.
+
+**Certificate average (art. 12, issue #945).** When EMS finds no average (`grade_average_from_ems`
+false: e.g. a student new this course with nothing evaluated yet), the team enters the one of the
+previous studies' certificate in `grade_average_certificate` (0-10, SQL check; stamped with who and
+when like the other manual criteria). `grade_average` takes it and A is no longer pending. An
+average found in EMS (at closing or when recomputed) always prevails; 0 means "not entered".
 
 **Record average (A)** - `_ems_grade_lines()`, every module of the applicant's current cycle
 (the study of their main group), every year of it:

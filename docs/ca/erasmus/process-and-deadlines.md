@@ -43,7 +43,7 @@ Les dates **obren i tanquen portes** (què pot fer l'alumnat, el personal o les 
 | Marcar *Sense resposta* una oferta no contestada dins del termini | Respondre les reclamacions |
 | Avisar l'equip quan queda una plaça lliure | **Ofereix una plaça lliure** (l'EMS no l'ofereix mai sol) |
 
-> **Important:** si ha passat la data de tancament i encara no has fet clic a **Tanca les sol·licituds**, ningú no pot presentar res, però la convocatòria continua oberta per a l'EMS: els esborranys no queden com a *No presentada* i la mitjana de l'expedient i les amonestacions no es congelen. Fes-hi clic com més aviat millor.
+> **Important:** si ha passat la data de tancament i encara no has fet clic a **Tanca les sol·licituds**, ningú no pot presentar res, però la convocatòria continua oberta per a l'EMS: els esborranys no queden com a *No presentada* i la mitjana de l'expedient i les amonestacions no es desen. Fes-hi clic com més aviat millor.
 
 ---
 
@@ -65,7 +65,7 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 
 ## Convocatòria d'alumnat, pas a pas
 
-1. **Tanca les sol·licituds** (Accions). Les no enviades queden com a *No presentada* i l'EMS congela la mitjana i les amonestacions.
+1. **Tanca les sol·licituds** (Accions). Les no enviades queden com a *No presentada* i l'EMS desa la mitjana i les amonestacions. La mitjana la pots tornar a calcular més endavant (per exemple, després de la 1a avaluació) amb **Recalcula la mitjana de l'expedient**, fins a la resolució provisional.
 2. **Revisa els documents** de cada sol·licitud: ✓ *Vàlid* o ✗ *Cal corregir*, amb un comentari. El filtre *Per revisar* et mostra les pendents.
 3. **Demana l'esmena** (Accions) a qui ha de corregir alguna cosa. L'alumne rep un correu amb la llista i el termini d'esmena.
 4. Quan l'alumne torna a enviar la sol·licitud, reps una tasca: revisa els fitxers nous.

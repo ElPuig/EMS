@@ -43,6 +43,19 @@ class TestErasmusScoringTour(HttpCase):
         self.start_tour('/odoo/action-ems.action_erasmus_ranking', 'ems_erasmus_ranking',
                         login='test_erasmus_team')
 
+    def test_recompute_average_tour(self):
+        """Issue #945: from the call's Actions, by the Erasmus team; a grade entered after closing
+        counts."""
+        self.env['ems.grade_subject_line'].create({
+            'grade_session_id': self.env['ems.grade_session'].create({
+                'group_id': self.student.main_group_id.id, 'round': '1', 'subject_id': self.env['ems.subject'].create({
+                    'code': 'TERRCA', 'acronym': 'TRC', 'name': 'Erasmus Recompute Subject', 'internal_hours': 60,
+                    'study_ids': [(4, self.student.main_group_id.study_id.id)]}).id}).id,
+            'student_id': self.student.id, 'is_overridden': True, 'internal_score': 8})
+        self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', 'ems_erasmus_recompute_average',
+                        login='test_erasmus_team')
+        self.assertAlmostEqual(self.application.grade_average, 8.0)
+
     def test_interviews_list_tour(self):
         """The team's Interviews screen opens, list and form."""
         self.start_tour('/odoo/action-ems.action_erasmus_interview', 'ems_erasmus_ranking_interviews',

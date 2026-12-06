@@ -43,7 +43,7 @@ Dates **open and close doors** (what students, staff or evaluators can do), but 
 | Mark an offer not answered in time as *No answer* | Answer the claims |
 | Tell the team when a place becomes free | **Offer a free place** (EMS never offers it on its own) |
 
-> **Important:** if the closing date has passed and you still haven't clicked **Close the applications**, nobody can submit anything, but the call is still open for EMS: drafts are not set to *Not submitted* and the record average and warnings are not frozen. Click it as soon as you can.
+> **Important:** if the closing date has passed and you still haven't clicked **Close the applications**, nobody can submit anything, but the call is still open for EMS: drafts are not set to *Not submitted* and the record average and warnings are not saved. Click it as soon as you can.
 
 ---
 
@@ -65,7 +65,7 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day). The
 
 ## Students' call, step by step
 
-1. **Close the applications** (Actions). The ones never sent are set to *Not submitted* and EMS freezes the average and the warnings.
+1. **Close the applications** (Actions). The ones never sent are set to *Not submitted* and EMS saves the average and the warnings. You can compute the average again later (for example, after the 1st assessment) with **Recompute the record average**, until the provisional resolution.
 2. **Review the documents** of each application: ✓ *Valid* or ✗ *Needs changes*, with a comment. The *To review* filter shows the pending ones.
 3. **Request corrections** (Actions) from whoever needs to correct something. The student gets an email with the list and the corrections deadline.
 4. When the student submits the application again, you get a task: review the new files.

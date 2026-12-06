@@ -43,7 +43,7 @@ Las fechas **abren y cierran puertas** (qué puede hacer el alumnado, el persona
 | Marcar *Sin respuesta* una oferta no contestada dentro del plazo | Responder las reclamaciones |
 | Avisar al equipo cuando queda una plaza libre | **Ofrecer una plaza libre** (EMS nunca la ofrece solo) |
 
-> **Importante:** si ha pasado la fecha de cierre y aún no has hecho clic en **Cerrar las solicitudes**, nadie puede presentar nada, pero la convocatoria sigue abierta para EMS: los borradores no quedan como *No presentada* y la nota media del expediente y las amonestaciones no se congelan. Haz clic cuanto antes.
+> **Importante:** si ha pasado la fecha de cierre y aún no has hecho clic en **Cerrar las solicitudes**, nadie puede presentar nada, pero la convocatoria sigue abierta para EMS: los borradores no quedan como *No presentada* y la nota media del expediente y las amonestaciones no se guardan. Haz clic cuanto antes.
 
 ---
 
@@ -65,7 +65,7 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 
 ## Convocatoria de alumnado, paso a paso
 
-1. **Cerrar las solicitudes** (Acciones). Las no enviadas quedan como *No presentada* y EMS congela la nota media y las amonestaciones.
+1. **Cerrar las solicitudes** (Acciones). Las no enviadas quedan como *No presentada* y EMS guarda la nota media y las amonestaciones. La media la puedes volver a calcular más adelante (por ejemplo, después de la 1.ª evaluación) con **Recalcular la media del expediente**, hasta la resolución provisional.
 2. **Revisa los documentos** de cada solicitud: ✓ *Válido* o ✗ *Hay que corregir*, con un comentario. El filtro *Por revisar* te muestra las pendientes.
 3. **Pedir la subsanación** (Acciones) a quien tiene que corregir algo. El alumno recibe un correo con la lista y el plazo de subsanación.
 4. Cuando el alumno vuelve a enviar la solicitud, recibes una tarea: revisa los ficheros nuevos.

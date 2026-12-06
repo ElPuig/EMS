@@ -299,6 +299,10 @@
                                     <group string="A. Record average">
                                         <field name="grade_average"/>
                                         <field name="score_a_pending" invisible="not score_a_pending"/>
+                                        <field name="grade_average_from_ems" invisible="1"/>
+                                        <!-- Issue #945, art. 12: no average in EMS, the certificate's. -->
+                                        <field name="grade_average_certificate" readonly="not can_manage"
+                                               invisible="grade_average_from_ems"/>
                                     </group>
                                     <group string="Checked by the Erasmus team">
                                         <field name="language_level" readonly="not can_manage"/>

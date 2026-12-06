@@ -46,6 +46,8 @@ Un correu per alumne, amb la llista de totes les autoritzacions enviades en aque
 
 L'alumne i la família responen des de **Matrícula i autoritzacions** al portal.
 
+El formulari *Compartir amb la família* només es demana a l'alumnat major d'edat: no apareix a la matrícula d'un menor ni s'envia a menors. El dia que un alumne fa 18 anys, la resposta que va donar la seva família s'anul·la, la família deixa de veure l'alumne i l'alumne rep un correu que li demana respondre-la ell mateix des del portal.
+
 ## Seguiment de les respostes
 
 Aneu a **Gestió acadèmica > Autoritzacions**. La llista mostra les autoritzacions del vostre alumnat, tant les enviades durant el curs com les de la matrícula. Si sou cap de departament o de seminari, també hi veieu les de l'alumnat dels tutors del vostre departament.

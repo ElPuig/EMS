@@ -79,6 +79,8 @@ Un correo por alumno, con la lista de todas las autorizaciones enviadas en ese e
 
 El alumno y la familia responden desde **Matrícula y autorizaciones** en el portal.
 
+El formulario *Compartir con la familia* solo se pide al alumnado mayor de edad: no aparece en la matrícula de un menor ni se envía a menores. El día que un alumno cumple 18 años, la respuesta que dio su familia se anula, la familia deja de ver al alumno y el alumno recibe un correo que le pide responderla él mismo desde el portal.
+
 ## Seguimiento de las respuestas
 
 Id a **Gestión académica > Autorizaciones**. La lista se abre con el curso académico actual.

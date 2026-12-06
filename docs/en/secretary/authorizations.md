@@ -79,6 +79,8 @@ One email per student, listing every authorization sent in that batch, with a li
 
 The student and the family answer from **Enrollment and authorizations** on the portal.
 
+The *Share with Family* form is only asked of adult students: it does not appear on a minor's enrollment and is not sent to minors. The day a student turns 18, the answer their family gave is cancelled, the family stops seeing the student, and the student receives an email asking them to answer it themselves from the portal.
+
 ## Following up the answers
 
 Go to **Academic management > Authorizations**. The list opens on the current academic year.

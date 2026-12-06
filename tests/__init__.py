@@ -204,6 +204,7 @@ from . import test_attendance_template_color_tour
 from . import test_withdrawal_tour
 from . import test_enrollment_header
 from . import test_authorization_send_wizard
+from . import test_authorization_adults_only
 from . import test_authorization_send_wizard_tour
 from . import test_docs_screenshots
 from . import test_docs_screenshots_head_of_studies

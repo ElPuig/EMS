@@ -38,7 +38,9 @@ class EmsAuthorizationTemplate(models.Model):
         ('leave', 'Leave the Centre'),
         ('other', 'Other / General')
     ], string="Authorization Type", default='other',
-    help="Select the specific type to automatically update the student's file.")
+    help="Select the specific type to automatically update the student's file. 'Share with Family' "
+         "forms are only asked of adult students: the day a student turns 18, the answer their family "
+         "gave is cancelled and the student is asked.")
 
     ems_level_ids = fields.Many2many(
         'ems.level',
@@ -90,6 +92,15 @@ class EmsAuthorizationTemplate(models.Model):
             return False
         return True
 
+    def _matches_student(self, student, level, study):
+        """Whether this template is asked of `student`: inside its scope (_matches_scope) and, for
+        a 'Share with Family' form, only once the student is an adult (issue #525). A minor's
+        family already has access to everything, so asking it would only let a signature given
+        as a minor keep working after they turn 18; the form is asked of the student on the day
+        they come of age (ResPartnerAuthorization._ems_on_coming_of_age)."""
+        self.ensure_one()
+        return self._matches_scope(level, study) and (student.is_adult or self.auth_type != 'share')
+
     def _matches_level(self, level):
         """Whether any study of `level` can fall inside this template's scope - the level-only
         counterpart of _matches_scope(), for the send assistant's level choices."""
@@ -110,8 +121,8 @@ class EmsAuthorizationTemplate(models.Model):
             return
         open_enrollments = self.env['sale.order'].search(
             [('state', 'in', ['draft', 'sent'])]
-        ).filtered(lambda enrollment: self._matches_scope(
-            enrollment.ems_level_id, enrollment.ems_study_id))
+        ).filtered(lambda enrollment: self._matches_student(
+            enrollment.partner_id, enrollment.ems_level_id, enrollment.ems_study_id))
         auths_to_create = []
         for enrollment in open_enrollments:
             existing = enrollment.ems_authorization_ids.filtered(lambda a: a.template_id == self)

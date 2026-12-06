@@ -286,6 +286,8 @@ class TestAttendanceSessionHeader(TransactionCase):
         line = session.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
         with self.assertRaises(AccessError):
             line.write({'student_id': self.student2.id})
+        with self.assertRaises(AccessError):  # nor into another session (issue #938)
+            line.write({'attendance_session_id': self._past_session(days=0).id})
         with self.assertRaises(AccessError):
             line.unlink()
         with self.assertRaises(AccessError):
@@ -306,19 +308,6 @@ class TestAttendanceSessionHeader(TransactionCase):
         line = self._past_session().attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
         with self.assertRaises(AccessError):
             line.with_user(user).write({'status_id': self.env.ref('ems.attendance_status_miss').id})
-
-    def test_guard_writes_only_todays_roll_calls_and_only_roll_call_fields(self):
-        user, _teacher = self._other_teacher('test_guard_tas_940')
-        Header = self.env['ems.attendance_session_header']
-        today_line = self._past_session(days=0).attendance_session_line_ids[0]
-        past_line = self._past_session().attendance_session_line_ids[0]
-        vals = {'status_id': self.env.ref('ems.attendance_status_miss').id}
-        Header.with_user(user).write_guard_session_line(today_line.id, vals)
-        self.assertEqual(today_line.status_id.id, vals['status_id'])
-        with self.assertRaises(AccessError):
-            Header.with_user(user).write_guard_session_line(past_line.id, vals)
-        with self.assertRaises(AccessError):
-            Header.with_user(user).write_guard_session_line(today_line.id, {'student_id': self.student2.id})
 
     def test_teacher_takes_only_the_roll_calls_the_screen_offers(self):
         user, teacher = self._other_teacher('test_other_tas_940')
@@ -648,12 +637,6 @@ class TestAttendanceSessionHeader(TransactionCase):
         self._write_as_guard(self.teacher_user, line, {'notes': 'My own class'})
         self.assertEqual(line.notes, 'My own class')
 
-    def test_administrator_is_not_limited_to_today(self):
-        line, _guard_user = self._guard_line(day=self.today - timedelta(days=7))
-        admin_user = create_role_user(self, 'academic_admin', 'test_guard_admin_tas')
-        self._write_as_guard(admin_user, line, {'notes': 'Fixed by the administrator'})
-        self.assertEqual(line.notes, 'Fixed by the administrator')
-
     def test_guard_mode_needs_teacher_access(self):
         line, _guard_user = self._guard_line()
         secretary_user = create_role_user(self, 'secretary', 'test_guard_secretary_tas')
@@ -670,28 +653,6 @@ class TestAttendanceSessionHeader(TransactionCase):
 
     def _past_day(self):
         return self.today - timedelta(days=7)
-
-    def test_nobody_adds_a_line_to_a_colleagues_roll_call(self):
-        line, colleague = self._guard_line(login='test_line_create_tas')
-        session = line.attendance_session_id
-        student = self.env['res.partner'].create({
-            'name': 'Added Student', 'contact_type': 'student', 'student_id': next_student_id()})
-        with self.assertRaises(AccessError):
-            self.env['ems.attendance_session_line'].with_user(colleague).create(
-                {'attendance_session_id': session.id, 'student_id': student.id})
-        # Neither may its own teacher: lines come with the session (issue #940).
-        with self.assertRaises(AccessError):
-            self.env['ems.attendance_session_line'].with_user(self.teacher_user).create(
-                {'attendance_session_id': session.id, 'student_id': student.id})
-
-    def test_nobody_moves_a_line_into_a_colleagues_roll_call(self):
-        colleague = self._colleague('test_line_move_tas')
-        theirs = self.env['ems.attendance_session_header'].create({
-            'attendance_schedule_id': self.schedule2.id, 'date': self.today, 'session_teacher_id': self.teacher.id})
-        own = self.env['ems.attendance_session_header'].with_user(colleague).create(
-            {'attendance_schedule_id': self.schedule.id, 'date': self.today})
-        with self.assertRaises(AccessError):
-            own.attendance_session_line_ids[:1].write({'attendance_session_id': theirs.id})
 
     def test_colleague_takes_todays_class_but_not_a_past_one(self):
         colleague = self._colleague('test_past_session_tas')

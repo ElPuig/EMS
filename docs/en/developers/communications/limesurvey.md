@@ -327,6 +327,15 @@ everywhere, including `ems.limesurvey_block`/`.recipient`/`.enrollment`, which h
 standalone menu and are only ever reached inline through their parent header's form.
 Regression-covered by `TestLimesurveyAccessControl` in `tests/test_limesurvey_header.py`.
 
+**Deleting (issue #191):** `group_quality` has the `unlink` right on the 4 models in
+`ir.model.access.csv`; the "own" rule is what limits it to the records they created (before, the
+ACL row said `0` while the rule and this table said they delete their own, so the trash button of
+a recipient was offered to them and its background `store()` ended in an `AccessError` nobody saw).
+`run_action()`'s `callback()` also skips the `is_running`/`state` write when the record no longer
+exists: a recipient deleted by `action_delete()` has nothing to update, and the write raised
+`MissingError` for anyone under a record rule, undoing the delete.
+Regression-covered by `tests/test_limesurvey_recipient_delete.py`.
+
 **UX for the read-all rule (added same day):** the `ir.rule` itself already granted the
 coordinator centre-wide read access from the start, but `views/communications/surveys/header/
 search.xml`'s "Show only mine" filter (`domain=[('create_uid','=',uid)]`) is defaulted **on**

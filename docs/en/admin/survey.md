@@ -26,6 +26,9 @@ A survey moves through a fixed sequence of states as you work through it:
 2. **Compute recipients** — EMS works out who should receive the survey (filtered by Level/
    Study/Group, or by special per-subject/per-internship rules on individual blocks) and builds
    the **Recipients** list, each with their own enrollment snapshot.
+   To take someone out of the survey, use the trash icon on their row in **Recipients**: if they
+   were already uploaded, they are also removed from LimeSurvey. You can remove the recipients of
+   the surveys you created.
 3. **Upload** — the survey and its recipients are created in LimeSurvey itself via its API.
 4. **Open** — the survey is live; recipients can respond. Use **Remind** to resend the
    invitation to anyone who hasn't answered yet.

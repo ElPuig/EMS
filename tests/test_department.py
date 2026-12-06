@@ -64,6 +64,34 @@ class TestDepartment(TransactionCase):
         moved.department_id = department
         self.assertEqual(moved.job_id, job)
 
+    def test_inherited_job_is_dropped_on_moving_to_a_department_without_one(self):
+        """Issue #832: the job may carry a security group, which must not follow someone out."""
+        group = self.env.ref('ems.group_orientation')
+        job = self.env['hr.job'].create({'name': 'Inherited 832', 'employee_type': 'asp', 'group_id': group.id})
+        own = self.env['hr.job'].create({'name': 'Own 832', 'employee_type': 'asp'})
+        source, target, other_source = (self._asp_department(name) for name in ('Source 832', 'Target 832', 'Other 832'))
+        (source + other_source).job_id = job
+        user = self.env['res.users'].with_context(no_reset_password=True).create({'name': 'Mover 832', 'login': 'mover832'})
+        Employee = self.env['hr.employee']
+        mover = Employee.create({'name': 'Mover', 'employee_type': 'asp', 'department_id': source.id, 'user_id': user.id})
+        leaver = Employee.create({'name': 'Leaver', 'employee_type': 'asp', 'department_id': source.id})
+        stayer = Employee.create({'name': 'Stayer', 'employee_type': 'asp', 'department_id': source.id})
+        manual = Employee.create({'name': 'Manual', 'employee_type': 'asp', 'job_id': own.id})
+        manual.department_id = target
+        self.assertEqual(manual.job_id, own)
+        self.assertIn(group, user.groups_id)
+        mover.department_id = target
+        self.assertFalse(mover.job_id)
+        self.assertNotIn(group, user.groups_id)
+        leaver.department_id = False
+        self.assertFalse(leaver.job_id)
+        stayer.write({'department_id': source.id})
+        self.assertEqual(stayer.job_id, job)
+        stayer.department_id = other_source
+        self.assertEqual(stayer.job_id, job)
+        manual.write({'job_id': own.id, 'department_id': source.id})
+        self.assertEqual(manual.job_id, own, "A job given in the same write wins")
+
     def test_migration_infers_department_job_from_members(self):
         """migrations/18.0.0.52.0: a department whose ASP members share one job takes it."""
         path = Path(__file__).resolve().parent.parent / 'migrations' / '18.0.0.52.0' / 'post-migrate.py'

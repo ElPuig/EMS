@@ -87,9 +87,20 @@ The teacher's user account is updated immediately: the security group tied to th
 
 ---
 
+## Job positions
+
+**Educational Community → Configuration → Human resources → Job positions** holds the catalogue of job positions. Whoever manages employees can maintain it.
+
+![A job position's form](../../assets/admin/job-position-form.png)
+
+- **Employee Type** (required): teacher or ASP. Each job position is only offered on the forms of its own type. If you create one from the dropdown of an employee or department form, the type comes filled in.
+- **Security Group**: only administrators see and change it. Whoever holds the job position gets that permission, and loses it on leaving the position. Changing a position's group updates everyone who holds it.
+
+The **Secretary** and **Social integrator** positions already carry their group. **Social integrator** (TIS) gives the same access the guidance team has: no permission has to be added by hand.
+
 ## Job position of a department (ASP)
 
-On the form of an ASP department (**Employees → Departments**), choose its **Job Position** (only people who manage employees can) (e.g. Secretary for Secretariat). Every ASP member of the department takes it, and it is not shown on the employee's form. Changing the department's job position, or moving an employee to another department, updates it. The job position still grants its security group (e.g. Secretary). The departments list shows the Manager that applies, including the one a department shares with its parent.
+On the form of an ASP department (**Employees → Departments**), choose its **Job Position** (only people who manage employees can) (e.g. Secretary for Secretariat). Every ASP member of the department takes it, and it is not shown on the employee's form. Changing the department's job position, or moving an employee to another department, updates it. Moving them to a department without a job position (or out of any department) removes the one the previous department gave them, and the permission it granted. The job position still grants its security group (e.g. Secretary). The departments list shows the Manager that applies, including the one a department shares with its parent.
 
 ## Remove a Role
 

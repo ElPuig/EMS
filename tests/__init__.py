@@ -66,6 +66,7 @@ from . import test_employee_tour
 from . import test_workgroup
 from . import test_mine_first
 from . import test_job
+from . import test_job_position_tour
 from . import test_teaching
 from . import test_teaching_tour
 from . import test_tracking
@@ -413,3 +414,4 @@ from . import test_enrollment_study_change
 from . import test_enrollment_study_change_tour
 from . import test_hr_naming_translations
 from . import test_grade_analysis_tour
+from . import test_docs_screenshots_job

@@ -711,6 +711,7 @@
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
             'ems/static/tests/tours/asp_schedule_tour.js',
+            'ems/static/tests/tours/job_position_tour.js',
             'ems/static/tests/tours/quality_tour.js',
             'ems/static/tests/tours/space_reservation_tour.js',
             'ems/static/tests/tours/minute_tour.js',

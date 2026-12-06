@@ -60266,3 +60266,8 @@ msgstr "Segunda convocatoria sin ningún resultado de aprendizaje evaluado: la n
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 msgid "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">Did not sit</span>"
 msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">No presentado</span>"
+
+#. module: ems
+#: model:hr.job,name:ems.job_social_integrator
+msgid "Social integrator"
+msgstr "Integrador/a social"

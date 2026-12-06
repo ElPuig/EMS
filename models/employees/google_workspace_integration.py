@@ -802,10 +802,8 @@ class HrEmployeeGoogleWorkspace(models.Model):
             created = True
 
         signin_linked = user._ems_link_google_signin(google_id)
+        # Linking the user also grants what the employee's roles and job position carry.
         emp.write({'user_id': user.id})
-        # The write() trigger only syncs role/job groups on role_ids/job_id
-        # changes, so apply them explicitly now that the user exists.
-        emp._sync_security_groups()
         action_msg = (_("EMS user created: %s.") if created
                       else _("EMS user re-linked: %s.")) % user.login
         signin_msg = (_("Sign in with Google is pre-linked.") if signin_linked

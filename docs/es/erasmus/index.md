@@ -12,6 +12,7 @@ Esta sección contiene los manuales para el **equipo Erasmus+**: la coordinació
 
 | Manual | Descripción |
 |--------|------------|
+| [Las fases y los plazos, paso a paso](process-and-deadlines.md) | Qué hace EMS solo y qué tienes que hacer tú en cada fase, qué pasa cuando llega cada plazo, cómo organizar las entrevistas con dos personas y el certificado de idioma del personal |
 | [Convocatorias y solicitudes](calls-and-applications.md) | Crear y publicar una convocatoria, revisar los documentos, pedir subsanaciones y admitir o excluir solicitudes |
 | [Baremación y entrevistas](scoring-and-interviews.md) | Los criterios de la convocatoria, las entrevistas con dos personas evaluadoras y la clasificación de cada modalidad |
 | [Resoluciones, reclamaciones y ofertas de plaza](resolutions-and-offers.md) | Publicar la lista de admitidos y las resoluciones provisional y definitiva, registrar las reclamaciones, ofrecer las plazas y exportar los participantes |

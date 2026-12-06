@@ -8,7 +8,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 from .common import (
-    create_level_study, create_role_employee, create_role_user, make_working_day, mock_outgoing_email, next_student_id,
+    create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user, make_working_day, mock_outgoing_email, next_student_id,
 )
 
 
@@ -540,6 +540,75 @@ class TestAttendanceSessionHeader(TransactionCase):
         secretary_user = create_role_user(self, 'secretary', 'test_guard_secretary_tas')
         with self.assertRaises(AccessError):
             self._write_as_guard(secretary_user, line, {'notes': 'x'})
+
+    # Issue #938: a line only goes into a roll-call of one's own, and another teacher's class can
+    # only be taken on its own day.
+
+    def _colleague(self, login):
+        user = create_role_user(self, 'teacher', login, name=login)
+        create_role_employee(self, user)
+        return user
+
+    def _past_day(self):
+        return self.today - timedelta(days=7)
+
+    def test_nobody_adds_a_line_to_a_colleagues_roll_call(self):
+        line, colleague = self._guard_line(login='test_line_create_tas')
+        session = line.attendance_session_id
+        student = self.env['res.partner'].create({
+            'name': 'Added Student', 'contact_type': 'student', 'student_id': next_student_id()})
+        with self.assertRaises(AccessError):
+            self.env['ems.attendance_session_line'].with_user(colleague).create(
+                {'attendance_session_id': session.id, 'student_id': student.id})
+        # Its own teacher may.
+        self.env['ems.attendance_session_line'].with_user(self.teacher_user).create(
+            {'attendance_session_id': session.id, 'student_id': student.id})
+
+    def test_nobody_moves_a_line_into_a_colleagues_roll_call(self):
+        colleague = self._colleague('test_line_move_tas')
+        theirs = self.env['ems.attendance_session_header'].create({
+            'attendance_schedule_id': self.schedule2.id, 'date': self.today, 'session_teacher_id': self.teacher.id})
+        own = self.env['ems.attendance_session_header'].with_user(colleague).create(
+            {'attendance_schedule_id': self.schedule.id, 'date': self.today})
+        with self.assertRaises(AccessError):
+            own.attendance_session_line_ids[:1].write({'attendance_session_id': theirs.id})
+
+    def test_colleague_takes_todays_class_but_not_a_past_one(self):
+        colleague = self._colleague('test_past_session_tas')
+        Header = self.env['ems.attendance_session_header'].with_user(colleague)
+        with self.assertRaises(AccessError):
+            Header.create_scheduled_session(self._past_day().isoformat(), self.schedule.id)
+        with self.assertRaises(AccessError):
+            Header.create({'date': self._past_day(), 'attendance_schedule_id': self.schedule.id,
+                           'session_teacher_id': colleague.employee_id.id})
+        session = Header.browse(Header.create_scheduled_session(self.today.isoformat(), self.schedule.id)['id'])
+        self.assertTrue(session.attendance_session_line_ids)
+        # Nor by moving the one they took today to another day or class.
+        with self.assertRaises(AccessError):
+            session.write({'date': self._past_day()})
+
+    def test_own_past_class_can_still_be_taken(self):
+        result = self.env['ems.attendance_session_header'].with_user(self.teacher_user).create_scheduled_session(
+            self._past_day().isoformat(), self.schedule.id)
+        self.assertTrue(result['id'])
+
+    def test_chiefs_above_the_teacher_take_their_past_class(self):
+        create_head_of_studies_branch(self, 'TASH', self.teacher)
+        for day_offset, user in ((7, self.department_chief), (14, self.head_of_studies)):
+            result = self.env['ems.attendance_session_header'].with_user(user).create_scheduled_session(
+                (self.today - timedelta(days=day_offset)).isoformat(), self.schedule.id)
+            self.assertTrue(result['id'])
+        # Not a chief of another branch.
+        for user in (self.other_department_chief, self.other_head_of_studies):
+            with self.assertRaises(AccessError):
+                self.env['ems.attendance_session_header'].with_user(user).create_scheduled_session(
+                    (self.today - timedelta(days=21)).isoformat(), self.schedule.id)
+
+    def test_administrator_takes_any_past_class(self):
+        admin_user = create_role_user(self, 'academic_admin', 'test_past_admin_tas', name='Past Admin')
+        result = self.env['ems.attendance_session_header'].with_user(admin_user).create_scheduled_session(
+            self._past_day().isoformat(), self.schedule.id)
+        self.assertTrue(result['id'])
 
     def test_create_scheduled_session_marks_continuation(self):
         first = self.env['ems.attendance_session_header'].create({

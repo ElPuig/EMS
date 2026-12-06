@@ -60306,3 +60306,9 @@ msgstr "El modo guardia solo permite cambiar las listas de hoy."
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_root
 msgid "Employee Attendances"
 msgstr "Asistencia del personal"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Only the teachers of this class and their chiefs can take its roll-call on another day."
+msgstr "Solo el profesorado de esta clase y sus jefaturas pueden pasar lista de ella otro día."

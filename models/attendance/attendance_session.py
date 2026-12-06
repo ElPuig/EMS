@@ -156,6 +156,26 @@ class EmsAttendanceSessionHeader(models.Model):
             if self._is_slot_taken(taken, session.attendance_schedule_id, exclude_id=session.id):
                 raise ValidationError(self._duplicate_session_message())
 
+    @api.constrains('date', 'attendance_schedule_id')
+    def _check_may_take_class(self):
+        """Issue #938: somebody else's class is only taken on its own day, the one the guard mode
+        shows. Its teachers, whoever is above them in the hierarchy and an administrator may also
+        take it later. Here and not only in
+        create_scheduled_session(), so a plain create() or write() can't do it either. Not an
+        ir.rule: on a new record 'create_uid' already satisfies the sessions' own rule."""
+        user = self.env.user
+        if self.env.su or user.has_group('ems.group_academic_admin'):
+            return
+        today = self.env['ems.datetime_utils'].get_local_today()
+        for session in self:
+            if session.date == today:
+                continue
+            teachers = session.sudo().attendance_schedule_id.attendance_template_id.teacher_ids
+            # tutor_scope_user_ids: the teacher plus their chiefs up the chain and the Director.
+            # Only walked for somebody who does not teach the class.
+            if user not in teachers.acting_user_ids and user not in teachers.tutor_scope_user_ids:
+                raise AccessError(_("Only the teachers of this class and their chiefs can take its roll-call on another day."))
+
     @api.model
     def _taken_time_slots(self, date):
         """{template id: [(session id, start_time, end_time)]} of every session of 'date', anyone's
@@ -927,6 +947,11 @@ class EmsAttendanceSessionLine(models.Model):
         return records
 
     def write(self, vals):
+        target = vals.get("attendance_session_id")
+        # Moving a line into a roll-call is adding one to it (issue #938). Only a real move: a
+        # justification writes a line's own session back along with its status.
+        if target and not self.env.su and any(line.attendance_session_id.id != target for line in self):
+            self.env["ems.attendance_session_header"].browse(target).check_access("write")
         if vals.get("active") is False and self.filtered("strike_ids"):
             raise UserError(_("A student with strikes in this session can't be removed from the roll-call."))
         if vals.get("active") is True and "not_expected_reason" not in vals:

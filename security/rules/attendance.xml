@@ -159,8 +159,29 @@
         </field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
-        <field name="perm_create" eval="True"/>
+        <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_attendance_session_line_teacher_create" model="ir.rule">
+        <!-- Issue #938: a line only goes into a roll-call of one's own. Apart from the two rules
+             above on purpose: on a record being created, 'create_uid' is always the user. -->
+        <field name="name">Attendance status: create in own sessions</field>
+        <field name="model_id" ref="ems.model_ems_attendance_session_line"/>
+        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+        <field name="domain_force">
+            [
+                '|',
+                '|',
+                ('attendance_session_id.create_uid', '=', user.id),
+                ('attendance_session_id.template_teacher_ids.acting_user_ids', '=', user.id),
+                ('attendance_session_id.session_teacher_id.user_id', '=', user.id)
+            ]
+        </field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
 
     <record id="rule_attendance_session_line_teacher_tutor" model="ir.rule">
@@ -171,7 +192,7 @@
         <field name="domain_force">[('student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
-        <field name="perm_create" eval="True"/>
+        <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="True"/>
     </record>
 

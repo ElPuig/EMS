@@ -274,6 +274,25 @@ write today's lines would also open `student_id` or the session through a plain 
 The second row matters for a covered class the guard started: it is theirs from then on, although
 the client still writes it through the guard path.
 
+### Creating sessions and lines (issue #938)
+
+| Action | Teacher of the slot (`acting_user_ids`) and their chiefs and Director (`tutor_scope_user_ids`) | Any other teacher | Administrator |
+|--------|-----------------------------------------|-------------------|---------------|
+| Take the roll-call today | Yes | Yes (guard mode) | Yes |
+| Take it on another day, or move a session's date or slot | Yes | No (`_check_may_take_class`) | Yes |
+| Add or move a line into a session they can write | Yes | No | Yes |
+
+- `_check_may_take_class` is a constraint on `date`/`attendance_schedule_id`, so it covers
+  `create_scheduled_session()`, a plain `create()` and `write()`. It is not an `ir.rule`: on a new
+  record `create_uid` already satisfies the sessions' own rule.
+- Lines are only created by the server when a session is opened. Their create permission has its
+  own rule (`rule_attendance_session_line_teacher_create`), based on the session, since a rule on
+  `create_uid` is always true for a new record. `write()` checks the target session when a line
+  actually moves.
+- The chiefs of the slot's teacher (Department/Seminar Chief, Head of Studies or Deputy up the
+  `parent_id` chain, and the Director) take the past class as their own session. Over the sessions
+  the teacher already took, the record rules give them nothing new.
+
 ---
 
 ## Justified Miss picked by hand (`_check_manual_justified`, issue #587)

@@ -60271,3 +60271,20 @@ msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">
 #: model:hr.job,name:ems.job_social_integrator
 msgid "Social integrator"
 msgstr "Integrador/a social"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
+msgid "The Google account is being created. The corporate email will show up here in a few moments."
+msgstr "Se está creando la cuenta de Google. El correo corporativo aparecerá aquí en unos instantes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "Google Workspace: the account %s already existed for this person and has been linked to them. Its password was not changed."
+msgstr "Google Workspace: la cuenta %s ya existía para esta persona y se le ha vinculado. No se le ha cambiado la contraseña."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "Google Workspace account recovered from an earlier attempt: %(email)s (OU %(ou)s)%(dry)s. %(pdf)s%(mail)s."
+msgstr "Cuenta de Google Workspace recuperada de un intento anterior: %(email)s (OU %(ou)s)%(dry)s. %(pdf)s%(mail)s."

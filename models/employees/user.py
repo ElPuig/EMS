@@ -172,6 +172,12 @@ class ems_users(models.Model):
 
         return res
 
+    def _ems_reload_request(self, record, message=""):
+        """Have this user's open form of `record` reload its data (form_reload.js), once the
+        transaction commits."""
+        # The user channel, not bus.bus._sendone on the partner one: see ems.base.notify().
+        self._bus_send("reload_request", {"model": record._name, "record_id": record.id, "message": message})
+
     def _refresh_photo_placeholder(self):
         """(Re)generate the initials placeholder SVG from the current partner name and
         bake it into both the partner and the linked employee's stored photo.

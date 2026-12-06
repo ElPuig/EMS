@@ -209,5 +209,30 @@ registry.category("web_tour.tours").add("ems_employee_google_workspace_state", {
             trigger: ".o_form_view:not(:has(.ribbon:contains('Pending identification'))):not(:has(.o_field_widget[name='schedule_import_code'])):not(:has(.o_field_widget[name='staffing_type']))",
             content: "The ribbon, the vacancy code and the staffing type are gone: identified for good",
         },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "Saved",
+        },
+        {
+            // Issue #876: the account is created in the background and the form says so.
+            trigger: ".o_form_view [name='google_creation_pending_alert']",
+            content: "The account being created is announced",
+        },
+    ],
+});
+
+// Issue #876: whoever manages the account sees that it is being created. Opened straight on the
+// teacher's record (the url given by the test), as the secretary's office.
+registry.category("web_tour.tours").add("ems_employee_google_creation_pending", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view [name='google_creation_pending_alert']",
+            content: "The account being created is announced",
+        },
+        {
+            trigger: ".o_form_view:not(:has(button[name='action_create_google_account']))",
+            content: "No second creation can be asked for meanwhile",
+        },
     ],
 });

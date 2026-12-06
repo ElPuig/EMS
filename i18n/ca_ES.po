@@ -60234,3 +60234,20 @@ msgstr "<span class=\"badge\" style=\"background-color: #f8f9fa; color: #000;\">
 #: model:hr.job,name:ems.job_social_integrator
 msgid "Social integrator"
 msgstr "Integrador/a social"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
+msgid "The Google account is being created. The corporate email will show up here in a few moments."
+msgstr "S'està creant el compte de Google. El correu corporatiu apareixerà aquí d'aquí a uns instants."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "Google Workspace: the account %s already existed for this person and has been linked to them. Its password was not changed."
+msgstr "Google Workspace: el compte %s ja existia per a aquesta persona i se li ha vinculat. No se n'ha canviat la contrasenya."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "Google Workspace account recovered from an earlier attempt: %(email)s (OU %(ou)s)%(dry)s. %(pdf)s%(mail)s."
+msgstr "Compte de Google Workspace recuperat d'un intent anterior: %(email)s (OU %(ou)s)%(dry)s. %(pdf)s%(mail)s."

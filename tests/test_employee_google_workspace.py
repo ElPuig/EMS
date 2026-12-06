@@ -263,6 +263,106 @@ class TestEmployeeGoogleWorkspace(TransactionCase):
                 self.assertRaises(LockNotAvailable):
             other_cr.execute("SELECT 1 FROM res_users WHERE id = %s FOR UPDATE NOWAIT", [user.id])
 
+    # --- an account left in Google by a creation that never reached EMS (#876) ---------------
+    # Google keeps the account even when the transaction that created it is rolled back (a
+    # failed or retried job), so the address answers 409 from then on.
+    def _taken_service(self, teacher, accounts):
+        """A Directory API fake where inserting any address in `accounts` answers 409 and
+        get() returns its data (None: 403, an account this role cannot read)."""
+        service = MagicMock()
+        users = service.users.return_value
+
+        def insert(body):
+            request = MagicMock()
+            if body['primaryEmail'] in accounts:
+                request.execute.side_effect = self._http_error(409)
+            else:
+                request.execute.return_value = {'id': 'new-id'}
+            return request
+
+        def get(userKey):
+            request = MagicMock()
+            if accounts.get(userKey):
+                request.execute.return_value = dict(
+                    {'id': 'old-id', 'primaryEmail': userKey,
+                     'orgUnitPath': self.company.google_ws_ou_teacher,
+                     'recoveryEmail': teacher.private_email,
+                     'lastLoginTime': '1970-01-01T00:00:00.000Z'}, **accounts[userKey])
+            else:
+                request.execute.side_effect = self._http_error(403)
+            return request
+
+        users.insert.side_effect = insert
+        users.get.side_effect = get
+        return service
+
+    def _http_error(self, status):
+        error = HttpError(Mock(status=status, reason='refused'), b'')
+        error.resp = Mock(status=status)
+        return error
+
+    def _create_against(self, accounts, **vals):
+        self.company.google_ws_dry_run = False
+        teacher = self._new_teacher(private_email='ada@example.com', google_ws_login='ada', **vals)
+        service = self._taken_service(teacher, accounts)
+        with patch.object(type(self.env['google.workspace.mixin']), '_gw_get_service',
+                          return_value=service), \
+                patch.object(type(teacher), '_gw_deliver_credentials',
+                             return_value=(True, True)) as deliver:
+            teacher._gw_create_account()
+        return teacher, service.users.return_value, deliver
+
+    def test_account_left_by_an_earlier_attempt_is_recovered(self):
+        teacher, users, deliver = self._create_against(
+            {'ada@elpuig.xeill.net': {'recoveryEmail': 'Ada@Example.com'}})
+        self.assertEqual(teacher.work_email, 'ada@elpuig.xeill.net')
+        self.assertEqual(teacher.user_id.login, 'ada@elpuig.xeill.net')
+        self.assertEqual(users.insert.call_count, 1)  # no second account
+        # Nobody has the password of the first attempt: a new one, delivered as usual.
+        password = users.patch.call_args.kwargs['body']['password']
+        deliver.assert_called_once_with('ada@elpuig.xeill.net', password)
+        self.assertTrue(teacher.google_ws_groups_managed)
+
+    def test_recovered_account_already_in_use_keeps_its_password(self):
+        teacher, users, deliver = self._create_against(
+            {'ada@elpuig.xeill.net': {'lastLoginTime': '2026-11-27T08:00:00.000Z'}})
+        self.assertEqual(teacher.work_email, 'ada@elpuig.xeill.net')
+        self.assertTrue(teacher.user_id)
+        users.patch.assert_not_called()
+        deliver.assert_not_called()
+        self.assertFalse(teacher.google_ws_groups_managed)
+
+    def test_taken_address_of_someone_else_gets_the_next_candidate(self):
+        others = {
+            'another personal email': {'recoveryEmail': 'someone@example.com'},
+            'no recovery email': {'recoveryEmail': False},
+            'another organizational unit': {'orgUnitPath': '/alumnes'},
+            'an alias of another account': {'primaryEmail': 'other@elpuig.xeill.net'},
+            'not readable': None,
+        }
+        for number, (case, account) in enumerate(others.items()):
+            with self.subTest(case):
+                login = 'taken%s' % number
+                self.company.google_ws_dry_run = False
+                teacher = self._new_teacher(name='Ada Taken %s' % number,
+                                            private_email='ada@example.com', google_ws_login=login)
+                service = self._taken_service(teacher, {'%s@elpuig.xeill.net' % login: account})
+                with patch.object(type(self.env['google.workspace.mixin']), '_gw_get_service',
+                                  return_value=service), \
+                        patch.object(type(teacher), '_gw_deliver_credentials', return_value=(True, True)):
+                    teacher._gw_create_account()
+                self.assertTrue(teacher.work_email)
+                self.assertNotEqual(teacher.work_email, '%s@elpuig.xeill.net' % login)
+                service.users.return_value.patch.assert_not_called()
+
+    def test_open_forms_are_reloaded_once_the_account_exists(self):
+        teacher = self._new_teacher(private_email='ada@example.com')
+        with patch.object(type(teacher), '_gw_deliver_credentials', return_value=(True, True)), \
+                patch.object(type(self.env['res.users']), '_bus_send') as bus_send:
+            teacher._gw_create_account()
+        bus_send.assert_any_call(
+            'reload_request', {'model': 'hr.employee', 'record_id': teacher.id, 'message': ''})
+
     # --- vacancies pending identification (#584) -------------------------
     def _new_vacancy(self, code, **vals):
         # What the form creates with the staffing type set to a vacancy.

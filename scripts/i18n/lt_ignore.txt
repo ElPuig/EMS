@@ -138,3 +138,4 @@ NP
 Maj
 Mayús
 TIS
+OU

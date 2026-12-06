@@ -113,11 +113,15 @@ class TestAuthorizationAdultsOnly(TransactionCase):
         self.assertFalse(self.env['ems.authorization'].search([
             ('partner_id', '=', student.id), ('template_id', '=', self.trip.id)]))
 
-    def test_migration_drops_only_pending_share_forms_of_minors(self):
-        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.56.0', 'post-migrate.py')
-        spec = importlib.util.spec_from_file_location('ems_post_migrate_18_0_0_56_0', path)
+    def _post_migrate(self):
+        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.55.7', 'post-migrate.py')
+        spec = importlib.util.spec_from_file_location('ems_post_migrate_18_0_0_55_7', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)
+        return migration
+
+    def test_migration_drops_only_pending_share_forms_of_minors(self):
+        migration = self._post_migrate()
         minor, adult = self._student('Mig Tao', 15), self._student('Migadult Tao', 19)
         orders = {student: self.env['sale.order'].search([('partner_id', '=', student.id)]) for student in (minor, adult)}
         Authorization = self.env['ems.authorization']
@@ -130,3 +134,22 @@ class TestAuthorizationAdultsOnly(TransactionCase):
         self.assertFalse(pending.exists())
         self.assertTrue(answered.exists())
         self.assertTrue(adults.exists())
+
+    def test_migration_revokes_silently_what_the_family_answered_before_the_18th_birthday(self):
+        migration = self._post_migrate()
+        adult = self._student('Revoked Tao', 19)
+        family_answer = self._signed_by_family(adult, self.share)
+        # Answered by the family two years ago, when the student was 17.
+        family_answer.response_date = self.env.cr.now() - relativedelta(years=2)
+        own = self._student('Own Tao', 19)
+        own_answer = self._signed_by_family(own, self.share)
+        own_answer.response_date = self.env.cr.now()
+        mails_before = self.env['mail.mail'].search_count([])
+
+        migration._revoke_share_answers_given_as_minors(self.env)
+
+        self.assertEqual(family_answer.status, 'pending')
+        self.assertFalse(family_answer.signed_document)
+        self.assertFalse(adult.auth_share)
+        self.assertEqual(own_answer.status, 'yes', "what an adult answered himself stays")
+        self.assertEqual(self.env['mail.mail'].search_count([]), mails_before, "silent")

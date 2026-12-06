@@ -257,9 +257,12 @@ flowchart LR
   course in force to *pending*, creating it when there was none, and emails the student, who
   is the notification recipient now that they are an adult. `auth_share` recomputes by itself.
 - Cost: one search per student turning 18 (a handful a day) plus the email.
-- `migrations/18.0.0.56.0/post-migrate.py` drops the *pending* share forms still waiting on a
+- `migrations/18.0.0.55.7/post-migrate.py` drops the *pending* share forms still waiting on a
   minor's open enrollment (they would block confirming it); answered ones are never touched.
-  Students who were already adults keep what they answered.
+  It also sends back to pending, silently (no email: only students turning 18 from now on are
+  notified), the share answers of the courses live in the portal that were given before the
+  student's 18th birthday and belong to a student who is an adult today; an answer the student
+  gave themselves stays.
 
 ### What a standalone authorization must never do
 

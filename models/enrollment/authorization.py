@@ -99,7 +99,7 @@ class EmsAuthorizationTemplate(models.Model):
         as a minor keep working after they turn 18; the form is asked of the student on the day
         they come of age (ResPartnerAuthorization._ems_on_coming_of_age)."""
         self.ensure_one()
-        return self._matches_scope(level, study) and (student.is_adult or self.auth_type != 'share')
+        return self._matches_scope(level, study) and (self.auth_type != 'share' or student.is_adult)
 
     def _matches_level(self, level):
         """Whether any study of `level` can fall inside this template's scope - the level-only

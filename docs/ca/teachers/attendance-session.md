@@ -171,6 +171,10 @@ Marcar estats, afegir notes i posar strikes funciona exactament igual que a les 
 sessions. El botó **Eliminar sessió** no està disponible en mode Guàrdia — només el docent titular
 de la franja (o un administrador) pot eliminar una sessió coberta en guàrdia.
 
+En una classe que no és teva només pots fer canvis **el mateix dia**. Si després consultes des de
+**Manual** una classe que vas cobrir i que va començar una altra persona, la veuràs, però no la
+podràs modificar: demana-ho al seu professor o al tutor de l'alumne.
+
 ---
 
 ## Fitxatge d'entrada automàtic

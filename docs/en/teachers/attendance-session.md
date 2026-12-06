@@ -171,6 +171,10 @@ Marking statuses, adding notes and issuing strikes work exactly the same way as 
 sessions. The **Delete session** button isn't available in Guard mode — only the teacher who
 actually owns the slot (or an Administrator) can delete a guard-covered session.
 
+In a class that is not yours you can only make changes **on the same day**. If you later open,
+from **Manual**, a class you covered and somebody else started, you will see it but not be able to
+change it: ask its teacher or the student's tutor.
+
 ---
 
 ## Automatic Check-In

@@ -7,7 +7,9 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
-from .common import create_level_study, make_working_day, mock_outgoing_email, next_student_id
+from .common import (
+    create_level_study, create_role_employee, create_role_user, make_working_day, mock_outgoing_email, next_student_id,
+)
 
 
 class TestAttendanceSessionHeader(TransactionCase):
@@ -478,6 +480,66 @@ class TestAttendanceSessionHeader(TransactionCase):
         self.env['ems.attendance_session_header'].with_user(other_teacher_user).write_guard_session_line(
             line.id, {'active': False})
         self.assertFalse(line.active)
+
+    # Issue #884: the guard mode writes with elevated rights, only what its screen changes and only
+    # on the day's roll-calls.
+
+    def _guard_line(self, day=None, login='test_guard_scope_tas'):
+        """A line of self.teacher's roll-call of `day` (today) and a teacher who does not own it."""
+        guard_user = create_role_user(self, 'teacher', login)
+        create_role_employee(self, guard_user)
+        session = self.env['ems.attendance_session_header'].create({
+            'attendance_schedule_id': self.schedule.id, 'date': day or self.today,
+            'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+        })
+        return session.attendance_session_line_ids[:1], guard_user
+
+    def _write_as_guard(self, user, line, values):
+        return self.env['ems.attendance_session_header'].with_user(user).write_guard_session_line(line.id, values)
+
+    def test_guard_teacher_writes_status_and_notes_of_todays_roll_call(self):
+        line, guard_user = self._guard_line()
+        miss = self.env.ref('ems.attendance_status_miss')
+        self._write_as_guard(guard_user, line, {'status_id': miss.id, 'notes': 'Not in class'})
+        self.assertEqual((line.status_id, line.notes), (miss, 'Not in class'))
+
+    def test_guard_mode_refuses_any_other_field(self):
+        line, guard_user = self._guard_line()
+        for values in ({'student_id': self.student2.id}, {'attendance_session_id': False},
+                       {'notes': 'x', 'came_despite_justification': True}):
+            with self.assertRaises(AccessError):
+                self._write_as_guard(guard_user, line, values)
+        self.assertEqual(line.student_id, self.student1)
+        self.assertFalse(line.notes)
+
+    def test_guard_mode_refuses_another_days_roll_call(self):
+        line, guard_user = self._guard_line(day=self.today - timedelta(days=7))
+        for values in ({'notes': 'Late edit'}, {'active': False}):
+            with self.assertRaises(AccessError):
+                self._write_as_guard(guard_user, line, values)
+        with self.assertRaises(AccessError):
+            self.env['ems.attendance_session_line'].with_user(guard_user)._roll_call_line(line.id, True)
+        self.assertTrue(line.active)
+        self.assertFalse(line.notes)
+
+    def test_own_roll_call_of_another_day_stays_writable(self):
+        # A class covered and started by oneself goes through the guard path too (issue #856):
+        # whoever already may write the line keeps doing so, whatever the day.
+        line, _guard_user = self._guard_line(day=self.today - timedelta(days=7))
+        self._write_as_guard(self.teacher_user, line, {'notes': 'My own class'})
+        self.assertEqual(line.notes, 'My own class')
+
+    def test_administrator_is_not_limited_to_today(self):
+        line, _guard_user = self._guard_line(day=self.today - timedelta(days=7))
+        admin_user = create_role_user(self, 'academic_admin', 'test_guard_admin_tas')
+        self._write_as_guard(admin_user, line, {'notes': 'Fixed by the administrator'})
+        self.assertEqual(line.notes, 'Fixed by the administrator')
+
+    def test_guard_mode_needs_teacher_access(self):
+        line, _guard_user = self._guard_line()
+        secretary_user = create_role_user(self, 'secretary', 'test_guard_secretary_tas')
+        with self.assertRaises(AccessError):
+            self._write_as_guard(secretary_user, line, {'notes': 'x'})
 
     def test_create_scheduled_session_marks_continuation(self):
         first = self.env['ems.attendance_session_header'].create({

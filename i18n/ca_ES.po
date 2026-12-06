@@ -60251,3 +60251,15 @@ msgstr "Google Workspace: el compte %s ja existia per a aquesta persona i se li 
 #: code:addons/ems/models/employees/google_workspace_integration.py:0
 msgid "Google Workspace account recovered from an earlier attempt: %(email)s (OU %(ou)s)%(dry)s. %(pdf)s%(mail)s."
 msgstr "Compte de Google Workspace recuperat d'un intent anterior: %(email)s (OU %(ou)s)%(dry)s. %(pdf)s%(mail)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Guard mode cannot change these fields: %s"
+msgstr "El mode guàrdia no pot canviar aquests camps: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Guard mode only allows changing today's roll-calls."
+msgstr "El mode guàrdia només permet canviar les llistes d'avui."

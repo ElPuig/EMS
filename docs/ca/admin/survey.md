@@ -27,6 +27,8 @@ Una enquesta passa per una seqüència fixa d'estats a mesura que hi treballeu:
 2. **Calcular destinataris** — l'EMS determina qui ha de rebre l'enquesta (filtrat per Nivell/
    Estudi/Grup, o per regles especials per assignatura/pràctiques en blocs individuals) i
    construeix la llista de **Destinataris**, cadascun amb la seva pròpia foto fixa de matrícula.
+   Per treure algú de l'enquesta, useu la paperera de la seva fila a **Destinataris**: si ja s'havia
+   pujat, també se'l treu del LimeSurvey. Podeu treure els destinataris de les enquestes que heu creat.
 3. **Pujar** — l'enquesta i els seus destinataris es creen al mateix LimeSurvey mitjançant la
    seva API.
 4. **Obrir** — l'enquesta queda activa; els destinataris poden respondre. Utilitzeu

@@ -27,7 +27,9 @@ Una encuesta pasa por una secuencia fija de estados a medida que se trabaja en e
 2. **Calcular destinatarios** — EMS determina quién debe recibir la encuesta (filtrado por
    Nivel/Estudio/Grupo, o por reglas especiales por asignatura/prácticas en bloques
    individuales) y construye la lista de **Destinatarios**, cada uno con su propia foto fija de
-   matrícula.
+   matrícula. Para sacar a alguien de la encuesta, usad la papelera de su fila en **Destinatarios**:
+   si ya se había subido, también se le saca de LimeSurvey. Podéis sacar a los destinatarios de las
+   encuestas que habéis creado.
 3. **Subir** — la encuesta y sus destinatarios se crean en el propio LimeSurvey mediante su
    API.
 4. **Abrir** — la encuesta queda activa; los destinatarios pueden responder. Use **Recordar**

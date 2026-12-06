@@ -60300,3 +60300,9 @@ msgstr "El modo guardia no puede cambiar estos campos: %s"
 #: code:addons/ems/models/attendance/attendance_session.py:0
 msgid "Guard mode only allows changing today's roll-calls."
 msgstr "El modo guardia solo permite cambiar las listas de hoy."
+
+#. module: ems
+#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_action
+#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_root
+msgid "Employee Attendances"
+msgstr "Asistencia del personal"

@@ -182,7 +182,7 @@ While a student is under 18, their **family** manages everything from its own ac
 
 From the day the student turns 18, **they** manage everything from their own account: enrollment, authorizations, convalidations and documentation. If they did not have a portal account of their own yet, ask the tutor or the Secretariat for one.
 
-The family keeps its account but **no longer sees the student** on the portal, unless the student authorizes sharing their information with the family (the *share with the family* authorization). In that case the family can consult again the student's **Attendance**, **Grades**, the **Communications** addressed to them and the **Profile**, but it can no longer manage enrollment, authorizations or documentation, which stay with the student. It can still file and follow the student's **Convalidations**.
+The family keeps its account but **no longer sees the student** on the portal, unless the student authorizes sharing their information with the family (the *share with the family* authorization). In that case the family can consult again the student's **Attendance**, **Grades**, the **Communications** addressed to them and the **Profile**, but it can no longer manage enrollment, authorizations or documentation, which stay with the student. It can still file and follow the student's **Convalidations**. An answer the family gave to the *share with the family* authorization while the student was a minor stops counting on the day they turn 18: the student gets an email and decides for themselves.
 
 A family that has no student left to see finds a notice on the portal home explaining it.
 

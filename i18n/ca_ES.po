@@ -9127,8 +9127,8 @@ msgstr "Selecciona els estudis específics als quals s'aplica. Si Nivells i Estu
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_authorization_template__auth_type
-msgid "Select the specific type to automatically update the student's file."
-msgstr "Seleccioneu el tipus específic per actualitzar automàticament l'expedient de l'estudiant.Selecciona el tipus específic per actualitzar automàticament l'expedient de l'alumne.Selecciona el tipus específic per actualitzar automàticament l'expedient de l'alumne/a."
+msgid "Select the specific type to automatically update the student's file. 'Share with Family' forms are only asked of adult students: the day a student turns 18, the answer their family gave is cancelled and the student is asked."
+msgstr "Seleccioneu el tipus específic per actualitzar automàticament l'expedient de l'alumne. Els formularis «Compartir amb la família» només es demanen a l'alumnat major d'edat: el dia que un alumne fa 18 anys, la resposta que va donar la seva família s'anul·la i se li demana a ell."
 
 #. module: ems
 #. odoo-python
@@ -17150,7 +17150,7 @@ msgstr "Tema (opcional)"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/enrollment/authorization_send_wizard.py:0
+#: code:addons/ems/models/enrollment/partner_authorization.py:0
 msgid "%(student)s: %(names)s has no email"
 msgstr "%(student)s: %(names)s no té correu electrònic"
 
@@ -17175,7 +17175,7 @@ msgstr "%s omesos (ja sol·licitades)"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/enrollment/authorization_send_wizard.py:0
+#: code:addons/ems/models/enrollment/partner_authorization.py:0
 msgid "%s: no family contact to notify"
 msgstr "%s: no hi ha cap contacte familiar a qui notificar"
 

@@ -9127,8 +9127,8 @@ msgstr "Selecciona los estudios específicos a los que aplica. Si Niveles y Estu
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_authorization_template__auth_type
-msgid "Select the specific type to automatically update the student's file."
-msgstr "Selecciona el tipo específico para actualizar automáticamente el expediente del estudiante.Selecciona el tipo específico para actualizar automáticamente el expediente del alumno.Selecciona el tipo específico para actualizar automáticamente el expediente del alumno/a."
+msgid "Select the specific type to automatically update the student's file. 'Share with Family' forms are only asked of adult students: the day a student turns 18, the answer their family gave is cancelled and the student is asked."
+msgstr "Selecciona el tipo específico para actualizar automáticamente el expediente del alumno. Los formularios «Compartir con la familia» solo se piden al alumnado mayor de edad: el día que un alumno cumple 18 años, la respuesta que dio su familia se anula y se le pregunta a él."
 
 #. module: ems
 #. odoo-python
@@ -17152,7 +17152,7 @@ msgstr "Tema (opcional)"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/enrollment/authorization_send_wizard.py:0
+#: code:addons/ems/models/enrollment/partner_authorization.py:0
 msgid "%(student)s: %(names)s has no email"
 msgstr "%(student)s: %(names)s no tiene correo electrónico"
 
@@ -17177,7 +17177,7 @@ msgstr "%s omitidos (ya solicitadas)"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/enrollment/authorization_send_wizard.py:0
+#: code:addons/ems/models/enrollment/partner_authorization.py:0
 msgid "%s: no family contact to notify"
 msgstr "%s: no hay ningún contacto familiar al que notificar"
 

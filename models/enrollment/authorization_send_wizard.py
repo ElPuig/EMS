@@ -151,7 +151,7 @@ class EmsAuthorizationSendWizard(models.TransientModel):
         """
         level, study = student._ems_level_study_in_force()
         in_scope = self.template_ids._origin.filtered(
-            lambda template: template._matches_scope(level, study))
+            lambda template: template._matches_student(student, level, study))
         to_send = in_scope.filtered(
             lambda template: (student.id, template.id) not in existing_pairs)
         return in_scope, to_send
@@ -218,7 +218,7 @@ class EmsAuthorizationSendWizard(models.TransientModel):
             created += len(authorizations)
             if not self.notify:
                 continue
-            sent, issue = self._send_notification(student, authorizations)
+            sent, issue = student._ems_send_authorization_notification(authorizations, self.course_id)
             mailed += sent
             if issue:
                 issues.append(issue)
@@ -247,40 +247,6 @@ class EmsAuthorizationSendWizard(models.TransientModel):
                 'next': {'type': 'ir.actions.act_window_close'},
             },
         }
-
-    def _send_notification(self, student, authorizations):
-        """One email per student listing every authorization just sent to them.
-
-        Not one per authorization: a Departament d'Educació batch is routinely three or four
-        forms at once, and that is how a family starts ignoring the channel. The recipient is
-        the student himself when adult and his family when he is a minor
-        (res.partner._ems_notification_recipients(), shared with the portal access wizard).
-
-        Returns (emails queued, issue message or None).
-        """
-        template = self.env.ref('ems.email_template_authorization_send', raise_if_not_found=False)
-        if not template:
-            return 0, None
-        recipients = student._ems_notification_recipients()
-        if not recipients:
-            return 0, _("%s: no family contact to notify") % student.name
-        addressable = recipients.filtered('email')
-        if not addressable:
-            return 0, _("%(student)s: %(names)s has no email") % {
-                'student': student.name, 'names': ', '.join(recipients.mapped('name'))}
-        for recipient in addressable:
-            # force_send=False: a whole-level batch must not be sent inline, it goes out
-            # through the regular mail queue.
-            template.with_context(
-                lang=recipient.lang or student.lang,
-                authorization_names=authorizations.mapped('template_id.name'),
-                course_name=self.course_id.name,
-                student_name=student.name,
-            ).sudo().send_mail(
-                student.id, force_send=False,
-                email_values={'email_to': recipient.email},
-            )
-        return len(addressable), None
 
 
 class EmsAuthorizationSendWizardLine(models.TransientModel):

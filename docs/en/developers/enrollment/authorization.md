@@ -232,6 +232,38 @@ channel. Recipients come from `res.partner._ems_notification_recipients()`
 (shared with the portal access wizard): an adult student is mailed himself, a
 minor's **family** is mailed instead of him.
 
+### Adults only: the 'Share with Family' form (issue #525)
+
+A form whose `auth_type` is `share` is only asked of adult students. A minor's family already
+sees everything, so a signature given on their behalf would only keep giving the family access
+once the student turns 18, against the student's own will.
+
+```mermaid
+flowchart LR
+    A[Enrollment / send wizard] -->|"_matches_student(): share form and minor"| B[Not offered]
+    C[Cron: student turns 18] --> D["_ems_on_coming_of_age()"]
+    D --> E["Family's answer reset to pending<br/>(document and field answers removed)"]
+    E --> F[auth_share False: the family loses access]
+    E --> G["Email to the student<br/>(_ems_send_authorization_notification)"]
+    G --> H[Student answers from the portal]
+```
+
+- `ems.authorization.template._matches_student(student, level, study)` is the one predicate
+  (scope plus age) behind the enrollment sync (`sale.order._get_authorization_commands()`,
+  also re-run when the partner changes), `action_apply_to_open_enrollments()` and the send
+  wizard's `_templates_for()`.
+- `res.partner._ems_on_coming_of_age()` (`models/enrollment/partner_authorization.py`, one more
+  extension of the hook in `coming_of_age.py`) resets the student's `share` authorization of the
+  course in force to *pending*, creating it when there was none, and emails the student, who
+  is the notification recipient now that they are an adult. `auth_share` recomputes by itself.
+- Cost: one search per student turning 18 (a handful a day) plus the email.
+- `migrations/18.0.0.55.7/post-migrate.py` drops the *pending* share forms still waiting on a
+  minor's open enrollment (they would block confirming it); answered ones are never touched.
+  It also sends back to pending, silently (no email: only students turning 18 from now on are
+  notified), the share answers of the courses live in the portal that were given before the
+  student's 18th birthday and belong to a student who is an adult today; an answer the student
+  gave themselves stays.
+
 ### What a standalone authorization must never do
 
 It must never block an enrollment. Both confirm-time gates —

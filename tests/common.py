@@ -521,7 +521,8 @@ def shift_ems_clock(case, hour=10.0, weekdays=None):
     The shift goes forward to the next `hour` (today's or tomorrow's), never back: what only the
     real clock dates (PostgreSQL's create_date, cr.now()) then always reads as already past,
     never as a future the code would refuse. `weekdays` (0=Monday) moves it on to the next of those
-    days, for a fixture that needs a school day (the guard duty board has no weekend).
+    days, for a fixture that needs a school day (the guard duty board has no weekend), and removes
+    the public holidays around it (make_working_day) in the test's own transaction.
 
     Covers every clock EMS reads: ems.datetime_utils' local now and its server epoch (the web
     client's serverNow() is derived from it, see server_clock.js), and odoo.fields' now/today,
@@ -565,6 +566,10 @@ def shift_ems_clock(case, hour=10.0, weekdays=None):
     for patcher in patchers:
         patcher.start()
         add_cleanup(patcher.stop)
+    if weekdays is not None:
+        # A school day is also a day the centre works: on a public holiday nobody is expected, so a
+        # fixture built on it finds nothing to show (issue #941, Monday 7/12/2026).
+        make_working_day(case, target.date())
     return target
 
 

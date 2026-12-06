@@ -252,20 +252,21 @@ of the caller - `teacher_ids` is required on the template, so there always is on
 same-day continuation (mirroring `_auto_populate_lines`' own check, so the client can decide
 whether to show a "continuing from period 1" hint before the roll-call even loads).
 
-### What the guard path may write (issue #884)
+### What the guard path may write (issues #884, #940)
 
 Both writes from the screen on a class the user does not teach go through
 `ems.attendance_session_line._roll_call_line(line_id, guard)`:
 
-- `write_guard_session_line` only accepts the fields the screen changes (`GUARD_LINE_FIELDS`:
-  `status_id`, `notes`, `active`); anything else raises `AccessError`, whoever calls it.
+- `write_guard_session_line` only accepts the fields the screen changes (`ROLL_CALL_FIELDS`:
+  `status_id`, `notes`, `active`, checked by `_ems_check_roll_call_write()`); anything else raises
+  `AccessError`. Administrators and system code have no limit.
 - `change_justified_status(..., guard=True)` is limited to the justified override's own statuses.
 
 | Who | Which lines |
 |-----|-------------|
 | Administrator | Any |
-| Whoever the record rules already let write it (session's teacher, student's tutor and chiefs above) | Any date, with their own rights (no `sudo()`) |
-| Any other teacher | Only lines of a session dated today (company's day), with `sudo()` |
+| Whoever the record rules already let write it (session's teacher, student's tutor and chiefs above) | Any date, checked with their own rights, then written with `sudo()` |
+| Any other teacher | Only lines of a class open to guard duty (`_ems_open_to_guard()`: today's, company's day, or one they were sent to cover), with `sudo()` |
 | Anyone else | `AccessError` |
 
 Not done with an `ir.rule`: a rule cannot limit which fields are written, so letting every teacher
@@ -278,17 +279,16 @@ the client still writes it through the guard path.
 
 | Action | Teacher of the slot (`acting_user_ids`) and their chiefs and Director (`tutor_scope_user_ids`) | Any other teacher | Administrator |
 |--------|-----------------------------------------|-------------------|---------------|
-| Take the roll-call today | Yes | Yes (guard mode) | Yes |
+| Take the roll-call on a day the screen offers it (today's on guard duty, or a class they cover) | Yes | Yes | Yes |
 | Take it on another day, or move a session's date or slot | Yes | No (`_check_may_take_class`) | Yes |
-| Add or move a line into a session they can write | Yes | No | Yes |
+| Add a line to a session | Never: lines come with their session | Never | Yes |
 
 - `_check_may_take_class` is a constraint on `date`/`attendance_schedule_id`, so it covers
   `create_scheduled_session()`, a plain `create()` and `write()`. It is not an `ir.rule`: on a new
   record `create_uid` already satisfies the sessions' own rule.
-- Lines are only created by the server when a session is opened. Their create permission has its
-  own rule (`rule_attendance_session_line_teacher_create`), based on the session, since a rule on
-  `create_uid` is always true for a new record. `write()` checks the target session when a line
-  actually moves.
+- Lines are only created by the server when a session is opened: teachers have no create right on
+  them (ACL). `write()` of a line never lets a teacher move it to another session
+  (`ROLL_CALL_FIELDS` does not include the session).
 - The chiefs of the slot's teacher (Department/Seminar Chief, Head of Studies or Deputy up the
   `parent_id` chain, and the Director) take the past class as their own session. Over the sessions
   the teacher already took, the record rules give them nothing new.
@@ -312,12 +312,41 @@ it is turned off.
 
 ---
 
+## What a teacher may write (issue #940)
+
+The server allows by RPC only what the screens offer. Administrators and system code (`sudo()`)
+have none of these limits (`_ems_unlimited_roll_call()`).
+
+| Operation | Teacher | Enforced by |
+|-----------|---------|-------------|
+| Create a session | In their own name, never in the future (`_ems_check_roll_call_offered()` in `create()`); whose class and which day is `_check_may_take_class()`: their own class (or as their chief) on any date, any class of today (guard duty), a class they were sent to cover | `create()` + constraint |
+| Change a session | Never | ACL |
+| Delete a session | Their own, with the roll-call's "Delete session" button; the History offers Delete to the administrator only | ACL + record rule |
+| Create or delete a line | Never: lines come and go with their session | ACL |
+| Change a line | Only a teacher of the session, only `status_id`, `notes`, `active`; status and notes are locked once justified or removed | `write()`, `_ems_check_roll_call_write()` |
+| Change a line on guard duty or cover | Same fields and locks, sessions of today or covered by them | `write_guard_session_line()` |
+| Justify, or undo a justification | Whoever may justify the student | `_ems_write_checked()`: the line's record rules, then `sudo()` |
+| A justified student came to class | See "A justified student comes to class" | `change_justified_status()` |
+
+The guard limit is the day, not the current slot, on purpose: the screen filters the slot only when it
+loads, and a guard must still be able to note a late arrival after the bell.
+
+Field-level `groups=` was not used to lock the other line fields: it also hides them from reading.
+
+The tutor record rule on lines still grants write: justifications and `change_justified_status()`
+check it. A direct `write()` additionally requires being a teacher of the session.
+
+---
+
 ## Session line: fields worth noting
+
+Lines are only born with their session (`_auto_populate_lines`, with `sudo()`), which is also what
+generates their notices: teachers have no create access on `ems.attendance_session_line` (issue #940),
+so none can be added afterwards. Only the administrator can.
 
 | Field | Notes |
 |-------|-------|
 | `active` | `False` = removed from this roll-call (not required to attend) — see "Removing a student from the roll-call" above. |
-| `is_auto_generated` | Distinguishes a line the system created (from `_auto_populate_lines`) from one a teacher manually added — a manually-added line can be re-targeted to a different student (`_onchange_student_id`), an auto-generated one can't (would silently break the "no duplicate student per session" expectation the view enforces). |
 | `absence_rate` | `0`/`100`, not a boolean — lets the "Attendance reports" pivot/graph's default `avg` measure resolve directly to a percentage. |
 | `group_ids`/`study_ids` | `related` (from the header's own `group_ids`/`study_ids`), each with an explicit custom `relation`/`column1`/`column2` — a `related` M2M field doesn't auto-derive a relation table the way a compute-based one does; the explicit names here also keep them under PostgreSQL's 63-character identifier limit. |
 | `strike_count` | Stored so it works as a pivot/graph measure; a strike is created separately (`ems.strike`, see [`strike.md`](../coexistence/strike.md)) and merely links back via `attendance_session_line_id`. |

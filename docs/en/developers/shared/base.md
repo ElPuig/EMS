@@ -57,8 +57,7 @@ once:
   `TransientModel`s), so they call it via `self.env['ems.base'].build_html_list(...)` rather
   than `self.build_html_list(...)`.
 - **`compute_exclusion_ids`** replaces the identical reset-then-conditionally-`.mapped()` body
-  duplicated across `models/attendance/attendance_session.py::_compute_inuse_student_ids`,
-  `models/contacts/enrollment.py::_compute_inuse_subject_ids`, and both
+  duplicated across `models/contacts/enrollment.py::_compute_inuse_subject_ids` and both
   `EmsLimesurveyRecipient._compute_inuse_student_ids`/`EmsLimesurveyEnrollment._compute_inuse_subject_ids`
   in `models/communications/limesurvey.py`. `models/employees/teaching.py::_compute_inuse_group_ids`
   is a genuine variant (builds its list via a nested loop, not a single `.mapped()`) and was

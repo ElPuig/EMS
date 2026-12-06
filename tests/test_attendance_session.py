@@ -2,6 +2,7 @@ from datetime import date, datetime, time, timedelta
 from unittest.mock import patch
 
 import pytz
+from lxml import etree
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -239,6 +240,125 @@ class TestAttendanceSessionHeader(TransactionCase):
         self.assertEqual(session.space_id, other_space)
         self.assertNotEqual(session.space_id, self.schedule2.space_id)
 
+    # --- lines are only born with their session (issue #940) ---------------------------
+
+    def test_teacher_cannot_add_a_line_to_an_existing_session(self):
+        """A line added on its own would never be notified (issue #165)."""
+        session = self.env['ems.attendance_session_header'].with_user(self.teacher_user).create({
+            'attendance_schedule_id': self.schedule.id, 'date': self.today,
+            'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+        })
+        self.assertEqual(session.attendance_session_line_ids.student_id, self.student1 | self.student2)
+        student = self.env['res.partner'].create(
+            {'name': 'Session Student 3', 'contact_type': 'student', 'student_id': next_student_id()})
+        vals = {'student_id': student.id, 'status_id': self.env.ref('ems.attendance_status_miss').id}
+        with self.assertRaises(AccessError):
+            self.env['ems.attendance_session_line'].with_user(self.teacher_user).create(
+                dict(vals, attendance_session_id=session.id))
+        with self.assertRaises(AccessError):
+            session.write({'attendance_session_line_ids': [(0, 0, vals)]})
+
+    # --- by RPC, nothing the screens don't offer (issue #940) ---------------------------
+
+    def _other_teacher(self, login):
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': login, 'login': login,
+            'groups_id': [(4, self.env.ref('ems.group_teacher').id), (4, self.env.ref('base.group_user').id)],
+        })
+        return user, self.env['hr.employee'].create({'name': login, 'employee_type': 'teacher', 'user_id': user.id})
+
+    def _past_session(self, days=7):
+        return self.env['ems.attendance_session_header'].create({
+            'attendance_schedule_id': self.schedule.id, 'date': self.today - timedelta(days=days),
+            'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+        })
+
+    def test_own_teacher_changes_status_notes_and_removal(self):
+        line = self._past_session().attendance_session_line_ids[0].with_user(self.teacher_user)
+        line.write({'status_id': self.env.ref('ems.attendance_status_miss').id})
+        line.write({'notes': 'Late bus'})
+        line.write({'active': False})
+        line.write({'active': True})
+        self.assertEqual(line.notes, 'Late bus')
+
+    def test_own_teacher_cannot_change_anything_else(self):
+        session = self._past_session().with_user(self.teacher_user)
+        line = session.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
+        with self.assertRaises(AccessError):
+            line.write({'student_id': self.student2.id})
+        with self.assertRaises(AccessError):
+            line.unlink()
+        with self.assertRaises(AccessError):
+            session.write({'date': self.today})
+
+    def test_removed_student_status_and_notes_are_locked(self):
+        line = self._past_session().attendance_session_line_ids[0].with_user(self.teacher_user)
+        line.write({'active': False})
+        with self.assertRaises(AccessError):
+            line.write({'notes': 'Nope'})
+
+    def test_tutor_cannot_edit_a_line_of_a_colleagues_session(self):
+        user, tutor = self._other_teacher('test_tutor_tas_940')
+        self.student1.main_group_id = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'TAST', 'level_id': self.level.id, 'study_id': self.study.id,
+            'tutor_id': tutor.id,
+        })
+        line = self._past_session().attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
+        with self.assertRaises(AccessError):
+            line.with_user(user).write({'status_id': self.env.ref('ems.attendance_status_miss').id})
+
+    def test_guard_writes_only_todays_roll_calls_and_only_roll_call_fields(self):
+        user, _teacher = self._other_teacher('test_guard_tas_940')
+        Header = self.env['ems.attendance_session_header']
+        today_line = self._past_session(days=0).attendance_session_line_ids[0]
+        past_line = self._past_session().attendance_session_line_ids[0]
+        vals = {'status_id': self.env.ref('ems.attendance_status_miss').id}
+        Header.with_user(user).write_guard_session_line(today_line.id, vals)
+        self.assertEqual(today_line.status_id.id, vals['status_id'])
+        with self.assertRaises(AccessError):
+            Header.with_user(user).write_guard_session_line(past_line.id, vals)
+        with self.assertRaises(AccessError):
+            Header.with_user(user).write_guard_session_line(today_line.id, {'student_id': self.student2.id})
+
+    def test_teacher_takes_only_the_roll_calls_the_screen_offers(self):
+        user, teacher = self._other_teacher('test_other_tas_940')
+        Header = self.env['ems.attendance_session_header']
+        past = self.today - timedelta(days=7)
+        with self.assertRaises(AccessError):  # a colleague's class of another day
+            Header.with_user(user).create_scheduled_session(str(past), self.schedule.id)
+        with self.assertRaises(AccessError):  # in a colleague's name
+            Header.with_user(user).create({
+                'attendance_schedule_id': self.schedule.id, 'date': self.today, 'session_teacher_id': self.teacher.id})
+        with self.assertRaises(ValidationError):  # in the future
+            Header.with_user(self.teacher_user).create({
+                'attendance_schedule_id': self.schedule.id, 'date': self.today + timedelta(days=7),
+                'session_teacher_id': self.teacher.id})
+        guard = Header.with_user(user).create_scheduled_session(str(self.today), self.schedule.id)
+        self.assertEqual(Header.browse(guard['id']).session_teacher_id, teacher)
+        own = Header.with_user(self.teacher_user).create_scheduled_session(str(past), self.schedule.id)
+        self.assertTrue(own['id'])
+
+    def test_administrator_has_no_roll_call_limits(self):
+        admin, _employee = self._other_teacher('test_admin_tas_940')
+        admin.write({'groups_id': [(4, self.env.ref('ems.group_academic_admin').id)]})
+        session = self._past_session()
+        line = session.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
+        line.with_user(admin).write({'attendance_justification_id': False, 'notes': 'Fixed by hand'})
+        session.with_user(admin).write({'notes': 'Reviewed'})
+        self.env['ems.attendance_session_header'].with_user(admin).write_guard_session_line(line.id, {'notes': 'Again'})
+        self.assertEqual((line.notes, session.notes), ('Again', 'Reviewed'))
+
+    def test_history_form_offers_delete_to_the_administrator_only(self):
+        admin, _employee = self._other_teacher('test_admin_view_tas_940')
+        admin.write({'groups_id': [(4, self.env.ref('ems.group_academic_admin').id)]})
+
+        def delete_attribute(user):
+            arch = self.env['ems.attendance_session_header'].with_user(user).get_views([(False, 'form')])
+            return etree.fromstring(arch['views']['form']['arch']).get('delete')
+
+        self.assertIn(delete_attribute(self.teacher_user), ('0', 'False'))
+        self.assertNotIn(delete_attribute(admin), ('0', 'False'))
+
     # --- sql constraint ----------------------------------------------------------------
 
     def test_duplicate_session_same_schedule_and_date_raises(self):
@@ -264,7 +384,6 @@ class TestAttendanceSessionHeader(TransactionCase):
             set(session.attendance_session_line_ids.mapped('student_id')),
             {self.student1, self.student2},
         )
-        self.assertTrue(all(session.attendance_session_line_ids.mapped('is_auto_generated')))
 
     def test_continuation_session_carries_over_previous_status(self):
         first = self.env['ems.attendance_session_header'].create({
@@ -560,9 +679,10 @@ class TestAttendanceSessionHeader(TransactionCase):
         with self.assertRaises(AccessError):
             self.env['ems.attendance_session_line'].with_user(colleague).create(
                 {'attendance_session_id': session.id, 'student_id': student.id})
-        # Its own teacher may.
-        self.env['ems.attendance_session_line'].with_user(self.teacher_user).create(
-            {'attendance_session_id': session.id, 'student_id': student.id})
+        # Neither may its own teacher: lines come with the session (issue #940).
+        with self.assertRaises(AccessError):
+            self.env['ems.attendance_session_line'].with_user(self.teacher_user).create(
+                {'attendance_session_id': session.id, 'student_id': student.id})
 
     def test_nobody_moves_a_line_into_a_colleagues_roll_call(self):
         colleague = self._colleague('test_line_move_tas')
@@ -741,6 +861,17 @@ class TestAttendanceSessionHeader(TransactionCase):
             self.today.isoformat())
         self.assertEqual([(entry['id'], entry['is_cover']) for entry in result['planned']], [(self.schedule.id, True)])
 
+    def test_covered_class_of_a_past_day_can_be_taken_and_corrected(self):
+        """Not only today's: the cover itself opens that class (issue #940)."""
+        past = self.today - timedelta(days=7)
+        guard_user, _cover = self._guard_with_cover(date=past)
+        Header = self.env['ems.attendance_session_header']
+        result = Header.with_user(guard_user).create_scheduled_session(str(past), self.schedule.id)
+        line = Header.browse(result['id']).attendance_session_line_ids[0]
+        miss = self.env.ref('ems.attendance_status_miss')
+        Header.with_user(guard_user).write_guard_session_line(line.id, {'status_id': miss.id})
+        self.assertEqual(line.status_id, miss)
+
     def test_cover_needs_the_teacher_group(self):
         guard_user, _cover = self._guard_with_cover()
         guard_user.write({'groups_id': [(3, self.env.ref('ems.group_teacher').id), (4, self.env.ref('ems.group_secretary').id)]})
@@ -844,10 +975,6 @@ class TestAttendanceSessionLine(TransactionCase):
     def test_compute_display_name(self):
         line = self._line()
         self.assertIn(self.student.display_name, line.display_name)
-
-    def test_inuse_student_ids_includes_all_session_students(self):
-        line = self._line()
-        self.assertIn(self.student, line.inuse_student_ids)
 
     def test_marking_miss_creates_issue_tracking_data_without_sending(self):
         """Verifies the notification *data* pipeline (issue_tutor/student/status

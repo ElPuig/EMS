@@ -6036,7 +6036,7 @@ msgid "Inuse Group"
 msgstr "Grup en ús"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__inuse_student_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__inuse_student_ids
+#: model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__inuse_student_ids
 msgid "Inuse Student"
 msgstr "Estudiant en ús"
 
@@ -6052,7 +6052,7 @@ msgid "Invalid Quantity"
 msgstr "Quantitat no vàlida"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__is_auto_generated model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_auto_generated
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_auto_generated
 msgid "Is Auto Generated"
 msgstr "És autogenerat"
 
@@ -58307,13 +58307,11 @@ msgstr "%(count)s reclamació(ons) de notes d'aquestes sessions encara no tenen 
 msgid "<strong>Tutor's comment</strong>"
 msgstr "<strong>Comentari del tutor</strong>"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__a
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty_default__area__a
 msgid "A. Prior knowledge and basic competences"
 msgstr "A. Coneixements previs i competències bàsiques"
-
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__b
@@ -58321,14 +58319,11 @@ msgstr "A. Coneixements previs i competències bàsiques"
 msgid "B. Expectations and interests"
 msgstr "B. Expectatives i interessos"
 
-
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__c
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty_default__area__c
 msgid "C. Study techniques and habits"
 msgstr "C. Tècniques i hàbits d'estudi"
-
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__area__d
@@ -58336,61 +58331,51 @@ msgstr "C. Tècniques i hàbits d'estudi"
 msgid "D. Behaviour"
 msgstr "D. Comportament"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__area model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__area
 msgid "Difficulty"
 msgstr "Dificultat"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_difficulty_ids model_terms:ir.ui.view,arch_db:ems.report_minute model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Group difficulties"
 msgstr "Dificultats del grup"
-
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_section__kind__board_difficulties
 msgid "Group difficulties (evaluation board)"
 msgstr "Dificultats del grup (junta d'avaluació)"
 
-
 #. module: ems
 #: model:ir.model,name:ems.model_ems_minute_board_difficulty
 msgid "Group difficulty reviewed by an evaluation board."
 msgstr "Dificultat del grup revisada en una junta d'avaluació."
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__diagnosis model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Group result or diagnosis"
 msgstr "Resultat o diagnòstic del grup"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__high
 msgid "High"
 msgstr "Alta"
-
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute_board_difficulty__tests
 msgid "How the difficulty was detected: an initial questionnaire, an interview, observation..."
 msgstr "Com s'ha detectat la dificultat: un qüestionari inicial, una entrevista, l'observació..."
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__low
 msgid "Low"
 msgstr "Baixa"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__medium
 msgid "Medium"
 msgstr "Mitjana"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__evaluated_count model_terms:ir.ui.view,arch_db:ems.report_minute
@@ -58398,73 +58383,61 @@ msgstr "Mitjana"
 msgid "Outcomes evaluated"
 msgstr "RA avaluats"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__passed_count model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_outcomes_passed
 msgid "Outcomes passed"
 msgstr "RA aprovats"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_section__kind__board_students
 msgid "Per-student comments (evaluation board)"
 msgstr "Comentaris per alumne (junta d'avaluació)"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__priority model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Priority"
 msgstr "Prioritat"
 
-
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__family_comment
 msgid "Shown to the student and the family in the portal and the grades' PDF once the round's grades are published."
 msgstr "Es mostra a l'alumne i a la família al portal i al PDF de notes quan es publiquen les notes de l'avaluació."
-
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_minute model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Statistics"
 msgstr "Dades estadístiques"
 
-
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_section__kind__board_statistics
 msgid "Statistics (evaluation board)"
 msgstr "Dades estadístiques (junta d'avaluació)"
-
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__comments
 msgid "Stay in the minute: never shown to the student or the family."
 msgstr "Queden a l'acta: mai no es mostren a l'alumne ni a la família."
 
-
 #. module: ems
 #: model:ir.model,name:ems.model_ems_minute_board_student
 msgid "Student reviewed by an evaluation board."
 msgstr "Alumne revisat en una junta d'avaluació."
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_absence_count model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Students missing more than 25% of the hours"
 msgstr "Alumnes que falten més del 25% de les hores"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_working_count model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Students who work"
 msgstr "Alumnat que treballa"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_unjustified_count model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Students with unjustified absences above 5% of the hours"
 msgstr "Alumnes amb faltes injustificades per sobre del 5% de les hores"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__comments model_terms:ir.ui.view,arch_db:ems.report_minute
@@ -58472,25 +58445,21 @@ msgstr "Alumnes amb faltes injustificades per sobre del 5% de les hores"
 msgid "Teaching team's comments"
 msgstr "Comentaris de l'equip docent"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__objectives model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty_default__objectives
 msgid "Teaching team's objectives"
 msgstr "Objectius de l'equip docent"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_period_from
 msgid "Term from"
 msgstr "Trimestre des de"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_period_to
 msgid "Term until"
 msgstr "Trimestre fins a"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__tests model_terms:ir.ui.view,arch_db:ems.report_minute
@@ -58498,13 +58467,10 @@ msgstr "Trimestre fins a"
 msgid "Tests"
 msgstr "Proves"
 
-
-
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute__grade_round
 msgid "The round an evaluation board's minute is about."
 msgstr "L'avaluació de què tracta l'acta de la junta."
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__family_comment
@@ -58512,25 +58478,21 @@ msgstr "L'avaluació de què tracta l'acta de la junta."
 msgid "Tutor's comment for the family"
 msgstr "Comentari del tutor per a la família"
 
-
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Update the outcomes from the grades"
 msgstr "Actualitza els RA a partir de les notes"
-
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_withdrawals model_terms:ir.ui.view,arch_db:ems.report_minute model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Withdrawals (students and reasons)"
 msgstr "Baixes (alumnat i motius)"
 
-
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__works
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 msgid "Works"
 msgstr "Treballa"
-
 
 #. module: ems
 #: model:mail.activity.type,name:ems.mail_activity_board_minute_write
@@ -60255,14 +60217,8 @@ msgstr "Compte de Google Workspace recuperat d'un intent anterior: %(email)s (OU
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/attendance_session.py:0
-msgid "Guard mode cannot change these fields: %s"
-msgstr "El mode guàrdia no pot canviar aquests camps: %s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/attendance_session.py:0
-msgid "Guard mode only allows changing today's roll-calls."
-msgstr "El mode guàrdia només permet canviar les llistes d'avui."
+msgid "You can only take your own roll-calls, today's ones on guard duty and those of the classes you cover."
+msgstr "Només pots passar les teves llistes, les d'avui en guàrdia i les de les classes que cobreixes."
 
 #. module: ems
 #: model:ir.actions.act_window,name:hr_attendance.hr_attendance_action
@@ -60273,5 +60229,17 @@ msgstr "Assistència del personal"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/attendance_session.py:0
-msgid "Only the teachers of this class and their chiefs can take its roll-call on another day."
-msgstr "Només els professors d'aquesta classe i els seus caps en poden passar llista un altre dia."
+msgid "Only the status and the notes of a roll-call can be changed, or a student removed from it."
+msgstr "D'una llista només es poden canviar l'estat i les observacions, o treure'n un alumne."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "The status and notes of a justified or removed student are locked."
+msgstr "L'estat i les observacions d'un alumne justificat o tret de la llista estan bloquejats."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Only the teachers of a session can change its roll-call."
+msgstr "Només els professors d'una sessió poden canviar-ne la llista."

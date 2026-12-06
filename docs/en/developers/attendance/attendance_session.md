@@ -280,7 +280,7 @@ the client still writes it through the guard path.
 | Action | Teacher of the slot (`acting_user_ids`) and their chiefs and Director (`tutor_scope_user_ids`) | Any other teacher | Administrator |
 |--------|-----------------------------------------|-------------------|---------------|
 | Take the roll-call on a day the screen offers it (today's on guard duty, or a class they cover) | Yes | Yes | Yes |
-| Take it on another day, or move a session's date or slot | Yes | No (`_check_may_take_class`) | Yes |
+| Take it on another day (a session is never edited afterwards: teachers have no write right on it) | Yes | No (`_check_may_take_class`) | Yes |
 | Add a line to a session | Never: lines come with their session | Never | Yes |
 
 - `_check_may_take_class` is a constraint on `date`/`attendance_schedule_id`, so it covers

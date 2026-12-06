@@ -74,7 +74,10 @@ PostgreSQL's own clock (`create_date`, `cr.now()`) can't be moved, so the shifte
 be earlier than it, or code refusing future dates (a strike "can't be dated in the future") would
 reject records stamped by the real clock. `weekdays` (a collection of `date.weekday()` numbers,
 0=Monday) moves it further on to the next of those days, for a fixture that needs a school day:
-the guard duty board's tour passes `range(5)`, since the board shows no weekend.
+the guard duty board's tour passes `range(5)`, since the board shows no weekend. Such a day is also
+made a working day: the public holidays around it are removed (`make_working_day`, inside the test's
+own transaction), since on a holiday nobody is expected and the screens under test show nothing
+(a database with the centre's real calendar failed the tour on a Monday holiday, issue #941).
 
 The shift is computed in UTC, so it holds across a daylight saving change: a run on a summer-time
 Friday shifted to the Monday after the change lands on that Monday's `hour`, not an hour off

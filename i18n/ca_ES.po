@@ -60451,3 +60451,8 @@ msgstr "Del curs actual"
 #: model:ir.model.fields,help:ems.field_ems_minute__board_is_current
 msgid "Whether the minute records an evaluation of the current course."
 msgstr "Si l'acta recull una avaluació del curs actual."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "The session cannot be finished, the evaluation analysis is missing:"
+msgstr "No es pot finalitzar la sessió, falta l'anàlisi de l'avaluació:"

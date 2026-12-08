@@ -69,7 +69,9 @@
                     </header>
                     <field name="can_force_analysis" invisible="1"/>
                     <div class="alert alert-danger" role="alert" name="board_analysis_alert" invisible="not board_analysis_warning">
-                        <p class="fw-bold mb-1">The minute cannot be sent for approval, the evaluation analysis is missing:</p>
+                        <p class="fw-bold mb-1" invisible="board_sessions_state in ('open', 'board')">The minute cannot be sent for approval, the evaluation analysis is missing:</p>
+                        <!-- Issue #949: while the board is open, what it stops is finishing the session. -->
+                        <p class="fw-bold mb-1" invisible="board_sessions_state not in ('open', 'board')">The session cannot be finished, the evaluation analysis is missing:</p>
                         <field name="board_analysis_warning" readonly="1" nolabel="1"/>
                     </div>
                     <sheet>

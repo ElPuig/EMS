@@ -16,7 +16,7 @@
                     <attribute name="duplicate">0</attribute>
                 </xpath>
                 <xpath expr="//div[@name='ems_actions']" position="replace"/>
-                <xpath expr="//sheet" position="before">
+                <xpath expr="//header" position="after">
                     <widget name="ems_board_stepper"/>
                 </xpath>
                 <xpath expr="//div[@name='block_board_students']" position="replace"/>

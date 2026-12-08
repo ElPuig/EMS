@@ -12,6 +12,7 @@ import {
     NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
+import { BoardStepper } from "./board_stepper";
 
 // What the tutor types on the student's line of the board minute (issue #898).
 const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropout"];
@@ -31,6 +32,7 @@ const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropou
 // applied with the grades.
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
+    static components = { BoardStepper };
     static props = { "*": true };
 
     setup() {
@@ -38,8 +40,11 @@ export class GradeTutorMatrix extends Component {
         this.dialog = useService("dialog");
         this.notification = useService("notification");
 
-        this.state = useState({ loading: true, empty: false, studentIdx: 0, groupId: null });
-        this.data = useState({ groupName: "", round: null, students: [], groups: [], hasBoard: false });
+        // Coming back from the board's group step (issue #949): the same group and student.
+        const context = this.props.action?.context || {};
+        this._openStudentId = context.ems_board_student;
+        this.state = useState({ loading: true, empty: false, studentIdx: 0, groupId: context.ems_board_group || null });
+        this.data = useState({ groupName: "", round: null, students: [], groups: [], hasBoard: false, minute: false });
         // Buffers keyed by record id (persist across students until applied).
         this.buffer = useState({ outcomes: {}, subjects: {}, board: {} });
         this.dirty = useState({ value: false });
@@ -177,6 +182,7 @@ export class GradeTutorMatrix extends Component {
         if (!allSubjectLines.length) {
             this.data.students = [];
             this.data.groups = [];
+            this.data.minute = false;
             this.state.empty = true;
             this.state.loading = false;
             return;
@@ -202,7 +208,7 @@ export class GradeTutorMatrix extends Component {
         this.data.round = subjectLines.length ? subjectLines[0].round : null;
 
         const studentIds = [...new Set(subjectLines.map((sl) => sl.student_id[0]))];
-        const [outcomeLines, boardLines] = await Promise.all([
+        const [outcomeLines, allBoardLines, minute] = await Promise.all([
             this.orm.searchRead(
                 "ems.grade_outcome_line",
                 [
@@ -225,11 +231,15 @@ export class GradeTutorMatrix extends Component {
                     ["student_id", "in", studentIds],
                 ],
                 [
-                    "student_id", ...BOARD_FIELDS, "allowed_decisions", "passed_count", "evaluated_count",
+                    "minute_id", "student_id", ...BOARD_FIELDS, "allowed_decisions", "passed_count", "evaluated_count",
                     "can_edit_line", "can_edit_family_comment",
                 ]
             ),
+            this.orm.call("ems.minute", "ems_board_session_data", [this.state.groupId, this.data.round]),
         ]);
+        this.data.minute = minute;
+        // The group keeps earlier courses' minutes: only this evaluation's lines (issue #949).
+        const boardLines = allBoardLines.filter((bl) => minute && bl.minute_id[0] === minute.id);
         const boardBuf = {}, boardRaw = {}, boardByStudent = {};
         for (const bl of boardLines) {
             const v = {
@@ -337,12 +347,28 @@ export class GradeTutorMatrix extends Component {
         // Without any line the board has not been held yet: the view says where the comments will be.
         this.data.hasBoard = boardLines.length > 0;
         this.dirty.value = false;
+        if (this._openStudentId) {
+            this.state.studentIdx = Math.max(0, students.findIndex((st) => st.id === this._openStudentId));
+            this._openStudentId = null;
+        }
         if (this.state.studentIdx >= students.length) {
             this.state.studentIdx = 0;
         }
         this._resetSel();
         this.state.empty = false;
         this.state.loading = false;
+    }
+
+    // ── Board steps (issue #949) ─────────────────────────────────────────────
+
+    get stepContext() {
+        return { ems_board_group: this.state.groupId, ems_board_student: this.currentStudent?.id };
+    }
+
+    // Before leaving the step: apply what is pending; a conflict left unresolved keeps the user here.
+    async saveForStep() {
+        await this.applyChanges();
+        return !this.dirty.value;
     }
 
     // ── Student pagination ───────────────────────────────────────────────────

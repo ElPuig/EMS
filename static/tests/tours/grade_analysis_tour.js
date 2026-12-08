@@ -100,29 +100,17 @@ registry.category("web_tour.tours").add("ems_grade_analysis_state_wizard", {
     ],
 });
 
-// The tutor cannot send the board's minute while an analysis is missing, and loses nothing.
+// While the board is open the minute is not sent from here (issue #949: finishing the session sends
+// it, and a missing analysis stops that), and what is missing is announced.
 registry.category("web_tour.tours").add("ems_grade_analysis_minute", {
     test: true,
     steps: () => [
         { trigger: ".o_form_view div[name='board_analysis_alert']", content: "The missing analyses are announced" },
         { trigger: ".o_form_view div[name='block_board_analysis'] .o_data_row", content: "One row per subject" },
-        {
-            trigger: ".o_form_view div[name='block_board_students'] .o_data_row td[name='family_comment']",
-            content: "Write something without saving",
-            run: "click",
-        },
-        {
-            trigger: ".o_form_view div[name='block_board_students'] .o_data_row .o_field_widget[name='family_comment'] textarea",
-            content: "The comment",
-            run: "edit Not to be lost.",
-        },
         { trigger: ".o_form_view .o_ems_actions_toggle", content: "Actions", run: "click" },
-        { trigger: ".o-dropdown--menu button[name='action_open_submit_dialog']", content: "Send for approval", run: "click" },
-        { trigger: ".modal .modal-body:contains('Test Claim Subject')", content: "Refused, saying what is missing" },
-        { trigger: ".modal .modal-footer button", content: "Close", run: "click" },
         {
-            trigger: "body:not(:has(.modal)) div[name='block_board_students'] .o_data_row td[name='family_comment']:contains('Not to be lost.')",
-            content: "The comment is still there",
+            trigger: ".o-dropdown--menu:not(:has(button[name='action_open_submit_dialog']))",
+            content: "Send for approval is not offered",
         },
     ],
 });

@@ -1,0 +1,182 @@
+# -*- coding: utf-8 -*-
+
+"""The evaluation board held from the tutors' view and its minute following the evaluation (issue
+#949): the session is started and finished from there, and the minute is sent for approval when the
+evaluation is ready to publish, approved when its grades are published, and goes back with it."""
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+from ..grades.grade_analysis import SKIP_ANALYSIS
+from ..grades.grade_session import grade_state_selection
+
+STATE_ORDER = [state for state, _label in grade_state_selection]
+# The evaluation states in which the board has not finished yet.
+BOARD_OPEN_STATES = ("open", "board")
+PUBLISHED_STATES = ("published", "final")
+
+
+class EmsMinute(models.Model):
+    _inherit = "ems.minute"
+
+    board_sessions_state = fields.Selection(
+        string="Evaluation state", selection=grade_state_selection, compute="_compute_board_sessions_state",
+        help="The least advanced state of the evaluation's grade sessions.")
+
+    @api.depends("group_id", "grade_round")
+    def _compute_board_sessions_state(self):
+        """One grouped query for the whole batch. sudo: the minute's writer need not read every
+        session."""
+        states = {}
+        boards = self.filtered("grade_round")
+        if boards:
+            for group, grade_round, state in self.env["ems.grade_session"].sudo()._read_group(
+                    [("group_id", "in", boards.group_id.ids), ("round", "in", boards.mapped("grade_round"))],
+                    groupby=["group_id", "round", "state"]):
+                key = (group.id, grade_round)
+                states[key] = min(states.get(key, state), state, key=STATE_ORDER.index)
+        for minute in self:
+            minute.board_sessions_state = states.get((minute.group_id.id, minute.grade_round), False)
+
+    # --- the session, from the tutors' view -------------------------------------------------------
+
+    @api.model
+    def ems_board_session_data(self, group_id, grade_round):
+        """What the tutors' view needs to offer the board's steps: the evaluation's minute, or False
+        while it has none or the user cannot read it."""
+        sessions = self.env["ems.grade_session"].sudo().search([("group_id", "=", group_id), ("round", "=", grade_round)])
+        minute = self.search([("id", "in", sessions._ems_board_minutes().ids)], limit=1, order="id desc")
+        return minute._ems_board_step_data() if minute else False
+
+    def _ems_board_step_data(self):
+        self.ensure_one()
+        return {
+            "id": self.id,
+            "state": self.state,
+            "can_edit": self.can_edit_board,
+            "sessions_state": self.board_sessions_state,
+            "can_force": self.can_force_analysis,
+            "missing_analysis": self.board_analysis_warning,
+        }
+
+    def ems_board_step_data(self):
+        """The same, for the group step, which is the minute's own form."""
+        self.check_access("read")
+        return self._ems_board_step_data()
+
+    def action_board_start_session(self):
+        """The board starts now: the minute was dated when the evaluation reached the board, maybe
+        days earlier."""
+        self.ensure_one()
+        self.check_access("write")
+        if self.state == "draft":
+            self.start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
+        self.action_start_meeting()
+        return True
+
+    def action_board_finish_session(self, force=False):
+        """The board is over: its evaluation moves to ready to publish, which sends the minute
+        (EmsGradeSession.write). Whoever writes the minute (the group's tutor and the chain of
+        command above them) may finish it although they cannot change an evaluation's state, so the
+        rules of that change are checked here and the sessions written with sudo. A missing
+        analysis stops it, unless the Head of Studies or an administrator forces it."""
+        self.ensure_one()
+        self.check_access("write")
+        if self.state != "meeting":
+            raise UserError(_("Only a session that has been started can be finished."))
+        sessions = self._ems_board_sessions()
+        behind = sessions.filtered(lambda session: session.state != "board")
+        if behind or not sessions:
+            raise UserError(_("The session can only be finished while the whole evaluation is in the board:\n%(sessions)s",
+                              sessions="\n".join(behind.mapped("display_name"))))
+        if not (force and self.can_force_analysis):
+            lines = sessions._ems_pending_analysis_lines()
+            if lines:
+                raise UserError(_("The session cannot be finished, the evaluation analysis is missing:\n%(lines)s",
+                                  lines="\n".join(lines)))
+        # With a room, a longer meeting could clash with the next reservation: the planned
+        # duration stays.
+        if self.start_datetime and not self.space_id:
+            hours = (fields.Datetime.now() - self.start_datetime).total_seconds() / 3600
+            self.duration = max(round(hours * 60), 1) / 60
+        sessions.with_context(**{SKIP_ANALYSIS: True}).write({"state": "ready"})
+        return True
+
+    def action_board_open_group_step(self):
+        """The group step of the board: the minute's own form, without the students already seen."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Evaluation board"),
+            "res_model": self._name,
+            "res_id": self.id,
+            "views": [(self.env.ref("ems.view_minute_board_group_form").id, "form")],
+            "target": "current",
+        }
+
+    # --- following the evaluation -----------------------------------------------------------------
+
+    def _ems_board_submit(self):
+        """The evaluation is ready to publish: the minute waits for approval, its attendance closed,
+        and its draft goes to everybody convened, in the background."""
+        for minute in self.sudo():
+            if minute.presence_id.state == "open":
+                minute.presence_id.action_close()
+            minute.with_context(**{SKIP_ANALYSIS: True}).action_submit()
+            minute.with_delay(description=_("Send the draft of the board minute"))._ems_board_send_draft()
+
+    def _ems_board_send_draft(self):
+        """Job. Nothing if the evaluation went back meanwhile or nobody has an email address."""
+        for minute in self.sudo():
+            if minute.state == "to_approve" and any(minute._ems_draft_recipients()):
+                minute.action_send_draft()
+
+    def _ems_board_approve(self):
+        """Job: the grades are published, so the minute is approved by whoever published them.
+        A minute that cannot be approved (no writer, a required section empty) says why, and the
+        grades stay published."""
+        for minute in self.sudo():
+            states = set(minute._ems_board_sessions().mapped("state"))
+            if minute.state == "approved" or not states or states - set(PUBLISHED_STATES):
+                continue
+            try:
+                minute._ems_check_can_approve()
+            except UserError as error:
+                minute.message_post(body=_("Not approved when the grades were published: %(reason)s", reason=error.args[0]),
+                                    subtype_xmlid="mail.mt_note")
+                continue
+            minute.action_approve()
+
+    def _ems_approver_users(self):
+        # Approved by the publication of the grades: nobody gets a task to approve it.
+        self.ensure_one()
+        return self.env["res.users"] if self.grade_round else super()._ems_approver_users()
+
+
+class EmsGradeSession(models.Model):
+    _inherit = "ems.grade_session"
+
+    def write(self, vals):
+        before = {session.id: session.state for session in self} if "state" in vals else {}
+        result = super().write(vals)
+        if before:
+            self._ems_board_minutes_follow(before, vals["state"])
+        return result
+
+    def _ems_board_minutes_follow(self, before, new_state):
+        """Move the board minutes of the sessions that just moved forwards or backwards."""
+        new = STATE_ORDER.index(new_state)
+        forward = self.filtered(lambda session: STATE_ORDER.index(before[session.id]) < new)
+        backward = self.filtered(lambda session: STATE_ORDER.index(before[session.id]) > new)
+        if forward and new_state == "ready":
+            forward._ems_board_minutes([("state", "in", ("draft", "meeting"))])._ems_board_submit()
+        elif forward and new_state == "published":
+            minutes = forward._ems_board_minutes([("state", "!=", "approved")])
+            for minute in minutes:
+                # One job each: rendering a PDF and emailing it takes seconds.
+                minute.with_delay(description=_("Approve the board minute"))._ems_board_approve()
+        elif backward and (new_state == "ready" or new_state in BOARD_OPEN_STATES):
+            minutes = backward._ems_board_minutes([("state", "in", ("to_approve", "approved"))])
+            minutes.filtered(lambda minute: minute.state == "approved").action_reopen()
+            if new_state in BOARD_OPEN_STATES:
+                minutes.action_back_to_meeting()

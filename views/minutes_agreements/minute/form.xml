@@ -29,12 +29,12 @@
                             <!-- A meeting's minute asks in a dialog, which also offers to send the draft
                                  to the participants; an evidence record has no meeting. -->
                             <button name="action_open_submit_dialog" string="Send for approval" type="object"
-                                    invisible="not can_edit or state != 'meeting' or type_kind == 'record'"/>
+                                    invisible="not can_edit or state != 'meeting' or type_kind == 'record' or board_sessions_state in ('open', 'board')"/>
                             <button name="action_submit" string="Send for approval" type="object"
                                     invisible="not can_edit or state != 'draft' or type_kind != 'record'"
                                     confirm="The record is sent to whoever approves it, and can no longer be written until it comes back. Send it?"/>
                             <button name="action_submit_without_analysis" string="Send anyway" type="object"
-                                    invisible="not can_force_analysis"
+                                    invisible="not can_force_analysis or board_sessions_state in ('open', 'board')"
                                     confirm="Some evaluation analyses are missing: the minute will show them as pending. Send it for approval anyway?"/>
                             <button name="action_send_draft" string="Send the draft to the participants" type="object"
                                     invisible="not can_edit or state not in ('meeting', 'to_approve') or type_kind != 'meeting' or modality == 'email'"
@@ -62,6 +62,9 @@
                         <field name="can_approve" invisible="1"/>
                         <field name="can_reopen" invisible="1"/>
                         <field name="can_intervene" invisible="1"/>
+                        <!-- Issue #949: while the board is open it is finished from the tutors' view,
+                             which sends the minute. -->
+                        <field name="board_sessions_state" invisible="1"/>
                         <field name="state" widget="statusbar"/>
                     </header>
                     <field name="can_force_analysis" invisible="1"/>
@@ -500,7 +503,7 @@
                                 <field name="annex_attachment_ids" widget="many2many_binary" readonly="state == 'approved'"/>
                             
                         </div>
-                        <group string="Signatures">
+                        <group string="Signatures" name="signatures">
                             <group>
                                 <field name="redactor_employee_id"/>
                                 <field name="template_document_id" readonly="1"/>

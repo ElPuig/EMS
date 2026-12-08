@@ -40,7 +40,8 @@ family comment): the minute records the whole board (developer, 2026-11-30).
 `ems.minute._ems_create_board_minutes(sessions)` creates, in sudo, one minute per group and round that
 has none yet, written by the group's tutor (`redactor_employee_id`), and gives the tutor a quiet task
 (`ems.mail_activity_board_minute_write`, via `_ems_sync_user_tasks`), marked done once the minute is
-sent for approval. Going back to open and to the board again does not create a second one.
+sent for approval. Going back to open and to the board again does not create a second one; a new
+course's evaluation gets its own.
 
 - **Outcomes passed and evaluated**: from the round's outcome lines of each student, in every session
   (also another group's); one search for the whole minute. "Update the outcomes from the grades"
@@ -207,6 +208,59 @@ of sending. The Head of Studies in the tutor's chain and the administrator get *
 they do not write the minute; the copy then says what is pending. Refreshing the copy only touches its
 own read-only lines, never what the tutor writes. A minute created before this feature gets its copy
 the first time an analysis of its group is saved or it is sent, so no migration is needed.
+
+## The board session and the minute following the evaluation (issue #949)
+
+`models/quality/minute_board_session.py`, `static/src/js/backend/board_stepper.js`.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    board: Evaluation in the board<br/>minute draft / meeting
+    ready: Ready to publish<br/>minute to approve
+    published: Published<br/>minute approved
+    board --> ready: "Finish the session" or "Modify evaluation"<br/>draft emailed
+    ready --> published: "Modify evaluation"<br/>approved PDF emailed
+    published --> ready: approval taken back, no email
+    ready --> board: back to the meeting, no email
+```
+
+**Header** (`BoardStepper`, the same on both screens, shown once the evaluation has a minute):
+
+| Control | Shown to | Does |
+|---|---|---|
+| Start the session | whoever writes the minute, while it is a draft | `action_board_start_session`: dates the meeting now and starts it |
+| By student / Whole group | anyone who reads the minute | switches screen, saving first; replaces the current action |
+| Finish the session | whoever writes the minute, while it is in the meeting and the evaluation in the board | `action_board_finish_session` |
+
+"Whole group" is `view_minute_board_group_form`, a primary view inheriting the minute's form without
+the actions, the students, the signatures and the chatter. Reloading the browser there opens the
+minute's ordinary form.
+
+**Finishing** requires every session of the evaluation in the board and no missing analysis (the Head
+of Studies of the tutor's chain and the administrator may force it). It stores the real duration (not
+with a room, whose reservation would grow) and writes the sessions with sudo, after those checks:
+`ems.grade_session.write()` lets a sudo write change the managed fields.
+
+**Following the evaluation** (`ems.grade_session.write()`, whatever moves the state):
+
+- To ready to publish: `_ems_board_submit()` closes the NFC attendance and sends the minute for
+  approval, even one never started; the draft email is a job.
+- To published: one job per minute (`_ems_board_approve`), which approves as whoever published. A
+  minute that cannot be approved says why in a note; the grades stay published.
+- Backwards: `action_reopen` and `action_back_to_meeting`.
+
+Board minutes give no "Approve the minute" task, and while the evaluation is open or in the board the
+minute offers neither "Send for approval" nor "Send anyway" (`board_sessions_state`).
+
+**Which minute is an evaluation's:** a group keeps its minutes from one course to the next, while its
+sessions are new each course, so `_ems_board_minutes()` only returns a minute created after the
+evaluation's first session.
+
+Cost (estimated: the development database has no grade sessions): opening the tutors' view adds one
+RPC of a constant handful of queries (sessions of one group and round, their minute, its state),
+independent of the number of students; a state change adds two queries to find the minutes of every
+session moved, plus the work of each minute, whose PDF and emails run in the background.
 
 ## Access
 

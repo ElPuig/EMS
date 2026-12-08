@@ -362,8 +362,7 @@ class EmsMinute(models.Model):
             "objectives": defaults[area].objectives if area in defaults else False,
         }) for area, _label in DIFFICULTY_AREAS]
         for group, grade_round in {(session.group_id, session.round) for session in sessions}:
-            if Minute.search_count([("type_id", "=", board_type.id), ("group_id", "=", group.id),
-                                    ("grade_round", "=", grade_round)]):
+            if sessions.filtered(lambda session: (session.group_id, session.round) == (group, grade_round))._ems_board_minutes():
                 continue
             tutor = group.tutor_id
             minute = Minute.create({
@@ -555,11 +554,19 @@ class EmsGradeSession(models.Model):
     _inherit = "ems.grade_session"
 
     def _ems_board_minutes(self, domain=()):
-        """The board minutes of these sessions' evaluations matching `domain`. One search."""
+        """The board minutes of these sessions' evaluations matching `domain`. A group keeps its
+        minutes from one course to the next, while its sessions are new each course: only a minute
+        created after the evaluation's first session is its own (issue #949). Two queries."""
+        if not self:
+            return self.env["ems.minute"]
+        since = {(group.id, grade_round): created for group, grade_round, created in self.sudo()._read_group(
+            [("group_id", "in", self.group_id.ids), ("round", "in", self.mapped("round"))],
+            groupby=["group_id", "round"], aggregates=["create_date:min"])}
         evaluations = {(session.group_id.id, session.round) for session in self}
         minutes = self.env["ems.minute"].sudo().search([
             ("group_id", "in", self.group_id.ids), ("grade_round", "in", self.mapped("round")), *domain])
-        return minutes.filtered(lambda minute: (minute.group_id.id, minute.grade_round) in evaluations)
+        return minutes.filtered(lambda minute: (minute.group_id.id, minute.grade_round) in evaluations
+                                and minute.create_date >= since[(minute.group_id.id, minute.grade_round)])
 
     def _ems_uses(self):
         # A board minute would be left behind: the evaluation has already been to the board.

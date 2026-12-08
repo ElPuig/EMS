@@ -284,26 +284,61 @@
 
 /* ── Tutor view (client action) ──────────────────────────────────────────── */
 
-/* The tutor view fills the action area: fixed toolbar + pager on top, and a single scroll region
-   (both axes) for the grid. This gives a reliable horizontal scrollbar when there are many RAs. */
+/* The tutor view fills the action area and scrolls vertically as a whole (pager, grid and the board's
+   comments together); only the toolbar, with "Apply changes", stays pinned on top. The grid keeps its
+   own horizontal scrollbar for when there are many RAs. */
 .o_grade_tutor {
     display: flex;
     flex-direction: column;
     height: 100%;
     padding: 0;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
-/* Toolbar / pager are static flex items (always visible); the grid scrolls under them. */
+.o_grade_tutor > * {
+    flex-shrink: 0;
+}
+
 .o_grade_tutor .o_grade_matrix_toolbar {
-    position: static;
     padding: 4px 12px;
 }
 
 .o_grade_tutor_scroll {
-    flex: 1 1 auto;
-    overflow: auto;
+    overflow-x: auto;
     padding: 0 12px 12px;
+}
+
+/* The teachers' comments take the rest of the row's width; the text wraps inside the row's height and
+   shrinks (fitNotes() in grade_tutor_matrix.js) instead of making the row taller. */
+.o_grade_tutor table {
+    width: 100%;
+}
+
+.o_grade_matrix td.o_grade_tutor_notes {
+    padding-top: 1px;
+    padding-bottom: 1px;
+    cursor: text;
+}
+
+.o_grade_tutor_notes_text {
+    height: 30px;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+}
+
+.o_grade_tutor_notes_text.o_grade_tutor_notes_clipped {
+    align-items: flex-start;
+}
+
+.o_grade_tutor_notes .o_grade_matrix_notesinput {
+    font-weight: 400;
 }
 
 /* The board's comments (issue #898): a static flex item under the grid, always in view; the two

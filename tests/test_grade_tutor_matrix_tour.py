@@ -100,3 +100,5 @@ class TestGradeTutorMatrixTour(HttpCase):
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student_first)
         self.assertEqual((line.comments, line.family_comment), ('Team comment from the tour', 'Family comment from the tour'))
         self.assertFalse((minute.board_student_ids - line).filtered('comments'))
+        notes = self.grade_session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student_first).notes
+        self.assertEqual(notes, 'Teacher note from the tour')

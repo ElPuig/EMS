@@ -68,16 +68,16 @@
                 </div>
 
                 <div class="o_grade_tutor_scroll" t-if="currentStudent">
-                    <table class="table table-sm table-bordered mb-0">
+                    <table class="table table-sm table-bordered mb-0" t-att-style="tableStyle()">
                         <colgroup>
                             <col t-att-style="subjectColStyle()"/>
                             <t t-foreach="columns" t-as="col" t-key="col.id">
                                 <col style="width:54px"/>
                             </t>
-                            <col style="width:56px"/>
+                            <col t-if="canOverride" style="width:56px"/>
                             <col style="width:50px"/>
                             <col style="width:50px"/>
-                            <col style="width:150px"/>
+                            <col/>
                         </colgroup>
                         <thead>
                             <tr>
@@ -131,12 +131,17 @@
                                     <span t-else="" t-esc="internalScore(row)"/>
                                 </td>
                                 <td class="text-center" t-att-class="finalCellClass(row)" t-att-title="provisionalTitle(row)"><span t-esc="finalScore(row)"/></td>
-                                <td class="o_grade_matrix_notes">
-                                    <input type="text"
-                                           class="o_grade_matrix_notesinput"
+                                <!-- The teacher's comment: wrapped to fit the row, whole in a tooltip, typed on click. -->
+                                <td class="o_grade_matrix_notes o_grade_tutor_notes"
+                                    t-att-data-tooltip="notesEdit.id !== row.subjectLineId and notesValue(row) or false"
+                                    t-on-click="() => this.startNotesEdit(row)">
+                                    <input t-if="notesEdit.id === row.subjectLineId" type="text"
+                                           class="o_grade_matrix_notesinput o_grade_tutor_notes_edit"
                                            t-att-value="notesValue(row)"
                                            t-on-change="(ev) => this.onNotesChange(row, ev)"
+                                           t-on-blur="() => this.endNotesEdit(row)"
                                            t-on-keydown="(ev) => this.onSubjectInputKeydown(ev, row, 'notes')"/>
+                                    <div t-else="" class="o_grade_tutor_notes_text" t-esc="notesValue(row)"/>
                                 </td>
                             </tr>
                         </tbody>

@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState, useRef, onWillStart, onPatched } from "@odoo/owl";
+import { Component, useState, useRef, onWillStart, onMounted, onPatched, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
@@ -44,6 +44,8 @@ export class GradeTutorMatrix extends Component {
         this.sel = useState({ r: null, c: null });
         this.edit = useState({ active: false, value: "", selectAll: false });
         this.widths = useState({ subject: 200 });
+        // The row whose teacher's comment is being typed (the others show the text, fitted).
+        this.notesEdit = useState({ id: null });
 
         this.rootRef = useRef("root");
         this.editRef = useRef("editInput");
@@ -64,7 +66,62 @@ export class GradeTutorMatrix extends Component {
                     this.editRef.el.select();
                 }
             }
+            this._focusNotesEdit();
+            this.fitNotes();
         });
+        // The comments column's width follows the window's.
+        this._onResize = () => this.fitNotes();
+        onMounted(() => {
+            window.addEventListener("resize", this._onResize);
+            this.fitNotes();
+        });
+        onWillUnmount(() => window.removeEventListener("resize", this._onResize));
+    }
+
+    // ── Teachers' comments column ────────────────────────────────────────────
+
+    // The comments column takes what the fixed columns leave, never less than a readable width.
+    tableStyle() {
+        const fixed = this.widths.subject + this.columns.length * 54 + (this.canOverride ? 56 : 0) + 50 + 50;
+        return `min-width:${fixed + 220}px`;
+    }
+
+    // Each comment wraps inside the row's height: a long one gets a smaller font, down to a floor
+    // (the tooltip shows it whole anyway). A few rows per student, so measuring them is cheap.
+    fitNotes() {
+        const root = this.rootRef.el;
+        if (!root) {
+            return;
+        }
+        for (const el of root.querySelectorAll(".o_grade_tutor_notes_text")) {
+            let size = 13;
+            el.style.fontSize = "";
+            el.classList.remove("o_grade_tutor_notes_clipped");
+            while (el.scrollHeight > el.clientHeight && size > 9) {
+                size -= 0.5;
+                el.style.fontSize = `${size}px`;
+            }
+            // Still too long at the smallest size: show its beginning, not its middle.
+            el.classList.toggle("o_grade_tutor_notes_clipped", el.scrollHeight > el.clientHeight);
+        }
+    }
+
+    startNotesEdit(row) {
+        this.notesEdit.id = row.subjectLineId;
+    }
+
+    endNotesEdit(row) {
+        if (this.notesEdit.id === row.subjectLineId) {
+            this.notesEdit.id = null;
+        }
+    }
+
+    _focusNotesEdit() {
+        const input = this.notesEdit.id && this.rootRef.el && this.rootRef.el.querySelector(".o_grade_tutor_notes_edit");
+        if (input && document.activeElement !== input) {
+            input.focus();
+            input.select();
+        }
     }
 
     // ── Data loading ─────────────────────────────────────────────────────────
@@ -297,6 +354,7 @@ export class GradeTutorMatrix extends Component {
     _resetSel() {
         this.sel.r = this.sel.c = null;
         this.edit.active = false;
+        this.notesEdit.id = null;
     }
 
     // Switching group reloads a different set of sessions, so unapplied buffer changes would be lost:
@@ -660,7 +718,13 @@ export class GradeTutorMatrix extends Component {
         if (field === "internal") {
             this.onInternalChange(row, { target: input });
         } else if (field === "notes") {
+            // The comments are typed one row at a time: move the editing to the next/previous row.
             this.onNotesChange(row, { target: input });
+            const next = this.rows[this.rows.findIndex((r) => r.subjectLineId === row.subjectLineId) + direction];
+            if (next) {
+                this.notesEdit.id = next.subjectLineId;
+            }
+            return;
         }
         const td = input.closest("td");
         const tr = td && td.closest("tr");

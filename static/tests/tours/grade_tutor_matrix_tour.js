@@ -88,6 +88,16 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments",
             content: "The first student is shown",
         },
         {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_tutor_notes",
+            content: "The teacher's comment is typed on click",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child input.o_grade_tutor_notes_edit",
+            content: "Type it",
+            run: "edit Teacher note from the tour",
+        },
+        {
             trigger: ".o_grade_tutor_board textarea[name='comments']:not([readonly])",
             content: "Type the teaching team's comment",
             run: "edit Team comment from the tour",
@@ -105,6 +115,10 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments",
         {
             trigger: ".o_grade_matrix_toolbar button:disabled",
             content: "Applied and reloaded",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_tutor_notes[data-tooltip='Teacher note from the tour'] .o_grade_tutor_notes_text:contains('Teacher note from the tour')",
+            content: "The comment is shown wrapped in the row, whole in its tooltip",
         },
         {
             trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)",

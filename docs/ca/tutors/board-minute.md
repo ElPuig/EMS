@@ -43,6 +43,7 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 2. A **Alumnat**, marca **Té feina** per als alumnes que tenen una feina fora dels estudis (les dades estadístiques els compten) i escriu:
    - **Comentaris de l'equip docent**: el que diu la junta de l'alumne. Queden a l'acta i mai no es mostren a l'alumne ni a la família.
    - **Comentari del tutor per a la família**: el teu comentari general per a l'alumne i la família.
+   També pots omplir la fila de cada alumne des d'**Avaluació per a tutors**, mentre en revises les notes (vegeu [Junta d'avaluació](junta-avaluacio.md#dades-per-a-lacta-de-la-junta-davaluació)).
 3. Si les notes han canviat durant la junta, prem **Actualitza els RA a partir de les notes**.
 4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i prem **Enviar a aprovar**.
 

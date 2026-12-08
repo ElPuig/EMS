@@ -16,8 +16,9 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 4. [Selecting the group](#selecting-the-group)
 5. [Reviewing and adjusting the grades](#reviewing-and-adjusting-the-grades)
 6. [Locked outcomes and orientative grades](#locked-outcomes-and-orientative-grades)
-7. [Applying the changes](#applying-the-changes)
-8. [How the grade is computed](#how-the-grade-is-computed)
+7. [Data for the evaluation board minute](#data-for-the-evaluation-board-minute)
+8. [Applying the changes](#applying-the-changes)
+9. [How the grade is computed](#how-the-grade-is-computed)
 
 ---
 
@@ -39,6 +40,9 @@ The view shows **one student at a time** (photo and name at the top) with **all 
 - **Outcome columns:** **RA 1, RA 2… by position**. Because each subject has its own learning outcomes, the columns are generic; hover over a cell to see the outcome's acronym and weight. The **hatched, greyed cells** correspond to subjects that **do not have that outcome** and cannot be edited.
 - **External:** the work-placement grade (external part), when the subject has one.
 - **Int.**, **Final** and **Comments:** the subject-grade summary columns, the same as in the teachers' view (see [How the grade is computed](#how-the-grade-is-computed)). Hover over the abbreviated headers to see their full name (*Internal*).
+- **Comments:** each teacher's comment on the student in that subject. It reaches the right edge of the view; when the text is long, the font gets smaller so it fits, and hovering over it shows it in full. Click it to edit it.
+
+If the window is small, the whole view scrolls down (the bar with **Apply changes** always stays at the top).
 
 ![View of one student with all their subjects](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
@@ -96,6 +100,23 @@ The same as in the teachers' view:
 - **Locked outcomes:** an outcome **already passed with a definitive grade in an earlier round** appears **green with a padlock** and cannot be modified.
 - **Orientative subject grade:** while there are outcomes still to be evaluated or with an orientative grade, the internal grade is shown **in italics with an asterisk** (`*`); it will change when the missing outcomes are informed. The final grade only appears once every outcome is evaluated, and carries the same asterisk while any of them is orientative.
 - **Orientative outcome grade:** it is marked for the **whole column** (every student of the outcome or none), from the subject session's grid. The student sees it with the asterisk in the portal.
+
+---
+
+## Data for the evaluation board minute
+
+When the evaluation reaches the **Evaluation board**, the **Data for the evaluation board minute** block appears under the student's subjects. There you fill in the student's line of the board minute without leaving this view: what you write here is what the minute shows (see [Evaluation board minute](board-minute.md)).
+
+![The student's data for the board minute](../../assets/tutors/JuntaAvaluacio-tutors-04.png)
+
+- **(1)** **Outcomes evaluated**, **Outcomes passed** and **Outcomes passed (%)**: the student's summary from the round's grades of every module. It is updated when you apply grade changes.
+- **(2)** **Has a job (outside their studies)**: tick it when the student has a job outside their studies (it has nothing to do with how they work in class). From the 2nd evaluation on, there are also the **Board decision** (only with that round's options) and **Drops out**.
+- **(3)** **Teaching team's comments**: internal, they stay in the board minute; the student and the family never see them.
+- **(4)** **Tutor's comment for the family**: shown to the student and the family in the portal and in the grades PDF when the round's grades are published.
+
+These data are saved together with the grades when you press **Apply changes**. If somebody changed them in the minute while you had them open, you are warned the same way as with the grades.
+
+> You can edit them while the minute is not approved. Once the minute is approved, the block is read-only. Before the evaluation reaches the board, instead of the block you see the notice **"The student's board data (outcomes summary, job, decision and comments) can be filled in here once the evaluation reaches the board."**
 
 ---
 

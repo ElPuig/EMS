@@ -43,6 +43,7 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 2. In **Students**, tick **Has a job** for the students who have a job outside their studies (the statistics count them) and write:
    - **Teaching team's comments**: what the board says about the student. They stay in the minute and are never shown to the student or the family.
    - **Tutor's comment for the family**: your general comment for the student and the family.
+   You can also fill in each student's line from **Evaluation for tutors**, while you review their grades (see [Evaluation board](junta-avaluacio.md#data-for-the-evaluation-board-minute)).
 3. If grades changed during the board, press **Update the outcomes from the grades**.
 4. Add the agreements and the follow-up of earlier ones, as in any minute, and press **Send for approval**.
 

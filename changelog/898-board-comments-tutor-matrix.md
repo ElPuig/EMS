@@ -20,3 +20,9 @@
 
 - Grades applied from any grade grid now update the outcomes evaluated/passed of those students in the round's board minutes not yet approved (only the counts: the decision is still proposed again only by "Update the outcomes from the grades", which replaces the tutor's choice). That button now checks write access explicitly.
 - "Works" is now "Has a job" (a job outside the studies, not how the student works in class), in the minute, its PDF and its statistics ("Students with a job").
+
+# Fixes
+
+## Minute PDF header overlapping the body from page 2 on:
+
+- The minutes' paper format had a 42 mm top margin, but the letterhead (logo, address and tax id) ends about 48 mm down, so from page 2 on the first table ran over the tax id. The margin is now 52 mm on every page.

@@ -2,7 +2,7 @@ from datetime import date
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_level_study_group, create_role_employee, create_role_user, next_student_id
+from .common import create_level_study_group, create_role_employee, create_role_user, next_student_id, write_grade_analysis
 
 
 @tagged('post_install', '-at_install')
@@ -89,3 +89,14 @@ class TestGradeTutorMatrixTour(HttpCase):
             ('grade_session_id', '=', self.grade_session.id), ('student_id', '=', self.student_second.id),
             ('outcome_id', '=', self.outcome.id)])
         self.assertEqual((second.is_pdac, second.score), (True, 1))
+
+    def test_grade_tutor_matrix_board_comments_tour(self):
+        """Issue #898: the board minute's two comments, written from the tutors' view."""
+        write_grade_analysis(self.grade_session)
+        self.grade_session.sudo().write({'state': 'board'})
+        minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
+        self.assertEqual(len(minute), 1)
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_board_comments", login="test_tutor_grade_tutor_matrix_tour")
+        line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student_first)
+        self.assertEqual((line.comments, line.family_comment), ('Team comment from the tour', 'Family comment from the tour'))
+        self.assertFalse((minute.board_student_ids - line).filtered('comments'))

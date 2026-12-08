@@ -199,6 +199,76 @@ class TestMinuteBoard(TransactionCase):
         self.assertTrue(Lines.with_user(self.tutor_user).search([('minute_id', '=', minute.id)]))
         self.assertFalse(Lines.with_user(self.other_teacher_user).search([('minute_id', '=', minute.id)]))
 
+    # --- Issue #898: the two comments written from the tutors' evaluation view ----------------------
+
+    def _student_line(self, minute):
+        return minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
+
+    def _apply(self, user, board_vals, loaded=None, outcome_vals=None):
+        return self.env['ems.grade_session'].with_user(user).apply_grade_changes(
+            outcome_vals or {}, {}, {}, loaded, board_vals=board_vals)
+
+    def test_tutor_view_writes_the_board_comments_with_the_grades(self):
+        minute = self._to_board()
+        line = self._student_line(minute)
+        seen = line.with_user(self.tutor_user)
+        self.assertEqual((seen.can_edit_comments, seen.can_edit_family_comment), (True, True))
+        result = self._apply(self.tutor_user, {str(line.id): {'comments': 'Team', 'family_comment': 'Family'}},
+                             loaded={'board': {str(line.id): {'comments': '', 'family_comment': ''}}},
+                             outcome_vals={str(self.line2.id): {'score': 6, 'is_scored': True, 'is_pdac': False}})
+        self.assertIs(result, True)
+        self.assertEqual((line.comments, line.family_comment), ('Team', 'Family'))
+        self.assertEqual(self.line2.score, 6)
+        # Emptying a box empties the comment.
+        self._apply(self.tutor_user, {str(line.id): {'family_comment': ''}})
+        self.assertFalse(line.family_comment)
+        # Only the two comments: nothing else of the line travels this way.
+        self._apply(self.tutor_user, {str(line.id): {'comments': 'Again', 'works': True}})
+        self.assertEqual((line.comments, line.works), ('Again', False))
+
+    def test_tutor_view_reports_a_comment_changed_in_the_minute_meanwhile(self):
+        minute = self._to_board()
+        line = self._student_line(minute)
+        line.with_user(self.tutor_user).comments = 'Written in the minute'
+        loaded = {'board': {str(line.id): {'comments': '', 'family_comment': ''}}}
+        result = self._apply(self.tutor_user, {str(line.id): {'comments': 'From the view'}}, loaded=loaded,
+                             outcome_vals={str(self.line2.id): {'score': 6, 'is_scored': True, 'is_pdac': False}})
+        self.assertEqual([(conflict['theirs'], conflict['yours']) for conflict in result['conflicts']],
+                         [('Written in the minute', 'From the view')])
+        # Nothing written, the grade either.
+        self.assertEqual(line.comments, 'Written in the minute')
+        self.assertFalse(self.line2.is_scored)
+        # Overwriting (no `loaded`) writes it; the same text typed in both places is no conflict.
+        self._apply(self.tutor_user, {str(line.id): {'comments': 'From the view'}})
+        self.assertEqual(line.comments, 'From the view')
+        line.with_user(self.tutor_user).family_comment = 'Same'
+        self.assertIs(self._apply(self.tutor_user, {str(line.id): {'family_comment': 'Same'}},
+                                  loaded={'board': {str(line.id): {'family_comment': ''}}}), True)
+
+    def test_tutor_view_comments_follow_the_minute_rights(self):
+        """Read only for whoever only attends the board; the comment for the family not while the
+        evaluation is ready to publish (issue #921); nothing once the minute is approved."""
+        minute = self._to_board()
+        line = self._student_line(minute)
+        minute.sudo().attendee_ids = [(4, self.other_teacher_user.employee_id.id)]
+        attendee = line.with_user(self.other_teacher_user)
+        self.assertEqual((attendee.can_edit_comments, attendee.can_edit_family_comment), (False, False))
+        with self.assertRaises(AccessError):
+            self._apply(self.other_teacher_user, {str(line.id): {'comments': 'Not mine to write'}})
+
+        self.grade_session.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.env.invalidate_all()
+        tutor = line.with_user(self.tutor_user)
+        self.assertEqual((tutor.can_edit_comments, tutor.can_edit_family_comment), (True, False))
+        with self.assertRaises(UserError):
+            self._apply(self.tutor_user, {str(line.id): {'family_comment': 'Late'}})
+        self._apply(self.tutor_user, {str(line.id): {'comments': 'Still the tutor'}})
+        self.assertEqual(line.comments, 'Still the tutor')
+
+        minute.sudo().state = 'approved'
+        self.env.invalidate_all()
+        self.assertFalse(line.with_user(self.tutor_user).can_edit_comments)
+
 
 class TestMinuteBoardDecisions(TransactionCase):
     """Issue #881: the board's decision per student (3rd evaluation and second sitting), the second

@@ -162,6 +162,33 @@ the published and final ones: the comment appears with the grades, never before.
 While a session of the group's round is ready to publish, only the Head of Studies or an administrator
 can change it (issue #921, see [grade_session.md](../grades/grade_session.md)).
 
+## The comments from the tutors' view (issue #898)
+
+The tutors' evaluation view (`static/src/js/backend/grade_tutor_matrix.js`, "Evaluation for tutors")
+shows, under each student's grid, the student's two comments of this minute: the teaching team's
+(`comments`) and the tutor's for the family (`family_comment`). There is no second copy: the view reads
+and writes the minute's own `ems.minute.board.student` line, so the minute's form and the view always
+show the same text.
+
+- **Which line:** the line of the student in the minute of the selected tutorship group and the view's
+  round. One `search_read`, in parallel with the outcome lines; the line mixin's `_search` already
+  limits it to the minutes the user reads. While the group's evaluation has not reached the board there
+  is no minute, and the view says where the comments will appear.
+- **Who edits them:** `can_edit_comments` and `can_edit_family_comment`, non-stored and computed from
+  the minute exactly as the form's `readonly=` does: whoever writes the minute (`can_edit_board`) until
+  it is approved, and the comment for the family not while the evaluation is ready to publish
+  (`board_family_comment_frozen`). Whoever only reads the minute gets both boxes read-only. The server
+  still checks: the line's write follows the minute's rules and refuses the frozen comment for the
+  family.
+- **Saving:** buffered with the grades and sent in the same `apply_grade_changes()` call, as
+  `board_vals` (`{line id: {comments, family_comment}}`, only those two fields are written). With
+  `loaded`, a comment changed meanwhile in the minute's form is reported as a conflict next to the
+  grades' and nothing is written (issue #917).
+
+Cost, measured on the dev database (`odoo shell`, the tutor of a minute with 22 students): reading the
+22 lines with both rights takes 59 ms cold (54 queries) and 12.7 ms warm (15 queries); the count does
+not grow with the students, the two rights come from the minute's batched computes.
+
 ## The evaluation analyses (issue #917)
 
 `models/quality/minute_board_analysis.py`. While some analysis of the board's sessions is missing, the

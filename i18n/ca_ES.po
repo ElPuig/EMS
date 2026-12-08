@@ -58400,7 +58400,9 @@ msgid "Priority"
 msgstr "Prioritat"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__family_comment
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Shown to the student and the family in the portal and the grades' PDF once the round's grades are published."
 msgstr "Es mostra a l'alumne i a la família al portal i al PDF de notes quan es publiquen les notes de l'avaluació."
 
@@ -58440,8 +58442,10 @@ msgid "Students with unjustified absences above 5% of the hours"
 msgstr "Alumnes amb faltes injustificades per sobre del 5% de les hores"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__comments model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Teaching team's comments"
 msgstr "Comentaris de l'equip docent"
 
@@ -58473,8 +58477,10 @@ msgid "The round an evaluation board's minute is about."
 msgstr "L'avaluació de què tracta l'acta de la junta."
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__family_comment
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Tutor's comment for the family"
 msgstr "Comentari del tutor per a la família"
 
@@ -58534,7 +58540,9 @@ msgid "Drops out"
 msgstr "Abandona"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__board_decision_info
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Evaluation board"
 msgstr "Junta d'avaluació"
 
@@ -60243,3 +60251,25 @@ msgstr "L'estat i les observacions d'un alumne justificat o tret de la llista es
 #: code:addons/ems/models/attendance/attendance_session.py:0
 msgid "Only the teachers of a session can change its roll-call."
 msgstr "Només els professors d'una sessió poden canviar-ne la llista."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_edit_comments
+msgid "Can edit the comments"
+msgstr "Pot editar els comentaris"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_edit_family_comment
+msgid "Can edit the comment for the family"
+msgstr "Pot editar el comentari per a la família"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Internal: they stay in the board minute, the student and the family never see them."
+msgstr "Interns: queden a l'acta de la junta; l'alumne i la família no els veuen mai."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "The board comments (teaching team's and for the family) can be written here once the evaluation reaches the board."
+msgstr "Els comentaris de la junta (de l'equip docent i per a la família) es podran escriure aquí quan l'avaluació arribi a la junta."

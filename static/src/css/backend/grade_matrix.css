@@ -306,6 +306,33 @@
     padding: 0 12px 12px;
 }
 
+/* The board's comments (issue #898): a static flex item under the grid, always in view; the two
+   boxes side by side, stacked on a narrow screen. */
+.o_grade_tutor_board {
+    flex: 0 0 auto;
+    padding: 8px 12px 12px;
+    border-top: 1px solid var(--o-border-color, #dee2e6);
+}
+
+.o_grade_tutor_board_title {
+    margin-bottom: 6px;
+}
+
+.o_grade_tutor_board_fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.o_grade_tutor_board_field {
+    flex: 1 1 320px;
+}
+
+.o_grade_tutor_board_field textarea {
+    margin-top: 4px;
+    resize: vertical;
+}
+
 /* Loading / empty states. */
 .o_grade_tutor_center {
     display: flex;

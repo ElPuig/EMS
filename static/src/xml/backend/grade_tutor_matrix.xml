@@ -142,6 +142,36 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Issue #898: the student's two comments of the evaluation board minute. -->
+                <div class="o_grade_tutor_board" t-if="currentStudent">
+                    <t t-if="currentStudent.board">
+                        <h5 class="o_grade_tutor_board_title">Evaluation board</h5>
+                        <div class="o_grade_tutor_board_fields">
+                            <div class="o_grade_tutor_board_field">
+                                <label class="fw-bold" for="o_grade_tutor_board_comments">Teaching team's comments</label>
+                                <div class="text-muted small">Internal: they stay in the board minute, the student and the family never see them.</div>
+                                <textarea id="o_grade_tutor_board_comments" name="comments" class="form-control" rows="4"
+                                          t-att-value="boardValue('comments')"
+                                          t-att-readonly="!currentStudent.board.canEdit"
+                                          t-on-input="(ev) => this.onBoardInput('comments', ev)"
+                                          t-on-keydown="(ev) => ev.stopPropagation()"/>
+                            </div>
+                            <div class="o_grade_tutor_board_field">
+                                <label class="fw-bold" for="o_grade_tutor_board_family">Tutor's comment for the family</label>
+                                <div class="text-muted small">Shown to the student and the family in the portal and the grades' PDF once the round's grades are published.</div>
+                                <textarea id="o_grade_tutor_board_family" name="family_comment" class="form-control" rows="4"
+                                          t-att-value="boardValue('family_comment')"
+                                          t-att-readonly="!currentStudent.board.canEditFamily"
+                                          t-on-input="(ev) => this.onBoardInput('family_comment', ev)"
+                                          t-on-keydown="(ev) => ev.stopPropagation()"/>
+                            </div>
+                        </div>
+                    </t>
+                    <div t-elif="!data.hasBoard" class="o_grade_tutor_board_hint text-muted">
+                        <i class="fa fa-info-circle me-1"/>The board comments (teaching team's and for the family) can be written here once the evaluation reaches the board.
+                    </div>
+                </div>
             </t>
         </div>
     </t>

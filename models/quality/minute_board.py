@@ -27,6 +27,9 @@ DECISIONS = ("promote", "graduate", "repeat")
 
 
 # The four areas of the group's difficulties, as in the tutor's spreadsheet.
+# The two comments per student, also written from the tutors' evaluation view (issue #898).
+COMMENT_FIELDS = ("comments", "family_comment")
+
 DIFFICULTY_AREAS = [
     ("a", "A. Prior knowledge and basic competences"),
     ("b", "B. Expectations and interests"),
@@ -110,6 +113,10 @@ class EmsMinuteBoardStudent(models.Model):
     # whole teaching team) need not be able to enroll its students or read their enrollments.
     can_propose_enrollment = fields.Boolean(string="Can propose the enrollment", compute="_compute_enrollment_access")
     can_open_enrollment = fields.Boolean(string="Can open the enrollment", compute="_compute_enrollment_access")
+    # Read by the tutors' evaluation view (issue #898), which edits the two comments outside the
+    # minute's form: the same conditions the form puts on them.
+    can_edit_comments = fields.Boolean(string="Can edit the comments", compute="_compute_can_edit_comments")
+    can_edit_family_comment = fields.Boolean(string="Can edit the comment for the family", compute="_compute_can_edit_comments")
 
     @api.depends("student_id")
     def _compute_enrollment_order_id(self):
@@ -133,6 +140,16 @@ class EmsMinuteBoardStudent(models.Model):
         for line in self:
             line.can_propose_enrollment = centre_wide or base.EmsBase.user_acts_as_tutor(self, line.student_id.tutor_id)
             line.can_open_enrollment = line.enrollment_order_id.id in readable
+
+    @api.depends("minute_id.state", "minute_id.can_edit_board", "minute_id.board_family_comment_frozen")
+    @api.depends_context("uid")
+    def _compute_can_edit_comments(self):
+        """Whoever writes the minute, until it is approved; the comment for the family not while the
+        evaluation is ready to publish (issue #921). Batched by the minute's own computes."""
+        for line in self:
+            minute = line.minute_id
+            line.can_edit_comments = minute.state != "approved" and minute.can_edit_board
+            line.can_edit_family_comment = line.can_edit_comments and not minute.board_family_comment_frozen
 
     @api.depends("minute_id.grade_round", "minute_id.group_id")
     def _compute_allowed_decisions(self):
@@ -158,6 +175,33 @@ class EmsMinuteBoardStudent(models.Model):
         if "family_comment" in vals and not self.env.su and any(self.minute_id.mapped("board_family_comment_frozen")):
             raise UserError(_("This evaluation is ready to publish: only the Head of Studies (or an administrator) can change the comments for the family."))
         return super().write(vals)
+
+    @api.model
+    def _ems_comment_conflicts(self, board_vals, loaded):
+        """The comments about to be written that somebody else changed since the tutors' view read
+        them (the minute's form is the other place they are written), as the grade grids report
+        them (issue #917)."""
+        conflicts = []
+        for line in self.browse([int(line_id) for line_id in board_vals]):
+            vals = board_vals.get(str(line.id)) or board_vals.get(line.id)
+            before = loaded.get(str(line.id)) or loaded.get(line.id)
+            if before is None:
+                continue
+            for name in COMMENT_FIELDS:
+                if name not in vals:
+                    continue
+                now, mine = line[name] or "", vals[name] or ""
+                if now not in (before.get(name) or "", mine):
+                    conflicts.append({"student": line.student_id.name, "column": self._fields[name]._description_string(self.env),
+                                      "theirs": now, "yours": mine})
+        return conflicts
+
+    @api.model
+    def _ems_write_comments(self, board_vals):
+        """Write the comments typed in the tutors' view: only those two fields, each line its own
+        text, with the minute's rules (the line's write checks them)."""
+        for line_id, vals in board_vals.items():
+            self.browse(int(line_id)).write({name: vals[name] or False for name in COMMENT_FIELDS if name in vals})
 
     @api.model
     def _ems_decision_labels(self):
@@ -502,6 +546,21 @@ class EmsGradeSession(models.Model):
         # A board minute would be left behind: the evaluation has already been to the board.
         return super()._ems_uses() + [
             (minute.group_id, _("board minute"), self.env["ems.subject"]) for minute in self._ems_board_minutes()]
+
+    @api.model
+    def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None, loaded=None, board_vals=None):
+        """The tutors' view also sends the board's comments per student (issue #898): written in the
+        same request as the grades, and held back with them if somebody else changed one."""
+        lines = self.env["ems.minute.board.student"]
+        if loaded and board_vals:
+            conflicts = lines._ems_comment_conflicts(board_vals, loaded.get("board") or {})
+            if conflicts:
+                return {"conflicts": self._ems_grade_conflicts(
+                    outcome_vals, subject_vals, provisional_outcomes or {}, loaded) + conflicts}
+        result = super().apply_grade_changes(outcome_vals, subject_vals, provisional_outcomes, loaded)
+        if result is True and board_vals:
+            lines._ems_write_comments(board_vals)
+        return result
 
     def write(self, vals):
         result = super().write(vals)

@@ -60322,3 +60322,13 @@ msgstr "RA aprovats (%):"
 #: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Data for the evaluation board minute"
 msgstr "Dades per a l'acta de la junta d'avaluació"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_is_current
+msgid "Of the current course"
+msgstr "Del curs actual"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__board_is_current
+msgid "Whether the minute records an evaluation of the current course."
+msgstr "Si l'acta recull una avaluació del curs actual."

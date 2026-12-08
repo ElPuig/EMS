@@ -50,9 +50,13 @@ class EmsMinute(models.Model):
     can_force_analysis = fields.Boolean(string="Can send without every analysis", compute="_compute_board_analysis_warning")
 
     def _ems_board_sessions(self):
+        """The grade sessions the minute is about: none for an earlier course's minute, whose
+        sessions the course transition deleted (issue #947)."""
         self.ensure_one()
-        return self.env["ems.grade_session"].sudo().search(
-            [("group_id", "=", self.group_id.id), ("round", "=", self.grade_round)])
+        Session = self.env["ems.grade_session"].sudo()
+        if not self.board_is_current:
+            return Session
+        return Session.search([("group_id", "=", self.group_id.id), ("round", "=", self.grade_round)])
 
     @api.depends("state", "group_id", "grade_round")
     @api.depends_context("uid", "lang")

@@ -3,18 +3,20 @@
     <data>
         <!-- The company's A4, with the body starting closer to the letterhead: the default top
              margin leaves a band of blank paper between the header and a minute's title (the
-             header itself is about 36 mm tall), and with half as much again of side margin, about
+             letterhead, logo, address and tax id, ends about 48 mm down: the margin leaves a few mm
+             under it on every page, or the body runs over the tax id from page 2 on, where nothing
+             sits beside it), and with half as much again of side margin, about
              14 mm instead of 9, so a text-heavy minute does not run edge to edge. -->
         <record id="paperformat_minute" model="report.paperformat">
             <field name="name">A4 (minutes)</field>
             <field name="format">A4</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">42</field>
+            <field name="margin_top">52</field>
             <field name="margin_bottom">32</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>
-            <field name="header_spacing">40</field>
+            <field name="header_spacing">50</field>
             <field name="dpi">90</field>
             <field name="css_margins" eval="True"/>
         </record>

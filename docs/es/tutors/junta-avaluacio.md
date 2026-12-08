@@ -16,8 +16,9 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 4. [Seleccionar el grupo](#seleccionar-el-grupo)
 5. [Revisar y ajustar las calificaciones](#revisar-y-ajustar-las-calificaciones)
 6. [RA bloqueados y notas orientativas](#ra-bloqueados-y-notas-orientativas)
-7. [Aplicar los cambios](#aplicar-los-cambios)
-8. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
+7. [Datos para el acta de la junta de evaluación](#datos-para-el-acta-de-la-junta-de-evaluación)
+8. [Aplicar los cambios](#aplicar-los-cambios)
+9. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
 ---
 
@@ -39,6 +40,9 @@ La vista muestra **un alumno cada vez** (foto y nombre en la parte superior) con
 - **Columnas de RA:** **RA 1, RA 2… por posición**. Como cada asignatura tiene sus propios resultados de aprendizaje, las columnas son genéricas; pasa el ratón por encima de una celda para ver el acrónimo y el peso del RA. Las celdas **sombreadas con rayas** corresponden a asignaturas que **no tienen ese RA** y no se pueden editar.
 - **Empresa:** nota de prácticas en empresa (parte externa), cuando la asignatura la tiene.
 - **Centro**, **Final** y **Comentarios:** las columnas de resumen de la nota del módulo, igual que en la vista de profesores (véase [Cómo se calcula la nota](#cómo-se-calcula-la-nota)).
+- **Comentarios:** el comentario de cada profesor sobre el alumno en esa asignatura. Ocupa hasta la derecha de la vista; si el texto es largo, la letra se hace más pequeña para que quepa, y al pasar el ratón por encima se muestra entero. Haz clic para editarlo.
+
+Si la ventana es pequeña, la vista se desplaza entera hacia abajo (la barra con **Aplicar cambios** se queda siempre arriba).
 
 ![Vista de un alumno con todas sus asignaturas](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
@@ -99,12 +103,29 @@ Igual que en la vista de profesores:
 
 ---
 
+## Datos para el acta de la junta de evaluación
+
+Cuando la evaluación llega a la **Junta de evaluación**, debajo de las asignaturas del alumno aparece el bloque **Datos para el acta de la junta de evaluación**. En él rellenas la fila del alumno en el acta de la junta sin salir de esta vista: lo que escribes aquí es lo mismo que sale en el acta (véase [Acta de la junta de evaluación](board-minute.md)).
+
+![Los datos del alumno para el acta de la junta](../../assets/tutors/JuntaAvaluacio-tutors-04.png)
+
+- **(1)** **RA evaluados**, **RA aprobados** y **RA aprobados (%)**: el resumen del alumno a partir de las notas de la evaluación de todos los módulos. Se actualiza cuando aplicas los cambios de notas.
+- **(2)** **Tiene trabajo (fuera de los estudios)**: márcala si el alumno tiene un trabajo fuera de los estudios (no tiene nada que ver con cómo trabaja en clase). A partir de la 2.ª evaluación hay también la **Decisión de la junta** (solo con las opciones de esa evaluación) y **Abandona**.
+- **(3)** **Comentarios del equipo docente**: internos, quedan en el acta de la junta; el alumno y la familia no los ven nunca.
+- **(4)** **Comentario del tutor para la familia**: se muestra al alumno y a la familia en el portal y en el PDF de notas cuando se publican las notas de la evaluación.
+
+Estos datos se guardan junto con las notas al pulsar **Aplicar cambios**. Si alguien los ha cambiado en el acta mientras los tenías abiertos, se te avisa igual que con las notas.
+
+> Puedes editarlos mientras el acta no esté aprobada. Si el acta ya está aprobada, el bloque se muestra solo para leer. Antes de que la evaluación llegue a la junta, en lugar del bloque ves el aviso **«Los datos de la junta del alumno (resumen de RA, trabajo, decisión y comentarios) se podrán rellenar aquí cuando la evaluación llegue a la junta.»**
+
+---
+
 ## Aplicar los cambios
 
-Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas **Aplicar los cambios** **(2)**.
+Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas **Aplicar cambios** **(2)**.
 
 - Mientras haya cambios pendientes aparece el aviso **«Cambios pendientes: las notas se recalcularán al aplicar.»** y las columnas calculadas (Centro, Final) se muestran en **gris**.
-- Al pulsar **Aplicar los cambios**, se guarda todo de golpe y el sistema recalcula las notas del módulo.
+- Al pulsar **Aplicar cambios**, se guarda todo de golpe y el sistema recalcula las notas del módulo.
 - Si otra persona ha cambiado alguna de esas notas mientras las tenías abiertas, no se guarda nada hasta que elijas **Sobrescribir con las mías** o **Cancelar**.
 - Si intentas **cambiar de grupo o salir de la vista sin aplicar**, el sistema te avisa para que no pierdas el trabajo.
 

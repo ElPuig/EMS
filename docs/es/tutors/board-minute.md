@@ -40,13 +40,14 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 
    ![Las dificultades del grupo en el acta](../../assets/tutors/acta-junta-01-dificultats.png)
 
-2. En **Alumnado**, marca **Trabaja** para los alumnos que trabajan (los datos estadísticos los cuentan) y escribe:
+2. En **Alumnado**, marca **Tiene trabajo** para los alumnos que tienen un trabajo fuera de los estudios (los datos estadísticos los cuentan) y escribe:
    - **Comentarios del equipo docente**: lo que dice la junta del alumno. Quedan en el acta y nunca se muestran al alumno ni a la familia.
    - **Comentario del tutor para la familia**: tu comentario general para el alumno y la familia.
+   También puedes rellenar la fila de cada alumno desde **Evaluación para tutores**, mientras revisas sus notas (véase [Junta de evaluación](junta-avaluacio.md#datos-para-el-acta-de-la-junta-de-evaluación)).
 3. Si las notas han cambiado durante la junta, pulsa **Actualizar los RA a partir de las notas**.
 4. Añade los acuerdos y el seguimiento de los anteriores, como en cualquier acta, y pulsa **Enviar a aprobar**.
 
-El PDF del acta incluye todo lo que se ha registrado de cada alumno: los RA, **Trabaja**, los dos comentarios y, a partir de la 2.ª evaluación, la decisión de la junta y **Abandona**.
+El PDF del acta incluye todo lo que se ha registrado de cada alumno: los RA, **Tiene trabajo**, los dos comentarios y, a partir de la 2.ª evaluación, la decisión de la junta y **Abandona**.
 
 ---
 

@@ -26,7 +26,7 @@ sequenceDiagram
 |---|---|---|
 | `board_difficulties` | `ems.minute.board.difficulty`: `area` (A prior knowledge and basic competences, B expectations and interests, C study techniques and habits, D behaviour), `tests`, `diagnosis` (P/F/G/VG rating, as in the spreadsheet), `objectives`, `priority` | The four rows are created with the minute, copying `tests` and `objectives` from `ems.minute.board.difficulty.default` (one row per area, `data/custom/quality/`, Catalan, frozen after the first load; the Head of Studies edits them from Evaluation management → Evaluation board default texts). Each minute keeps its own copy. |
 | `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the minute is created; the tutor corrects them by hand (developer, issue #880). |
-| `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works`, `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
+| `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works` (**Has a job**: a job outside the studies), `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
 | `board_analysis` (issue #917) | `ems.minute.board.analysis`: subject, teachers, what is pending and the four texts of each subject's session | A read-only **copy** (the course transition deletes the sessions), refreshed while the minute is a draft or in the meeting and frozen once sent for approval. |
 
 The form shows each block, and `grade_round`, only when the minute's type has that section
@@ -161,6 +161,43 @@ the published and final ones: the comment appears with the grades, never before.
 
 While a session of the group's round is ready to publish, only the Head of Studies or an administrator
 can change it (issue #921, see [grade_session.md](../grades/grade_session.md)).
+
+## The student's line from the tutors' view (issue #898)
+
+The tutors' evaluation view (`static/src/js/backend/grade_tutor_matrix.js`, "Evaluation for tutors")
+shows, under each student's grid, the student's line of this minute: the outcomes summary
+(`evaluated_count`, `passed_count` and their rate, read-only), **Has a job** (`works`: a job outside the
+studies, not how they work in class), the board's decision and **Drops out** (only in the rounds that
+have them, with the options `allowed_decisions` gives), and the two comments (`comments`, the teaching
+team's; `family_comment`, the tutor's for the family). There is no second copy: the view reads and
+writes the minute's own `ems.minute.board.student` line, so the minute's form and the view always show
+the same values.
+
+- **Which line:** the line of the student in the minute of the selected tutorship group and the view's
+  round. One `search_read`, in parallel with the outcome lines; the line mixin's `_search` already
+  limits it to the minutes the user reads. While the group's evaluation has not reached the board there
+  is no minute, and the view says what will appear there.
+- **Who edits it:** `can_edit_line` and `can_edit_family_comment`, non-stored and computed from the
+  minute exactly as the form's `readonly=` does: whoever writes the minute (`can_edit_board`) until it is
+  approved, and the comment for the family not while the evaluation is ready to publish
+  (`board_family_comment_frozen`). Whoever only reads the minute gets everything read-only. The server
+  still checks: the line's write follows the minute's rules, refuses the frozen comment for the family
+  and a decision the round does not offer (`_check_decision`).
+- **Saving:** buffered with the grades and sent in the same `apply_grade_changes()` call, as
+  `board_vals` (`{line id: {field: value}}`; only `TUTOR_VIEW_FIELDS` are written). With `loaded`, a
+  value changed meanwhile in the minute's form is reported as a conflict next to the grades', in words
+  (`_ems_value_text`), and nothing is written (issue #917).
+- **The outcome counts follow the grades:** whenever `apply_grade_changes()` writes grades (the tutors'
+  view or a session's grid), the counts of those students' lines in the round's board minutes not yet
+  approved are recomputed (`_ems_count_outcomes()`, sudo: a subject's teacher does not write the
+  tutor's minute), so the summary matches the grades shown. Only the counts: the decision is proposed
+  again only by "Update the outcomes from the grades", which replaces the tutor's choice. That button
+  checks the write access explicitly, since it may now find nothing to change.
+
+Cost, measured on the dev database (`odoo shell`, a minute of 22 students): reading the 22 lines with
+both rights takes 59 ms cold (54 queries) and 12.7 ms warm (15 queries); updating the counts after
+applying grades, 6 queries whatever the number of students (6.2 ms cold for one student's 13 grades,
+8.1 ms for the group's 290; 2.5-4 ms warm), plus one write per line whose figures changed.
 
 ## The evaluation analyses (issue #917)
 

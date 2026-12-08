@@ -16,8 +16,9 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 4. [Seleccionar el grup](#seleccionar-el-grup)
 5. [Revisar i ajustar les qualificacions](#revisar-i-ajustar-les-qualificacions)
 6. [RA bloquejats i notes orientatives](#ra-bloquejats-i-notes-orientatives)
-7. [Aplicar els canvis](#aplicar-els-canvis)
-8. [Com es calcula la nota](#com-es-calcula-la-nota)
+7. [Dades per a l'acta de la junta d'avaluació](#dades-per-a-lacta-de-la-junta-davaluació)
+8. [Aplicar els canvis](#aplicar-els-canvis)
+9. [Com es calcula la nota](#com-es-calcula-la-nota)
 
 ---
 
@@ -39,6 +40,9 @@ La vista mostra **un alumne cada vegada** (foto i nom a la part superior) amb **
 - **Columnes de RA:** **RA 1, RA 2… per posició**. Com que cada assignatura té els seus propis resultats d'aprenentatge, les columnes són genèriques; passa el ratolí per sobre d'una cel·la per veure l'acrònim i el pes del RA. Les cel·les **ombrejades amb ratlles** corresponen a assignatures que **no tenen aquell RA** i no es poden editar.
 - **Empresa:** nota de pràctiques en empresa (part externa), quan l'assignatura en té.
 - **Centre**, **Final** i **Comentaris:** les columnes de resum de la nota del mòdul, igual que a la vista de professors (vegeu [Com es calcula la nota](#com-es-calcula-la-nota)).
+- **Comentaris:** el comentari de cada professor sobre l'alumne en aquella assignatura. Ocupa fins a la dreta de la vista; si el text és llarg, la lletra es fa més petita perquè hi càpiga, i en passar-hi el ratolí per sobre es mostra sencer. Fes-hi clic per editar-lo.
+
+Si la finestra és petita, la vista es desplaça sencera cap avall (la barra amb **Aplica els canvis** es queda sempre a dalt).
 
 ![Vista d'un alumne amb totes les seves assignatures](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
@@ -96,6 +100,23 @@ Igual que a la vista de professors:
 - **RA bloquejats:** un RA **ja aprovat amb una nota definitiva en una avaluació anterior** apareix en **verd amb un cadenat** i no es pot modificar.
 - **Nota del mòdul orientativa:** mentre quedin RA per avaluar o amb nota orientativa, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`); canviarà quan s'informin els RA que falten. La nota final només apareix quan tots els RA estan avaluats, i porta el mateix asterisc mentre algun tingui nota orientativa.
 - **Nota d'un RA orientativa:** es marca per **columna sencera** (tots els alumnes del RA o cap), des de la graella de la sessió de la matèria. L'alumne la veu amb l'asterisc al portal.
+
+---
+
+## Dades per a l'acta de la junta d'avaluació
+
+Quan l'avaluació arriba a la **Junta d'avaluació**, sota les assignatures de l'alumne apareix el bloc **Dades per a l'acta de la junta d'avaluació**. Hi omples la fila de l'alumne a l'acta de la junta sense sortir d'aquesta vista: el que escrius aquí és el mateix que surt a l'acta (vegeu [Acta de la junta d'avaluació](board-minute.md)).
+
+![Les dades de l'alumne per a l'acta de la junta](../../assets/tutors/JuntaAvaluacio-tutors-04.png)
+
+- **(1)** **RA avaluats**, **RA aprovats** i **RA aprovats (%)**: el resum de l'alumne a partir de les notes de l'avaluació de tots els mòduls. S'actualitza quan apliques els canvis de notes.
+- **(2)** **Té feina (fora dels estudis)**: marca-la si l'alumne té una feina fora dels estudis (no té res a veure amb com treballa a classe). A partir de la 2a avaluació hi ha també la **Decisió de la junta** (només amb les opcions d'aquella avaluació) i **Abandona**.
+- **(3)** **Comentaris de l'equip docent**: interns, queden a l'acta de la junta; l'alumne i la família no els veuen mai.
+- **(4)** **Comentari del tutor per a la família**: es mostra a l'alumne i a la família al portal i al PDF de notes quan es publiquen les notes de l'avaluació.
+
+Aquestes dades es desen juntament amb les notes en prémer **Aplica els canvis**. Si algú les ha canviat a l'acta mentre les tenies obertes, se t'avisa igual que amb les notes.
+
+> Les pots editar mentre l'acta no estigui aprovada. Si l'acta ja està aprovada, el bloc es mostra només per llegir. Abans que l'avaluació arribi a la junta, en lloc del bloc veus l'avís **«Les dades de la junta de l'alumne (resum de RA, feina, decisió i comentaris) es podran omplir aquí quan l'avaluació arribi a la junta.»**
 
 ---
 

@@ -24,6 +24,10 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             trigger: ".o_grade_tutor_name:contains('Alpha')",
             content: "First student (sorted by lastname) is shown",
         },
+        {
+            trigger: ".o_grade_tutor_board_hint",
+            content: "Issue #898: no board yet, so no comments: the view says where they will be",
+        },
         editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
         {
             trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
@@ -69,6 +73,89 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
         {
             trigger: ".o_grade_matrix_toolbar button:disabled",
             content: "Applied",
+        },
+    ],
+});
+
+// Issue #898: once the evaluation is in the board, the student's two comments of the board minute are
+// written below the grid and applied with the grades.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    steps: () => [
+        {
+            trigger: ".o_grade_tutor_name:contains('Alpha')",
+            content: "The first student is shown",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_tutor_notes",
+            content: "The teacher's comment is typed on click",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child input.o_grade_tutor_notes_edit",
+            content: "Type it",
+            run: "edit Teacher note from the tour",
+        },
+        {
+            trigger: ".o_grade_tutor_board_summary:has(strong:contains('-'))",
+            content: "The outcomes summary of the student: evaluated, passed and the rate",
+        },
+        {
+            trigger: ".o_grade_tutor_board input[name='works']:not(:disabled)",
+            content: "Tick that the student has a job",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor_board select[name='decision']:not(:disabled)",
+            content: "The 2nd evaluation's forecast",
+            run: "select repeat_risk",
+        },
+        {
+            trigger: ".o_grade_tutor_board input[name='dropout']:not(:disabled)",
+            content: "Tick that the student drops out",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor_board textarea[name='comments']:not([readonly])",
+            content: "Type the teaching team's comment",
+            run: "edit Team comment from the tour",
+        },
+        {
+            trigger: ".o_grade_tutor_board textarea[name='family_comment']:not([readonly])",
+            content: "Type the comment for the family",
+            run: "edit Family comment from the tour",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply the changes",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied and reloaded",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_tutor_notes[data-tooltip='Teacher note from the tour'] .o_grade_tutor_notes_text:contains('Teacher note from the tour')",
+            content: "The comment is shown wrapped in the row, whole in its tooltip",
+        },
+        {
+            trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)",
+            content: "Page to the second student",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor_name:contains('Beta')",
+            content: "Second student shown",
+        },
+        {
+            trigger: ".o_grade_tutor_board textarea[name='comments']",
+            content: "The second student's boxes are their own (empty)",
+            run() {
+                if (this.anchor.value) {
+                    throw new Error(`Expected an empty comment, got "${this.anchor.value}"`);
+                }
+            },
         },
     ],
 });

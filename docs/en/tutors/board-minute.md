@@ -40,13 +40,14 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 
    ![The group's difficulties in the minute](../../assets/tutors/acta-junta-01-dificultats.png)
 
-2. In **Students**, tick **Works** for the students who work (the statistics count them) and write:
+2. In **Students**, tick **Has a job** for the students who have a job outside their studies (the statistics count them) and write:
    - **Teaching team's comments**: what the board says about the student. They stay in the minute and are never shown to the student or the family.
    - **Tutor's comment for the family**: your general comment for the student and the family.
+   You can also fill in each student's line from **Evaluation for tutors**, while you review their grades (see [Evaluation board](junta-avaluacio.md#data-for-the-evaluation-board-minute)).
 3. If grades changed during the board, press **Update the outcomes from the grades**.
 4. Add the agreements and the follow-up of earlier ones, as in any minute, and press **Send for approval**.
 
-The minute's PDF includes everything recorded for each student: outcomes, **Works**, both comments and, from the 2nd evaluation on, the board's decision and **Drops out**.
+The minute's PDF includes everything recorded for each student: outcomes, **Has a job**, both comments and, from the 2nd evaluation on, the board's decision and **Drops out**.
 
 ---
 

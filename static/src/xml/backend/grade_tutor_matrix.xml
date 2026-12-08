@@ -68,16 +68,16 @@
                 </div>
 
                 <div class="o_grade_tutor_scroll" t-if="currentStudent">
-                    <table class="table table-sm table-bordered mb-0">
+                    <table class="table table-sm table-bordered mb-0" t-att-style="tableStyle()">
                         <colgroup>
                             <col t-att-style="subjectColStyle()"/>
                             <t t-foreach="columns" t-as="col" t-key="col.id">
                                 <col style="width:54px"/>
                             </t>
-                            <col style="width:56px"/>
+                            <col t-if="canOverride" style="width:56px"/>
                             <col style="width:50px"/>
                             <col style="width:50px"/>
-                            <col style="width:150px"/>
+                            <col/>
                         </colgroup>
                         <thead>
                             <tr>
@@ -131,16 +131,86 @@
                                     <span t-else="" t-esc="internalScore(row)"/>
                                 </td>
                                 <td class="text-center" t-att-class="finalCellClass(row)" t-att-title="provisionalTitle(row)"><span t-esc="finalScore(row)"/></td>
-                                <td class="o_grade_matrix_notes">
-                                    <input type="text"
-                                           class="o_grade_matrix_notesinput"
+                                <!-- The teacher's comment: wrapped to fit the row, whole in a tooltip, typed on click. -->
+                                <td class="o_grade_matrix_notes o_grade_tutor_notes"
+                                    t-att-data-tooltip="notesEdit.id !== row.subjectLineId and notesValue(row) or false"
+                                    t-on-click="() => this.startNotesEdit(row)">
+                                    <input t-if="notesEdit.id === row.subjectLineId" type="text"
+                                           class="o_grade_matrix_notesinput o_grade_tutor_notes_edit"
                                            t-att-value="notesValue(row)"
                                            t-on-change="(ev) => this.onNotesChange(row, ev)"
+                                           t-on-blur="() => this.endNotesEdit(row)"
                                            t-on-keydown="(ev) => this.onSubjectInputKeydown(ev, row, 'notes')"/>
+                                    <div t-else="" class="o_grade_tutor_notes_text" t-esc="notesValue(row)"/>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Issue #898: the student's line of the evaluation board minute. -->
+                <div class="o_grade_tutor_board" t-if="currentStudent">
+                    <t t-set="board" t-value="currentStudent.board"/>
+                    <t t-if="board">
+                        <h5 class="o_grade_tutor_board_title">Data for the evaluation board minute</h5>
+                        <div class="o_grade_tutor_board_box o_grade_tutor_board_line">
+                            <div class="o_grade_tutor_board_summary" title="From the round's grades of every module, updated when grades are applied.">
+                                <span>Outcomes evaluated: <strong t-esc="board.evaluated"/></span>
+                                <span>Outcomes passed: <strong t-esc="board.passed"/></span>
+                                <span>Outcomes passed (%): <strong t-esc="boardRate(board)"/></span>
+                            </div>
+                            <div class="o_grade_tutor_board_marks">
+                                <label class="o_grade_tutor_board_check" title="The student has a job outside their studies (it is not about how they work in class).">
+                                    <input type="checkbox" name="works" t-att-checked="boardValue('works')"
+                                           t-att-disabled="!board.canEdit"
+                                           t-on-change="(ev) => this.onBoardInput('works', ev)"/>
+                                    <span>Has a job <span class="text-muted">(outside their studies)</span></span>
+                                </label>
+                                <t t-if="board.decisions.length">
+                                    <label class="o_grade_tutor_board_decision">
+                                        <span class="fw-bold">Board decision</span>
+                                        <select name="decision" class="form-select form-select-sm" t-att-disabled="!board.canEdit"
+                                                t-on-change="(ev) => this.onBoardInput('decision', ev)"
+                                                t-on-keydown="(ev) => ev.stopPropagation()">
+                                            <option value="" t-att-selected="!boardValue('decision')"/>
+                                            <option t-foreach="board.decisions" t-as="decision" t-key="decision.key"
+                                                    t-att-value="decision.key" t-att-selected="boardValue('decision') === decision.key"
+                                                    t-esc="decision.label"/>
+                                        </select>
+                                    </label>
+                                    <label class="o_grade_tutor_board_check" title="The tutor knows the student is leaving the studies. The student still gets an enrollment proposal; the withdrawal is processed as usual.">
+                                        <input type="checkbox" name="dropout" t-att-checked="boardValue('dropout')"
+                                               t-att-disabled="!board.canEdit"
+                                               t-on-change="(ev) => this.onBoardInput('dropout', ev)"/>
+                                        <span>Drops out</span>
+                                    </label>
+                                </t>
+                            </div>
+                        </div>
+                        <div class="o_grade_tutor_board_fields">
+                            <div class="o_grade_tutor_board_box o_grade_tutor_board_field">
+                                <label class="fw-bold" for="o_grade_tutor_board_comments">Teaching team's comments</label>
+                                <div class="text-muted small">Internal: they stay in the board minute, the student and the family never see them.</div>
+                                <textarea id="o_grade_tutor_board_comments" name="comments" class="form-control" rows="4"
+                                          t-att-value="boardValue('comments')"
+                                          t-att-readonly="!board.canEdit"
+                                          t-on-input="(ev) => this.onBoardInput('comments', ev)"
+                                          t-on-keydown="(ev) => ev.stopPropagation()"/>
+                            </div>
+                            <div class="o_grade_tutor_board_box o_grade_tutor_board_field">
+                                <label class="fw-bold" for="o_grade_tutor_board_family">Tutor's comment for the family</label>
+                                <div class="text-muted small">Shown to the student and the family in the portal and the grades' PDF once the round's grades are published.</div>
+                                <textarea id="o_grade_tutor_board_family" name="family_comment" class="form-control" rows="4"
+                                          t-att-value="boardValue('family_comment')"
+                                          t-att-readonly="!board.canEditFamily"
+                                          t-on-input="(ev) => this.onBoardInput('family_comment', ev)"
+                                          t-on-keydown="(ev) => ev.stopPropagation()"/>
+                            </div>
+                        </div>
+                    </t>
+                    <div t-elif="!data.hasBoard" class="o_grade_tutor_board_hint text-muted">
+                        <i class="fa fa-info-circle me-1"/>The student's board data (outcomes summary, job, decision and comments) can be filled in here once the evaluation reaches the board.
+                    </div>
                 </div>
             </t>
         </div>

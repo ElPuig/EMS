@@ -199,6 +199,104 @@ class TestMinuteBoard(TransactionCase):
         self.assertTrue(Lines.with_user(self.tutor_user).search([('minute_id', '=', minute.id)]))
         self.assertFalse(Lines.with_user(self.other_teacher_user).search([('minute_id', '=', minute.id)]))
 
+    # --- Issue #898: the two comments written from the tutors' evaluation view ----------------------
+
+    def _student_line(self, minute):
+        return minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
+
+    def _apply(self, user, board_vals, loaded=None, outcome_vals=None):
+        return self.env['ems.grade_session'].with_user(user).apply_grade_changes(
+            outcome_vals or {}, {}, {}, loaded, board_vals=board_vals)
+
+    def test_tutor_view_writes_the_board_comments_with_the_grades(self):
+        minute = self._to_board()
+        line = self._student_line(minute)
+        seen = line.with_user(self.tutor_user)
+        self.assertEqual((seen.can_edit_line, seen.can_edit_family_comment), (True, True))
+        result = self._apply(self.tutor_user, {str(line.id): {'comments': 'Team', 'family_comment': 'Family'}},
+                             loaded={'board': {str(line.id): {'comments': '', 'family_comment': ''}}},
+                             outcome_vals={str(self.line2.id): {'score': 6, 'is_scored': True, 'is_pdac': False}})
+        self.assertIs(result, True)
+        self.assertEqual((line.comments, line.family_comment), ('Team', 'Family'))
+        self.assertEqual(self.line2.score, 6)
+        # Emptying a box empties the comment.
+        self._apply(self.tutor_user, {str(line.id): {'family_comment': ''}})
+        self.assertFalse(line.family_comment)
+        # Only what the tutor types: the outcome counts come from the grades.
+        self._apply(self.tutor_user, {str(line.id): {'comments': 'Again', 'passed_count': 99}})
+        self.assertEqual(line.comments, 'Again')
+        self.assertNotEqual(line.passed_count, 99)
+
+    def test_tutor_view_reports_a_comment_changed_in_the_minute_meanwhile(self):
+        minute = self._to_board()
+        line = self._student_line(minute)
+        line.with_user(self.tutor_user).comments = 'Written in the minute'
+        loaded = {'board': {str(line.id): {'comments': '', 'family_comment': ''}}}
+        result = self._apply(self.tutor_user, {str(line.id): {'comments': 'From the view'}}, loaded=loaded,
+                             outcome_vals={str(self.line2.id): {'score': 6, 'is_scored': True, 'is_pdac': False}})
+        self.assertEqual([(conflict['theirs'], conflict['yours']) for conflict in result['conflicts']],
+                         [('Written in the minute', 'From the view')])
+        # Nothing written, the grade either.
+        self.assertEqual(line.comments, 'Written in the minute')
+        self.assertFalse(self.line2.is_scored)
+        # Overwriting (no `loaded`) writes it; the same text typed in both places is no conflict.
+        self._apply(self.tutor_user, {str(line.id): {'comments': 'From the view'}})
+        self.assertEqual(line.comments, 'From the view')
+        line.with_user(self.tutor_user).family_comment = 'Same'
+        self.assertIs(self._apply(self.tutor_user, {str(line.id): {'family_comment': 'Same'}},
+                                  loaded={'board': {str(line.id): {'family_comment': ''}}}), True)
+
+    def test_tutor_view_writes_the_job_and_reports_their_conflicts(self):
+        minute = self._to_board()
+        line = self._student_line(minute)
+        self.assertIs(self._apply(self.tutor_user, {str(line.id): {'works': True}},
+                                  loaded={'board': {str(line.id): {'works': False}}}), True)
+        self.assertTrue(line.works)
+        # Unticked meanwhile in the minute: reported in words, nothing written.
+        line.with_user(self.tutor_user).works = False
+        result = self._apply(self.tutor_user, {str(line.id): {'works': True, 'comments': 'Mine'}},
+                             loaded={'board': {str(line.id): {'works': True, 'comments': ''}}})
+        no, yes = line._ems_value_text('works', False), line._ems_value_text('works', True)
+        self.assertEqual([(conflict['theirs'], conflict['yours']) for conflict in result['conflicts']], [(no, yes)])
+        self.assertFalse(line.comments)
+
+    def test_grades_applied_update_the_outcome_counts_of_the_open_minute(self):
+        """Issue #898: the summary the tutors' view shows follows the grades applied from any grid;
+        nothing else of the line changes, and an approved minute keeps its figures."""
+        minute = self._to_board()
+        line = self._student_line(minute)
+        self.assertEqual((line.passed_count, line.evaluated_count), (0, 1))
+        line.with_user(self.tutor_user).comments = 'Kept'
+        self._apply(self.tutor_user, {}, outcome_vals={str(self.line2.id): {'score': 7, 'is_scored': True, 'is_pdac': False}})
+        self.assertEqual((line.passed_count, line.evaluated_count, line.comments), (1, 2, 'Kept'))
+        minute.sudo().state = 'approved'
+        self._apply(self.tutor_user, {}, outcome_vals={str(self.line1.id): {'score': 8, 'is_scored': True, 'is_pdac': False}})
+        self.assertEqual((line.passed_count, line.evaluated_count), (1, 2))
+
+    def test_tutor_view_comments_follow_the_minute_rights(self):
+        """Read only for whoever only attends the board; the comment for the family not while the
+        evaluation is ready to publish (issue #921); nothing once the minute is approved."""
+        minute = self._to_board()
+        line = self._student_line(minute)
+        minute.sudo().attendee_ids = [(4, self.other_teacher_user.employee_id.id)]
+        attendee = line.with_user(self.other_teacher_user)
+        self.assertEqual((attendee.can_edit_line, attendee.can_edit_family_comment), (False, False))
+        with self.assertRaises(AccessError):
+            self._apply(self.other_teacher_user, {str(line.id): {'comments': 'Not mine to write'}})
+
+        self.grade_session.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.env.invalidate_all()
+        tutor = line.with_user(self.tutor_user)
+        self.assertEqual((tutor.can_edit_line, tutor.can_edit_family_comment), (True, False))
+        with self.assertRaises(UserError):
+            self._apply(self.tutor_user, {str(line.id): {'family_comment': 'Late'}})
+        self._apply(self.tutor_user, {str(line.id): {'comments': 'Still the tutor'}})
+        self.assertEqual(line.comments, 'Still the tutor')
+
+        minute.sudo().state = 'approved'
+        self.env.invalidate_all()
+        self.assertFalse(line.with_user(self.tutor_user).can_edit_line)
+
 
 class TestMinuteBoardDecisions(TransactionCase):
     """Issue #881: the board's decision per student (3rd evaluation and second sitting), the second
@@ -247,6 +345,21 @@ class TestMinuteBoardDecisions(TransactionCase):
         self._second_year()
         final.invalidate_recordset(['allowed_decisions'])
         self.assertEqual(final.allowed_decisions, 'promote,repeat')
+
+    def test_tutor_view_sets_the_decision_and_keeps_it(self):
+        """Issue #898: the decision and "Drops out" written from the tutors' view; grades applied
+        afterwards update the outcome counts but never replace the tutor's decision."""
+        session = self._session('3')
+        line = self._board_line(session)
+        Session = self.env['ems.grade_session'].with_user(self.tutor_user)
+        Session.apply_grade_changes({}, {}, {}, None, board_vals={str(line.id): {'decision': 'repeat', 'dropout': True}})
+        self.assertEqual((line.decision, line.dropout), ('repeat', True))
+        outcome = session.grade_outcome_line_ids.filtered(lambda grade: grade.student_id == self.student)[:1]
+        Session.apply_grade_changes({str(outcome.id): {'score': 9, 'is_scored': True, 'is_pdac': False}}, {}, {})
+        self.assertEqual((line.decision, line.evaluated_count), ('repeat', 1))
+        # The round's options hold here too.
+        with self.assertRaises(ValidationError):
+            Session.apply_grade_changes({}, {}, {}, None, board_vals={str(line.id): {'decision': 'repeat_risk'}})
 
     def test_a_decision_of_another_round_is_refused(self):
         with self.assertRaises(ValidationError):

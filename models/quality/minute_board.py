@@ -26,11 +26,11 @@ FORECASTS = ("repeat_risk", "next_course", "graduate_expected")
 DECISIONS = ("promote", "graduate", "repeat")
 
 
-# The four areas of the group's difficulties, as in the tutor's spreadsheet.
 # What the tutors' evaluation view writes on a student's line (issue #898): everything the tutor
 # types there, not the outcome counts, which come from the grades.
 TUTOR_VIEW_FIELDS = ("comments", "family_comment", "works", "decision", "dropout")
 
+# The four areas of the group's difficulties, as in the tutor's spreadsheet.
 DIFFICULTY_AREAS = [
     ("a", "A. Prior knowledge and basic competences"),
     ("b", "B. Expectations and interests"),

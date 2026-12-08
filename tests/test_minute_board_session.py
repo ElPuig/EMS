@@ -101,14 +101,13 @@ class TestMinuteBoardSession(TransactionCase):
         self.assertEqual(minute.state, 'to_approve')
 
     def test_a_minute_of_an_earlier_course_is_left_alone(self):
-        """The group keeps its minutes from one course to the next: only the minute created for the
-        evaluation being held follows it."""
+        """Only the current course's minute follows the evaluation (issue #947)."""
         old = self._to_board()
         self._move('open')
-        self.env.cr.execute("UPDATE ems_minute SET create_date = create_date - interval '1 year' WHERE id = %s", [old.id])
-        old.invalidate_recordset(['create_date'])
+        course = self.env['ems.minute']._ems_board_course()
+        old.sudo().course_id = self.env['ems.course'].search([('start', '<', course.start)], limit=1)
         new = self._to_board()
-        self.assertEqual(len(new), 1)
         self.assertNotEqual(new, old)
+        self.assertFalse(old.board_sessions_state)
         self._move('ready')
         self.assertEqual((old.state, new.state), ('draft', 'to_approve'))

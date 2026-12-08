@@ -307,7 +307,31 @@ class EmsMinute(models.Model):
     board_family_comment_frozen = fields.Boolean(string="Family comments frozen",
                                                  compute="_compute_board_family_comment_frozen")
 
-    @api.depends("group_id", "grade_round")
+    # --- the course a board minute belongs to (issue #947) -----------------------------------------
+
+    board_is_current = fields.Boolean(string="Of the current course", compute="_compute_board_is_current",
+                                      search="_search_board_is_current",
+                                      help="Whether the minute records an evaluation of the current course.")
+
+    @api.model
+    def _ems_board_course(self):
+        """The course whose evaluations are being held: the centre's current one, which the course
+        transition moves on, and not the calendar's (a September board before the transition is
+        still the old course's). The calendar's only while the centre has set none."""
+        return self.env.company.current_course_id or self.env["ems.course"].browse(
+            self._ems_vals_from_start(fields.Datetime.now()).get("course_id"))
+
+    @api.depends("course_id")
+    def _compute_board_is_current(self):
+        course = self._ems_board_course()
+        for minute in self:
+            minute.board_is_current = minute.course_id == course
+
+    def _search_board_is_current(self, operator, value):
+        positive = (operator == "=") == bool(value)
+        return [("course_id", "=" if positive else "!=", self._ems_board_course().id)]
+
+    @api.depends("group_id", "grade_round", "course_id")
     @api.depends_context("uid")
     def _compute_board_family_comment_frozen(self):
         """One search for the whole batch. sudo: the minute's writer need not read every session."""
@@ -317,7 +341,7 @@ class EmsMinute(models.Model):
             frozen = {(group.id, grade_round) for group, grade_round in Session.sudo()._read_group(
                 [("group_id", "in", self.group_id.ids), ("state", "=", "ready")], groupby=["group_id", "round"])}
         for minute in self:
-            minute.board_family_comment_frozen = (minute.group_id.id, minute.grade_round) in frozen
+            minute.board_family_comment_frozen = minute.board_is_current and (minute.group_id.id, minute.grade_round) in frozen
 
     @api.depends("board_student_ids.works")
     def _compute_board_working_count(self):
@@ -362,13 +386,15 @@ class EmsMinute(models.Model):
             "objectives": defaults[area].objectives if area in defaults else False,
         }) for area, _label in DIFFICULTY_AREAS]
         for group, grade_round in {(session.group_id, session.round) for session in sessions}:
-            if sessions.filtered(lambda session: (session.group_id, session.round) == (group, grade_round))._ems_board_minutes():
+            if Minute.search_count([("type_id", "=", board_type.id), ("group_id", "=", group.id),
+                                    ("grade_round", "=", grade_round), ("board_is_current", "=", True)]):
                 continue
             tutor = group.tutor_id
             minute = Minute.create({
                 "type_id": board_type.id,
                 "group_id": group.id,
                 "grade_round": grade_round,
+                "course_id": self._ems_board_course().id,
                 "redactor_employee_id": tutor.id or False,
                 "board_difficulty_ids": difficulties,
             })
@@ -472,7 +498,8 @@ class EmsMinute(models.Model):
         can change during the board). Two searches for the whole minute. Only whoever writes the
         minute, even when no count changes."""
         self.check_access("write")
-        for minute in self:
+        # An earlier course's minute keeps its figures: today's grades are another course's.
+        for minute in self.filtered("board_is_current"):
             if not minute.board_student_ids or not minute.grade_round:
                 continue
             minute.board_student_ids._ems_count_outcomes()
@@ -486,10 +513,11 @@ class EmsMinute(models.Model):
         today = self.env["ems.datetime_utils"].get_local_today()
         previous = self.sudo().search([
             ("type_id", "=", self.type_id.id), ("group_id", "=", self.group_id.id),
-            ("grade_round", "<", self.grade_round), ("date", "!=", False)], order="grade_round desc", limit=1)
+            ("grade_round", "<", self.grade_round), ("date", "!=", False), ("course_id", "=", self.course_id.id)],
+            order="grade_round desc", limit=1)
         if previous:
             return previous.date, today
-        course = self.env.company.current_course_id
+        course = self.course_id
         start = date(course.start, 9, 1) if course and course.start else date(today.year if today.month >= 9 else today.year - 1, 9, 1)
         return start, today
 
@@ -544,6 +572,12 @@ class EmsMinute(models.Model):
                                         done=minute.state in ("to_approve", "approved"))
 
     def write(self, vals):
+        boards = self.filtered("grade_round") if vals.get("start_datetime") and "course_id" not in vals else self.browse()
+        if boards:
+            # The date would move the minute to the calendar's course (issue #947): it keeps its own.
+            for course, minutes in boards.grouped("course_id").items():
+                minutes.write(dict(vals, course_id=course.id))
+            return (self - boards).write(vals) if self - boards else True
         result = super().write(vals)
         if {"state", "redactor_employee_id"} & set(vals):
             self.filtered("grade_round")._ems_sync_board_task()
@@ -554,19 +588,12 @@ class EmsGradeSession(models.Model):
     _inherit = "ems.grade_session"
 
     def _ems_board_minutes(self, domain=()):
-        """The board minutes of these sessions' evaluations matching `domain`. A group keeps its
-        minutes from one course to the next, while its sessions are new each course: only a minute
-        created after the evaluation's first session is its own (issue #949). Two queries."""
-        if not self:
-            return self.env["ems.minute"]
-        since = {(group.id, grade_round): created for group, grade_round, created in self.sudo()._read_group(
-            [("group_id", "in", self.group_id.ids), ("round", "in", self.mapped("round"))],
-            groupby=["group_id", "round"], aggregates=["create_date:min"])}
+        """The board minutes of these sessions' evaluations matching `domain`. One search."""
         evaluations = {(session.group_id.id, session.round) for session in self}
         minutes = self.env["ems.minute"].sudo().search([
-            ("group_id", "in", self.group_id.ids), ("grade_round", "in", self.mapped("round")), *domain])
-        return minutes.filtered(lambda minute: (minute.group_id.id, minute.grade_round) in evaluations
-                                and minute.create_date >= since[(minute.group_id.id, minute.grade_round)])
+            ("group_id", "in", self.group_id.ids), ("grade_round", "in", self.mapped("round")),
+            ("board_is_current", "=", True), *domain])
+        return minutes.filtered(lambda minute: (minute.group_id.id, minute.grade_round) in evaluations)
 
     def _ems_uses(self):
         # A board minute would be left behind: the evaluation has already been to the board.
@@ -598,7 +625,7 @@ class EmsGradeSession(models.Model):
             lines.sudo().search([
                 ("student_id", "in", graded.student_id.ids),
                 ("minute_id.grade_round", "in", list(set(graded.grade_session_id.mapped("round")))),
-                ("minute_id.state", "!=", "approved"),
+                ("minute_id.state", "!=", "approved"), ("minute_id.board_is_current", "=", True),
             ])._ems_count_outcomes()
         return result
 
@@ -613,9 +640,10 @@ class ResPartner(models.Model):
     _inherit = "res.partner"
 
     def _ems_portal_board_comments(self):
-        """{round: the tutor's comment for the family} from the evaluation board minutes (issue
-        #880), for the rounds the portal shows. sudo, scoped to this student."""
+        """{round: the tutor's comment for the family} from this course's evaluation board minutes
+        (issue #880), for the rounds the portal shows. sudo, scoped to this student."""
         self.ensure_one()
         lines = self.env["ems.minute.board.student"].sudo().search([
-            ("student_id", "=", self.id), ("family_comment", "!=", False), ("minute_id.grade_round", "!=", False)])
+            ("student_id", "=", self.id), ("family_comment", "!=", False), ("minute_id.grade_round", "!=", False),
+            ("minute_id.board_is_current", "=", True)])
         return {line.minute_id.grade_round: line.family_comment for line in lines}

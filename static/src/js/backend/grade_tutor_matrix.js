@@ -228,6 +228,8 @@ export class GradeTutorMatrix extends Component {
                 [
                     ["minute_id.group_id", "=", this.state.groupId],
                     ["minute_id.grade_round", "=", this.data.round],
+                    // The group keeps its minutes of earlier courses (issue #947).
+                    ["minute_id.board_is_current", "=", true],
                     ["student_id", "in", studentIds],
                 ],
                 [

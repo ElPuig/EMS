@@ -60478,3 +60478,13 @@ msgstr "Las actas de junta de estos grupos se aprueban y se envían por correo a
 #: model:ir.model.fields,help:ems.field_ems_minute__board_sessions_state
 msgid "The least advanced state of the evaluation's grade sessions."
 msgstr "El estado menos avanzado de las sesiones de notas de la evaluación."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_is_current
+msgid "Of the current course"
+msgstr "Del curso actual"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__board_is_current
+msgid "Whether the minute records an evaluation of the current course."
+msgstr "Si el acta recoge una evaluación del curso actual."

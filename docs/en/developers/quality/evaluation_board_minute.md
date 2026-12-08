@@ -209,6 +209,18 @@ they do not write the minute; the copy then says what is pending. Refreshing the
 own read-only lines, never what the tutor writes. A minute created before this feature gets its copy
 the first time an analysis of its group is saved or it is sent, so no migration is needed.
 
+## The course a board minute belongs to (issue #947)
+
+A group keeps its minutes from one course to the next, while its grade sessions are new each course.
+A board minute belongs to the centre's current course at the moment it is created
+(`_ems_board_course`; the calendar's only while the centre has set none) and keeps it whatever date
+the meeting is moved to: a September board held before the course transition is still the old
+course's. `board_is_current` (non-stored, searchable) is what every search of an evaluation's minute
+uses: creating it, the sessions' own lookups (`_ems_board_minutes`, `_ems_board_sessions`), the
+tutors' view, the comments for the family on the portal and the grades' PDF, the outcome counts and
+the term of the statistics. An earlier course's minute has no sessions: nothing recounts, freezes or
+asks for analyses on it.
+
 ## The board session and the minute following the evaluation (issue #949)
 
 `models/quality/minute_board_session.py`, `static/src/js/backend/board_stepper.js`.
@@ -252,10 +264,6 @@ with a room, whose reservation would grow) and writes the sessions with sudo, af
 
 Board minutes give no "Approve the minute" task, and while the evaluation is open or in the board the
 minute offers neither "Send for approval" nor "Send anyway" (`board_sessions_state`).
-
-**Which minute is an evaluation's:** a group keeps its minutes from one course to the next, while its
-sessions are new each course, so `_ems_board_minutes()` only returns a minute created after the
-evaluation's first session.
 
 Cost (estimated: the development database has no grade sessions): opening the tutors' view adds one
 RPC of a constant handful of queries (sessions of one group and round, their minute, its state),

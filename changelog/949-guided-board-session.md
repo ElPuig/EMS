@@ -9,8 +9,3 @@
 ## The board minute follows the evaluation:
 - Ready to publish sends the minute for approval and emails its draft to everybody convened; publishing the grades approves it (by whoever publishes) and emails it. Going back a step takes the minute back, with no email.
 - While the board is open the minute no longer offers "Send for approval", and board minutes give no approval task.
-
-# Fixes:
-
-## Evaluation board minutes across courses:
-- A group's minute of an earlier course no longer stops the new course's minute from being created, nor follows the new evaluation.

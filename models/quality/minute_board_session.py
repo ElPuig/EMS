@@ -23,7 +23,7 @@ class EmsMinute(models.Model):
         string="Evaluation state", selection=grade_state_selection, compute="_compute_board_sessions_state",
         help="The least advanced state of the evaluation's grade sessions.")
 
-    @api.depends("group_id", "grade_round")
+    @api.depends("group_id", "grade_round", "course_id")
     def _compute_board_sessions_state(self):
         """One grouped query for the whole batch. sudo: the minute's writer need not read every
         session."""
@@ -36,7 +36,8 @@ class EmsMinute(models.Model):
                 key = (group.id, grade_round)
                 states[key] = min(states.get(key, state), state, key=STATE_ORDER.index)
         for minute in self:
-            minute.board_sessions_state = states.get((minute.group_id.id, minute.grade_round), False)
+            # An earlier course's minute has no sessions left (issue #947).
+            minute.board_sessions_state = minute.board_is_current and states.get((minute.group_id.id, minute.grade_round), False)
 
     # --- the session, from the tutors' view -------------------------------------------------------
 

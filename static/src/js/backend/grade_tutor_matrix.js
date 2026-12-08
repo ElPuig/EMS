@@ -13,6 +13,9 @@ import {
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 
+// What the tutor types on the student's line of the board minute (issue #898).
+const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropout"];
+
 
 // Client action for the tutor's evaluation view: it aggregates the editable (open/board) grade sessions
 // of the tutor's students (issue #878: the students the tutor follows, in whichever group each subject
@@ -23,8 +26,9 @@ import { applyGradeChanges } from "./grade_apply";
 // to a LOCAL BUFFER; "Apply changes" writes it to the records via the ORM and the model recomputes
 // everything (the single source of truth). Single-cell editing only (no block paste): navigate with the
 // arrows / Enter / Tab, edit in place, clear with Delete. Once the evaluation is in the board, the
-// student's two comments of the board minute (issue #898: the teaching team's and the one for the
-// family) are edited below the grid, buffered and applied with the grades.
+// student's line of the board minute (issue #898: the outcomes summary, whether they have a job, the
+// decision, whether they drop out and the two comments) is edited below the grid, buffered and
+// applied with the grades.
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
     static props = { "*": true };
@@ -159,15 +163,17 @@ export class GradeTutorMatrix extends Component {
             "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
             "is_not_sat",
         ];
-        const [allSubjectLines, roundInfo] = await Promise.all([
+        const [allSubjectLines, roundInfo, boardInfo] = await Promise.all([
             this.orm.searchRead(
                 "ems.grade_subject_line",
                 [["student_id.tutor_id.user_id", "=", user.userId], ["session_state", "in", ["open", "board"]]],
                 subjectFields
             ),
             this.orm.call("ems.grade_session", "fields_get", [["round"]], { attributes: ["selection"] }),
+            this.orm.call("ems.minute.board.student", "fields_get", [["decision"]], { attributes: ["selection"] }),
         ]);
         this._roundLabels = Object.fromEntries(roundInfo.round.selection);
+        this._decisionLabels = Object.fromEntries(boardInfo.decision.selection);
         if (!allSubjectLines.length) {
             this.data.students = [];
             this.data.groups = [];
@@ -218,16 +224,29 @@ export class GradeTutorMatrix extends Component {
                     ["minute_id.grade_round", "=", this.data.round],
                     ["student_id", "in", studentIds],
                 ],
-                ["student_id", "comments", "family_comment", "can_edit_comments", "can_edit_family_comment"]
+                [
+                    "student_id", ...BOARD_FIELDS, "allowed_decisions", "passed_count", "evaluated_count",
+                    "can_edit_line", "can_edit_family_comment",
+                ]
             ),
         ]);
         const boardBuf = {}, boardRaw = {}, boardByStudent = {};
         for (const bl of boardLines) {
-            const v = { comments: bl.comments || "", family_comment: bl.family_comment || "" };
+            const v = {
+                comments: bl.comments || "", family_comment: bl.family_comment || "",
+                works: bl.works, decision: bl.decision || false, dropout: bl.dropout,
+            };
             boardBuf[bl.id] = { ...v };
             boardRaw[bl.id] = { ...v };
             boardByStudent[bl.student_id[0]] = {
-                id: bl.id, canEdit: bl.can_edit_comments, canEditFamily: bl.can_edit_family_comment,
+                id: bl.id,
+                canEdit: bl.can_edit_line,
+                canEditFamily: bl.can_edit_family_comment,
+                // The round's decisions for this student (none in the 1st evaluation: no decision nor dropout then).
+                decisions: (bl.allowed_decisions || "").split(",").filter(Boolean)
+                    .map((key) => ({ key, label: this._decisionLabels[key] || key })),
+                passed: bl.passed_count,
+                evaluated: bl.evaluated_count,
             };
         }
 
@@ -713,14 +732,20 @@ export class GradeTutorMatrix extends Component {
         const board = this.currentStudent && this.currentStudent.board;
         const b = board && this.buffer.board[board.id];
         if (b) {
-            b[field] = ev.target.value;
+            b[field] = ev.target.type === "checkbox" ? ev.target.checked : ev.target.value || (field === "decision" ? false : "");
             this.dirty.value = true;
         }
     }
 
     boardValue(field) {
         const board = this.currentStudent && this.currentStudent.board;
-        return (board && this.buffer.board[board.id] && this.buffer.board[board.id][field]) || "";
+        const b = board && this.buffer.board[board.id];
+        return b ? b[field] : false;
+    }
+
+    // "passed / evaluated (rate)" of the student's outcomes in the round, as the minute has them.
+    boardRate(board) {
+        return board.evaluated ? `${Math.round((board.passed * 100) / board.evaluated)}%` : "-";
     }
 
     onSubjectInputKeydown(ev, row, field) {
@@ -1043,7 +1068,7 @@ export class GradeTutorMatrix extends Component {
         for (const [id, b] of Object.entries(this.buffer.board)) {
             const raw = this._boardRaw[id];
             const vals = {};
-            for (const field of ["comments", "family_comment"]) {
+            for (const field of BOARD_FIELDS) {
                 if (raw && b[field] !== raw[field]) {
                     vals[field] = b[field];
                 }

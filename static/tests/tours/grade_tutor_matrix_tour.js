@@ -98,6 +98,25 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments",
             run: "edit Teacher note from the tour",
         },
         {
+            trigger: ".o_grade_tutor_board_summary:has(strong:contains('-'))",
+            content: "The outcomes summary of the student: evaluated, passed and the rate",
+        },
+        {
+            trigger: ".o_grade_tutor_board input[name='works']:not(:disabled)",
+            content: "Tick that the student has a job",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor_board select[name='decision']:not(:disabled)",
+            content: "The 2nd evaluation's forecast",
+            run: "select repeat_risk",
+        },
+        {
+            trigger: ".o_grade_tutor_board input[name='dropout']:not(:disabled)",
+            content: "Tick that the student drops out",
+            run: "click",
+        },
+        {
             trigger: ".o_grade_tutor_board textarea[name='comments']:not([readonly])",
             content: "Type the teaching team's comment",
             run: "edit Team comment from the tour",

@@ -353,6 +353,36 @@
     margin-bottom: 6px;
 }
 
+.o_grade_tutor_board_line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 10px;
+}
+
+.o_grade_tutor_board_summary,
+.o_grade_tutor_board_marks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+}
+
+.o_grade_tutor_board_check,
+.o_grade_tutor_board_decision {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.o_grade_tutor_board_decision select {
+    width: auto;
+    min-width: 180px;
+}
+
 .o_grade_tutor_board_fields {
     display: flex;
     flex-wrap: wrap;

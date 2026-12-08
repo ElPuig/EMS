@@ -230,7 +230,7 @@
                                         <tr><td>Withdrawals (students and reasons)</td><td style="white-space: pre-line;" t-out="doc.board_withdrawals or '-'"/></tr>
                                         <tr><td>Students missing more than 25% of the hours</td><td t-out="doc.board_absence_count"/></tr>
                                         <tr><td>Students with unjustified absences above 5% of the hours</td><td t-out="doc.board_unjustified_count"/></tr>
-                                        <tr><td>Students who work</td><td t-out="doc.board_working_count"/></tr>
+                                        <tr><td>Students with a job</td><td t-out="doc.board_working_count"/></tr>
                                         <tr><td>Outcomes passed / evaluated</td><td><t t-out="doc.board_outcomes_passed"/> / <t t-out="doc.board_outcomes_evaluated"/> (<t t-out="round(doc.board_outcomes_passed_rate * 100)"/> %)</td></tr>
                                     </tbody>
                                 </table>
@@ -240,7 +240,7 @@
                                 <h4>Students</h4>
                                 <table>
                                     <t t-set="with_decision" t-value="doc.grade_round in ('2', '3', '4')"/>
-                                    <thead><tr><th>Student</th><th>Outcomes passed</th><th>Outcomes evaluated</th><th>Works</th><th t-if="with_decision">Board decision</th><th t-if="with_decision">Drops out</th><th>Teaching team's comments</th><th>Tutor's comment for the family</th></tr></thead>
+                                    <thead><tr><th>Student</th><th>Outcomes passed</th><th>Outcomes evaluated</th><th>Has a job</th><th t-if="with_decision">Board decision</th><th t-if="with_decision">Drops out</th><th>Teaching team's comments</th><th>Tutor's comment for the family</th></tr></thead>
                                     <tbody>
                                         <tr t-foreach="doc.board_student_ids" t-as="board_student">
                                             <td t-out="board_student.student_id.name"/>

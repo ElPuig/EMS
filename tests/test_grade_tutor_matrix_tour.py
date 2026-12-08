@@ -91,14 +91,17 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.assertEqual((second.is_pdac, second.score), (True, 1))
 
     def test_grade_tutor_matrix_board_comments_tour(self):
-        """Issue #898: the board minute's two comments, written from the tutors' view."""
+        """Issue #898: the student's line of the board minute, written from the tutors' view (the 2nd
+        evaluation, which also has a decision and "Drops out")."""
         write_grade_analysis(self.grade_session)
+        self.grade_session.sudo().write({'round': '2'})
         self.grade_session.sudo().write({'state': 'board'})
-        minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
+        minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '2')])
         self.assertEqual(len(minute), 1)
         self.start_tour("/odoo", "ems_grade_tutor_matrix_board_comments", login="test_tutor_grade_tutor_matrix_tour")
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student_first)
         self.assertEqual((line.comments, line.family_comment), ('Team comment from the tour', 'Family comment from the tour'))
+        self.assertEqual((line.works, line.decision, line.dropout), (True, 'repeat_risk', True))
         self.assertFalse((minute.board_student_ids - line).filtered('comments'))
         notes = self.grade_session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student_first).notes
         self.assertEqual(notes, 'Teacher note from the tour')

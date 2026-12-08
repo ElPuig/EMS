@@ -191,8 +191,8 @@ answers a claim all use them. All of them have the same rights and share one ana
 
 Nothing somebody else wrote is overwritten without asking.
 
-- **Grades** (session matrix and tutors' view; in the tutors' view also the board minute's two
-  comments, issue #898): the client sends, with the changes, what each changed
+- **Grades** (session matrix and tutors' view; in the tutors' view also the student's line of the board
+  minute, issue #898): the client sends, with the changes, what each changed
   cell held when the screen was loaded (`loaded`). If a cell now holds something else,
   `apply_grade_changes()` saves nothing and returns `{"conflicts": [...]}`;
   `static/src/js/backend/grade_apply.js` shows them and either overwrites or keeps what was typed on
@@ -291,7 +291,7 @@ The portal table and the non-official PDF (`res.partner._ems_portal_grade_rounds
 | View | File | Notes |
 |------|------|-------|
 | List/Form | `views/planning_grading/grading/{list,form,search}.xml` | The sessions and each session's grade matrix (`grade_matrix` widget). The claims period is shown, read-only, only on published and finalised sessions (empty cells in the list otherwise); `allow_provisional` is not shown on the form (the matrix still reads it) and is an optional, hidden column of the list. Both are changed through "Modify evaluation". |
-| Tutors' view | OWL client action (`static/src/js/backend/grade_tutor_matrix.js`), backed by `apply_grade_changes` | One student at a time with every subject (the whole view scrolls vertically, the toolbar pinned; the subject column starts as wide as the group's longest subject name, measured with a canvas, up to half the window; the teachers' comment column fills the rest of the row, its text fitted to the row's height by shrinking the font, whole in a tooltip, typed on click) and, once the evaluation is in the board, the student's two comments of the board minute (issue #898, see [evaluation_board_minute.md](../quality/evaluation_board_minute.md)); covered by `static/tests/tours/grade_tutor_matrix_tour.js`. |
+| Tutors' view | OWL client action (`static/src/js/backend/grade_tutor_matrix.js`), backed by `apply_grade_changes` | One student at a time with every subject (the whole view scrolls vertically, the toolbar pinned; the subject column starts as wide as the group's longest subject name, measured with a canvas, up to half the window; the teachers' comment column fills the rest of the row, its text fitted to the row's height by shrinking the font, whole in a tooltip, typed on click) and, once the evaluation is in the board, the student's line of the board minute: outcomes summary, job, decision, drops out and the two comments (issue #898, see [evaluation_board_minute.md](../quality/evaluation_board_minute.md)); covered by `static/tests/tours/grade_tutor_matrix_tour.js`. |
 | Bulk creation/state wizards | `views/planning_grading/grading/wizard.xml` | See below. |
 
 ### `ems.grade_session_wizard` / `ems.grade_session_state_wizard`

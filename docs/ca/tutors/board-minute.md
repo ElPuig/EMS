@@ -40,13 +40,13 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 
    ![Les dificultats del grup a l'acta](../../assets/tutors/acta-junta-01-dificultats.png)
 
-2. A **Alumnat**, marca **Treballa** per als alumnes que treballen (les dades estadístiques els compten) i escriu:
+2. A **Alumnat**, marca **Té feina** per als alumnes que tenen una feina fora dels estudis (les dades estadístiques els compten) i escriu:
    - **Comentaris de l'equip docent**: el que diu la junta de l'alumne. Queden a l'acta i mai no es mostren a l'alumne ni a la família.
    - **Comentari del tutor per a la família**: el teu comentari general per a l'alumne i la família.
 3. Si les notes han canviat durant la junta, prem **Actualitza els RA a partir de les notes**.
 4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i prem **Enviar a aprovar**.
 
-El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Treballa**, els dos comentaris i, a partir de la 2a avaluació, la decisió de la junta i **Abandona**.
+El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Té feina**, els dos comentaris i, a partir de la 2a avaluació, la decisió de la junta i **Abandona**.
 
 ---
 

@@ -58581,9 +58581,7 @@ msgid "Drops out"
 msgstr "Abandona"
 
 #. module: ems
-#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__board_decision_info
-#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Evaluation board"
 msgstr "Junta de evaluación"
 
@@ -60355,3 +60353,9 @@ msgstr "RA aprobados:"
 #: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Outcomes passed (%):"
 msgstr "RA aprobados (%):"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Data for the evaluation board minute"
+msgstr "Datos para el acta de la junta de evaluación"

@@ -152,8 +152,8 @@
                 <div class="o_grade_tutor_board" t-if="currentStudent">
                     <t t-set="board" t-value="currentStudent.board"/>
                     <t t-if="board">
-                        <h5 class="o_grade_tutor_board_title">Evaluation board</h5>
-                        <div class="o_grade_tutor_board_line">
+                        <h5 class="o_grade_tutor_board_title">Data for the evaluation board minute</h5>
+                        <div class="o_grade_tutor_board_box o_grade_tutor_board_line">
                             <div class="o_grade_tutor_board_summary" title="From the round's grades of every module, updated when grades are applied.">
                                 <span>Outcomes evaluated: <strong t-esc="board.evaluated"/></span>
                                 <span>Outcomes passed: <strong t-esc="board.passed"/></span>
@@ -188,7 +188,7 @@
                             </div>
                         </div>
                         <div class="o_grade_tutor_board_fields">
-                            <div class="o_grade_tutor_board_field">
+                            <div class="o_grade_tutor_board_box o_grade_tutor_board_field">
                                 <label class="fw-bold" for="o_grade_tutor_board_comments">Teaching team's comments</label>
                                 <div class="text-muted small">Internal: they stay in the board minute, the student and the family never see them.</div>
                                 <textarea id="o_grade_tutor_board_comments" name="comments" class="form-control" rows="4"
@@ -197,7 +197,7 @@
                                           t-on-input="(ev) => this.onBoardInput('comments', ev)"
                                           t-on-keydown="(ev) => ev.stopPropagation()"/>
                             </div>
-                            <div class="o_grade_tutor_board_field">
+                            <div class="o_grade_tutor_board_box o_grade_tutor_board_field">
                                 <label class="fw-bold" for="o_grade_tutor_board_family">Tutor's comment for the family</label>
                                 <div class="text-muted small">Shown to the student and the family in the portal and the grades' PDF once the round's grades are published.</div>
                                 <textarea id="o_grade_tutor_board_family" name="family_comment" class="form-control" rows="4"

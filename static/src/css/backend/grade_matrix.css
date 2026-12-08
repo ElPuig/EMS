@@ -353,13 +353,22 @@
     margin-bottom: 6px;
 }
 
+/* Each of the minute's three blocks (the outcomes and the marks, the team's comments, the comment for
+   the family) in a box of its own. */
+.o_grade_tutor_board_box {
+    padding: 10px 12px;
+    border: 1px solid var(--o-border-color, #dee2e6);
+    border-radius: 6px;
+    background-color: var(--o-view-background-color, #ffffff);
+}
+
+/* The outcomes summary, and the marks on a line of their own below it, left-aligned. */
 .o_grade_tutor_board_line {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 24px;
-    margin-bottom: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
 }
 
 .o_grade_tutor_board_summary,
@@ -367,7 +376,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 20px;
+    gap: 6px 24px;
 }
 
 .o_grade_tutor_board_check,

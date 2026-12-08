@@ -78,6 +78,24 @@ export class GradeTutorMatrix extends Component {
         onWillUnmount(() => window.removeEventListener("resize", this._onResize));
     }
 
+    // ── Column widths ────────────────────────────────────────────────────────
+
+    // The subject column starts as wide as the group's longest subject name, the same for every
+    // student (it does not jump when paging), up to half the window so the comments keep room.
+    // Measured with a canvas in the cell's own font; a width set by hand is kept.
+    _fitSubjectColumn(students) {
+        if (this._subjectResized) {
+            return;
+        }
+        const names = new Set(students.flatMap((st) => st.subjectRows.map((row) => row.subjectName)));
+        const context = (this._measureCanvas ||= document.createElement("canvas")).getContext("2d");
+        const style = getComputedStyle(this.rootRef.el || document.body);
+        context.font = `600 ${style.fontSize} ${style.fontFamily}`;
+        const longest = Math.max(0, ...[...names].map((name) => context.measureText(name).width));
+        // Cell padding and borders, plus a little air.
+        this.widths.subject = Math.round(Math.min(Math.max(200, longest + 24), window.innerWidth / 2));
+    }
+
     // ── Teachers' comments column ────────────────────────────────────────────
 
     // The comments column takes what the fixed columns leave, never less than a readable width.
@@ -290,6 +308,7 @@ export class GradeTutorMatrix extends Component {
         );
 
         this.data.students = students;
+        this._fitSubjectColumn(students);
         this.buffer.outcomes = outBuf;
         this.buffer.subjects = subBuf;
         this.buffer.board = boardBuf;
@@ -468,6 +487,7 @@ export class GradeTutorMatrix extends Component {
         ev.stopPropagation();
         const startX = ev.clientX;
         const startWidth = this.widths.subject;
+        this._subjectResized = true;
         const onMove = (moveEv) => {
             this.widths.subject = Math.max(90, startWidth + (moveEv.clientX - startX));
         };

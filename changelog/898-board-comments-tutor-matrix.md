@@ -13,4 +13,5 @@
 
 - The whole view (pager, grid and board comments) scrolls vertically as one; only the toolbar with "Apply changes" stays pinned. The grid keeps its own horizontal scroll for many RAs.
 - The teachers' comment column takes the rest of the row's width; the text wraps inside the row's height, shrinking its font when long, shows whole in a tooltip on hover, and is typed on click (Enter/arrows move to the next row's comment).
+- The subject column starts as wide as the group's longest subject name (up to half the window; a width set by hand is kept), so module titles are no longer cut.
 - Fixed an always-present "Override" column slot that squeezed the comments into 50 px and left an empty column at the right for tutors who cannot override.

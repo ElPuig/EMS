@@ -49,14 +49,27 @@ class EmsMinute(models.Model):
         minute = self.search([("id", "in", sessions._ems_board_minutes().ids)], limit=1, order="id desc")
         return minute._ems_board_step_data() if minute else False
 
+    def _ems_board_students_to_see(self):
+        """The minute's students the tutors' view shows: those with a subject in the evaluation's
+        sessions. One search."""
+        self.ensure_one()
+        graded = self.env["ems.grade_subject_line"].sudo().search(
+            [("grade_session_id", "in", self._ems_board_sessions().ids)]).student_id
+        return self.board_student_ids.filtered(lambda line: line.student_id in graded)
+
     def _ems_board_step_data(self):
         self.ensure_one()
+        students = self._ems_board_students_to_see()
+        unseen = students.filtered(lambda line: not line.reviewed)
         return {
+            "students": len(students),
+            "seen": len(students - unseen),
+            "unseen": unseen.mapped("student_id.name"),
             "id": self.id,
             "state": self.state,
             "can_edit": self.can_edit_board,
             "sessions_state": self.board_sessions_state,
-            "can_force": self.can_force_analysis,
+            "can_force": self._ems_board_user_may_force(),
             "missing_analysis": self.board_analysis_warning,
         }
 
@@ -79,8 +92,9 @@ class EmsMinute(models.Model):
         """The board is over: its evaluation moves to ready to publish, which sends the minute
         (EmsGradeSession.write). Whoever writes the minute (the group's tutor and the chain of
         command above them) may finish it although they cannot change an evaluation's state, so the
-        rules of that change are checked here and the sessions written with sudo. A missing
-        analysis stops it, unless the Head of Studies or an administrator forces it."""
+        rules of that change are checked here and the sessions written with sudo. A student not seen
+        yet or a missing analysis stops it, unless the Head of Studies or an administrator forces
+        it."""
         self.ensure_one()
         self.check_access("write")
         if self.state != "meeting":
@@ -90,11 +104,18 @@ class EmsMinute(models.Model):
         if behind or not sessions:
             raise UserError(_("The session can only be finished while the whole evaluation is in the board:\n%(sessions)s",
                               sessions="\n".join(behind.mapped("display_name"))))
-        if not (force and self.can_force_analysis):
+        if not (force and self._ems_board_user_may_force()):
+            problems = []
+            unseen = self._ems_board_students_to_see().filtered(lambda line: not line.reviewed)
+            if unseen:
+                problems.append(_("The session cannot be finished, these students have not been seen yet:\n%(students)s",
+                                  students="\n".join(unseen.mapped("student_id.name"))))
             lines = sessions._ems_pending_analysis_lines()
             if lines:
-                raise UserError(_("The session cannot be finished, the evaluation analysis is missing:\n%(lines)s",
+                problems.append(_("The session cannot be finished, the evaluation analysis is missing:\n%(lines)s",
                                   lines="\n".join(lines)))
+            if problems:
+                raise UserError("\n\n".join(problems))
         # With a room, a longer meeting could clash with the next reservation: the planned
         # duration stays.
         if self.start_datetime and not self.space_id:

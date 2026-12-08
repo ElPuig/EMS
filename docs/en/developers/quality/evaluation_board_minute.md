@@ -249,10 +249,19 @@ stateDiagram-v2
 the actions, the students, the signatures and the chatter. Reloading the browser there opens the
 minute's ordinary form.
 
-**Finishing** requires every session of the evaluation in the board and no missing analysis (the Head
-of Studies of the tutor's chain and the administrator may force it). It stores the real duration (not
+**Students seen:** while the session is held, the student shown in the tutors' view is marked
+(`ems.minute.board.student.reviewed`, `ems_mark_seen`, whoever writes the minute) and the header counts
+them. Only the students the view lists count (those with a subject in the evaluation's sessions).
+
+**Finishing** requires every session of the evaluation in the board, every student seen and no missing
+analysis (the Head or Deputy Head of Studies of the tutor's chain and the administrator may force the
+last two, `_ems_board_user_may_force`). It stores the real duration (not
 with a room, whose reservation would grow) and writes the sessions with sudo, after those checks:
 `ems.grade_session.write()` lets a sudo write change the managed fields.
+
+**3rd evaluation and second sitting:** the tutors' view offers, under the student's data, "Update the
+outcomes from the grades" (the minute's own action, after a confirmation, since it replaces the chosen
+decisions) and the line's enrollment proposal button, with the same conditions as the minute's table.
 
 **Following the evaluation** (`ems.grade_session.write()`, whatever moves the state):
 

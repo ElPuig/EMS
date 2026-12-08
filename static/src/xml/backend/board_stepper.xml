@@ -16,6 +16,9 @@
                         t-att-class="props.mode === 'group' ? 'btn-primary' : 'btn-outline-primary'"
                         t-on-click="() => this.setMode('group')">Whole group</button>
             </div>
+            <span t-if="props.minute.state === 'meeting' and props.minute.students" class="o_ems_board_seen text-muted">
+                Students seen: <strong t-esc="props.minute.seen + ' / ' + props.minute.students"/>
+            </span>
             <button t-if="canFinish" type="button" class="btn btn-danger ms-auto o_ems_board_finish" t-on-click="() => this.finish()">
                 <i class="fa fa-stop me-1"/>Finish the session
             </button>

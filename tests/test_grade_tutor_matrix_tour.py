@@ -117,3 +117,9 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.assertIn('Written by the tour', minute.board_difficulty_ids.mapped('tests'))
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student_second)
         self.assertEqual(line.comments, 'Applied on switching')
+
+    def test_grade_tutor_matrix_decision_round_tour(self):
+        write_grade_analysis(self.grade_session)
+        self.grade_session.sudo().write({'round': '3'})
+        self.grade_session.sudo().write({'state': 'board'})
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_decision_round", login="test_tutor_grade_tutor_matrix_tour")

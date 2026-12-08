@@ -63,13 +63,22 @@ export class BoardStepper extends Component {
     }
 
     async finish() {
-        const { id, can_force, missing_analysis } = this.props.minute;
-        const force = can_force && !!missing_analysis;
+        const { id } = this.props.minute;
+        // Read again: what is missing changes while the board is held.
+        const { can_force, missing_analysis, unseen } = await this.orm.call("ems.minute", "ems_board_step_data", [[id]]);
+        const missing = [];
+        if (unseen.length) {
+            missing.push(`${_t("These students have not been seen yet:")}\n${unseen.join("\n")}`);
+        }
+        if (missing_analysis) {
+            missing.push(`${_t("The evaluation analysis is missing:")}\n${missing_analysis}`);
+        }
+        const force = can_force && missing.length > 0;
         let body = _t(
             "The evaluation moves to ready to publish: only the Head of Studies can still change the grades and the comments for the families. The draft of the minute is emailed to everybody convened. Finish the session?"
         );
         if (force) {
-            body = `${_t("The evaluation analysis is missing:")}\n${missing_analysis}\n\n${body}`;
+            body = [...missing, body].join("\n\n");
         }
         const confirmed = await this._confirm(_t("Finish the session"), body, _t("Finish the session"));
         if (!confirmed || !(await this.props.save())) {

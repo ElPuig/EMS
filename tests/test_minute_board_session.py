@@ -3,7 +3,7 @@ from unittest.mock import patch
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
-from .common import write_grade_analysis
+from .common import next_student_id, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
 
 
@@ -24,6 +24,9 @@ class TestMinuteBoardSession(TransactionCase):
     def _to_board(self):
         self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})
         return self.grade_session._ems_board_minutes()
+
+    def _see_everybody(self, minute):
+        minute.board_student_ids.with_user(self.tutor_user).ems_mark_seen()
 
     def _move(self, state):
         self.grade_session.with_user(self.head_of_studies).write({'state': state})
@@ -49,6 +52,7 @@ class TestMinuteBoardSession(TransactionCase):
         with patch.object(type(minute), 'action_send_draft', autospec=True) as send_draft:
             minute.sudo().attendee_ids = [(4, self.teacher.id)]
             self.teacher.sudo().work_email = 'board.teacher@example.com'
+            self._see_everybody(minute)
             minute.with_user(self.tutor_user).action_board_finish_session()
         self.assertEqual(self.grade_session.state, 'ready')
         self.assertEqual(minute.state, 'to_approve')
@@ -63,6 +67,7 @@ class TestMinuteBoardSession(TransactionCase):
     def test_a_missing_analysis_stops_the_tutor_not_the_head_of_studies(self):
         minute = self._to_board()
         minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
         self.grade_session.sudo().analysis_results = False
         with self.assertRaises(UserError):
             minute.with_user(self.tutor_user).action_board_finish_session()
@@ -71,6 +76,32 @@ class TestMinuteBoardSession(TransactionCase):
         self.assertEqual(self.grade_session.state, 'board')
         minute.with_user(self.head_of_studies).action_board_finish_session(force=True)
         self.assertEqual((self.grade_session.state, minute.state), ('ready', 'to_approve'))
+
+    def test_students_not_seen_stop_the_tutor_not_the_head_of_studies(self):
+        minute = self._to_board()
+        line = minute.board_student_ids
+        # Before the session starts, showing a student does not count.
+        line.with_user(self.tutor_user).ems_mark_seen()
+        self.assertFalse(line.reviewed)
+        minute.with_user(self.tutor_user).action_board_start_session()
+        with self.assertRaises(AccessError):
+            line.with_user(self.other_teacher_user).ems_mark_seen()
+        data = minute.with_user(self.tutor_user).ems_board_step_data()
+        self.assertEqual((data['seen'], data['students'], data['unseen'], data['can_force']),
+                         (0, 1, [self.student.name], False))
+        with self.assertRaisesRegex(UserError, self.student.name):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+        self.assertTrue(minute.with_user(self.head_of_studies).ems_board_step_data()['can_force'])
+        minute.with_user(self.head_of_studies).action_board_finish_session(force=True)
+        self.assertEqual(self.grade_session.state, 'ready')
+
+    def test_a_student_without_subjects_is_not_waited_for(self):
+        """Nobody can be shown a student the tutors' view does not list."""
+        minute = self._to_board()
+        other = self.env['res.partner'].create({'name': 'No Subjects Student', 'contact_type': 'student',
+                                                'student_id': next_student_id(), 'main_group_id': self.group.id})
+        minute.sudo().board_student_ids = [(0, 0, {'student_id': other.id})]
+        self.assertEqual(minute.ems_board_step_data()['unseen'], [self.student.name])
 
     def test_the_minute_follows_the_evaluation_both_ways(self):
         minute = self._to_board()

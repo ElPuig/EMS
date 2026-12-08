@@ -58492,7 +58492,10 @@ msgid "Tutor's comment for the family"
 msgstr "Comentari del tutor per a la família"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Update the outcomes from the grades"
 msgstr "Actualitza els RA a partir de les notes"
 
@@ -58730,12 +58733,16 @@ msgid "Only a student who promotes or repeats gets an enrollment proposal."
 msgstr "Només es genera una proposta de matrícula per a un alumne que promociona o repeteix."
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Generate the enrollment proposal"
 msgstr "Genera la proposta de matrícula"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Open the enrollment proposal"
 msgstr "Obre la proposta de matrícula"
 
@@ -60456,3 +60463,41 @@ msgstr "Si l'acta recull una avaluació del curs actual."
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "The session cannot be finished, the evaluation analysis is missing:"
 msgstr "No es pot finalitzar la sessió, falta l'anàlisi de l'avaluació:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__reviewed
+msgid "Seen by the board"
+msgstr "Vist per la junta"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_board_student__reviewed
+msgid "The student was shown in the tutors' view while the board's session was being held."
+msgstr "L'alumne s'ha mostrat a la vista de tutor mentre es feia la sessió de la junta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid ""
+"The session cannot be finished, these students have not been seen yet:\n"
+"%(students)s"
+msgstr ""
+"No es pot finalitzar la sessió, encara no s'han vist aquests alumnes:\n"
+"%(students)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_stepper.js:0
+msgid "These students have not been seen yet:"
+msgstr "Encara no s'han vist aquests alumnes:"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+msgid "Students seen:"
+msgstr "Alumnes vistos:"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+msgid "The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"
+msgstr "Es tornen a llegir les notes de tot el grup i es tornen a proposar les decisions, substituint les triades. Voleu continuar?"

@@ -190,6 +190,15 @@
                                     </label>
                                 </t>
                             </div>
+                            <!-- Issue #949: what the 3rd evaluation and the second sitting decide with. -->
+                            <div t-if="isDecisionRound and (board.canEdit or board.canOpenEnrollment)" class="d-flex flex-wrap gap-2 mt-2">
+                                <button t-if="board.canEdit" type="button" class="btn btn-sm btn-secondary o_grade_tutor_refresh"
+                                        t-on-click="() => this.refreshOutcomes()">Update the outcomes from the grades</button>
+                                <button t-if="canGenerateEnrollment(board)" type="button" class="btn btn-sm btn-secondary o_grade_tutor_propose"
+                                        t-on-click="() => this.openEnrollment(board)"><i class="fa fa-file-text-o me-1"/>Generate the enrollment proposal</button>
+                                <button t-if="board.canOpenEnrollment" type="button" class="btn btn-sm btn-secondary o_grade_tutor_enrollment"
+                                        t-on-click="() => this.openEnrollment(board)"><i class="fa fa-external-link me-1"/>Open the enrollment proposal</button>
+                            </div>
                         </div>
                         <div class="o_grade_tutor_board_fields">
                             <div class="o_grade_tutor_board_box o_grade_tutor_board_field">

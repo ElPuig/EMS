@@ -357,6 +357,12 @@ class TestMinuteBoardDecisions(TransactionCase):
         outcome = session.grade_outcome_line_ids.filtered(lambda grade: grade.student_id == self.student)[:1]
         Session.apply_grade_changes({str(outcome.id): {'score': 9, 'is_scored': True, 'is_pdac': False}}, {}, {})
         self.assertEqual((line.decision, line.evaluated_count), ('repeat', 1))
+        # A decision changed meanwhile in the minute is reported with its label, not its code.
+        result = Session.apply_grade_changes(
+            {}, {}, {}, {'board': {str(line.id): {'decision': False}}}, board_vals={str(line.id): {'decision': 'promote'}})
+        self.assertEqual([(conflict['theirs'], conflict['yours']) for conflict in result['conflicts']],
+                         [(line._ems_value_text('decision', 'repeat'), line._ems_value_text('decision', 'promote'))])
+        self.assertNotIn(result['conflicts'][0]['theirs'], ('repeat', '-'))
         # The round's options hold here too.
         with self.assertRaises(ValidationError):
             Session.apply_grade_changes({}, {}, {}, None, board_vals={str(line.id): {'decision': 'repeat_risk'}})

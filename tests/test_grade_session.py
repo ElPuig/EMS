@@ -86,13 +86,13 @@ class TestGradeSession(TransactionCase):
         })
         return user, employee
 
-    def _new_session(self, grade_round="1", user=None, teacher=None):
+    def _new_session(self, grade_round="1", user=None, teacher=None, subject=None):
         model = self.env['ems.grade_session']
         if user:
             model = model.with_user(user)
         return model.create({
             'group_id': self.group.id,
-            'subject_id': self.subject.id,
+            'subject_id': (subject or self.subject).id,
             'round': grade_round,
             'teacher_id': (teacher or self.teacher_employee).id,
         })
@@ -517,6 +517,54 @@ class TestGradeSession(TransactionCase):
         line = session.grade_outcome_line_ids[0]
         with self.assertRaises(UserError):
             line.with_user(self.teacher_user).write({'score': 5, 'is_scored': True})
+
+    # --- evaluation entry (issue #958) ------------------------------------
+
+    def _second_subject_session(self, teacher):
+        subject = self.env['ems.subject'].create({
+            'code': 'TGSUB2', 'acronym': 'TGS2', 'name': 'Test Grade Subject 2', 'study_ids': [(4, self.study.id)],
+        })
+        self.env['ems.outcome'].create({'code': 'TGSUB2_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+        self.env['ems.enrollment'].create({'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': subject.id})
+        session = self._new_session(teacher=teacher, subject=subject)
+        session.fill_students()
+        return session
+
+    def test_evaluations_one_row_per_group_and_round(self):
+        other_user, other_employee = self._make_teacher('test_eval_other', 'Teacher Other')
+        mine = self._new_session()
+        theirs = self._second_subject_session(other_employee)
+        admin_rows = self.env['ems.grade_session'].get_evaluations()
+        row = [row for row in admin_rows if row['group_id'] == self.group.id and row['round'] == '1']
+        self.assertEqual(len(row), 1)
+        self.assertEqual(set(row[0]['session_ids']), {mine.id, theirs.id})
+
+    def test_evaluations_open_shows_a_teacher_only_their_sessions(self):
+        other_user, other_employee = self._make_teacher('test_eval_open', 'Teacher Open')
+        mine = self._new_session()
+        self._second_subject_session(other_employee)
+        rows = self.env['ems.grade_session'].with_user(self.teacher_user).get_evaluations()
+        row = [row for row in rows if row['group_id'] == self.group.id]
+        self.assertEqual(len(row), 1)
+        self.assertEqual(row[0]['session_ids'], [mine.id])
+
+    def test_teacher_reads_the_whole_board_but_cannot_write_it(self):
+        other_user, other_employee = self._make_teacher('test_eval_board', 'Teacher Board')
+        mine = self._new_session()
+        theirs = self._second_subject_session(other_employee)
+        self.env['ems.teaching'].create({'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        (mine | theirs).write({'state': 'board'})
+        lines = theirs.grade_outcome_line_ids.with_user(self.teacher_user)
+        self.assertEqual(len(lines.read(['score'])), len(theirs.grade_outcome_line_ids))
+        with self.assertRaises(Exception):
+            lines[0].write({'score': 5, 'is_scored': True})
+
+    def test_teacher_of_another_group_does_not_read_the_board(self):
+        stranger_user, _stranger = self._make_teacher('test_eval_stranger', 'Teacher Stranger')
+        session = self._new_session()
+        session.fill_students()
+        session.write({'state': 'board'})
+        self.assertFalse(session.grade_outcome_line_ids.with_user(stranger_user).search([('grade_session_id', '=', session.id)]))
 
     def test_tutor_can_edit_in_board(self):
         tutor_user, tutor_employee = self._make_teacher('test_tutor_board', 'Tutor Board')

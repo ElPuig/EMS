@@ -62,6 +62,10 @@ class EmsGradeSession(models.Model):
     teaching_user_ids = fields.Many2many(string="Users teaching the session", comodel_name="res.users",
                                          compute="_compute_teaching_teachers", search="_search_teaching_user_ids", compute_sudo=True)
 
+    group_teaching_user_ids = fields.Many2many(string="Users teaching the group", comodel_name="res.users", compute="_compute_group_teaching_user_ids",
+                                               search="_search_group_teaching_user_ids", compute_sudo=True,
+                                               help="Who teaches any subject to the session's group: the record rule that lets them read the board (issue #958).")
+
     planning_id = fields.Many2one(string="Planning", comodel_name="ems.planning", compute="_compute_planning_id", store=True)
     has_planning = fields.Boolean(string="Has planning", compute="_compute_has_planning", store=True)
     can_edit = fields.Boolean(string="Can edit", compute="_compute_can_edit", store=False, help="Whether the current user may edit the grades at the session's current state.")
@@ -89,6 +93,43 @@ class EmsGradeSession(models.Model):
 
     def _search_teaching_user_ids(self, operator, value):
         return self._ems_domain_of_teachers([("acting_user_ids", operator, value)])
+
+    @api.depends("group_id", "teacher_id")
+    def _compute_group_teaching_user_ids(self):
+        """Who teaches something to the session's group: the teachers of its teaching blocks and its own.
+        The record rule is also checked in Python (`check_access`), which reads this value. One search."""
+        by_group = defaultdict(lambda: self.env["hr.employee"])
+        for teaching in self.env["ems.teaching"].sudo().search([("group_id", "in", self.group_id.ids)]):
+            by_group[teaching.group_id.id] |= teaching.teacher_id
+        for session in self:
+            session.group_teaching_user_ids = (by_group[session.group_id.id] | session.teacher_id).acting_user_ids
+
+    def _search_group_teaching_user_ids(self, operator, value):
+        """The mirror of the compute, for the record rules: the sessions of the groups where the users
+        teach something, and their own (issue #958)."""
+        employees = self.env["hr.employee"].sudo().search([("acting_user_ids", operator, value)])
+        groups = self.env["ems.teaching"].sudo().search([("teacher_id", "in", employees.ids)]).group_id
+        return expression.OR([[("teacher_id", "in", employees.ids)], [("group_id", "in", groups.ids)]])
+
+    @api.model
+    def get_evaluations(self):
+        """One row per evaluation (group and round) the user can see, for the entry list (issue #958):
+        the state (the earliest one if a session is still catching up) and the sessions the user
+        reaches (the record rules decide: their own while it is open, the whole group from the board on).
+        One grouped query."""
+        order = [state for state, _label in grade_state_selection]
+        state_labels = dict(grade_state_selection)
+        round_labels = dict(self._fields["round"]._description_selection(self.env))
+        rows = []
+        for group, grade_round, states, ids in self._read_group(
+                [], ["group_id", "round"], ["state:array_agg", "id:array_agg"]):
+            state = min(states, key=order.index)
+            rows.append({
+                "group_id": group.id, "group_name": group.display_name, "round": grade_round,
+                "round_label": round_labels[grade_round], "state": state, "state_label": state_labels[state],
+                "session_ids": sorted(ids),
+            })
+        return sorted(rows, key=lambda row: (row["round"], row["group_name"]))
 
     @api.model
     def _ems_domain_of_teachers(self, employee_domain):

@@ -113,6 +113,13 @@ class TestGradeTutorMatrixTour(HttpCase):
             ('outcome_id', '=', self.outcome.id)])
         self.assertEqual((line.is_scored, line.score), (True, 7))
 
+    def test_grade_tutor_matrix_keyboard_tour(self):
+        # Issue #960: the grade is kept on a click on another cell and with Shift+Tab.
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_keyboard", login="test_tutor_grade_tutor_matrix_tour")
+        lines = self.grade_session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student_first and line.is_scored)
+        self.assertEqual({line.outcome_id: line.score for line in lines}, {self.outcome: 6, self.outcome2: 7})
+
     def test_grade_tutor_matrix_board_comments_tour(self):
         """Issue #898: the student's line of the board minute, written from the tutors' view (the 2nd
         evaluation, which also has a decision and "Drops out")."""

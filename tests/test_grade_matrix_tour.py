@@ -96,6 +96,20 @@ class TestGradeMatrixTour(HttpCase):
         # The change discarded at the pager's warning was not saved.
         self.assertEqual(set(self.grade_session.grade_outcome_line_ids.mapped('score')), {3})
 
+    def test_grade_matrix_keyboard_tour(self):
+        # Issue #960: the grade is kept on a click on another cell, the up/down arrows and Shift+Tab.
+        user = create_role_user(self, 'teacher', 'tour_teacher_grade_keyboard')
+        employee = create_role_employee(self, user)
+        self.env['ems.teaching'].create({
+            'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        self.start_tour("/odoo", "ems_grade_matrix_keyboard", login="tour_teacher_grade_keyboard")
+        scores = {(line.student_id, line.outcome_id): line.score
+                  for line in self.grade_session.grade_outcome_line_ids if line.is_scored}
+        self.assertEqual(scores, {
+            (self.student_first, self.outcome1): 6, (self.student_first, self.outcome2): 7,
+            (self.student_second, self.outcome1): 4, (self.student_second, self.outcome2): 5,
+        })
+
     def test_grade_matrix_ra_order_tour(self):
         subject = self.env['ems.subject'].create({
             'code': 'TGMX003', 'acronym': 'TGMO', 'name': 'Order Subject (Grade Matrix Tour)',

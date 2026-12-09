@@ -573,6 +573,32 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
                    ("label[for='o_grade_tutor_board_family']", '4', 'text-right')],
         )
 
+        # --- The steps of the board (issue #949): the session being held, by student and group ---
+        tutor = minute.redactor_employee_id.user_id
+        minute.with_user(tutor).action_board_start_session()
+        self._capture(
+            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_matrix', 'JuntaAvaluacio-tutors-05.png',
+            login='doc_shot_tutor', wait_for='.o_ems_board_seen', max_height=260,
+        )
+        group_action = self.env['ir.actions.act_window'].create({
+            'name': "Junta d'avaluació", 'res_model': 'ems.minute', 'view_mode': 'form', 'target': 'current',
+            'view_id': self.env.ref('ems.view_minute_board_group_form').id,
+        })
+        self._capture(
+            '/odoo/action-%d/%d' % (group_action.id, minute.id), '.o_action_manager', 'JuntaAvaluacio-tutors-06.png',
+            login='doc_shot_tutor', wait_for='.o_ems_board_stepper', max_height=650,
+        )
+        # The 3rd evaluation: the outcomes read again and the enrollment proposal, from the view.
+        sessions.sudo().write({'state': 'open'})
+        sessions.sudo().write({'round': '3'})
+        sessions.sudo().write({'state': 'board'})
+        self.env['ems.minute'].search(
+            [('group_id', '=', self.group.id), ('grade_round', '=', '3')]).board_student_ids.write({'decision': 'repeat'})
+        self._capture(
+            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_tutor_board', 'JuntaAvaluacio-tutors-07.png',
+            login='doc_shot_tutor', wait_for='.o_grade_tutor_propose',
+        )
+
     def test_capture_portal_access(self):
         # Each tutee has a family member with an e-mail, so the dialog has recipients to preview.
         for student, (name, email) in zip(self.student | self.classmate,

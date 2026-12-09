@@ -37,7 +37,7 @@ export class BoardStepper extends Component {
 
     get canFinish() {
         const { state, can_edit, sessions_state } = this.props.minute;
-        return state === "meeting" && can_edit && ["open", "board"].includes(sessions_state);
+        return state === "meeting" && can_edit && sessions_state === "board";
     }
 
     _confirm(title, body, confirmLabel) {

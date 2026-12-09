@@ -204,7 +204,7 @@ la reunión o el acta espera la aprobación, **Acciones → Enviar el borrador a
 
 Quien tenga que dar el visto bueno la encontrará en su
 pantalla con la faceta *Pendientes de que yo apruebe*, y también recibe la tarea *Aprobar el acta* en su
-[resumen diario](daily-summary.md). Al aprobarla:
+[resumen diario](daily-summary.md) (las actas de junta de evaluación no: se aprueban solas al publicar las notas). Al aprobarla:
 
 - Queda registrado **quién la ha aprobado y cuándo**.
 - Se genera el **PDF**, que queda adjunto al acta.

@@ -259,6 +259,10 @@ last two, `_ems_board_user_may_force`). It stores the real duration (not
 with a room, whose reservation would grow) and writes the sessions with sudo, after those checks:
 `ems.grade_session.write()` lets a sudo write change the managed fields.
 
+The tutors' view only lists the students the user tutors, so the steps (and the forced finish) are only
+reachable by the group's tutor. A Head of Studies who is not the tutor closes a stuck board from
+"Modify evaluation", and the minute follows.
+
 **3rd evaluation and second sitting:** the tutors' view offers, under the student's data, "Update the
 outcomes from the grades" (the minute's own action, after a confirmation, since it replaces the chosen
 decisions) and the line's enrollment proposal button, with the same conditions as the minute's table.

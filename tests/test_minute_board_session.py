@@ -1,5 +1,8 @@
+import re
+from datetime import timedelta
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
@@ -63,6 +66,47 @@ class TestMinuteBoardSession(TransactionCase):
         minute = self._to_board()
         with self.assertRaises(UserError):
             minute.with_user(self.tutor_user).action_board_finish_session()
+
+    def test_finishing_records_how_long_it_lasted_unless_a_room_is_booked(self):
+        minute = self._to_board()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
+        later = minute.start_datetime + timedelta(minutes=90)
+        with patch.object(fields.Datetime, 'now', return_value=later):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+        self.assertEqual(minute.duration, 1.5)
+        # With a room, a longer meeting could clash with the next reservation.
+        self._move('board')
+        minute.sudo().write({'space_id': self.env['ems.space'].search([], limit=1).id, 'duration': 1.0})
+        with patch.object(fields.Datetime, 'now', return_value=later):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+        self.assertEqual(minute.duration, 1.0)
+
+    def test_not_finished_once_the_evaluation_left_the_board(self):
+        minute = self._to_board()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
+        self._move('open')
+        with self.assertRaisesRegex(UserError, re.escape(self.grade_session.display_name)):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+
+    def test_ready_to_publish_closes_the_attendance(self):
+        minute = self._to_board()
+        minute.sudo().attendance_mode = 'nfc'
+        minute.with_user(self.tutor_user).action_board_start_session()
+        minute.presence_id.sudo().state = 'open'
+        self._move('ready')
+        self.assertEqual(minute.presence_id.sudo().state, 'closed')
+
+    def test_no_draft_once_the_evaluation_went_back(self):
+        """The job runs later: it looks at the minute again."""
+        minute = self._to_board()
+        minute.sudo().attendee_ids = [(4, self.teacher.id)]
+        self.teacher.sudo().work_email = 'board.teacher@example.com'
+        minute.with_user(self.tutor_user).action_board_start_session()
+        with patch.object(type(minute), 'action_send_draft', autospec=True) as send_draft:
+            minute._ems_board_send_draft()
+        self.assertFalse(send_draft.call_count)
 
     def test_a_missing_analysis_stops_the_tutor_not_the_head_of_studies(self):
         minute = self._to_board()

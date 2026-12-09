@@ -229,7 +229,7 @@ export class GradeTutorMatrix extends Component {
                 [
                     ["minute_id.group_id", "=", this.state.groupId],
                     ["minute_id.grade_round", "=", this.data.round],
-                    // The group keeps its minutes of earlier courses (issue #947).
+                    // Not the group's minutes of earlier courses (issue #947).
                     ["minute_id.board_is_current", "=", true],
                     ["student_id", "in", studentIds],
                 ],
@@ -242,7 +242,7 @@ export class GradeTutorMatrix extends Component {
             this.orm.call("ems.minute", "ems_board_session_data", [this.state.groupId, this.data.round]),
         ]);
         this.data.minute = minute;
-        // The group keeps earlier courses' minutes: only this evaluation's lines (issue #949).
+        // The lines of the very minute the board's steps act on (issue #949).
         const boardLines = allBoardLines.filter((bl) => minute && bl.minute_id[0] === minute.id);
         const boardBuf = {}, boardRaw = {}, boardByStudent = {};
         for (const bl of boardLines) {

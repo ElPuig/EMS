@@ -419,28 +419,31 @@ export class GradeTutorMatrix extends Component {
     }
 
     prevStudent() {
-        if (this.state.studentIdx > 0) {
-            this.state.studentIdx--;
-            this._resetSel();
-            this._markSeen();
-        }
+        return this._goToStudent(this.state.studentIdx - 1);
     }
 
     nextStudent() {
-        if (this.state.studentIdx < this.studentCount - 1) {
-            this.state.studentIdx++;
-            this._resetSel();
-            this._markSeen();
+        return this._goToStudent(this.state.studentIdx + 1);
+    }
+
+    async onStudentSelect(ev) {
+        if (!(await this._goToStudent(Number(ev.target.value)))) {
+            ev.target.value = String(this.state.studentIdx);
         }
     }
 
-    onStudentSelect(ev) {
-        const idx = Number(ev.target.value);
-        if (!Number.isNaN(idx)) {
-            this.state.studentIdx = idx;
-            this._resetSel();
-            this._markSeen();
+    // Leaving a student applies what is pending first (issue #954): in the board the next student is
+    // discussed with the grades of the previous one already written and recalculated. A conflict left
+    // unresolved keeps the user on the same student. The target is found again by id after the reload.
+    async _goToStudent(idx) {
+        const target = this.data.students[idx];
+        if (!target || idx === this.state.studentIdx || !(await this.saveForStep())) {
+            return false;
         }
+        this.state.studentIdx = Math.max(0, this.data.students.findIndex((st) => st.id === target.id));
+        this._resetSel();
+        this._markSeen();
+        return true;
     }
 
     studentLabel(student) {
@@ -1036,28 +1039,10 @@ export class GradeTutorMatrix extends Component {
 
     // ── Leaving / switching with unapplied changes ───────────────────────────
 
-    _confirmDiscard() {
-        return new Promise((resolve) => {
-            this.dialog.add(
-                ConfirmationDialog,
-                {
-                    title: _t("Unapplied grade changes"),
-                    body: _t("You have grade changes that have not been applied. If you leave now they will be lost."),
-                    confirmLabel: _t("Leave and discard"),
-                    confirm: () => resolve(true),
-                    cancelLabel: _t("Stay"),
-                    cancel: () => resolve(false),
-                },
-                { onClose: () => resolve(false) }
-            );
-        });
-    }
-
+    // Leaving the evaluation (the list, the subjects' tab, any menu) is how a group is switched
+    // (issue #958): it applies what is pending, as switching student does (issue #954).
     _beforeLeave() {
-        if (!this.dirty.value) {
-            return;
-        }
-        return this._confirmDiscard();
+        return this.dirty.value ? this.saveForStep() : undefined;
     }
 
     _beforeUnload(ev) {

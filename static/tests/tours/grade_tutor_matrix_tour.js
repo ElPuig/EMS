@@ -3,8 +3,8 @@
 import { registry } from "@web/core/registry";
 import { editGradeMatrixCell, openEvaluation } from "@ems/../tests/tours/grade_matrix_helpers";
 
-// ems.grade_tutor_matrix ("Planning and Grading > Grades > Evaluation for tutors") is a second
-// bespoke OWL client action, structurally unrelated to the standard list/form views - like the
+// The students' view of an evaluation ("Planning and Grading > Grades > Evaluation") is a
+// bespoke OWL component, structurally unrelated to the standard list/form views - like the
 // daily roll-call screen (ems_attendance_session_view), a crash here would fail the whole
 // screen, not just a widget. It had zero tour coverage before this. Renders one student at a
 // time (paginated), aggregating every subject the tutor's group has an open grade session for.
@@ -33,20 +33,19 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
         {
             trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
             content: "Apply changes is enabled now that the buffer is dirty",
-            run: "click",
-        },
-        {
-            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7')",
-            content: "The entered score persisted and re-rendered after apply",
         },
         {
             trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)",
-            content: "Page to the second student",
+            content: "Page to the second student without applying",
             run: "click",
         },
         {
             trigger: ".o_grade_tutor_name:contains('Beta')",
             content: "Second student is now shown - pagination renders correctly too",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Issue #954: switching student applied the first one's grade, nothing is pending",
         },
         {
             trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_cell_pending:contains('Pending')",
@@ -67,14 +66,39 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             content: "The cell reads PDAC",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
-            content: "Apply it",
-            run: "click",
+            trigger: ".o_grade_tutor_student_select",
+            content: "Issue #954: back to the first student from the list, without applying",
+            run: "select 0",
+        },
+        {
+            trigger: ".o_grade_tutor_name:contains('Alpha')",
+            content: "The first student is shown again",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7')",
+            content: "With the grade applied when leaving them",
         },
         {
             trigger: ".o_grade_matrix_toolbar button:disabled",
-            content: "Applied",
+            content: "And the second student's PDAC applied too: nothing pending",
         },
+    ],
+});
+
+// Issue #954 with the one entry of #958: leaving the evaluation for another group's applies the
+// pending grades, without asking.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_group_switch", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluations",
+    steps: () => [
+        { trigger: ".o_grade_evaluations_row:contains('TGTM1A')", content: "The first group", run: "click" },
+        { trigger: ".o_grade_tutor_name:contains('Alpha')", content: "Its first student" },
+        editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
+        { trigger: ".o_grade_matrix_toolbar button:not(:disabled)", content: "A grade is pending" },
+        { trigger: "[data-menu-xmlid='ems.menu_grades']", content: "Leave without applying", run: "click" },
+        { trigger: "[data-menu-xmlid='ems.menu_grade_sessions']", content: "Back to the list", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_grade_evaluations_row:contains('TGTM1B')", content: "No dialog: open the other group", run: "click" },
+        { trigger: ".o_grade_tutor_name:contains('Gamma')", content: "The other group's student" },
     ],
 });
 

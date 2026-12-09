@@ -33,13 +33,13 @@ class TestGradeSessionStateWizardTour(HttpCase):
     def test_grade_session_state_wizard_apply_tour(self):
         self.assertEqual(self.grade_session.state, 'open')
 
-        self.start_tour("/odoo/action-ems.action_grade_session_tree", "ems_grade_session_state_wizard_apply", login="tour_hos_state_wizard")
+        self.start_tour("/odoo/action-ems.action_grade_evaluations", "ems_grade_session_state_wizard_apply", login="tour_hos_state_wizard")
 
         self.assertEqual(self.grade_session.state, 'board')
 
     def test_grade_session_state_publish_tour(self):
         self.grade_session.state = 'ready'
-        self.start_tour("/odoo/action-ems.action_grade_session_tree",
+        self.start_tour("/odoo/action-ems.action_grade_evaluations",
                         "ems_grade_session_state_publish", login="tour_hos_state_wizard")
         self.assertEqual(self.grade_session.state, 'published')
         self.assertEqual(self.grade_session.claim_date_to, date(2099, 1, 15))
@@ -55,11 +55,11 @@ class TestGradeSessionStateWizardTour(HttpCase):
         line = self.grade_session.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == outcome)
         line.write({'score': 6, 'is_scored': True})
         self.grade_session.provisional_outcome_ids = outcome
-        self.start_tour("/odoo/action-ems.action_grade_session_tree",
+        self.start_tour("/odoo/action-ems.action_grade_evaluations",
                         "ems_grade_session_forbid_provisional", login="tour_hos_state_wizard")
         self.assertFalse(self.grade_session.allow_provisional or line.is_provisional)
 
     def test_grade_session_delete_unused_tour(self):
-        self.start_tour("/odoo/action-ems.action_grade_session_tree",
+        self.start_tour("/odoo/action-ems.action_grade_evaluations",
                         "ems_grade_session_delete_unused", login="tour_hos_state_wizard")
         self.assertFalse(self.grade_session.exists())

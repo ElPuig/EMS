@@ -4,23 +4,16 @@
         <!-- "Grades" groups the grade-session menus inside "Planning and Grading". -->
         <menuitem name="Grades" sequence="1" id="menu_grades" parent="menu_planning"/>
 
-        <record model="ir.actions.act_window" id="action_grade_session_tree">
-            <field name="name">Evaluation by group and subject</field>
-            <field name="res_model">ems.grade_session</field>
-            <field name="view_mode">list,form</field>
-            <!-- Group by round first, then by group, for a clearer overview (the numeric values order the nesting). -->
-            <field name="context">{'search_default_group_by_round': 1, 'search_default_group_by_group': 2}</field>
+        <!-- The only entry to the grades, for every role (issue #958): one line per evaluation (group and
+             round), grouped by its number. Opening one shows what its state and the user's role ask for
+             (client action ems.grade_evaluation, no menu of its own). A client action because no model
+             has one record per evaluation: ems.grade_session has one per subject. -->
+        <record model="ir.actions.client" id="action_grade_evaluations">
+            <field name="name">Evaluation</field>
+            <field name="tag">ems.grade_evaluations</field>
         </record>
 
-        <menuitem name="Evaluation by group and subject" sequence="1" id="menu_grade_sessions" parent="menu_grades" action="action_grade_session_tree"/>
-
-        <!-- Tutor view: one student at a time, all their subjects of the group's open evaluation. -->
-        <record model="ir.actions.client" id="action_grade_tutor_matrix">
-            <field name="name">Evaluation for tutors</field>
-            <field name="tag">ems.grade_tutor_matrix</field>
-        </record>
-
-        <menuitem name="Evaluation for tutors" sequence="2" id="menu_grade_tutor" parent="menu_grades" action="action_grade_tutor_matrix" groups="ems.group_teacher"/>
+        <menuitem name="Evaluation" sequence="1" id="menu_grade_sessions" parent="menu_grades" action="action_grade_evaluations"/>
 
         <!-- Container for the session management wizards (defined in wizard.xml): the Head of
              Studies and the administrator (issue #878). -->

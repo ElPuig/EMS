@@ -559,6 +559,25 @@ class TestGradeSession(TransactionCase):
         with self.assertRaises(Exception):
             lines[0].write({'score': 5, 'is_scored': True})
 
+    def test_evaluation_view_depends_on_the_state_and_the_role(self):
+        """Issue #958: open -> its subjects one by one (the tutor, their students); board on -> the
+        students one by one, read only for who cannot edit."""
+        other_user, other_employee = self._make_teacher('test_view_other', 'Teacher View')
+        mine = self._new_session()
+        theirs = self._second_subject_session(other_employee)
+        View = self.env['ems.grade_session'].with_user(self.teacher_user)
+        view = View.get_evaluation_view(self.group.id, '1')
+        self.assertEqual((view['mode'], view['readonly'], [s['id'] for s in view['sessions']]), ('subjects', False, [mine.id]))
+        (mine | theirs).write({'state': 'board'})
+        self.env['ems.teaching'].create({'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        view = View.get_evaluation_view(self.group.id, '1')
+        self.assertEqual((view['mode'], view['readonly'], view['state']), ('students', True, 'board'))
+        self.assertEqual({s['id'] for s in view['sessions']}, {mine.id, theirs.id})
+        tutor_user, tutor_employee = self._make_teacher('test_view_tutor', 'Tutor View')
+        self.group.tutor_id = tutor_employee
+        view = self.env['ems.grade_session'].with_user(tutor_user).get_evaluation_view(self.group.id, '1')
+        self.assertEqual((view['mode'], view['readonly'], view['tutor']), ('students', False, True))
+
     def test_teacher_of_another_group_does_not_read_the_board(self):
         stranger_user, _stranger = self._make_teacher('test_eval_stranger', 'Teacher Stranger')
         session = self._new_session()

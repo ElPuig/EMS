@@ -101,7 +101,7 @@ export class BoardStepper extends Component {
         const action =
             mode === "group"
                 ? await this.orm.call("ems.minute", "action_board_open_group_step", [[this.props.minute.id]])
-                : "ems.action_grade_tutor_matrix";
+                : { type: "ir.actions.client", tag: "ems.grade_evaluation", context: additionalContext };
         await this.action.doAction(action, { additionalContext, stackPosition: "replaceCurrentAction" });
     }
 }
@@ -124,8 +124,8 @@ export class BoardStepperWidget extends Component {
     }
 
     get context() {
-        const { ems_board_group, ems_board_student } = this.props.record.context;
-        return { ems_board_group, ems_board_student };
+        const { ems_board_group, ems_board_round, ems_board_student } = this.props.record.context;
+        return { ems_board_group, ems_board_round, ems_board_student };
     }
 
     save() {

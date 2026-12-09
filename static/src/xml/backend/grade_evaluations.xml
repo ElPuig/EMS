@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.GradeEvaluations">
+        <div class="o_grade_evaluations p-3">
+            <input type="search" class="form-control mb-3 o_grade_evaluations_search" placeholder="Search a group..." t-model="state.search"/>
+            <p t-if="!state.rounds.length" class="text-muted">There are no evaluations to show.</p>
+            <t t-foreach="visibleRounds" t-as="round" t-key="round.round">
+                <div class="o_grade_evaluations_round fw-bold py-2 border-bottom" role="button" t-on-click="() => this.toggle(round.round)">
+                    <i t-attf-class="fa fa-fw #{state.collapsed[round.round] ? 'fa-caret-right' : 'fa-caret-down'}"/>
+                    <t t-esc="round.label"/> (<t t-esc="round.rows.length"/>)
+                </div>
+                <table t-if="!state.collapsed[round.round]" class="table table-hover table-sm mb-3">
+                    <tbody>
+                        <tr t-foreach="round.rows" t-as="row" t-key="row.group_id" class="o_grade_evaluations_row" role="button" t-att-data-round="row.round"
+                            t-on-click="() => this.open(row)">
+                            <td class="ps-4" t-esc="row.group_name"/>
+                            <td><span class="badge text-bg-secondary" t-esc="row.state_label"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+        </div>
+    </t>
+</templates>

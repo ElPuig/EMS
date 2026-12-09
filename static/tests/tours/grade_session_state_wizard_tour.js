@@ -10,16 +10,9 @@ import { registry } from "@web/core/registry";
 // to a real state change, verified against the DB afterward.
 registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluations",
     steps: () => [
-        {
-            // The user's own search, which must survive the wizard.
-            trigger: ".o_searchview_input",
-            content: "Search the tour's group",
-            run: "edit TGSSW",
-        },
-        { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
-        { trigger: ".o_searchview_facet:contains('TGSSW')", content: "The search is applied" },
+        { trigger: ".o_grade_evaluations_round", content: "The evaluation list loaded" },
         {
             trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
             content: "Open the Grades menu",
@@ -97,12 +90,8 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
             run: "click",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSSW')",
-            content: "Back where the wizard was opened, with the search kept",
-        },
-        {
-            trigger: ".o_list_view .o_group_header",
-            content: "Same screen, grouped as before",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_grade_evaluations_round",
+            content: "Back at the evaluation list, reloaded",
         },
     ],
 });
@@ -112,14 +101,7 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
 registry.category("web_tour.tours").add("ems_grade_session_state_publish", {
     test: true,
     steps: () => [
-        {
-            // The user's own search, which must survive the wizard.
-            trigger: ".o_searchview_input",
-            content: "Search the tour's group",
-            run: "edit TGSSW",
-        },
-        { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
-        { trigger: ".o_searchview_facet:contains('TGSSW')", content: "The search is applied" },
+        { trigger: ".o_grade_evaluations_round", content: "The evaluation list loaded" },
         {
             trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
             content: "Open the Grades menu",
@@ -167,12 +149,8 @@ registry.category("web_tour.tours").add("ems_grade_session_state_publish", {
             run: "click",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSSW')",
-            content: "Published, and back where the wizard was opened",
-        },
-        {
-            trigger: ".o_list_view .o_group_header",
-            content: "Same screen, grouped as before",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_grade_evaluations_round",
+            content: "Back at the evaluation list, reloaded",
         },
     ],
 });
@@ -199,7 +177,7 @@ const openForGroup = () => [
     { trigger: ".o-autocomplete--dropdown-item:contains('TGSSW')", content: "Pick it", run: "click" },
 ];
 const APPLY = ".modal footer button[name='action_apply_state']";
-const DONE = "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view";
+const DONE = "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_grade_evaluations";
 
 registry.category("web_tour.tours").add("ems_grade_session_forbid_provisional", {
     test: true,

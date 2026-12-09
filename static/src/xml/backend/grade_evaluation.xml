@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.GradeEvaluation">
+        <div class="o_grade_evaluation d-flex flex-column h-100">
+            <ul t-if="hasTabs" class="nav nav-tabs o_grade_evaluation_tabs">
+                <li class="nav-item">
+                    <a class="nav-link o_grade_evaluation_tab_students" role="button" t-att-class="{ active: state.tab === 'students' }"
+                       t-on-click="() => this.setTab('students')">By student</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link o_grade_evaluation_tab_subjects" role="button" t-att-class="{ active: state.tab === 'subjects' }"
+                       t-on-click="() => this.setTab('subjects')">By subject</a>
+                </li>
+            </ul>
+            <t t-if="!state.view">
+                <div class="o_grade_tutor_center o_grade_tutor_empty">
+                    <p>This evaluation has no grades to show.</p>
+                </div>
+            </t>
+            <t t-elif="state.tab === 'students'">
+                <GradeTutorMatrix groupId="state.view.group_id" groupName="state.view.group_name" round="state.view.round"
+                                  tutor="state.view.tutor" readonly="state.view.readonly" studentId="studentId"/>
+            </t>
+            <t t-else="">
+                <!-- Subject pager, the same as the students' one of the tutors' view. -->
+                <div class="o_grade_tutor_pager">
+                    <button type="button" class="btn o_grade_tutor_navbtn" t-att-disabled="state.idx === 0" t-on-click="() => this.goTo(state.idx - 1)">
+                        <i class="fa fa-chevron-left"/>
+                    </button>
+                    <div class="o_grade_tutor_pager_center">
+                        <span class="o_grade_tutor_name" t-esc="current.name"/>
+                        <select class="o_grade_tutor_student_select o_grade_evaluation_subject_select" t-on-change="onSelect">
+                            <option t-foreach="sessions" t-as="session" t-key="session.id" t-att-value="session_index"
+                                    t-att-selected="session_index === state.idx" t-esc="session.name"/>
+                        </select>
+                        <span class="o_grade_tutor_count" t-esc="'(' + (state.idx + 1) + ' / ' + sessions.length + ')'"/>
+                    </div>
+                    <button type="button" class="btn o_grade_tutor_navbtn" t-att-disabled="state.idx >= sessions.length - 1" t-on-click="() => this.goTo(state.idx + 1)">
+                        <i class="fa fa-chevron-right"/>
+                    </button>
+                </div>
+                <div class="flex-grow-1 overflow-auto">
+                    <View t-props="formProps" t-key="current.id"/>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

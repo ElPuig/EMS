@@ -111,6 +111,26 @@ class EmsGradeSession(models.Model):
         return sorted(rows, key=lambda row: (row["round"], row["group_name"]))
 
     @api.model
+    def get_evaluation_view(self, group_id, grade_round):
+        """What the evaluation screen of a group and round shows this user (issue #958): the subjects
+        one by one while it is open (a tutor goes on seeing their students one by one, editing), the
+        students one by one from the board on, read only unless the user may edit some session.
+        The sessions are the ones the record rules let them reach, in subject order."""
+        sessions = self.search([("group_id", "=", group_id), ("round", "=", grade_round)])
+        if not sessions:
+            return False
+        order = [state for state, _label in grade_state_selection]
+        state = min(sessions.mapped("state"), key=order.index)
+        is_tutor = base.EmsBase.user_acts_as_tutor(self, sessions[0].group_id.tutor_id)
+        subjects = sessions.sorted(lambda session: session.subject_id.display_name)
+        return {
+            "group_id": group_id, "group_name": sessions[0].group_id.display_name, "round": grade_round, "state": state,
+            "mode": "subjects" if state == "open" and not is_tutor else "students",
+            "tutor": is_tutor, "readonly": not any(sessions.mapped("can_edit")),
+            "sessions": [{"id": session.id, "name": session.subject_id.display_name} for session in subjects],
+        }
+
+    @api.model
     def _ems_domain_of_teachers(self, employee_domain):
         """The sessions of the employees matching `employee_domain`: those that carry one of them
         and those of a group and subject one of them teaches. Used by the record rules."""

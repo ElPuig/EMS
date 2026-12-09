@@ -140,18 +140,16 @@ class TestConvalidationTour(HttpCase):
                         login=self.head_of_studies.login)
 
     def test_grade_matrix_shows_cv(self):
-        session = self._convalidated_session()
-        self.start_tour(f"/odoo/action-ems.action_grade_session_tree/{session.id}",
-                        "ems_convalidation_grade_matrix", login=self.teacher.login)
+        self._convalidated_session()
+        self.start_tour("/odoo", "ems_convalidation_grade_matrix", login=self.teacher.login)
 
     def test_grade_tutor_matrix_shows_cv(self):
         self._convalidated_session()
         self.start_tour("/odoo", "ems_convalidation_grade_tutor_matrix", login=self.teacher.login)
 
     def test_grade_matrix_shows_cv_alone_without_grade(self):
-        session = self._convalidated_session(grade_type='without_grade')
-        self.start_tour(f"/odoo/action-ems.action_grade_session_tree/{session.id}",
-                        "ems_convalidation_grade_matrix_without_grade", login=self.teacher.login)
+        self._convalidated_session(grade_type='without_grade')
+        self.start_tour("/odoo", "ems_convalidation_grade_matrix_without_grade", login=self.teacher.login)
 
     def test_grade_tutor_matrix_shows_cv_alone_without_grade(self):
         self._convalidated_session(grade_type='without_grade')

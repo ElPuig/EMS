@@ -33,7 +33,7 @@ const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropou
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
     static components = { BoardStepper };
-    static props = { "*": true };
+    static props = { groupId: Number, groupName: String, round: String, tutor: Boolean, readonly: Boolean, studentId: { type: Number, optional: true } };
 
     setup() {
         this.orm = useService("orm");
@@ -41,10 +41,10 @@ export class GradeTutorMatrix extends Component {
         this.notification = useService("notification");
         this.action = useService("action");
 
-        // Coming back from the board's group step (issue #949): the same group and student.
-        const context = this.props.action?.context || {};
-        this._openStudentId = context.ems_board_student;
-        this.state = useState({ loading: true, empty: false, studentIdx: 0, groupId: context.ems_board_group || null });
+        // Opened from the evaluation screen (issue #958), which also brings the student back from the
+        // board's group step (issue #949).
+        this._openStudentId = this.props.studentId;
+        this.state = useState({ loading: true, empty: false, studentIdx: 0, groupId: this.props.groupId });
         this.data = useState({ groupName: "", round: null, students: [], groups: [], hasBoard: false, minute: false });
         // Buffers keyed by record id (persist across students until applied).
         this.buffer = useState({ outcomes: {}, subjects: {}, board: {} });
@@ -135,6 +135,9 @@ export class GradeTutorMatrix extends Component {
     }
 
     startNotesEdit(row) {
+        if (this.readOnly) {
+            return;
+        }
         this.notesEdit.id = row.subjectLineId;
     }
 
@@ -154,6 +157,23 @@ export class GradeTutorMatrix extends Component {
 
     // ── Data loading ─────────────────────────────────────────────────────────
 
+    get readOnly() {
+        return !!this.props.readonly;
+    }
+
+    // The evaluation's own lines (every student of the group and round), unless the tutor edits it: then
+    // their students' open or board lines, in whichever group each subject is (issue #878), of this
+    // group's tutorship.
+    _linesDomain() {
+        if (this.readOnly || !this.props.tutor) {
+            return [["grade_session_id.group_id", "=", this.props.groupId], ["grade_session_id.round", "=", this.props.round]];
+        }
+        return [
+            ["student_id.tutor_id.user_id", "=", user.userId], ["session_state", "in", ["open", "board"]],
+            ["tutorship_group_id", "=", this.props.groupId],
+        ];
+    }
+
     async _load() {
         this.state.loading = true;
         // Issue #878: the students are the tutor's own (the tutor who follows them, student_id.tutor_id),
@@ -172,7 +192,7 @@ export class GradeTutorMatrix extends Component {
         const [allSubjectLines, roundInfo, boardInfo] = await Promise.all([
             this.orm.searchRead(
                 "ems.grade_subject_line",
-                [["student_id.tutor_id.user_id", "=", user.userId], ["session_state", "in", ["open", "board"]]],
+                this._linesDomain(),
                 subjectFields
             ),
             this.orm.call("ems.grade_session", "fields_get", [["round"]], { attributes: ["selection"] }),
@@ -188,23 +208,12 @@ export class GradeTutorMatrix extends Component {
             this.state.loading = false;
             return;
         }
-        // The tutor's groups: their students' tutorship groups.
-        const groupsMap = new Map();
-        for (const sl of allSubjectLines) {
-            if (sl.tutorship_group_id && !groupsMap.has(sl.tutorship_group_id[0])) {
-                groupsMap.set(sl.tutorship_group_id[0], sl.tutorship_group_id[1] || "");
-            }
-        }
+        // The evaluation's group (issue #958).
+        const groupsMap = new Map([[this.props.groupId, this.props.groupName || ""]]);
         this.data.groups = [...groupsMap.entries()]
             .map(([id, name]) => ({ id, name }))
             .sort((a, b) => a.name.localeCompare(b.name));
-        // Keep the current group selection if still valid, otherwise take the first.
-        if (!this.data.groups.some((g) => g.id === this.state.groupId)) {
-            this.state.groupId = this.data.groups.length ? this.data.groups[0].id : null;
-        }
-        const subjectLines = allSubjectLines.filter(
-            (sl) => sl.tutorship_group_id && sl.tutorship_group_id[0] === this.state.groupId
-        );
+        const subjectLines = allSubjectLines;
         this.data.groupName = groupsMap.get(this.state.groupId) || "";
         this.data.round = subjectLines.length ? subjectLines[0].round : null;
 
@@ -371,7 +380,7 @@ export class GradeTutorMatrix extends Component {
     // ── Board steps (issue #949) ─────────────────────────────────────────────
 
     get stepContext() {
-        return { ems_board_group: this.state.groupId, ems_board_student: this.currentStudent?.id };
+        return { ems_board_group: this.state.groupId, ems_board_round: this.props.round, ems_board_student: this.currentStudent?.id };
     }
 
     // The student on screen counts as seen while the session is held: it cannot be finished before
@@ -480,22 +489,6 @@ export class GradeTutorMatrix extends Component {
         this.notesEdit.id = null;
     }
 
-    // Switching group reloads a different set of sessions, so unapplied buffer changes would be lost:
-    // ask for confirmation first (same dialog as leaving the view).
-    async onGroupChange(ev) {
-        const groupId = Number(ev.target.value);
-        if (groupId === this.state.groupId) {
-            return;
-        }
-        if (this.dirty.value && !(await this._confirmDiscard())) {
-            ev.target.value = String(this.state.groupId);
-            return;
-        }
-        this.state.groupId = groupId;
-        this.state.studentIdx = 0;
-        await this._load();
-    }
-
     // ── Rows / columns of the current student ────────────────────────────────
 
     get rows() {
@@ -545,6 +538,9 @@ export class GradeTutorMatrix extends Component {
     }
 
     _cellSet(row, col, score, is_scored, is_pdac = false) {
+        if (this.readOnly) {
+            return;
+        }
         if (is_pdac && row.model.second_sitting) {
             return;  // there is no PDAC in the second sitting
         }
@@ -786,6 +782,9 @@ export class GradeTutorMatrix extends Component {
     }
 
     onToggleOverride(row, ev) {
+        if (this.readOnly) {
+            return;
+        }
         const b = this.buffer.subjects[row.subjectLineId];
         if (b) {
             b.is_overridden = ev.target.checked;
@@ -794,6 +793,9 @@ export class GradeTutorMatrix extends Component {
     }
 
     onInternalChange(row, ev) {
+        if (this.readOnly) {
+            return;
+        }
         const b = this.buffer.subjects[row.subjectLineId];
         if (!b) {
             return;
@@ -919,6 +921,9 @@ export class GradeTutorMatrix extends Component {
     // ── Editing (floating input over the selected cell) ──────────────────────
 
     _startEdit(initial) {
+        if (this.readOnly) {
+            return;
+        }
         const row = this.rows[this.sel.r];
         const col = this.columns[this.sel.c];
         const cell = row && col ? this._cellGet(row, col) : null;
@@ -1173,4 +1178,3 @@ export class GradeTutorMatrix extends Component {
     }
 }
 
-registry.category("actions").add("ems.grade_tutor_matrix", GradeTutorMatrix);

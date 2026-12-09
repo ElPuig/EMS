@@ -437,28 +437,31 @@ export class GradeTutorMatrix extends Component {
     }
 
     prevStudent() {
-        if (this.state.studentIdx > 0) {
-            this.state.studentIdx--;
-            this._resetSel();
-            this._markSeen();
-        }
+        return this._goToStudent(this.state.studentIdx - 1);
     }
 
     nextStudent() {
-        if (this.state.studentIdx < this.studentCount - 1) {
-            this.state.studentIdx++;
-            this._resetSel();
-            this._markSeen();
+        return this._goToStudent(this.state.studentIdx + 1);
+    }
+
+    async onStudentSelect(ev) {
+        if (!(await this._goToStudent(Number(ev.target.value)))) {
+            ev.target.value = String(this.state.studentIdx);
         }
     }
 
-    onStudentSelect(ev) {
-        const idx = Number(ev.target.value);
-        if (!Number.isNaN(idx)) {
-            this.state.studentIdx = idx;
-            this._resetSel();
-            this._markSeen();
+    // Leaving a student applies what is pending first (issue #954): in the board the next student is
+    // discussed with the grades of the previous one already written and recalculated. A conflict left
+    // unresolved keeps the user on the same student. The target is found again by id after the reload.
+    async _goToStudent(idx) {
+        const target = this.data.students[idx];
+        if (!target || idx === this.state.studentIdx || !(await this.saveForStep())) {
+            return false;
         }
+        this.state.studentIdx = Math.max(0, this.data.students.findIndex((st) => st.id === target.id));
+        this._resetSel();
+        this._markSeen();
+        return true;
     }
 
     studentLabel(student) {

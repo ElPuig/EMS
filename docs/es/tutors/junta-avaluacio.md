@@ -115,7 +115,7 @@ Cuando la evaluación llega a la **Junta de evaluación**, debajo de las asignat
 - **(3)** **Comentarios del equipo docente**: internos, quedan en el acta de la junta; el alumno y la familia no los ven nunca.
 - **(4)** **Comentario del tutor para la familia**: se muestra al alumno y a la familia en el portal y en el PDF de notas cuando se publican las notas de la evaluación.
 
-Estos datos se guardan junto con las notas al pulsar **Aplicar cambios**. Si alguien los ha cambiado en el acta mientras los tenías abiertos, se te avisa igual que con las notas.
+Estos datos se guardan junto con las notas al pulsar **Aplicar cambios** o al pasar a otro alumno. Si alguien los ha cambiado en el acta mientras los tenías abiertos, se te avisa igual que con las notas.
 
 > Puedes editarlos mientras el acta no esté aprobada. Si el acta ya está aprobada, el bloque se muestra solo para leer. Antes de que la evaluación llegue a la junta, en lugar del bloque ves el aviso **«Los datos de la junta del alumno (resumen de RA, trabajo, decisión y comentarios) se podrán rellenar aquí cuando la evaluación llegue a la junta.»**
 
@@ -123,10 +123,11 @@ Estos datos se guardan junto con las notas al pulsar **Aplicar cambios**. Si alg
 
 ## Aplicar los cambios
 
-Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas **Aplicar cambios** **(2)**.
+Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas **Aplicar cambios** **(2)** o pasas a otro alumno.
 
 - Mientras haya cambios pendientes aparece el aviso **«Cambios pendientes: las notas se recalcularán al aplicar.»** y las columnas calculadas (Centro, Final) se muestran en **gris**.
 - Al pulsar **Aplicar cambios**, se guarda todo de golpe y el sistema recalcula las notas del módulo.
+- Al pasar a otro alumno (con las flechas o con la lista), primero se aplica lo que tengas pendiente, igual que si hubieras pulsado **Aplicar cambios**.
 - Si otra persona ha cambiado alguna de esas notas mientras las tenías abiertas, no se guarda nada hasta que elijas **Sobrescribir con las mías** o **Cancelar**.
 - Si intentas **cambiar de grupo o salir de la vista sin aplicar**, el sistema te avisa para que no pierdas el trabajo.
 

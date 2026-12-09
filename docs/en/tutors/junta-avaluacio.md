@@ -115,7 +115,7 @@ When the evaluation reaches the **Evaluation board**, the **Data for the evaluat
 - **(3)** **Teaching team's comments**: internal, they stay in the board minute; the student and the family never see them.
 - **(4)** **Tutor's comment for the family**: shown to the student and the family in the portal and in the grades PDF when the round's grades are published.
 
-These data are saved together with the grades when you press **Apply changes**. If somebody changed them in the minute while you had them open, you are warned the same way as with the grades.
+These data are saved together with the grades when you press **Apply changes** or move to another student. If somebody changed them in the minute while you had them open, you are warned the same way as with the grades.
 
 > You can edit them while the minute is not approved. Once the minute is approved, the block is read-only. Before the evaluation reaches the board, instead of the block you see the notice **"The student's board data (outcomes summary, job, decision and comments) can be filled in here once the evaluation reaches the board."**
 
@@ -123,10 +123,11 @@ These data are saved together with the grades when you press **Apply changes**. 
 
 ## Applying the changes
 
-The changes are stored in a **local draft** and are not saved until you press **Apply changes** **(2)**.
+The changes are stored in a **local draft** and are not saved until you press **Apply changes** **(2)** or move to another student.
 
 - While there are pending changes, the notice **"Pending changes — the grades will be recalculated on apply."** appears and the computed columns (Int., Final) are shown in **grey**.
 - When you press **Apply changes**, everything is saved at once and the system recomputes the subject grades.
+- When you move to another student (with the arrows or the list), whatever is pending is applied first, just as if you had pressed **Apply changes**.
 - If somebody else changed any of those grades while you had them open, nothing is saved until you choose **Overwrite with mine** or **Cancel**.
 - If you try to **switch group or leave the view without applying**, the system warns you so you do not lose your work.
 

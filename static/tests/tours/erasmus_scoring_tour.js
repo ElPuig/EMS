@@ -152,3 +152,37 @@ registry.category("web_tour.tours").add("ems_erasmus_recompute_average", {
         },
     ],
 });
+
+// A students' call's applications show each student's study and shift, and can be grouped by them.
+registry.category("web_tour.tours").add("ems_erasmus_application_study_shift", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .oe_stat_button[name='action_view_applications']",
+            content: "Open the call's applications",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view thead th[data-name='study_id'] ~ th[data-name='shift']",
+            content: "The Study and Shift columns are shown",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:has(td[name='study_id']:contains('Test TERA Study')) td[name='shift']:not(:empty)",
+            content: "The student's study and shift come from their main group",
+        },
+        {
+            trigger: ".o_searchview_dropdown_toggler",
+            content: "Open the search options",
+            run: "click",
+        },
+        {
+            trigger: ".o_group_by_menu .o-dropdown-item:contains('Study')",
+            content: "Group by study",
+            run: "click",
+        },
+        {
+            trigger: ".o_searchview_facet:contains('Study')",
+            content: "Grouped by study",
+        },
+    ],
+});

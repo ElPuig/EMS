@@ -58,6 +58,13 @@ class TestErasmusScoringTour(HttpCase):
                         login='test_erasmus_team')
         self.assertAlmostEqual(self.application.grade_average, 8.0)
 
+    def test_application_study_shift_tour(self):
+        """A students' call's applications show the study and shift of each student's main group,
+        and group by them."""
+        self.student.main_group_id.shift = 'morning'
+        self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', 'ems_erasmus_application_study_shift',
+                        login='test_erasmus_team')
+
     def test_interviews_list_tour(self):
         """The team's Interviews screen opens, list and form."""
         self.start_tour('/odoo/action-ems.action_erasmus_interview', 'ems_erasmus_ranking_interviews',

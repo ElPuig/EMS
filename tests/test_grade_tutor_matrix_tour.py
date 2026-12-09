@@ -92,6 +92,27 @@ class TestGradeTutorMatrixTour(HttpCase):
             ('outcome_id', '=', self.outcome.id)])
         self.assertEqual((second.is_pdac, second.score), (True, 1))
 
+    def test_grade_tutor_matrix_group_switch_tour(self):
+        """Issue #954: switching group applies the pending grades of the group being left."""
+        group_b = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id,
+            'tutor_id': self.tutor_employee.id,
+        })
+        student = self.env['res.partner'].create({
+            'name': 'Tgtm Gamma', 'firstname': 'Tgtm', 'lastname': 'Gamma', 'contact_type': 'student',
+            'student_id': next_student_id(), 'main_group_id': group_b.id,
+        })
+        self.env['ems.enrollment'].create({'student_id': student.id, 'group_id': group_b.id, 'subject_id': self.subject.id})
+        session_b = self.env['ems.grade_session'].create({
+            'group_id': group_b.id, 'subject_id': self.subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id,
+        })
+        session_b.fill_students()
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_group_switch", login="test_tutor_grade_tutor_matrix_tour")
+        line = self.env['ems.grade_outcome_line'].search([
+            ('grade_session_id', '=', self.grade_session.id), ('student_id', '=', self.student_first.id),
+            ('outcome_id', '=', self.outcome.id)])
+        self.assertEqual((line.is_scored, line.score), (True, 7))
+
     def test_grade_tutor_matrix_board_comments_tour(self):
         """Issue #898: the student's line of the board minute, written from the tutors' view (the 2nd
         evaluation, which also has a decision and "Drops out")."""

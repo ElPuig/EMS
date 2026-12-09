@@ -84,6 +84,20 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
     ],
 });
 
+// Issue #954: switching group applies the pending grades of the group being left.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_group_switch", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    steps: () => [
+        { trigger: ".o_grade_tutor_name:contains('Alpha')", content: "The first group's first student" },
+        editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
+        { trigger: ".o_grade_matrix_toolbar button:not(:disabled)", content: "A grade is pending" },
+        { trigger: ".o_grade_tutor_group_select", content: "Switch to the other group without applying", run: "selectByIndex 1" },
+        { trigger: ".o_grade_tutor_name:contains('Gamma')", content: "The other group's student" },
+        { trigger: "body:not(:has(.modal)) .o_grade_matrix_toolbar button:disabled", content: "Applied, nothing pending, no dialog" },
+    ],
+});
+
 // Issue #898: once the evaluation is in the board, the student's two comments of the board minute are
 // written below the grid and applied with the grades.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments", {

@@ -115,7 +115,7 @@ Quan l'avaluació arriba a la **Junta d'avaluació**, sota les assignatures de l
 - **(3)** **Comentaris de l'equip docent**: interns, queden a l'acta de la junta; l'alumne i la família no els veuen mai.
 - **(4)** **Comentari del tutor per a la família**: es mostra a l'alumne i a la família al portal i al PDF de notes quan es publiquen les notes de l'avaluació.
 
-Aquestes dades es desen juntament amb les notes en prémer **Aplica els canvis** o en passar a un altre alumne. Si algú les ha canviat a l'acta mentre les tenies obertes, se t'avisa igual que amb les notes.
+Aquestes dades es desen juntament amb les notes en prémer **Aplica els canvis** o en passar a un altre alumne o grup. Si algú les ha canviat a l'acta mentre les tenies obertes, se t'avisa igual que amb les notes.
 
 > Les pots editar mentre l'acta no estigui aprovada. Si l'acta ja està aprovada, el bloc es mostra només per llegir. Abans que l'avaluació arribi a la junta, en lloc del bloc veus l'avís **«Les dades de la junta de l'alumne (resum de RA, feina, decisió i comentaris) es podran omplir aquí quan l'avaluació arribi a la junta.»**
 
@@ -123,13 +123,13 @@ Aquestes dades es desen juntament amb les notes en prémer **Aplica els canvis**
 
 ## Aplicar els canvis
 
-Els canvis es guarden en un **esborrany local** i no es desen fins que prems **Aplica els canvis** **(2)** o passes a un altre alumne.
+Els canvis es guarden en un **esborrany local** i no es desen fins que prems **Aplica els canvis** **(2)** o passes a un altre alumne o grup.
 
 - Mentre hi hagi canvis pendents apareix l'avís **«Canvis pendents: les notes es recalcularan en aplicar.»** i les columnes calculades (Centre, Final) es mostren en **gris**.
 - En prémer **Aplica els canvis**, es desa tot de cop i el sistema recalcula les notes del mòdul.
-- En passar a un altre alumne (amb les fletxes o amb la llista), primer s'aplica el que tinguis pendent, igual que si haguessis premut **Aplica els canvis**.
+- En passar a un altre alumne (amb les fletxes o amb la llista) o a un altre grup, primer s'aplica el que tinguis pendent, igual que si haguessis premut **Aplica els canvis**.
 - Si una altra persona ha canviat alguna d'aquelles notes mentre les tenies obertes, no es desa res fins que triïs **Sobreescriu amb les meves** o **Cancel·la**.
-- Si intentes **canviar de grup o sortir de la vista sense aplicar**, el sistema t'avisa perquè no perdis la feina.
+- Si intentes **sortir de la vista sense aplicar**, el sistema t'avisa perquè no perdis la feina.
 
 ---
 

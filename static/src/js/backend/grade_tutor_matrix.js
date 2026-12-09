@@ -483,14 +483,14 @@ export class GradeTutorMatrix extends Component {
         this.notesEdit.id = null;
     }
 
-    // Switching group reloads a different set of sessions, so unapplied buffer changes would be lost:
-    // ask for confirmation first (same dialog as leaving the view).
+    // Switching group applies what is pending first, as switching student does (issue #954); a conflict
+    // left unresolved keeps the current group.
     async onGroupChange(ev) {
         const groupId = Number(ev.target.value);
         if (groupId === this.state.groupId) {
             return;
         }
-        if (this.dirty.value && !(await this._confirmDiscard())) {
+        if (!(await this.saveForStep())) {
             ev.target.value = String(this.state.groupId);
             return;
         }

@@ -58,9 +58,9 @@ class EmsGradeSubjectLine(models.Model):
     # Read by the tutors' view (issue #878), which groups the students by the group whose tutor
     # follows them and may show subjects of several groups' sessions.
     tutorship_group_id = fields.Many2one(string="Tutorship group", related="student_id.tutorship_group_id")
-    round = fields.Selection(string="Round", related="grade_session_id.round")
-    # Stored so the tutors' view can filter by it: a search through grade_session_id.state applies
+    # Both stored so the tutors' view can filter by them: a search through grade_session_id applies
     # the session's record rules, which hide the sessions of other groups from the tutor.
+    round = fields.Selection(string="Round", related="grade_session_id.round", store=True)
     session_state = fields.Selection(string="Evaluation state", related="grade_session_id.state", store=True)
 
     @api.depends(

@@ -576,7 +576,38 @@ class TestGradeSession(TransactionCase):
         tutor_user, tutor_employee = self._make_teacher('test_view_tutor', 'Tutor View')
         self.group.tutor_id = tutor_employee
         view = self.env['ems.grade_session'].with_user(tutor_user).get_evaluation_view(self.group.id, '1')
-        self.assertEqual((view['mode'], view['readonly'], view['tutor']), ('students', False, True))
+        self.assertEqual((view['mode'], view['readonly']), ('students', False))
+
+    def _view_lines(self, user, grade_round="1"):
+        view = self.env['ems.grade_session'].with_user(user).get_evaluation_view(self.group.id, grade_round)
+        return view, self.env['ems.grade_subject_line'].with_user(user).search(view['lines_domain'])
+
+    def test_evaluation_view_lines_of_whoever_is_above_the_tutor(self):
+        """Issue #958: whoever acts as tutor without being it (here the Director) gets the group's
+        students too, also in a state only they can still correct."""
+        _tutor_user, tutor = self._make_teacher('test_lines_tutor', 'Tutor Lines')
+        director_user, director = self._make_teacher('test_lines_director', 'Director Lines')
+        director_user.groups_id = [(4, self.env.ref('ems.group_head_of_studies').id)]
+        self.env.company.director_id = director
+        self.group.tutor_id = tutor
+        self.student1.main_group_id = self.student2.main_group_id = self.group
+        session = self._new_session()
+        session.fill_students()
+        for state in ('open', 'board', 'ready'):
+            session.state = state
+            _view, lines = self._view_lines(director_user)
+            self.assertEqual(lines, session.grade_subject_line_ids, state)
+
+    def test_evaluation_view_lines_are_of_the_chosen_round(self):
+        tutor_user, tutor = self._make_teacher('test_lines_round', 'Tutor Round')
+        self.group.tutor_id = tutor
+        self.student1.main_group_id = self.student2.main_group_id = self.group
+        first, second = self._new_session(), self._new_session(grade_round="2")
+        (first | second).fill_students()
+        for session, grade_round in ((first, "1"), (second, "2")):
+            view, lines = self._view_lines(tutor_user, grade_round)
+            self.assertFalse(view['readonly'])
+            self.assertEqual(lines.grade_session_id, session)
 
     def test_teacher_of_another_group_does_not_read_the_board(self):
         stranger_user, _stranger = self._make_teacher('test_eval_stranger', 'Teacher Stranger')

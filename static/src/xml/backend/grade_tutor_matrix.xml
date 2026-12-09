@@ -35,7 +35,7 @@
                     </button>
                     <span t-if="dirty.value" class="o_grade_matrix_hint ms-2">Pending changes — the grades will be recalculated on apply.</span>
                     <span class="o_grade_tutor_scope ms-auto">
-                        <span class="fw-bold" t-esc="data.groupName"/>
+                        <span class="fw-bold" t-esc="props.groupName"/>
                         <span class="ms-2">· <t t-esc="roundLabel()"/></span>
                     </span>
                 </div>

@@ -123,10 +123,19 @@ class EmsGradeSession(models.Model):
         state = min(sessions.mapped("state"), key=order.index)
         is_tutor = base.EmsBase.user_acts_as_tutor(self, sessions[0].group_id.tutor_id)
         subjects = sessions.sorted(lambda session: session.subject_id.display_name)
+        readonly = not any(sessions.mapped("can_edit"))
+        # The subject lines of the students' view: the group's own sessions, or, while it can still be
+        # edited by whoever acts as tutor, the students they follow, in whichever group each subject
+        # is (issue #878). `session_state`: through grade_session_id the session's rules would apply.
+        if is_tutor and not readonly and state in ("open", "board"):
+            lines_domain = [("tutorship_group_id", "=", group_id), ("round", "=", grade_round),
+                            ("session_state", "in", ["open", "board"])]
+        else:
+            lines_domain = [("grade_session_id.group_id", "=", group_id), ("round", "=", grade_round)]
         return {
             "group_id": group_id, "group_name": sessions[0].group_id.display_name, "round": grade_round, "state": state,
             "mode": "subjects" if state == "open" and not is_tutor else "students",
-            "tutor": is_tutor, "readonly": not any(sessions.mapped("can_edit")),
+            "readonly": readonly, "lines_domain": lines_domain,
             "sessions": [{"id": session.id, "name": session.subject_id.display_name} for session in subjects],
         }
 

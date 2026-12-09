@@ -19,7 +19,7 @@
             </t>
             <t t-elif="state.tab === 'students'">
                 <GradeTutorMatrix groupId="state.view.group_id" groupName="state.view.group_name" round="state.view.round"
-                                  tutor="state.view.tutor" readonly="state.view.readonly" studentId="studentId"/>
+                                  linesDomain="state.view.lines_domain" readonly="state.view.readonly" studentId="studentId"/>
             </t>
             <t t-else="">
                 <!-- Subject pager, the same as the students' one of the tutors' view. -->

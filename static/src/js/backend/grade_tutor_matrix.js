@@ -33,7 +33,7 @@ const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropou
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
     static components = { BoardStepper };
-    static props = { groupId: Number, groupName: String, round: String, tutor: Boolean, readonly: Boolean, studentId: { type: Number, optional: true } };
+    static props = { groupId: Number, groupName: String, round: String, linesDomain: Array, readonly: Boolean, studentId: { type: Number, optional: true } };
 
     setup() {
         this.orm = useService("orm");
@@ -44,8 +44,8 @@ export class GradeTutorMatrix extends Component {
         // Opened from the evaluation screen (issue #958), which also brings the student back from the
         // board's group step (issue #949).
         this._openStudentId = this.props.studentId;
-        this.state = useState({ loading: true, empty: false, studentIdx: 0, groupId: this.props.groupId });
-        this.data = useState({ groupName: "", round: null, students: [], groups: [], hasBoard: false, minute: false });
+        this.state = useState({ loading: true, empty: false, studentIdx: 0 });
+        this.data = useState({ students: [], hasBoard: false, minute: false });
         // Buffers keyed by record id (persist across students until applied).
         this.buffer = useState({ outcomes: {}, subjects: {}, board: {} });
         this.dirty = useState({ value: false });
@@ -161,26 +161,8 @@ export class GradeTutorMatrix extends Component {
         return !!this.props.readonly;
     }
 
-    // The evaluation's own lines (every student of the group and round), unless the tutor edits it: then
-    // their students' open or board lines, in whichever group each subject is (issue #878), of this
-    // group's tutorship.
-    _linesDomain() {
-        if (this.readOnly || !this.props.tutor) {
-            return [["grade_session_id.group_id", "=", this.props.groupId], ["grade_session_id.round", "=", this.props.round]];
-        }
-        return [
-            ["student_id.tutor_id.user_id", "=", user.userId], ["session_state", "in", ["open", "board"]],
-            ["tutorship_group_id", "=", this.props.groupId],
-        ];
-    }
-
     async _load() {
         this.state.loading = true;
-        // Issue #878: the students are the tutor's own (the tutor who follows them, student_id.tutor_id),
-        // with every subject they are taking, in whichever group its session is (a 2nd-year student
-        // repeating a 1st-year module comes with it); a student of another tutor who attends one of
-        // this tutor's groups for a module is that other tutor's. Only what can still be edited:
-        // published and final sessions are read-only.
         const subjectFields = [
             "grade_session_id", "round", "tutorship_group_id",
             "subject_id", "subject_name", "student_id", "student_firstname", "student_lastname",
@@ -189,10 +171,10 @@ export class GradeTutorMatrix extends Component {
             "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
             "is_not_sat",
         ];
-        const [allSubjectLines, roundInfo, boardInfo] = await Promise.all([
+        const [subjectLines, roundInfo, boardInfo] = await Promise.all([
             this.orm.searchRead(
                 "ems.grade_subject_line",
-                this._linesDomain(),
+                this.props.linesDomain,
                 subjectFields
             ),
             this.orm.call("ems.grade_session", "fields_get", [["round"]], { attributes: ["selection"] }),
@@ -200,22 +182,13 @@ export class GradeTutorMatrix extends Component {
         ]);
         this._roundLabels = Object.fromEntries(roundInfo.round.selection);
         this._decisionLabels = Object.fromEntries(boardInfo.decision.selection);
-        if (!allSubjectLines.length) {
+        if (!subjectLines.length) {
             this.data.students = [];
-            this.data.groups = [];
             this.data.minute = false;
             this.state.empty = true;
             this.state.loading = false;
             return;
         }
-        // The evaluation's group (issue #958).
-        const groupsMap = new Map([[this.props.groupId, this.props.groupName || ""]]);
-        this.data.groups = [...groupsMap.entries()]
-            .map(([id, name]) => ({ id, name }))
-            .sort((a, b) => a.name.localeCompare(b.name));
-        const subjectLines = allSubjectLines;
-        this.data.groupName = groupsMap.get(this.state.groupId) || "";
-        this.data.round = subjectLines.length ? subjectLines[0].round : null;
 
         const studentIds = [...new Set(subjectLines.map((sl) => sl.student_id[0]))];
         const [outcomeLines, allBoardLines, minute] = await Promise.all([
@@ -236,8 +209,8 @@ export class GradeTutorMatrix extends Component {
             this.orm.searchRead(
                 "ems.minute.board.student",
                 [
-                    ["minute_id.group_id", "=", this.state.groupId],
-                    ["minute_id.grade_round", "=", this.data.round],
+                    ["minute_id.group_id", "=", this.props.groupId],
+                    ["minute_id.grade_round", "=", this.props.round],
                     // Not the group's minutes of earlier courses (issue #947).
                     ["minute_id.board_is_current", "=", true],
                     ["student_id", "in", studentIds],
@@ -248,7 +221,7 @@ export class GradeTutorMatrix extends Component {
                     "enrollment_order_id", "can_propose_enrollment", "can_open_enrollment",
                 ]
             ),
-            this.orm.call("ems.minute", "ems_board_session_data", [this.state.groupId, this.data.round]),
+            this.orm.call("ems.minute", "ems_board_session_data", [this.props.groupId, this.props.round]),
         ]);
         this.data.minute = minute;
         // The lines of the very minute the board's steps act on (issue #949).
@@ -380,7 +353,7 @@ export class GradeTutorMatrix extends Component {
     // ── Board steps (issue #949) ─────────────────────────────────────────────
 
     get stepContext() {
-        return { ems_board_group: this.state.groupId, ems_board_round: this.props.round, ems_board_student: this.currentStudent?.id };
+        return { ems_board_group: this.props.groupId, ems_board_round: this.props.round, ems_board_student: this.currentStudent?.id };
     }
 
     // The student on screen counts as seen while the session is held: it cannot be finished before
@@ -398,7 +371,7 @@ export class GradeTutorMatrix extends Component {
 
     // The 3rd evaluation and the second sitting decide: what the minute's students table offers there.
     get isDecisionRound() {
-        return ["3", SECOND_SITTING].includes(this.data.round);
+        return ["3", SECOND_SITTING].includes(this.props.round);
     }
 
     canGenerateEnrollment(board) {
@@ -476,7 +449,7 @@ export class GradeTutorMatrix extends Component {
     }
 
     roundLabel() {
-        return (this._roundLabels || {})[this.data.round] || "";
+        return (this._roundLabels || {})[this.props.round] || "";
     }
 
     avatarUrl(studentId) {

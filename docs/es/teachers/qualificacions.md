@@ -36,7 +36,7 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 
 ## Encontrar tu sesión de evaluación
 
-La entrada **Evaluación** muestra **una línea por evaluación** (un grupo y una evaluación), agrupadas por el número de evaluación (1a, 2a…). Haz clic en la línea de tu grupo para abrirla. Es la misma entrada para todo el mundo; lo que se abre depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)):
+La entrada **Evaluación** muestra **una línea por evaluación** (un grupo y una evaluación), agrupadas por el número de evaluación (1a, 2a…). Haz clic en la línea de tu grupo para abrirla. Es la misma entrada para todo el mundo; lo que se abre depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)): Dentro de una evaluación, el botón **← Evaluaciones** te devuelve al listado.
 
 - **Abierta (notas):** tus módulos de ese grupo, **uno a uno**. Arriba hay un paginador (las flechas **◀ ▶**, la lista de módulos y un contador como *1 / 2*) para moverte entre los módulos que das al grupo. Solo ves los tuyos.
 - **Junta y posteriores:** los **alumnos uno a uno**, con todos sus módulos, exactamente como los ve el tutor del grupo, pero en **solo lectura** (no puedes cambiar nada salvo que tu rol pueda editar en ese estado). La pestaña **Por asignatura** lleva al formulario del módulo (estadísticas y análisis), que también puedes leer. Solo aparece el alumnado propio del grupo.

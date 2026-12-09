@@ -18,6 +18,7 @@ export class GradeEvaluation extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.action = useService("action");
         const context = this.props.action?.context || {};
         this.groupId = context.ems_board_group;
         this.round = context.ems_board_round;
@@ -78,6 +79,11 @@ export class GradeEvaluation extends Component {
         if (tab !== this.state.tab && (await this._mayLeave())) {
             this.state.tab = tab;
         }
+    }
+
+    // The action's own leave checks apply (or ask about) what is pending.
+    back() {
+        return this.action.doAction("ems.action_grade_evaluations", { clearBreadcrumbs: true });
     }
 
     onSelect(ev) {

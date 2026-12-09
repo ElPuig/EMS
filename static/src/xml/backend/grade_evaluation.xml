@@ -2,16 +2,21 @@
 <templates xml:space="preserve">
     <t t-name="ems.GradeEvaluation">
         <div class="o_grade_evaluation d-flex flex-column h-100">
-            <ul t-if="hasTabs" class="nav nav-tabs o_grade_evaluation_tabs">
-                <li class="nav-item">
-                    <a class="nav-link o_grade_evaluation_tab_students" role="button" t-att-class="{ active: state.tab === 'students' }"
-                       t-on-click="() => this.setTab('students')">By student</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link o_grade_evaluation_tab_subjects" role="button" t-att-class="{ active: state.tab === 'subjects' }"
-                       t-on-click="() => this.setTab('subjects')">By subject</a>
-                </li>
-            </ul>
+            <div class="d-flex align-items-end border-bottom">
+                <button type="button" class="btn btn-link o_grade_evaluation_back" t-on-click="() => this.back()">
+                    <i class="fa fa-arrow-left me-1"/>Evaluations
+                </button>
+                <ul t-if="hasTabs" class="nav nav-tabs border-bottom-0 o_grade_evaluation_tabs">
+                    <li class="nav-item">
+                        <a class="nav-link o_grade_evaluation_tab_students" role="button" t-att-class="{ active: state.tab === 'students' }"
+                           t-on-click="() => this.setTab('students')">By student</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link o_grade_evaluation_tab_subjects" role="button" t-att-class="{ active: state.tab === 'subjects' }"
+                           t-on-click="() => this.setTab('subjects')">By subject</a>
+                    </li>
+                </ul>
+            </div>
             <t t-if="!state.view">
                 <div class="o_grade_tutor_center o_grade_tutor_empty">
                     <p>This evaluation has no grades to show.</p>

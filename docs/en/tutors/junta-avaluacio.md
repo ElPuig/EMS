@@ -69,7 +69,7 @@ The **counter** (*1 / 19*) tells you which student you are on and how many there
 
 ## Selecting the group
 
-Each group has **its own line** in the **Evaluation** list, so to change group go back to the list and open the other group's line. The round (for example, *2a*) is the one the line belongs to.
+Each group has **its own line** in the **Evaluation** list, so to change group go back to the list (the **← Evaluations** button, at the top left) and open the other group's line. The round (for example, *2a*) is the one the line belongs to.
 
 ---
 

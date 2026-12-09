@@ -36,7 +36,7 @@ This guide explains how teachers record and review the grades for their subjects
 
 ## Finding your grade session
 
-The **Evaluation** entry lists **one line per evaluation** (a group and a round), grouped by the evaluation's number (1a, 2a…). Click the line of your group to open it. It is the same entry for everybody; what opens depends on the **state** of the evaluation (see [Evaluation states](#evaluation-states)):
+The **Evaluation** entry lists **one line per evaluation** (a group and a round), grouped by the evaluation's number (1a, 2a…). Click the line of your group to open it. It is the same entry for everybody; what opens depends on the **state** of the evaluation (see [Evaluation states](#evaluation-states)): Inside an evaluation, the **← Evaluations** button takes you back to the list.
 
 - **Open (grading):** your subjects in that group, **one by one**. At the top there is a pager (the **◀ ▶** arrows, the list of subjects and a counter such as *1 / 2*) to move between the subjects you teach the group. You only see yours.
 - **Board and later:** the **students one by one**, with all their subjects, exactly as the group's tutor sees them, but **read only** (you cannot change anything unless your role may edit in that state). The **By subject** tab takes you to the subject form (statistics and analysis), which you can also read. Only the group's own students appear.

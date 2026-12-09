@@ -69,7 +69,7 @@ El **contador** (*1 / 19*) te indica en qué alumno estás y cuántos hay en el 
 
 ## Seleccionar el grupo
 
-Cada grupo tiene **su propia línea** en el listado **Evaluación**; para cambiar de grupo, vuelve al listado y abre la línea del otro grupo. La evaluación (por ejemplo, *2a*) es la de la línea.
+Cada grupo tiene **su propia línea** en el listado **Evaluación**; para cambiar de grupo, vuelve al listado (botón **← Evaluaciones**, arriba a la izquierda) y abre la línea del otro grupo. La evaluación (por ejemplo, *2a*) es la de la línea.
 
 ---
 

@@ -60573,3 +60573,9 @@ msgstr "Evaluado en la junta de %s"
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
 msgid "The students marked with a group belong to it: you grade them here, and they are discussed at that group's board, not at this one's."
 msgstr "El alumnado marcado con un grupo pertenece a ese grupo: le pones las notas aquí y se trata en la junta de ese grupo, no en esta."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+msgid "Evaluations"
+msgstr "Evaluaciones"

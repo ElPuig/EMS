@@ -36,7 +36,7 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 
 ## Trobar la teva sessió d'avaluació
 
-L'entrada **Avaluació** mostra **una línia per avaluació** (un grup i una avaluació), agrupades pel número d'avaluació (1a, 2a…). Fes clic a la línia del teu grup per obrir-la. És la mateixa entrada per a tothom; el que s'obre depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)):
+L'entrada **Avaluació** mostra **una línia per avaluació** (un grup i una avaluació), agrupades pel número d'avaluació (1a, 2a…). Fes clic a la línia del teu grup per obrir-la. És la mateixa entrada per a tothom; el que s'obre depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)): Dins d'una avaluació, el botó **← Avaluacions** et torna al llistat.
 
 - **Oberta (notes):** els teus mòduls d'aquell grup, **un per un**. A dalt hi ha un paginador (les fletxes **◀ ▶**, la llista de mòduls i un comptador com *1 / 2*) per moure't entre els mòduls que fas al grup. Només hi veus els teus.
 - **Junta i següents:** els **alumnes un per un**, amb tots els seus mòduls, exactament com els veu el tutor del grup, però en **només lectura** (no pots canviar res tret que el teu rol pugui editar en aquest estat). La pestanya **Per assignatura** porta al formulari del mòdul (estadístiques i anàlisi), que també pots llegir. Només hi surt l'alumnat propi del grup.

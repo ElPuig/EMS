@@ -69,7 +69,7 @@ El **comptador** (*1 / 19*) t'indica en quin alumne ets i quants n'hi ha al grup
 
 ## Seleccionar el grup
 
-Cada grup té **la seva pròpia línia** al llistat **Avaluació**; per canviar de grup, torna al llistat i obre la línia de l'altre grup. L'avaluació (per exemple, *2a*) és la de la línia.
+Cada grup té **la seva pròpia línia** al llistat **Avaluació**; per canviar de grup, torna al llistat (botó **← Avaluacions**, a dalt a l'esquerra) i obre la línia de l'altre grup. L'avaluació (per exemple, *2a*) és la de la línia.
 
 ---
 

@@ -70,7 +70,8 @@ Els colors de les cel·les t'ajuden a llegir-la d'un cop d'ull:
 La graella funciona com un full de càlcul. Per introduir les notes:
 
 - **Escriure:** fes clic a una cel·la i comença a teclejar, o fes-hi doble clic (o prem **Enter**) per editar-ne el valor.
-- **Moure't:** fes servir les **fletxes** del teclat; amb **Enter** baixes a la fila següent i amb **Tab** passes a la columna de la dreta.
+- **Moure't:** fes servir les **fletxes** del teclat; amb **Enter** baixes a la fila següent, amb **Tab** passes a la columna de la dreta i amb **Maj+Tab** a la de l'esquerra.
+- **Conservar o descartar:** el que escrius en una cel·la es conserva quan en surts, amb el teclat o fent clic a una altra cel·la; **Esc** ho descarta.
 - **Esborrar:** selecciona la cel·la i prem **Supr**.
 - **Enganxar des d'un full de càlcul:** copia un bloc de notes (per exemple des d'un Excel o Google Sheets) i enganxa'l (**Ctrl+V**) sobre la cel·la d'inici; el bloc s'ompla automàticament cap avall i cap a la dreta.
 

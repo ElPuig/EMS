@@ -80,7 +80,8 @@ Si solo tutorizas un grupo, no hace falta tocar el selector.
 La cuadrícula funciona como una hoja de cálculo, igual que la vista de profesores:
 
 - **Editar:** haz clic en una celda y empieza a teclear, o haz doble clic (o pulsa **Enter**).
-- **Moverte:** usa las **flechas** del teclado; con **Enter** bajas de fila y con **Tab** pasas de columna.
+- **Moverte:** usa las **flechas** del teclado; con **Enter** bajas de fila, con **Tab** pasas a la columna siguiente y con **Mayús+Tab** a la anterior.
+- **Conservar o descartar:** lo que escribes en una celda se conserva al salir de ella, con el teclado o haciendo clic en otra celda; **Esc** lo descarta.
 - **Borrar:** selecciona la celda y pulsa **Supr**.
 
 ![Edición de una celda en la vista de tutor](../../assets/tutors/JuntaAvaluacio-tutors-03.png)

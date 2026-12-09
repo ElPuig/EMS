@@ -1,7 +1,9 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { editGradeMatrixCell } from "@ems/../tests/tours/grade_matrix_helpers";
+import {
+    clickGradeMatrixCell, editGradeMatrixCell, pressInGradeMatrixCell, typeInGradeMatrixCell,
+} from "@ems/../tests/tours/grade_matrix_helpers";
 
 // A cell that does not open its edit box.
 function editGradeMatrixCellRefused(selector) {
@@ -428,6 +430,55 @@ registry.category("web_tour.tours").add("ems_grade_matrix_locked", {
                     console.error(`Locked cell padlock: ${content} in ${fontFamily}`);
                 }
             },
+        },
+    ],
+});
+
+// Issue #960: a grade typed in a cell is kept however the cell is left (a click on another cell, the
+// up/down arrows, Shift+Tab), and Escape still discards it. Columns: 3 = RA1, 4 = RA2.
+const teacherCell = (row, col) => `.o_grade_matrix tbody tr:nth-child(${row}) td:nth-child(${col})`;
+function keptAndMoved(row, col, value, toRow, toCol) {
+    return {
+        trigger: `${teacherCell(row, col)} span:contains('${value}'):not(:has(input))`,
+        content: `The ${value} is kept and the selection moved`,
+        run: () => {
+            if (!document.querySelector(`${teacherCell(toRow, toCol)}.o_grade_cell_anchor`)) {
+                throw new Error(`The selection did not move to row ${toRow}, column ${toCol}.`);
+            }
+        },
+    };
+}
+registry.category("web_tour.tours").add("ems_grade_matrix_keyboard", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_session_tree",
+    steps: () => [
+        ...openSeededSession,
+        typeInGradeMatrixCell(teacherCell(1, 3), "6"),
+        clickGradeMatrixCell(teacherCell(1, 4)),
+        keptAndMoved(1, 3, "6", 1, 4),
+        typeInGradeMatrixCell(teacherCell(1, 4), "7"),
+        pressInGradeMatrixCell("ArrowDown"),
+        keptAndMoved(1, 4, "7", 2, 4),
+        typeInGradeMatrixCell(teacherCell(2, 4), "5"),
+        pressInGradeMatrixCell("Tab", { shiftKey: true }),
+        keptAndMoved(2, 4, "5", 2, 3),
+        typeInGradeMatrixCell(teacherCell(2, 3), "4"),
+        pressInGradeMatrixCell("ArrowUp"),
+        keptAndMoved(2, 3, "4", 1, 3),
+        typeInGradeMatrixCell(teacherCell(1, 3), "9"),
+        pressInGradeMatrixCell("Escape"),
+        {
+            trigger: `${teacherCell(1, 3)} span:contains('6')`,
+            content: "Escape discarded the 9",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply the four grades",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied",
         },
     ],
 });

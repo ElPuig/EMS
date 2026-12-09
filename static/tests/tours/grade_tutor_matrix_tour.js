@@ -1,7 +1,9 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { editGradeMatrixCell } from "@ems/../tests/tours/grade_matrix_helpers";
+import {
+    clickGradeMatrixCell, editGradeMatrixCell, pressInGradeMatrixCell, typeInGradeMatrixCell,
+} from "@ems/../tests/tours/grade_matrix_helpers";
 
 // ems.grade_tutor_matrix ("Planning and Grading > Grades > Evaluation for tutors") is a second
 // bespoke OWL client action, structurally unrelated to the standard list/form views - like the
@@ -208,5 +210,48 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_decision_round",
         { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },
         { trigger: "body:not(:has(.modal)) .o_grade_tutor_refresh", content: "Read" },
         { trigger: ".o_grade_matrix_toolbar button:disabled", content: "Nothing pending" },
+    ],
+});
+
+// Issue #960: a grade typed in a cell is kept when another cell is clicked and with Shift+Tab, which
+// moves to the left. One subject, so one row: columns 2 = RA1, 3 = RA2.
+const tutorCell = (col) => `.o_grade_tutor tbody tr:first-child td:nth-child(${col})`;
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_keyboard", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    steps: () => [
+        {
+            trigger: ".o_grade_tutor_name:contains('Alpha')",
+            content: "The first student is shown",
+        },
+        typeInGradeMatrixCell(tutorCell(2), "6"),
+        clickGradeMatrixCell(tutorCell(3)),
+        {
+            trigger: `${tutorCell(2)} span:contains('6')`,
+            content: "The 6 is kept",
+        },
+        {
+            trigger: `${tutorCell(3)}.o_grade_cell_anchor`,
+            content: "And the clicked cell is selected",
+        },
+        typeInGradeMatrixCell(tutorCell(3), "7"),
+        pressInGradeMatrixCell("Tab", { shiftKey: true }),
+        {
+            trigger: `${tutorCell(3)} span:contains('7')`,
+            content: "The 7 is kept",
+        },
+        {
+            trigger: `${tutorCell(2)}.o_grade_cell_anchor`,
+            content: "Shift+Tab went to the left",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply both grades",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied",
+        },
     ],
 });

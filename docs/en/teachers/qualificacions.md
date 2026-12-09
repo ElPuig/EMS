@@ -70,7 +70,8 @@ The cell colours help you read it at a glance:
 The grid works like a spreadsheet. To enter the grades:
 
 - **Type:** click a cell and start typing, or double-click it (or press **Enter**) to edit its value.
-- **Move around:** use the keyboard **arrows**; **Enter** moves down to the next row and **Tab** moves to the column on the right.
+- **Move around:** use the keyboard **arrows**; **Enter** moves down to the next row, **Tab** moves to the column on the right and **Shift+Tab** to the one on the left.
+- **Keep or discard:** what you type in a cell is kept when you leave it, with the keyboard or by clicking another cell; **Esc** discards it.
 - **Clear:** select the cell and press **Del**.
 - **Paste from a spreadsheet:** copy a block of grades (for example from Excel or Google Sheets) and paste it (**Ctrl+V**) on the starting cell; the block fills in automatically downwards and to the right.
 

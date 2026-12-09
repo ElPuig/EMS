@@ -80,7 +80,8 @@ If you only tutor one group, there is no need to touch the selector.
 The grid works like a spreadsheet, the same as the teachers' view:
 
 - **Edit:** click a cell and start typing, or double-click it (or press **Enter**).
-- **Move around:** use the keyboard **arrows**; **Enter** moves down a row and **Tab** moves to the next column.
+- **Move around:** use the keyboard **arrows**; **Enter** moves down a row, **Tab** moves to the next column and **Shift+Tab** to the previous one.
+- **Keep or discard:** what you type in a cell is kept when you leave it, with the keyboard or by clicking another cell; **Esc** discards it.
 - **Clear:** select the cell and press **Del**.
 
 ![Editing a cell in the tutor view](../../assets/tutors/JuntaAvaluacio-tutors-03.png)

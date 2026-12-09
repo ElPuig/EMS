@@ -70,7 +70,8 @@ Los colores de las celdas te ayudan a leerla de un vistazo:
 La cuadrícula funciona como una hoja de cálculo. Para introducir las notas:
 
 - **Escribir:** haz clic en una celda y empieza a teclear, o haz doble clic (o pulsa **Enter**) para editar su valor.
-- **Moverte:** usa las **flechas** del teclado; con **Enter** bajas a la fila siguiente y con **Tab** pasas a la columna de la derecha.
+- **Moverte:** usa las **flechas** del teclado; con **Enter** bajas a la fila siguiente, con **Tab** pasas a la columna de la derecha y con **Mayús+Tab** a la de la izquierda.
+- **Conservar o descartar:** lo que escribes en una celda se conserva al salir de ella, con el teclado o haciendo clic en otra celda; **Esc** lo descarta.
 - **Borrar:** selecciona la celda y pulsa **Supr**.
 - **Pegar desde una hoja de cálculo:** copia un bloque de notas (por ejemplo desde un Excel o Google Sheets) y pégalo (**Ctrl+V**) sobre la celda de inicio; el bloque se rellena automáticamente hacia abajo y hacia la derecha.
 

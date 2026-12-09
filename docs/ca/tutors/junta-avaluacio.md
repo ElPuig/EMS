@@ -80,7 +80,8 @@ Si només tuteles un grup, el selector no cal tocar-lo.
 La graella funciona com un full de càlcul, igual que la vista de professors:
 
 - **Editar:** fes clic a una cel·la i comença a teclejar, o fes-hi doble clic (o prem **Enter**).
-- **Moure't:** fes servir les **fletxes** del teclat; amb **Enter** baixes de fila i amb **Tab** passes de columna.
+- **Moure't:** fes servir les **fletxes** del teclat; amb **Enter** baixes de fila, amb **Tab** passes a la columna següent i amb **Maj+Tab** a l'anterior.
+- **Conservar o descartar:** el que escrius en una cel·la es conserva quan en surts, amb el teclat o fent clic a una altra cel·la; **Esc** ho descarta.
 - **Esborrar:** selecciona la cel·la i prem **Supr**.
 
 ![Edició d'una cel·la a la vista de tutor](../../assets/tutors/JuntaAvaluacio-tutors-03.png)

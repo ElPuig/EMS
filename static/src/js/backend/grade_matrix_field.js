@@ -12,6 +12,7 @@ import {
     NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
+import { editKeyMove } from "./grade_matrix_edit";
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
 // learning outcome, plus the external grade and the subject-level columns (internal / computed / final /
@@ -778,8 +779,12 @@ export class GradeMatrixField extends Component {
     // ── Mouse selection ──────────────────────────────────────────────────────
 
     onCellMouseDown(rowIndex, colIndex, ev) {
+        if (ev.target === this.editRef.el) {
+            return;  // a click inside the edit box places the cursor, editing goes on
+        }
         ev.preventDefault();  // avoid native text selection while dragging
-        this.edit.active = false;
+        // Keep what was being typed in the cell left behind, before the selection moves (issue #960).
+        this.commitEdit();
         if (ev.shiftKey && this.sel.r1 !== null) {
             this.sel.r2 = rowIndex;
             this.sel.c2 = colIndex;
@@ -859,29 +864,19 @@ export class GradeMatrixField extends Component {
 
     onEditKeydown(ev) {
         ev.stopPropagation();
-        if (ev.key === "Enter" || ev.key === "Tab") {
+        if (ev.key === "Escape") {
             ev.preventDefault();
-            this.commitEdit();
-            this._moveTo(this.sel.r1 + (ev.key === "Enter" ? 1 : 0), this.sel.c1 + (ev.key === "Tab" ? 1 : 0), false);
+            this.edit.active = false;
             if (this.rootRef.el) {
                 this.rootRef.el.focus();
             }
-        } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
-            const input = ev.target;
-            const goingRight = ev.key === "ArrowRight";
-            const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
-            const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
-            if ((goingRight && atEnd) || (!goingRight && atStart)) {
-                ev.preventDefault();
-                this.commitEdit();
-                this._moveTo(this.sel.r1, this.sel.c1 + (goingRight ? 1 : -1), false);
-                if (this.rootRef.el) {
-                    this.rootRef.el.focus();
-                }
-            }
-        } else if (ev.key === "Escape") {
+            return;
+        }
+        const move = editKeyMove(ev);
+        if (move) {
             ev.preventDefault();
-            this.edit.active = false;
+            this.commitEdit();
+            this._moveTo(this.sel.r1 + move.dr, this.sel.c1 + move.dc, false);
             if (this.rootRef.el) {
                 this.rootRef.el.focus();
             }

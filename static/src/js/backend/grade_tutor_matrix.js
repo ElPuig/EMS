@@ -12,6 +12,7 @@ import {
     NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
+import { editKeyMove } from "./grade_matrix_edit";
 import { BoardStepper } from "./board_stepper";
 
 // What the tutor types on the student's line of the board minute (issue #898).
@@ -895,8 +896,12 @@ export class GradeTutorMatrix extends Component {
         if (!row || !col || this._cellGet(row, col).disabled) {
             return;  // disabled cell is inert
         }
+        if (ev.target === this.editRef.el) {
+            return;  // a click inside the edit box places the cursor, editing goes on
+        }
         ev.preventDefault();
-        this.edit.active = false;
+        // Keep what was being typed in the cell left behind, before the selection moves (issue #960).
+        this.commitEdit();
         this.sel.r = rowIndex;
         this.sel.c = colIndex;
         if (this.rootRef.el) {
@@ -952,29 +957,19 @@ export class GradeTutorMatrix extends Component {
 
     onEditKeydown(ev) {
         ev.stopPropagation();
-        if (ev.key === "Enter" || ev.key === "Tab") {
+        if (ev.key === "Escape") {
             ev.preventDefault();
-            this.commitEdit();
-            this._moveTo(this.sel.r + (ev.key === "Enter" ? 1 : 0), this.sel.c + (ev.key === "Tab" ? 1 : 0));
+            this.edit.active = false;
             if (this.rootRef.el) {
                 this.rootRef.el.focus();
             }
-        } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
-            const input = ev.target;
-            const goingRight = ev.key === "ArrowRight";
-            const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
-            const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
-            if ((goingRight && atEnd) || (!goingRight && atStart)) {
-                ev.preventDefault();
-                this.commitEdit();
-                this._moveTo(this.sel.r, this.sel.c + (goingRight ? 1 : -1));
-                if (this.rootRef.el) {
-                    this.rootRef.el.focus();
-                }
-            }
-        } else if (ev.key === "Escape") {
+            return;
+        }
+        const move = editKeyMove(ev);
+        if (move) {
             ev.preventDefault();
-            this.edit.active = false;
+            this.commitEdit();
+            this._moveTo(this.sel.r + move.dr, this.sel.c + move.dc);
             if (this.rootRef.el) {
                 this.rootRef.el.focus();
             }

@@ -209,6 +209,15 @@ they do not write the minute; the copy then says what is pending. Refreshing the
 own read-only lines, never what the tutor writes. A minute created before this feature gets its copy
 the first time an analysis of its group is saved or it is sent, so no migration is needed.
 
+The lines are never written by hand, but whoever may write a session's analysis (`can_edit_analysis`:
+the subject's teachers, the group's tutor and their chain, the administrator) writes it from the
+minute (issue #959): the `ems_board_analysis` widget (`board_analysis_field.js`) turns a click on a
+line whose `can_edit` is set (non-stored, per user: that right, while the minute is a draft or in the
+meeting) into `action_open_analysis`, which opens the session's own analysis dialog
+(`view_grade_session_analysis_form`, with its check against overwriting a co-teacher's text). The
+minute is saved first and read again when the dialog closes, so the copy written by the session's
+`write()` shows at once. Anybody else gets Odoo's read-only dialog of the line.
+
 ## The course a board minute belongs to (issue #947)
 
 A group keeps its minutes from one course to the next, while its grade sessions are new each course.

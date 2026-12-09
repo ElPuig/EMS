@@ -134,12 +134,13 @@ class EmsGradeSession(models.Model):
         return _("Somebody else wrote this meanwhile, so nothing has been saved. What you typed is still on screen: join both texts, then reload the page and save them.\n\n%(texts)s",
                  texts="\n\n".join(theirs))
 
-    def action_open_analysis(self):
-        """The analysis on its own, in a dialog (asked after saving grades while it is missing)."""
+    def action_open_analysis(self, name=None):
+        """The analysis on its own, in a dialog: asked after saving grades while it is missing, and
+        opened from the board's minute (issue #959)."""
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Grades saved. The evaluation analysis is missing"),
+            "name": name or _("Grades saved. The evaluation analysis is missing"),
             "res_model": self._name,
             "res_id": self.id,
             "view_mode": "form",

@@ -35,6 +35,8 @@ class TestGradeAnalysisTour(HttpCase):
         minute.with_user(self.tutor_user).action_start_meeting()
         self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_grade_analysis_minute", login="test_claim_tutor")
         self.assertEqual(minute.state, 'meeting')
+        self.assertEqual(self.grade_session.analysis_results, 'Half passed')
+        self.assertFalse(minute.board_analysis_ids.status)
 
     def test_archive_tour(self):
         self.grade_session.analysis_results = 'Archived text'

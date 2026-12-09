@@ -59759,6 +59759,7 @@ msgstr "Escriu-la ara"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__can_edit_analysis
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__can_edit
 msgid "Can edit the analysis"
 msgstr "Pot editar l'anàlisi"
 
@@ -60512,3 +60513,9 @@ msgstr "Usuaris que fan classe al grup"
 #: model:ir.model.fields,help:ems.field_ems_group__teaching_user_ids
 msgid "Whoever teaches any subject to the group: the record rules let them read its evaluation board."
 msgstr "Qui fa classe de qualsevol matèria al grup: les regles d'accés li permeten llegir-ne la junta d'avaluació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_analysis.py:0
+msgid "Evaluation analysis - %(subject)s"
+msgstr "Anàlisi de l'avaluació - %(subject)s"

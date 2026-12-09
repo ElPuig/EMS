@@ -113,6 +113,22 @@ registry.category("web_tour.tours").add("ems_grade_analysis_minute", {
             trigger: ".o-dropdown--menu:not(:has(button[name='action_open_submit_dialog']))",
             content: "Send for approval is not offered",
         },
+        { trigger: ".o_form_view .o_ems_actions_toggle", content: "Close the Actions", run: "click" },
+        // Issue #959: the tutor writes what the subject's teachers left, from the minute itself.
+        {
+            trigger: "body:not(:has(.o-dropdown--menu)) div[name='block_board_analysis'] .o_data_row td[name='subject_id']",
+            content: "Open the subject's analysis",
+            run: "click",
+        },
+        { trigger: ".modal [name='analysis_results'] textarea", content: "Results", run: "edit Half passed" },
+        { trigger: ".modal [name='analysis_improvements'] textarea", content: "Improvements", run: "edit More practice" },
+        { trigger: ".modal [name='analysis_planning'] textarea", content: "Planning", run: "edit Complete" },
+        { trigger: ".modal footer button.btn-primary", content: "Save analysis", run: "click" },
+        {
+            trigger: "body:not(:has(.modal)) div[name='block_board_analysis'] td[name='analysis_results']:contains('Half passed')",
+            content: "The minute shows it",
+        },
+        { trigger: ".o_form_view:not(:has(div[name='board_analysis_alert']))", content: "Nothing is missing any more" },
     ],
 });
 

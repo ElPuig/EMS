@@ -119,6 +119,12 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_board_tutor', wait_for="div[name='block_board_analysis'] .o_data_row",
                       run=self.SHOW_STUDENTS.replace('block_board_students', 'block_board_analysis'),
                       wait_after="div[name='block_board_analysis']", viewport_width=1440, beyond_viewport=False)
+        # Issue #959: the tutor clicks the pending subject's line and writes its analysis.
+        open_pending = ("Array.from(document.querySelectorAll(\"div[name='block_board_analysis'] td[name='subject_id']\"))"
+                        ".find((cell) => cell.textContent.includes('Bases de dades')).click()")
+        self._capture('/odoo/action-ems.action_minute/%d' % minute.id, '.modal-content', 'acta-junta-05-analisi-dialeg.png',
+                      login='doc_shot_board_tutor', wait_for="div[name='block_board_analysis'] .o_data_row",
+                      run=open_pending, wait_after=".modal [name='analysis_results'] textarea")
         # The analyses kept from past courses, as the quality committee reads them.
         sessions._ems_archive_analysis(self.env.company.current_course_id)
         action = self.env.ref('ems.action_grade_analysis_record')

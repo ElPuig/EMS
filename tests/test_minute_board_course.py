@@ -1,6 +1,6 @@
 from odoo.tests.common import TransactionCase
 
-from .common import write_grade_analysis
+from .common import previous_course, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
 
 
@@ -14,8 +14,7 @@ class TestMinuteBoardCourse(TransactionCase):
         build_claim_fixture(cls)
         write_grade_analysis(cls.grade_session)
         cls.course = cls.env['ems.minute']._ems_board_course()
-        cls.past_course = cls.env['ems.course'].search([('start', '<', cls.course.start)], order='start desc', limit=1) \
-            or cls.env['ems.course'].create({'start': cls.course.start - 1, 'end': cls.course.start})
+        cls.past_course = previous_course(cls.env, cls.course)
 
     def _to_board(self):
         self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})

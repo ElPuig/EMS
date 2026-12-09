@@ -6,7 +6,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
-from .common import next_student_id, write_grade_analysis
+from .common import next_student_id, previous_course, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
 
 
@@ -180,7 +180,7 @@ class TestMinuteBoardSession(TransactionCase):
         old = self._to_board()
         self._move('open')
         course = self.env['ems.minute']._ems_board_course()
-        old.sudo().course_id = self.env['ems.course'].search([('start', '<', course.start)], limit=1)
+        old.sudo().course_id = previous_course(self.env, course)
         new = self._to_board()
         self.assertNotEqual(new, old)
         self.assertFalse(old.board_sessions_state)

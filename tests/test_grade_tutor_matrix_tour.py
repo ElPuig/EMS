@@ -2,7 +2,8 @@ from datetime import date
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_level_study_group, create_role_employee, create_role_user, next_student_id, write_grade_analysis
+from .common import (create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
+                     next_student_id, write_grade_analysis)
 
 
 @tagged('post_install', '-at_install')
@@ -11,6 +12,7 @@ class TestGradeTutorMatrixTour(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        mock_outgoing_email(cls)
         cls.level, cls.study, cls.group = create_level_study_group(
             cls, 'TGTM',
             level={'name': 'Test Level (Grade Tutor Matrix Tour)'},
@@ -105,3 +107,19 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.assertFalse((minute.board_student_ids - line).filtered('comments'))
         notes = self.grade_session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student_first).notes
         self.assertEqual(notes, 'Teacher note from the tour')
+
+    def test_grade_tutor_matrix_board_session_tour(self):
+        write_grade_analysis(self.grade_session)
+        self.grade_session.sudo().write({'state': 'board'})
+        minute = self.grade_session._ems_board_minutes()
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_board_session", login="test_tutor_grade_tutor_matrix_tour")
+        self.assertEqual((self.grade_session.state, minute.state), ('ready', 'to_approve'))
+        self.assertIn('Written by the tour', minute.board_difficulty_ids.mapped('tests'))
+        line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student_second)
+        self.assertEqual(line.comments, 'Applied on switching')
+
+    def test_grade_tutor_matrix_decision_round_tour(self):
+        write_grade_analysis(self.grade_session)
+        self.grade_session.sudo().write({'round': '3'})
+        self.grade_session.sudo().write({'state': 'board'})
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_decision_round", login="test_tutor_grade_tutor_matrix_tour")

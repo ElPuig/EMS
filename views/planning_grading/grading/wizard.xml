@@ -83,6 +83,13 @@
                     <div class="alert alert-warning" role="alert" name="going_back" invisible="delete_evaluation or not going_back">
                         The evaluation goes back one step.
                     </div>
+                    <!-- Issue #949: the board minutes follow the evaluation. -->
+                    <div class="alert alert-info" role="status" name="minutes_to_approve" invisible="delete_evaluation or going_back or target_state != 'ready'">
+                        The board minutes of these groups are sent for approval and their draft is emailed to everybody convened.
+                    </div>
+                    <div class="alert alert-info" role="status" name="minutes_approved" invisible="delete_evaluation or going_back or target_state != 'published'">
+                        The board minutes of these groups are approved and emailed to everybody convened.
+                    </div>
                     <div class="alert alert-warning" role="alert" name="provisional_warning" invisible="delete_evaluation or not provisional_warning">
                         <field name="provisional_warning" readonly="1" nolabel="1"/>
                         <div>

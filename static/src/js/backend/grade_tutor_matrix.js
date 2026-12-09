@@ -12,6 +12,7 @@ import {
     NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
+import { BoardStepper } from "./board_stepper";
 
 // What the tutor types on the student's line of the board minute (issue #898).
 const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropout"];
@@ -31,15 +32,20 @@ const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropou
 // applied with the grades.
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
+    static components = { BoardStepper };
     static props = { "*": true };
 
     setup() {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
         this.notification = useService("notification");
+        this.action = useService("action");
 
-        this.state = useState({ loading: true, empty: false, studentIdx: 0, groupId: null });
-        this.data = useState({ groupName: "", round: null, students: [], groups: [], hasBoard: false });
+        // Coming back from the board's group step (issue #949): the same group and student.
+        const context = this.props.action?.context || {};
+        this._openStudentId = context.ems_board_student;
+        this.state = useState({ loading: true, empty: false, studentIdx: 0, groupId: context.ems_board_group || null });
+        this.data = useState({ groupName: "", round: null, students: [], groups: [], hasBoard: false, minute: false });
         // Buffers keyed by record id (persist across students until applied).
         this.buffer = useState({ outcomes: {}, subjects: {}, board: {} });
         this.dirty = useState({ value: false });
@@ -177,6 +183,7 @@ export class GradeTutorMatrix extends Component {
         if (!allSubjectLines.length) {
             this.data.students = [];
             this.data.groups = [];
+            this.data.minute = false;
             this.state.empty = true;
             this.state.loading = false;
             return;
@@ -202,7 +209,7 @@ export class GradeTutorMatrix extends Component {
         this.data.round = subjectLines.length ? subjectLines[0].round : null;
 
         const studentIds = [...new Set(subjectLines.map((sl) => sl.student_id[0]))];
-        const [outcomeLines, boardLines] = await Promise.all([
+        const [outcomeLines, allBoardLines, minute] = await Promise.all([
             this.orm.searchRead(
                 "ems.grade_outcome_line",
                 [
@@ -222,16 +229,21 @@ export class GradeTutorMatrix extends Component {
                 [
                     ["minute_id.group_id", "=", this.state.groupId],
                     ["minute_id.grade_round", "=", this.data.round],
-                    // The group keeps its minutes of earlier courses (issue #947).
+                    // Not the group's minutes of earlier courses (issue #947).
                     ["minute_id.board_is_current", "=", true],
                     ["student_id", "in", studentIds],
                 ],
                 [
-                    "student_id", ...BOARD_FIELDS, "allowed_decisions", "passed_count", "evaluated_count",
-                    "can_edit_line", "can_edit_family_comment",
+                    "minute_id", "student_id", ...BOARD_FIELDS, "allowed_decisions", "passed_count", "evaluated_count",
+                    "can_edit_line", "can_edit_family_comment", "reviewed",
+                    "enrollment_order_id", "can_propose_enrollment", "can_open_enrollment",
                 ]
             ),
+            this.orm.call("ems.minute", "ems_board_session_data", [this.state.groupId, this.data.round]),
         ]);
+        this.data.minute = minute;
+        // The lines of the very minute the board's steps act on (issue #949).
+        const boardLines = allBoardLines.filter((bl) => minute && bl.minute_id[0] === minute.id);
         const boardBuf = {}, boardRaw = {}, boardByStudent = {};
         for (const bl of boardLines) {
             const v = {
@@ -249,6 +261,10 @@ export class GradeTutorMatrix extends Component {
                     .map((key) => ({ key, label: this._decisionLabels[key] || key })),
                 passed: bl.passed_count,
                 evaluated: bl.evaluated_count,
+                seen: bl.reviewed,
+                hasEnrollment: !!bl.enrollment_order_id,
+                canPropose: bl.can_propose_enrollment,
+                canOpenEnrollment: bl.can_open_enrollment,
             };
         }
 
@@ -339,12 +355,75 @@ export class GradeTutorMatrix extends Component {
         // Without any line the board has not been held yet: the view says where the comments will be.
         this.data.hasBoard = boardLines.length > 0;
         this.dirty.value = false;
+        if (this._openStudentId) {
+            this.state.studentIdx = Math.max(0, students.findIndex((st) => st.id === this._openStudentId));
+            this._openStudentId = null;
+        }
         if (this.state.studentIdx >= students.length) {
             this.state.studentIdx = 0;
         }
         this._resetSel();
         this.state.empty = false;
         this.state.loading = false;
+        this._markSeen();
+    }
+
+    // ── Board steps (issue #949) ─────────────────────────────────────────────
+
+    get stepContext() {
+        return { ems_board_group: this.state.groupId, ems_board_student: this.currentStudent?.id };
+    }
+
+    // The student on screen counts as seen while the session is held: it cannot be finished before
+    // every one has been.
+    async _markSeen() {
+        const board = this.currentStudent?.board;
+        const minute = this.data.minute;
+        if (!board || board.seen || !minute || minute.state !== "meeting" || !minute.can_edit) {
+            return;
+        }
+        board.seen = true;
+        minute.seen += 1;
+        await this.orm.silent.call("ems.minute.board.student", "ems_mark_seen", [[board.id]]);
+    }
+
+    // The 3rd evaluation and the second sitting decide: what the minute's students table offers there.
+    get isDecisionRound() {
+        return ["3", SECOND_SITTING].includes(this.data.round);
+    }
+
+    canGenerateEnrollment(board) {
+        return this.isDecisionRound && !board.hasEnrollment && board.canPropose
+            && ["promote", "repeat"].includes(this.boardValue("decision"));
+    }
+
+    async openEnrollment(board) {
+        if (!(await this.saveForStep())) {
+            return;
+        }
+        const action = await this.orm.call("ems.minute.board.student", "action_board_enrollment_proposal", [[board.id]]);
+        await this.action.doAction(action);
+        await this._load();
+    }
+
+    refreshOutcomes() {
+        this.dialog.add(ConfirmationDialog, {
+            title: _t("Update the outcomes from the grades"),
+            body: _t("The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"),
+            confirm: async () => {
+                if (await this.saveForStep()) {
+                    await this.orm.call("ems.minute", "action_board_refresh_grades", [[this.data.minute.id]]);
+                    await this._load();
+                }
+            },
+            cancel: () => {},
+        });
+    }
+
+    // Before leaving the step: apply what is pending; a conflict left unresolved keeps the user here.
+    async saveForStep() {
+        await this.applyChanges();
+        return !this.dirty.value;
     }
 
     // ── Student pagination ───────────────────────────────────────────────────
@@ -361,6 +440,7 @@ export class GradeTutorMatrix extends Component {
         if (this.state.studentIdx > 0) {
             this.state.studentIdx--;
             this._resetSel();
+            this._markSeen();
         }
     }
 
@@ -368,6 +448,7 @@ export class GradeTutorMatrix extends Component {
         if (this.state.studentIdx < this.studentCount - 1) {
             this.state.studentIdx++;
             this._resetSel();
+            this._markSeen();
         }
     }
 
@@ -376,11 +457,13 @@ export class GradeTutorMatrix extends Component {
         if (!Number.isNaN(idx)) {
             this.state.studentIdx = idx;
             this._resetSel();
+            this._markSeen();
         }
     }
 
     studentLabel(student) {
-        return `${student.lastname}, ${student.firstname}`;
+        const mark = student.board?.seen && this.data.minute?.state === "meeting" ? "\u2713 " : "";
+        return `${mark}${student.lastname}, ${student.firstname}`;
     }
 
     roundLabel() {

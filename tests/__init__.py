@@ -108,6 +108,7 @@ from . import test_grade_co_teaching
 from . import test_grade_analysis
 from . import test_minute_board
 from . import test_minute_board_course
+from . import test_minute_board_session
 from . import test_grade_import_wizard
 from . import test_applicant_import_wizard
 from . import test_applicant_import_wizard_tour

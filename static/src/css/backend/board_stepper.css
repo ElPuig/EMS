@@ -1,0 +1,16 @@
+/* The steps of an evaluation board (issue #949), above the tutors' view and the group's form. */
+.o_ems_board_stepper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 12px;
+    background-color: var(--o-view-background-color, #fff);
+    border-bottom: 1px solid var(--o-border-color, #dee2e6);
+}
+
+.o_ems_board_started {
+    font-weight: bold;
+    color: var(--o-success, #198754);
+}

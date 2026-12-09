@@ -1,0 +1,188 @@
+import re
+from datetime import timedelta
+from unittest.mock import patch
+
+from odoo import fields
+from odoo.exceptions import AccessError, UserError
+from odoo.tests.common import TransactionCase
+
+from .common import next_student_id, write_grade_analysis
+from .test_grade_claim import build_claim_fixture
+
+
+class TestMinuteBoardSession(TransactionCase):
+    """Issue #949: the board session started and finished from the tutors' view, and the board minute
+    following the state of the evaluation."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        build_claim_fixture(cls)
+        write_grade_analysis(cls.grade_session)
+        # The jobs (draft email, approval) run right away.
+        cls.env = cls.env(context=dict(cls.env.context, queue_job__no_delay=True))
+        cls.grade_session = cls.grade_session.with_env(cls.env)
+        cls.head_of_studies = cls.head_of_studies.with_env(cls.env)
+
+    def _to_board(self):
+        self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})
+        return self.grade_session._ems_board_minutes()
+
+    def _see_everybody(self, minute):
+        minute.board_student_ids.with_user(self.tutor_user).ems_mark_seen()
+
+    def _move(self, state):
+        self.grade_session.with_user(self.head_of_studies).write({'state': state})
+
+    def _mails(self, minute):
+        return self.env['mail.message'].search([('model', '=', 'ems.minute'), ('res_id', '=', minute.id)]).mapped('body')
+
+    def test_start_session_holds_the_meeting_now(self):
+        minute = self._to_board()
+        minute.sudo().start_datetime = '2020-01-01 10:00:00'
+        with self.assertRaises(AccessError):
+            minute.with_user(self.other_teacher_user).action_board_start_session()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self.assertEqual(minute.state, 'meeting')
+        self.assertEqual(minute.date, self.today)
+
+    def test_finishing_moves_the_evaluation_and_sends_the_minute(self):
+        minute = self._to_board()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self.assertEqual(minute.board_sessions_state, 'board')
+        with self.assertRaises(AccessError):
+            minute.with_user(self.other_teacher_user).action_board_finish_session()
+        with patch.object(type(minute), 'action_send_draft', autospec=True) as send_draft:
+            minute.sudo().attendee_ids = [(4, self.teacher.id)]
+            self.teacher.sudo().work_email = 'board.teacher@example.com'
+            self._see_everybody(minute)
+            minute.with_user(self.tutor_user).action_board_finish_session()
+        self.assertEqual(self.grade_session.state, 'ready')
+        self.assertEqual(minute.state, 'to_approve')
+        self.assertEqual(send_draft.call_count, 1)
+        self.assertEqual(minute.submitted_by_id, self.tutor_user)
+
+    def test_only_a_session_being_held_is_finished(self):
+        minute = self._to_board()
+        with self.assertRaises(UserError):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+
+    def test_finishing_records_how_long_it_lasted_unless_a_room_is_booked(self):
+        minute = self._to_board()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
+        later = minute.start_datetime + timedelta(minutes=90)
+        with patch.object(fields.Datetime, 'now', return_value=later):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+        self.assertEqual(minute.duration, 1.5)
+        # With a room, a longer meeting could clash with the next reservation.
+        self._move('board')
+        minute.sudo().write({'space_id': self.env['ems.space'].search([], limit=1).id, 'duration': 1.0})
+        with patch.object(fields.Datetime, 'now', return_value=later):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+        self.assertEqual(minute.duration, 1.0)
+
+    def test_not_finished_once_the_evaluation_left_the_board(self):
+        minute = self._to_board()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
+        self._move('open')
+        with self.assertRaisesRegex(UserError, re.escape(self.grade_session.display_name)):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+
+    def test_ready_to_publish_closes_the_attendance(self):
+        minute = self._to_board()
+        minute.sudo().attendance_mode = 'nfc'
+        minute.with_user(self.tutor_user).action_board_start_session()
+        minute.presence_id.sudo().state = 'open'
+        self._move('ready')
+        self.assertEqual(minute.presence_id.sudo().state, 'closed')
+
+    def test_no_draft_once_the_evaluation_went_back(self):
+        """The job runs later: it looks at the minute again."""
+        minute = self._to_board()
+        minute.sudo().attendee_ids = [(4, self.teacher.id)]
+        self.teacher.sudo().work_email = 'board.teacher@example.com'
+        minute.with_user(self.tutor_user).action_board_start_session()
+        with patch.object(type(minute), 'action_send_draft', autospec=True) as send_draft:
+            minute._ems_board_send_draft()
+        self.assertFalse(send_draft.call_count)
+
+    def test_a_missing_analysis_stops_the_tutor_not_the_head_of_studies(self):
+        minute = self._to_board()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
+        self.grade_session.sudo().analysis_results = False
+        with self.assertRaises(UserError):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+        with self.assertRaises(UserError):
+            minute.with_user(self.tutor_user).action_board_finish_session(force=True)
+        self.assertEqual(self.grade_session.state, 'board')
+        minute.with_user(self.head_of_studies).action_board_finish_session(force=True)
+        self.assertEqual((self.grade_session.state, minute.state), ('ready', 'to_approve'))
+
+    def test_students_not_seen_stop_the_tutor_not_the_head_of_studies(self):
+        minute = self._to_board()
+        line = minute.board_student_ids
+        # Before the session starts, showing a student does not count.
+        line.with_user(self.tutor_user).ems_mark_seen()
+        self.assertFalse(line.reviewed)
+        minute.with_user(self.tutor_user).action_board_start_session()
+        with self.assertRaises(AccessError):
+            line.with_user(self.other_teacher_user).ems_mark_seen()
+        data = minute.with_user(self.tutor_user).ems_board_step_data()
+        self.assertEqual((data['seen'], data['students'], data['unseen'], data['can_force']),
+                         (0, 1, [self.student.name], False))
+        with self.assertRaisesRegex(UserError, self.student.name):
+            minute.with_user(self.tutor_user).action_board_finish_session()
+        self.assertTrue(minute.with_user(self.head_of_studies).ems_board_step_data()['can_force'])
+        minute.with_user(self.head_of_studies).action_board_finish_session(force=True)
+        self.assertEqual(self.grade_session.state, 'ready')
+
+    def test_a_student_without_subjects_is_not_waited_for(self):
+        """Nobody can be shown a student the tutors' view does not list."""
+        minute = self._to_board()
+        other = self.env['res.partner'].create({'name': 'No Subjects Student', 'contact_type': 'student',
+                                                'student_id': next_student_id(), 'main_group_id': self.group.id})
+        minute.sudo().board_student_ids = [(0, 0, {'student_id': other.id})]
+        self.assertEqual(minute.ems_board_step_data()['unseen'], [self.student.name])
+
+    def test_the_minute_follows_the_evaluation_both_ways(self):
+        minute = self._to_board()
+        # Never started: sent all the same.
+        self._move('ready')
+        self.assertEqual(minute.state, 'to_approve')
+        self._move('published')
+        self.assertEqual(minute.state, 'approved')
+        self.assertTrue(minute.pdf_attachment_id)
+        self.assertEqual(minute.approver_employee_id.user_id, self.head_of_studies)
+        self._move('ready')
+        self.assertEqual(minute.state, 'to_approve')
+        self._move('board')
+        self.assertEqual(minute.state, 'meeting')
+
+    def test_no_approval_task_for_a_board_minute(self):
+        minute = self._to_board()
+        self._move('ready')
+        self.assertFalse(minute.activity_ids.filtered(
+            lambda activity: activity.activity_type_id == self.env.ref('ems.mail_activity_minute_approval')))
+
+    def test_without_a_writer_the_grades_are_published_and_the_minute_is_not_approved(self):
+        minute = self._to_board()
+        self._move('ready')
+        minute.sudo().redactor_employee_id = False
+        self._move('published')
+        self.assertEqual(self.grade_session.state, 'published')
+        self.assertEqual(minute.state, 'to_approve')
+
+    def test_a_minute_of_an_earlier_course_is_left_alone(self):
+        """Only the current course's minute follows the evaluation (issue #947)."""
+        old = self._to_board()
+        self._move('open')
+        course = self.env['ems.minute']._ems_board_course()
+        old.sudo().course_id = self.env['ems.course'].search([('start', '<', course.start)], limit=1)
+        new = self._to_board()
+        self.assertNotEqual(new, old)
+        self.assertFalse(old.board_sessions_state)
+        self._move('ready')
+        self.assertEqual((old.state, new.state), ('draft', 'to_approve'))

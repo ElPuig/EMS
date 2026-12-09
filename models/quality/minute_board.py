@@ -103,6 +103,8 @@ class EmsMinuteBoardStudent(models.Model):
         ("repeat", "Repeats"),
     ], help="A forecast in the 2nd evaluation; the decision in the 3rd evaluation and in the second sitting, which "
             "the enrollment proposal and the course transition use and the academic record keeps.")
+    reviewed = fields.Boolean(string="Seen by the board", help="The student was shown in the tutors' view while the "
+                              "board's session was being held.")
     dropout = fields.Boolean(string="Drops out", help="The tutor knows the student is leaving the studies. The "
                              "student still gets an enrollment proposal; the withdrawal is processed as usual.")
     allowed_decisions = fields.Char(string="Allowed decisions", compute="_compute_allowed_decisions",
@@ -252,6 +254,13 @@ class EmsMinuteBoardStudent(models.Model):
         for line in lines.sorted(lambda line: line.minute_id.grade_round):
             decisions[line.student_id.id] = line
         return decisions
+
+    def ems_mark_seen(self):
+        """The tutors' view marks the student it shows while the session is held (issue #949): the
+        session cannot be finished before every student has been seen. Whoever writes the minute."""
+        self.check_access("write")
+        self.filtered(lambda line: not line.reviewed and line.minute_id.state == "meeting").reviewed = True
+        return True
 
     def action_board_enrollment_proposal(self):
         """The student's enrollment proposal for the next course, generated from the board's

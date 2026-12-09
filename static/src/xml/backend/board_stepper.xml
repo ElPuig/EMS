@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.BoardStepper">
+        <div class="o_ems_board_stepper">
+            <button t-if="canStart" type="button" class="btn btn-primary o_ems_board_start" t-on-click="() => this.start()">
+                <i class="fa fa-play me-1"/>Start the session
+            </button>
+            <span t-elif="props.minute.state === 'meeting'" class="o_ems_board_started">
+                <i class="fa fa-check me-1"/>Session started
+            </span>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn o_ems_board_mode_student"
+                        t-att-class="props.mode === 'student' ? 'btn-primary' : 'btn-outline-primary'"
+                        t-on-click="() => this.setMode('student')">By student</button>
+                <button type="button" class="btn o_ems_board_mode_group"
+                        t-att-class="props.mode === 'group' ? 'btn-primary' : 'btn-outline-primary'"
+                        t-on-click="() => this.setMode('group')">Whole group</button>
+            </div>
+            <span t-if="props.minute.state === 'meeting' and props.minute.students" class="o_ems_board_seen text-muted">
+                Students seen: <strong t-esc="props.minute.seen + ' / ' + props.minute.students"/>
+            </span>
+            <button t-if="canFinish" type="button" class="btn btn-danger ms-auto o_ems_board_finish" t-on-click="() => this.finish()">
+                <i class="fa fa-stop me-1"/>Finish the session
+            </button>
+        </div>
+    </t>
+
+    <t t-name="ems.BoardStepperWidget">
+        <BoardStepper t-if="state.minute" minute="state.minute" mode="'group'" context="context"
+                      save="() => this.save()" reload="() => this.reload()"/>
+    </t>
+</templates>

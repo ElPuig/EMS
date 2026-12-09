@@ -62,10 +62,6 @@ class EmsGradeSession(models.Model):
     teaching_user_ids = fields.Many2many(string="Users teaching the session", comodel_name="res.users",
                                          compute="_compute_teaching_teachers", search="_search_teaching_user_ids", compute_sudo=True)
 
-    group_teaching_user_ids = fields.Many2many(string="Users teaching the group", comodel_name="res.users", compute="_compute_group_teaching_user_ids",
-                                               search="_search_group_teaching_user_ids", compute_sudo=True,
-                                               help="Who teaches any subject to the session's group: the record rule that lets them read the board (issue #958).")
-
     planning_id = fields.Many2one(string="Planning", comodel_name="ems.planning", compute="_compute_planning_id", store=True)
     has_planning = fields.Boolean(string="Has planning", compute="_compute_has_planning", store=True)
     can_edit = fields.Boolean(string="Can edit", compute="_compute_can_edit", store=False, help="Whether the current user may edit the grades at the session's current state.")
@@ -93,23 +89,6 @@ class EmsGradeSession(models.Model):
 
     def _search_teaching_user_ids(self, operator, value):
         return self._ems_domain_of_teachers([("acting_user_ids", operator, value)])
-
-    @api.depends("group_id", "teacher_id")
-    def _compute_group_teaching_user_ids(self):
-        """Who teaches something to the session's group: the teachers of its teaching blocks and its own.
-        The record rule is also checked in Python (`check_access`), which reads this value. One search."""
-        by_group = defaultdict(lambda: self.env["hr.employee"])
-        for teaching in self.env["ems.teaching"].sudo().search([("group_id", "in", self.group_id.ids)]):
-            by_group[teaching.group_id.id] |= teaching.teacher_id
-        for session in self:
-            session.group_teaching_user_ids = (by_group[session.group_id.id] | session.teacher_id).acting_user_ids
-
-    def _search_group_teaching_user_ids(self, operator, value):
-        """The mirror of the compute, for the record rules: the sessions of the groups where the users
-        teach something, and their own (issue #958)."""
-        employees = self.env["hr.employee"].sudo().search([("acting_user_ids", operator, value)])
-        groups = self.env["ems.teaching"].sudo().search([("teacher_id", "in", employees.ids)]).group_id
-        return expression.OR([[("teacher_id", "in", employees.ids)], [("group_id", "in", groups.ids)]])
 
     @api.model
     def get_evaluations(self):

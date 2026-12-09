@@ -34,6 +34,19 @@
                 '&amp;', ('approver_employee_id', '=', False), ('approver_role_id.employee_ids.user_id', '=', user.id)]</field>
         </record>
 
+        <!-- Issue #958: whoever teaches something to a group reads the minute of its evaluation board
+             (the tutors' view shows it to them, read only). -->
+        <record model="ir.rule" id="rule_minute_board_group_teacher">
+            <field name="name">Minutes: the group's teachers read its evaluation board minute</field>
+            <field name="model_id" ref="ems.model_ems_minute"/>
+            <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">[('grade_round', '!=', False), ('group_id.teaching_user_ids', '=', user.id)]</field>
+        </record>
+
         <!-- Writing is narrower than reading, and never on an approved minute: to correct it, its
              approval is undone first (ems.minute.action_reopen) and given again. Whoever writes it and whoever approves it write
              it, and so does the chain of command above each of them (redactor_scope_user_ids,

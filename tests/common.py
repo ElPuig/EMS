@@ -1113,3 +1113,9 @@ def write_grade_analysis(sessions):
     (unless told otherwise) nor the finalisation, and its board minute cannot be sent."""
     sessions.sudo().write({name: 'Written for the test' for name in (
         'analysis_results', 'analysis_improvements', 'analysis_planning', 'analysis_harmonization')})
+
+
+def previous_course(env, course):
+    """The course before `course`, created when the database has none (a clean install)."""
+    return env['ems.course'].search([('start', '<', course.start)], order='start desc', limit=1) \
+        or env['ems.course'].create({'start': course.start - 1, 'end': course.start})

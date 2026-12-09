@@ -2055,7 +2055,9 @@ msgid "By group"
 msgstr "Per grup"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_report_wizard__report_type__student
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
 msgid "By student"
 msgstr "Per estudiant"
 
@@ -2363,6 +2365,7 @@ msgstr "Blocs"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__board model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__board model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute__board_sessions_state__board
 msgid "Board"
 msgstr "Junta d'avaluació"
 
@@ -7806,6 +7809,7 @@ msgstr "Només els tutors poden justificar les faltes dels alumnes."
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_search
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form_satisfaction
 #: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute__board_sessions_state__open
 msgid "Open"
 msgstr "Oberta"
 
@@ -12340,6 +12344,7 @@ msgstr "Aquest RA ja es va aprovar en una avaluació anterior; la seva nota no e
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__final model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__final model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute__board_sessions_state__final
 msgid "Finalised"
 msgstr "Finalitzada"
 
@@ -31811,6 +31816,7 @@ msgstr "Publica"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__published
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__published
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute__board_sessions_state__published
 msgid "Published"
 msgstr "Publicada"
 
@@ -57687,6 +57693,7 @@ msgstr "Mòduls sense notes"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__session_state
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_sessions_state
 msgid "Evaluation state"
 msgstr "Estat de l'avaluació"
 
@@ -58400,7 +58407,9 @@ msgid "Priority"
 msgstr "Prioritat"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__family_comment
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Shown to the student and the family in the portal and the grades' PDF once the round's grades are published."
 msgstr "Es mostra a l'alumne i a la família al portal i al PDF de notes quan es publiquen les notes de l'avaluació."
 
@@ -58431,8 +58440,8 @@ msgstr "Alumnes que falten més del 25% de les hores"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_working_count model_terms:ir.ui.view,arch_db:ems.report_minute
-msgid "Students who work"
-msgstr "Alumnat que treballa"
+msgid "Students with a job"
+msgstr "Alumnat amb feina"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_unjustified_count model_terms:ir.ui.view,arch_db:ems.report_minute
@@ -58440,8 +58449,10 @@ msgid "Students with unjustified absences above 5% of the hours"
 msgstr "Alumnes amb faltes injustificades per sobre del 5% de les hores"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__comments model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Teaching team's comments"
 msgstr "Comentaris de l'equip docent"
 
@@ -58473,13 +58484,18 @@ msgid "The round an evaluation board's minute is about."
 msgstr "L'avaluació de què tracta l'acta de la junta."
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__family_comment
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Tutor's comment for the family"
 msgstr "Comentari del tutor per a la família"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Update the outcomes from the grades"
 msgstr "Actualitza els RA a partir de les notes"
 
@@ -58489,10 +58505,12 @@ msgid "Withdrawals (students and reasons)"
 msgstr "Baixes (alumnat i motius)"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__works
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
-msgid "Works"
-msgstr "Treballa"
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Has a job"
+msgstr "Té feina"
 
 #. module: ems
 #: model:mail.activity.type,name:ems.mail_activity_board_minute_write
@@ -58516,9 +58534,11 @@ msgid "Allowed decisions"
 msgstr "Decisions permeses"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__decision
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record__board_decision
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Board decision"
 msgstr "Decisió de la junta"
 
@@ -58528,13 +58548,17 @@ msgid "Can graduate"
 msgstr "Pot titular"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__dropout
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Drops out"
 msgstr "Abandona"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__board_decision_info
+#: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "Evaluation board"
 msgstr "Junta d'avaluació"
 
@@ -58709,12 +58733,16 @@ msgid "Only a student who promotes or repeats gets an enrollment proposal."
 msgstr "Només es genera una proposta de matrícula per a un alumne que promociona o repeteix."
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Generate the enrollment proposal"
 msgstr "Genera la proposta de matrícula"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Open the enrollment proposal"
 msgstr "Obre la proposta de matrícula"
 
@@ -58724,7 +58752,9 @@ msgid "The student's enrollment for the course being enrolled in, once proposed.
 msgstr "La matrícula de l'alumne per al curs que s'està matriculant, un cop proposada."
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,help:ems.field_ems_minute_board_student__dropout
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "The tutor knows the student is leaving the studies. The student still gets an enrollment proposal; the withdrawal is processed as usual."
 msgstr "El tutor sap que l'alumne deixa els estudis. L'alumne igualment rep una proposta de matrícula; la baixa es tramita com sempre."
 
@@ -60059,6 +60089,7 @@ msgstr "Total d'alumnes"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__ready
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__ready
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_minute__board_sessions_state__ready
 msgid "Ready to publish"
 msgstr "A punt per publicar"
 
@@ -60243,3 +60274,230 @@ msgstr "L'estat i les observacions d'un alumne justificat o tret de la llista es
 #: code:addons/ems/models/attendance/attendance_session.py:0
 msgid "Only the teachers of a session can change its roll-call."
 msgstr "Només els professors d'una sessió poden canviar-ne la llista."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_edit_line
+msgid "Can edit the student's line"
+msgstr "Pot editar la línia de l'alumne"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_edit_family_comment
+msgid "Can edit the comment for the family"
+msgstr "Pot editar el comentari per a la família"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Internal: they stay in the board minute, the student and the family never see them."
+msgstr "Interns: queden a l'acta de la junta; l'alumne i la família no els veuen mai."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "The student's board data (outcomes summary, job, decision and comments) can be filled in here once the evaluation reaches the board."
+msgstr "Les dades de la junta de l'alumne (resum de RA, feina, decisió i comentaris) es podran omplir aquí quan l'avaluació arribi a la junta."
+
+#. module: ems
+#. odoo-javascript
+#: model:ir.model.fields,help:ems.field_ems_minute_board_student__works
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "The student has a job outside their studies (it is not about how they work in class)."
+msgstr "L'alumne té una feina fora dels estudis (no es refereix a com treballa a classe)."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "(outside their studies)"
+msgstr "(fora dels estudis)"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "From the round's grades of every module, updated when grades are applied."
+msgstr "A partir de les notes de l'avaluació de tots els mòduls; s'actualitza en aplicar notes."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Outcomes evaluated:"
+msgstr "RA avaluats:"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Outcomes passed:"
+msgstr "RA aprovats:"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Outcomes passed (%):"
+msgstr "RA aprovats (%):"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Data for the evaluation board minute"
+msgstr "Dades per a l'acta de la junta d'avaluació"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "Only a session that has been started can be finished."
+msgstr "Només es pot finalitzar una sessió que s'ha iniciat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid ""
+"The session can only be finished while the whole evaluation is in the board:\n"
+"%(sessions)s"
+msgstr ""
+"La sessió només es pot finalitzar mentre tota l'avaluació és a la junta:\n"
+"%(sessions)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid ""
+"The session cannot be finished, the evaluation analysis is missing:\n"
+"%(lines)s"
+msgstr ""
+"No es pot finalitzar la sessió, falta l'anàlisi de l'avaluació:\n"
+"%(lines)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "Send the draft of the board minute"
+msgstr "Envia l'esborrany de l'acta de la junta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "Not approved when the grades were published: %(reason)s"
+msgstr "No s'ha aprovat en publicar les notes: %(reason)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "Approve the board minute"
+msgstr "Aprova l'acta de la junta"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_stepper.js:0
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+msgid "Start the session"
+msgstr "Inicia la sessió"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_stepper.js:0
+msgid "The board starts now and its minute opens for writing. Start it?"
+msgstr "La junta comença ara i l'acta s'obre per escriure-hi. Voleu iniciar-la?"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_stepper.js:0
+msgid "The evaluation moves to ready to publish: only the Head of Studies can still change the grades and the comments for the families. The draft of the minute is emailed to everybody convened. Finish the session?"
+msgstr "L'avaluació passa a punt per publicar: només el cap d'estudis podrà canviar encara les notes i els comentaris per a les famílies. L'esborrany de l'acta s'envia per correu a tots els convocats. Voleu finalitzar la sessió?"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_stepper.js:0
+msgid "The evaluation analysis is missing:"
+msgstr "Falta l'anàlisi de l'avaluació:"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_stepper.js:0
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+msgid "Finish the session"
+msgstr "Finalitza la sessió"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_stepper.js:0
+msgid "Session finished: the evaluation is ready to publish."
+msgstr "Sessió finalitzada: l'avaluació està a punt per publicar."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+msgid "Session started"
+msgstr "Sessió iniciada"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+msgid "Whole group"
+msgstr "Tot el grup"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
+msgid "The board minutes of these groups are sent for approval and their draft is emailed to everybody convened."
+msgstr "Les actes de junta d'aquests grups s'envien a aprovar i el seu esborrany s'envia per correu a tots els convocats."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_state_wizard_form
+msgid "The board minutes of these groups are approved and emailed to everybody convened."
+msgstr "Les actes de junta d'aquests grups s'aproven i s'envien per correu a tots els convocats."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__board_sessions_state
+msgid "The least advanced state of the evaluation's grade sessions."
+msgstr "L'estat menys avançat de les sessions de notes de l'avaluació."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_is_current
+msgid "Of the current course"
+msgstr "Del curs actual"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__board_is_current
+msgid "Whether the minute records an evaluation of the current course."
+msgstr "Si l'acta recull una avaluació del curs actual."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "The session cannot be finished, the evaluation analysis is missing:"
+msgstr "No es pot finalitzar la sessió, falta l'anàlisi de l'avaluació:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__reviewed
+msgid "Seen by the board"
+msgstr "Vist per la junta"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_board_student__reviewed
+msgid "The student was shown in the tutors' view while the board's session was being held."
+msgstr "L'alumne s'ha mostrat a la vista de tutor mentre es feia la sessió de la junta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid ""
+"The session cannot be finished, these students have not been seen yet:\n"
+"%(students)s"
+msgstr ""
+"No es pot finalitzar la sessió, encara no s'han vist aquests alumnes:\n"
+"%(students)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_stepper.js:0
+msgid "These students have not been seen yet:"
+msgstr "Encara no s'han vist aquests alumnes:"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+msgid "Students seen:"
+msgstr "Alumnes vistos:"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+msgid "The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"
+msgstr "Es tornen a llegir les notes de tot el grup i es tornen a proposar les decisions, substituint les triades. Voleu continuar?"

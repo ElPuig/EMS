@@ -24,6 +24,10 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             trigger: ".o_grade_tutor_name:contains('Alpha')",
             content: "First student (sorted by lastname) is shown",
         },
+        {
+            trigger: ".o_grade_tutor_board_hint",
+            content: "Issue #898: no board yet, so no comments: the view says where they will be",
+        },
         editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
         {
             trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
@@ -70,5 +74,139 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             trigger: ".o_grade_matrix_toolbar button:disabled",
             content: "Applied",
         },
+    ],
+});
+
+// Issue #898: once the evaluation is in the board, the student's two comments of the board minute are
+// written below the grid and applied with the grades.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    steps: () => [
+        {
+            trigger: ".o_grade_tutor_name:contains('Alpha')",
+            content: "The first student is shown",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_tutor_notes",
+            content: "The teacher's comment is typed on click",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child input.o_grade_tutor_notes_edit",
+            content: "Type it",
+            run: "edit Teacher note from the tour",
+        },
+        {
+            trigger: ".o_grade_tutor_board_summary:has(strong:contains('-'))",
+            content: "The outcomes summary of the student: evaluated, passed and the rate",
+        },
+        {
+            trigger: ".o_grade_tutor_board input[name='works']:not(:disabled)",
+            content: "Tick that the student has a job",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor_board select[name='decision']:not(:disabled)",
+            content: "The 2nd evaluation's forecast",
+            run: "select repeat_risk",
+        },
+        {
+            trigger: ".o_grade_tutor_board input[name='dropout']:not(:disabled)",
+            content: "Tick that the student drops out",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor_board textarea[name='comments']:not([readonly])",
+            content: "Type the teaching team's comment",
+            run: "edit Team comment from the tour",
+        },
+        {
+            trigger: ".o_grade_tutor_board textarea[name='family_comment']:not([readonly])",
+            content: "Type the comment for the family",
+            run: "edit Family comment from the tour",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            content: "Apply the changes",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix_toolbar button:disabled",
+            content: "Applied and reloaded",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_tutor_notes[data-tooltip='Teacher note from the tour'] .o_grade_tutor_notes_text:contains('Teacher note from the tour')",
+            content: "The comment is shown wrapped in the row, whole in its tooltip",
+        },
+        {
+            trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)",
+            content: "Page to the second student",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor_name:contains('Beta')",
+            content: "Second student shown",
+        },
+        {
+            trigger: ".o_grade_tutor_board textarea[name='comments']",
+            content: "The second student's boxes are their own (empty)",
+            run() {
+                if (this.anchor.value) {
+                    throw new Error(`Expected an empty comment, got "${this.anchor.value}"`);
+                }
+            },
+        },
+    ],
+});
+
+// Issue #949: the tutor starts the board, writes on the whole group, comes back to the same student
+// and finishes the session.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    steps: () => [
+        { trigger: ".o_ems_board_stepper .o_ems_board_start", content: "Start the session", run: "click" },
+        { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },
+        { trigger: ".o_ems_board_started", content: "Started" },
+        { trigger: ".o_ems_board_seen:contains('1 / 2')", content: "The student on screen counts as seen" },
+        { trigger: ".o_ems_board_finish", content: "Finishing too soon", run: "click" },
+        { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },
+        { trigger: ".modal div[role='alert']:contains('Beta')", content: "Refused, saying who is missing" },
+        { trigger: ".modal-footer .btn-primary", content: "Close", run: "click" },
+        { trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)", content: "Second student", run: "click" },
+        { trigger: ".o_grade_tutor_name:contains('Beta')", content: "Shown" },
+        { trigger: "body:not(:has(.modal)) .o_ems_board_seen:contains('2 / 2')", content: "Everybody seen" },
+        { trigger: ".o_grade_tutor_board textarea[name='comments']", content: "Pending on the student", run: "edit Applied on switching" },
+        { trigger: ".o_ems_board_mode_group", content: "The whole group", run: "click" },
+        {
+            trigger: ".o_form_view:not(:has(div[name='block_board_students'])) div[name='block_board_difficulties'] td[name='tests']",
+            content: "The group's difficulties, without the students",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view div[name='block_board_difficulties'] .o_field_widget[name='tests'] textarea",
+            content: "Write a test",
+            run: "edit Written by the tour",
+        },
+        { trigger: ".o_ems_board_mode_student", content: "Back to the students: the form is saved", run: "click" },
+        { trigger: ".o_grade_tutor_name:contains('Beta')", content: "The same student" },
+        { trigger: ".o_ems_board_finish", content: "Finish the session", run: "click" },
+        { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },
+        { trigger: ".o_form_view .o_statusbar_status button.o_arrow_button_current[data-value='to_approve']", content: "The minute waits for approval" },
+    ],
+});
+
+// Issue #949: the 3rd evaluation reads the grades again and proposes the enrollment from this view.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_decision_round", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    steps: () => [
+        { trigger: ".o_grade_tutor_board select[name='decision']", content: "Repeats", run: "select repeat" },
+        { trigger: ".o_grade_tutor_propose", content: "The proposal is offered" },
+        { trigger: ".o_grade_tutor_refresh", content: "Read the grades again", run: "click" },
+        { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_grade_tutor_refresh", content: "Read" },
+        { trigger: ".o_grade_matrix_toolbar button:disabled", content: "Nothing pending" },
     ],
 });

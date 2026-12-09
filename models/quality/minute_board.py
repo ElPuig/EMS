@@ -26,6 +26,10 @@ FORECASTS = ("repeat_risk", "next_course", "graduate_expected")
 DECISIONS = ("promote", "graduate", "repeat")
 
 
+# What the tutors' evaluation view writes on a student's line (issue #898): everything the tutor
+# types there, not the outcome counts, which come from the grades.
+TUTOR_VIEW_FIELDS = ("comments", "family_comment", "works", "decision", "dropout")
+
 # The four areas of the group's difficulties, as in the tutor's spreadsheet.
 DIFFICULTY_AREAS = [
     ("a", "A. Prior knowledge and basic competences"),
@@ -86,7 +90,7 @@ class EmsMinuteBoardStudent(models.Model):
     student_lastname = fields.Char(related="student_id.lastname", store=True)
     passed_count = fields.Integer(string="Outcomes passed")
     evaluated_count = fields.Integer(string="Outcomes evaluated")
-    works = fields.Boolean(string="Works")
+    works = fields.Boolean(string="Has a job", help="The student has a job outside their studies (it is not about how they work in class).")
     comments = fields.Text(string="Teaching team's comments", help="Stay in the minute: never shown to the student or the family.")
     family_comment = fields.Text(string="Tutor's comment for the family",
                                  help="Shown to the student and the family in the portal and the grades' PDF once the round's grades are published.")
@@ -99,6 +103,8 @@ class EmsMinuteBoardStudent(models.Model):
         ("repeat", "Repeats"),
     ], help="A forecast in the 2nd evaluation; the decision in the 3rd evaluation and in the second sitting, which "
             "the enrollment proposal and the course transition use and the academic record keeps.")
+    reviewed = fields.Boolean(string="Seen by the board", help="The student was shown in the tutors' view while the "
+                              "board's session was being held.")
     dropout = fields.Boolean(string="Drops out", help="The tutor knows the student is leaving the studies. The "
                              "student still gets an enrollment proposal; the withdrawal is processed as usual.")
     allowed_decisions = fields.Char(string="Allowed decisions", compute="_compute_allowed_decisions",
@@ -110,6 +116,10 @@ class EmsMinuteBoardStudent(models.Model):
     # whole teaching team) need not be able to enroll its students or read their enrollments.
     can_propose_enrollment = fields.Boolean(string="Can propose the enrollment", compute="_compute_enrollment_access")
     can_open_enrollment = fields.Boolean(string="Can open the enrollment", compute="_compute_enrollment_access")
+    # Read by the tutors' evaluation view (issue #898), which edits the line outside the minute's
+    # form: the same conditions the form puts on it.
+    can_edit_line = fields.Boolean(string="Can edit the student's line", compute="_compute_can_edit_line")
+    can_edit_family_comment = fields.Boolean(string="Can edit the comment for the family", compute="_compute_can_edit_line")
 
     @api.depends("student_id")
     def _compute_enrollment_order_id(self):
@@ -133,6 +143,16 @@ class EmsMinuteBoardStudent(models.Model):
         for line in self:
             line.can_propose_enrollment = centre_wide or base.EmsBase.user_acts_as_tutor(self, line.student_id.tutor_id)
             line.can_open_enrollment = line.enrollment_order_id.id in readable
+
+    @api.depends("minute_id.state", "minute_id.can_edit_board", "minute_id.board_family_comment_frozen")
+    @api.depends_context("uid")
+    def _compute_can_edit_line(self):
+        """Whoever writes the minute, until it is approved; the comment for the family not while the
+        evaluation is ready to publish (issue #921). Batched by the minute's own computes."""
+        for line in self:
+            minute = line.minute_id
+            line.can_edit_line = minute.state != "approved" and minute.can_edit_board
+            line.can_edit_family_comment = line.can_edit_line and not minute.board_family_comment_frozen
 
     @api.depends("minute_id.grade_round", "minute_id.group_id")
     def _compute_allowed_decisions(self):
@@ -160,6 +180,63 @@ class EmsMinuteBoardStudent(models.Model):
         return super().write(vals)
 
     @api.model
+    def _ems_value_text(self, name, value):
+        """A value of the line as the user reads it, for the conflicts' dialog."""
+        field = self._fields[name]
+        if field.type == "boolean":
+            return _("Yes") if value else _("No")
+        if field.type == "selection":
+            return dict(field._description_selection(self.env)).get(value, "-") if value else "-"
+        return value or ""
+
+    @api.model
+    def _ems_board_conflicts(self, board_vals, loaded):
+        """The values about to be written that somebody else changed since the tutors' view read
+        them (the minute's form is the other place they are written), as the grade grids report
+        them (issue #917). An empty text, no decision and an unticked box are all "nothing"."""
+        conflicts = []
+        for line in self.browse([int(line_id) for line_id in board_vals]):
+            vals = board_vals.get(str(line.id)) or board_vals.get(line.id)
+            before = loaded.get(str(line.id)) or loaded.get(line.id)
+            if before is None:
+                continue
+            for name in TUTOR_VIEW_FIELDS:
+                if name not in vals:
+                    continue
+                now, mine, old = line[name] or False, vals[name] or False, before.get(name) or False
+                if now not in (old, mine):
+                    conflicts.append({"student": line.student_id.name, "column": self._fields[name]._description_string(self.env),
+                                      "theirs": self._ems_value_text(name, now), "yours": self._ems_value_text(name, mine)})
+        return conflicts
+
+    @api.model
+    def _ems_write_from_tutor_view(self, board_vals):
+        """Write what was typed in the tutors' view: only the tutor's fields, each line its own
+        values, with the minute's rules (the line's write checks them)."""
+        for line_id, vals in board_vals.items():
+            self.browse(int(line_id)).write({name: vals[name] or False for name in TUTOR_VIEW_FIELDS if name in vals})
+
+    def _ems_count_outcomes(self):
+        """The outcomes passed and evaluated by each of these lines' students in their minute's round,
+        from the round's grades of every session. One search per round."""
+        for grade_round, lines in self.grouped(lambda line: line.minute_id.grade_round).items():
+            if not grade_round:
+                continue
+            counts = defaultdict(lambda: [0, 0])
+            for outcome_line in self.env["ems.grade_outcome_line"].sudo().search([
+                    ("student_id", "in", lines.student_id.ids),
+                    ("grade_session_id.round", "=", grade_round),
+                    ("is_scored", "=", True)]):
+                count = counts[outcome_line.student_id.id]
+                count[1] += 1
+                if outcome_line.score >= 5:
+                    count[0] += 1
+            for line in lines:
+                passed, evaluated = counts[line.student_id.id]
+                if (line.passed_count, line.evaluated_count) != (passed, evaluated):
+                    line.write({"passed_count": passed, "evaluated_count": evaluated})
+
+    @api.model
     def _ems_decision_labels(self):
         """{decision: its label in the user's language}, for messages built in Python."""
         return dict(self._fields["decision"]._description_selection(self.env))
@@ -177,6 +254,13 @@ class EmsMinuteBoardStudent(models.Model):
         for line in lines.sorted(lambda line: line.minute_id.grade_round):
             decisions[line.student_id.id] = line
         return decisions
+
+    def ems_mark_seen(self):
+        """The tutors' view marks the student it shows while the session is held (issue #949): the
+        session cannot be finished before every student has been seen. Whoever writes the minute."""
+        self.check_access("write")
+        self.filtered(lambda line: not line.reviewed and line.minute_id.state == "meeting").reviewed = True
+        return True
 
     def action_board_enrollment_proposal(self):
         """The student's enrollment proposal for the next course, generated from the board's
@@ -215,7 +299,7 @@ class EmsMinute(models.Model):
     board_withdrawals = fields.Text(string="Withdrawals (students and reasons)")
     board_absence_count = fields.Integer(string="Students missing more than 25% of the hours")
     board_unjustified_count = fields.Integer(string="Students with unjustified absences above 5% of the hours")
-    board_working_count = fields.Integer(string="Students who work", compute="_compute_board_working_count")
+    board_working_count = fields.Integer(string="Students with a job", compute="_compute_board_working_count")
     # The group's totals of the students' table, always in step with it (the refresh button included).
     board_outcomes_passed = fields.Integer(string="Outcomes passed", compute="_compute_board_outcomes")
     board_outcomes_evaluated = fields.Integer(string="Outcomes evaluated", compute="_compute_board_outcomes")
@@ -232,7 +316,31 @@ class EmsMinute(models.Model):
     board_family_comment_frozen = fields.Boolean(string="Family comments frozen",
                                                  compute="_compute_board_family_comment_frozen")
 
-    @api.depends("group_id", "grade_round")
+    # --- the course a board minute belongs to (issue #947) -----------------------------------------
+
+    board_is_current = fields.Boolean(string="Of the current course", compute="_compute_board_is_current",
+                                      search="_search_board_is_current",
+                                      help="Whether the minute records an evaluation of the current course.")
+
+    @api.model
+    def _ems_board_course(self):
+        """The course whose evaluations are being held: the centre's current one, which the course
+        transition moves on, and not the calendar's (a September board before the transition is
+        still the old course's). The calendar's only while the centre has set none."""
+        return self.env.company.current_course_id or self.env["ems.course"].browse(
+            self._ems_vals_from_start(fields.Datetime.now()).get("course_id"))
+
+    @api.depends("course_id")
+    def _compute_board_is_current(self):
+        course = self._ems_board_course()
+        for minute in self:
+            minute.board_is_current = minute.course_id == course
+
+    def _search_board_is_current(self, operator, value):
+        positive = (operator == "=") == bool(value)
+        return [("course_id", "=" if positive else "!=", self._ems_board_course().id)]
+
+    @api.depends("group_id", "grade_round", "course_id")
     @api.depends_context("uid")
     def _compute_board_family_comment_frozen(self):
         """One search for the whole batch. sudo: the minute's writer need not read every session."""
@@ -242,7 +350,7 @@ class EmsMinute(models.Model):
             frozen = {(group.id, grade_round) for group, grade_round in Session.sudo()._read_group(
                 [("group_id", "in", self.group_id.ids), ("state", "=", "ready")], groupby=["group_id", "round"])}
         for minute in self:
-            minute.board_family_comment_frozen = (minute.group_id.id, minute.grade_round) in frozen
+            minute.board_family_comment_frozen = minute.board_is_current and (minute.group_id.id, minute.grade_round) in frozen
 
     @api.depends("board_student_ids.works")
     def _compute_board_working_count(self):
@@ -288,13 +396,14 @@ class EmsMinute(models.Model):
         }) for area, _label in DIFFICULTY_AREAS]
         for group, grade_round in {(session.group_id, session.round) for session in sessions}:
             if Minute.search_count([("type_id", "=", board_type.id), ("group_id", "=", group.id),
-                                    ("grade_round", "=", grade_round)]):
+                                    ("grade_round", "=", grade_round), ("board_is_current", "=", True)]):
                 continue
             tutor = group.tutor_id
             minute = Minute.create({
                 "type_id": board_type.id,
                 "group_id": group.id,
                 "grade_round": grade_round,
+                "course_id": self._ems_board_course().id,
                 "redactor_employee_id": tutor.id or False,
                 "board_difficulty_ids": difficulties,
             })
@@ -395,25 +504,14 @@ class EmsMinute(models.Model):
     def action_board_refresh_grades(self):
         """The outcomes passed and evaluated in the round, per student, from the round's grades of
         every session: filled on creation and again on request while the minute is open (the grades
-        can change during the board). Two searches for the whole minute."""
-        for minute in self:
-            lines = minute.board_student_ids
-            if not lines or not minute.grade_round:
+        can change during the board). Two searches for the whole minute. Only whoever writes the
+        minute, even when no count changes."""
+        self.check_access("write")
+        # An earlier course's minute keeps its figures: today's grades are another course's.
+        for minute in self.filtered("board_is_current"):
+            if not minute.board_student_ids or not minute.grade_round:
                 continue
-            counts = defaultdict(lambda: [0, 0])
-            outcome_lines = self.env["ems.grade_outcome_line"].sudo().search([
-                ("student_id", "in", lines.student_id.ids),
-                ("grade_session_id.round", "=", minute.grade_round),
-                ("is_scored", "=", True),
-            ])
-            for line in outcome_lines:
-                count = counts[line.student_id.id]
-                count[1] += 1
-                if line.score >= 5:
-                    count[0] += 1
-            for line in lines:
-                passed, evaluated = counts[line.student_id.id]
-                line.write({"passed_count": passed, "evaluated_count": evaluated})
+            minute.board_student_ids._ems_count_outcomes()
             minute._ems_board_propose_decisions()
         return True
 
@@ -424,10 +522,11 @@ class EmsMinute(models.Model):
         today = self.env["ems.datetime_utils"].get_local_today()
         previous = self.sudo().search([
             ("type_id", "=", self.type_id.id), ("group_id", "=", self.group_id.id),
-            ("grade_round", "<", self.grade_round), ("date", "!=", False)], order="grade_round desc", limit=1)
+            ("grade_round", "<", self.grade_round), ("date", "!=", False), ("course_id", "=", self.course_id.id)],
+            order="grade_round desc", limit=1)
         if previous:
             return previous.date, today
-        course = self.env.company.current_course_id
+        course = self.course_id
         start = date(course.start, 9, 1) if course and course.start else date(today.year if today.month >= 9 else today.year - 1, 9, 1)
         return start, today
 
@@ -482,6 +581,12 @@ class EmsMinute(models.Model):
                                         done=minute.state in ("to_approve", "approved"))
 
     def write(self, vals):
+        boards = self.filtered("grade_round") if vals.get("start_datetime") and "course_id" not in vals else self.browse()
+        if boards:
+            # The date would move the minute to the calendar's course (issue #947): it keeps its own.
+            for course, minutes in boards.grouped("course_id").items():
+                minutes.write(dict(vals, course_id=course.id))
+            return (self - boards).write(vals) if self - boards else True
         result = super().write(vals)
         if {"state", "redactor_employee_id"} & set(vals):
             self.filtered("grade_round")._ems_sync_board_task()
@@ -495,13 +600,43 @@ class EmsGradeSession(models.Model):
         """The board minutes of these sessions' evaluations matching `domain`. One search."""
         evaluations = {(session.group_id.id, session.round) for session in self}
         minutes = self.env["ems.minute"].sudo().search([
-            ("group_id", "in", self.group_id.ids), ("grade_round", "in", self.mapped("round")), *domain])
+            ("group_id", "in", self.group_id.ids), ("grade_round", "in", self.mapped("round")),
+            ("board_is_current", "=", True), *domain])
         return minutes.filtered(lambda minute: (minute.group_id.id, minute.grade_round) in evaluations)
 
     def _ems_uses(self):
         # A board minute would be left behind: the evaluation has already been to the board.
         return super()._ems_uses() + [
             (minute.group_id, _("board minute"), self.env["ems.subject"]) for minute in self._ems_board_minutes()]
+
+    @api.model
+    def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None, loaded=None, board_vals=None):
+        """The tutors' view also sends what the tutor types on each student's board line (issue
+        #898): written in the same request as the grades, and held back with them if somebody else
+        changed one. The grades written also update the outcome counts of their students' board
+        minutes still open, never the decision the tutor chose (only "Update the outcomes from the
+        grades" proposes it again)."""
+        lines = self.env["ems.minute.board.student"]
+        if loaded and board_vals:
+            conflicts = lines._ems_board_conflicts(board_vals, loaded.get("board") or {})
+            if conflicts:
+                return {"conflicts": self._ems_grade_conflicts(
+                    outcome_vals, subject_vals, provisional_outcomes or {}, loaded) + conflicts}
+        result = super().apply_grade_changes(outcome_vals, subject_vals, provisional_outcomes, loaded)
+        if result is not True:
+            return result
+        if board_vals:
+            lines._ems_write_from_tutor_view(board_vals)
+        if outcome_vals:
+            # sudo: counts that follow the grades, whoever may write them (a subject's teacher does
+            # not write the tutor's minute).
+            graded = self.env["ems.grade_outcome_line"].sudo().browse([int(line_id) for line_id in outcome_vals])
+            lines.sudo().search([
+                ("student_id", "in", graded.student_id.ids),
+                ("minute_id.grade_round", "in", list(set(graded.grade_session_id.mapped("round")))),
+                ("minute_id.state", "!=", "approved"), ("minute_id.board_is_current", "=", True),
+            ])._ems_count_outcomes()
+        return result
 
     def write(self, vals):
         result = super().write(vals)
@@ -514,9 +649,10 @@ class ResPartner(models.Model):
     _inherit = "res.partner"
 
     def _ems_portal_board_comments(self):
-        """{round: the tutor's comment for the family} from the evaluation board minutes (issue
-        #880), for the rounds the portal shows. sudo, scoped to this student."""
+        """{round: the tutor's comment for the family} from this course's evaluation board minutes
+        (issue #880), for the rounds the portal shows. sudo, scoped to this student."""
         self.ensure_one()
         lines = self.env["ems.minute.board.student"].sudo().search([
-            ("student_id", "=", self.id), ("family_comment", "!=", False), ("minute_id.grade_round", "!=", False)])
+            ("student_id", "=", self.id), ("family_comment", "!=", False), ("minute_id.grade_round", "!=", False),
+            ("minute_id.board_is_current", "=", True)])
         return {line.minute_id.grade_round: line.family_comment for line in lines}

@@ -200,7 +200,7 @@ draft to the participants** sends it again (for instance, after a correction).
 
 Whoever gives the approval finds it on their own screen
 under the *Awaiting my approval* facet, and also gets an *Approve the minute* task in their
-[daily summary](daily-summary.md). Approving it:
+[daily summary](daily-summary.md) (not for evaluation board minutes: publishing the grades approves them). Approving it:
 
 - Records **who approved it and when**.
 - Generates the **PDF**, kept as an attachment on the minute.

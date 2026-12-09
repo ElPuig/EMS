@@ -26,7 +26,7 @@ sequenceDiagram
 |---|---|---|
 | `board_difficulties` | `ems.minute.board.difficulty`: `area` (A prior knowledge and basic competences, B expectations and interests, C study techniques and habits, D behaviour), `tests`, `diagnosis` (P/F/G/VG rating, as in the spreadsheet), `objectives`, `priority` | The four rows are created with the minute, copying `tests` and `objectives` from `ems.minute.board.difficulty.default` (one row per area, `data/custom/quality/`, Catalan, frozen after the first load; the Head of Studies edits them from Evaluation management → Evaluation board default texts). Each minute keeps its own copy. |
 | `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the minute is created; the tutor corrects them by hand (developer, issue #880). |
-| `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works`, `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
+| `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works` (**Has a job**: a job outside the studies), `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
 | `board_analysis` (issue #917) | `ems.minute.board.analysis`: subject, teachers, what is pending and the four texts of each subject's session | A read-only **copy** (the course transition deletes the sessions), refreshed while the minute is a draft or in the meeting and frozen once sent for approval. |
 
 The form shows each block, and `grade_round`, only when the minute's type has that section
@@ -40,7 +40,8 @@ family comment): the minute records the whole board (developer, 2026-11-30).
 `ems.minute._ems_create_board_minutes(sessions)` creates, in sudo, one minute per group and round that
 has none yet, written by the group's tutor (`redactor_employee_id`), and gives the tutor a quiet task
 (`ems.mail_activity_board_minute_write`, via `_ems_sync_user_tasks`), marked done once the minute is
-sent for approval. Going back to open and to the board again does not create a second one.
+sent for approval. Going back to open and to the board again does not create a second one; a new
+course's evaluation gets its own.
 
 - **Outcomes passed and evaluated**: from the round's outcome lines of each student, in every session
   (also another group's); one search for the whole minute. "Update the outcomes from the grades"
@@ -162,6 +163,43 @@ the published and final ones: the comment appears with the grades, never before.
 While a session of the group's round is ready to publish, only the Head of Studies or an administrator
 can change it (issue #921, see [grade_session.md](../grades/grade_session.md)).
 
+## The student's line from the tutors' view (issue #898)
+
+The tutors' evaluation view (`static/src/js/backend/grade_tutor_matrix.js`, "Evaluation for tutors")
+shows, under each student's grid, the student's line of this minute: the outcomes summary
+(`evaluated_count`, `passed_count` and their rate, read-only), **Has a job** (`works`: a job outside the
+studies, not how they work in class), the board's decision and **Drops out** (only in the rounds that
+have them, with the options `allowed_decisions` gives), and the two comments (`comments`, the teaching
+team's; `family_comment`, the tutor's for the family). There is no second copy: the view reads and
+writes the minute's own `ems.minute.board.student` line, so the minute's form and the view always show
+the same values.
+
+- **Which line:** the line of the student in the minute of the selected tutorship group and the view's
+  round. One `search_read`, in parallel with the outcome lines; the line mixin's `_search` already
+  limits it to the minutes the user reads. While the group's evaluation has not reached the board there
+  is no minute, and the view says what will appear there.
+- **Who edits it:** `can_edit_line` and `can_edit_family_comment`, non-stored and computed from the
+  minute exactly as the form's `readonly=` does: whoever writes the minute (`can_edit_board`) until it is
+  approved, and the comment for the family not while the evaluation is ready to publish
+  (`board_family_comment_frozen`). Whoever only reads the minute gets everything read-only. The server
+  still checks: the line's write follows the minute's rules, refuses the frozen comment for the family
+  and a decision the round does not offer (`_check_decision`).
+- **Saving:** buffered with the grades and sent in the same `apply_grade_changes()` call, as
+  `board_vals` (`{line id: {field: value}}`; only `TUTOR_VIEW_FIELDS` are written). With `loaded`, a
+  value changed meanwhile in the minute's form is reported as a conflict next to the grades', in words
+  (`_ems_value_text`), and nothing is written (issue #917).
+- **The outcome counts follow the grades:** whenever `apply_grade_changes()` writes grades (the tutors'
+  view or a session's grid), the counts of those students' lines in the round's board minutes not yet
+  approved are recomputed (`_ems_count_outcomes()`, sudo: a subject's teacher does not write the
+  tutor's minute), so the summary matches the grades shown. Only the counts: the decision is proposed
+  again only by "Update the outcomes from the grades", which replaces the tutor's choice. That button
+  checks the write access explicitly, since it may now find nothing to change.
+
+Cost, measured on the dev database (`odoo shell`, a minute of 22 students): reading the 22 lines with
+both rights takes 59 ms cold (54 queries) and 12.7 ms warm (15 queries); updating the counts after
+applying grades, 6 queries whatever the number of students (6.2 ms cold for one student's 13 grades,
+8.1 ms for the group's 290; 2.5-4 ms warm), plus one write per line whose figures changed.
+
 ## The evaluation analyses (issue #917)
 
 `models/quality/minute_board_analysis.py`. While some analysis of the board's sessions is missing, the
@@ -170,6 +208,80 @@ of sending. The Head of Studies in the tutor's chain and the administrator get *
 they do not write the minute; the copy then says what is pending. Refreshing the copy only touches its
 own read-only lines, never what the tutor writes. A minute created before this feature gets its copy
 the first time an analysis of its group is saved or it is sent, so no migration is needed.
+
+## The course a board minute belongs to (issue #947)
+
+A group keeps its minutes from one course to the next, while its grade sessions are new each course.
+A board minute belongs to the centre's current course at the moment it is created
+(`_ems_board_course`; the calendar's only while the centre has set none) and keeps it whatever date
+the meeting is moved to: a September board held before the course transition is still the old
+course's. `board_is_current` (non-stored, searchable) is what every search of an evaluation's minute
+uses: creating it, the sessions' own lookups (`_ems_board_minutes`, `_ems_board_sessions`), the
+tutors' view, the comments for the family on the portal and the grades' PDF, the outcome counts and
+the term of the statistics. An earlier course's minute has no sessions: nothing recounts, freezes or
+asks for analyses on it.
+
+## The board session and the minute following the evaluation (issue #949)
+
+`models/quality/minute_board_session.py`, `static/src/js/backend/board_stepper.js`.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    board: Evaluation in the board<br/>minute draft / meeting
+    ready: Ready to publish<br/>minute to approve
+    published: Published<br/>minute approved
+    board --> ready: "Finish the session" or "Modify evaluation"<br/>draft emailed
+    ready --> published: "Modify evaluation"<br/>approved PDF emailed
+    published --> ready: approval taken back, no email
+    ready --> board: back to the meeting, no email
+```
+
+**Header** (`BoardStepper`, the same on both screens, shown once the evaluation has a minute):
+
+| Control | Shown to | Does |
+|---|---|---|
+| Start the session | whoever writes the minute, while it is a draft | `action_board_start_session`: dates the meeting now and starts it |
+| By student / Whole group | anyone who reads the minute | switches screen, saving first; replaces the current action |
+| Finish the session | whoever writes the minute, while it is in the meeting and the evaluation in the board | `action_board_finish_session` |
+
+"Whole group" is `view_minute_board_group_form`, a primary view inheriting the minute's form without
+the actions, the students, the signatures and the chatter. Reloading the browser there opens the
+minute's ordinary form.
+
+**Students seen:** while the session is held, the student shown in the tutors' view is marked
+(`ems.minute.board.student.reviewed`, `ems_mark_seen`, whoever writes the minute) and the header counts
+them. Only the students the view lists count (those with a subject in the evaluation's sessions).
+
+**Finishing** requires every session of the evaluation in the board, every student seen and no missing
+analysis (the Head or Deputy Head of Studies of the tutor's chain and the administrator may force the
+last two, `_ems_board_user_may_force`). It stores the real duration (not
+with a room, whose reservation would grow) and writes the sessions with sudo, after those checks:
+`ems.grade_session.write()` lets a sudo write change the managed fields.
+
+The tutors' view only lists the students the user tutors, so the steps (and the forced finish) are only
+reachable by the group's tutor. A Head of Studies who is not the tutor closes a stuck board from
+"Modify evaluation", and the minute follows.
+
+**3rd evaluation and second sitting:** the tutors' view offers, under the student's data, "Update the
+outcomes from the grades" (the minute's own action, after a confirmation, since it replaces the chosen
+decisions) and the line's enrollment proposal button, with the same conditions as the minute's table.
+
+**Following the evaluation** (`ems.grade_session.write()`, whatever moves the state):
+
+- To ready to publish: `_ems_board_submit()` closes the NFC attendance and sends the minute for
+  approval, even one never started; the draft email is a job.
+- To published: one job per minute (`_ems_board_approve`), which approves as whoever published. A
+  minute that cannot be approved says why in a note; the grades stay published.
+- Backwards: `action_reopen` and `action_back_to_meeting`.
+
+Board minutes give no "Approve the minute" task, and while the evaluation is open or in the board the
+minute offers neither "Send for approval" nor "Send anyway" (`board_sessions_state`).
+
+Cost (estimated: the development database has no grade sessions): opening the tutors' view adds one
+RPC of a constant handful of queries (sessions of one group and round, their minute, its state),
+independent of the number of students; a state change adds two queries to find the minutes of every
+session moved, plus the work of each minute, whose PDF and emails run in the background.
 
 ## Access
 

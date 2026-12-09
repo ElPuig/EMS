@@ -77,3 +77,9 @@ th[data-name="deprecated"]{
 .o_ems_enrollment_lines tr.o_data_row.text-muted {
     display: none;
 }
+
+/* Issue #949: the evaluation analyses are read in the board, so no cell is cut short. */
+.o_ems_board_analysis .o_list_table .o_data_cell {
+    white-space: pre-line !important;
+    vertical-align: top;
+}

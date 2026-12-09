@@ -34,7 +34,6 @@ class TestGradeAnalysisTour(HttpCase):
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
         minute.with_user(self.tutor_user).action_start_meeting()
         self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_grade_analysis_minute", login="test_claim_tutor")
-        self.assertEqual(minute.board_student_ids.family_comment, 'Not to be lost.')
         self.assertEqual(minute.state, 'meeting')
 
     def test_archive_tour(self):

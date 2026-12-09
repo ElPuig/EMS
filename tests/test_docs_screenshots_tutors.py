@@ -23,7 +23,7 @@ from odoo.addons.ems.models.shared.attendance_mixin import EMS_BYPASS_TEMPLATE_L
 
 from .common import (
     DocsScreenshotMixin, create_level_study_group, create_role_employee, create_role_user,
-    draw_invented_student_photo, mock_outgoing_email, next_student_id, open_yearly_period,
+    draw_invented_student_photo, mock_outgoing_email, next_student_id, open_yearly_period, write_grade_analysis,
 )
 from .test_contact_data_request import valid_dni
 
@@ -478,16 +478,23 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id,
         } for student in students for subject in subjects])
         grades = {'BD': {'RA1': 7, 'RA2': 4}, 'PRG': {'RA1': 8, 'RA2': 6, 'RA3': 5}}
+        # The teachers' comments (issue #898: a long one is fitted to the row, whole in a tooltip).
+        notes = {'BD': "Ha de repetir la pràctica de consultes SQL del RA2; la resta de lliuraments són correctes "
+                       "i la participació a classe és bona. Cal que s'apunti a la recuperació de gener.",
+                 'PRG': "Bona evolució."}
+        sessions = self.env['ems.grade_session']
         for subject in subjects:
             session = self.env['ems.grade_session'].create({
                 'group_id': self.group.id, 'subject_id': subject.id, 'round': '1',
                 'teacher_id': self.teacher.id,
             })
             session.fill_students()
+            sessions |= session
             for line in session.grade_outcome_line_ids:
                 score = grades[subject.acronym].get(line.outcome_id.acronym)
                 if score is not None:
                     line.write({'score': score, 'is_scored': True})
+            session.grade_subject_line_ids.write({'notes': notes[subject.acronym]})
 
         section = ".o_main_navbar [data-menu-xmlid='ems.menu_grades']"
         # --- Evaluation for tutors ---
@@ -543,6 +550,53 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         self._capture(
             '/odoo/action-%d' % matrix_action.id, '.o_form_sheet', 'Posar-Nota-EM-04.png',
             login='doc_shot_tutor', wait_for=".o_field_widget[name='student_line_ids'] tbody tr",
+        )
+
+        # --- The data for the board minute in Evaluation for tutors (issue #898) ---
+        # The 2nd evaluation in the board: the minute exists, with its forecast and "Drops out".
+        write_grade_analysis(sessions)
+        sessions.sudo().write({'round': '2'})
+        sessions.sudo().write({'state': 'board'})
+        minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '2')])
+        minute.board_student_ids.write({
+            'decision': 'repeat_risk',
+            'comments': "Es dispersa a classe i acumula retards a primera hora. L'equip docent acorda fer-ne "
+                        "un seguiment setmanal des de tutoria.",
+            'family_comment': "Cal reforçar l'estudi de Bases de dades per recuperar el RA2. A Programació va molt bé.",
+        })
+        self._capture(
+            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_tutor_board', 'JuntaAvaluacio-tutors-04.png',
+            login='doc_shot_tutor', wait_for='.o_grade_tutor_board select',
+            marks=[('.o_grade_tutor_board_summary', '1', 'right'),
+                   ('.o_grade_tutor_board_marks', '2', 'right'),
+                   ("label[for='o_grade_tutor_board_comments']", '3', 'text-right'),
+                   ("label[for='o_grade_tutor_board_family']", '4', 'text-right')],
+        )
+
+        # --- The steps of the board (issue #949): the session being held, by student and group ---
+        tutor = minute.redactor_employee_id.user_id
+        minute.with_user(tutor).action_board_start_session()
+        self._capture(
+            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_matrix', 'JuntaAvaluacio-tutors-05.png',
+            login='doc_shot_tutor', wait_for='.o_ems_board_seen', max_height=260,
+        )
+        group_action = self.env['ir.actions.act_window'].create({
+            'name': "Junta d'avaluació", 'res_model': 'ems.minute', 'view_mode': 'form', 'target': 'current',
+            'view_id': self.env.ref('ems.view_minute_board_group_form').id,
+        })
+        self._capture(
+            '/odoo/action-%d/%d' % (group_action.id, minute.id), '.o_action_manager', 'JuntaAvaluacio-tutors-06.png',
+            login='doc_shot_tutor', wait_for='.o_ems_board_stepper', max_height=650,
+        )
+        # The 3rd evaluation: the outcomes read again and the enrollment proposal, from the view.
+        sessions.sudo().write({'state': 'open'})
+        sessions.sudo().write({'round': '3'})
+        sessions.sudo().write({'state': 'board'})
+        self.env['ems.minute'].search(
+            [('group_id', '=', self.group.id), ('grade_round', '=', '3')]).board_student_ids.write({'decision': 'repeat'})
+        self._capture(
+            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_tutor_board', 'JuntaAvaluacio-tutors-07.png',
+            login='doc_shot_tutor', wait_for='.o_grade_tutor_propose',
         )
 
     def test_capture_portal_access(self):

@@ -15,9 +15,10 @@ Esta guía explica cómo el jefe de estudios (y el jefe de estudios adjunto) ges
 3. [Modificar una evaluación](#modificar-una-evaluación)
 4. [Borrar una evaluación creada por error](#borrar-una-evaluación-creada-por-error)
 5. [Los estados de una sesión](#los-estados-de-una-sesión)
-6. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
-7. [Publicar las notas](#publicar-las-notas)
-8. [Reclamaciones de notas](#reclamaciones-de-notas)
+6. [El acta de la junta sigue a la evaluación](#el-acta-de-la-junta-sigue-a-la-evaluación)
+7. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
+8. [Publicar las notas](#publicar-las-notas)
+9. [Reclamaciones de notas](#reclamaciones-de-notas)
 
 ---
 
@@ -95,13 +96,27 @@ Una evaluación avanza **de uno en uno**, hacia delante o hacia atrás, y siempr
 
 ---
 
+## El acta de la junta sigue a la evaluación
+
+El tutor lleva la junta desde [Evaluación para tutores](../tutors/junta-avaluacio.md#los-pasos-de-la-junta) y, al finalizarla, la evaluación del grupo pasa a **Lista para publicar**. El estado del acta cambia solo con el de la evaluación, tanto si la avanza el tutor como si lo haces tú:
+
+| La evaluación pasa | El acta | Correo |
+|---|---|---|
+| De **Junta de evaluación** a **Lista para publicar** | Queda por aprobar | El borrador, a todas las personas convocadas |
+| A **Publicada** | Se aprueba, a nombre de quien publica | El acta aprobada |
+| Atrás | Vuelve atrás (se deshace la aprobación si hace falta) | Ninguno |
+
+Los correos y el PDF se generan en segundo plano. Un acta sin redactor o con una sección obligatoria vacía no se aprueba: las notas se publican igualmente y el acta dice por qué.
+
+---
+
 ## El análisis de la evaluación
 
 El profesorado debe escribir el [análisis de cada materia](../teachers/qualificacions.md#el-análisis-de-la-evaluación). En la lista de sesiones, las que lo tienen pendiente llevan la etiqueta **Análisis pendiente** (hay un filtro con el mismo nombre).
 
 - **Pasar a la Junta:** si falta alguno, el recuadro **Análisis de la evaluación que faltan** dice de qué materia, quién debe escribirlo y qué falta, y no se aplica nada. Marca **Pasar igualmente** si el grupo debe pasar de todas formas.
 - **Finalizar:** no se puede mientras falte alguno.
-- **Acta de la junta:** el tutor no puede enviarla a aprobar mientras falte algún análisis. Si hay que enviarla, la jefatura de estudios del ámbito del tutor (o la administración) tiene **Acciones → Enviar igualmente**: el acta marca las materias pendientes.
+- **Acta de la junta:** el tutor no puede finalizar la sesión mientras falte algún análisis o quede algún alumno sin ver. Si hay que cerrar la junta igualmente, pasa el grupo a **Lista para publicar** desde **Modificar la evaluación**: el acta marca las materias pendientes.
 
 Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se consultan en **Calificaciones → Análisis de la evaluación**.
 

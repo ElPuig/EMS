@@ -600,7 +600,8 @@ class EmsGradeSession(models.Model):
         ]
 
     def write(self, vals):
-        if MANAGED_FIELDS & set(vals) and not self._ems_user_manages_sessions():
+        # sudo: the board's tutor finishes the session, which moves the evaluation (issue #949).
+        if MANAGED_FIELDS & set(vals) and not (self.env.su or self._ems_user_manages_sessions()):
             raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."))
         # The superuser (data migrations, tests building fixtures) may set any state directly.
         if "state" in vals and not self.env.su:

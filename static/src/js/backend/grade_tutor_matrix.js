@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState, useRef, onWillStart, onPatched } from "@odoo/owl";
+import { Component, useState, useRef, onWillStart, onMounted, onPatched, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
@@ -12,6 +12,10 @@ import {
     NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
+import { BoardStepper } from "./board_stepper";
+
+// What the tutor types on the student's line of the board minute (issue #898).
+const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropout"];
 
 
 // Client action for the tutor's evaluation view: it aggregates the editable (open/board) grade sessions
@@ -22,32 +26,43 @@ import { applyGradeChanges } from "./grade_apply";
 // columns as the per-subject view (External / Override Internal / Internal / Final / Notes). Editing goes
 // to a LOCAL BUFFER; "Apply changes" writes it to the records via the ORM and the model recomputes
 // everything (the single source of truth). Single-cell editing only (no block paste): navigate with the
-// arrows / Enter / Tab, edit in place, clear with Delete.
+// arrows / Enter / Tab, edit in place, clear with Delete. Once the evaluation is in the board, the
+// student's line of the board minute (issue #898: the outcomes summary, whether they have a job, the
+// decision, whether they drop out and the two comments) is edited below the grid, buffered and
+// applied with the grades.
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
+    static components = { BoardStepper };
     static props = { "*": true };
 
     setup() {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
         this.notification = useService("notification");
+        this.action = useService("action");
 
-        this.state = useState({ loading: true, empty: false, studentIdx: 0, groupId: null });
-        this.data = useState({ groupName: "", round: null, students: [], groups: [] });
+        // Coming back from the board's group step (issue #949): the same group and student.
+        const context = this.props.action?.context || {};
+        this._openStudentId = context.ems_board_student;
+        this.state = useState({ loading: true, empty: false, studentIdx: 0, groupId: context.ems_board_group || null });
+        this.data = useState({ groupName: "", round: null, students: [], groups: [], hasBoard: false, minute: false });
         // Buffers keyed by record id (persist across students until applied).
-        this.buffer = useState({ outcomes: {}, subjects: {} });
+        this.buffer = useState({ outcomes: {}, subjects: {}, board: {} });
         this.dirty = useState({ value: false });
         this.applying = useState({ value: false });
         // Single selected cell (anchor) as indices into the current student's rows/columns.
         this.sel = useState({ r: null, c: null });
         this.edit = useState({ active: false, value: "", selectAll: false });
         this.widths = useState({ subject: 200 });
+        // The row whose teacher's comment is being typed (the others show the text, fitted).
+        this.notesEdit = useState({ id: null });
 
         this.rootRef = useRef("root");
         this.editRef = useRef("editInput");
         // Snapshots of the applied values, to diff on apply.
         this._outRaw = {};
         this._subRaw = {};
+        this._boardRaw = {};
 
         useSetupAction({
             beforeLeave: () => this._beforeLeave(),
@@ -61,7 +76,80 @@ export class GradeTutorMatrix extends Component {
                     this.editRef.el.select();
                 }
             }
+            this._focusNotesEdit();
+            this.fitNotes();
         });
+        // The comments column's width follows the window's.
+        this._onResize = () => this.fitNotes();
+        onMounted(() => {
+            window.addEventListener("resize", this._onResize);
+            this.fitNotes();
+        });
+        onWillUnmount(() => window.removeEventListener("resize", this._onResize));
+    }
+
+    // ── Column widths ────────────────────────────────────────────────────────
+
+    // The subject column starts as wide as the group's longest subject name, the same for every
+    // student (it does not jump when paging), up to half the window so the comments keep room.
+    // Measured with a canvas in the cell's own font; a width set by hand is kept.
+    _fitSubjectColumn(students) {
+        if (this._subjectResized) {
+            return;
+        }
+        const names = new Set(students.flatMap((st) => st.subjectRows.map((row) => row.subjectName)));
+        const context = (this._measureCanvas ||= document.createElement("canvas")).getContext("2d");
+        const style = getComputedStyle(this.rootRef.el || document.body);
+        context.font = `600 ${style.fontSize} ${style.fontFamily}`;
+        const longest = Math.max(0, ...[...names].map((name) => context.measureText(name).width));
+        // Cell padding and borders, plus a little air.
+        this.widths.subject = Math.round(Math.min(Math.max(200, longest + 24), window.innerWidth / 2));
+    }
+
+    // ── Teachers' comments column ────────────────────────────────────────────
+
+    // The comments column takes what the fixed columns leave, never less than a readable width.
+    tableStyle() {
+        const fixed = this.widths.subject + this.columns.length * 54 + (this.canOverride ? 56 : 0) + 50 + 50;
+        return `min-width:${fixed + 220}px`;
+    }
+
+    // Each comment wraps inside the row's height: a long one gets a smaller font, down to a floor
+    // (the tooltip shows it whole anyway). A few rows per student, so measuring them is cheap.
+    fitNotes() {
+        const root = this.rootRef.el;
+        if (!root) {
+            return;
+        }
+        for (const el of root.querySelectorAll(".o_grade_tutor_notes_text")) {
+            let size = 13;
+            el.style.fontSize = "";
+            el.classList.remove("o_grade_tutor_notes_clipped");
+            while (el.scrollHeight > el.clientHeight && size > 9) {
+                size -= 0.5;
+                el.style.fontSize = `${size}px`;
+            }
+            // Still too long at the smallest size: show its beginning, not its middle.
+            el.classList.toggle("o_grade_tutor_notes_clipped", el.scrollHeight > el.clientHeight);
+        }
+    }
+
+    startNotesEdit(row) {
+        this.notesEdit.id = row.subjectLineId;
+    }
+
+    endNotesEdit(row) {
+        if (this.notesEdit.id === row.subjectLineId) {
+            this.notesEdit.id = null;
+        }
+    }
+
+    _focusNotesEdit() {
+        const input = this.notesEdit.id && this.rootRef.el && this.rootRef.el.querySelector(".o_grade_tutor_notes_edit");
+        if (input && document.activeElement !== input) {
+            input.focus();
+            input.select();
+        }
     }
 
     // ── Data loading ─────────────────────────────────────────────────────────
@@ -81,18 +169,21 @@ export class GradeTutorMatrix extends Component {
             "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
             "is_not_sat",
         ];
-        const [allSubjectLines, roundInfo] = await Promise.all([
+        const [allSubjectLines, roundInfo, boardInfo] = await Promise.all([
             this.orm.searchRead(
                 "ems.grade_subject_line",
                 [["student_id.tutor_id.user_id", "=", user.userId], ["session_state", "in", ["open", "board"]]],
                 subjectFields
             ),
             this.orm.call("ems.grade_session", "fields_get", [["round"]], { attributes: ["selection"] }),
+            this.orm.call("ems.minute.board.student", "fields_get", [["decision"]], { attributes: ["selection"] }),
         ]);
         this._roundLabels = Object.fromEntries(roundInfo.round.selection);
+        this._decisionLabels = Object.fromEntries(boardInfo.decision.selection);
         if (!allSubjectLines.length) {
             this.data.students = [];
             this.data.groups = [];
+            this.data.minute = false;
             this.state.empty = true;
             this.state.loading = false;
             return;
@@ -117,18 +208,65 @@ export class GradeTutorMatrix extends Component {
         this.data.groupName = groupsMap.get(this.state.groupId) || "";
         this.data.round = subjectLines.length ? subjectLines[0].round : null;
 
-        const outcomeLines = await this.orm.searchRead(
-            "ems.grade_outcome_line",
-            [
-                ["grade_session_id", "in", [...new Set(subjectLines.map((sl) => sl.grade_session_id[0]))]],
-                ["student_id", "in", [...new Set(subjectLines.map((sl) => sl.student_id[0]))]],
-            ],
-            [
-                "grade_session_id", "subject_id", "student_id", "outcome_id",
-                "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked",
-                "is_pdac", "is_pdac_carried",
-            ]
-        );
+        const studentIds = [...new Set(subjectLines.map((sl) => sl.student_id[0]))];
+        const [outcomeLines, allBoardLines, minute] = await Promise.all([
+            this.orm.searchRead(
+                "ems.grade_outcome_line",
+                [
+                    ["grade_session_id", "in", [...new Set(subjectLines.map((sl) => sl.grade_session_id[0]))]],
+                    ["student_id", "in", studentIds],
+                ],
+                [
+                    "grade_session_id", "subject_id", "student_id", "outcome_id",
+                    "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked",
+                    "is_pdac", "is_pdac_carried",
+                ]
+            ),
+            // The group's board minute of this round exists once its evaluation reached the board:
+            // whoever cannot read it gets no line, and no comments.
+            this.orm.searchRead(
+                "ems.minute.board.student",
+                [
+                    ["minute_id.group_id", "=", this.state.groupId],
+                    ["minute_id.grade_round", "=", this.data.round],
+                    // Not the group's minutes of earlier courses (issue #947).
+                    ["minute_id.board_is_current", "=", true],
+                    ["student_id", "in", studentIds],
+                ],
+                [
+                    "minute_id", "student_id", ...BOARD_FIELDS, "allowed_decisions", "passed_count", "evaluated_count",
+                    "can_edit_line", "can_edit_family_comment", "reviewed",
+                    "enrollment_order_id", "can_propose_enrollment", "can_open_enrollment",
+                ]
+            ),
+            this.orm.call("ems.minute", "ems_board_session_data", [this.state.groupId, this.data.round]),
+        ]);
+        this.data.minute = minute;
+        // The lines of the very minute the board's steps act on (issue #949).
+        const boardLines = allBoardLines.filter((bl) => minute && bl.minute_id[0] === minute.id);
+        const boardBuf = {}, boardRaw = {}, boardByStudent = {};
+        for (const bl of boardLines) {
+            const v = {
+                comments: bl.comments || "", family_comment: bl.family_comment || "",
+                works: bl.works, decision: bl.decision || false, dropout: bl.dropout,
+            };
+            boardBuf[bl.id] = { ...v };
+            boardRaw[bl.id] = { ...v };
+            boardByStudent[bl.student_id[0]] = {
+                id: bl.id,
+                canEdit: bl.can_edit_line,
+                canEditFamily: bl.can_edit_family_comment,
+                // The round's decisions for this student (none in the 1st evaluation: no decision nor dropout then).
+                decisions: (bl.allowed_decisions || "").split(",").filter(Boolean)
+                    .map((key) => ({ key, label: this._decisionLabels[key] || key })),
+                passed: bl.passed_count,
+                evaluated: bl.evaluated_count,
+                seen: bl.reviewed,
+                hasEnrollment: !!bl.enrollment_order_id,
+                canPropose: bl.can_propose_enrollment,
+                canOpenEnrollment: bl.can_open_enrollment,
+            };
+        }
 
         // Outcome lines grouped by (student, subject).
         const outcomesByKey = {};
@@ -162,6 +300,7 @@ export class GradeTutorMatrix extends Component {
                     firstname: sl.student_firstname || "",
                     lastname: sl.student_lastname || "",
                     subjectRows: [],
+                    board: boardByStudent[sid] || null,
                 });
             }
             const key = sid + "|" + sl.subject_id[0];
@@ -206,17 +345,85 @@ export class GradeTutorMatrix extends Component {
         );
 
         this.data.students = students;
+        this._fitSubjectColumn(students);
         this.buffer.outcomes = outBuf;
         this.buffer.subjects = subBuf;
+        this.buffer.board = boardBuf;
         this._outRaw = outRaw;
         this._subRaw = subRaw;
+        this._boardRaw = boardRaw;
+        // Without any line the board has not been held yet: the view says where the comments will be.
+        this.data.hasBoard = boardLines.length > 0;
         this.dirty.value = false;
+        if (this._openStudentId) {
+            this.state.studentIdx = Math.max(0, students.findIndex((st) => st.id === this._openStudentId));
+            this._openStudentId = null;
+        }
         if (this.state.studentIdx >= students.length) {
             this.state.studentIdx = 0;
         }
         this._resetSel();
         this.state.empty = false;
         this.state.loading = false;
+        this._markSeen();
+    }
+
+    // ── Board steps (issue #949) ─────────────────────────────────────────────
+
+    get stepContext() {
+        return { ems_board_group: this.state.groupId, ems_board_student: this.currentStudent?.id };
+    }
+
+    // The student on screen counts as seen while the session is held: it cannot be finished before
+    // every one has been.
+    async _markSeen() {
+        const board = this.currentStudent?.board;
+        const minute = this.data.minute;
+        if (!board || board.seen || !minute || minute.state !== "meeting" || !minute.can_edit) {
+            return;
+        }
+        board.seen = true;
+        minute.seen += 1;
+        await this.orm.silent.call("ems.minute.board.student", "ems_mark_seen", [[board.id]]);
+    }
+
+    // The 3rd evaluation and the second sitting decide: what the minute's students table offers there.
+    get isDecisionRound() {
+        return ["3", SECOND_SITTING].includes(this.data.round);
+    }
+
+    canGenerateEnrollment(board) {
+        return this.isDecisionRound && !board.hasEnrollment && board.canPropose
+            && ["promote", "repeat"].includes(this.boardValue("decision"));
+    }
+
+    async openEnrollment(board) {
+        if (!(await this.saveForStep())) {
+            return;
+        }
+        const action = await this.orm.call("ems.minute.board.student", "action_board_enrollment_proposal", [[board.id]]);
+        await this.action.doAction(action);
+        await this._load();
+    }
+
+    refreshOutcomes() {
+        this.dialog.add(ConfirmationDialog, {
+            title: _t("Update the outcomes from the grades"),
+            body: _t("The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"),
+            confirm: async () => {
+                if (await this.saveForStep()) {
+                    await this.orm.call("ems.minute", "action_board_refresh_grades", [[this.data.minute.id]]);
+                    await this._load();
+                }
+            },
+            cancel: () => {},
+        });
+    }
+
+    // Before leaving the step: apply what is pending; a conflict left unresolved keeps the user here.
+    async saveForStep() {
+        await this.applyChanges();
+        return !this.dirty.value;
     }
 
     // ── Student pagination ───────────────────────────────────────────────────
@@ -233,6 +440,7 @@ export class GradeTutorMatrix extends Component {
         if (this.state.studentIdx > 0) {
             this.state.studentIdx--;
             this._resetSel();
+            this._markSeen();
         }
     }
 
@@ -240,6 +448,7 @@ export class GradeTutorMatrix extends Component {
         if (this.state.studentIdx < this.studentCount - 1) {
             this.state.studentIdx++;
             this._resetSel();
+            this._markSeen();
         }
     }
 
@@ -248,11 +457,13 @@ export class GradeTutorMatrix extends Component {
         if (!Number.isNaN(idx)) {
             this.state.studentIdx = idx;
             this._resetSel();
+            this._markSeen();
         }
     }
 
     studentLabel(student) {
-        return `${student.lastname}, ${student.firstname}`;
+        const mark = student.board?.seen && this.data.minute?.state === "meeting" ? "\u2713 " : "";
+        return `${mark}${student.lastname}, ${student.firstname}`;
     }
 
     roundLabel() {
@@ -266,6 +477,7 @@ export class GradeTutorMatrix extends Component {
     _resetSel() {
         this.sel.r = this.sel.c = null;
         this.edit.active = false;
+        this.notesEdit.id = null;
     }
 
     // Switching group reloads a different set of sessions, so unapplied buffer changes would be lost:
@@ -379,6 +591,7 @@ export class GradeTutorMatrix extends Component {
         ev.stopPropagation();
         const startX = ev.clientX;
         const startWidth = this.widths.subject;
+        this._subjectResized = true;
         const onMove = (moveEv) => {
             this.widths.subject = Math.max(90, startWidth + (moveEv.clientX - startX));
         };
@@ -600,6 +813,26 @@ export class GradeTutorMatrix extends Component {
         }
     }
 
+    onBoardInput(field, ev) {
+        const board = this.currentStudent && this.currentStudent.board;
+        const b = board && this.buffer.board[board.id];
+        if (b) {
+            b[field] = ev.target.type === "checkbox" ? ev.target.checked : ev.target.value || (field === "decision" ? false : "");
+            this.dirty.value = true;
+        }
+    }
+
+    boardValue(field) {
+        const board = this.currentStudent && this.currentStudent.board;
+        const b = board && this.buffer.board[board.id];
+        return b ? b[field] : false;
+    }
+
+    // "passed / evaluated (rate)" of the student's outcomes in the round, as the minute has them.
+    boardRate(board) {
+        return board.evaluated ? `${Math.round((board.passed * 100) / board.evaluated)}%` : "-";
+    }
+
     onSubjectInputKeydown(ev, row, field) {
         ev.stopPropagation();
         let direction = 0;
@@ -615,7 +848,13 @@ export class GradeTutorMatrix extends Component {
         if (field === "internal") {
             this.onInternalChange(row, { target: input });
         } else if (field === "notes") {
+            // The comments are typed one row at a time: move the editing to the next/previous row.
             this.onNotesChange(row, { target: input });
+            const next = this.rows[this.rows.findIndex((r) => r.subjectLineId === row.subjectLineId) + direction];
+            if (next) {
+                this.notesEdit.id = next.subjectLineId;
+            }
+            return;
         }
         const td = input.closest("td");
         const tr = td && td.closest("tr");
@@ -909,8 +1148,24 @@ export class GradeTutorMatrix extends Component {
                 loaded.subjects[id] = raw;
             }
         }
-        if (Object.keys(outcomeVals).length || Object.keys(subjectVals).length) {
-            if (!(await applyGradeChanges(this.orm, this.dialog, [outcomeVals, subjectVals, {}], loaded))) {
+        const boardVals = {};
+        loaded.board = {};
+        for (const [id, b] of Object.entries(this.buffer.board)) {
+            const raw = this._boardRaw[id];
+            const vals = {};
+            for (const field of BOARD_FIELDS) {
+                if (raw && b[field] !== raw[field]) {
+                    vals[field] = b[field];
+                }
+            }
+            if (Object.keys(vals).length) {
+                boardVals[id] = vals;
+                loaded.board[id] = raw;
+            }
+        }
+        if (Object.keys(outcomeVals).length || Object.keys(subjectVals).length || Object.keys(boardVals).length) {
+            const args = [outcomeVals, subjectVals, {}];
+            if (!(await applyGradeChanges(this.orm, this.dialog, args, loaded, { board_vals: boardVals }))) {
                 return;
             }
         }

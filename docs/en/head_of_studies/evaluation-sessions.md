@@ -15,9 +15,10 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 3. [Modifying an evaluation](#modifying-an-evaluation)
 4. [Deleting an evaluation created by mistake](#deleting-an-evaluation-created-by-mistake)
 5. [The states of a session](#the-states-of-a-session)
-6. [The evaluation analysis](#the-evaluation-analysis)
-7. [Publishing the grades](#publishing-the-grades)
-8. [Grade claims](#grade-claims)
+6. [The board minute follows the evaluation](#the-board-minute-follows-the-evaluation)
+7. [The evaluation analysis](#the-evaluation-analysis)
+8. [Publishing the grades](#publishing-the-grades)
+9. [Grade claims](#grade-claims)
 
 ---
 
@@ -95,13 +96,27 @@ An evaluation moves **one step at a time**, forward or back, and always **for th
 
 ---
 
+## The board minute follows the evaluation
+
+The tutor holds the board from [Evaluation for tutors](../tutors/junta-avaluacio.md#the-steps-of-the-board) and, on finishing it, the group's evaluation moves to **Ready to publish**. The minute's state changes by itself with the evaluation's, whether the tutor moves it or you do:
+
+| The evaluation moves | The minute | Email |
+|---|---|---|
+| From **Evaluation board** to **Ready to publish** | Waits for approval | The draft, to everybody convened |
+| To **Published** | Is approved, by whoever publishes | The approved minute |
+| Backwards | Goes back (the approval is taken back if needed) | None |
+
+The emails and the PDF are generated in the background. A minute with no writer or with a required section empty is not approved: the grades are published anyway and the minute says why.
+
+---
+
 ## The evaluation analysis
 
 Teachers must write the [analysis of each subject](../teachers/qualificacions.md#the-evaluation-analysis). In the session list, those still missing it carry the **Analysis pending** label (there is a filter with the same name).
 
 - **Moving to the board:** if any is missing, the **Missing evaluation analyses** box says which subject, who writes it and what is missing, and nothing is applied. Tick **Move on anyway** if the group has to move regardless.
 - **Finalising:** not possible while any is missing.
-- **Board minute:** the tutor cannot send it for approval while an analysis is missing. If it has to go, the Head of Studies in the tutor's chain (or the administrator) has **Actions → Send anyway**: the minute marks the pending subjects.
+- **Board minute:** the tutor cannot finish the session while an analysis is missing or a student has not been seen. If the board has to be closed anyway, move the group to **Ready to publish** from **Modify evaluation**: the minute marks the pending subjects.
 
 The analyses of past evaluations are kept at the end of the course, under **Grades → Evaluation analyses**.
 

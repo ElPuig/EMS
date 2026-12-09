@@ -16,4 +16,5 @@ from . import minute_line
 from . import employee_public
 from . import minute_board
 from . import minute_board_analysis
+from . import minute_board_session
 from . import board_settings_wizard

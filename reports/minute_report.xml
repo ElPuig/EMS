@@ -3,18 +3,20 @@
     <data>
         <!-- The company's A4, with the body starting closer to the letterhead: the default top
              margin leaves a band of blank paper between the header and a minute's title (the
-             header itself is about 36 mm tall), and with half as much again of side margin, about
+             letterhead, logo, address and tax id, ends about 48 mm down: the margin leaves a few mm
+             under it on every page, or the body runs over the tax id from page 2 on, where nothing
+             sits beside it), and with half as much again of side margin, about
              14 mm instead of 9, so a text-heavy minute does not run edge to edge. -->
         <record id="paperformat_minute" model="report.paperformat">
             <field name="name">A4 (minutes)</field>
             <field name="format">A4</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">42</field>
+            <field name="margin_top">52</field>
             <field name="margin_bottom">32</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>
-            <field name="header_spacing">40</field>
+            <field name="header_spacing">50</field>
             <field name="dpi">90</field>
             <field name="css_margins" eval="True"/>
         </record>
@@ -230,7 +232,7 @@
                                         <tr><td>Withdrawals (students and reasons)</td><td style="white-space: pre-line;" t-out="doc.board_withdrawals or '-'"/></tr>
                                         <tr><td>Students missing more than 25% of the hours</td><td t-out="doc.board_absence_count"/></tr>
                                         <tr><td>Students with unjustified absences above 5% of the hours</td><td t-out="doc.board_unjustified_count"/></tr>
-                                        <tr><td>Students who work</td><td t-out="doc.board_working_count"/></tr>
+                                        <tr><td>Students with a job</td><td t-out="doc.board_working_count"/></tr>
                                         <tr><td>Outcomes passed / evaluated</td><td><t t-out="doc.board_outcomes_passed"/> / <t t-out="doc.board_outcomes_evaluated"/> (<t t-out="round(doc.board_outcomes_passed_rate * 100)"/> %)</td></tr>
                                     </tbody>
                                 </table>
@@ -240,7 +242,7 @@
                                 <h4>Students</h4>
                                 <table>
                                     <t t-set="with_decision" t-value="doc.grade_round in ('2', '3', '4')"/>
-                                    <thead><tr><th>Student</th><th>Outcomes passed</th><th>Outcomes evaluated</th><th>Works</th><th t-if="with_decision">Board decision</th><th t-if="with_decision">Drops out</th><th>Teaching team's comments</th><th>Tutor's comment for the family</th></tr></thead>
+                                    <thead><tr><th>Student</th><th>Outcomes passed</th><th>Outcomes evaluated</th><th>Has a job</th><th t-if="with_decision">Board decision</th><th t-if="with_decision">Drops out</th><th>Teaching team's comments</th><th>Tutor's comment for the family</th></tr></thead>
                                     <tbody>
                                         <tr t-foreach="doc.board_student_ids" t-as="board_student">
                                             <td t-out="board_student.student_id.name"/>

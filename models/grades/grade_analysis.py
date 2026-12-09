@@ -172,8 +172,8 @@ class EmsGradeSession(models.Model):
         return result
 
     @api.model
-    def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None, loaded=None):
-        result = super().apply_grade_changes(outcome_vals, subject_vals, provisional_outcomes, loaded)
+    def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None, loaded=None, **kwargs):
+        result = super().apply_grade_changes(outcome_vals, subject_vals, provisional_outcomes, loaded, **kwargs)
         if result is True:
             # The task exists from the first grade saved, not only once the board comes.
             sessions = self.env["ems.grade_outcome_line"].browse([int(key) for key in outcome_vals]).grade_session_id

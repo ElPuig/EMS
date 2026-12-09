@@ -29,12 +29,12 @@
                             <!-- A meeting's minute asks in a dialog, which also offers to send the draft
                                  to the participants; an evidence record has no meeting. -->
                             <button name="action_open_submit_dialog" string="Send for approval" type="object"
-                                    invisible="not can_edit or state != 'meeting' or type_kind == 'record'"/>
+                                    invisible="not can_edit or state != 'meeting' or type_kind == 'record' or board_sessions_state in ('open', 'board')"/>
                             <button name="action_submit" string="Send for approval" type="object"
                                     invisible="not can_edit or state != 'draft' or type_kind != 'record'"
                                     confirm="The record is sent to whoever approves it, and can no longer be written until it comes back. Send it?"/>
                             <button name="action_submit_without_analysis" string="Send anyway" type="object"
-                                    invisible="not can_force_analysis"
+                                    invisible="not can_force_analysis or board_sessions_state in ('open', 'board')"
                                     confirm="Some evaluation analyses are missing: the minute will show them as pending. Send it for approval anyway?"/>
                             <button name="action_send_draft" string="Send the draft to the participants" type="object"
                                     invisible="not can_edit or state not in ('meeting', 'to_approve') or type_kind != 'meeting' or modality == 'email'"
@@ -62,11 +62,16 @@
                         <field name="can_approve" invisible="1"/>
                         <field name="can_reopen" invisible="1"/>
                         <field name="can_intervene" invisible="1"/>
+                        <!-- Issue #949: while the board is open it is finished from the tutors' view,
+                             which sends the minute. -->
+                        <field name="board_sessions_state" invisible="1"/>
                         <field name="state" widget="statusbar"/>
                     </header>
                     <field name="can_force_analysis" invisible="1"/>
                     <div class="alert alert-danger" role="alert" name="board_analysis_alert" invisible="not board_analysis_warning">
-                        <p class="fw-bold mb-1">The minute cannot be sent for approval, the evaluation analysis is missing:</p>
+                        <p class="fw-bold mb-1" invisible="board_sessions_state in ('open', 'board')">The minute cannot be sent for approval, the evaluation analysis is missing:</p>
+                        <!-- Issue #949: while the board is open, what it stops is finishing the session. -->
+                        <p class="fw-bold mb-1" invisible="board_sessions_state not in ('open', 'board')">The session cannot be finished, the evaluation analysis is missing:</p>
                         <field name="board_analysis_warning" readonly="1" nolabel="1"/>
                     </div>
                     <sheet>
@@ -482,11 +487,13 @@
                         <div class="o_ems_minute_block" name="block_board_analysis" invisible="'board_analysis' not in (section_kinds or '')">
                             <h3>Evaluation analyses</h3>
                             <!-- Copied from the grade sessions by EMS (issue #917). -->
-                            <field name="board_analysis_ids" readonly="1">
+                            <field name="board_analysis_ids" class="o_ems_board_analysis" readonly="1">
                                 <list>
-                                    <field name="subject_id"/>
-                                    <field name="teacher_names"/>
-                                    <field name="status" decoration-danger="status"/>
+                                    <!-- Read in the board: everything wraps, and these three leave the width
+                                         to the four texts (issue #949). -->
+                                    <field name="subject_id" width="200px"/>
+                                    <field name="teacher_names" width="150px"/>
+                                    <field name="status" decoration-danger="status" width="150px"/>
                                     <field name="analysis_results" widget="text"/>
                                     <field name="analysis_improvements" widget="text"/>
                                     <field name="analysis_planning" widget="text"/>
@@ -500,7 +507,7 @@
                                 <field name="annex_attachment_ids" widget="many2many_binary" readonly="state == 'approved'"/>
                             
                         </div>
-                        <group string="Signatures">
+                        <group string="Signatures" name="signatures">
                             <group>
                                 <field name="redactor_employee_id"/>
                                 <field name="template_document_id" readonly="1"/>

@@ -15,9 +15,10 @@ Aquesta guia explica com el cap d'estudis (i el cap d'estudis adjunt) gestiona c
 3. [Modificar una avaluació](#modificar-una-avaluació)
 4. [Suprimir una avaluació creada per error](#suprimir-una-avaluació-creada-per-error)
 5. [Els estats d'una sessió](#els-estats-duna-sessió)
-6. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
-7. [Publicar les notes](#publicar-les-notes)
-8. [Reclamacions de notes](#reclamacions-de-notes)
+6. [L'acta de la junta segueix l'avaluació](#lacta-de-la-junta-segueix-lavaluació)
+7. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
+8. [Publicar les notes](#publicar-les-notes)
+9. [Reclamacions de notes](#reclamacions-de-notes)
 
 ---
 
@@ -95,13 +96,27 @@ Una avaluació avança **d'un en un**, endavant o enrere, i sempre **per a tot e
 
 ---
 
+## L'acta de la junta segueix l'avaluació
+
+El tutor porta la junta des d'[Avaluació per a tutors](../tutors/junta-avaluacio.md#els-passos-de-la-junta) i, en finalitzar-la, l'avaluació del grup passa a **A punt per publicar**. L'estat de l'acta canvia sol amb el de l'avaluació, tant si l'avança el tutor com si ho fas tu:
+
+| L'avaluació passa | L'acta | Correu |
+|---|---|---|
+| De **Junta d'avaluació** a **A punt per publicar** | Queda per aprovar | L'esborrany, a tothom qui estava convocat |
+| A **Publicada** | S'aprova, a nom de qui publica | L'acta aprovada |
+| Enrere | Torna enrere (es desfà l'aprovació si cal) | Cap |
+
+Els correus i el PDF es generen en segon pla. Una acta sense redactor o amb una secció obligatòria buida no s'aprova: les notes es publiquen igualment i l'acta diu per què.
+
+---
+
 ## L'anàlisi de l'avaluació
 
 El professorat ha d'escriure l'[anàlisi de cada matèria](../teachers/qualificacions.md#lanàlisi-de-lavaluació). A la llista de sessions, les que la tenen pendent porten l'etiqueta **Anàlisi pendent** (hi ha un filtre amb el mateix nom).
 
 - **Passar a la Junta:** si en falta alguna, el requadre **Anàlisis de l'avaluació que falten** diu de quina matèria, qui l'ha d'escriure i què hi falta, i no s'aplica res. Marca **Passa igualment** si el grup ha de passar-hi de totes maneres.
 - **Finalitzar:** no es pot mentre en falti alguna.
-- **Acta de la junta:** el tutor no la pot enviar a aprovar mentre falti alguna anàlisi. Si cal enviar-la, el cap d'estudis de l'àmbit del tutor (o l'administració) té **Accions → Envia igualment**: l'acta marca les matèries pendents.
+- **Acta de la junta:** el tutor no pot finalitzar la sessió mentre falti alguna anàlisi o quedi algun alumne sense veure. Si cal tancar la junta igualment, passa el grup a **A punt per publicar** des de **Modificar l'avaluació**: l'acta marca les matèries pendents.
 
 Les anàlisis de les avaluacions passades es conserven en acabar el curs i es consulten a **Qualificacions → Anàlisis de l'avaluació**.
 

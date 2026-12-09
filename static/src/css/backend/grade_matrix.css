@@ -284,26 +284,127 @@
 
 /* ── Tutor view (client action) ──────────────────────────────────────────── */
 
-/* The tutor view fills the action area: fixed toolbar + pager on top, and a single scroll region
-   (both axes) for the grid. This gives a reliable horizontal scrollbar when there are many RAs. */
+/* The tutor view fills the action area and scrolls vertically as a whole (pager, grid and the board's
+   comments together); only the toolbar, with "Apply changes", stays pinned on top. The grid keeps its
+   own horizontal scrollbar for when there are many RAs. */
 .o_grade_tutor {
     display: flex;
     flex-direction: column;
     height: 100%;
     padding: 0;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
-/* Toolbar / pager are static flex items (always visible); the grid scrolls under them. */
+.o_grade_tutor > * {
+    flex-shrink: 0;
+}
+
 .o_grade_tutor .o_grade_matrix_toolbar {
-    position: static;
     padding: 4px 12px;
 }
 
 .o_grade_tutor_scroll {
-    flex: 1 1 auto;
-    overflow: auto;
+    overflow-x: auto;
     padding: 0 12px 12px;
+}
+
+/* The teachers' comments take the rest of the row's width; the text wraps inside the row's height and
+   shrinks (fitNotes() in grade_tutor_matrix.js) instead of making the row taller. */
+.o_grade_tutor table {
+    width: 100%;
+}
+
+.o_grade_matrix td.o_grade_tutor_notes {
+    padding-top: 1px;
+    padding-bottom: 1px;
+    cursor: text;
+}
+
+.o_grade_tutor_notes_text {
+    height: 30px;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+}
+
+.o_grade_tutor_notes_text.o_grade_tutor_notes_clipped {
+    align-items: flex-start;
+}
+
+.o_grade_tutor_notes .o_grade_matrix_notesinput {
+    font-weight: 400;
+}
+
+/* The board's comments (issue #898): a static flex item under the grid, always in view; the two
+   boxes side by side, stacked on a narrow screen. */
+.o_grade_tutor_board {
+    flex: 0 0 auto;
+    padding: 8px 12px 12px;
+    border-top: 1px solid var(--o-border-color, #dee2e6);
+}
+
+.o_grade_tutor_board_title {
+    margin-bottom: 6px;
+}
+
+/* Each of the minute's three blocks (the outcomes and the marks, the team's comments, the comment for
+   the family) in a box of its own. */
+.o_grade_tutor_board_box {
+    padding: 10px 12px;
+    border: 1px solid var(--o-border-color, #dee2e6);
+    border-radius: 6px;
+    background-color: var(--o-view-background-color, #ffffff);
+}
+
+/* The outcomes summary, and the marks on a line of their own below it, left-aligned. */
+.o_grade_tutor_board_line {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.o_grade_tutor_board_summary,
+.o_grade_tutor_board_marks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 24px;
+}
+
+.o_grade_tutor_board_check,
+.o_grade_tutor_board_decision {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.o_grade_tutor_board_decision select {
+    width: auto;
+    min-width: 180px;
+}
+
+.o_grade_tutor_board_fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.o_grade_tutor_board_field {
+    flex: 1 1 320px;
+}
+
+.o_grade_tutor_board_field textarea {
+    margin-top: 4px;
+    resize: vertical;
 }
 
 /* Loading / empty states. */

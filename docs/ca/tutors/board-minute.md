@@ -4,7 +4,7 @@
 
 # Acta de la junta d'avaluació
 
-Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'avaluació**, EMS et crea l'acta d'aquella junta, ja omplerta amb el que pot llegir d'EMS. La completes durant la junta o després i l'envies a aprovar, com qualsevol altra acta.
+Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'avaluació**, EMS et crea l'acta d'aquella junta, ja omplerta amb el que pot llegir d'EMS. La completes durant la junta, normalment des d'[Avaluació per a tutors](junta-avaluacio.md#els-passos-de-la-junta), i després l'acta segueix l'avaluació tota sola: en finalitzar la sessió queda **per aprovar** i, quan es publiquen les notes, **aprovada**.
 
 ---
 
@@ -21,7 +21,7 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 
 ## On la trobes
 
-**Reunions → Actes i registres**: l'**Acta de junta d'avaluació** del teu grup, amb l'avaluació de què tracta. També és una tasca del teu resum diari fins que l'envies a aprovar.
+**Reunions → Actes i registres**: l'**Acta de junta d'avaluació** del teu grup, amb l'avaluació de què tracta. També és una tasca del teu resum diari fins que queda per aprovar.
 
 ---
 
@@ -40,13 +40,16 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 
    ![Les dificultats del grup a l'acta](../../assets/tutors/acta-junta-01-dificultats.png)
 
-2. A **Alumnat**, marca **Treballa** per als alumnes que treballen (les dades estadístiques els compten) i escriu:
+2. A **Alumnat**, marca **Té feina** per als alumnes que tenen una feina fora dels estudis (les dades estadístiques els compten) i escriu:
    - **Comentaris de l'equip docent**: el que diu la junta de l'alumne. Queden a l'acta i mai no es mostren a l'alumne ni a la família.
    - **Comentari del tutor per a la família**: el teu comentari general per a l'alumne i la família.
+   També pots omplir la fila de cada alumne des d'**Avaluació per a tutors**, mentre en revises les notes (vegeu [Junta d'avaluació](junta-avaluacio.md#dades-per-a-lacta-de-la-junta-davaluació)).
 3. Si les notes han canviat durant la junta, prem **Actualitza els RA a partir de les notes**.
-4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i prem **Enviar a aprovar**.
+4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i **finalitza la sessió** des d'[Avaluació per a tutors](junta-avaluacio.md#els-passos-de-la-junta).
 
-El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Treballa**, els dos comentaris i, a partir de la 2a avaluació, la decisió de la junta i **Abandona**.
+No cal enviar l'acta ni aprovar-la a mà: queda **per aprovar** quan l'avaluació passa a **A punt per publicar** (i el seu esborrany s'envia per correu a tothom qui estava convocat) i **aprovada**, a nom de qui publica, quan es publiquen les notes (i s'envia l'acta aprovada). Si l'avaluació torna enrere, l'acta també, sense cap correu. No rebràs la tasca d'aprovar-la.
+
+El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Té feina**, els dos comentaris i, a partir de la 2a avaluació, la decisió de la junta i **Abandona**.
 
 ---
 
@@ -54,7 +57,7 @@ El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Treb
 
 L'acta porta la secció **Anàlisis de l'avaluació**, amb el que el professorat ha escrit de cada matèria. EMS la copia de les sessions i l'actualitza mentre l'acta està en esborrany o en reunió; no s'hi escriu a mà.
 
-Mentre falti alguna anàlisi, un avís a dalt de l'acta diu de quina matèria, de qui i què hi falta, i **no la pots enviar a aprovar**. El que hagis escrit a l'acta es conserva. Si cal enviar-la igualment, ho fa el cap d'estudis amb **Accions → Envia igualment**.
+Mentre falti alguna anàlisi, un avís a dalt de l'acta diu de quina matèria, de qui i què hi falta, i **no pots finalitzar la sessió**. El que hagis escrit a l'acta es conserva. Si cal tancar-la igualment, ho fa el cap d'estudis des de **Modificar l'avaluació**.
 
 ![La secció d'anàlisis de l'acta, amb una matèria pendent](../../assets/tutors/acta-junta-04-analisis.png)
 

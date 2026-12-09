@@ -202,7 +202,7 @@ correcció).
 
 Qui hagi de donar el vistiplau la trobarà a la seva
 pantalla amb la faceta *Pendents que jo aprovi*, i també rep la tasca *Aprovar l'acta* al seu
-[resum diari](daily-summary.md). En aprovar-la:
+[resum diari](daily-summary.md) (les actes de junta d'avaluació no: s'aproven soles en publicar les notes). En aprovar-la:
 
 - Queda registrat **qui l'ha aprovada i quan**.
 - Es genera el **PDF**, que queda adjunt a l'acta.

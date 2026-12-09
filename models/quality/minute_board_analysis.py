@@ -50,24 +50,31 @@ class EmsMinute(models.Model):
     can_force_analysis = fields.Boolean(string="Can send without every analysis", compute="_compute_board_analysis_warning")
 
     def _ems_board_sessions(self):
+        """The grade sessions the minute is about: none for an earlier course's minute, whose
+        sessions the course transition deleted (issue #947)."""
         self.ensure_one()
-        return self.env["ems.grade_session"].sudo().search(
-            [("group_id", "=", self.group_id.id), ("round", "=", self.grade_round)])
+        Session = self.env["ems.grade_session"].sudo()
+        if not self.board_is_current:
+            return Session
+        return Session.search([("group_id", "=", self.group_id.id), ("round", "=", self.grade_round)])
+
+    def _ems_board_user_may_force(self):
+        """Who may send the minute or finish the session although something is missing: the Head
+        of Studies (or Deputy) in the tutor's chain, or the administrator."""
+        self.ensure_one()
+        user = self.env.user
+        return user.has_group("ems.group_academic_admin") or (
+            user.has_group("ems.group_head_of_studies") and base.EmsBase.user_acts_as_tutor(self, self.group_id.tutor_id))
 
     @api.depends("state", "group_id", "grade_round")
     @api.depends_context("uid", "lang")
     def _compute_board_analysis_warning(self):
-        user = self.env.user
-        is_admin = user.has_group("ems.group_academic_admin")
-        is_head = user.has_group("ems.group_head_of_studies")
         for minute in self:
             lines = []
             if minute.grade_round and minute.state in WRITING_STATES:
                 lines = minute._origin._ems_board_sessions()._ems_pending_analysis_lines()
             minute.board_analysis_warning = "\n".join(lines) or False
-            # The Head of Studies in the tutor's chain, or the administrator.
-            minute.can_force_analysis = bool(lines) and (
-                is_admin or (is_head and base.EmsBase.user_acts_as_tutor(self, minute.group_id.tutor_id)))
+            minute.can_force_analysis = bool(lines) and minute._ems_board_user_may_force()
 
     def _ems_sync_board_analysis(self):
         """Copy the sessions' analyses into the minutes still being written. A line whose session is

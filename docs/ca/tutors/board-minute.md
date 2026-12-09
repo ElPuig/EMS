@@ -4,7 +4,7 @@
 
 # Acta de la junta d'avaluació
 
-Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'avaluació**, EMS et crea l'acta d'aquella junta, ja omplerta amb el que pot llegir d'EMS. La completes durant la junta, normalment des d'[Avaluació per a tutors](junta-avaluacio.md#els-passos-de-la-junta), i després l'acta segueix l'avaluació tota sola: en finalitzar la sessió queda **per aprovar** i, quan es publiquen les notes, **aprovada**.
+Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'avaluació**, EMS et crea l'acta d'aquella junta, ja omplerta amb el que pot llegir d'EMS. La completes durant la junta, normalment des d'[Avaluació](junta-avaluacio.md#els-passos-de-la-junta), i després l'acta segueix l'avaluació tota sola: en finalitzar la sessió queda **per aprovar** i, quan es publiquen les notes, **aprovada**.
 
 ---
 
@@ -43,9 +43,9 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 2. A **Alumnat**, marca **Té feina** per als alumnes que tenen una feina fora dels estudis (les dades estadístiques els compten) i escriu:
    - **Comentaris de l'equip docent**: el que diu la junta de l'alumne. Queden a l'acta i mai no es mostren a l'alumne ni a la família.
    - **Comentari del tutor per a la família**: el teu comentari general per a l'alumne i la família.
-   També pots omplir la fila de cada alumne des d'**Avaluació per a tutors**, mentre en revises les notes (vegeu [Junta d'avaluació](junta-avaluacio.md#dades-per-a-lacta-de-la-junta-davaluació)).
+   També pots omplir la fila de cada alumne des d'**Avaluació**, mentre en revises les notes (vegeu [Junta d'avaluació](junta-avaluacio.md#dades-per-a-lacta-de-la-junta-davaluació)).
 3. Si les notes han canviat durant la junta, prem **Actualitza els RA a partir de les notes**.
-4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i **finalitza la sessió** des d'[Avaluació per a tutors](junta-avaluacio.md#els-passos-de-la-junta).
+4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i **finalitza la sessió** des d'[Avaluació](junta-avaluacio.md#els-passos-de-la-junta).
 
 No cal enviar l'acta ni aprovar-la a mà: queda **per aprovar** quan l'avaluació passa a **A punt per publicar** (i el seu esborrany s'envia per correu a tothom qui estava convocat) i **aprovada**, a nom de qui publica, quan es publiquen les notes (i s'envia l'acta aprovada). Si l'avaluació torna enrere, l'acta també, sense cap correu. No rebràs la tasca d'aprovar-la.
 

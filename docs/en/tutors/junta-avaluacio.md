@@ -4,7 +4,7 @@
 
 # Evaluation board: reviewing the grades per student
 
-This guide explains how the tutor reviews and adjusts the grades of the students in their group in the **Evaluation for tutors** view, designed for the **evaluation board**: it shows **one student at a time** with **all of their subjects**, so you can see and close their evaluation as a whole.
+This guide explains how the tutor reviews and adjusts the grades of the students in their group in the **Evaluation** view, designed for the **evaluation board**: it shows **one student at a time** with **all of their subjects**, so you can see and close their evaluation as a whole.
 
 ---
 
@@ -25,11 +25,11 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 
 ## Access
 
-**Planning and Grading → Grades → Evaluation for tutors** **(1)**
+**Planning and Grading → Grades → Evaluation** **(1)**
 
-![Planning and Grading menu with the Evaluation for tutors option](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
+![Planning and Grading menu with the Evaluation option](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> The view loads **the students you tutor**, grouped by their tutorship group, and their sessions that are **open or in the board stage**, so you see the first student as soon as you enter. Published and finalised sessions are not shown here: they can no longer be edited.
+> The list has **one line per evaluation of each group**, grouped by round. Open your group's line: while the evaluation is **open** you get this student-by-student view, and from the **board** stage on everybody who teaches the group sees the same view (read only unless their role may edit in that state). The **By subject** tab shows the subject forms.
 
 ---
 
@@ -49,7 +49,7 @@ If the window is small, the whole view scrolls down (the bar with **Apply change
 
 In the image:
 
-- **(1)** **Group** selector (top right) and, next to it, the current round (for example, *2a*).
+- **(1)** The group and the current round (for example, *2a*), shown at the top right.
 - **(2)** **Student selector**: a dropdown to jump directly to a student in the group (next to it, the *1 / 19* counter shows which one you are on and how many there are).
 - **(3)** **Arrow** to move to the next student.
 
@@ -69,9 +69,7 @@ The **counter** (*1 / 19*) tells you which student you are on and how many there
 
 ## Selecting the group
 
-If you tutor students of **more than one group**, choose the group in the **Group** selector **(1)** at the top right. The round (for example, *2a*) is selected automatically.
-
-If you only tutor one group, there is no need to touch the selector.
+Each group has **its own line** in the **Evaluation** list, so to change group go back to the list and open the other group's line. The round (for example, *2a*) is the one the line belongs to.
 
 ---
 

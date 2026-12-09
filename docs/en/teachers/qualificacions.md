@@ -4,7 +4,7 @@
 
 # Evaluation: Record grades by learning outcome
 
-This guide explains how teachers record and review the grades for their subjects in the **Evaluation by group and subject** view, where each student is graded **learning outcome (LO) by learning outcome** and the system computes the subject grade.
+This guide explains how teachers record and review the grades for their subjects in the **Evaluation** view, where each student is graded **learning outcome (LO) by learning outcome** and the system computes the subject grade.
 
 ---
 
@@ -30,19 +30,20 @@ This guide explains how teachers record and review the grades for their subjects
 
 ## Access
 
-**Planning and Grading → Grades → Evaluation by group and subject**
+**Planning and Grading → Grades → Evaluation**
 
 ---
 
 ## Finding your grade session
 
-The view shows the list of **grade sessions** grouped first by **Round** (1a, 2a…) and then by **Group**, so you can quickly find the one you need.
+The **Evaluation** entry lists **one line per evaluation** (a group and a round), grouped by the evaluation's number (1a, 2a…). Click the line of your group to open it. It is the same entry for everybody; what opens depends on the **state** of the evaluation (see [Evaluation states](#evaluation-states)):
 
-Each session corresponds to a combination of **group + subject + round**. Expand the round and the group and click the row of your subject to open it.
+- **Open (grading):** your subjects in that group, **one by one**. At the top there is a pager (the **◀ ▶** arrows, the list of subjects and a counter such as *1 / 2*) to move between the subjects you teach the group. You only see yours.
+- **Board and later:** the **students one by one**, with all their subjects, exactly as the group's tutor sees them, but **read only** (you cannot change anything unless your role may edit in that state). The **By subject** tab takes you to the subject form (statistics and analysis), which you can also read.
 
-![Grade session list grouped by round and group](../../assets/teachers/teachers-01-llista-sessions.png)
+![Evaluation list grouped by round](../../assets/teachers/teachers-01-llista-sessions.png)
 
-> **Tip:** You can filter or search by group, subject or round in the top bar. The **State** column shows whether the session is open, in the board stage, published or finalised (see [Evaluation states](#evaluation-states)).
+> **Tip:** Type part of the group's name in the search box to find it. The badge next to each group shows the state of its evaluation.
 
 ---
 
@@ -216,7 +217,7 @@ Each grade session has a **state** that determines who can edit it:
 | State | Who can edit |
 |-------|--------------|
 | **Open** | The teachers of the subject and the group's tutor can enter and modify grades. |
-| **Board** | Only the **tutor** (and the administration) can edit; teachers can only view. |
+| **Board** | Only the **tutor** (and the administration) can edit; teachers see the students' view, read only. |
 | **Ready to publish** | Neither teachers nor the tutor can change anything (grades, comments or analysis); only the Head of Studies, the Director and the administrator correct grades. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
 | **Finalised** | Only the **administration**. |

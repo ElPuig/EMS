@@ -97,7 +97,7 @@ class EmsGradeSession(models.Model):
         reaches (the record rules decide: their own while it is open, the whole group from the board on).
         One grouped query."""
         order = [state for state, _label in grade_state_selection]
-        state_labels = dict(grade_state_selection)
+        state_labels = dict(self._fields["state"]._description_selection(self.env))
         round_labels = dict(self._fields["round"]._description_selection(self.env))
         rows = []
         for group, grade_round, states, ids in self._read_group(

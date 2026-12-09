@@ -1,0 +1,50 @@
+from datetime import date
+
+from odoo.tests.common import HttpCase, tagged
+
+from .common import (create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
+                     next_student_id, write_grade_analysis)
+
+
+@tagged('post_install', '-at_install')
+class TestGradeEvaluationTour(HttpCase):
+    """Issue #958: the evaluation list (one line per group and round) and the screen it opens, by state."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        mock_outgoing_email(cls)
+        cls.level, cls.study, cls.group = create_level_study_group(
+            cls, 'TGEV',
+            level={'name': 'Test Level (Grade Evaluation Tour)'},
+            study={'code': 'TGEV001', 'name': 'Test Study (Grade Evaluation Tour)', 'date': date.today()},
+        )
+        cls.teacher_user = create_role_user(cls, 'teacher', 'tour_teacher_grade_evaluation', name='Grade Evaluation Tour Teacher')
+        cls.teacher = create_role_employee(cls, cls.teacher_user, name='Grade Evaluation Tour Teacher')
+        other_user = create_role_user(cls, 'teacher', 'tour_other_grade_evaluation', name='Grade Evaluation Tour Other')
+        other = create_role_employee(cls, other_user, name='Grade Evaluation Tour Other')
+        student = cls.env['res.partner'].create({
+            'name': 'Tgev Student', 'firstname': 'Tgev', 'lastname': 'Student', 'contact_type': 'student',
+            'student_id': next_student_id(), 'main_group_id': cls.group.id,
+        })
+        cls.sessions = cls.env['ems.grade_session']
+        # Two subjects the teacher gives, a third one another teacher does.
+        for index, (name, teacher) in enumerate([('Alpha', cls.teacher), ('Beta', cls.teacher), ('Gamma', other)], 1):
+            subject = cls.env['ems.subject'].create({
+                'code': f'TGEV00{index}', 'acronym': f'TGE{index}', 'name': f'{name} Subject', 'study_ids': [(4, cls.study.id)],
+            })
+            cls.env['ems.outcome'].create({
+                'code': f'TGEV00{index}_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+            cls.env['ems.enrollment'].create({'student_id': student.id, 'group_id': cls.group.id, 'subject_id': subject.id})
+            cls.env['ems.teaching'].create({'teacher_id': teacher.id, 'group_id': cls.group.id, 'subject_id': subject.id})
+            session = cls.env['ems.grade_session'].create({
+                'group_id': cls.group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': teacher.id})
+            session.fill_students()
+            cls.sessions |= session
+
+    def test_open_evaluation_shows_the_teachers_subjects_only(self):
+        self.start_tour("/odoo", "ems_grade_evaluation_open_subjects", login="tour_teacher_grade_evaluation")
+
+    def test_board_evaluation_is_read_only_for_a_teacher(self):
+        self.sessions.write({'state': 'board'})
+        self.start_tour("/odoo", "ems_grade_evaluation_board_read_only", login="tour_teacher_grade_evaluation")

@@ -4,7 +4,7 @@
 
 # Evaluación: Introducir calificaciones por RAs
 
-Esta guía explica cómo el profesorado introduce y consulta las notas de sus módulos en la vista **Evaluación por grupo y materia**, donde cada alumno se califica **resultado de aprendizaje (RA) por RA** y el sistema calcula la nota del módulo.
+Esta guía explica cómo el profesorado introduce y consulta las notas de sus módulos en la vista **Evaluación**, donde cada alumno se califica **resultado de aprendizaje (RA) por RA** y el sistema calcula la nota del módulo.
 
 ---
 
@@ -30,19 +30,20 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 
 ## Acceso
 
-**Planificación y calificación → Calificaciones → Evaluación por grupo y materia**
+**Planificación y calificación → Calificaciones → Evaluación**
 
 ---
 
 ## Encontrar tu sesión de evaluación
 
-La vista muestra la lista de **sesiones de evaluación** agrupada primero por **Evaluación** (1a, 2a…) y después por **Grupo**, para que localices rápidamente la que buscas.
+La entrada **Evaluación** muestra **una línea por evaluación** (un grupo y una evaluación), agrupadas por el número de evaluación (1a, 2a…). Haz clic en la línea de tu grupo para abrirla. Es la misma entrada para todo el mundo; lo que se abre depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)):
 
-Cada sesión corresponde a una combinación de **grupo + módulo + evaluación**. Despliega la evaluación y el grupo y haz clic en la fila de tu módulo para abrirla.
+- **Abierta (notas):** tus módulos de ese grupo, **uno a uno**. Arriba hay un paginador (las flechas **◀ ▶**, la lista de módulos y un contador como *1 / 2*) para moverte entre los módulos que das al grupo. Solo ves los tuyos.
+- **Junta y posteriores:** los **alumnos uno a uno**, con todos sus módulos, exactamente como los ve el tutor del grupo, pero en **solo lectura** (no puedes cambiar nada salvo que tu rol pueda editar en ese estado). La pestaña **Por módulo** lleva al formulario del módulo (estadísticas y análisis), que también puedes leer.
 
-![Lista de sesiones de evaluación agrupada por evaluación y grupo](../../assets/teachers/teachers-01-llista-sessions.png)
+![Lista de evaluaciones agrupada por evaluación](../../assets/teachers/teachers-01-llista-sessions.png)
 
-> **Consejo:** Puedes filtrar o buscar por grupo, módulo o evaluación en la barra superior. La columna **Estado** muestra si la sesión está abierta, en junta, publicada o finalizada (véase [Estados de la evaluación](#estados-de-la-evaluación)).
+> **Consejo:** Escribe una parte del nombre del grupo en el cuadro de búsqueda para encontrarlo. La insignia junto a cada grupo muestra el estado de su evaluación.
 
 ---
 
@@ -216,7 +217,7 @@ Cada sesión de evaluación tiene un **estado** que determina quién la puede ed
 | Estado | Quién puede editar |
 |--------|--------------------|
 | **Abierta** | El profesorado de la materia y el tutor del grupo pueden introducir y modificar notas. |
-| **Junta de evaluación** | Solo el **tutor** (y la administración) puede editar; el profesorado solo consulta. |
+| **Junta de evaluación** | Solo el **tutor** (y la administración) puede editar; el profesorado ve la vista por alumnos, solo lectura. |
 | **Lista para publicar** | Ni el profesorado ni el tutor pueden cambiar nada (notas, comentarios o análisis); solo el jefe de estudios, la dirección y la administración corrigen notas. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede editar la **administración**. |
 | **Finalizada** | Solo la **administración**. |

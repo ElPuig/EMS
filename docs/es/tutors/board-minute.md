@@ -4,7 +4,7 @@
 
 # Acta de la junta de evaluación
 
-Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junta de evaluación**, EMS te crea el acta de esa junta, ya rellenada con lo que puede leer de EMS. La completas durante la junta, normalmente desde [Evaluación para tutores](junta-avaluacio.md#los-pasos-de-la-junta), y después el acta sigue sola a la evaluación: al finalizar la sesión queda **por aprobar** y, cuando se publican las notas, **aprobada**.
+Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junta de evaluación**, EMS te crea el acta de esa junta, ya rellenada con lo que puede leer de EMS. La completas durante la junta, normalmente desde [Evaluación](junta-avaluacio.md#los-pasos-de-la-junta), y después el acta sigue sola a la evaluación: al finalizar la sesión queda **por aprobar** y, cuando se publican las notas, **aprobada**.
 
 ---
 
@@ -43,9 +43,9 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 2. En **Alumnado**, marca **Tiene trabajo** para los alumnos que tienen un trabajo fuera de los estudios (los datos estadísticos los cuentan) y escribe:
    - **Comentarios del equipo docente**: lo que dice la junta del alumno. Quedan en el acta y nunca se muestran al alumno ni a la familia.
    - **Comentario del tutor para la familia**: tu comentario general para el alumno y la familia.
-   También puedes rellenar la fila de cada alumno desde **Evaluación para tutores**, mientras revisas sus notas (véase [Junta de evaluación](junta-avaluacio.md#datos-para-el-acta-de-la-junta-de-evaluación)).
+   También puedes rellenar la fila de cada alumno desde **Evaluación**, mientras revisas sus notas (véase [Junta de evaluación](junta-avaluacio.md#datos-para-el-acta-de-la-junta-de-evaluación)).
 3. Si las notas han cambiado durante la junta, pulsa **Actualizar los RA a partir de las notas**.
-4. Añade los acuerdos y el seguimiento de los anteriores, como en cualquier acta, y **finaliza la sesión** desde [Evaluación para tutores](junta-avaluacio.md#los-pasos-de-la-junta).
+4. Añade los acuerdos y el seguimiento de los anteriores, como en cualquier acta, y **finaliza la sesión** desde [Evaluación](junta-avaluacio.md#los-pasos-de-la-junta).
 
 No hace falta enviar el acta ni aprobarla a mano: queda **por aprobar** cuando la evaluación pasa a **Lista para publicar** (y su borrador se envía por correo a todas las personas convocadas) y **aprobada**, a nombre de quien publica, cuando se publican las notas (y se envía el acta aprobada). Si la evaluación vuelve atrás, el acta también, sin ningún correo. No recibirás la tarea de aprobarla.
 

@@ -24,7 +24,7 @@ export class GradeEvaluation extends Component {
         this.studentId = context.ems_board_student;
         this.state = useState({ view: null, idx: 0, tab: null });
         // The subject form's leave check for unapplied changes (grade_session_form.js).
-        this.leaveGuard = { check: null };
+        this.leaveGuard = useState({ check: null, dirty: false, save: null });
         onWillStart(async () => {
             this.state.view = await this.orm.call("ems.grade_session", "get_evaluation_view", [this.groupId, this.round]);
             this.state.tab = this.state.view ? this.state.view.mode : null;
@@ -39,11 +39,15 @@ export class GradeEvaluation extends Component {
         return this.sessions[this.state.idx];
     }
 
+    // The same object while the subject is the same: new props would make the form reload and drop what was typed.
     get formProps() {
-        return {
-            type: "form", resModel: "ems.grade_session", resId: this.current.id, display: { controlPanel: false },
-            leaveGuard: this.leaveGuard,
-        };
+        if (!this._formProps || this._formProps.resId !== this.current.id) {
+            this._formProps = {
+                type: "form", resModel: "ems.grade_session", resId: this.current.id, display: { controlPanel: false },
+                leaveGuard: this.leaveGuard,
+            };
+        }
+        return this._formProps;
     }
 
     // Whoever sees the students' view by default can also go to the subjects' form.

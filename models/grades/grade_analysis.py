@@ -30,7 +30,6 @@ class EmsGradeSession(models.Model):
     analysis_harmonization = fields.Text(string="Harmonization analysis",
                                          help="Mandatory only when other groups of the study have the subject with a different team of teachers.")
     analysis_pending = fields.Boolean(string="Analysis pending", compute="_compute_analysis_state", search="_search_analysis_pending")
-    analysis_badge = fields.Char(string="Analysis", compute="_compute_analysis_state")
     analysis_notice = fields.Char(string="Analysis notice", compute="_compute_analysis_state")
     can_edit_analysis = fields.Boolean(string="Can edit the analysis", compute="_compute_can_edit_analysis")
 
@@ -91,7 +90,6 @@ class EmsGradeSession(models.Model):
             names = missing.get(session._origin.id, [])
             total = len(required.get(session._origin.id, ()))
             session.analysis_pending = bool(names)
-            session.analysis_badge = _("Analysis pending") if names else False
             session.analysis_notice = _("Mandatory: evaluation analysis (%(done)s of %(total)s). Missing: %(missing)s.",
                                         done=total - len(names), total=total,
                                         missing=session._ems_analysis_labels(names)) if names else False

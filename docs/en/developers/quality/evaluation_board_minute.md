@@ -165,7 +165,7 @@ can change it (issue #921, see [grade_session.md](../grades/grade_session.md)).
 
 ## The student's line from the tutors' view (issue #898)
 
-The tutors' evaluation view (`static/src/js/backend/grade_tutor_matrix.js`, "Evaluation for tutors")
+The tutors' evaluation view (`static/src/js/backend/grade_tutor_matrix.js`, "Evaluation")
 shows, under each student's grid, the student's line of this minute: the outcomes summary
 (`evaluated_count`, `passed_count` and their rate, read-only), **Has a job** (`works`: a job outside the
 studies, not how they work in class), the board's decision and **Drops out** (only in the rounds that

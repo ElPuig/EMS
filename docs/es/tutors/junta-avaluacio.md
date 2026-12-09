@@ -4,7 +4,7 @@
 
 # Junta de evaluación: revisar las calificaciones por alumno
 
-Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alumnos de su grupo en la vista **Evaluación para tutores**, pensada para la **junta de evaluación**: muestra **un alumno cada vez** con **todas sus asignaturas**, para que puedas ver y cerrar su evaluación de conjunto.
+Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alumnos de su grupo en la vista **Evaluación**, pensada para la **junta de evaluación**: muestra **un alumno cada vez** con **todas sus asignaturas**, para que puedas ver y cerrar su evaluación de conjunto.
 
 ---
 
@@ -25,11 +25,11 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 
 ## Acceso
 
-**Planificación y calificación → Calificaciones → Evaluación para tutores** **(1)**
+**Planificación y calificación → Calificaciones → Evaluación** **(1)**
 
-![Menú Planificación y calificación con la opción Evaluación para tutores](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
+![Menú Planificación y calificación con la opción Evaluación](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> La vista carga **los alumnos que tutorizas**, agrupados por su grupo de tutoría, y sus sesiones **abiertas o en junta**, así que al entrar ya ves al primer alumno. Las sesiones publicadas y finalizadas no aparecen: ya no se pueden editar.
+> El listado tiene **una línea por evaluación de cada grupo**, agrupadas por evaluación. Abre la línea de tu grupo: mientras la evaluación está **abierta** tienes esta vista alumno a alumno, y a partir de la **junta** todo el profesorado del grupo ve la misma vista (solo lectura si su rol no puede editar en ese estado). La pestaña **Por materia** muestra los formularios de cada materia.
 
 ---
 
@@ -49,7 +49,7 @@ Si la ventana es pequeña, la vista se desplaza entera hacia abajo (la barra con
 
 En la imagen:
 
-- **(1)** Selector de **grupo** (arriba a la derecha) y, al lado, la evaluación actual (por ejemplo, *2a*).
+- **(1)** El grupo y la evaluación actual (por ejemplo, *2a*), arriba a la derecha.
 - **(2)** **Selector de alumno**: desplegable para elegir directamente un alumno del grupo (al lado, el contador *1 / 19* indica en cuál estás y cuántos hay).
 - **(3)** **Flecha** para pasar al alumno siguiente.
 
@@ -69,9 +69,7 @@ El **contador** (*1 / 19*) te indica en qué alumno estás y cuántos hay en el 
 
 ## Seleccionar el grupo
 
-Si tutorizas alumnos de **más de un grupo**, elige el grupo en el selector **Group** **(1)** de la parte superior derecha. La evaluación (por ejemplo, *2a*) se selecciona automáticamente.
-
-Si solo tutorizas un grupo, no hace falta tocar el selector.
+Cada grupo tiene **su propia línea** en el listado **Evaluación**; para cambiar de grupo, vuelve al listado y abre la línea del otro grupo. La evaluación (por ejemplo, *2a*) es la de la línea.
 
 ---
 

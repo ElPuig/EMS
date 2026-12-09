@@ -29,7 +29,7 @@ Esta guía explica cómo el jefe de estudios (y el jefe de estudios adjunto) ges
 - **Crear sesiones de evaluación**
 - **Modificar la evaluación**
 
-Las sesiones están en **Planificación y calificación → Calificaciones → Evaluación por grupo y materia**.
+Las sesiones están en **Planificación y calificación → Calificaciones → Evaluación**.
 
 ---
 
@@ -98,7 +98,7 @@ Una evaluación avanza **de uno en uno**, hacia delante o hacia atrás, y siempr
 
 ## El acta de la junta sigue a la evaluación
 
-El tutor lleva la junta desde [Evaluación para tutores](../tutors/junta-avaluacio.md#los-pasos-de-la-junta) y, al finalizarla, la evaluación del grupo pasa a **Lista para publicar**. El estado del acta cambia solo con el de la evaluación, tanto si la avanza el tutor como si lo haces tú:
+El tutor lleva la junta desde [Evaluación](../tutors/junta-avaluacio.md#los-pasos-de-la-junta) y, al finalizarla, la evaluación del grupo pasa a **Lista para publicar**. El estado del acta cambia solo con el de la evaluación, tanto si la avanza el tutor como si lo haces tú:
 
 | La evaluación pasa | El acta | Correo |
 |---|---|---|
@@ -124,7 +124,7 @@ Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se
 
 ## Publicar las notas
 
-Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges en la cuadrícula de cada sesión (**Evaluación por grupo y materia**), con **Aplicar cambios**. En este estado, y solo para los profesores que dependen de ti, la cuadrícula tiene además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
+Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges en la cuadrícula de cada sesión (**Evaluación**), con **Aplicar cambios**. En este estado, y solo para los profesores que dependen de ti, la cuadrícula tiene además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
 
 Cuando el estado destino es **Publicada**:
 

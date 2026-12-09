@@ -29,7 +29,7 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 - **Create grade sessions**
 - **Modify evaluation**
 
-The sessions themselves are in **Planning and Grading → Grades → Evaluation by group and subject**.
+The sessions themselves are in **Planning and Grading → Grades → Evaluation**.
 
 ---
 
@@ -98,7 +98,7 @@ An evaluation moves **one step at a time**, forward or back, and always **for th
 
 ## The board minute follows the evaluation
 
-The tutor holds the board from [Evaluation for tutors](../tutors/junta-avaluacio.md#the-steps-of-the-board) and, on finishing it, the group's evaluation moves to **Ready to publish**. The minute's state changes by itself with the evaluation's, whether the tutor moves it or you do:
+The tutor holds the board from [Evaluation](../tutors/junta-avaluacio.md#the-steps-of-the-board) and, on finishing it, the group's evaluation moves to **Ready to publish**. The minute's state changes by itself with the evaluation's, whether the tutor moves it or you do:
 
 | The evaluation moves | The minute | Email |
 |---|---|---|
@@ -124,7 +124,7 @@ The analyses of past evaluations are kept at the end of the course, under **Grad
 
 ## Publishing the grades
 
-Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them in each session's grid (**Evaluation by group and subject**), with **Apply changes**. In this state, and only for the teachers below you, the grid also has the **Override Internal** column, to set the internal grade by hand in an exceptional case.
+Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them in each session's grid (**Evaluation**), with **Apply changes**. In this state, and only for the teachers below you, the grid also has the **Override Internal** column, to set the internal grade by hand in an exceptional case.
 
 When the target state is **Published**:
 

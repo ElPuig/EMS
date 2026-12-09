@@ -16,7 +16,7 @@ class TestGradeAnalysisTour(HttpCase):
         cls.env['ems.teaching'].create({'teacher_id': cls.teacher.id, 'group_id': cls.group.id, 'subject_id': cls.subject.id})
 
     def test_teacher_tour(self):
-        self.start_tour(f"/odoo/action-ems.action_grade_session_tree/{self.grade_session.id}",
+        self.start_tour("/odoo/action-ems.action_grade_evaluations",
                         "ems_grade_analysis_teacher", login="test_claim_teacher")
         self.assertEqual(self.line1.score, 5)
         self.assertEqual(self.grade_session.analysis_results, 'Half passed')
@@ -25,7 +25,7 @@ class TestGradeAnalysisTour(HttpCase):
     def test_state_wizard_tour(self):
         self.hos_user.lang = 'en_US'
         self.hos_user.password = self.hos_user.login
-        self.start_tour("/odoo/action-ems.action_grade_session_tree",
+        self.start_tour("/odoo/action-ems.action_grade_evaluations",
                         "ems_grade_analysis_state_wizard", login=self.hos_user.login)
         self.assertEqual(self.grade_session.state, 'board')
 

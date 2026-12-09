@@ -215,8 +215,7 @@ them. Each gains `ems.group_student_data_reader` alongside its existing groups:
 | `menu_year_record` | `views/planning_grading/grading/year_record/menu.xml` | admin, secretary, Head of Studies (now `group_teacher`, see above) |
 
 The attendance, coexistence and grading menus carry no `groups` attribute at all, so they follow
-their children's own access and need no change - `menu_grade_sessions` ("Evaluation by group and
-subject", a plain `ems.grade_session` list) therefore becomes reachable on the ACL alone, and is
+their children's own access and need no change - `menu_grade_sessions` ("Evaluation", a client action over `ems.grade_session`) therefore becomes reachable on the ACL alone, and is
 the screen these posts consult grades from.
 
 **Two menus were deliberately left alone**, both initially opened up in this issue and then

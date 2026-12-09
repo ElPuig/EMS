@@ -29,7 +29,7 @@ Aquesta guia explica com el cap d'estudis (i el cap d'estudis adjunt) gestiona c
 - **Crea sessions d'avaluació**
 - **Modificar l'avaluació**
 
-Les sessions són a **Planificació i qualificació → Qualificacions → Avaluació per grup i matèria**.
+Les sessions són a **Planificació i qualificació → Qualificacions → Avaluació**.
 
 ---
 
@@ -98,7 +98,7 @@ Una avaluació avança **d'un en un**, endavant o enrere, i sempre **per a tot e
 
 ## L'acta de la junta segueix l'avaluació
 
-El tutor porta la junta des d'[Avaluació per a tutors](../tutors/junta-avaluacio.md#els-passos-de-la-junta) i, en finalitzar-la, l'avaluació del grup passa a **A punt per publicar**. L'estat de l'acta canvia sol amb el de l'avaluació, tant si l'avança el tutor com si ho fas tu:
+El tutor porta la junta des d'[Avaluació](../tutors/junta-avaluacio.md#els-passos-de-la-junta) i, en finalitzar-la, l'avaluació del grup passa a **A punt per publicar**. L'estat de l'acta canvia sol amb el de l'avaluació, tant si l'avança el tutor com si ho fas tu:
 
 | L'avaluació passa | L'acta | Correu |
 |---|---|---|
@@ -124,7 +124,7 @@ Les anàlisis de les avaluacions passades es conserven en acabar el curs i es co
 
 ## Publicar les notes
 
-Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes a la graella de cada sessió (**Avaluació per grup i matèria**), amb **Aplica els canvis**. En aquest estat, i només per als professors que depenen de tu, la graella també té la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
+Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes a la graella de cada sessió (**Avaluació**), amb **Aplica els canvis**. En aquest estat, i només per als professors que depenen de tu, la graella també té la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
 
 Quan l'estat destí és **Publicada**:
 

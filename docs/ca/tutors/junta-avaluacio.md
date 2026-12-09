@@ -4,7 +4,7 @@
 
 # Junta d'avaluació: revisar les qualificacions per alumne
 
-Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumnes del seu grup a la vista **Avaluació per a tutors**, pensada per a la **junta d'avaluació**: mostra **un alumne cada vegada** amb **totes les seves assignatures**, perquè puguis veure i tancar la seva avaluació de conjunt.
+Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumnes del seu grup a la vista **Avaluació**, pensada per a la **junta d'avaluació**: mostra **un alumne cada vegada** amb **totes les seves assignatures**, perquè puguis veure i tancar la seva avaluació de conjunt.
 
 ---
 
@@ -25,11 +25,11 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 
 ## Accés
 
-**Planificació i qualificació → Qualificacions → Avaluació per a tutors** **(1)**
+**Planificació i qualificació → Qualificacions → Avaluació** **(1)**
 
-![Menú Planificació i qualificació amb l'opció Avaluació per a tutors](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
+![Menú Planificació i qualificació amb l'opció Avaluació](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> La vista carrega **els alumnes que tuteles**, agrupats pel seu grup de tutoria, i les seves sessions **obertes o en junta**, així que en entrar ja veus el primer alumne. Les sessions publicades i finalitzades no hi surten: ja no es poden editar.
+> El llistat té **una línia per avaluació de cada grup**, agrupades per avaluació. Obre la línia del teu grup: mentre l'avaluació és **oberta** hi tens aquesta vista alumne a alumne, i a partir de la **junta** tot el professorat del grup veu la mateixa vista (només de lectura si el seu rol no hi pot editar en aquell estat). La pestanya **Per matèria** mostra els formularis de cada matèria.
 
 ---
 
@@ -49,7 +49,7 @@ Si la finestra és petita, la vista es desplaça sencera cap avall (la barra amb
 
 A la imatge:
 
-- **(1)** Selector de **grup** (a dalt a la dreta) i, al costat, l'avaluació actual (per exemple, *2a*).
+- **(1)** El grup i l'avaluació actual (per exemple, *2a*), a dalt a la dreta.
 - **(2)** **Selector d'alumne**: desplegable per triar directament un alumne del grup (al costat, el comptador *1 / 19* indica en quin ets i quants n'hi ha).
 - **(3)** **Fletxa** per passar a l'alumne següent.
 
@@ -69,9 +69,7 @@ El **comptador** (*1 / 19*) t'indica en quin alumne ets i quants n'hi ha al grup
 
 ## Seleccionar el grup
 
-Si tuteles alumnes de **més d'un grup**, tria el grup al selector **Group** **(1)** de la part superior dreta. L'avaluació (per exemple, *2a*) se selecciona automàticament.
-
-Si només tuteles un grup, el selector no cal tocar-lo.
+Cada grup té **la seva pròpia línia** al llistat **Avaluació**; per canviar de grup, torna al llistat i obre la línia de l'altre grup. L'avaluació (per exemple, *2a*) és la de la línia.
 
 ---
 

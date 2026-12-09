@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { useSubEnv } from "@odoo/owl";
+import { onMounted, onPatched, useSubEnv } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { FormController } from "@web/views/form/form_controller";
 import { formView } from "@web/views/form/form_view";
@@ -27,6 +27,15 @@ export class GradeSessionFormController extends FormController {
         useSubEnv({ gradeMatrixLeaveGuard: this.gradeMatrixLeaveGuard });
         this.analysisOrm = useService("orm");
         this.analysisDialog = useService("dialog");
+        // Embedded without a control panel, the form shows no save button of its own: the evaluation
+        // screen draws one from this (the guard is its reactive state).
+        const guard = this.gradeMatrixLeaveGuard;
+        const publish = () => {
+            guard.dirty = !!this.model.root && this.model.root.dirty;
+            guard.save = () => this.model.root.save();
+        };
+        onMounted(publish);
+        onPatched(publish);
     }
 
     // A subject's teachers share the session (issue #917): a text somebody else wrote since this

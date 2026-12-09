@@ -1457,22 +1457,27 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         return {'study': study, 'group': group, 'students': students, 'first_round': first_round,
                 'second_round': second_round, 'sessions': sessions}
 
+    def _session_form_url(self, sessions):
+        """A throwaway window action over the sessions, to open a session's form directly (the
+        evaluation screen reaches it through the list; a screenshot needs a plain URL)."""
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Grade sessions', 'res_model': 'ems.grade_session', 'view_mode': 'list,form',
+            'domain': str([('id', 'in', sessions.ids)]),
+        })
+        return '/odoo/action-%d/%%d' % action.id
+
     def test_capture_grading(self):
         fixture = self._grading_fixture()
         first_round, second_round, sessions = fixture['first_round'], fixture['second_round'], fixture['sessions']
-        # The native list, scoped to these fixtures for this (rolled-back) test.
-        self.env.ref('ems.action_grade_session_tree').domain = str([('id', 'in', sessions.ids)])
-        url = '/odoo/action-ems.action_grade_session_tree'
-        click = "document.querySelector(%s).click();"
+        # The evaluation list: one line per group and round, grouped by round.
+        url = '/odoo/action-ems.action_grade_evaluations'
         self._capture(
             url, '.o_web_client', 'teachers-01-llista-sessions.png', login='doc_shot_teacher',
-            wait_for='.o_group_header', max_height=360,
-            click='.o_group_header', wait_after='.o_group_header.o_group_open + .o_group_header',
+            wait_for='.o_grade_evaluations_row', max_height=360,
             marks=[(".o_main_navbar [data-menu-xmlid='ems.menu_grades']", '1', 'right'),
-                   ('.o_group_header.o_group_open .o_group_name', '2', 'text-right'),
-                   ('.o_group_header.o_group_open + .o_group_header .o_group_name', '3', 'text-right')],
+                   ('.o_grade_evaluations_row', '2', 'text-right')],
         )
-        form_url = '%s/%d' % (url, second_round.id)
+        form_url = self._session_form_url(sessions) % second_round.id
         grid = '.o_grade_matrix tbody tr'
         self._capture(form_url, '.o_grade_matrix', 'teachers-02-graella.png',
                       login='doc_shot_teacher', wait_for=grid)
@@ -1512,8 +1517,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         second_round.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == students[4] and line.outcome_id.acronym in ('RA3', 'RA4')
         ).write({'is_pdac': True})
-        self.env.ref('ems.action_grade_session_tree').domain = str([('subject_id', '=', second_round.subject_id.id)])
-        url = '/odoo/action-ems.action_grade_session_tree/%d'
+        url = self._session_form_url(sessions)
         grid = '.o_grade_matrix tbody tr'
         self._capture(url % second_round.id, '.o_grade_matrix', 'teachers-10-pdac.png',
                       login='doc_shot_teacher', wait_for=grid)
@@ -1542,8 +1546,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         comments = ('Ha de lliurar la pràctica 3.', 'Bona feina.', '', 'Cal repassar les consultes.', '', '')
         for line in second_round.grade_subject_line_ids:
             line.notes = comments[students.ids.index(line.student_id.id)] or False
-        self.env.ref('ems.action_grade_session_tree').domain = str([('id', 'in', sessions.ids)])
-        form_url = '/odoo/action-ems.action_grade_session_tree/%d' % second_round.id
+        form_url = self._session_form_url(sessions) % second_round.id
         grid = '.o_grade_matrix tbody tr'
         self._capture(form_url, '.o_grade_matrix', 'teachers-08-provisional.png',
                       login='doc_shot_teacher', wait_for=grid,

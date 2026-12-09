@@ -497,15 +497,18 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             session.grade_subject_line_ids.write({'notes': notes[subject.acronym]})
 
         section = ".o_main_navbar [data-menu-xmlid='ems.menu_grades']"
-        # --- Evaluation for tutors ---
+        # Every shot of the students' view starts from the evaluation list: the group's line is opened.
+        open_row = "document.querySelector('.o_grade_evaluations_row').click();"
+        # --- Evaluation (the tutor's students view) ---
         self._capture(
-            '/odoo/action-ems.action_grade_tutor_matrix', '.o_web_client', 'JuntaAvaluacio-tutors-01.png',
-            login='doc_shot_tutor', wait_for='.o_grade_tutor_pager', max_height=110,
+            '/odoo/action-ems.action_grade_evaluations', '.o_web_client', 'JuntaAvaluacio-tutors-01.png',
+            login='doc_shot_tutor', wait_for='.o_grade_evaluations_row', max_height=360,
             marks=[(section, '1', 'right')],
         )
         self._capture(
-            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_matrix', 'JuntaAvaluacio-tutors-02.png',
-            login='doc_shot_tutor', wait_for='.o_grade_tutor_scroll tbody tr',
+            '/odoo/action-ems.action_grade_evaluations', '.o_grade_matrix', 'JuntaAvaluacio-tutors-02.png',
+            login='doc_shot_tutor', wait_for='.o_grade_evaluations_row',
+            click='.o_grade_evaluations_row', wait_after='.o_grade_tutor_scroll tbody tr',
             marks=[('.o_grade_tutor_scope', '1', 'left'),
                    ('.o_grade_tutor_count', '2', 'right'),
                    ('.o_grade_tutor_navbtn:last-of-type', '3', 'left')],
@@ -514,9 +517,9 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
                 "'.o_grade_tutor_scroll tbody tr:first-child td.o_grade_matrix_cell')[2];"
                 " cell.dispatchEvent(new MouseEvent('dblclick', {bubbles: true})); })();")
         self._capture(
-            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_matrix', 'JuntaAvaluacio-tutors-03.png',
-            login='doc_shot_tutor', wait_for='.o_grade_tutor_scroll tbody tr',
-            run=edit, wait_after='input.o_grade_matrix_input',
+            '/odoo/action-ems.action_grade_evaluations', '.o_grade_matrix', 'JuntaAvaluacio-tutors-03.png',
+            login='doc_shot_tutor', wait_for='.o_grade_evaluations_row',
+            run=[open_row, edit], wait_after=['.o_grade_tutor_scroll tbody tr', 'input.o_grade_matrix_input'],
             marks=[('input.o_grade_matrix_input', '1', 'right')],
         )
 
@@ -552,7 +555,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             login='doc_shot_tutor', wait_for=".o_field_widget[name='student_line_ids'] tbody tr",
         )
 
-        # --- The data for the board minute in Evaluation for tutors (issue #898) ---
+        # --- The data for the board minute in Evaluation (issue #898) ---
         # The 2nd evaluation in the board: the minute exists, with its forecast and "Drops out".
         write_grade_analysis(sessions)
         sessions.sudo().write({'round': '2'})
@@ -565,8 +568,9 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             'family_comment': "Cal reforçar l'estudi de Bases de dades per recuperar el RA2. A Programació va molt bé.",
         })
         self._capture(
-            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_tutor_board', 'JuntaAvaluacio-tutors-04.png',
-            login='doc_shot_tutor', wait_for='.o_grade_tutor_board select',
+            '/odoo/action-ems.action_grade_evaluations', '.o_grade_tutor_board', 'JuntaAvaluacio-tutors-04.png',
+            login='doc_shot_tutor', wait_for='.o_grade_evaluations_row',
+            click='.o_grade_evaluations_row', wait_after='.o_grade_tutor_board select',
             marks=[('.o_grade_tutor_board_summary', '1', 'right'),
                    ('.o_grade_tutor_board_marks', '2', 'right'),
                    ("label[for='o_grade_tutor_board_comments']", '3', 'text-right'),
@@ -577,8 +581,9 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         tutor = minute.redactor_employee_id.user_id
         minute.with_user(tutor).action_board_start_session()
         self._capture(
-            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_matrix', 'JuntaAvaluacio-tutors-05.png',
-            login='doc_shot_tutor', wait_for='.o_ems_board_seen', max_height=260,
+            '/odoo/action-ems.action_grade_evaluations', '.o_grade_matrix', 'JuntaAvaluacio-tutors-05.png',
+            login='doc_shot_tutor', wait_for='.o_grade_evaluations_row',
+            click='.o_grade_evaluations_row', wait_after='.o_ems_board_seen', max_height=260,
         )
         group_action = self.env['ir.actions.act_window'].create({
             'name': "Junta d'avaluació", 'res_model': 'ems.minute', 'view_mode': 'form', 'target': 'current',
@@ -595,8 +600,9 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         self.env['ems.minute'].search(
             [('group_id', '=', self.group.id), ('grade_round', '=', '3')]).board_student_ids.write({'decision': 'repeat'})
         self._capture(
-            '/odoo/action-ems.action_grade_tutor_matrix', '.o_grade_tutor_board', 'JuntaAvaluacio-tutors-07.png',
-            login='doc_shot_tutor', wait_for='.o_grade_tutor_propose',
+            '/odoo/action-ems.action_grade_evaluations', '.o_grade_tutor_board', 'JuntaAvaluacio-tutors-07.png',
+            login='doc_shot_tutor', wait_for='.o_grade_evaluations_row',
+            click='.o_grade_evaluations_row', wait_after='.o_grade_tutor_propose',
         )
 
     def test_capture_portal_access(self):

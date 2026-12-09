@@ -38,7 +38,7 @@ class EmsGroup(models.Model):
 	tutor_id = fields.Many2one(string="Tutor", comodel_name="hr.employee", domain="[('employee_type', '=', 'teacher')]")
 	teaching_user_ids = fields.Many2many(string="Users teaching the group", comodel_name="res.users", compute="_compute_teaching_user_ids",
 										 search="_search_teaching_user_ids", compute_sudo=True,
-										 help="Whoever teaches any subject to the group (and their substitutes): the record rules that let them read its evaluation board (issue #958).")
+										 help="Whoever teaches any subject to the group: the record rules let them read its evaluation board.")
 
 	# Issue #676: chosen among the students of the group and of its other halves, since they share it.
 	delegate_id = fields.Many2one(string="Delegate", comodel_name="res.partner", domain="[('contact_type', '=', 'student'), ('main_group_id', 'in', joinable_group_ids + [id])]")

@@ -2058,11 +2058,14 @@ msgstr "Per grup"
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_report_wizard__report_type__student
 #: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 msgid "By student"
 msgstr "Per estudiant"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_report_wizard__report_type__subject
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 msgid "By subject"
 msgstr "Per assignatura"
 
@@ -7911,25 +7914,16 @@ msgid "Overridden"
 msgstr "Sobreescrita"
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_grade_session_tree model:ir.ui.menu,name:ems.menu_grade_sessions
-msgid "Evaluation by group and subject"
-msgstr "Avaluació per grup i matèria"
-
-#. module: ems
-#: model:ir.actions.client,name:ems.action_grade_tutor_matrix model:ir.ui.menu,name:ems.menu_grade_tutor
-msgid "Evaluation for tutors"
-msgstr "Avaluació per a tutors"
-
-#. module: ems
 #: model:ir.ui.menu,name:ems.menu_grade_management
 msgid "Evaluation management"
 msgstr "Gestió d'avaluacions"
 
 #. module: ems
 #. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 #: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
-msgid "You do not tutor any group with an open evaluation."
-msgstr "No ets tutor de cap grup amb avaluació oberta"
+msgid "This evaluation has no grades to show."
+msgstr "Aquesta avaluació no té notes per mostrar"
 
 #. module: ems
 #. odoo-python
@@ -8961,6 +8955,7 @@ msgstr "Dissabte"
 #: model_terms:ir.ui.view,arch_db:ems.view_walkout_levels_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 msgid "Save"
 msgstr "Desar"
 
@@ -12491,6 +12486,8 @@ msgid "%(student)s: tutor '%(tutor)s' has no document number — dedup skipped, 
 msgstr "%(student)s: el tutor/a '%(tutor)s' no té número de document — s'ha omès la deduplicació, pot haver-se creat un contacte de família nou encara que ja n'existís un."
 
 #. module: ems
+#: model:ir.actions.client,name:ems.action_grade_evaluations
+#: model:ir.ui.menu,name:ems.menu_grade_sessions
 #: model:ir.model.fields,field_description:ems.field_ems_grade_import_wizard__round
 #: model:ir.model.fields,field_description:ems.field_ems_minute__grade_round
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard_line__action
@@ -59548,11 +59545,6 @@ msgid "Results analysis"
 msgstr "Anàlisi dels resultats"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_grade_session__analysis_badge
-msgid "Analysis"
-msgstr "Anàlisi"
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_session__analysis_harmonization
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_analysis_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_session_form
@@ -59565,10 +59557,7 @@ msgid "Analysis notice"
 msgstr "Avís de l'anàlisi"
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/grade_analysis.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__analysis_pending
-#: model_terms:ir.ui.view,arch_db:ems.view_grade_session_search
 msgid "Analysis pending"
 msgstr "Anàlisi pendent"
 
@@ -60501,3 +60490,25 @@ msgstr "Alumnes vistos:"
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 msgid "The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"
 msgstr "Es tornen a llegir les notes de tot el grup i es tornen a proposar les decisions, substituint les triades. Voleu continuar?"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_evaluations.xml:0
+msgid "Search a group..."
+msgstr "Cerca un grup..."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_evaluations.xml:0
+msgid "There are no evaluations to show."
+msgstr "No hi ha cap avaluació per mostrar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_group__teaching_user_ids
+msgid "Users teaching the group"
+msgstr "Usuaris que fan classe al grup"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_group__teaching_user_ids
+msgid "Whoever teaches any subject to the group: the record rules let them read its evaluation board."
+msgstr "Qui fa classe de qualsevol matèria al grup: les regles d'accés li permeten llegir-ne la junta d'avaluació."

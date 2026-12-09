@@ -4,7 +4,7 @@
 
 # Avaluació: Introduir qualificacions per RAs
 
-Aquesta guia explica com el professorat introdueix i consulta les notes dels seus mòduls a la vista **Avaluació per grup i matèria**, on cada alumne es qualifica **resultat d'aprenentatge (RA) per RA** i el sistema en calcula la nota del mòdul.
+Aquesta guia explica com el professorat introdueix i consulta les notes dels seus mòduls a la vista **Avaluació**, on cada alumne es qualifica **resultat d'aprenentatge (RA) per RA** i el sistema en calcula la nota del mòdul.
 
 ---
 
@@ -30,19 +30,20 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 
 ## Accés
 
-**Planificació i qualificació → Qualificacions → Avaluació per grup i matèria**
+**Planificació i qualificació → Qualificacions → Avaluació**
 
 ---
 
 ## Trobar la teva sessió d'avaluació
 
-La vista mostra la llista de **sessions d'avaluació** agrupada primer per **Avaluació** (1a, 2a…) i després per **Grup**, perquè localitzis ràpidament la que busques.
+L'entrada **Avaluació** mostra **una línia per avaluació** (un grup i una avaluació), agrupades pel número d'avaluació (1a, 2a…). Fes clic a la línia del teu grup per obrir-la. És la mateixa entrada per a tothom; el que s'obre depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)):
 
-Cada sessió correspon a una combinació de **grup + mòdul + avaluació**. Desplega l'avaluació i el grup i fes clic a la fila del teu mòdul per obrir-la.
+- **Oberta (notes):** els teus mòduls d'aquell grup, **un per un**. A dalt hi ha un paginador (les fletxes **◀ ▶**, la llista de mòduls i un comptador com *1 / 2*) per moure't entre els mòduls que fas al grup. Només hi veus els teus.
+- **Junta i següents:** els **alumnes un per un**, amb tots els seus mòduls, exactament com els veu el tutor del grup, però en **només lectura** (no pots canviar res tret que el teu rol pugui editar en aquest estat). La pestanya **Per mòdul** porta al formulari del mòdul (estadístiques i anàlisi), que també pots llegir.
 
-![Llista de sessions d'avaluació agrupada per avaluació i grup](../../assets/teachers/teachers-01-llista-sessions.png)
+![Llista d'avaluacions agrupada per avaluació](../../assets/teachers/teachers-01-llista-sessions.png)
 
-> **Consell:** Pots filtrar o cercar per grup, mòdul o avaluació a la barra superior. La columna **Estat** mostra si la sessió és oberta, en junta, publicada o finalitzada (vegeu [Estats de l'avaluació](#estats-de-lavaluació)).
+> **Consell:** Escriu una part del nom del grup al quadre de cerca per trobar-lo. La insígnia al costat de cada grup mostra l'estat de la seva avaluació.
 
 ---
 
@@ -216,7 +217,7 @@ Cada sessió d'avaluació té un **estat** que determina qui la pot editar:
 | Estat | Qui pot editar |
 |-------|----------------|
 | **Oberta** | El professorat de la matèria i el tutor del grup poden introduir i modificar notes. |
-| **Junta d'avaluació** | Només el **tutor** (i l'administració) pot editar; el professorat només consulta. |
+| **Junta d'avaluació** | Només el **tutor** (i l'administració) pot editar; el professorat veu la vista per alumnes, només de lectura. |
 | **A punt per publicar** | Ni el professorat ni el tutor poden canviar res (notes, comentaris o anàlisi); només el cap d'estudis, la direcció i l'administració corregeixen notes. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot editar l'**administració**. |
 | **Finalitzada** | Només l'**administració**. |

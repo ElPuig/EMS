@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { editGradeMatrixCell } from "@ems/../tests/tours/grade_matrix_helpers";
+import { editGradeMatrixCell, openEvaluationSubject } from "@ems/../tests/tours/grade_matrix_helpers";
 
 // Issue #917. Structural selectors only.
 const FIRST_CELL = ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell";
@@ -13,6 +13,7 @@ const NOTICE = ".o_form_view .o_ems_analysis_notice";
 registry.category("web_tour.tours").add("ems_grade_analysis_teacher", {
     test: true,
     steps: () => [
+        ...openEvaluationSubject("", "", null),
         { trigger: NOTICE, content: "The analysis is announced as mandatory while grading" },
         {
             trigger: FIRST_CELL,
@@ -65,7 +66,7 @@ registry.category("web_tour.tours").add("ems_grade_analysis_teacher", {
             content: "Planning",
             run: "edit Complete",
         },
-        { trigger: ".o_form_view .o_form_button_save", content: "Save", run: "click" },
+        { trigger: ".o_grade_evaluation .o_form_button_save", content: "Save", run: "click" },
         { trigger: ".o_form_view .o_form_saved", content: "Saved" },
         { trigger: ".o_form_view:not(:has(.o_ems_analysis_notice))", content: "Nothing is missing any more" },
     ],
@@ -96,7 +97,7 @@ registry.category("web_tour.tours").add("ems_grade_analysis_state_wizard", {
         { trigger: "div[name='analysis_warning']", content: "What is missing is listed" },
         { trigger: "div[name='analysis_warning'] [name='skip_analysis'] input", content: "Move on anyway", run: "click" },
         { trigger: "button[name='action_apply_state']", content: "Apply", run: "click" },
-        { trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view", content: "Applied" },
+        { trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_grade_evaluations", content: "Applied" },
     ],
 });
 

@@ -120,6 +120,19 @@ class TestGradeTutorMatrixTour(HttpCase):
             lambda line: line.student_id == self.student_first and line.is_scored)
         self.assertEqual({line.outcome_id: line.score for line in lines}, {self.outcome: 6, self.outcome2: 7})
 
+    def test_grade_tutor_matrix_closed_elsewhere_tour(self):
+        """Issue #958: a module another group has already closed is shown, read only."""
+        group_b = self.env['ems.group'].create({'course': 2, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})
+        subject = self.env['ems.subject'].create({
+            'code': 'TGTM002', 'acronym': 'ZZZ', 'name': 'Zzz closed elsewhere', 'study_ids': [(4, self.study.id)]})
+        self.env['ems.outcome'].create({'code': 'TGTM002_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+        self.env['ems.enrollment'].create({'student_id': self.student_first.id, 'group_id': group_b.id, 'subject_id': subject.id})
+        closed = self.env['ems.grade_session'].create({
+            'group_id': group_b.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
+        closed.fill_students()
+        closed.sudo().state = 'ready'
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_closed_elsewhere", login="test_tutor_grade_tutor_matrix_tour")
+
     def test_grade_tutor_matrix_board_comments_tour(self):
         """Issue #898: the student's line of the board minute, written from the tutors' view (the 2nd
         evaluation, which also has a decision and "Drops out")."""

@@ -4,21 +4,24 @@
         <div class="o_grade_evaluations p-3">
             <input type="search" class="form-control mb-3 o_grade_evaluations_search" placeholder="Search a group..." t-model="state.search"/>
             <p t-if="!state.rounds.length" class="text-muted">There are no evaluations to show.</p>
-            <t t-foreach="visibleRounds" t-as="round" t-key="round.round">
-                <div class="o_grade_evaluations_round fw-bold py-2 border-bottom" role="button" t-on-click="() => this.toggle(round.round)">
-                    <i t-attf-class="fa fa-fw #{state.collapsed[round.round] ? 'fa-caret-right' : 'fa-caret-down'}"/>
-                    <t t-esc="round.label"/> (<t t-esc="round.rows.length"/>)
-                </div>
-                <table t-if="!state.collapsed[round.round]" class="table table-hover table-sm mb-3">
-                    <tbody>
+            <!-- One table for every round, so that the columns line up. -->
+            <table t-if="visibleRounds.length" class="table table-sm o_grade_evaluations_table">
+                <tbody t-foreach="visibleRounds" t-as="round" t-key="round.round">
+                    <tr class="o_grade_evaluations_round fw-bold" role="button" t-on-click="() => this.toggle(round.round)">
+                        <td colspan="2" class="pt-3">
+                            <i t-attf-class="fa fa-fw #{state.collapsed[round.round] ? 'fa-caret-right' : 'fa-caret-down'}"/>
+                            <t t-esc="round.label"/> (<t t-esc="round.rows.length"/>)
+                        </td>
+                    </tr>
+                    <t t-if="!state.collapsed[round.round]">
                         <tr t-foreach="round.rows" t-as="row" t-key="row.group_id" class="o_grade_evaluations_row" role="button" t-att-data-round="row.round"
                             t-on-click="() => this.open(row)">
                             <td class="ps-4" t-esc="row.group_name"/>
-                            <td><span class="badge text-bg-secondary" t-esc="row.state_label"/></td>
+                            <td><span t-attf-class="badge rounded-pill #{stateClass(row.state)}" t-esc="row.state_label"/></td>
                         </tr>
-                    </tbody>
-                </table>
-            </t>
+                    </t>
+                </tbody>
+            </table>
         </div>
     </t>
 </templates>

@@ -29,7 +29,7 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 
 ![Menú Planificació i qualificació amb l'opció Avaluació](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> El llistat té **una línia per avaluació de cada grup**, agrupades per avaluació. Obre la línia del teu grup: mentre l'avaluació és **oberta** hi tens aquesta vista alumne a alumne, i a partir de la **junta** tot el professorat del grup veu la mateixa vista (només de lectura si el seu rol no hi pot editar en aquell estat). La pestanya **Per assignatura** mostra els formularis de cada matèria. La vista mostra **l'alumnat propi del grup** (el que té de tutoria), amb tots els mòduls que cursa. Un alumne d'un altre grup que fa algun dels seus mòduls es tracta a la junta del seu grup.
+> El llistat té **una línia per avaluació de cada grup**, agrupades per avaluació. Obre la línia del teu grup: mentre l'avaluació és **oberta** hi tens aquesta vista alumne a alumne, i a partir de la **junta** tot el professorat del grup veu la mateixa vista (només de lectura si el seu rol no hi pot editar en aquell estat). La pestanya **Per assignatura** mostra els formularis de cada matèria. La vista mostra **l'alumnat propi del grup** (el que té de tutoria), amb tots els mòduls que cursa. Un alumne d'un altre grup que fa algun dels seus mòduls es tracta a la junta del seu grup. Un mòdul que un alumne cursa amb un altre grup que ja l'ha tancat continua a la vista, amb un cadenat, només de lectura.
 
 ---
 

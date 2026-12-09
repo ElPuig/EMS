@@ -104,6 +104,29 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_group_switch", {
     ],
 });
 
+// Issue #958: a module another group has already closed stays in sight, read only.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_closed_elsewhere", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluations",
+    steps: () => [
+        openEvaluation("TGTM1A"),
+        { trigger: ".o_grade_tutor tbody tr.o_grade_tutor_row_closed:contains('Zzz closed elsewhere')", content: "Shown as closed" },
+        {
+            trigger: ".o_grade_tutor tbody tr.o_grade_tutor_row_closed td.o_grade_matrix_cell",
+            content: "A closed cell opens no edit box",
+            run: async (helpers) => {
+                helpers.anchor.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+                await new Promise((resolve) => setTimeout(resolve, 200));
+                if (document.querySelector("input.o_grade_matrix_input")) {
+                    throw new Error("A closed module opened an edit box.");
+                }
+            },
+        },
+        editGradeMatrixCell(".o_grade_tutor tbody tr:not(.o_grade_tutor_row_closed) td.o_grade_matrix_cell", "7"),
+        { trigger: ".o_grade_matrix_toolbar button:not(:disabled)", content: "The open module is still editable" },
+    ],
+});
+
 // Issue #898: once the evaluation is in the board, the student's two comments of the board minute are
 // written below the grid and applied with the grades.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments", {

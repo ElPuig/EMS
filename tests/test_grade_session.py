@@ -656,6 +656,31 @@ class TestGradeSession(TransactionCase):
         self.assertEqual(lines.student_id, self.student2)
         self.assertIn(other_group.id, [r['group_id'] for r in Session.with_user(reader_user).get_evaluations()])
 
+    def test_tutor_keeps_what_another_group_has_closed(self):
+        """Issue #958: a repeater's tutor keeps seeing, read only, the modules the other group has
+        already closed, and the board counts a student who only takes those."""
+        tutor_user, tutor = self._make_teacher('test_closed_tutor', 'Tutor Closed')
+        other_group = self._second_group()
+        other_group.tutor_id = tutor
+        self.student1.main_group_id = self.student2.main_group_id = other_group
+        first_year = self._new_session()
+        first_year.fill_students()
+        subject = self.env['ems.subject'].create({
+            'code': 'TGSUB958', 'acronym': 'TG958', 'name': 'Second year subject', 'study_ids': [(4, self.study.id)]})
+        self.env['ems.outcome'].create({'code': 'TGSUB958_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+        self.env['ems.enrollment'].create({'student_id': self.student1.id, 'group_id': other_group.id, 'subject_id': subject.id})
+        own = self.env['ems.grade_session'].create({
+            'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
+        own.fill_students()
+        own.state = 'board'
+        first_year.state = 'ready'
+        view = self.env['ems.grade_session'].with_user(tutor_user).get_evaluation_view(other_group.id, '1')
+        self.assertEqual((view['readonly'], view['editable_states']), (False, ['open', 'board']))
+        lines = self.env['ems.grade_subject_line'].with_user(tutor_user).search(view['lines_domain'])
+        self.assertEqual(lines, first_year.grade_subject_line_ids | own.grade_subject_line_ids)
+        minute = own._ems_board_minutes()
+        self.assertEqual(minute._ems_board_students_to_see().student_id, self.student1 | self.student2)
+
     def test_teacher_of_another_group_does_not_read_the_board(self):
         stranger_user, _stranger = self._make_teacher('test_eval_stranger', 'Teacher Stranger')
         session = self._new_session()

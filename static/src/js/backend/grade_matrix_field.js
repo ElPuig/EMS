@@ -335,9 +335,6 @@ export class GradeMatrixField extends Component {
     // ── Column resizing ──────────────────────────────────────────────────────
 
     colStyle(key) {
-        if (key === "notes") {
-            return `width:${this.notesColWidth}px`;
-        }
         const width = this.widths[key];
         if (width) {
             return `width:${width}px`;
@@ -349,15 +346,14 @@ export class GradeMatrixField extends Component {
         return fixed[key] ? `width:${fixed[key]}px` : "";
     }
 
-    get notesColWidth() {
-        if (this.widths.notes) {
-            return this.widths.notes;
-        }
-        let maxLen = 10;
-        for (const row of this.rows) {
-            maxLen = Math.max(maxLen, this.notesValue(row).length);
-        }
-        return Math.min(800, Math.max(160, maxLen * 8 + 20));
+    // The comments take the rest of the width; with many outcomes the table grows (and the form
+    // scrolls) rather than squeezing them to nothing.
+    get tableStyle() {
+        const width = (key, fallback) => this.widths[key] || fallback;
+        const columns = this.columns.reduce((total, col) => total + width("ra_" + col.id, 78), 0);
+        const total = width("first", 170) + width("last", 170) + columns + (this.canOverride ? width("check", 108) : 0)
+            + width("internal", 78) + width("final", 78) + width("notes", 280);
+        return `min-width:${total}px`;
     }
 
     onResizeStart(key, ev) {

@@ -34,7 +34,7 @@ const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropou
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
     static components = { BoardStepper };
-    static props = { groupId: Number, groupName: String, round: String, linesDomain: Array, readonly: Boolean, studentId: { type: Number, optional: true } };
+    static props = { groupId: Number, groupName: String, round: String, linesDomain: Array, editableStates: Array, readonly: Boolean, studentId: { type: Number, optional: true } };
 
     setup() {
         this.orm = useService("orm");
@@ -135,8 +135,14 @@ export class GradeTutorMatrix extends Component {
         }
     }
 
+    subjectTitle(row) {
+        return row.readOnly && !this.readOnly
+            ? _t("%s - already closed in its group: read only", row.subjectName)
+            : row.subjectName;
+    }
+
     startNotesEdit(row) {
-        if (this.readOnly) {
+        if (row.readOnly) {
             return;
         }
         this.notesEdit.id = row.subjectLineId;
@@ -165,7 +171,7 @@ export class GradeTutorMatrix extends Component {
     async _load() {
         this.state.loading = true;
         const subjectFields = [
-            "grade_session_id", "round", "tutorship_group_id",
+            "grade_session_id", "round", "tutorship_group_id", "session_state",
             "subject_id", "subject_name", "student_id", "student_firstname", "student_lastname",
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
             "internal_is_complete", "internal_is_provisional", "external_score", "external_is_scored", "computed_score",
@@ -298,6 +304,8 @@ export class GradeTutorMatrix extends Component {
                 external_ponderation: sl.external_ponderation,
                 outcomes,
                 canOverride: sl.can_override,
+                // A module further on than this evaluation (taken with another group) is only read.
+                readOnly: this.readOnly || !this.props.editableStates.includes(sl.session_state),
                 // Model-computed values (shown greyed while there are pending edits).
                 model: {
                     internal_score: sl.internal_score,
@@ -515,7 +523,7 @@ export class GradeTutorMatrix extends Component {
     }
 
     _cellSet(row, col, score, is_scored, is_pdac = false) {
-        if (this.readOnly) {
+        if (row.readOnly) {
             return;
         }
         if (is_pdac && row.model.second_sitting) {
@@ -759,7 +767,7 @@ export class GradeTutorMatrix extends Component {
     }
 
     onToggleOverride(row, ev) {
-        if (this.readOnly) {
+        if (row.readOnly) {
             return;
         }
         const b = this.buffer.subjects[row.subjectLineId];
@@ -770,7 +778,7 @@ export class GradeTutorMatrix extends Component {
     }
 
     onInternalChange(row, ev) {
-        if (this.readOnly) {
+        if (row.readOnly) {
             return;
         }
         const b = this.buffer.subjects[row.subjectLineId];
@@ -902,7 +910,7 @@ export class GradeTutorMatrix extends Component {
     // ── Editing (floating input over the selected cell) ──────────────────────
 
     _startEdit(initial) {
-        if (this.readOnly) {
+        if (this.rows[this.sel.r]?.readOnly) {
             return;
         }
         const row = this.rows[this.sel.r];

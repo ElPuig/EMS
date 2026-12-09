@@ -60542,3 +60542,9 @@ msgstr "L'alumnat marcat amb un grup pertany a aquell grup: li poses les notes a
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 msgid "Evaluations"
 msgstr "Avaluacions"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+msgid "%s - already closed in its group: read only"
+msgstr "%s - ja tancada al seu grup: només lectura"

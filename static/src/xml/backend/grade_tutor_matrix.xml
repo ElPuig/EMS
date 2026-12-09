@@ -94,8 +94,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr t-foreach="rows" t-as="row" t-key="row.subjectLineId">
-                                <td class="o_grade_tutor_subject" t-att-title="row.subjectName">
+                            <tr t-foreach="rows" t-as="row" t-key="row.subjectLineId" t-att-class="{ o_grade_tutor_row_closed: row.readOnly and !readOnly }">
+                                <td class="o_grade_tutor_subject" t-att-title="subjectTitle(row)">
+                                    <i t-if="row.readOnly and !readOnly" class="fa fa-lock text-muted me-1"/>
                                     <span class="o_grade_tutor_subject_txt" t-esc="row.subjectName"/>
                                 </td>
                                 <t t-foreach="columns" t-as="col" t-key="col.id">
@@ -115,12 +116,12 @@
                                     </td>
                                 </t>
                                 <td t-if="canOverride" class="text-center o_grade_matrix_sep o_grade_matrix_subject o_grade_matrix_override">
-                                    <input type="checkbox" t-if="row.canOverride" t-att-checked="isOverridden(row)" t-att-disabled="readOnly"
+                                    <input type="checkbox" t-if="row.canOverride" t-att-checked="isOverridden(row)" t-att-disabled="row.readOnly"
                                            t-on-change="(ev) => this.onToggleOverride(row, ev)"
                                            t-on-keydown="(ev) => ev.stopPropagation()"/>
                                 </td>
                                 <td class="text-center o_grade_matrix_subject" t-att-class="internalCellClass(row)" t-att-title="provisionalTitle(row)">
-                                    <input t-if="row.canOverride and isOverridden(row)" type="number" min="0" max="10" step="1" t-att-disabled="readOnly"
+                                    <input t-if="row.canOverride and isOverridden(row)" type="number" min="0" max="10" step="1" t-att-disabled="row.readOnly"
                                            class="o_grade_matrix_subinput"
                                            t-att-value="internalScore(row)"
                                            t-on-change="(ev) => this.onInternalChange(row, ev)"

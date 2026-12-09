@@ -200,6 +200,7 @@
 
 .o_grade_matrix_notesinput {
     width: 100%;
+    text-overflow: ellipsis;
     border: 1px solid transparent;
     background: transparent;
 }
@@ -282,6 +283,53 @@
     outline-offset: -2px;
 }
 
+/* The session form (issue #958): as wide as the screen, the comments column taking what is left. */
+.o_form_view.o_ems_grade_session_form .o_form_renderer,
+.o_form_view.o_ems_grade_session_form .o_form_sheet_bg,
+.o_form_view.o_ems_grade_session_form .o_form_sheet_bg > .o_form_sheet {
+    max-width: none;
+}
+
+.o_grade_matrix table.o_grade_matrix_session {
+    width: 100%;
+}
+
+/* The evaluation screen's bar: back and views on the left, the subject pager in the middle. */
+.o_grade_evaluation_bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background-color: var(--o-view-background-color, #ffffff);
+    border-bottom: 1px solid var(--o-border-color, #dee2e6);
+}
+
+.o_grade_evaluation_pager {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.o_grade_evaluation_subject_select {
+    width: 34rem;
+    max-width: 45vw;
+    font-weight: 600;
+}
+
+.o_grade_evaluation_pager .o_grade_tutor_navbtn {
+    font-size: 1em;
+    padding: 6px 14px;
+}
+
+.o_grade_evaluations {
+    max-width: 720px;
+}
+
+.o_grade_evaluations_table td:first-child {
+    width: 65%;
+}
+
 /* ── Tutor view (client action) ──────────────────────────────────────────── */
 
 /* The tutor view fills the action area and scrolls vertically as a whole (pager, grid and the board's
@@ -307,6 +355,11 @@
 .o_grade_tutor_scroll {
     overflow-x: auto;
     padding: 0 12px 12px;
+}
+
+/* A module already closed in the group it is taken with (issue #958). */
+.o_grade_tutor tr.o_grade_tutor_row_closed {
+    opacity: 0.65;
 }
 
 /* The teachers' comments take the rest of the row's width; the text wraps inside the row's height and

@@ -7,6 +7,12 @@ import { useService } from "@web/core/utils/hooks";
 // The only entry to the grades, for every role (issue #958): one line per evaluation (group and round),
 // grouped by the evaluation's number. What opens inside depends on its state and on who opens it
 // (see GradeEvaluation).
+// The colour of each state, the same as the evaluation's status in the rest of EMS.
+const STATE_CLASSES = {
+    open: "text-bg-success", board: "text-bg-warning", ready: "text-bg-primary",
+    published: "text-bg-info", final: "text-bg-secondary",
+};
+
 export class GradeEvaluations extends Component {
     static template = "ems.GradeEvaluations";
     static props = { "*": true };
@@ -33,6 +39,10 @@ export class GradeEvaluations extends Component {
         return this.state.rounds
             .map((round) => ({ ...round, rows: round.rows.filter((row) => row.group_name.toLowerCase().includes(needle)) }))
             .filter((round) => round.rows.length);
+    }
+
+    stateClass(state) {
+        return STATE_CLASSES[state];
     }
 
     toggle(round) {

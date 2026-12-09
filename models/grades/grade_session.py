@@ -157,14 +157,17 @@ class EmsGradeSession(models.Model):
         editable = state in ("open", "board")
         readonly = not (any(sessions.mapped("can_edit")) or (is_tutor and editable)
                         or self.env.user.has_group("ems.group_academic_admin"))
-        if editable and not readonly:
-            # `session_state`: through grade_session_id the session's rules would apply.
-            lines_domain.append(("session_state", "in", ["open", "board"]))
+        # A student's subject may be further on than the group's evaluation (a repeater's module with
+        # another group): it stays in sight, and only these states can be changed.
+        if self.env.user.has_group("ems.group_academic_admin"):
+            editable_states = order
+        else:
+            editable_states = (["open", "board"] if is_tutor else []) + (["ready"] if self._ems_user_manages_sessions() else [])
         subjects = sessions.sorted(lambda session: session.subject_id.display_name)
         return {
             "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
             "mode": "subjects" if sessions and state == "open" and not is_tutor else "students",
-            "readonly": readonly, "lines_domain": lines_domain,
+            "readonly": readonly, "lines_domain": lines_domain, "editable_states": editable_states,
             "sessions": [{"id": session.id, "name": session.subject_id.display_name} for session in subjects],
         }
 

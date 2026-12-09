@@ -21,14 +21,14 @@
             <div t-if="hasOtherBoards" class="alert alert-info py-1 px-2 mb-2 o_grade_matrix_other_boards">
                 <i class="fa fa-info-circle me-1"/>The students marked with a group belong to it: you grade them here, and they are discussed at that group's board, not at this one's.
             </div>
-            <table class="table table-sm table-bordered mb-0">
+            <table class="table table-sm table-bordered mb-0 o_grade_matrix_session" t-att-style="tableStyle">
                 <colgroup>
                     <col t-att-style="colStyle('first')"/>
                     <col t-att-style="colStyle('last')"/>
                     <t t-foreach="columns" t-as="col" t-key="col.id">
                         <col t-att-style="colStyle('ra_' + col.id)"/>
                     </t>
-                    <col t-att-style="colStyle('check')"/>
+                    <col t-if="canOverride" t-att-style="colStyle('check')"/>
                     <col t-att-style="colStyle('internal')"/>
                     <col t-att-style="colStyle('final')"/>
                     <col t-att-style="colStyle('notes')"/>
@@ -107,9 +107,10 @@
                         </td>
                         <td class="text-center" t-att-class="finalCellClass(row)" t-att-title="provisionalTitle(row)"><span t-esc="finalScore(row)"/></td>
                         <td class="o_grade_matrix_notes">
-                            <span t-if="props.readonly" t-esc="notesValue(row)"/>
+                            <span t-if="props.readonly" t-att-title="notesValue(row)" t-esc="notesValue(row)"/>
                             <input t-else="" type="text"
                                    class="o_grade_matrix_notesinput"
+                                   t-att-title="notesValue(row)"
                                    t-att-value="notesValue(row)"
                                    t-on-change="(ev) => this.onNotesChange(row, ev)"
                                    t-on-keydown="(ev) => this.onSubjectInputKeydown(ev, row, 'notes')"/>

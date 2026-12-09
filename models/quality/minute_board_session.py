@@ -50,11 +50,11 @@ class EmsMinute(models.Model):
         return minute._ems_board_step_data() if minute else False
 
     def _ems_board_students_to_see(self):
-        """The minute's students the tutors' view shows: those with a subject in the evaluation's
-        sessions. One search."""
+        """The minute's students the tutors' view shows: those with a subject graded in this round, in
+        any group's sessions (issue #958: a repeater may only take another group's). One search."""
         self.ensure_one()
         graded = self.env["ems.grade_subject_line"].sudo().search(
-            [("grade_session_id", "in", self._ems_board_sessions().ids)]).student_id
+            [("student_id", "in", self.board_student_ids.student_id.ids), ("round", "=", self.grade_round)]).student_id
         return self.board_student_ids.filtered(lambda line: line.student_id in graded)
 
     def _ems_board_step_data(self):

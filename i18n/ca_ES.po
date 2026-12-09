@@ -59770,6 +59770,7 @@ msgstr "Escriu-la ara"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__can_edit_analysis
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__can_edit
 msgid "Can edit the analysis"
 msgstr "Pot editar l'anàlisi"
 
@@ -60501,3 +60502,9 @@ msgstr "Alumnes vistos:"
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 msgid "The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"
 msgstr "Es tornen a llegir les notes de tot el grup i es tornen a proposar les decisions, substituint les triades. Voleu continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_analysis.py:0
+msgid "Evaluation analysis - %(subject)s"
+msgstr "Anàlisi de l'avaluació - %(subject)s"

@@ -55,7 +55,9 @@ El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Té 
 
 ## L'anàlisi de les matèries
 
-L'acta porta la secció **Anàlisis de l'avaluació**, amb el que el professorat ha escrit de cada matèria. EMS la copia de les sessions i l'actualitza mentre l'acta està en esborrany o en reunió; no s'hi escriu a mà.
+L'acta porta la secció **Anàlisis de l'avaluació**, amb el que el professorat ha escrit de cada matèria. EMS la copia de les sessions i l'actualitza mentre l'acta està en esborrany o en reunió.
+
+Per escriure o completar l'anàlisi d'una matèria, fes clic a la seva línia, a l'acta o al pas **Tot el grup** de la junta: s'obre la seva anàlisi, la mateixa que el professorat veu a la sessió d'avaluació. Omple el que falta i fes clic a **Desa l'anàlisi**; l'acta la mostra de seguida. Ho pots fer fins que finalitzis la sessió.
 
 Mentre falti alguna anàlisi, un avís a dalt de l'acta diu de quina matèria, de qui i què hi falta, i **no pots finalitzar la sessió**. El que hagis escrit a l'acta es conserva. Si cal tancar-la igualment, ho fa el cap d'estudis des de **Modificar l'avaluació**.
 

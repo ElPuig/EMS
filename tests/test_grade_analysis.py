@@ -163,6 +163,22 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         self.minute.state = 'meeting'
         self.assertEqual(line.analysis_results, 'Later')
 
+    def test_the_tutor_writes_it_from_the_minute(self):
+        """Issue #959: a line opens its session's analysis for whoever may write it, while the
+        minute is being written."""
+        self.minute.state = 'meeting'
+        line = self.minute.board_analysis_ids
+        self.assertTrue(line.with_user(self.tutor_user).can_edit)
+        self.assertFalse(line.with_user(self.other_teacher_user).can_edit)
+        action = line.with_user(self.tutor_user).action_open_analysis()
+        self.assertEqual((action['res_model'], action['res_id']), ('ems.grade_session', self.session.id))
+        self.assertEqual(action['views'], [(self.env.ref('ems.view_grade_session_analysis_form').id, 'form')])
+        self.session.with_user(self.tutor_user).write(TEXTS)
+        self.assertEqual((line.analysis_results, line.status), ('Half passed', False))
+        self.minute.state = 'to_approve'
+        line.invalidate_recordset(['can_edit'])
+        self.assertFalse(line.with_user(self.tutor_user).can_edit, "The copy is frozen once sent")
+
     def test_the_tutor_cannot_send_it_while_missing(self):
         self.minute.state = 'meeting'
         minute = self._minute(self.tutor_user)

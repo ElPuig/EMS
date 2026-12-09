@@ -486,9 +486,11 @@
 
                         <div class="o_ems_minute_block" name="block_board_analysis" invisible="'board_analysis' not in (section_kinds or '')">
                             <h3>Evaluation analyses</h3>
-                            <!-- Copied from the grade sessions by EMS (issue #917). -->
-                            <field name="board_analysis_ids" class="o_ems_board_analysis" readonly="1">
+                            <!-- Copied from the grade sessions by EMS (issue #917). A click on a line
+                                 opens its session's analysis to write it there (issue #959). -->
+                            <field name="board_analysis_ids" class="o_ems_board_analysis" readonly="1" widget="ems_board_analysis">
                                 <list>
+                                    <field name="can_edit" column_invisible="1"/>
                                     <!-- Read in the board: everything wraps, and these three leave the width
                                          to the four texts (issue #949). -->
                                     <field name="subject_id" width="200px"/>

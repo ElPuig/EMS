@@ -59806,6 +59806,7 @@ msgstr "Escribirlo ahora"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__can_edit_analysis
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__can_edit
 msgid "Can edit the analysis"
 msgstr "Puede editar el análisis"
 
@@ -60538,3 +60539,9 @@ msgstr "Alumnos vistos:"
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 msgid "The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"
 msgstr "Se vuelven a leer las notas de todo el grupo y se vuelven a proponer las decisiones, sustituyendo las elegidas. ¿Continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_analysis.py:0
+msgid "Evaluation analysis - %(subject)s"
+msgstr "Análisis de la evaluación - %(subject)s"

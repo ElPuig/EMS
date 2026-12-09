@@ -32,6 +32,7 @@ class EmsMinuteBoardAnalysis(models.Model):
     analysis_improvements = fields.Text(string="Improvement proposals")
     analysis_planning = fields.Text(string="Planning accomplishment")
     analysis_harmonization = fields.Text(string="Harmonization analysis")
+    can_edit = fields.Boolean(string="Can edit the analysis", compute="_compute_can_edit")
 
     @api.depends("missing_fields")
     @api.depends_context("lang")
@@ -39,6 +40,21 @@ class EmsMinuteBoardAnalysis(models.Model):
         for line in self:
             line.status = self.env["ems.grade_session"]._ems_analysis_labels(
                 line.missing_fields.split(",")) if line.missing_fields else False
+
+    @api.depends_context("uid")
+    @api.depends("minute_id.state", "session_id")
+    def _compute_can_edit(self):
+        # Whoever may write the session's analysis, while the minute still follows it (issue #959).
+        for line in self:
+            line.can_edit = line.minute_id.state in WRITING_STATES and line.session_id.sudo().can_edit_analysis
+
+    def action_open_analysis(self):
+        """The subject's analysis in a dialog, written on its grade session: the line is a copy that
+        follows it while the minute is being written (issue #959). The session's own write checks
+        who may save it."""
+        self.ensure_one()
+        return self.session_id.action_open_analysis(
+            name=_("Evaluation analysis - %(subject)s", subject=self.subject_id.display_name))
 
 
 class EmsMinute(models.Model):

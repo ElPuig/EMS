@@ -52,6 +52,21 @@ registry.category("web_tour.tours").add("ems_erasmus_scoring", {
             run: "click",
         },
         {
+            // Issue #945: no average in EMS, so the certificate's is offered, empty (not "0.00").
+            trigger: ".o_form_view .o_field_widget[name='grade_average_certificate'] input",
+            content: "The certificate average is empty while not entered",
+            run() {
+                if (this.anchor.value !== "") {
+                    throw new Error(`The certificate average shows "${this.anchor.value}" instead of nothing`);
+                }
+            },
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='grade_average_certificate'] input",
+            content: "Enter the certificate average",
+            run: "edit 7.5",
+        },
+        {
             // Selection values are JSON-encoded in the <select>, hence the quotes.
             trigger: ".o_form_view .o_field_widget[name='language_level'] select",
             content: "B2 certificate",

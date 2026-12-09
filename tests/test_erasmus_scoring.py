@@ -164,8 +164,19 @@ class TestErasmusRecordAverage(ErasmusScoringCase):
         self.assertEqual(application.strike_ids, strikes)
         log = self.call.message_ids[0].body
         self.assertIn(self.student.name, log)
+        self.assertIn('(1 application)', log)
         self.assertIn('6.00', log)
         self.assertIn('7.00', log)
+
+    def test_recompute_writes_the_averages_in_the_readers_number_format(self):
+        """Issue #945: 8,00 in Catalan, as the forms show it, not 8.00."""
+        self._admitted()
+        self.call.action_close()
+        self._current_grade(self.student, self.subject_a, 8)
+        # Set on purpose rather than relying on the database's languages (see test_minute.py).
+        self.env['res.lang']._activate_lang('ca_ES')
+        self.call.with_user(self.erasmus_user).with_context(lang='ca_ES').action_recompute_grade_average()
+        self.assertIn('8,00', self.call.message_ids[0].body)
 
     def test_recompute_gives_an_average_to_an_applicant_who_had_none(self):
         application = self._admitted()

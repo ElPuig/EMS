@@ -531,7 +531,9 @@ date to the coordinator.
 false: e.g. a student new this course with nothing evaluated yet), the team enters the one of the
 previous studies' certificate in `grade_average_certificate` (0-10, SQL check; stamped with who and
 when like the other manual criteria). `grade_average` takes it and A is no longer pending. An
-average found in EMS (at closing or when recomputed) always prevails; 0 means "not entered".
+average found in EMS (at closing or when recomputed) always prevails; 0 means "not entered" and the
+form shows it empty (`ems_blank_zero_float`, below). The call's history writes the averages in the
+reader's number format (`formatLang`: *8,00* in Catalan).
 
 **Record average (A)** - `_ems_grade_lines()`, every module of the applicant's current cycle
 (the study of their main group), every year of it:
@@ -1541,8 +1543,10 @@ flowchart LR
 - **A 0 that means nothing:** `ems_blank_zero` (`static/src/js/backend/blank_zero_field.js`) is
   Odoo's integer widget printing nothing for 0, with the view's placeholder while editing: no limit
   and any length (`support.rate.band_to`, `min_days`), no data (`quality.history.staff_*`), not
-  known (`diffusion.recipient_count`). Odoo has no option for this and `invisible` would hide the
-  input of an editable list's row. Only the display changes: the column still holds 0.
+  known (`diffusion.recipient_count`). `ems_blank_zero_float` is the same for a float: not entered
+  (`application.grade_average_certificate`, placeholder *Not entered*). Odoo has no option for this
+  and `invisible` would hide the input of an editable list's row or a form. Only the display
+  changes: the column still holds 0.
 
 ### Texts of the screens (issue #779)
 

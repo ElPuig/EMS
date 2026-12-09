@@ -126,6 +126,10 @@ class EmsErasmusApplication(models.Model):
     partner_id = fields.Many2one(string="Applicant", comodel_name='res.partner', required=True, ondelete='restrict',
                                  index=True)
     audience = fields.Selection(string="Applicants", related='call_id.audience', store=True)
+    # What the student studies and their shift, from their main group: shown in the list to sort the
+    # applications (stored so the team can group and filter by them).
+    study_id = fields.Many2one(string="Study", related='partner_id.main_group_id.study_id', store=True)
+    shift = fields.Selection(string="Shift", related='partner_id.main_group_id.shift', store=True)
     employee_id = fields.Many2one(string="Employee", comodel_name='hr.employee', ondelete='restrict', readonly=True,
                                   help="Staff call: the applicant's employee file.")
     modality_id = fields.Many2one(string="Modality", comodel_name='ems.erasmus.call.modality', ondelete='restrict',

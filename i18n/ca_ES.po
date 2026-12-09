@@ -9325,6 +9325,8 @@ msgstr "Compartir amb la família"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_group__shift model:ir.model.fields,field_description:ems.field_sale_order__shift model_terms:ir.ui.view,arch_db:ems.view_sales_order_filter_inherit_ems_enrollment model:ir.model.fields,field_description:ems.field_ems_student_year_record__shift model_terms:ir.ui.view,arch_db:ems.view_applicant_search model:ir.model.fields,field_description:ems.field_res_partner__shift
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__shift
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__shift
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 msgid "Shift"
 msgstr "Torn"
 
@@ -9877,6 +9879,8 @@ msgstr "Estudis per a matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__study_id
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__study_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__study_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
 #: code:addons/ems/models/certificates/certificate_type.py:0
 msgid "Study"
@@ -60603,3 +60607,16 @@ msgstr "Alumnes vistos:"
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 msgid "The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"
 msgstr "Es tornen a llegir les notes de tot el grup i es tornen a proposar les decisions, substituint les triades. Voleu continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Record average recomputed with the grades in EMS now (1 application)."
+msgstr ""
+"Mitjana de l'expedient recalculada amb les notes que hi ha ara a l'EMS (1 "
+"sol·licitud)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Not entered"
+msgstr "Sense introduir"

@@ -3,7 +3,8 @@
 ## Erasmus+: recompute the record average after closing (issue #945):
 
 - A closed students' call gets Actions > Recompute the record average (Erasmus+ team): the record average (criterion A) and its module list are computed again from the grades EMS has now, e.g. after the 1st assessment, as many times as needed until the provisional resolution is published. Conduct warnings (F) stay the ones frozen at closing. Each run is logged in the call's chatter with the averages that changed, from what to what.
-- New "Certificate average" on the application's Scoring tab, only when EMS has no average for the applicant (art. 12: a student new this course with nothing evaluated): the team enters the average of the previous studies' certificate (0-10), stamped with who and when. It counts as criterion A; an average found in EMS prevails. Before, such an application stayed "average pending" and blocked its modality's provisional resolution.
+- New "Certificate average" on the application's Scoring tab, only when EMS has no average for the applicant (art. 12: a student new this course with nothing evaluated): the team enters the average of the previous studies' certificate (0-10), stamped with who and when. It counts as criterion A; an average found in EMS prevails. Before, such an application stayed "average pending" and blocked its modality's provisional resolution. While not entered the field shows empty, with "Not entered", instead of a 0,00 that read like an average of 0 (new `ems_blank_zero_float` widget, the float twin of `ems_blank_zero`).
+- The call's history writes the averages in the reader's number format (8,00 in Catalan) and says "1 application" in the singular.
 
 ## Erasmus+ manual on the phases and deadlines of a call:
 

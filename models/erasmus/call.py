@@ -8,6 +8,7 @@ from pytz import UTC
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import formatLang
 from odoo.tools.safe_eval import safe_eval
 from odoo.tools.sql import column_exists
 
@@ -725,13 +726,15 @@ class EmsErasmusCall(models.Model):
             changes = call.application_ids.filtered(
                 lambda application: application.state in SUBMITTED_STATES)._ems_freeze_grade_average()
             pending = _("pending")
-            lines = [f"{application.partner_id.name}: {pending if old is None else f'{old:.2f}'} → "
-                     f"{pending if new is None else f'{new:.2f}'}"
+            # In the reader's number format (8,00 in Catalan), like the averages on the forms.
+            average = lambda value: pending if value is None else formatLang(self.env, value, digits=2)
+            lines = [f"{application.partner_id.name}: {average(old)} → {average(new)}"
                      for application, (old, new) in sorted(changes.items(), key=lambda item: item[0].partner_id.name)
                      if old != new]
             call.sudo().chatter(Markup("{}{}").format(
-                _("Record average recomputed with the grades in EMS now (%(count)s applications).",
-                  count=len(changes)),
+                _("Record average recomputed with the grades in EMS now (1 application).") if len(changes) == 1
+                else _("Record average recomputed with the grades in EMS now (%(count)s applications).",
+                       count=len(changes)),
                 call.build_html_list(lines) if lines else Markup("<p>{}</p>").format(
                     _("No average changed."))))
         return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {

@@ -38,6 +38,8 @@ class TestErasmusScoringTour(HttpCase):
                         login='test_erasmus_team')
         self.assertEqual(self.application.language_level, 'b2')
         self.assertEqual(self.application.first_mobility, 'yes')
+        self.assertAlmostEqual(self.application.grade_average_certificate, 7.5)
+        self.assertAlmostEqual(self.application.grade_average, 7.5)
 
     def test_ranking_tour(self):
         self.start_tour('/odoo/action-ems.action_erasmus_ranking', 'ems_erasmus_ranking',

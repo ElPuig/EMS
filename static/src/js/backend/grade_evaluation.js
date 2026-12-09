@@ -52,7 +52,7 @@ export class GradeEvaluation extends Component {
 
     // Whoever sees the students' view by default can also go to the subjects' form.
     get hasTabs() {
-        return !!this.state.view && this.state.view.mode === "students";
+        return !!this.state.view && this.state.view.mode === "students" && this.sessions.length > 0;
     }
 
     // Leaving a subject or a view asks what leaving the screen would (the form saves or asks about its changes).

@@ -15,6 +15,8 @@ class EmsGradeOutcomeLine(models.Model):
     student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]")
     student_firstname = fields.Char(string="First name", related="student_id.firstname", store=False)
     student_lastname = fields.Char(string="Last name", related="student_id.lastname", store=False)
+    board_group_name = fields.Char(string="Evaluated at the board of", compute="_compute_board_group_name",
+                                   help="Set when the student belongs to another group: its board discusses them.")
     image_1920 = fields.Binary(string="Image", related="student_id.image_1920")
     outcome_id = fields.Many2one(string="Outcome", comodel_name="ems.outcome", required=True)
     outcome_acronym = fields.Char(string="Outcome acronym", related="outcome_id.acronym", store=False)
@@ -33,6 +35,12 @@ class EmsGradeOutcomeLine(models.Model):
 
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
+
+    @api.depends("student_id.tutorship_group_id", "grade_session_id.group_id")
+    def _compute_board_group_name(self):
+        for line in self:
+            group = line.student_id.sudo().tutorship_group_id
+            line.board_group_name = group.display_name if group != line.grade_session_id.group_id else False
 
     @api.depends("grade_session_id.planning_id", "outcome_id")
     def _compute_ponderation(self):

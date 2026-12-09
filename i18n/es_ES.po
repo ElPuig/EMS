@@ -59967,11 +59967,6 @@ msgid "Grade session wizard: bulk creation of grade sessions by level or study."
 msgstr "Asistente de sesiones de evaluación: creación masiva de sesiones de evaluación por nivel o estudio."
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_grade_session_tree model:ir.ui.menu,name:ems.menu_grade_sessions
-msgid "Grade sessions"
-msgstr "Sesiones de evaluación"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
 msgid "Work placement grade"
 msgstr "Nota de las prácticas de empresa"
@@ -60556,3 +60551,25 @@ msgstr "Quien da clase de cualquier materia al grupo: las reglas de acceso le pe
 #: code:addons/ems/models/quality/minute_board_analysis.py:0
 msgid "Evaluation analysis - %(subject)s"
 msgstr "Análisis de la evaluación - %(subject)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__board_group_name
+msgid "Evaluated at the board of"
+msgstr "Evaluado en la junta de"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__board_group_name
+msgid "Set when the student belongs to another group: its board discusses them."
+msgstr "Se informa cuando el alumno es de otro grupo: lo trata la junta de ese grupo."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Evaluated at the board of %s"
+msgstr "Evaluado en la junta de %s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+msgid "The students marked with a group belong to it: you grade them here, and they are discussed at that group's board, not at this one's."
+msgstr "El alumnado marcado con un grupo pertenece a ese grupo: le pones las notas aquí y se trata en la junta de ese grupo, no en esta."

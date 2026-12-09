@@ -29,7 +29,7 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 
 ![Menú Planificació i qualificació amb l'opció Avaluació](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> El llistat té **una línia per avaluació de cada grup**, agrupades per avaluació. Obre la línia del teu grup: mentre l'avaluació és **oberta** hi tens aquesta vista alumne a alumne, i a partir de la **junta** tot el professorat del grup veu la mateixa vista (només de lectura si el seu rol no hi pot editar en aquell estat). La pestanya **Per matèria** mostra els formularis de cada matèria.
+> El llistat té **una línia per avaluació de cada grup**, agrupades per avaluació. Obre la línia del teu grup: mentre l'avaluació és **oberta** hi tens aquesta vista alumne a alumne, i a partir de la **junta** tot el professorat del grup veu la mateixa vista (només de lectura si el seu rol no hi pot editar en aquell estat). La pestanya **Per assignatura** mostra els formularis de cada matèria. La vista mostra **l'alumnat propi del grup** (el que té de tutoria), amb tots els mòduls que cursa. Un alumne d'un altre grup que fa algun dels seus mòduls es tracta a la junta del seu grup.
 
 ---
 
@@ -114,7 +114,7 @@ Quan l'avaluació arriba a la **Junta d'avaluació**, sota les assignatures de l
 - **(3)** **Comentaris de l'equip docent**: interns, queden a l'acta de la junta; l'alumne i la família no els veuen mai.
 - **(4)** **Comentari del tutor per a la família**: es mostra a l'alumne i a la família al portal i al PDF de notes quan es publiquen les notes de l'avaluació.
 
-Aquestes dades es desen juntament amb les notes en prémer **Aplica els canvis** o en passar a un altre alumne o grup. Si algú les ha canviat a l'acta mentre les tenies obertes, se t'avisa igual que amb les notes.
+Aquestes dades es desen juntament amb les notes en prémer **Aplica els canvis** o en passar a un altre alumne o sortir de l'avaluació. Si algú les ha canviat a l'acta mentre les tenies obertes, se t'avisa igual que amb les notes.
 
 > Les pots editar mentre l'acta no estigui aprovada. Si l'acta ja està aprovada, el bloc es mostra només per llegir. Abans que l'avaluació arribi a la junta, en lloc del bloc veus l'avís **«Les dades de la junta de l'alumne (resum de RA, feina, decisió i comentaris) es podran omplir aquí quan l'avaluació arribi a la junta.»**
 
@@ -122,13 +122,13 @@ Aquestes dades es desen juntament amb les notes en prémer **Aplica els canvis**
 
 ## Aplicar els canvis
 
-Els canvis es guarden en un **esborrany local** i no es desen fins que prems **Aplica els canvis** **(2)** o passes a un altre alumne o grup.
+Els canvis es guarden en un **esborrany local** i no es desen fins que prems **Aplica els canvis** **(2)** o passes a un altre alumne o surts de l'avaluació.
 
 - Mentre hi hagi canvis pendents apareix l'avís **«Canvis pendents: les notes es recalcularan en aplicar.»** i les columnes calculades (Centre, Final) es mostren en **gris**.
 - En prémer **Aplica els canvis**, es desa tot de cop i el sistema recalcula les notes del mòdul.
-- En passar a un altre alumne (amb les fletxes o amb la llista) o a un altre grup, primer s'aplica el que tinguis pendent, igual que si haguessis premut **Aplica els canvis**.
+- En passar a un altre alumne (amb les fletxes o amb la llista) o en sortir de l'avaluació (tornar al llistat, una altra pestanya o un altre menú), primer s'aplica el que tinguis pendent, igual que si haguessis premut **Aplica els canvis**.
 - Si una altra persona ha canviat alguna d'aquelles notes mentre les tenies obertes, no es desa res fins que triïs **Sobreescriu amb les meves** o **Cancel·la**.
-- Si intentes **sortir de la vista sense aplicar**, el sistema t'avisa perquè no perdis la feina.
+- Si tanques o recarregues la pestanya del navegador amb canvis pendents, primer surt un avís perquè no perdis la feina.
 
 ---
 

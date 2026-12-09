@@ -270,6 +270,15 @@ export class GradeMatrixField extends Component {
         return cols;
     }
 
+    // Students of another group (issue #958): graded here, discussed at their own group's board.
+    get hasOtherBoards() {
+        return this.lines.some((line) => line.data.board_group_name);
+    }
+
+    boardGroupTitle(row) {
+        return _t("Evaluated at the board of %s", row.boardGroup);
+    }
+
     get rows() {
         const subjectByStudent = new Map();
         for (const line of this.subjectLines) {
@@ -283,6 +292,7 @@ export class GradeMatrixField extends Component {
                     id: studentId,
                     firstname: line.data.student_firstname || "",
                     lastname: line.data.student_lastname || "",
+                    boardGroup: line.data.board_group_name || "",
                     cells: {},
                     subject: subjectByStudent.get(studentId) || null,
                 });

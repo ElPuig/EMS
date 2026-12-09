@@ -29,7 +29,7 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 
 ![Menú Planificación y calificación con la opción Evaluación](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> El listado tiene **una línea por evaluación de cada grupo**, agrupadas por evaluación. Abre la línea de tu grupo: mientras la evaluación está **abierta** tienes esta vista alumno a alumno, y a partir de la **junta** todo el profesorado del grupo ve la misma vista (solo lectura si su rol no puede editar en ese estado). La pestaña **Por materia** muestra los formularios de cada materia.
+> El listado tiene **una línea por evaluación de cada grupo**, agrupadas por evaluación. Abre la línea de tu grupo: mientras la evaluación está **abierta** tienes esta vista alumno a alumno, y a partir de la **junta** todo el profesorado del grupo ve la misma vista (solo lectura si su rol no puede editar en ese estado). La pestaña **Por asignatura** muestra los formularios de cada materia. La vista muestra **el alumnado propio del grupo** (el que tiene de tutoría), con todos los módulos que cursa. Un alumno de otro grupo que cursa alguno de sus módulos se trata en la junta de su grupo.
 
 ---
 
@@ -114,7 +114,7 @@ Cuando la evaluación llega a la **Junta de evaluación**, debajo de las asignat
 - **(3)** **Comentarios del equipo docente**: internos, quedan en el acta de la junta; el alumno y la familia no los ven nunca.
 - **(4)** **Comentario del tutor para la familia**: se muestra al alumno y a la familia en el portal y en el PDF de notas cuando se publican las notas de la evaluación.
 
-Estos datos se guardan junto con las notas al pulsar **Aplicar cambios** o al pasar a otro alumno o grupo. Si alguien los ha cambiado en el acta mientras los tenías abiertos, se te avisa igual que con las notas.
+Estos datos se guardan junto con las notas al pulsar **Aplicar cambios** o al pasar a otro alumno o salir de la evaluación. Si alguien los ha cambiado en el acta mientras los tenías abiertos, se te avisa igual que con las notas.
 
 > Puedes editarlos mientras el acta no esté aprobada. Si el acta ya está aprobada, el bloque se muestra solo para leer. Antes de que la evaluación llegue a la junta, en lugar del bloque ves el aviso **«Los datos de la junta del alumno (resumen de RA, trabajo, decisión y comentarios) se podrán rellenar aquí cuando la evaluación llegue a la junta.»**
 
@@ -122,13 +122,13 @@ Estos datos se guardan junto con las notas al pulsar **Aplicar cambios** o al pa
 
 ## Aplicar los cambios
 
-Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas **Aplicar cambios** **(2)** o pasas a otro alumno o grupo.
+Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas **Aplicar cambios** **(2)** o pasas a otro alumno o sales de la evaluación.
 
 - Mientras haya cambios pendientes aparece el aviso **«Cambios pendientes: las notas se recalcularán al aplicar.»** y las columnas calculadas (Centro, Final) se muestran en **gris**.
 - Al pulsar **Aplicar cambios**, se guarda todo de golpe y el sistema recalcula las notas del módulo.
-- Al pasar a otro alumno (con las flechas o con la lista) o a otro grupo, primero se aplica lo que tengas pendiente, igual que si hubieras pulsado **Aplicar cambios**.
+- Al pasar a otro alumno (con las flechas o con la lista) o al salir de la evaluación (volver al listado, otra pestaña u otro menú), primero se aplica lo que tengas pendiente, igual que si hubieras pulsado **Aplicar cambios**.
 - Si otra persona ha cambiado alguna de esas notas mientras las tenías abiertas, no se guarda nada hasta que elijas **Sobrescribir con las mías** o **Cancelar**.
-- Si intentas **salir de la vista sin aplicar**, el sistema te avisa para que no pierdas el trabajo.
+- Si cierras o recargas la pestaña del navegador con cambios pendientes, primero aparece un aviso para que no pierdas el trabajo.
 
 ---
 

@@ -89,6 +89,7 @@
                                 <field name="student_id"/>
                                 <field name="student_firstname"/>
                                 <field name="student_lastname"/>
+                                <field name="board_group_name"/>
                                 <field name="outcome_id"/>
                                 <field name="outcome_acronym"/>
                                 <field name="ponderation"/>

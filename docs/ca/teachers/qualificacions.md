@@ -39,7 +39,7 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 L'entrada **Avaluació** mostra **una línia per avaluació** (un grup i una avaluació), agrupades pel número d'avaluació (1a, 2a…). Fes clic a la línia del teu grup per obrir-la. És la mateixa entrada per a tothom; el que s'obre depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)):
 
 - **Oberta (notes):** els teus mòduls d'aquell grup, **un per un**. A dalt hi ha un paginador (les fletxes **◀ ▶**, la llista de mòduls i un comptador com *1 / 2*) per moure't entre els mòduls que fas al grup. Només hi veus els teus.
-- **Junta i següents:** els **alumnes un per un**, amb tots els seus mòduls, exactament com els veu el tutor del grup, però en **només lectura** (no pots canviar res tret que el teu rol pugui editar en aquest estat). La pestanya **Per mòdul** porta al formulari del mòdul (estadístiques i anàlisi), que també pots llegir.
+- **Junta i següents:** els **alumnes un per un**, amb tots els seus mòduls, exactament com els veu el tutor del grup, però en **només lectura** (no pots canviar res tret que el teu rol pugui editar en aquest estat). La pestanya **Per assignatura** porta al formulari del mòdul (estadístiques i anàlisi), que també pots llegir. Només hi surt l'alumnat propi del grup.
 
 ![Llista d'avaluacions agrupada per avaluació](../../assets/teachers/teachers-01-llista-sessions.png)
 
@@ -57,6 +57,8 @@ En obrir la sessió es mostra una graella tipus full de càlcul:
 - **Columnes de nota del mòdul:** **Centre**, **Final** i **Comentaris** (vegeu [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)).
 
 ![Vista general de la graella de qualificacions](../../assets/teachers/teachers-02-graella.png)
+
+**Alumnat d'un altre grup.** Si poses nota a algú que pertany a un altre grup, la seva fila mostra el nom d'aquell grup al costat dels cognoms. Posa-li les notes com sempre: es tracta a la junta del seu grup, així que no el trobaràs a la junta d'aquest.
 
 Els colors de les cel·les t'ajuden a llegir-la d'un cop d'ull:
 

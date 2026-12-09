@@ -95,13 +95,13 @@ class EmsGradeSession(models.Model):
         """One row per evaluation (group and round) the user can see, for the entry list (issue #958):
         the state (the earliest one if a session is still catching up) and the sessions the user
         reaches (the record rules decide: their own while it is open, the whole group from the board on).
-        One grouped query."""
+        Grouped queries, one more per round for the groups without sessions of their own."""
         order = [state for state, _label in grade_state_selection]
         state_labels = dict(self._fields["state"]._description_selection(self.env))
         round_labels = dict(self._fields["round"]._description_selection(self.env))
         rows = []
-        for group, grade_round, states, ids in self._read_group(
-                [], ["group_id", "round"], ["state:array_agg", "id:array_agg"]):
+        evaluations = self._read_group([], ["group_id", "round"], ["state:array_agg", "id:array_agg"])
+        for group, grade_round, states, ids in evaluations + self._ems_boards_without_sessions():
             state = min(states, key=order.index)
             rows.append({
                 "group_id": group.id, "group_name": group.display_name, "round": grade_round,
@@ -111,30 +111,59 @@ class EmsGradeSession(models.Model):
         return sorted(rows, key=lambda row: (row["round"], row["group_name"]))
 
     @api.model
+    def _ems_boards_without_sessions(self):
+        """(group, round, states, session ids) of the tutorship groups with no session of their own
+        whose students are graded in other groups' (issue #958): the board that discusses them is
+        still theirs. Only for their tutor and, from the board on, whoever teaches them or sees
+        every evaluation: who grades one of those students has them in their own group's line."""
+        grouped = defaultdict(list)
+        for group, grade_round in self.sudo()._read_group([], ["group_id", "round"]):
+            grouped[grade_round].append(group.id)
+        sees_all = self._ems_user_manages_sessions() or self.env.user.has_group("ems.group_secretary")
+        result = []
+        for grade_round, group_ids in grouped.items():
+            by_group = defaultdict(lambda: (set(), set()))
+            for student, states, session_ids in self.env["ems.grade_subject_line"]._read_group(
+                    [("round", "=", grade_round), ("student_id.tutorship_group_id", "!=", False),
+                     ("student_id.tutorship_group_id", "not in", group_ids)],
+                    ["student_id"], ["session_state:array_agg", "grade_session_id:array_agg"]):
+                found = by_group[student.sudo().tutorship_group_id.id]
+                found[0].update(states)
+                found[1].update(session_ids)
+            for group in self.env["ems.group"].browse(by_group):
+                states, session_ids = by_group[group.id]
+                if (base.EmsBase.user_acts_as_tutor(self, group.tutor_id) or (
+                        states != {"open"} and (sees_all or self.env.user in group.teaching_user_ids))):
+                    result.append((group, grade_round, list(states), list(session_ids)))
+        return result
+
+    @api.model
     def get_evaluation_view(self, group_id, grade_round):
         """What the evaluation screen of a group and round shows this user (issue #958): the subjects
         one by one while it is open (a tutor goes on seeing their students one by one, editing), the
         students one by one from the board on, read only unless the user may edit some session.
         The sessions are the ones the record rules let them reach, in subject order."""
         sessions = self.search([("group_id", "=", group_id), ("round", "=", grade_round)])
-        if not sessions:
+        group = self.env["ems.group"].browse(group_id)
+        # The students' view is the group's own students (the ones it tutors, whose board it is),
+        # with every subject they take, in whichever group its session is (issues #878, #958).
+        lines_domain = [("tutorship_group_id", "=", group_id), ("round", "=", grade_round)]
+        states = sessions.mapped("state") or self.env["ems.grade_subject_line"].search(lines_domain).mapped("session_state")
+        if not states:
             return False
         order = [state for state, _label in grade_state_selection]
-        state = min(sessions.mapped("state"), key=order.index)
-        is_tutor = base.EmsBase.user_acts_as_tutor(self, sessions[0].group_id.tutor_id)
+        state = min(states, key=order.index)
+        is_tutor = base.EmsBase.user_acts_as_tutor(self, group.tutor_id)
+        editable = state in ("open", "board")
+        readonly = not (any(sessions.mapped("can_edit")) or (is_tutor and editable)
+                        or self.env.user.has_group("ems.group_academic_admin"))
+        if editable and not readonly:
+            # `session_state`: through grade_session_id the session's rules would apply.
+            lines_domain.append(("session_state", "in", ["open", "board"]))
         subjects = sessions.sorted(lambda session: session.subject_id.display_name)
-        readonly = not any(sessions.mapped("can_edit"))
-        # The subject lines of the students' view: the group's own sessions, or, while it can still be
-        # edited by whoever acts as tutor, the students they follow, in whichever group each subject
-        # is (issue #878). `session_state`: through grade_session_id the session's rules would apply.
-        if is_tutor and not readonly and state in ("open", "board"):
-            lines_domain = [("tutorship_group_id", "=", group_id), ("round", "=", grade_round),
-                            ("session_state", "in", ["open", "board"])]
-        else:
-            lines_domain = [("grade_session_id.group_id", "=", group_id), ("round", "=", grade_round)]
         return {
-            "group_id": group_id, "group_name": sessions[0].group_id.display_name, "round": grade_round, "state": state,
-            "mode": "subjects" if state == "open" and not is_tutor else "students",
+            "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
+            "mode": "subjects" if sessions and state == "open" and not is_tutor else "students",
             "readonly": readonly, "lines_domain": lines_domain,
             "sessions": [{"id": session.id, "name": session.subject_id.display_name} for session in subjects],
         }

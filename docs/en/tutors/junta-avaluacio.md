@@ -29,7 +29,7 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 
 ![Planning and Grading menu with the Evaluation option](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> The list has **one line per evaluation of each group**, grouped by round. Open your group's line: while the evaluation is **open** you get this student-by-student view, and from the **board** stage on everybody who teaches the group sees the same view (read only unless their role may edit in that state). The **By subject** tab shows the subject forms.
+> The list has **one line per evaluation of each group**, grouped by round. Open your group's line: while the evaluation is **open** you get this student-by-student view, and from the **board** stage on everybody who teaches the group sees the same view (read only unless their role may edit in that state). The **By subject** tab shows the subject forms. The view shows **the group's own students** (the ones it tutors), with every module they take. A student of another group who attends one of its modules is discussed at their own group's board.
 
 ---
 
@@ -114,7 +114,7 @@ When the evaluation reaches the **Evaluation board**, the **Data for the evaluat
 - **(3)** **Teaching team's comments**: internal, they stay in the board minute; the student and the family never see them.
 - **(4)** **Tutor's comment for the family**: shown to the student and the family in the portal and in the grades PDF when the round's grades are published.
 
-These data are saved together with the grades when you press **Apply changes** or move to another student or group. If somebody changed them in the minute while you had them open, you are warned the same way as with the grades.
+These data are saved together with the grades when you press **Apply changes** or move to another student or leave the evaluation. If somebody changed them in the minute while you had them open, you are warned the same way as with the grades.
 
 > You can edit them while the minute is not approved. Once the minute is approved, the block is read-only. Before the evaluation reaches the board, instead of the block you see the notice **"The student's board data (outcomes summary, job, decision and comments) can be filled in here once the evaluation reaches the board."**
 
@@ -122,13 +122,13 @@ These data are saved together with the grades when you press **Apply changes** o
 
 ## Applying the changes
 
-The changes are stored in a **local draft** and are not saved until you press **Apply changes** **(2)** or move to another student or group.
+The changes are stored in a **local draft** and are not saved until you press **Apply changes** **(2)** or move to another student or leave the evaluation.
 
 - While there are pending changes, the notice **"Pending changes — the grades will be recalculated on apply."** appears and the computed columns (Int., Final) are shown in **grey**.
 - When you press **Apply changes**, everything is saved at once and the system recomputes the subject grades.
-- When you move to another student (with the arrows or the list) or to another group, whatever is pending is applied first, just as if you had pressed **Apply changes**.
+- When you move to another student (with the arrows or the list) or leave the evaluation (back to the list, another tab or another menu), whatever is pending is applied first, just as if you had pressed **Apply changes**.
 - If somebody else changed any of those grades while you had them open, nothing is saved until you choose **Overwrite with mine** or **Cancel**.
-- If you try to **leave the view without applying**, the system warns you so you do not lose your work.
+- Closing or reloading the browser tab with changes pending shows a warning first, so you do not lose your work.
 
 ---
 

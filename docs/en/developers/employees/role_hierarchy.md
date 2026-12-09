@@ -218,15 +218,11 @@ The attendance, coexistence and grading menus carry no `groups` attribute at all
 their children's own access and need no change - `menu_grade_sessions` ("Evaluation", a client action over `ems.grade_session`) therefore becomes reachable on the ACL alone, and is
 the screen these posts consult grades from.
 
-**Two menus were deliberately left alone**, both initially opened up in this issue and then
-reverted once their actual target was traced:
+**One menu was deliberately left alone**, initially opened up in this issue and then reverted
+once its actual target was traced:
 
 - `menu_ems_enrollments` points at a **`sale.order`** list, not `ems.enrollment` - financial data,
   explicitly out of scope.
-- `menu_grade_tutor` is the tutor's own OWL matrix, whose client-side loader filters on
-  `group_id.tutor_id.user_id = uid` (`static/src/js/backend/grade_tutor_matrix.js`). It would
-  render empty for a guidance or coexistence user, so it is the wrong entry point regardless of
-  permissions.
 
 ### The screen filter that record rules alone cannot reach
 

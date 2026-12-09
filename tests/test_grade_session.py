@@ -609,6 +609,53 @@ class TestGradeSession(TransactionCase):
             self.assertFalse(view['readonly'])
             self.assertEqual(lines.grade_session_id, session)
 
+    def _second_group(self):
+        return self.env['ems.group'].create({'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
+
+    def test_board_of_a_group_is_its_own_students(self):
+        """Issue #958: a student tutored elsewhere is graded here but discussed at their group's board."""
+        _tutor_user, tutor = self._make_teacher('test_own_tutor', 'Tutor Own')
+        other_group = self._second_group()
+        self.group.tutor_id = tutor
+        self.student1.main_group_id = self.group
+        self.student2.main_group_id = other_group
+        session = self._new_session()
+        session.fill_students()
+        self.env['ems.teaching'].create({'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        session.state = 'board'
+        view, lines = self._view_lines(self.teacher_user)
+        self.assertTrue(view['readonly'])
+        self.assertEqual(lines.student_id, self.student1)
+        self.assertEqual(session.grade_outcome_line_ids.filtered('board_group_name').student_id, self.student2)
+
+    def test_tutorship_group_without_sessions_has_its_evaluation(self):
+        """Issue #958: its students are graded in another group's sessions; the board is theirs."""
+        tutor_user, tutor = self._make_teacher('test_nosession_tutor', 'Tutor No Session')
+        other_group = self._second_group()
+        other_group.tutor_id = tutor
+        self.student2.main_group_id = other_group
+        session = self._new_session()
+        session.fill_students()
+        Session = self.env['ems.grade_session']
+        row = [row for row in Session.with_user(tutor_user).get_evaluations() if row['group_id'] == other_group.id]
+        self.assertEqual([(r['round'], r['state']) for r in row], [('1', 'open')])
+        view = Session.with_user(tutor_user).get_evaluation_view(other_group.id, '1')
+        self.assertEqual((view['mode'], view['readonly'], view['sessions']), ('students', False, []))
+        lines = self.env['ems.grade_subject_line'].with_user(tutor_user).search(view['lines_domain'])
+        self.assertEqual(lines.student_id, self.student2)
+        # The teacher who grades the student does not get a second line for it...
+        rows = Session.with_user(self.teacher_user).get_evaluations()
+        self.assertNotIn(other_group.id, [r['group_id'] for r in rows])
+        # ...and whoever teaches that group reads its board.
+        reader_user, reader = self._make_teacher('test_nosession_reader', 'Teacher No Session')
+        self.env['ems.teaching'].create({'teacher_id': reader.id, 'group_id': other_group.id, 'subject_id': self.subject.id})
+        session.state = 'board'
+        view = Session.with_user(reader_user).get_evaluation_view(other_group.id, '1')
+        self.assertTrue(view['readonly'])
+        lines = self.env['ems.grade_subject_line'].with_user(reader_user).search(view['lines_domain'])
+        self.assertEqual(lines.student_id, self.student2)
+        self.assertIn(other_group.id, [r['group_id'] for r in Session.with_user(reader_user).get_evaluations()])
+
     def test_teacher_of_another_group_does_not_read_the_board(self):
         stranger_user, _stranger = self._make_teacher('test_eval_stranger', 'Teacher Stranger')
         session = self._new_session()

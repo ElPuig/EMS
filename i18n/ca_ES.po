@@ -59931,11 +59931,6 @@ msgid "Grade session wizard: bulk creation of grade sessions by level or study."
 msgstr "Assistent de sessions d'avaluació: creació massiva de sessions d'avaluació per nivell o estudi."
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_grade_session_tree model:ir.ui.menu,name:ems.menu_grade_sessions
-msgid "Grade sessions"
-msgstr "Sessions d'avaluació"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
 msgid "Work placement grade"
 msgstr "Nota de l'estada a l'empresa"
@@ -60519,3 +60514,25 @@ msgstr "Qui fa classe de qualsevol matèria al grup: les regles d'accés li perm
 #: code:addons/ems/models/quality/minute_board_analysis.py:0
 msgid "Evaluation analysis - %(subject)s"
 msgstr "Anàlisi de l'avaluació - %(subject)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__board_group_name
+msgid "Evaluated at the board of"
+msgstr "Avaluat a la junta de"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__board_group_name
+msgid "Set when the student belongs to another group: its board discusses them."
+msgstr "S'informa quan l'alumne és d'un altre grup: el tracta la junta d'aquell grup."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Evaluated at the board of %s"
+msgstr "Avaluat a la junta de %s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+msgid "The students marked with a group belong to it: you grade them here, and they are discussed at that group's board, not at this one's."
+msgstr "L'alumnat marcat amb un grup pertany a aquell grup: li poses les notes aquí i es tracta a la junta d'aquell grup, no en aquesta."

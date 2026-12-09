@@ -59,6 +59,8 @@ El acta tiene la sección **Análisis de la evaluación**, con lo que el profeso
 
 Para escribir o completar el análisis de una materia, haz clic en su línea, en el acta o en el paso **Todo el grupo** de la junta: se abre su análisis, el mismo que el profesorado ve en la sesión de evaluación. Rellena lo que falta y haz clic en **Guardar análisis**; el acta lo muestra enseguida. Puedes hacerlo hasta que finalices la sesión.
 
+![El análisis de una materia abierto desde el acta, con un texto todavía pendiente](../../assets/tutors/acta-junta-05-analisi-dialeg.png)
+
 Mientras falte algún análisis, un aviso arriba del acta dice de qué materia, de quién y qué falta, y **no puedes finalizar la sesión**. Lo que hayas escrito en el acta se conserva. Si hay que cerrarla igualmente, lo hace el jefe de estudios desde **Modificar la evaluación**.
 
 ![La sección de análisis del acta, con una materia pendiente](../../assets/tutors/acta-junta-04-analisis.png)

@@ -59,6 +59,8 @@ L'acta porta la secció **Anàlisis de l'avaluació**, amb el que el professorat
 
 Per escriure o completar l'anàlisi d'una matèria, fes clic a la seva línia, a l'acta o al pas **Tot el grup** de la junta: s'obre la seva anàlisi, la mateixa que el professorat veu a la sessió d'avaluació. Omple el que falta i fes clic a **Desa l'anàlisi**; l'acta la mostra de seguida. Ho pots fer fins que finalitzis la sessió.
 
+![L'anàlisi d'una matèria oberta des de l'acta, amb un text encara pendent](../../assets/tutors/acta-junta-05-analisi-dialeg.png)
+
 Mentre falti alguna anàlisi, un avís a dalt de l'acta diu de quina matèria, de qui i què hi falta, i **no pots finalitzar la sessió**. El que hagis escrit a l'acta es conserva. Si cal tancar-la igualment, ho fa el cap d'estudis des de **Modificar l'avaluació**.
 
 ![La secció d'anàlisis de l'acta, amb una matèria pendent](../../assets/tutors/acta-junta-04-analisis.png)

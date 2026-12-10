@@ -91,92 +91,6 @@ class EmsGradeSubject(models.Model):
         return self._ems_domain_of_teachers([("acting_user_ids", operator, value)])
 
     @api.model
-    def get_evaluations(self):
-        """One row per evaluation (group and round) the user can see, for the entry list (issue #958):
-        the state (the earliest one if a session is still catching up) and the sessions the user
-        reaches (the record rules decide: their own while it is open, the whole group from the board on).
-        Grouped queries, one more per round for the groups without sessions of their own."""
-        order = [state for state, _label in grade_state_selection]
-        state_labels = dict(self._fields["state"]._description_selection(self.env))
-        round_labels = dict(self._fields["round"]._description_selection(self.env))
-        rows = []
-        evaluations = self._read_group([], ["group_id", "round"], ["state:array_agg", "id:array_agg"])
-        for group, grade_round, states, ids in evaluations + self._ems_boards_without_sessions():
-            state = min(states, key=order.index)
-            rows.append({
-                "group_id": group.id, "group_name": group.display_name, "round": grade_round,
-                "round_label": round_labels[grade_round], "state": state, "state_label": state_labels[state],
-                "grade_subject_ids": sorted(ids),
-            })
-        return sorted(rows, key=lambda row: (row["round"], row["group_name"]))
-
-    @api.model
-    def _ems_boards_without_sessions(self):
-        """(group, round, states, session ids) of the tutorship groups with no session of their own
-        whose students are graded in other groups' (issue #958): the board that discusses them is
-        still theirs. Only for their tutor and, from the board on, whoever teaches them or sees
-        every evaluation: who grades one of those students has them in their own group's line."""
-        grouped = defaultdict(list)
-        for group, grade_round in self.sudo()._read_group([], ["group_id", "round"]):
-            grouped[grade_round].append(group.id)
-        sees_all = self._ems_user_manages_sessions() or self.env.user.has_group("ems.group_secretary")
-        result = []
-        for grade_round, group_ids in grouped.items():
-            by_group = defaultdict(lambda: (set(), set()))
-            for student, states, grade_subject_ids in self.env["ems.grade_subject_line"]._read_group(
-                    [("round", "=", grade_round), ("student_id.tutorship_group_id", "!=", False),
-                     ("student_id.tutorship_group_id", "not in", group_ids)],
-                    ["student_id"], ["evaluation_state:array_agg", "grade_subject_id:array_agg"]):
-                found = by_group[student.sudo().tutorship_group_id.id]
-                found[0].update(states)
-                found[1].update(grade_subject_ids)
-            for group in self.env["ems.group"].browse(by_group):
-                states, grade_subject_ids = by_group[group.id]
-                if (base.EmsBase.user_acts_as_tutor(self, group.tutor_id) or (
-                        states != {"open"} and (sees_all or self.env.user in group.teaching_user_ids))):
-                    result.append((group, grade_round, list(states), list(grade_subject_ids)))
-        return result
-
-    @api.model
-    def get_evaluation_view(self, group_id, grade_round):
-        """What the evaluation screen of a group and round shows this user (issue #958): the subjects
-        one by one while it is open (a tutor goes on seeing their students one by one, editing), the
-        students one by one from the board on, read only unless the user may edit some session.
-        The sessions are the ones the record rules let them reach, in subject order."""
-        sessions = self.search([("group_id", "=", group_id), ("round", "=", grade_round)])
-        group = self.env["ems.group"].browse(group_id)
-        # The students' view is the group's own students (the ones it tutors, whose board it is),
-        # with every subject they take, in whichever group its session is (issues #878, #958).
-        lines_domain = [("tutorship_group_id", "=", group_id), ("round", "=", grade_round)]
-        states = sessions.mapped("state") or self.env["ems.grade_subject_line"].search(lines_domain).mapped("evaluation_state")
-        if not states:
-            return False
-        order = [state for state, _label in grade_state_selection]
-        state = min(states, key=order.index)
-        is_tutor = base.EmsBase.user_acts_as_tutor(self, group.tutor_id)
-        editable = state in ("open", "board")
-        # Whoever manages evaluations also corrects, from here, what is ready to publish of a
-        # student whose other subjects are elsewhere (a repeater), whatever this group's own state.
-        readonly = not (any(sessions.mapped("can_edit")) or (is_tutor and editable)
-                        or self.env.user.has_group("ems.group_academic_admin")
-                        or (self._ems_user_manages_sessions() and self.env["ems.grade_subject_line"].search_count(
-                            lines_domain + [("evaluation_state", "=", "ready")], limit=1)))
-        # A student's subject may be further on than the group's evaluation (a repeater's module with
-        # another group): it stays in sight, and only these states can be changed.
-        if self.env.user.has_group("ems.group_academic_admin"):
-            editable_states = order
-        else:
-            editable_states = (["open", "board"] if is_tutor else []) + (["ready"] if self._ems_user_manages_sessions() else [])
-        subjects = sessions.sorted(lambda session: session.subject_id.display_name)
-        return {
-            "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
-            "round_label": dict(self._fields["round"]._description_selection(self.env))[grade_round],
-            "mode": "subjects" if sessions and state == "open" and not is_tutor else "students",
-            "readonly": readonly, "lines_domain": lines_domain, "editable_states": editable_states,
-            "sessions": [{"id": session.id, "name": session.subject_id.display_name} for session in subjects],
-        }
-
-    @api.model
     def _ems_domain_of_teachers(self, employee_domain):
         """The sessions of the employees matching `employee_domain`: those that carry one of them
         and those of a group and subject one of them teaches. Used by the record rules."""
@@ -472,15 +386,50 @@ class EmsGradeSubject(models.Model):
         """Whether this session has a grade or comment other than the carried ones."""
         self.ensure_one()
         if self.provisional_outcome_ids or any(
-                (line.external_is_scored and line.external_score != placements.get(line.student_id.id))
-                or line.is_overridden or (line.notes or "").strip()
-                for line in self.grade_subject_line_ids):
+                line.is_overridden or (line.notes or "").strip() for line in self.grade_subject_line_ids):
+            return True
+        return self._ems_has_new_scores(carried, placements)
+
+    def _ems_has_new_scores(self, carried, placements):
+        """Whether a grade (an outcome's or the work placement's) was entered or changed in this round."""
+        self.ensure_one()
+        if any(line.external_is_scored and line.external_score != placements.get(line.student_id.id)
+               for line in self.grade_subject_line_ids):
             return True
         for line in self.grade_outcome_line_ids:
             start = carried.get((line.student_id.id, line.outcome_id.id))
             if ((line.score, line.is_pdac) if line.is_scored else None) != (start and (start[0], start[2])):
                 return True
         return False
+
+    def _ems_ready_for_board(self):
+        """Those of these subjects with nothing left to do before the board (issue #958): the analysis
+        written, and the grades entered. How many grades depends on the round: in the 1st and 2nd one
+        entered or changed is enough (a student may be missing for good reasons); in the 3rd every
+        outcome of every student not convalidated; in the second sitting none, since nobody may sit."""
+        subjects = self.filtered(lambda subject: not subject.analysis_pending)
+        by_round = subjects.grouped("round")
+        ready = by_round.get(SECOND_SITTING, self.browse())
+        OutcomeLine, SubjectLine = self.env["ems.grade_outcome_line"], self.env["ems.grade_subject_line"]
+        # The 1st round carries nothing over: any grade is new. One grouped query for each kind.
+        first = by_round.get("1", self.browse())
+        for model, scored in ((OutcomeLine, "is_scored"), (SubjectLine, "external_is_scored")):
+            for [subject] in model._read_group([("grade_subject_id", "in", first.ids), (scored, "=", True)], ["grade_subject_id"]):
+                ready |= subject
+        second = by_round.get("2", self.browse())
+        if second:
+            carried = second._ems_carried_grades(second.grade_outcome_line_ids.student_id)
+            placements = second._ems_carried_placements(second.grade_subject_line_ids.student_id)
+            ready |= second.filtered(lambda subject: subject._ems_has_new_scores(carried[subject.id], placements[subject.id]))
+        third = by_round.get("3", self.browse())
+        if third:
+            convalidated = {(line.grade_subject_id.id, line.student_id.id) for line in SubjectLine.search(
+                [("grade_subject_id", "in", third.ids), ("is_convalidated", "=", True)])}
+            missing = {line.grade_subject_id.id for line in OutcomeLine.search(
+                [("grade_subject_id", "in", third.ids), ("is_scored", "=", False)])
+                if (line.grade_subject_id.id, line.student_id.id) not in convalidated}
+            ready |= third.filtered(lambda subject: subject.id not in missing)
+        return ready
 
     def _ems_students_passed_before(self, students):
         """Those of `students` who definitively passed this session's subject before its round (a

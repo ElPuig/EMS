@@ -1470,12 +1470,12 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         fixture = self._grading_fixture()
         first_round, second_round, sessions = fixture['first_round'], fixture['second_round'], fixture['sessions']
         # The evaluation list: one line per group and round, grouped by round.
-        url = '/odoo/action-ems.action_grade_evaluations'
+        url = '/odoo/action-ems.action_grade_evaluation_list'
         self._capture(
             url, '.o_web_client', 'teachers-01-llista-sessions.png', login='doc_shot_teacher',
-            wait_for='.o_grade_evaluations_row', max_height=360,
+            wait_for='.o_data_row td[name=group_id]', max_height=360,
             marks=[(".o_main_navbar [data-menu-xmlid='ems.menu_grades']", '1', 'right'),
-                   ('.o_grade_evaluations_row', '2', 'text-right')],
+                   ('.o_data_row td[name=group_id]', '2', 'text-right')],
         )
         form_url = self._session_form_url(sessions) % second_round.id
         grid = '.o_grade_matrix tbody tr'

@@ -10,9 +10,9 @@ import { registry } from "@web/core/registry";
 // to a real state change, verified against the DB afterward.
 registry.category("web_tour.tours").add("ems_grade_evaluation_state_wizard_apply", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        { trigger: ".o_grade_evaluations_round", content: "The evaluation list loaded" },
+        { trigger: ".o_group_header", content: "The evaluation list loaded" },
         {
             trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
             content: "Open the Grades menu",
@@ -90,7 +90,7 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_state_wizard_apply
             run: "click",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_grade_evaluations_round",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_group_header",
             content: "Back at the evaluation list, reloaded",
         },
     ],
@@ -101,7 +101,7 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_state_wizard_apply
 registry.category("web_tour.tours").add("ems_grade_subject_state_publish", {
     test: true,
     steps: () => [
-        { trigger: ".o_grade_evaluations_round", content: "The evaluation list loaded" },
+        { trigger: ".o_group_header", content: "The evaluation list loaded" },
         {
             trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
             content: "Open the Grades menu",
@@ -149,7 +149,7 @@ registry.category("web_tour.tours").add("ems_grade_subject_state_publish", {
             run: "click",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_grade_evaluations_round",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_group_header",
             content: "Back at the evaluation list, reloaded",
         },
     ],
@@ -177,7 +177,7 @@ const openForGroup = () => [
     { trigger: ".o-autocomplete--dropdown-item:contains('TGSSW')", content: "Pick it", run: "click" },
 ];
 const APPLY = ".modal footer button[name='action_apply_state']";
-const DONE = "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_grade_evaluations";
+const DONE = "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view";
 
 registry.category("web_tour.tours").add("ems_grade_subject_forbid_provisional", {
     test: true,

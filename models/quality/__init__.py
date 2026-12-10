@@ -18,4 +18,5 @@ from . import minute_board
 from . import minute_board_analysis
 from . import minute_board_session
 from . import minute_board_changes
+from . import minute_evaluation
 from . import board_settings_wizard

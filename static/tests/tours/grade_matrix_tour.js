@@ -48,10 +48,10 @@ const gridEntrySteps = () => [
 
 registry.category("web_tour.tours").add("ems_grade_matrix_entry", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         {
-            trigger: ".o_grade_evaluations_row",
+            trigger: ".o_data_row td[name=group_id]",
             content: "Evaluations list loaded: one line per group and round",
         },
         ...openSeededSession,
@@ -68,7 +68,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_ready", {
 // Issue #958: columns 3 and 4 are RA1 and RA2.
 registry.category("web_tour.tours").add("ems_grade_matrix_typed_while_saving", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSession,
         ...typedWhileSavingSteps(
@@ -80,7 +80,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_typed_while_saving", {
 // reused its buffer and showed empty cells until the page was reloaded.
 registry.category("web_tour.tours").add("ems_grade_matrix_pager", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openEvaluationSubject("TGMX1A", "Pager Subject (Grade Matrix Tour)"),
         {
@@ -118,7 +118,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pager", {
 // Issue #934: the outcomes' columns in natural order, RA2 before RA10.
 registry.category("web_tour.tours").add("ems_grade_matrix_ra_order", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openEvaluationSubject("TGMX1A", "Order Subject (Grade Matrix Tour)"),
         {
@@ -131,7 +131,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_ra_order", {
 // Issue #934: in the second sitting a blank outcome reads "Did not sit", never "Pending".
 registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSessionOfRound("4"),
         {
@@ -154,7 +154,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
 // Issue #934: "P" typed in a cell is the loss of continuous assessment; over a selection, it fills it.
 registry.category("web_tour.tours").add("ems_grade_matrix_pdac", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSession,
         editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "p"),
@@ -216,7 +216,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pdac", {
 // A PDAC carried over from an earlier evaluation: not the teacher's to take back.
 registry.category("web_tour.tours").add("ems_grade_matrix_pdac_carried", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSessionOfRound("2"),
         editGradeMatrixCellRefused(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell"),
@@ -238,7 +238,7 @@ function stat(row, col, text) {
 
 registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSession,
         // Issue #922: neither the claims period (not published yet) nor the provisional switch.
@@ -351,7 +351,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_readonly", {
 
 registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSession,
         stat("passed", "final", "2 \\(67%\\)"),
@@ -370,7 +370,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
 // second group header of the grid is the second evaluation's.
 registry.category("web_tour.tours").add("ems_grade_matrix_locked", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openEvaluationSubject("TGMX1A", "Test Subject (Grade Matrix Tour)", "2"),
         {
@@ -402,7 +402,7 @@ function keptAndMoved(row, col, value, toRow, toCol) {
 }
 registry.category("web_tour.tours").add("ems_grade_matrix_keyboard", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSession,
         typeInGradeMatrixCell(teacherCell(1, 3), "6"),

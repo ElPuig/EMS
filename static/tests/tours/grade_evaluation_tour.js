@@ -5,17 +5,17 @@ import { registry } from "@web/core/registry";
 // Issue #958: one line per evaluation for a teacher, and what opens inside depends on its state.
 registry.category("web_tour.tours").add("ems_grade_evaluation_open_subjects", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         {
-            trigger: ".o_grade_evaluations_row",
+            trigger: ".o_data_row",
             content: "One line for the group's evaluation, however many subjects the teacher gives it",
             run() {
-                const rows = document.querySelectorAll(".o_grade_evaluations_row");
+                const rows = document.querySelectorAll(".o_data_row");
                 if (rows.length !== 1) {
                     throw new Error(`Expected one line per evaluation, found ${rows.length}`);
                 }
-                this.anchor.click();
+                this.anchor.querySelector("td[name='group_id']").click();
             },
         },
         {
@@ -48,9 +48,9 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_open_subjects", {
 
 registry.category("web_tour.tours").add("ems_grade_evaluation_board_read_only", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        { trigger: ".o_grade_evaluations_row", content: "Open the evaluation", run: "click" },
+        { trigger: ".o_data_row td[name='group_id']", content: "Open the evaluation", run: "click" },
         {
             trigger: ".o_grade_evaluation .o_grade_tutor",
             content: "From the board on: the students' view, as the tutor sees it",
@@ -75,6 +75,6 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_board_read_only", 
             content: "From the board on there is no subjects' tab, and the way back is on the one bar",
             run: "click",
         },
-        { trigger: ".o_grade_evaluations_row", content: "Back on the list" },
+        { trigger: ".o_data_row", content: "Back on the list" },
     ],
 });

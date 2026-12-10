@@ -1,0 +1,38 @@
+# Evaluations (`ems.grade_evaluation`)
+
+A group's evaluation of one round. Its subjects and its board minute hang from it.
+
+```mermaid
+flowchart TD
+    E["ems.grade_evaluation<br/>(group, round)"] --> S["ems.grade_subject<br/>one per subject"]
+    E --> M["ems.minute<br/>the board's minute"]
+    S --> SL["ems.grade_subject_line<br/>a student's grade in the subject"]
+    S --> OL["ems.grade_outcome_line<br/>a student's grade in an outcome"]
+```
+
+## Who writes it
+
+Nobody by hand. `_ems_sync(rounds)` creates, updates and removes the evaluations of those rounds:
+
+- one per group with subjects in the round;
+- one per group without subjects of its own whose tutored students are graded elsewhere (their board is still theirs);
+- `state` is that of what is furthest behind;
+- `ems.grade_subject.evaluation_id` and the current board minutes' `evaluation_id` are linked.
+
+It runs when a subject is created, deleted or changes state, group or round, when grade lines are created or deleted, when a student's tutorship group changes and when a board minute is created. The course change removes the subjects and therefore the evaluations; the minutes stay and only lose the link.
+
+## Screens
+
+- **List** (`views/planning_grading/grading/evaluation.xml`, menu "Planning and Grading > Grades > Evaluation"): the one entry to the grades, grouped by round, with filters by state, own tutored groups and readiness for the board. The "Ready for the board" column (`board_readiness`, only while open) says whether every subject has its analysis and its grades (`_ems_ready_for_board`): one grade entered or changed in the 1st and 2nd rounds, every outcome of every non-convalidated student in the 3rd, none in the second sitting.
+- A row opens the evaluation screen (`action_open`, client action `ems.grade_evaluation`), described in [grade_subject.md](grade_subject.md). `get_evaluation_view(group, round)` says what it shows to the user.
+
+## Access
+
+Read only for everybody but the academic administrator. The record rules mirror the subjects' ones:
+
+| Role | Evaluations seen |
+|------|------------------|
+| Administrator, Head of Studies, student data reader, secretariat | All |
+| Teacher | Those with a subject of theirs |
+| Tutor and the chain above | Those of the groups they tutor |
+| The group's teachers | Those of the group from the board on |

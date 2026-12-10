@@ -1,7 +1,7 @@
 # What's new
 
 ## One evaluation entry for everyone:
-- "Planning and Grading > Grades > Evaluation" replaces the two former entries, with one line per group and evaluation.
+- "Planning and Grading > Grades > Evaluation" replaces the two former entries: a list with one line per group and evaluation, with search, filters (state, own groups, ready for the board) and grouping.
 - While an evaluation is open, teachers move through their own subjects one by one; tutors, and everybody from the board on, see the students one by one.
 - From the board on, the group's teachers read the whole board of the group, read only.
 
@@ -40,5 +40,6 @@
 # Internal changes
 
 ## Evaluation data model:
+- New model `ems.grade_evaluation` (a group's evaluation of one round), with its subjects and board minute hanging from it, created for the existing data by a migration.
 - `ems.grade_session` is renamed to `ems.grade_subject` (a subject's part of a group's evaluation) and its wizards to `ems.grade_evaluation_*`, with a migration that keeps every grade, message and task.
 

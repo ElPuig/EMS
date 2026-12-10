@@ -417,7 +417,7 @@ registry.category("web_tour.tours").add("ems_convalidation_grade_matrix", {
 // ...and in the tutor's per-student view.
 registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation(),
         {
@@ -440,7 +440,7 @@ registry.category("web_tour.tours").add("ems_convalidation_grade_matrix_without_
 
 registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix_without_grade", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation(),
         gradelessCvStep(".o_grade_tutor"),

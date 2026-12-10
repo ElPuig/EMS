@@ -6,7 +6,7 @@ from odoo.addons.ems.models.grades.grade_evaluation_wizard import _usage_lines
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
 
-from .common import create_head_of_studies_branch, create_level_study, create_role_user, mock_outgoing_email, next_student_id
+from .common import write_grade_analysis, create_head_of_studies_branch, create_level_study, create_role_user, mock_outgoing_email, next_student_id
 
 # A claims period still ahead: publishing refuses an ended one (issue #916).
 CLAIMS = {'claim_date_from': date.today() + timedelta(days=30), 'claim_date_to': date.today() + timedelta(days=35)}
@@ -530,23 +530,71 @@ class TestGradeSubject(TransactionCase):
         session.fill_students()
         return session
 
-    def test_evaluations_one_row_per_group_and_round(self):
-        other_user, other_employee = self._make_teacher('test_eval_other', 'Teacher Other')
+    def _evaluations(self, user, group=None):
+        return self.env['ems.grade_evaluation'].with_user(user).search([('group_id', '=', (group or self.group).id)])
+
+    def test_evaluations_one_per_group_and_round(self):
+        """Issue #958: the subjects of a group and round hang from one evaluation, in the state of the
+        one furthest behind; it goes with its last subject."""
+        _other_user, other_employee = self._make_teacher('test_eval_rows', 'Teacher Rows')
         mine = self._new_session()
         theirs = self._second_subject_session(other_employee)
-        admin_rows = self.env['ems.grade_subject'].get_evaluations()
-        row = [row for row in admin_rows if row['group_id'] == self.group.id and row['round'] == '1']
-        self.assertEqual(len(row), 1)
-        self.assertEqual(set(row[0]['grade_subject_ids']), {mine.id, theirs.id})
+        evaluation = mine.evaluation_id
+        self.assertEqual((evaluation.group_id, evaluation.round, evaluation.state), (self.group, '1', 'open'))
+        self.assertEqual(evaluation.grade_subject_ids, mine | theirs)
+        mine.state = 'board'
+        self.assertEqual(evaluation.state, 'open')
+        theirs.state = 'board'
+        self.assertEqual(evaluation.state, 'board')
+        (mine | theirs).unlink()
+        self.assertFalse(evaluation.exists())
 
-    def test_evaluations_open_shows_a_teacher_only_their_sessions(self):
-        other_user, other_employee = self._make_teacher('test_eval_open', 'Teacher Open')
-        mine = self._new_session()
-        self._second_subject_session(other_employee)
-        rows = self.env['ems.grade_subject'].with_user(self.teacher_user).get_evaluations()
-        row = [row for row in rows if row['group_id'] == self.group.id]
-        self.assertEqual(len(row), 1)
-        self.assertEqual(row[0]['grade_subject_ids'], [mine.id])
+    def _readiness(self, session):
+        self.env.invalidate_all()
+        return session.evaluation_id.board_readiness
+
+    def test_ready_for_the_board(self):
+        """Issue #958: analysis written, and the grades the round asks for."""
+        session = self._new_session()
+        session.fill_students()
+        self.assertEqual(self._readiness(session), 'no')
+        write_grade_analysis(session)
+        self.assertEqual(self._readiness(session), 'no')  # no grade yet
+        session.grade_outcome_line_ids[0].write({'score': 6, 'is_scored': True})
+        self.assertEqual(self._readiness(session), 'yes')  # one grade is enough in the 1st round
+        self.assertIn(session.evaluation_id, self.env['ems.grade_evaluation'].search([('board_readiness', '=', 'yes')]))
+        session.state = 'board'
+        self.assertFalse(self._readiness(session))
+
+    def test_ready_for_the_board_by_round(self):
+        third = self._new_session(grade_round='3')
+        third.fill_students()
+        write_grade_analysis(third)
+        third.grade_outcome_line_ids[0].write({'score': 6, 'is_scored': True})
+        self.assertEqual(self._readiness(third), 'no')  # every outcome of every student
+        third.grade_outcome_line_ids.filtered(lambda line: not line.is_scored).write({'score': 5, 'is_scored': True})
+        self.assertEqual(self._readiness(third), 'yes')
+        resit = self._new_session(grade_round='4')
+        resit.fill_students()
+        write_grade_analysis(resit)
+        self.assertEqual(self._readiness(resit), 'yes')  # nobody may sit
+
+    def test_ready_for_the_board_needs_a_grade_of_this_round(self):
+        first = self._new_session()
+        first.fill_students()
+        first.grade_outcome_line_ids[0].write({'score': 6, 'is_scored': True})
+        second = self._new_session(grade_round='2')
+        second.fill_students()
+        write_grade_analysis(second)
+        self.assertEqual(self._readiness(second), 'no')  # only what the 1st round carried over
+        second.grade_outcome_line_ids.filtered(lambda line: not line.is_scored)[0].write({'score': 7, 'is_scored': True})
+        self.assertEqual(self._readiness(second), 'yes')
+
+    def test_evaluations_open_are_seen_by_whoever_has_a_subject(self):
+        stranger_user, _stranger = self._make_teacher('test_eval_open', 'Teacher Open')
+        self._new_session()
+        self.assertEqual(len(self._evaluations(self.teacher_user)), 1)
+        self.assertFalse(self._evaluations(stranger_user))
 
     def test_teacher_reads_the_whole_board_but_cannot_write_it(self):
         other_user, other_employee = self._make_teacher('test_eval_board', 'Teacher Board')
@@ -565,7 +613,7 @@ class TestGradeSubject(TransactionCase):
         other_user, other_employee = self._make_teacher('test_view_other', 'Teacher View')
         mine = self._new_session()
         theirs = self._second_subject_session(other_employee)
-        View = self.env['ems.grade_subject'].with_user(self.teacher_user)
+        View = self.env['ems.grade_evaluation'].with_user(self.teacher_user)
         view = View.get_evaluation_view(self.group.id, '1')
         self.assertEqual((view['mode'], view['readonly'], [s['id'] for s in view['sessions']]), ('subjects', False, [mine.id]))
         (mine | theirs).write({'state': 'board'})
@@ -575,11 +623,11 @@ class TestGradeSubject(TransactionCase):
         self.assertEqual({s['id'] for s in view['sessions']}, {mine.id, theirs.id})
         tutor_user, tutor_employee = self._make_teacher('test_view_tutor', 'Tutor View')
         self.group.tutor_id = tutor_employee
-        view = self.env['ems.grade_subject'].with_user(tutor_user).get_evaluation_view(self.group.id, '1')
+        view = self.env['ems.grade_evaluation'].with_user(tutor_user).get_evaluation_view(self.group.id, '1')
         self.assertEqual((view['mode'], view['readonly']), ('students', False))
 
     def _view_lines(self, user, grade_round="1"):
-        view = self.env['ems.grade_subject'].with_user(user).get_evaluation_view(self.group.id, grade_round)
+        view = self.env['ems.grade_evaluation'].with_user(user).get_evaluation_view(self.group.id, grade_round)
         return view, self.env['ems.grade_subject_line'].with_user(user).search(view['lines_domain'])
 
     def test_evaluation_view_lines_of_whoever_is_above_the_tutor(self):
@@ -636,25 +684,23 @@ class TestGradeSubject(TransactionCase):
         self.student2.main_group_id = other_group
         session = self._new_session()
         session.fill_students()
-        Session = self.env['ems.grade_subject']
-        row = [row for row in Session.with_user(tutor_user).get_evaluations() if row['group_id'] == other_group.id]
-        self.assertEqual([(r['round'], r['state']) for r in row], [('1', 'open')])
-        view = Session.with_user(tutor_user).get_evaluation_view(other_group.id, '1')
+        evaluation = self._evaluations(tutor_user, other_group)
+        self.assertEqual((evaluation.round, evaluation.state, evaluation.grade_subject_ids), ('1', 'open', self.env['ems.grade_subject']))
+        view = self.env['ems.grade_evaluation'].with_user(tutor_user).get_evaluation_view(other_group.id, '1')
         self.assertEqual((view['mode'], view['readonly'], view['sessions']), ('students', False, []))
         lines = self.env['ems.grade_subject_line'].with_user(tutor_user).search(view['lines_domain'])
         self.assertEqual(lines.student_id, self.student2)
         # The teacher who grades the student does not get a second line for it...
-        rows = Session.with_user(self.teacher_user).get_evaluations()
-        self.assertNotIn(other_group.id, [r['group_id'] for r in rows])
+        self.assertFalse(self._evaluations(self.teacher_user, other_group))
         # ...and whoever teaches that group reads its board.
         reader_user, reader = self._make_teacher('test_nosession_reader', 'Teacher No Session')
         self.env['ems.teaching'].create({'teacher_id': reader.id, 'group_id': other_group.id, 'subject_id': self.subject.id})
         session.state = 'board'
-        view = Session.with_user(reader_user).get_evaluation_view(other_group.id, '1')
+        view = self.env['ems.grade_evaluation'].with_user(reader_user).get_evaluation_view(other_group.id, '1')
         self.assertTrue(view['readonly'])
         lines = self.env['ems.grade_subject_line'].with_user(reader_user).search(view['lines_domain'])
         self.assertEqual(lines.student_id, self.student2)
-        self.assertIn(other_group.id, [r['group_id'] for r in Session.with_user(reader_user).get_evaluations()])
+        self.assertTrue(self._evaluations(reader_user, other_group))
 
     def test_tutor_keeps_what_another_group_has_closed(self):
         """Issue #958: a repeater's tutor keeps seeing, read only, the modules the other group has
@@ -674,7 +720,7 @@ class TestGradeSubject(TransactionCase):
         own.fill_students()
         own.state = 'board'
         first_year.state = 'ready'
-        view = self.env['ems.grade_subject'].with_user(tutor_user).get_evaluation_view(other_group.id, '1')
+        view = self.env['ems.grade_evaluation'].with_user(tutor_user).get_evaluation_view(other_group.id, '1')
         self.assertEqual((view['readonly'], view['editable_states']), (False, ['open', 'board']))
         lines = self.env['ems.grade_subject_line'].with_user(tutor_user).search(view['lines_domain'])
         self.assertEqual(lines, first_year.grade_subject_line_ids | own.grade_subject_line_ids)
@@ -697,7 +743,7 @@ class TestGradeSubject(TransactionCase):
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id,
         }).fill_students()
         first_year.state = 'ready'
-        view = self.env['ems.grade_subject'].with_user(head_user).get_evaluation_view(other_group.id, '1')
+        view = self.env['ems.grade_evaluation'].with_user(head_user).get_evaluation_view(other_group.id, '1')
         self.assertEqual((view['state'], view['readonly'], view['editable_states']), ('open', False, ['ready']))
 
     def test_teacher_of_another_group_does_not_read_the_board(self):

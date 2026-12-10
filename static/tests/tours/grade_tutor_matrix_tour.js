@@ -13,7 +13,7 @@ import {
 // time (paginated), aggregating every subject the tutor's group has an open grade session for.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation(),
         {
@@ -92,14 +92,14 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
 // pending grades, without asking.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_group_switch", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        { trigger: ".o_grade_evaluations_row:contains('TGTM1A')", content: "The first group", run: "click" },
+        { trigger: ".o_data_row:contains('TGTM1A') td[name='group_id']", content: "The first group", run: "click" },
         { trigger: ".o_grade_tutor_name:contains('Alpha')", content: "Its first student" },
         editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
         { trigger: ".o_grade_autosave:not([data-state='idle'])", content: "A grade is pending" },
         { trigger: ".o_grade_evaluation_back", content: "Back to the list without applying", run: "click" },
-        { trigger: "body:not(:has(.modal)) .o_grade_evaluations_row:contains('TGTM1B')", content: "No dialog: open the other group", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_data_row:contains('TGTM1B') td[name='group_id']", content: "No dialog: open the other group", run: "click" },
         { trigger: ".o_grade_tutor_name:contains('Gamma')", content: "The other group's student" },
     ],
 });
@@ -107,7 +107,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_group_switch", {
 // Issue #958: the orientative outcomes are ticked from the subject's row, for the whole group.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_orientative", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation(),
         editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
@@ -122,7 +122,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_orientative", {
 
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_typed_while_saving", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation(),
         ...typedWhileSavingSteps(
@@ -134,7 +134,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_typed_while_savi
 // Issue #958: a module another group has already closed stays in sight, read only.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_closed_elsewhere", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation("TGTM1A"),
         { trigger: ".o_grade_tutor tbody tr.o_grade_tutor_row_closed:contains('Zzz closed elsewhere')", content: "Shown as closed" },
@@ -158,7 +158,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_closed_elsewhere
 // written below the grid and applied with the grades.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation(),
         {
@@ -241,7 +241,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments",
 // and finishes the session.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation(),
         { trigger: ".o_ems_board_stepper .o_ems_board_start", content: "Start the session", run: "click" },
@@ -278,7 +278,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", 
 // Issue #949: the 3rd evaluation reads the grades again and proposes the enrollment from this view.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_decision_round", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation(),
         { trigger: ".o_grade_tutor_board select[name='decision']", content: "Repeats", run: "select repeat" },
@@ -295,7 +295,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_decision_round",
 const tutorCell = (col) => `.o_grade_tutor tbody tr:first-child td:nth-child(${col})`;
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_keyboard", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         openEvaluation(),
         {

@@ -4,16 +4,14 @@
         <!-- "Grades" groups the grade-session menus inside "Planning and Grading". -->
         <menuitem name="Grades" sequence="1" id="menu_grades" parent="menu_planning"/>
 
-        <!-- The only entry to the grades, for every role (issue #958): one line per evaluation (group and
-             round), grouped by its number. Opening one shows what its state and the user's role ask for
-             (client action ems.grade_evaluation, no menu of its own). A client action because no model
-             has one record per evaluation: ems.grade_subject has one per subject. -->
-        <record model="ir.actions.client" id="action_grade_evaluations">
+        <record model="ir.actions.act_window" id="action_grade_evaluation_list">
             <field name="name">Evaluation</field>
-            <field name="tag">ems.grade_evaluations</field>
+            <field name="res_model">ems.grade_evaluation</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'search_default_group_by_round': 1}</field>
         </record>
 
-        <menuitem name="Evaluation" sequence="1" id="menu_grade_evaluations" parent="menu_grades" action="action_grade_evaluations"/>
+        <menuitem name="Evaluation" sequence="1" id="menu_grade_evaluations" parent="menu_grades" action="action_grade_evaluation_list"/>
 
         <!-- Container for the session management wizards (defined in wizard.xml): the Head of
              Studies and the administrator (issue #878). -->

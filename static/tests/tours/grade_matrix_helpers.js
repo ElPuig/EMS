@@ -77,10 +77,16 @@ export function clickGradeMatrixCell(selector) {
 // Issue #958: the grades have one entry, a line per evaluation (group and round). The steps that open
 // one subject's session form from it: the evaluation, then (where the students' view is the default,
 // from the board on) the "By subject" tab, then the subject in the pager. A null round takes any.
+// The rows are told apart by the round's name, which for the second sitting (round "4") is translated.
+function roundLabels(round) {
+    const names = round === "4" ? ["Second sitting", "Segona", "Segunda"] : round ? [round] : [];
+    return names.length ? names.map((name) => `:has(td[name='round']:contains('${name}'))`) : [""];
+}
+
 export function openEvaluationSubject(group, subject, round = "1") {
     return [
         {
-            trigger: `.o_grade_evaluations_row${round ? `[data-round='${round}']` : ""}${group ? `:contains('${group}')` : ""}`,
+            trigger: roundLabels(round).map((label) => `.o_data_row${group ? `:contains('${group}')` : ""}${label}` + " td[name='group_id']").join(", "),
             content: `Open the evaluation of ${group}`,
             run: "click",
         },
@@ -118,7 +124,7 @@ export function openEvaluationSubject(group, subject, round = "1") {
 // the tutors, or the subjects' one while it is open.
 export function openEvaluation(group = "") {
     return {
-        trigger: group ? `.o_grade_evaluations_row:contains('${group}')` : ".o_grade_evaluations_row",
+        trigger: group ? `.o_data_row:contains('${group}') td[name='group_id']` : ".o_data_row td[name='group_id']",
         content: "Open the evaluation from the list",
         run: "click",
     };

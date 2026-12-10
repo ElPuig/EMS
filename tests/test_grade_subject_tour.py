@@ -28,7 +28,7 @@ class TestGradeSubjectTour(HttpCase):
         # The Head of Studies creates the sessions (issue #878), the least-privileged role allowed.
         create_role_user(self, 'head_of_studies', 'tour_hos_grade_subject')
 
-        self.start_tour("/odoo/action-ems.action_grade_evaluations", "ems_grade_subject_ui", login="tour_hos_grade_subject")
+        self.start_tour("/odoo/action-ems.action_grade_evaluation_list", "ems_grade_subject_ui", login="tour_hos_grade_subject")
 
         Session = self.env['ems.grade_subject']
         self.assertEqual(Session.search_count([('group_id', '=', group.id)]), 1)

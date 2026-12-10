@@ -7,9 +7,9 @@ import { registry } from "@web/core/registry";
 // The full creation logic is covered by the backend TransactionCase tests.
 registry.category("web_tour.tours").add("ems_grade_subject_ui", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        { trigger: ".o_grade_evaluations_round", content: "The evaluation list loaded" },
+        { trigger: ".o_group_header", content: "The evaluation list loaded" },
         {
             trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
             content: "Open the Grades menu",
@@ -97,7 +97,7 @@ registry.category("web_tour.tours").add("ems_grade_subject_ui", {
             content: "The group left out is reported",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_grade_evaluations_round",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_group_header",
             content: "Back at the evaluation list, reloaded",
         },
     ],

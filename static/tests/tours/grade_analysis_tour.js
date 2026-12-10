@@ -50,7 +50,7 @@ registry.category("web_tour.tours").add("ems_grade_analysis_teacher", {
             content: "The analysis is asked for on leaving, once grades have been saved",
         },
         { trigger: ".modal footer button.btn-secondary", content: "Later", run: "click" },
-        { trigger: "body:not(:has(.modal)) .o_grade_evaluations", content: "Left" },
+        { trigger: "body:not(:has(.modal)) .o_list_view", content: "Left" },
         ...openEvaluationSubject("", "", null),
         { trigger: `body:not(:has(.modal)) ${NOTICE} button`, content: "Write it now", run: "click" },
         {
@@ -99,7 +99,7 @@ registry.category("web_tour.tours").add("ems_grade_analysis_state_wizard", {
         { trigger: "div[name='analysis_warning']", content: "What is missing is listed" },
         { trigger: "div[name='analysis_warning'] [name='skip_analysis'] input", content: "Move on anyway", run: "click" },
         { trigger: "button[name='action_apply_state']", content: "Apply", run: "click" },
-        { trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_grade_evaluations", content: "Applied" },
+        { trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view", content: "Applied" },
     ],
 });
 

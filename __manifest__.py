@@ -254,6 +254,7 @@
             'views/planning_grading/planning/form.xml',
             'views/planning_grading/planning/menu.xml',
             'views/planning_grading/grading/form.xml',
+            'views/planning_grading/grading/evaluation.xml',
             'views/planning_grading/grading/menu.xml',
             'views/planning_grading/grading/wizard.xml',
             'views/planning_grading/grading/claim.xml',

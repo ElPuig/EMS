@@ -87,6 +87,36 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!-- ems.grade_evaluation (issue #958): an evaluation is seen by whoever sees something of it, the
+         same rules as its subjects'. Nobody but the system writes it. -->
+    <record id="rule_grade_evaluation_admin" model="ir.rule">
+        <field name="name">Evaluation: all data</field>
+        <field name="model_id" ref="ems.model_ems_grade_evaluation"/>
+        <field name="groups" eval="[(4, ref('ems.group_academic_admin')), (4, ref('ems.group_head_of_studies')), (4, ref('ems.group_student_data_reader'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_grade_evaluation_teacher_own" model="ir.rule">
+        <field name="name">Evaluation: with a subject of theirs</field>
+        <field name="model_id" ref="ems.model_ems_grade_evaluation"/>
+        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+        <field name="domain_force">[('grade_subject_ids', 'any', ['|', ('create_uid', '=', user.id), ('teaching_user_ids', '=', user.id)])]</field>
+    </record>
+
+    <record id="rule_grade_evaluation_tutor" model="ir.rule">
+        <field name="name">Evaluation: of the groups they tutor</field>
+        <field name="model_id" ref="ems.model_ems_grade_evaluation"/>
+        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+        <field name="domain_force">[('group_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_evaluation_group_teacher_board" model="ir.rule">
+        <field name="name">Evaluation: the group's teachers, from the board on</field>
+        <field name="model_id" ref="ems.model_ems_grade_evaluation"/>
+        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+        <field name="domain_force">['&amp;', ('group_id.teaching_user_ids', '=', user.id), '|', ('grade_subject_ids', 'any', [('state', '!=', 'open')]), '&amp;', ('grade_subject_ids', '=', False), ('state', '!=', 'open')]</field>
+    </record>
+
     <!-- ems.grade_outcome_line -->
     <record id="rule_grade_outcome_line_admin" model="ir.rule">
         <field name="name">Grade outcome line: all data</field>

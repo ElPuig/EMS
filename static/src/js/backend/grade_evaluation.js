@@ -38,7 +38,7 @@ export class GradeEvaluation extends Component {
         // is saved however the user leaves (the way back, a menu).
         useSetupAction({ beforeLeave: () => this.leaveGuard.check?.() });
         onWillStart(async () => {
-            this.state.view = await this.orm.call("ems.grade_subject", "get_evaluation_view", [this.groupId, this.round]);
+            this.state.view = await this.orm.call("ems.grade_evaluation", "get_evaluation_view", [this.groupId, this.round]);
             this.state.tab = this.state.view ? this.state.view.mode : null;
         });
     }
@@ -149,9 +149,13 @@ export class GradeEvaluation extends Component {
         }
     }
 
-    // The action's own leave checks save (or ask about) what is pending.
+    // Back to the list as it was left (its filters and groups); the action's own leave checks save
+    // (or ask about) what is pending.
     back() {
-        return this.action.doAction("ems.action_grade_evaluations", { clearBreadcrumbs: true });
+        const crumbs = this.env.config.breadcrumbs || [];
+        return crumbs.length > 1
+            ? this.action.restore(crumbs[crumbs.length - 2].jsId)
+            : this.action.doAction("ems.action_grade_evaluation_list", { clearBreadcrumbs: true });
     }
 
     onSelect(ev) {

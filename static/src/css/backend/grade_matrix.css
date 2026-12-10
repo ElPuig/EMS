@@ -345,23 +345,6 @@
     padding: 6px 14px;
 }
 
-/* The list of evaluations, as wide as any Odoo list: white, the group's column fixed so that the
-   states of every round line up. */
-.o_grade_evaluations {
-    height: 100%;
-    overflow-y: auto;
-    background-color: var(--o-view-background-color, #ffffff);
-}
-
-.o_grade_evaluations_search {
-    max-width: 420px;
-}
-
-.o_grade_evaluations_table td:first-child {
-    width: 30%;
-    min-width: 220px;
-}
-
 /* ── Tutor view (client action) ──────────────────────────────────────────── */
 
 /* The tutor view fills the action area and scrolls vertically as a whole (pager, grid and the board's

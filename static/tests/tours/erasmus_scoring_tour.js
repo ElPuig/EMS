@@ -62,6 +62,18 @@ registry.category("web_tour.tours").add("ems_erasmus_scoring", {
             },
         },
         {
+            // Issue #968: the record average is pending, so it is empty too (not "0.00").
+            // An empty field has no size, so the step anchors on the tab's average group.
+            trigger: ".o_form_view .o_inner_group:has(.o_field_widget[name='grade_average_certificate'])",
+            content: "The pending record average is empty",
+            run() {
+                const text = this.anchor.querySelector(".o_field_widget[name='grade_average']").textContent.trim();
+                if (text !== "") {
+                    throw new Error(`The pending record average shows "${text}"`);
+                }
+            },
+        },
+        {
             trigger: ".o_form_view .o_field_widget[name='grade_average_certificate'] input",
             content: "Enter the certificate average",
             run: "edit 7.5",
@@ -99,6 +111,20 @@ registry.category("web_tour.tours").add("ems_erasmus_scoring", {
         {
             trigger: ".o_form_view .o_field_widget[name='interview_ids'] .o_data_row td[name='evaluator_id']",
             content: "The assigned evaluator is listed",
+        },
+        {
+            // Issue #968: an interview still to score shows no parts (not 0 and 0).
+            trigger: ".o_form_view .o_field_widget[name='interview_ids'] .o_data_row td[name='english_score']",
+            content: "The parts of an interview still to score are empty",
+            run() {
+                const row = this.anchor.closest(".o_data_row");
+                for (const name of ["general_score", "english_score"]) {
+                    const text = row.querySelector(`td[name='${name}']`).textContent.trim();
+                    if (text !== "") {
+                        throw new Error(`${name} shows "${text}" before the evaluator submits`);
+                    }
+                }
+            },
         },
     ],
 });

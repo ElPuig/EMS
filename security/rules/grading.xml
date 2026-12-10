@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
+    <!-- ems.grade_spreadsheet_wizard: open to every internal user and holding students' data, so each
+         one only reaches their own (issue #961). Odoo does not limit transient records by itself. -->
+    <record id="rule_grade_spreadsheet_wizard_own" model="ir.rule">
+        <field name="name">Grade spreadsheet: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_spreadsheet_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
     <!-- ems.grade_subject -->
     <record id="rule_grade_subject_admin" model="ir.rule">
         <field name="name">Grade session: all data</field>

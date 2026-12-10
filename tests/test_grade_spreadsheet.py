@@ -4,7 +4,7 @@ from datetime import date
 
 import openpyxl
 
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
 from .common import create_level_study_group, create_role_employee, create_role_user, next_student_id
@@ -65,6 +65,20 @@ class TestGradeSpreadsheet(TransactionCase):
 
     def _make_session(self, round_):
         return make_grade_spreadsheet_session(self, round_)
+
+    def test_nobody_else_reaches_somebody_elses_file(self):
+        """The wizard is open to every internal user and holds students' data: Odoo does not limit
+        transient records to their creator by itself, a record rule does."""
+        self.grade_session.with_user(self.teacher_user).action_upload_grades()
+        wizard = self.env['ems.grade_spreadsheet_wizard'].search(
+            [('grade_subject_id', '=', self.grade_session.id)], order='id desc', limit=1)
+        wizard.with_user(self.teacher_user).write({'file_name': 'mine.xlsx'})
+        other = create_role_user(self, 'secretary', 'tgss_other')
+        self.assertFalse(wizard.with_user(other).search([('id', '=', wizard.id)]))
+        for attempt in (lambda record: record.read(['file']), lambda record: record.write({'file_name': 'theirs.xlsx'})):
+            self.env.invalidate_all()
+            with self.assertRaises(AccessError):
+                attempt(wizard.with_user(other))
 
     # --- helpers -------------------------------------------------------------------------------
 

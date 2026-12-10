@@ -50,7 +50,7 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
     file = fields.Binary(string="File", attachment=False)
     file_name = fields.Char(string="File name")
     summary = fields.Text(string="Summary", readonly=True)
-    issues_html = fields.Html(string="Issues", readonly=True, sanitize=False)
+    issues_html = fields.Html(string="Issues", readonly=True)
     has_changes = fields.Boolean(string="Has changes", readonly=True)
 
     # --- Actions ---------------------------------------------------------------------------------

@@ -89,13 +89,14 @@ flowchart LR
 
 | Role | Download / upload |
 |---|---|
-| Teacher of the session, the group's tutor scope, Head of Studies (ready to publish), administrator | Whenever the session's `can_edit` is true |
+| Teacher of the session (while open), the group's tutor scope (in the board), Head of Studies (ready to publish), administrator | Whenever the session's `can_edit` is true |
 | Anyone else (secretariat, a teacher of another subject) | No: the actions are hidden and refused server-side |
 
 `ir.model.access`: every internal user (`base.group_user`), read/write/create (no unlink: transient records are
 vacuumed). The gate is the session's `can_edit`, re-checked by every action, not a group: whoever the session lets
-edit (its teacher, whatever their role) can use the file too. Transient records are only readable by their
-creator, which also guards the `/web/content` download.
+edit (its teacher, whatever their role) can use the file too. Odoo does not limit transient records to their
+creator by itself, so the record rule `rule_grade_spreadsheet_wizard_own` does: each user only reaches their own
+records, which also guards the `/web/content` download.
 
 ## Why not a built-in mechanism
 

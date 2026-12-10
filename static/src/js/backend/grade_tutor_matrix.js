@@ -31,7 +31,7 @@ const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropou
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
     static components = { Dropdown };
-    static props = { groupId: Number, groupName: String, round: String, linesDomain: Array, editableStates: Array, readonly: Boolean, board: Object, saveStatus: Object, setApi: Function, studentId: { type: Number, optional: true } };
+    static props = { groupId: Number, round: String, linesDomain: Array, editableStates: Array, readonly: Boolean, board: Object, saveStatus: Object, setApi: Function, studentId: { type: Number, optional: true } };
 
     setup() {
         this.orm = useService("orm");
@@ -430,7 +430,6 @@ export class GradeTutorMatrix extends Component {
 
     // ── Board steps (issue #949) ─────────────────────────────────────────────
 
-    // every one has been.
     // The bar that shows it belongs to the parent: writing there before this view is mounted would make
     // the parent render again and build the view anew, endlessly.
     _publishMinute(minute) {
@@ -440,6 +439,8 @@ export class GradeTutorMatrix extends Component {
         }
     }
 
+    // The student on screen counts as seen while the session is held: it cannot be finished before
+    // every one has been.
     async _markSeen() {
         const board = this.currentStudent?.board;
         const minute = this.board.minute;

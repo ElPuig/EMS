@@ -979,6 +979,18 @@ class TestGradeSubject(TransactionCase):
         wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set((self.group | other).ids)])
         self.assertEqual(wizard.line_ids.mapped('action'), ['2', '2'])
 
+    def test_bulk_creation_leaves_each_group_its_evaluation_with_its_subjects(self):
+        other = self._second_group()
+        self._study_wizard(self._head_of_studies()).action_create_sessions()
+
+        for group in self.group | other:
+            subjects = self._sessions_of(group)
+            evaluation = self.env['ems.grade_evaluation'].search([('group_id', '=', group.id), ('round', '=', '1')])
+            self.assertEqual(len(evaluation), 1)
+            self.assertEqual(evaluation.state, 'open')
+            self.assertTrue(subjects)
+            self.assertEqual(evaluation.grade_subject_ids, subjects)
+
     def test_wizard_proposal_leaves_out_the_groups_already_done(self):
         hos = self._head_of_studies()
         other = self._second_group()

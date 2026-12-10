@@ -282,8 +282,7 @@ class EmsEnrollment(models.Model):
 
     @api.model
     def _ems_sync_grade_subject_remove(self, student_id, group_id, subject_id):
-        # A sibling enrollment of the same group still covering the student keeps the lines - see
-        # plans/grade_subject_remove_missing_still_enrolled_guard.md.
+        # A sibling enrollment of the same group still covering the student keeps the lines.
         if self._ems_still_enrolled(student_id, subject_id, [group_id]):
             return
         sessions = self.env['ems.grade_subject'].sudo().search([

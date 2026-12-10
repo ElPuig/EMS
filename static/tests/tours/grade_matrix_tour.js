@@ -38,7 +38,7 @@ const gridEntrySteps = () => [
     editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "8"),
     {
         trigger: ".o_grade_autosave[data-state='saved']",
-        content: "Apply changes is enabled now that the buffer is dirty",
+        content: "The grade is saved on its own",
     },
     {
         trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('8')",
@@ -297,7 +297,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         },
         {
             trigger: ".o_grade_autosave[data-state='saved']",
-            content: "Apply changes",
+            content: "The grades are saved on their own",
         },
         stat("failed", "internal", "2 \\(50%\\)"),
         stat("evaluated", "internal", "4 \\(100%\\)"),

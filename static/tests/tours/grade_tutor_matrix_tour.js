@@ -35,11 +35,11 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
         editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
         {
             trigger: ".o_grade_autosave:not([data-state='idle'])",
-            content: "Apply changes is enabled now that the buffer is dirty",
+            content: "The buffer is dirty: the automatic save is pending",
         },
         {
             trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)",
-            content: "Page to the second student without applying",
+            content: "Page to the second student without waiting for the save",
             run: "click",
         },
         {

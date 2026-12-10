@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data noupdate="0">
-        <!-- Issue #878 - sent by ems.grade_session._ems_announce_publication() when the Head of
+        <!-- Issue #878 - sent by ems.grade_subject._ems_announce_publication() when the Head of
              Studies publishes a round's grades and ticks "Announce the publication": one email per
              student and round, to the student and whoever is kept informed about them. The object
              is the student; the round and the claims period come in the context, already in the

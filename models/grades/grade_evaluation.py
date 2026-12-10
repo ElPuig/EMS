@@ -7,6 +7,9 @@ from odoo import api, fields, models, _
 from ..shared import base
 from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
 
+# Context key for a sudo bulk operation that calls _ems_sync() itself once it is done.
+DEFER_SYNC = "ems_defer_evaluation_sync"
+
 
 class EmsGradeEvaluation(models.Model):
     """A group's evaluation of one round (issue #958): its subjects (ems.grade_subject) and its board
@@ -139,9 +142,12 @@ class EmsGradeEvaluation(models.Model):
         """Creates, updates and removes the evaluations of these rounds. There is one for every group
         with subjects in the round and one for every group whose own students are graded elsewhere
         (its board is still theirs); its state is that of what is furthest behind. Links the subjects
-        and the current board minutes to theirs."""
+        and the current board minutes to theirs.
+
+        A bulk creation of sessions (sudo) defers it and syncs once at the end: after every session
+        and its lines it was a fifth of the time of creating the whole centre's evaluations."""
         rounds = list(set(filter(None, rounds)))
-        if not rounds:
+        if not rounds or (self.env.su and self.env.context.get(DEFER_SYNC)):
             return
         Subject = self.env["ems.grade_subject"].sudo()
         subjects = Subject.search([("round", "in", rounds)])

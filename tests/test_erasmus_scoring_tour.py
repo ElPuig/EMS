@@ -49,7 +49,7 @@ class TestErasmusScoringTour(HttpCase):
         """Issue #945: from the call's Actions, by the Erasmus team; a grade entered after closing
         counts."""
         self.env['ems.grade_subject_line'].create({
-            'grade_session_id': self.env['ems.grade_session'].create({
+            'grade_subject_id': self.env['ems.grade_subject'].create({
                 'group_id': self.student.main_group_id.id, 'round': '1', 'subject_id': self.env['ems.subject'].create({
                     'code': 'TERRCA', 'acronym': 'TRC', 'name': 'Erasmus Recompute Subject', 'internal_hours': 60,
                     'study_ids': [(4, self.student.main_group_id.study_id.id)]}).id}).id,

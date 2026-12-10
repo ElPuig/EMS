@@ -3,6 +3,7 @@
 from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError
 from .grade_analysis import SKIP_ANALYSIS
+from .grade_evaluation import DEFER_SYNC
 from .grade_subject import SECOND_SITTING, STATE_ORDER, grade_round_selection, grade_state_selection
 
 class EmsGradeScopeMixin(models.AbstractModel):
@@ -137,7 +138,7 @@ class EmsGradeEvaluationWizard(models.TransientModel):
 
         # sudo: the Head of Studies manages the sessions but has no rights on the grade lines
         # fill_students() creates (checked just above).
-        session_model = self.env["ems.grade_subject"].sudo()
+        session_model = self.env["ems.grade_subject"].sudo().with_context(**{DEFER_SYNC: True})
         created = session_model
         data = lines._group_data(lines.group_id)
         for line in lines:
@@ -164,6 +165,8 @@ class EmsGradeEvaluationWizard(models.TransientModel):
                     session.unlink()
                     continue
                 created += session
+
+        self.env["ems.grade_evaluation"]._ems_sync(lines.mapped("action"))
 
         if not created:
             raise UserError(_("No grade sessions were created: the chosen groups have no students enrolled, or no student has anything to be evaluated on."))

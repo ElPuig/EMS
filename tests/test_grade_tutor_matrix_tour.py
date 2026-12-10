@@ -3,7 +3,8 @@ from datetime import date
 from odoo.tests.common import HttpCase, tagged
 
 from .common import (create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
-                     next_student_id, write_grade_analysis)
+                     next_student_id, write_grade_analysis, start_board
+)
 
 
 @tagged('post_install', '-at_install')
@@ -76,11 +77,14 @@ class TestGradeTutorMatrixTour(HttpCase):
             cls, cls.tutor_user, name='Grade Tutor Matrix Tour Tutor')
         cls.group.tutor_id = cls.tutor_employee
 
-    def _to_board(self, sessions=None):
-        """The students' view is only edited from the board on (issue #973)."""
+    def _to_board(self, sessions=None, start=True):
+        """The students' view is only edited from the board on (issue #973), once its session is
+        started."""
         sessions = sessions or self.grade_subject
         write_grade_analysis(sessions)
         sessions.sudo().write({'state': 'board'})
+        if start:
+            start_board(sessions)
 
     def test_grade_tutor_matrix_entry_tour(self):
         self._to_board()
@@ -173,6 +177,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         write_grade_analysis(self.grade_subject)
         self.grade_subject.sudo().write({'round': '2'})
         self.grade_subject.sudo().write({'state': 'board'})
+        start_board(self.grade_subject)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '2')])
         self.assertEqual(len(minute), 1)
         self.start_tour("/odoo", "ems_grade_tutor_matrix_board_comments", login="test_tutor_grade_tutor_matrix_tour")
@@ -194,7 +199,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         self._board_session("test_chief_grade_tutor_matrix_tour")
 
     def _board_session(self, login):
-        self._to_board()
+        self._to_board(start=False)
         minute = self.grade_subject._ems_board_minutes()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_board_session", login=login)
         self.assertEqual((self.grade_subject.state, minute.state), ('ready', 'to_approve'))
@@ -206,4 +211,5 @@ class TestGradeTutorMatrixTour(HttpCase):
         write_grade_analysis(self.grade_subject)
         self.grade_subject.sudo().write({'round': '3'})
         self.grade_subject.sudo().write({'state': 'board'})
+        start_board(self.grade_subject)
         self.start_tour("/odoo", "ems_grade_tutor_matrix_decision_round", login="test_tutor_grade_tutor_matrix_tour")

@@ -1,7 +1,7 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_employee, create_role_user
+from .common import create_role_employee, create_role_user, start_board
 from .test_grade_claim import build_claim_fixture
 
 TEXTS = {'analysis_results': 'Half passed', 'analysis_improvements': 'More practice', 'analysis_planning': 'Complete'}
@@ -77,6 +77,10 @@ class TestGradeAnalysis(TransactionCase):
                 self._as(user).write({'analysis_results': 'No'})
         # Issue #951: in the board only the tutor's chain writes it.
         self.session.state = 'board'
+        # The tutor's chain too waits for the board's session to start.
+        with self.assertRaisesRegex(UserError, 'has not been started'):
+            self._as(self.tutor_user).write({'analysis_results': 'Not yet'})
+        start_board(self.session)
         self.assertFalse(self._as(self.teacher_user).can_edit_analysis)
         with self.assertRaises(UserError):
             self._as(self.teacher_user).write({'analysis_results': 'Written in the board'})
@@ -111,6 +115,7 @@ class TestGradeAnalysis(TransactionCase):
         self.env['ems.teaching'].create(tutor_teaches)
         self.session.invalidate_recordset()
         self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        start_board(self.session)
         self.assertEqual(self._send_tasks().user_id, self.teacher_user)
         self.assertEqual(self._tasks().user_id, self.tutor_user, "A tutor who teaches it writes it")
         self._as(self.hos_user).write({'state': 'open'})

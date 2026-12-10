@@ -118,10 +118,13 @@ class EmsGradeSubject(models.Model):
         # send their texts to (issue #951). The administrator always.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
+        # Nothing is written in a board before its session is started.
+        unstarted = self.filtered(lambda session: session.state == "board")._ems_unstarted()
         for session in self:
             session.can_edit_analysis = is_admin or (session.state not in ("ready", "final") and (
                 (session.state != "board" and user in session.sudo().teaching_user_ids)
-                or (session.state != "open" and base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id))))
+                or (session.state != "open" and base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)
+                    and not (session.state == "board" and (session.group_id.id, session.round) in unstarted))))
 
     def ems_analysis_conflict(self, loaded, values):
         """The message to show instead of saving `values` over what somebody else wrote since the
@@ -184,6 +187,9 @@ class EmsGradeSubject(models.Model):
     def write(self, vals):
         analysis = set(ANALYSIS_FIELDS) & set(vals)
         if analysis and not self.env.su and not all(session.can_edit_analysis for session in self):
+            if any(session.state == "board" and base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)
+                   for session in self.filtered(lambda session: not session.can_edit_analysis)):
+                raise UserError(self.env["ems.minute"]._ems_board_not_started_message())
             raise UserError(_("The evaluation analysis is written by the subject's teachers and, once the evaluation has left open, by the group's tutor, until it is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."))
         result = super().write(vals)
         if analysis or "state" in vals:

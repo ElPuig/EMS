@@ -162,11 +162,20 @@ export class GradeEvaluation extends Component {
     }
 
     async reloadBoard() {
+        // Starting or finishing the session changes who may write: the students' view is then
+        // mounted again (its t-key), reading everything anew.
+        const view = await this.orm.call("ems.grade_evaluation", "get_screen", [this.evaluationId]);
+        const changed = this.editKey(view) !== this.editKey(this.state.view);
+        this.state.view = view;
         if (!this.showsGroup) {
-            return this.students.reload?.();
+            return changed ? undefined : this.students.reload?.();
         }
         await this.leaveGuard.reload?.();
         this.board.minute = await this.orm.call("ems.minute", "ems_board_step_data", [[this.board.minute.id]]);
+    }
+
+    editKey(view) {
+        return `${view.students_readonly} ${view.editable_states.join()}`;
     }
 
     async setMode(mode) {

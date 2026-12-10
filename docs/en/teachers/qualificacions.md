@@ -263,7 +263,7 @@ Each evaluation (a group and a round) has a **state** that determines who can ed
 | State | Who can edit |
 |-------|--------------|
 | **Open** | Only the teachers of the subject enter and modify grades. The tutor looks at all of them but edits only those of the subjects they teach. |
-| **Board** | Only the **tutor** (and the administration) can edit; teachers see the students' view, read only. |
+| **Board** | Only the **tutor** (and the administration) can edit, the tutor from the moment they start the board's session; teachers see the students' view, read only. |
 | **Ready to publish** | Neither teachers nor the tutor can change anything (grades, comments or analysis); only the Head of Studies, the Director and the administrator correct grades. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
 | **Finalised** | Only the **administration**. |

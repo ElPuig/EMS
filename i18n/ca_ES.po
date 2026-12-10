@@ -61261,3 +61261,25 @@ msgstr "«%(value)s» no és una nota vàlida (un nombre del 0 al 10)."
 #: model:ir.ui.menu,name:ems.menu_grade_evaluations
 msgid "Evaluation list"
 msgstr "Llistat d'avaluacions"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+msgid "Read only until the session starts"
+msgstr "Només lectura fins que comenci la sessió"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_content_locked
+msgid "Board not started"
+msgstr "Junta no iniciada"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__board_content_locked
+msgid "An evaluation board's session has not been started: its minute and its evaluation are read only. The call can still be prepared, and the administrator is never stopped."
+msgstr "La sessió de la junta d'avaluació no s'ha iniciat: l'acta i l'avaluació són de només lectura. La convocatòria es pot preparar, i l'administrador no queda mai bloquejat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
+msgstr "La sessió de la junta no s'ha iniciat: fins llavors l'avaluació és de només lectura. Inicia-la des de la pantalla d'avaluació."

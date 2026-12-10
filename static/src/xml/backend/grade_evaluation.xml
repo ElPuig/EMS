@@ -68,7 +68,7 @@
                         </div>
                     </t>
                     <t t-elif="state.tab === 'students'">
-                        <GradeTutorMatrix groupId="state.view.group_id" round="state.view.round"
+                        <GradeTutorMatrix t-key="editKey(state.view)" groupId="state.view.group_id" round="state.view.round"
                                           linesDomain="state.view.lines_domain" editableStates="state.view.editable_states" readonly="state.view.students_readonly" studentId="board.studentId"
                                           board="board" saveStatus="saveStatus" setApi="(api) => this.setStudentsApi(api)"/>
                     </t>

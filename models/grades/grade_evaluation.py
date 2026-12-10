@@ -116,7 +116,8 @@ class EmsGradeEvaluation(models.Model):
         is_tutor = base.EmsBase.user_acts_as_tutor(self, group.tutor_id)
         manages = Subject._ems_user_manages_sessions()
         is_admin = self.env.user.has_group("ems.group_academic_admin")
-        tutor_edits = is_tutor and state == "board"
+        tutor_edits = (is_tutor and state == "board"
+                       and (group_id, grade_round) not in self.env["ems.minute"]._ems_unstarted_boards([group_id], [grade_round]))
         # Whoever manages evaluations also corrects, from the students' view, what is ready to publish
         # of a student whose other subjects are elsewhere (a repeater), whatever this group's own state.
         students_readonly = not (is_admin or tutor_edits

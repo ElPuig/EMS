@@ -1115,6 +1115,12 @@ def write_grade_analysis(sessions):
         'analysis_results', 'analysis_improvements', 'analysis_planning', 'analysis_harmonization')})
 
 
+def start_board(sessions):
+    """Start the board session of these sessions' evaluations: until then the board is read only."""
+    sessions.sudo()._ems_board_minutes([('state', '=', 'draft')]).action_start_meeting()
+    sessions.env.invalidate_all()
+
+
 def previous_course(env, course):
     """The course before `course`, created when the database has none (a clean install)."""
     return env['ems.course'].search([('start', '<', course.start)], order='start desc', limit=1) \

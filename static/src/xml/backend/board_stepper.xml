@@ -5,7 +5,8 @@
             <button t-if="canStart" type="button" class="btn btn-primary o_ems_board_start" t-on-click="() => this.start()">
                 <i class="fa fa-play me-1"/>Start the session
             </button>
-            <span t-elif="props.minute.state === 'meeting'" class="o_ems_board_started">
+            <span t-if="canStart" class="o_ems_board_readonly text-muted">Read only until the session starts</span>
+            <span t-if="props.minute.state === 'meeting'" class="o_ems_board_started">
                 <i class="fa fa-check me-1"/>Session started
             </span>
             <div class="btn-group" role="group">

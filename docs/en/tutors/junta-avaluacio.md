@@ -86,7 +86,7 @@ The grid works like a spreadsheet, the same as the teachers' view:
 
 In the image, **(1)** shows a cell selected for editing.
 
-> **Who can edit during the board:** when the round is in the **Board** state, **only the tutor** can modify the grades (so can their chiefs if the tutor is away, see [If the tutor is away](#if-the-tutor-is-away), and the administration); teachers can only view. This is the moment to review and close each student's grades subject by subject. You can edit the grades of the students you tutor in every subject shown, also those taught in another group.
+> **Who can edit during the board:** when the round is in the **Board** state and its session has been started (see the board's steps below), **only the tutor** can modify the grades (so can their chiefs if the tutor is away, see [If the tutor is away](#if-the-tutor-is-away), and the administration); teachers can only view. This is the moment to review and close each student's grades subject by subject. You can edit the grades of the students you tutor in every subject shown, also those taught in another group.
 
 At the end of the board, **Finish the session** (see [The steps of the board](#the-steps-of-the-board)) moves the evaluation to **Ready to publish**: from then on you can no longer change grades, comments or the comment for the family. Ask the Head of Studies for any correction.
 
@@ -116,7 +116,7 @@ When the evaluation reaches the **Evaluation board**, the **Data for the evaluat
 
 These data save on their own, like the grades. If somebody changed them in the minute while you had them open, you are warned as with the grades.
 
-> You can edit them while the minute is not approved. Once the minute is approved, the block is read-only. Before the evaluation reaches the board, instead of the block you see the notice **"The student's board data (outcomes summary, job, decision and comments) can be filled in here once the evaluation reaches the board."**
+> You can edit them from the moment you start the session, while the minute is not approved. Once the minute is approved, the block is read-only. Before the evaluation reaches the board, instead of the block you see the notice **"The student's board data (outcomes summary, job, decision and comments) can be filled in here once the evaluation reaches the board."**
 
 ---
 
@@ -132,9 +132,11 @@ To mark a learning outcome as **orientative** (for the whole group), press **✱
 
 Once the group has its board minute, the bar at the top has the steps of the session, the same in both views.
 
+![Before the session starts: the board is read only](../../assets/tutors/JuntaAvaluacio-tutors-05a.png)
+
 ![The steps of the board](../../assets/tutors/JuntaAvaluacio-tutors-05.png)
 
-1. **Start the session**: the board starts now and the minute opens for writing. You can prepare each student's data before.
+1. **Start the session**: the board starts now and the minute opens for writing. **Until you start it, the board is read only**: no grades, comments, students' or group's data, nor the evaluation analysis can be written. The call (date, place and guests) can be prepared.
 2. **By student**: one student at a time. Each student shown while the session is started counts as **seen** (**Students seen**).
 3. **Whole group**: the part of the minute about the group (attendance, agreements, difficulties, statistics, analyses and annexes), on the same screen. Changes are saved when you switch views.
 4. **Finish the session**: the evaluation moves to **Ready to publish** and the draft of the minute is emailed to everybody convened. From then on you can no longer change grades or the comment for the families.

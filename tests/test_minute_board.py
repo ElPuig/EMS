@@ -6,7 +6,7 @@ from unittest.mock import patch
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_employee, create_role_user, next_student_id, write_grade_analysis
+from .common import create_role_employee, create_role_user, next_student_id, write_grade_analysis, start_board
 from .test_grade_claim import build_claim_fixture
 
 
@@ -23,6 +23,7 @@ class TestMinuteBoard(TransactionCase):
 
     def _to_board(self):
         self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
+        start_board(self.grade_subject)
         return self.Minute.search([('type_id', '=', self.board_type.id), ('group_id', '=', self.group.id),
                                    ('grade_round', '=', '1')])
 
@@ -263,7 +264,8 @@ class TestMinuteBoard(TransactionCase):
 
     def test_board_minute_is_moved_by_its_evaluation_only(self):
         """Issue #958: what the evaluation does for it, only the administrator does by hand."""
-        minute = self._to_board()
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
+        minute = self.grade_subject._ems_board_minutes()
         self.env.invalidate_all()
         for user in (self.tutor_user, self.head_of_studies):
             mine = minute.with_user(user)
@@ -297,6 +299,7 @@ class TestMinuteBoard(TransactionCase):
         """Issue #958: an evaluation may go in the very request that linked the minute to it."""
         write_grade_analysis(self.grade_subject)
         self.grade_subject.sudo().write({'state': 'board'})
+        start_board(self.grade_subject)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
         self.grade_subject.sudo().write({'state': 'open'})
         self.grade_subject.sudo().write({'round': '3'})
@@ -437,6 +440,7 @@ class TestMinuteBoardDecisions(TransactionCase):
 
     def _minute(self, session):
         session.with_user(self.head_of_studies).write({'state': 'board'})
+        start_board(session)
         return self.env['ems.minute'].search([('type_id', '=', self.board_type.id), ('group_id', '=', self.group.id),
                                               ('grade_round', '=', session.round)])
 
@@ -511,6 +515,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.assertFalse(session.grade_subject_line_ids)
         # Nobody left to sit it: the second sitting's board does not list the student.
         session.with_user(self.head_of_studies).write({'state': 'board'})
+        start_board(session)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '4')])
         self.assertFalse(minute.board_student_ids)
 

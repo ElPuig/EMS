@@ -86,7 +86,7 @@ La graella funciona com un full de càlcul, igual que la vista de professors:
 
 A la imatge, **(1)** mostra una cel·la seleccionada per editar.
 
-> **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació**, **només el tutor** pot modificar les notes (també ho poden fer, si el tutor falta, els seus caps: vegeu [Si el tutor falta](#si-el-tutor-falta), i l'administració); el professorat només consulta. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
+> **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació** i s'ha iniciat la sessió (vegeu [Els passos de la junta](#els-passos-de-la-junta)), **només el tutor** pot modificar les notes (també ho poden fer, si el tutor falta, els seus caps: vegeu [Si el tutor falta](#si-el-tutor-falta), i l'administració); el professorat només consulta. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
 
 En acabar la junta, **Finalitza la sessió** (vegeu [Els passos de la junta](#els-passos-de-la-junta)) passa l'avaluació a **A punt per publicar**: a partir d'aquí ja no pots canviar notes, comentaris ni el comentari per a les famílies. Si cal una correcció, demana-la al cap d'estudis.
 
@@ -116,7 +116,7 @@ Quan l'avaluació arriba a la **Junta d'avaluació**, sota les assignatures de l
 
 Aquestes dades es desen soles, com les notes. Si algú les ha canviat a l'acta mentre les tenies obertes, se t'avisa igual que amb les notes.
 
-> Les pots editar mentre l'acta no estigui aprovada. Si l'acta ja està aprovada, el bloc es mostra només per llegir. Abans que l'avaluació arribi a la junta, en lloc del bloc veus l'avís **«Les dades de la junta de l'alumne (resum de RA, feina, decisió i comentaris) es podran omplir aquí quan l'avaluació arribi a la junta.»**
+> Les pots editar des que inicies la sessió i mentre l'acta no estigui aprovada. Si l'acta ja està aprovada, el bloc es mostra només per llegir. Abans que l'avaluació arribi a la junta, en lloc del bloc veus l'avís **«Les dades de la junta de l'alumne (resum de RA, feina, decisió i comentaris) es podran omplir aquí quan l'avaluació arribi a la junta.»**
 
 ---
 
@@ -132,9 +132,11 @@ Per marcar un resultat d'aprenentatge com a **orientatiu** (per a tot el grup), 
 
 Quan el grup té l'acta de la junta, la barra de dalt té els passos de la sessió, iguals en les dues vistes.
 
+![Abans d'iniciar la sessió: la junta és de només lectura](../../assets/tutors/JuntaAvaluacio-tutors-05a.png)
+
 ![Els passos de la junta](../../assets/tutors/JuntaAvaluacio-tutors-05.png)
 
-1. **Inicia la sessió**: la junta comença en aquell moment i l'acta s'obre per escriure-hi. Abans pots anar preparant les dades de cada alumne.
+1. **Inicia la sessió**: la junta comença en aquell moment i l'acta s'obre per escriure-hi. **Fins que no la inicies, la junta és de només lectura**: no es poden posar notes, comentaris, dades de l'alumnat ni del grup, ni l'anàlisi de l'avaluació. La convocatòria (data, lloc i persones convidades) sí que es pot preparar.
 2. **Per estudiant**: alumne per alumne. Cada alumne que es mostra amb la sessió iniciada queda **vist** (compta a **Alumnes vistos**).
 3. **Tot el grup**: la part de l'acta que és del grup (assistència, acords, dificultats, dades estadístiques, anàlisis i annexos), a la mateixa pantalla. Els canvis es desen en canviar de vista.
 4. **Finalitza la sessió**: l'avaluació passa a **A punt per publicar** i l'esborrany de l'acta s'envia a tothom qui estava convocat. A partir d'aquí ja no pots canviar notes ni el comentari per a les famílies.

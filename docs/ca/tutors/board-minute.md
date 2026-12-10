@@ -36,6 +36,8 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 
 ## Completar-la
 
+Primer **inicia la sessió** des d'[Avaluació](junta-avaluacio.md#els-passos-de-la-junta): fins llavors l'acta és de només lectura (només se'n pot preparar la convocatòria).
+
 1. A **Dificultats del grup**, escriu per a cada àrea les **Proves** que l'han detectada i els **Objectius de l'equip docent**, i tria el **Resultat o diagnòstic del grup** (M: malament, R: regular, B: bé, MB: molt bé) i la **Prioritat**.
 
    ![Les dificultats del grup a l'acta](../../assets/tutors/acta-junta-01-dificultats.png)

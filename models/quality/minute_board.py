@@ -15,6 +15,10 @@ WRITE_TASK = "ems.mail_activity_board_minute_write"
 ABSENCE_THRESHOLD = 0.25
 UNJUSTIFIED_THRESHOLD = 0.05
 FINAL_ROUND = SECOND_SITTING
+# The minute's own fields that hold what the board says (not what its call says).
+BOARD_CONTENT_FIELDS = {"board_difficulty_ids", "board_student_ids", "board_withdrawals", "board_absence_count",
+                        "board_unjustified_count", "section_value_ids", "agreement_ids", "agreement_review_ids",
+                        "pending_topic_ids", "previous_approved", "previous_approval_notes"}
 # What the board decides for each student (issue #881). The 1st, 2nd and 3rd evaluations are the
 # continuous evaluation (the course's first sitting) and the last round is the second sitting, which
 # only the students with something pending reach. The 2nd evaluation forecasts; the 3rd evaluation
@@ -61,6 +65,7 @@ class EmsMinuteBoardDifficulty(models.Model):
     team's objectives and their priority."""
     _name = "ems.minute.board.difficulty"
     _inherit = "ems.minute.line.mixin"
+    _ems_board_content = True
     _description = "Group difficulty reviewed by an evaluation board."
     _order = "minute_id, area"
 
@@ -82,6 +87,7 @@ class EmsMinuteBoardStudent(models.Model):
     the grades' PDF show once the round's grades are published."""
     _name = "ems.minute.board.student"
     _inherit = "ems.minute.line.mixin"
+    _ems_board_content = True
     _description = "Student reviewed by an evaluation board."
     _order = "minute_id, student_lastname, student_id"
 
@@ -144,14 +150,16 @@ class EmsMinuteBoardStudent(models.Model):
             line.can_propose_enrollment = centre_wide or base.EmsBase.user_acts_as_tutor(self, line.student_id.tutor_id)
             line.can_open_enrollment = line.enrollment_order_id.id in readable
 
-    @api.depends("minute_id.state", "minute_id.can_edit_board", "minute_id.board_family_comment_frozen")
+    @api.depends("minute_id.state", "minute_id.can_edit_board", "minute_id.board_content_locked",
+                 "minute_id.board_family_comment_frozen")
     @api.depends_context("uid")
     def _compute_can_edit_line(self):
-        """Whoever writes the minute, until it is approved; the comment for the family not while the
-        evaluation is ready to publish (issue #921). Batched by the minute's own computes."""
+        """Whoever writes the minute, from the start of its session until it is approved; the comment
+        for the family not while the evaluation is ready to publish (issue #921). Batched by the
+        minute's own computes."""
         for line in self:
             minute = line.minute_id
-            line.can_edit_line = minute.state != "approved" and minute.can_edit_board
+            line.can_edit_line = minute.state != "approved" and minute.can_edit_board and not minute.board_content_locked
             line.can_edit_family_comment = line.can_edit_line and not minute.board_family_comment_frozen
 
     @api.depends("minute_id.grade_round", "minute_id.group_id")
@@ -366,6 +374,38 @@ class EmsMinute(models.Model):
             minute.board_outcomes_evaluated = evaluated
             minute.board_outcomes_passed_rate = passed / evaluated if evaluated else 0.0
 
+    # --- nothing is written before the session starts ------------------------------------------------
+
+    board_content_locked = fields.Boolean(
+        string="Board not started", compute="_compute_board_content_locked",
+        help="An evaluation board's session has not been started: its minute and its evaluation are read only. "
+             "The call can still be prepared, and the administrator is never stopped.")
+
+    @api.depends("state", "grade_round", "course_id")
+    @api.depends_context("uid")
+    def _compute_board_content_locked(self):
+        admin = self.env.user.has_group("ems.group_academic_admin")
+        for minute in self:
+            minute.board_content_locked = bool(
+                not admin and minute.state == "draft" and minute.grade_round and minute.board_is_current)
+
+    @api.model
+    def _ems_board_not_started_message(self):
+        return _("The board's session has not been started: until then its evaluation is read only. Start it from the "
+                 "evaluation screen.")
+
+    def _ems_check_board_started(self):
+        if not self.env.su and any(self.mapped("board_content_locked")):
+            raise UserError(self._ems_board_not_started_message())
+
+    @api.model
+    def _ems_unstarted_boards(self, group_ids, rounds):
+        """{(group id, round)} of the current course's boards among these whose session has not been
+        started. One search. sudo: whoever grades need not read the minute."""
+        return {(minute.group_id.id, minute.grade_round) for minute in self.sudo().search([
+            ("group_id", "in", group_ids), ("grade_round", "in", rounds), ("state", "=", "draft"),
+            ("board_is_current", "=", True)])}
+
     @api.depends("state", "redactor_employee_id", "approver_employee_id")
     @api.depends_context("uid")
     def _compute_can_edit_board(self):
@@ -507,6 +547,7 @@ class EmsMinute(models.Model):
         can change during the board). Two searches for the whole minute. Only whoever writes the
         minute, even when no count changes."""
         self.check_access("write")
+        self._ems_check_board_started()
         # An earlier course's minute keeps its figures: today's grades are another course's.
         for minute in self.filtered("board_is_current"):
             if not minute.board_student_ids or not minute.grade_round:
@@ -581,6 +622,8 @@ class EmsMinute(models.Model):
                                         done=minute.state in ("to_approve", "approved"))
 
     def write(self, vals):
+        if BOARD_CONTENT_FIELDS & set(vals):
+            self._ems_check_board_started()
         boards = self.filtered("grade_round") if vals.get("start_datetime") and "course_id" not in vals else self.browse()
         if boards:
             # The date would move the minute to the calendar's course (issue #947): it keeps its own.

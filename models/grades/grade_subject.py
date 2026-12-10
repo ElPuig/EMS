@@ -143,16 +143,20 @@ class EmsGradeSubject(models.Model):
         # secretariat, the Head of Studies outside "ready") must not be offered a grid it cannot save.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
+        # Nothing is written in a board before its session is started.
+        unstarted = self.sudo().filtered(lambda session: session.state == "board")._ems_unstarted()
         manages = self._ems_user_manages_sessions()
         for session in self:
-            is_tutor = base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)
+            # sudo: the tutor of a repeater edits their grades in a session of a group they cannot read.
+            record = session.sudo()
+            is_tutor = base.EmsBase.user_acts_as_tutor(self, record.group_id.tutor_id)
             if is_admin:
                 session.can_edit = True
-            elif session.state == "open":
-                session.can_edit = session.create_uid == user or user in session.teaching_user_ids
-            elif session.state == "board":
-                session.can_edit = is_tutor
-            elif session.state == "ready":
+            elif record.state == "open":
+                session.can_edit = record.create_uid == user or user in record.teaching_user_ids
+            elif record.state == "board":
+                session.can_edit = is_tutor and (record.group_id.id, record.round) not in unstarted
+            elif record.state == "ready":
                 session.can_edit = manages
             else:
                 session.can_edit = False
@@ -200,27 +204,45 @@ class EmsGradeSubject(models.Model):
         for session in self:
             if session.can_edit:
                 continue
-            if (student and session.state in ("open", "board")
+            if (student and session.sudo().state in ("open", "board")
                     and base.EmsBase.user_acts_as_tutor(self, student.tutor_id)
                     and session._ems_at_board_for(student)):
                 continue
-            if session.state == "final":
+            if session.sudo().state == "final":
                 raise UserError(_("This evaluation session is final; only administrators can edit the grades."))
-            if session.state == "ready":
+            if session.sudo().state == "ready":
                 raise self._ems_ready_error()
-            if session.state == "published":
+            if session.sudo().state == "published":
                 raise UserError(_("The grades of this evaluation session are published; only administrators can edit them."))
-            if session.state == "open":
+            # At the board, but its session (the group's, or the student's own) is not started yet.
+            at_board = session.sudo().state == "board" or (student and session._ems_student_at_board(student))
+            if at_board and base.EmsBase.user_acts_as_tutor(
+                    self, student.tutor_id if student else session.sudo().group_id.tutor_id):
+                raise UserError(self.env["ems.minute"]._ems_board_not_started_message())
+            if session.sudo().state == "open":
                 raise UserError(_("While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."))
             raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))
 
-    def _ems_at_board_for(self, student):
+    def _ems_unstarted(self):
+        """{(group id, round)} of these sessions whose board session is not started."""
+        return self.env["ems.minute"]._ems_unstarted_boards(self.group_id.ids, self.mapped("round")) if self else set()
+
+    def _ems_student_at_board(self, student):
         """Whether the student is at the board in this round: this session is, or the evaluation of
         the group that tutors them (a module taken with another group)."""
         self.ensure_one()
-        return self.state == "board" or bool(self.env["ems.grade_evaluation"].sudo().search_count([
-            ("group_id", "=", student.sudo().tutorship_group_id.id), ("round", "=", self.round),
+        return self.sudo().state == "board" or bool(self.env["ems.grade_evaluation"].sudo().search_count([
+            ("group_id", "=", student.sudo().tutorship_group_id.id), ("round", "=", self.sudo().round),
             ("state", "=", "board")], limit=1))
+
+    def _ems_at_board_for(self, student):
+        """Whether the student is at a board already started in this round, so their tutor may edit."""
+        self.ensure_one()
+        if not self._ems_student_at_board(student):
+            return False
+        group = student.sudo().tutorship_group_id
+        grade_round = self.sudo().round
+        return (group.id, grade_round) not in self.env["ems.minute"]._ems_unstarted_boards(group.ids, [grade_round])
 
     @api.depends("group_id", "subject_id", "round")
     def _compute_display_name(self):

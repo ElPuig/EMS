@@ -36,6 +36,8 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 
 ## Completing it
 
+First **start the session** from [Evaluation](junta-avaluacio.md): until then the minute is read only (only its call can be prepared).
+
 1. In **Group difficulties**, write for each area the **Tests** that detected it and the **Teaching team's objectives**, and choose the **Group result or diagnosis** (P: poor, F: fair, G: good, VG: very good) and the **Priority**.
 
    ![The group's difficulties in the minute](../../assets/tutors/acta-junta-01-dificultats.png)

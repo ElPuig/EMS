@@ -6,7 +6,7 @@ from odoo.addons.ems.models.grades.grade_evaluation_wizard import _usage_lines
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
 
-from .common import write_grade_analysis, create_head_of_studies_branch, create_level_study, create_role_user, mock_outgoing_email, next_student_id
+from .common import write_grade_analysis, create_head_of_studies_branch, create_level_study, create_role_user, mock_outgoing_email, next_student_id, start_board
 
 # A claims period still ahead: publishing refuses an ended one (issue #916).
 CLAIMS = {'claim_date_from': date.today() + timedelta(days=30), 'claim_date_to': date.today() + timedelta(days=35)}
@@ -483,6 +483,7 @@ class TestGradeSubject(TransactionCase):
         with self.assertRaisesRegex(UserError, 'only the teachers of the subject'):
             line.with_user(tutor_user).with_context(lang='en_US').write({'score': 5, 'is_scored': True})
         session.state = 'board'
+        start_board(session)
         line.with_user(tutor_user).write({'score': 5, 'is_scored': True})
         self.assertEqual(line.score, 5)
 
@@ -504,6 +505,10 @@ class TestGradeSubject(TransactionCase):
         with self.assertRaises(UserError):
             line.with_user(tutor_user).write({'score': 5, 'is_scored': True})
         own.state = 'board'
+        with self.assertRaisesRegex(UserError, 'has not been started'):
+            line.with_user(tutor_user).with_context(lang='en_US').write({'score': 5, 'is_scored': True})
+        start_board(own)
+        # With nothing cached (start_board empties it), as in a request of its own.
         line.with_user(tutor_user).write({'score': 5, 'is_scored': True})
         self.assertEqual(line.score, 5)
 
@@ -701,6 +706,7 @@ class TestGradeSubject(TransactionCase):
         theirs.teacher_id = other_employee
         self.env.invalidate_all()
         (mine | theirs).write({'state': 'board'})
+        start_board(mine | theirs)
         self.env['ems.teaching'].create({'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         view = View.get_evaluation_view(self.group.id, '1')
         self.assertEqual((view['mode'], view['readonly'], view['state']), ('students', True, 'board'))
@@ -813,6 +819,7 @@ class TestGradeSubject(TransactionCase):
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         own.fill_students()
         own.state = 'board'
+        start_board(own)
         first_year.state = 'ready'
         view = self.env['ems.grade_evaluation'].with_user(tutor_user).get_evaluation_view(other_group.id, '1')
         self.assertEqual((view['readonly'], view['editable_states']), (False, ['open', 'board']))

@@ -11,8 +11,10 @@ const DELAY = 1200;
 
 // `save` writes what is pending and leaves `dirty` false when it could; `isTyping` holds the save
 // back while a grade is still being typed.
-export function useGradeAutosave({ dirty, save, isTyping }) {
-    const status = useState({ value: "idle" }); // idle, pending, saving, saved, failed
+// `status`: the caller's own { value }, when it is shown outside the grid.
+export function useGradeAutosave({ dirty, save, isTyping, status: shared }) {
+    const status = useState(shared || { value: "idle" }); // idle, pending, saving, saved, failed
+    status.value = "idle";
     let timer = null;
     let running = null;
     let changed = false; // something typed since the running save started

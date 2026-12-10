@@ -3,15 +3,6 @@
     <t t-name="ems.GradeTutorMatrix">
         <div class="o_grade_matrix o_grade_tutor" t-ref="root" tabindex="0" t-on-keydown="onRootKeydown">
 
-            <!-- Outside the loading switch: applying reloads the data while one of its steps waits. -->
-            <BoardStepper t-if="data.minute and !state.empty" minute="data.minute" mode="'student'" context="stepContext"
-                          back="props.standalone" save="() => this.saveForStep()" reload="() => this._load()"/>
-            <div t-elif="props.standalone" class="o_ems_board_stepper">
-                <button type="button" class="btn btn-link o_grade_evaluation_back" t-on-click="() => this.back()">
-                    <i class="fa fa-arrow-left me-1"/>Evaluations
-                </button>
-            </div>
-
             <t t-if="state.loading">
                 <div class="o_grade_tutor_center">
                     <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
@@ -26,14 +17,6 @@
                 </div>
             </t>
             <t t-else="">
-                <!-- Toolbar: apply changes -->
-                <div class="o_grade_matrix_toolbar">
-                    <t t-if="!readOnly" t-call="ems.GradeAutosaveStatus"/>
-                    <span class="o_grade_tutor_scope ms-auto">
-                        <span class="fw-bold" t-esc="props.groupName"/>
-                        <span class="ms-2">· <t t-esc="roundLabel()"/></span>
-                    </span>
-                </div>
 
                 <!-- Student pager: ◀ far left, name centered, ▶ far right. -->
                 <div class="o_grade_tutor_pager" t-if="currentStudent">

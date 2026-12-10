@@ -2,11 +2,6 @@
 <templates xml:space="preserve">
     <t t-name="ems.BoardStepper">
         <div class="o_ems_board_stepper">
-            <t t-if="props.back !== false">
-                <button type="button" class="btn btn-link o_grade_evaluation_back" t-on-click="() => this.back()">
-                <i class="fa fa-arrow-left me-1"/>Evaluations
-            </button>
-            </t>
             <button t-if="canStart" type="button" class="btn btn-primary o_ems_board_start" t-on-click="() => this.start()">
                 <i class="fa fa-play me-1"/>Start the session
             </button>
@@ -28,10 +23,5 @@
                 <i class="fa fa-stop me-1"/>Finish the session
             </button>
         </div>
-    </t>
-
-    <t t-name="ems.BoardStepperWidget">
-        <BoardStepper t-if="state.minute" minute="state.minute" mode="'group'" context="context"
-                      save="() => this.save()" reload="() => this.reload()"/>
     </t>
 </templates>

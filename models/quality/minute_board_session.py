@@ -67,6 +67,7 @@ class EmsMinute(models.Model):
             "unseen": unseen.mapped("student_id.name"),
             "id": self.id,
             "state": self.state,
+            "state_label": dict(self._fields["state"]._description_selection(self.env))[self.state],
             "can_edit": self.can_edit_board,
             "sessions_state": self.board_sessions_state,
             "can_force": self._ems_board_user_may_force(),

@@ -509,7 +509,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             '/odoo/action-ems.action_grade_evaluations', '.o_grade_matrix', 'JuntaAvaluacio-tutors-02.png',
             login='doc_shot_tutor', wait_for='.o_grade_evaluations_row',
             click='.o_grade_evaluations_row', wait_after='.o_grade_tutor_scroll tbody tr',
-            marks=[('.o_grade_tutor_scope', '1', 'left'),
+            marks=[('.o_grade_evaluation_title', '1', 'left'),
                    ('.o_grade_tutor_count', '2', 'right'),
                    ('.o_grade_tutor_navbtn:last-of-type', '3', 'left')],
         )

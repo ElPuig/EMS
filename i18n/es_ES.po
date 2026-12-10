@@ -57848,9 +57848,11 @@ msgid "Allowed states"
 msgstr "Estados permitidos"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session__provisional_outcome_ids
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Orientative outcomes"
 msgstr "Resultados de aprendizaje orientativos"
 
@@ -60625,12 +60627,6 @@ msgstr "Foto del borrador de la junta"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
-msgid "Orientative outcomes"
-msgstr "Resultados orientativos"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "For the whole group"
 msgstr "Para todo el grupo"
 
@@ -60675,3 +60671,9 @@ msgstr "Reintentar"
 #: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
 msgid "Changes are saved automatically"
 msgstr "Los cambios se guardan solos"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+msgid "Open the minute"
+msgstr "Abrir el acta"

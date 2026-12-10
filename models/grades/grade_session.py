@@ -170,6 +170,7 @@ class EmsGradeSession(models.Model):
         subjects = sessions.sorted(lambda session: session.subject_id.display_name)
         return {
             "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
+            "round_label": dict(self._fields["round"]._description_selection(self.env))[grade_round],
             "mode": "subjects" if sessions and state == "open" and not is_tutor else "students",
             "readonly": readonly, "lines_domain": lines_domain, "editable_states": editable_states,
             "sessions": [{"id": session.id, "name": session.subject_id.display_name} for session in subjects],

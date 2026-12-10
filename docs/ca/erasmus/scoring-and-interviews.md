@@ -27,7 +27,7 @@ Cada criteri mostra els punts sobre el màxim (*36 / 40*), i la data és a **Pun
 
 > **Consell:** tanca la convocatòria just després de la data de tancament. Si vols que la mitjana compti notes posteriors, recalcula-la abans de la resolució provisional.
 
-Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aquest curs: la seva mitjana és la nota provisional dels resultats d'aprenentatge que ja tenen nota. Si un alumne no té cap resultat d'aprenentatge amb nota, la mitjana queda *pendent* i la sol·licitud no té la puntuació completa. Llavors escriu a **Mitjana del certificat** (pestanya **Baremació**) la mitjana del certificat acadèmic dels estudis anteriors que aporti (article 12 de la convocatòria): compta com a criteri A, i l'EMS registra qui l'ha posada i quan. Si més endavant l'EMS troba una mitjana en recalcular-la, preval la de l'EMS.
+Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aquest curs: la seva mitjana és la nota provisional dels resultats d'aprenentatge que ja tenen nota. Si un alumne no té cap resultat d'aprenentatge amb nota, la mitjana queda *pendent* i la sol·licitud no té la puntuació completa; mentre està pendent, **Mitjana de l'expedient** surt buida. Llavors escriu a **Mitjana del certificat** (pestanya **Baremació**) la mitjana del certificat acadèmic dels estudis anteriors que aporti (article 12 de la convocatòria): compta com a criteri A, i l'EMS registra qui l'ha posada i quan. Si més endavant l'EMS troba una mitjana en recalcular-la, preval la de l'EMS.
 
 ## 2. Omplir els criteris que comprova l'equip
 
@@ -54,6 +54,8 @@ Tots els criteris comencen buits. **Un criteri buit no és mai un zero:** la sol
 3. Fes clic a **Accions > Enviar la convocatòria a l'entrevista**. L'alumne rep un correu amb la data i el lloc. S'ha d'enviar com a mínim 24 hores abans de l'entrevista.
 
 Cada persona avaluadora puntua els 7 criteris de la rúbrica (annex 4) de 0 a 5, amb els descriptors escrits al formulari, i l'envia. La puntuació de l'entrevista és la mitjana de les dues. Si per una causa justificada només l'ha pogut valorar una persona, escriu-ho a **Motiu d'una sola valoració**.
+
+A la llista de la pestanya **Entrevista**, les parts general i d'anglès d'una persona avaluadora surten buides mentre no n'ha enviat la puntuació, i no compten per a la mitjana.
 
 A la convocatòria, el **Termini d'entrevistes/avaluació** fixa fins quan les persones avaluadores poden reobrir i canviar la seva valoració. Després, només l'equip Erasmus pot reobrir una entrevista, des del botó **Entrevistes** de la convocatòria, escrivint una **Nota de rectificació**.
 

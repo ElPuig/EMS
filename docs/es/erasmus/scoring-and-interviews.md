@@ -27,7 +27,7 @@ Cada criterio muestra los puntos sobre el máximo (*36 / 40*), y la fecha está 
 
 > **Consejo:** cierra la convocatoria justo después de la fecha de cierre. Si quieres que la media cuente notas posteriores, recalcúlala antes de la resolución provisional.
 
-Un alumno que se ha incorporado al centro este curso solo tiene los módulos de este curso: su media es la nota provisional de los resultados de aprendizaje que ya tienen nota. Si un alumno no tiene ningún resultado de aprendizaje con nota, la media queda *pendiente* y la solicitud no tiene la puntuación completa. Entonces escribe en **Media del certificado** (pestaña **Baremación**) la media del certificado académico de los estudios anteriores que aporte (artículo 12 de la convocatoria): cuenta como criterio A, y EMS registra quién la ha puesto y cuándo. Si más adelante EMS encuentra una media al recalcularla, prevalece la de EMS.
+Un alumno que se ha incorporado al centro este curso solo tiene los módulos de este curso: su media es la nota provisional de los resultados de aprendizaje que ya tienen nota. Si un alumno no tiene ningún resultado de aprendizaje con nota, la media queda *pendiente* y la solicitud no tiene la puntuación completa; mientras está pendiente, **Nota media del expediente** sale vacía. Entonces escribe en **Media del certificado** (pestaña **Baremación**) la media del certificado académico de los estudios anteriores que aporte (artículo 12 de la convocatoria): cuenta como criterio A, y EMS registra quién la ha puesto y cuándo. Si más adelante EMS encuentra una media al recalcularla, prevalece la de EMS.
 
 ## 2. Rellenar los criterios que comprueba el equipo
 
@@ -54,6 +54,8 @@ Todos los criterios empiezan vacíos. **Un criterio vacío nunca es un cero:** l
 3. Haz clic en **Acciones > Enviar la convocatoria a la entrevista**. El alumno recibe un correo con la fecha y el lugar. Se debe enviar como mínimo 24 horas antes de la entrevista.
 
 Cada persona evaluadora puntúa los 7 criterios de la rúbrica (anexo 4) de 0 a 5, con los descriptores escritos en el formulario, y la envía. La puntuación de la entrevista es la media de las dos. Si por una causa justificada solo la ha podido valorar una persona, escríbelo en **Motivo de una sola valoración**.
+
+En la lista de la pestaña **Entrevista**, las partes general y de inglés de una persona evaluadora salen vacías mientras no ha enviado su puntuación, y no cuentan para la media.
 
 En la convocatoria, el **Plazo de entrevistas/evaluación** fija hasta cuándo las personas evaluadoras pueden reabrir y cambiar su valoración. Después, solo el equipo Erasmus puede reabrir una entrevista, desde el botón **Entrevistas** de la convocatoria, escribiendo una **Nota de rectificación**.
 

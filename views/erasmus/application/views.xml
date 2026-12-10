@@ -214,8 +214,9 @@
                                     <list editable="bottom">
                                         <field name="evaluator_id" options="{'no_create': True}"/>
                                         <field name="state" widget="badge" decoration-success="state == 'submitted'"/>
-                                        <field name="general_score"/>
-                                        <field name="english_score"/>
+                                        <!-- Issue #968: no parts before the evaluator submits, as in the team's list. -->
+                                        <field name="general_score" invisible="state == 'draft'"/>
+                                        <field name="english_score" invisible="state == 'draft'"/>
                                     </list>
                                 </field>
                                 <group>
@@ -301,7 +302,8 @@
                                 </group>
                                 <group>
                                     <group string="A. Record average">
-                                        <field name="grade_average"/>
+                                        <!-- Issue #968: pending (no average yet) is empty, never 0.00; no real average is 0. -->
+                                        <field name="grade_average" widget="ems_blank_zero_float"/>
                                         <field name="score_a_pending" invisible="not score_a_pending"/>
                                         <field name="grade_average_from_ems" invisible="1"/>
                                         <!-- Issue #945, art. 12: no average in EMS, the certificate's. -->

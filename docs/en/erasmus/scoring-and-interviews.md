@@ -27,7 +27,7 @@ Each criterion shows its points over its maximum (*36 / 40*), and the date is un
 
 > **Tip:** close the call right after the closing date. If you want the average to count later grades, recompute it before the provisional resolution.
 
-A student who joined the centre this year only has this year's modules: their average is the provisional grade of the learning outcomes already graded. If a student has no learning outcome graded at all, the average stays *pending* and the application has no complete score. Then enter in **Certificate average** (**Scoring** tab) the average of the academic certificate of their previous studies they bring (article 12 of the call): it counts as criterion A, and EMS records who entered it and when. If EMS later finds an average when it is recomputed, the one in EMS prevails.
+A student who joined the centre this year only has this year's modules: their average is the provisional grade of the learning outcomes already graded. If a student has no learning outcome graded at all, the average stays *pending* and the application has no complete score; while pending, **Record average** shows empty. Then enter in **Certificate average** (**Scoring** tab) the average of the academic certificate of their previous studies they bring (article 12 of the call): it counts as criterion A, and EMS records who entered it and when. If EMS later finds an average when it is recomputed, the one in EMS prevails.
 
 ## 2. Fill in the criteria checked by the team
 
@@ -54,6 +54,8 @@ Every criterion starts empty. **An empty criterion is never zero:** the applicat
 3. Click **Actions > Send interview call**. The student receives an email with the date and place. It must be sent at least 24 hours before the interview.
 
 Each evaluator scores the 7 criteria of the rubric (annex 4) from 0 to 5, with the descriptors written on the form, and submits. The interview score is the average of both evaluators. If only one evaluator could score it for a justified reason, write it in **Reason for a single evaluation**.
+
+In the **Interview** tab's list, an evaluator's general and English parts show empty until they submit their score, and do not count for the mean.
 
 On the call, the **Interview/evaluation deadline** sets until when the evaluators can reopen and change their own evaluation. After it, only the Erasmus team can reopen an interview, from the **Interviews** button of the call, writing a **Rectification note**.
 

@@ -69,7 +69,7 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 2. **Revisa els documents** de cada sol·licitud: ✓ *Vàlid* o ✗ *Cal corregir*, amb un comentari. El filtre *Per revisar* et mostra les pendents.
 3. **Demana l'esmena** (Accions) a qui ha de corregir alguna cosa. L'alumne rep un correu amb la llista i el termini d'esmena.
 4. Quan l'alumne torna a enviar la sol·licitud, reps una tasca: revisa els fitxers nous.
-5. **Admet** o **Exclou** cada sol·licitud. Per admetre-la, els requisits han de complir-se i tots els documents obligatoris han de ser vàlids. En passar el termini d'esmena, **exclou** (escrivint-ne el motiu) qui no ha corregit: és a *Esmena requerida*.
+5. **Admet** o **Exclou** cada sol·licitud. Per admetre-la, tots els documents obligatoris han de ser vàlids (els requisits, els comprova EMS). En passar el termini d'esmena, **exclou** (escrivint-ne el motiu) qui no ha corregit: és a *Esmena requerida*.
 6. **Llista d'admesos:** quan totes estan admeses o excloses, prepara-la i publica-la (pestanya **Resolucions**).
 7. **Criteris de l'equip:** a la pestanya **Baremació** de cada admesa, omple **Certificat de llengua**, **Menys oportunitats acreditades** i **Primera mobilitat**. Un criteri buit deixa la sol·licitud fora de la classificació.
 8. **Entrevistes:** programa-les i envia les convocatòries (com a mínim 24 hores abans). Vegeu [Organitzar les entrevistes amb dues persones](#organitzar-les-entrevistes-amb-dues-persones).

@@ -168,8 +168,8 @@ stateDiagram-v2
   for every member of the Erasmus team (`_ems_ask_review`, `call._ems_erasmus_team()`: the
   `ems.group_erasmus` internal users), so it shows in their daily pending-tasks digest; admitting,
   excluding or asking for corrections again marks it done.
-- **Admit** needs the requirements met, every required document *Valid* and, in a students' call,
-  no conduct block (below). A line is never *Valid* without a file (`_ems_has_files()`: one of the
+- **Admit** needs an applicant who still meets the call's requirements (`_ems_still_eligible()`,
+  below), every required document *Valid* and, in a students' call, no conduct block (below). A line is never *Valid* without a file (`_ems_has_files()`: one of the
   participant's, or of the team for a document the team provides), from the button or from the
   list's own field (`write()` in `document_review.py`). Admitting a staff application whose employee
   file has no DNI/NIE nor passport (`_ems_identity_document()`) still admits it, but warns the team
@@ -230,9 +230,14 @@ A document whose own `confidential` field is set (`ems.erasmus.application.docum
 
 ## Admission checks
 
-**Requirements** (enrolled in a modality's level, no previous Erasmus+ internship in this cycle,
-family authorization if minor): recorded by the Erasmus team, with result (*Pending*, *Met*,
-*Not met*), author and date stamped by `write()`.
+**Requirements** are never ticked by hand (issue #974). EMS already enforces them when the
+application is created: only the portal creates one (`_ems_portal_get_or_create`), and only for a
+call in `res.partner._ems_erasmus_calls()` (a student of one of its modalities' levels; in a staff
+call, art. 6: `_ems_staff_can_apply`). Admitting re-checks it (`_ems_still_eligible()`: an active
+partner, a modality for their current level, or the staff rule on the application's employee), so
+whoever left the centre or changed level since is not admitted, and the blocker says why. A
+previous Erasmus+ mobility rules nobody out: it only scores (criterion E, `first_mobility`). A minor
+needs no family authorization to apply.
 
 **Conduct** (students' call, art. 6), never recorded by hand: EMS has no register of
 disciplinary sanctions, only the conduct warnings (`ems.strike`), and the coexistence team reviews
@@ -888,7 +893,7 @@ what differs:
 | Who sees the call on the portal | A student whose main group's level is in a modality | An internal user with an employee file (`res.partner._ems_erasmus_employee`) |
 | Modality | Computed from the level when applying; required to publish | Not needed to publish (the places may change), but publishing without places warns the team (`action_publish()` returns a notification); required before preparing the provisional resolution; the team assigns each selected person's project and period |
 | Documents | Configured per call; a new call brings the five of art. 8 (`_ems_student_documents`, on create) | Only the optional language certificates (`_ems_staff_documents`, on create and on the `audience` onchange); the plan is written in the form (`PLAN_FIELDS`) |
-| Admission checks | Requirements; a serious conduct record this course is pointed out, the team may exclude | Requirements only |
+| Admission checks | Still a student of one of its levels (automatic); a serious conduct record this course is pointed out, the team may exclude | Still meets art. 6 (automatic) |
 | Scoring | Art. 12 (A-F), A and F frozen at closing | Art. 11 of the staff call (1-5): the panel, what the applicant declares (last mobility, seniority, language) and the merits the team records |
 | Ranking | Per modality | One list for the whole call |
 | Places | Per modality | Issue #772: `project_place_ids` (places per project, the team's planning), offered as one pool (`_ems_places()`, the sum); staff only see the total |
@@ -1691,7 +1696,7 @@ flowchart LR
 - **Call:** every button shows a count (`_compute_step_counts`, one `_read_group` per model for the
   whole set, read as superuser: only numbers, each list still applies the reader's rights). *Ranking*
   stays after the definitive resolution.
-- **Application:** requirements, total score and rank on top; the answers and the documents in one
+- **Application:** total score and rank on top; the answers and the documents in one
   *Application* tab (`name='documents'` kept for the tours); the teacher's file as a *Staff record*
   button (`action_open_employee`).
 - **Mobility:** the team's actions pass `ems_mobility_short_name`, so the breadcrumb (a

@@ -101,10 +101,10 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
         application = self.env['ems.erasmus.application'].create({
             'call_id': self.call.id, 'partner_id': self.student.id, 'modality_id': self.call.modality_ids.id,
             'fewer_opportunities_check': 'yes', 'first_mobility': 'yes', 'language_level': 'b2', 'state': 'admitted',
-            'requirements_check': 'met', 'scoring_frozen_date': fields.Datetime.now()})
+            'scoring_frozen_date': fields.Datetime.now()})
         self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '.o_form_sheet',
                       'sollicitud-capcalera.png', login=self.TECHNICIAN,
-                      wait_for='.o_field_widget[name=requirements_check]', max_height=420)
+                      wait_for='.o_field_widget[name=score_total]', max_height=420)
 
     def test_capture_mobility_phases(self):
         """Issue #785 (5.5): the mobility's real phases, here during the stay."""
@@ -154,7 +154,6 @@ class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
             {'declared_never_staff_mobility': True, 'declared_centre_start_date': '2015-09-01', **STAFF_PLAN},
             {self.id_document.id: [('id.pdf', PDF)]})
         application.action_submit()
-        application.requirements_check = 'met'
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         application.action_admit()
         self.staff_call.action_close()
@@ -189,7 +188,6 @@ class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
                            "competència lingüística."},
             {self.id_document.id: [('id.pdf', PDF)]})
         application.action_submit()
-        application.requirements_check = 'met'
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         application.action_admit()
         self.staff_call.action_close()

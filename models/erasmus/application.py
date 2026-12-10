@@ -18,14 +18,12 @@ from .workflow import check_applicant_action, check_kept, check_workflow_create,
 
 # Who reads what only the Erasmus team handles (confidential evidence, the criteria of the score).
 TEAM = 'ems.group_erasmus,ems.group_academic_admin'
-CHECK_STATES = [('pending', "Pending"), ('met', "Met"), ('not_met', "Not met")]
 YES_NO = [('yes', "Yes"), ('no', "No")]
 # Criterion C (art. 12): the highest language certificate.
 LANGUAGE_SCORES = {'none': 0.0, 'b1': 2.5, 'b2': 5.0, 'c1': 7.5, 'c2': 10.0}
 # Values set by hand that keep who set them and when (<field>_user_id, <field>_date).
-STAMPED_FIELDS = ('requirements_check', 'language_level', 'fewer_opportunities_check',
-                  'first_mobility', 'last_staff_mobility', 'seniority', 'merits_checked',
-                  'grade_average_certificate')
+STAMPED_FIELDS = ('language_level', 'fewer_opportunities_check', 'first_mobility', 'last_staff_mobility',
+                  'seniority', 'merits_checked', 'grade_average_certificate')
 # Application states whose data is frozen when the call closes.
 SUBMITTED_STATES = ('submitted', 'subsanation', 'admitted', 'excluded')
 # Application states that compete in the ranking (issue #685): admitted, and the results after it.
@@ -186,12 +184,6 @@ class EmsErasmusApplication(models.Model):
     mobility_ids = fields.One2many(string="Mobility", comodel_name='ems.erasmus.mobility',
                                    inverse_name='application_id')
 
-    requirements_check = fields.Selection(string="Requirements", selection=CHECK_STATES, default='pending',
-                                          required=True, tracking=True, copy=False)
-    requirements_check_note = fields.Text(string="Requirements note", copy=False)
-    requirements_check_user_id = fields.Many2one(string="Requirements checked by", comodel_name='res.users',
-                                                 readonly=True, copy=False)
-    requirements_check_date = fields.Datetime(string="Requirements checked on", readonly=True, copy=False)
     # Students' call art. 6: conduct is read from EMS's own conduct warnings, never checked by hand.
     # They rule nobody out (adriamt, 2026-11-03): the team may exclude the application, with the
     # reason, after hearing the teaching team or the coexistence team; each warning still takes
@@ -624,11 +616,25 @@ class EmsErasmusApplication(models.Model):
         self.ensure_one()
         if self.state != 'submitted':
             return _("The application of %s is not in the right state for this action.", self.partner_id.name)
-        if self.requirements_check != 'met':
-            return _("Every admission check must be met to admit %s.", self.partner_id.name)
+        if not self._ems_still_eligible():
+            return _("%s no longer meets the call's requirements: not a student of one of its levels (a teacher of "
+                     "one of its levels or of the Direction, in a staff call).", self.partner_id.name)
         if self.document_ids.filtered(lambda line: line.is_required and line.review_state != 'valid'):
             return _("Every required document of %s must be valid to admit the application.", self.partner_id.name)
         return ''
+
+    def _ems_still_eligible(self):
+        """Whether the applicant still meets the call's requirements (students' art. 5, staff's
+        art. 6) when admitted. EMS already checked them when the application was created (only the
+        portal creates one, `_ems_portal_get_or_create`), so they are never ticked by hand (issue
+        #974); this only catches whoever left the centre or changed level since. A previous
+        Erasmus+ mobility rules nobody out: it only scores (criterion E, `first_mobility`)."""
+        self.ensure_one()
+        if not self.partner_id.active:
+            return False
+        if self.audience == 'staff':
+            return bool(self.employee_id) and self.call_id._ems_staff_can_apply(self.employee_id)
+        return bool(self.call_id._ems_modality_for(self.partner_id))
 
     def action_admit(self):
         self._ems_check_manager()

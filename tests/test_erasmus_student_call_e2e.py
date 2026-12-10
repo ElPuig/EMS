@@ -116,7 +116,6 @@ class TestErasmusStudentCallEndToEnd(TransactionCase):
 
     def _review(self, application, valid=True):
         team = application.with_user(self.technician)
-        team.requirements_check = 'met'
         lines = team.document_ids
         if valid:
             lines.filtered('attachment_ids').action_mark_valid()

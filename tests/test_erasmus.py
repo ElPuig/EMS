@@ -450,16 +450,19 @@ class TestErasmusApplication(TransactionCase):
         with self.assertRaises(UserError):
             upload(application, self.cv)
 
-    def test_admit_needs_checks_and_valid_documents(self):
+    def test_admit_needs_valid_documents_and_a_still_eligible_applicant(self):
+        """Nobody ticks the requirements by hand (issue #974): the portal only lets the call's
+        students apply, and admitting only checks they still are."""
         application = self._apply()
         upload(application, self.cv)
         application.action_submit()
         with self.assertRaises(UserError):
             application.action_admit()
-        application.requirements_check = 'met'
+        self._line(application, self.cv).action_mark_valid()
+        self.student.main_group_id = False
         with self.assertRaises(UserError):
             application.action_admit()
-        self._line(application, self.cv).action_mark_valid()
+        self.student.main_group_id = self.group
         application.action_admit()
         self.assertEqual(application.state, 'admitted')
         application.action_back_to_review()
@@ -471,20 +474,20 @@ class TestErasmusApplication(TransactionCase):
         second, third, fourth = self.env['res.partner'].create([
             {'name': f'Erasmus Test {name}', 'contact_type': 'student', 'student_id': next_student_id(),
              'main_group_id': self.group.id, 'birth_date': '2000-01-01'} for name in ('Second', 'Third', 'Fourth')])
-        ready, no_checks, no_documents, draft = (self._apply(partner) for partner in (
+        ready, left, no_documents, draft = (self._apply(partner) for partner in (
             self.student, second, third, fourth))
-        for application in (ready, no_checks, no_documents):
+        for application in (ready, left, no_documents):
             upload(application, self.cv)
             application.action_submit()
         self._line(ready, self.cv).action_mark_valid()
-        self._line(no_checks, self.cv).action_mark_valid()
-        (ready | no_documents).requirements_check = 'met'
-        applications = ready | no_checks | no_documents | draft
+        self._line(left, self.cv).action_mark_valid()
+        second.main_group_id = False
+        applications = ready | left | no_documents | draft
         with self.assertRaises(AccessError):
             applications.with_user(self.teacher_user).action_admit_bulk()
         result = applications.with_user(self.erasmus_user).action_admit_bulk()
         self.assertEqual(ready.state, 'admitted')
-        self.assertEqual((no_checks | no_documents).mapped('state'), ['submitted', 'submitted'])
+        self.assertEqual((left | no_documents).mapped('state'), ['submitted', 'submitted'])
         self.assertEqual(draft.state, 'draft')
         message = result['params']['message']
         self.assertNotIn(self.student.name, message)
@@ -505,15 +508,15 @@ class TestErasmusApplication(TransactionCase):
 
     def test_checks_record_author_and_date(self):
         application = self._apply()
-        application.with_user(self.erasmus_user).requirements_check = 'met'
-        self.assertEqual(application.requirements_check_user_id, self.erasmus_user)
-        self.assertTrue(application.requirements_check_date)
+        application.with_user(self.erasmus_user).first_mobility = 'yes'
+        self.assertEqual(application.first_mobility_user_id, self.erasmus_user)
+        self.assertTrue(application.first_mobility_date)
 
     def test_head_of_studies_only_reads(self):
         application = self._apply()
         self.assertEqual(application.with_user(self.hos_user).partner_id, self.student)
         with self.assertRaises(AccessError):
-            application.with_user(self.hos_user).requirements_check = 'met'
+            application.with_user(self.hos_user).first_mobility = 'yes'
 
     def _strikes(self, count, partner=None):
         teacher = self.env['hr.employee'].search([], limit=1)
@@ -541,7 +544,6 @@ class TestErasmusApplication(TransactionCase):
         self.assertEqual(self._conduct(application), (3, True))
         upload(application, self.cv)
         application.action_submit()
-        application.requirements_check = 'met'
         self._line(application, self.cv).action_mark_valid()
         application.action_admit()
         self.assertEqual(application.state, 'admitted')
@@ -586,7 +588,6 @@ class TestErasmusApplication(TransactionCase):
         upload(application, self.cv)
         application.action_submit()
         self.assertIn(self.erasmus_user, application.activity_ids.user_id)
-        application.requirements_check = 'met'
         self._line(application, self.cv).action_mark_valid()
         application.action_admit()
         self.assertFalse(application.activity_ids, "Reviewing it marks the task done.")

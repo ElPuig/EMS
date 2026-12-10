@@ -61,7 +61,6 @@ class TestErasmusStaffLabelsTour(HttpCase):
             {'declared_never_staff_mobility': True, 'declared_centre_start_date': '2015-09-01', **STAFF_PLAN},
             {self.id_document.id: [('id.pdf', PDF)]})
         application.action_submit()
-        application.requirements_check = 'met'
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         application.action_admit()
         self.staff_call.action_close()

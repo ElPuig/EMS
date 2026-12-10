@@ -87,14 +87,13 @@ You can send it before the call opens; if you send it again (for example after a
 
 Go to **Erasmus+ > Calls > Applications**, grouped by call, with each application's score and position once they exist (or the **Applications** button on the call, which groups them by modality). Filters: *To review*, *Corrections requested*, *Admitted*, *Excluded*. **Documents to review** counts the files waiting for your check (a draft not submitted yet does not count).
 
-Open an application. On top is what decides it: the **Requirements**, the **Total score** and the **Rank** (once there is one); on a staff application, the **Staff record** button opens the teacher's file.
+Open an application. On top is what decides it: the **Total score** and the **Rank** (once there are); on a staff application, the **Staff record** button opens the teacher's file.
 
-![An application: requirements and score on top, and the Application tab](../../assets/erasmus/sollicitud-capcalera.png)
+![An application: the score on top, and the Application tab](../../assets/erasmus/sollicitud-capcalera.png)
 
 - **Application** tab: what the student sent, the form's answers first and the documents below, each document with its **Status** (*To hand in*, *Pending review*, *Needs changes*, *Complete*; in grey, the optional ones and those that do not apply, such as the family authorisation of an adult), its **Files** (the ones that count) and, for a link, the **Link** itself. Every file the student uploaded is kept: the optional column **Every version** shows the earlier ones too. Mark each one as **Valid** (✓) or **Needs changes** (✗), and write a **Comment for the applicant** when it needs changes. The ✓ only shows on a document pending review: once marked with ✗, the comment is saved on its own when the application is saved (or when you leave it), with nothing else to click. When the student uploads the corrected file, the document goes back to *Pending review* and the ✓ shows again. A document without any file cannot be marked valid.
 - While the application is a draft, the student can remove from the portal a file uploaded by mistake. Once submitted, only you remove it, with **Remove a file** and the reason.
 - **Admission** tab:
-    - **Requirements**: enrolled in a level of the call and no previous Erasmus+ internship in this cycle (a minor needs no family authorisation to apply). EMS records who checked it and when.
     - **Conduct this course**: the **conduct warnings** the student has in EMS during the call's course. With as many as the number that sends the case to the coexistence team (3, the EMS setting) or more, **Conduct to review** is ticked and the form shows a notice at the top. It does not rule the student out: having heard the teaching team and the coexistence team, you may **exclude** the application with the reason (article 6 of the call). If it goes on, every warning takes points off (criterion F).
     - **Exclusion reason**, if the application is excluded. It also shows at the top of the form (*Excluded: …*) and in a column of the applications list.
 
@@ -104,7 +103,7 @@ When a document needs changes or a required one is missing, mark it and click **
 
 ## 5. Admit or exclude
 
-- **Admit**: the requirements must be *Met* and every required document *Valid*.
+- **Admit**: every required document must be *Valid*. You don't need to check the requirements: EMS only lets the call's students apply (enrolled in one of its levels), and when you admit it checks they still are. If someone has left the centre or changed to a group of another level, EMS doesn't admit them and tells you why. Having been on an Erasmus+ before doesn't exclude anyone: it only counts for the score (first mobility).
 - **Admitting many at once:** in the applications list, select them and click **Action > Admit**. EMS admits the ready ones and leaves the others as they were. A notification tells you how many it admitted and, for each application not admitted, what it is missing.
 - **Exclude**: write the exclusion reason first. It also works on an admitted application, for example when the student does not attend the interview.
 - **Back to review** undoes either decision.

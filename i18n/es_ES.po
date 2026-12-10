@@ -8078,7 +8078,6 @@ msgstr "Plan de pago"
 #: model:ir.model.fields.selection,name:ems.selection__ems_meeting_presence_line__state__pending
 #: model_terms:ir.ui.view,arch_db:ems.report_meeting_presence
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_tutor__status__pending
-#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__requirements_check__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__sanction_check__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__fewer_opportunities_check__pending
@@ -31711,7 +31710,6 @@ msgstr "Marca qué documentos hay que corregir antes de pedir la subsanación."
 
 #. module: ems
 #. odoo-python
-#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__requirements_check__met
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__sanction_check__met
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 msgid "Met"
@@ -31762,7 +31760,6 @@ msgid "No serious sanction"
 msgstr "Sin sanciones graves"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__requirements_check__not_met
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__sanction_check__not_met
 msgid "Not met"
 msgstr "No cumple"
@@ -31893,27 +31890,6 @@ msgstr "Obligatorio para menores de edad"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_task__requirement
 msgid "Requirement"
 msgstr "Carácter"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__requirements_check
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid "Requirements"
-msgstr "Requisitos"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__requirements_check_user_id
-msgid "Requirements checked by"
-msgstr "Requisitos comprobados por"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__requirements_check_date
-msgid "Requirements checked on"
-msgstr "Requisitos comprobados el"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__requirements_check_note
-msgid "Requirements note"
-msgstr "Nota sobre los requisitos"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__sanction_check_note
@@ -33656,8 +33632,8 @@ msgstr "Mérito del personal Erasmus+"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-msgid "Every admission check must be met to admit %s."
-msgstr "Para admitir a %s se deben cumplir todas las comprobaciones de admisión."
+msgid "%s no longer meets the call's requirements: not a student of one of its levels (a teacher of one of its levels or of the Direction, in a staff call)."
+msgstr "%s ya no cumple los requisitos de la convocatoria: no es alumno de uno de sus niveles (en una convocatoria de personal, docente de uno de sus niveles o de la Dirección)."
 
 #. module: ems
 #. odoo-python

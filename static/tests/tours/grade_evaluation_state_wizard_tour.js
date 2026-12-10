@@ -78,6 +78,8 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_state_wizard_apply
             content: "To the board",
             run: "selectByLabel Board",
         },
+        { trigger: ".modal [name='board_meetings'] .o_data_row td[name='start_datetime']", content: "The board's date", run: "click" },
+        { trigger: ".modal [name='board_meetings'] .o_selected_row [name='start_datetime'] input", content: "Type it", run: "edit 12/20/2030 10:00:00 && press Tab" },
         {
             trigger: ".modal footer button[name='action_apply_state']",
             // This is a target="new" dialog (action_grade_evaluation_state_wizard) - the

@@ -86,7 +86,7 @@ class EmsMinute(models.Model):
         self.check_access("write")
         if self.state == "draft":
             self.start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
-        self.action_start_meeting()
+        self.with_context(ems_board_flow=True).action_start_meeting()
         return True
 
     def action_board_finish_session(self, force=False):
@@ -169,6 +169,65 @@ class EmsMinute(models.Model):
                                     subtype_xmlid="mail.mt_note")
                 continue
             minute.action_approve()
+
+    board_flow_locked = fields.Boolean(string="Moved by its evaluation", compute="_compute_board_flow_locked",
+                                       help="The call, the meeting and the approval of an evaluation board's minute follow "
+                                            "the evaluation: only the administrator does them by hand.")
+
+    @api.depends("grade_round", "board_is_current")
+    @api.depends_context("uid")
+    def _compute_board_flow_locked(self):
+        admin = self.env.user.has_group("ems.group_academic_admin")
+        for minute in self:
+            minute.board_flow_locked = bool(minute.grade_round) and minute.board_is_current and not admin
+
+    def _ems_check_board_flow(self):
+        """Refuses doing by hand what the evaluation does (the board's own steps and jobs pass)."""
+        if not self.env.su and not self.env.context.get("ems_board_flow") and any(self.mapped("board_flow_locked")):
+            raise UserError(_("This is done by advancing the evaluation: only the administrator can do it by hand."))
+
+    def action_send_call(self):
+        self._ems_check_board_flow()
+        return super().action_send_call()
+
+    def action_start_meeting(self):
+        self._ems_check_board_flow()
+        return super().action_start_meeting()
+
+    def action_back_to_draft(self):
+        self._ems_check_board_flow()
+        return super().action_back_to_draft()
+
+    def action_back_to_meeting(self):
+        self._ems_check_board_flow()
+        return super().action_back_to_meeting()
+
+    def action_open_submit_dialog(self):
+        self._ems_check_board_flow()
+        return super().action_open_submit_dialog()
+
+    def action_submit(self):
+        self._ems_check_board_flow()
+        return super().action_submit()
+
+    def action_send_draft(self):
+        self._ems_check_board_flow()
+        return super().action_send_draft()
+
+    def action_reopen(self):
+        self._ems_check_board_flow()
+        return super().action_reopen()
+
+    def unlink(self):
+        self._ems_check_board_flow()
+        return super().unlink()
+
+    def _ems_board_send_call(self):
+        """Job: the call of a board whose date was given when its evaluation moved to it."""
+        for minute in self.sudo():
+            if minute.state in ("draft", "meeting") and (minute.attendee_ids.filtered("work_email")
+                                                         or minute.guest_ids.filtered(lambda guest: guest.send_call and guest.email)):
+                minute.action_send_call()
 
     def _ems_user_may_approve_now(self):
         """A board minute is approved by publishing its grades (_ems_board_approve): until then only

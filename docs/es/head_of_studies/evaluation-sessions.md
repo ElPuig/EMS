@@ -153,3 +153,7 @@ En **Gestión de evaluaciones → Ajustes de la junta de evaluación** está el 
 [← Volver al índice del jefe de estudios](index.md)
 
 **Pérdida del derecho a evaluación continua (PDAC):** el profesorado la pone escribiendo **P** y puede corregirla en la misma evaluación. Cuando viene arrastrada de una evaluación anterior, con la evaluación **Lista para publicar**, podéis quitarla escribiendo la nota correcta en la casilla.
+
+## La convocatoria de cada junta
+
+Al pasar grupos a **Junta de evaluación** con **Modificar la evaluación**, indica la fecha y la hora de la junta de cada grupo (y el aula, si quieres): la convocatoria se envía al equipo docente con esos datos. La convocatoria, la reunión y la aprobación del acta de una junta siguen la evaluación, así que no se pueden hacer a mano (salvo el administrador).

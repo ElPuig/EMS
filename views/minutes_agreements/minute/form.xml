@@ -9,19 +9,19 @@
                     <header>
                         <div name="ems_actions" string="Actions">
                             <button name="action_send_call" string="Send the call" type="object"
-                                    invisible="not can_edit or state in ('to_approve', 'approved') or type_kind != 'meeting' or modality == 'email' or call_sent_datetime"
+                                    invisible="board_flow_locked or not can_edit or state in ('to_approve', 'approved') or type_kind != 'meeting' or modality == 'email' or call_sent_datetime"
                                     confirm="The call will be emailed to everybody convened, with the date, time and place of the meeting and its agenda. Send it?"/>
                             <button name="action_send_call" string="Send the call again" type="object"
-                                    invisible="not can_edit or state in ('to_approve', 'approved') or type_kind != 'meeting' or modality == 'email' or not call_sent_datetime"
+                                    invisible="board_flow_locked or not can_edit or state in ('to_approve', 'approved') or type_kind != 'meeting' or modality == 'email' or not call_sent_datetime"
                                     confirm="Everybody convened will receive the call again, as an update of the one already sent. Send it?"/>
                             <!-- Every change of state asks first: a click in the wrong place must not move a
                                  minute on. -->
-                            <button name="action_start_meeting" string="Start the meeting" type="object" invisible="not can_edit or state != 'draft' or type_kind != 'meeting' or modality == 'email'"
+                            <button name="action_start_meeting" string="Start the meeting" type="object" invisible="board_flow_locked or not can_edit or state != 'draft' or type_kind != 'meeting' or modality == 'email'"
                                     confirm="The meeting starts and its minute opens for writing. Start it?"/>
                             <!-- A meeting held by email starts by emailing everybody convened (issue #822). -->
-                            <button name="action_start_meeting" string="Open the thread" type="object" invisible="not can_edit or state != 'draft' or type_kind != 'meeting' or modality != 'email'"
+                            <button name="action_start_meeting" string="Open the thread" type="object" invisible="board_flow_locked or not can_edit or state != 'draft' or type_kind != 'meeting' or modality != 'email'"
                                     confirm="Everybody convened will get the opening email and can answer it until the deadline; every answer is written into the minute. Open the thread?"/>
-                            <button name="action_back_to_draft" string="Back to preparing the meeting" type="object" invisible="not can_edit or state != 'meeting' or presence_state in ('open', 'closed') or modality == 'email'"
+                            <button name="action_back_to_draft" string="Back to preparing the meeting" type="object" invisible="board_flow_locked or not can_edit or state != 'meeting' or presence_state in ('open', 'closed') or modality == 'email'"
                                     confirm="The meeting goes back to being prepared. Go back?"/>
                             <button name="action_correct_attendance" string="Correct the attendance" type="object"
                                     invisible="not can_edit or not presence_id or attendance_mode != 'nfc' or state in ('draft', 'approved') or type_kind == 'record'"
@@ -29,18 +29,18 @@
                             <!-- A meeting's minute asks in a dialog, which also offers to send the draft
                                  to the participants; an evidence record has no meeting. -->
                             <button name="action_open_submit_dialog" string="Send for approval" type="object"
-                                    invisible="not can_edit or state != 'meeting' or type_kind == 'record' or board_sessions_state in ('open', 'board')"/>
+                                    invisible="board_flow_locked or not can_edit or state != 'meeting' or type_kind == 'record' or board_sessions_state in ('open', 'board')"/>
                             <button name="action_submit" string="Send for approval" type="object"
-                                    invisible="not can_edit or state != 'draft' or type_kind != 'record'"
+                                    invisible="board_flow_locked or not can_edit or state != 'draft' or type_kind != 'record'"
                                     confirm="The record is sent to whoever approves it, and can no longer be written until it comes back. Send it?"/>
                             <button name="action_submit_without_analysis" string="Send anyway" type="object"
-                                    invisible="not can_force_analysis or board_sessions_state in ('open', 'board')"
+                                    invisible="board_flow_locked or not can_force_analysis or board_sessions_state in ('open', 'board')"
                                     confirm="Some evaluation analyses are missing: the minute will show them as pending. Send it for approval anyway?"/>
                             <button name="action_send_draft" string="Send the draft to the participants" type="object"
-                                    invisible="not can_edit or state not in ('meeting', 'to_approve') or type_kind != 'meeting' or modality == 'email'"
+                                    invisible="board_flow_locked or not can_edit or state not in ('meeting', 'to_approve') or type_kind != 'meeting' or modality == 'email'"
                                     confirm="Everybody convened, whether they came or not, will get it: the staff, a link to the draft's PDF; the guests, the PDF attached. Send it?"/>
                             <button name="action_send_draft" string="Send the draft to the participants" type="object"
-                                    invisible="not can_edit or state not in ('meeting', 'to_approve') or type_kind != 'meeting' or modality != 'email'"
+                                    invisible="board_flow_locked or not can_edit or state not in ('meeting', 'to_approve') or type_kind != 'meeting' or modality != 'email'"
                                     confirm="The draft goes to every participant by the thread, with a link to its PDF; whatever they answer stays in the minute's history. Send it?"/>
                             <!-- A participant of a meeting held by email, on an item or in general (issue #822). -->
                             <button name="action_open_intervention_wizard" string="Add interventions" type="object" invisible="not can_intervene"/>
@@ -51,17 +51,18 @@
                             <button name="action_approve" string="Approve" type="object" invisible="not can_approve or state != 'to_approve' or board_sessions_state not in ('open', 'board', 'ready')"
                                     confirm="The grades are not published yet. The minute would be sent now, would not follow later corrections of the grades and nothing would be sent when they are published. Approve it anyway?"/>
                             <!-- Whoever approves it, answers for the scope or wrote it (can_reopen). -->
-                            <button name="action_reopen" string="Undo the approval" type="object" invisible="not can_reopen"
+                            <button name="action_reopen" string="Undo the approval" type="object" invisible="board_flow_locked or not can_reopen"
                                     confirm="The minute goes back to waiting for approval so it can be changed, and will have to be approved again: the new approval date will say when. Undo the approval?"/>
-                            <button name="action_back_to_meeting" string="Back to the meeting" type="object" invisible="not can_edit or state != 'to_approve' or type_kind == 'record'"
+                            <button name="action_back_to_meeting" string="Back to the meeting" type="object" invisible="board_flow_locked or not can_edit or state != 'to_approve' or type_kind == 'record'"
                                     confirm="The minute goes back to the meeting to be corrected. Go back?"/>
-                            <button name="action_back_to_draft" string="Back to draft" type="object" invisible="not can_edit or state != 'to_approve' or type_kind != 'record'"
+                            <button name="action_back_to_draft" string="Back to draft" type="object" invisible="board_flow_locked or not can_edit or state != 'to_approve' or type_kind != 'record'"
                                     confirm="The record goes back to draft to be corrected. Go back?"/>
-                            <button name="action_delete" string="Delete" type="object" invisible="not can_edit or state != 'draft'"
+                            <button name="action_delete" string="Delete" type="object" invisible="board_flow_locked or not can_edit or state != 'draft'"
                                     confirm="The minute and everything written in it are deleted for good. Delete it?"/>
                         </div>
                         <field name="call_sent_datetime" invisible="1"/>
                         <field name="can_edit" invisible="1"/>
+                        <field name="board_flow_locked" invisible="1"/>
                         <field name="can_approve" invisible="1"/>
                         <field name="can_reopen" invisible="1"/>
                         <field name="can_intervene" invisible="1"/>

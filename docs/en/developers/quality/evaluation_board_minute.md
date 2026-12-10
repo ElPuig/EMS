@@ -324,3 +324,6 @@ incoming enrollments index included.
 
 A board minute is approved by publishing its grades (`_ems_board_approve`). While its evaluation is not published, `can_approve` is false and `action_approve` refuses for everybody but the academic administrator (`_ems_user_may_approve_now`, issue #958). Once published, if it could not be approved by itself, its approver and their chain approve it by hand.
 
+## Moved by its evaluation (issue #958)
+
+For everybody but the academic administrator, a current board minute's call, meeting, sending for approval, draft, way back and deletion are refused (`board_flow_locked`, `_ems_check_board_flow`; the board's own steps pass the `ems_board_flow` context, jobs run as superuser). Moving groups to the board asks each one's date and room (`ems.grade_evaluation_state_wizard.meeting`); the minute takes them and a job sends the call, unless one with that date is already out.

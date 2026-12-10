@@ -1,4 +1,4 @@
-from odoo import Command
+from odoo import Command, fields
 import re
 from datetime import date, timedelta
 from unittest.mock import patch
@@ -263,6 +263,38 @@ class TestMinuteBoard(TransactionCase):
         self.grade_subject.with_user(self.head_of_studies).write({'state': 'published'})
         self.env.invalidate_all()
         self.assertTrue(minute.with_user(self.tutor_user).can_approve)
+
+    def test_board_minute_is_moved_by_its_evaluation_only(self):
+        """Issue #958: what the evaluation does for it, only the administrator does by hand."""
+        minute = self._to_board()
+        self.env.invalidate_all()
+        for user in (self.tutor_user, self.head_of_studies):
+            mine = minute.with_user(user)
+            self.assertTrue(mine.board_flow_locked)
+            for action in ('action_send_call', 'action_start_meeting', 'action_submit', 'action_send_draft', 'unlink'):
+                with self.assertRaises(UserError):
+                    getattr(mine, action)()
+        admin = create_role_user(self, 'academic_admin', 'board_flow_admin', name='Board Flow Admin')
+        self.assertFalse(minute.with_user(admin).board_flow_locked)
+        # The board's own step still starts the meeting for the tutor.
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self.assertEqual(minute.state, 'meeting')
+
+    def test_moving_to_the_board_sends_the_call_with_the_given_date(self):
+        when = fields.Datetime.now().replace(second=0, microsecond=0) + timedelta(days=3)
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self.head_of_studies).create(
+            {'mode': 'group', 'group_ids': [(6, 0, self.group.ids)], 'target_state': 'board'})
+        self.assertEqual(wizard.meeting_ids.group_id, self.group)
+        with self.assertRaises(UserError):
+            wizard.with_context(ems_require_board_dates=True).action_apply_state()
+        wizard.meeting_ids.start_datetime = when
+        self.tutor.work_email = 'board.tutor@example.com'
+        Minute = type(self.env['ems.minute'])
+        with patch.object(Minute, 'action_send_call') as send:
+            wizard.with_context(queue_job__no_delay=True).action_apply_state()
+        minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
+        self.assertEqual(minute.start_datetime, when)
+        send.assert_called_once()
 
     def test_board_lines_follow_the_minute(self):
         minute = self._to_board()

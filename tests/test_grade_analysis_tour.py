@@ -32,7 +32,7 @@ class TestGradeAnalysisTour(HttpCase):
     def test_minute_tour(self):
         self.grade_subject.with_context(ems_skip_analysis_check=True).state = 'board'
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
-        minute.with_user(self.tutor_user).action_start_meeting()
+        minute.with_user(self.tutor_user).action_board_start_session()
         self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_grade_analysis_minute", login="test_claim_tutor")
         self.assertEqual(minute.state, 'meeting')
         self.assertEqual(self.grade_subject.analysis_results, 'Half passed')

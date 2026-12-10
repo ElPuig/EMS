@@ -262,6 +262,33 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False)
     claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
 
+    # Issue #958: moving to the board, when and where each group's is held: its call is sent with them.
+    meeting_ids = fields.One2many(string="Boards", comodel_name="ems.grade_evaluation_state_wizard.meeting", inverse_name="wizard_id",
+                                  compute="_compute_meeting_ids", store=True, readonly=False)
+
+    @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
+    def _compute_meeting_ids(self):
+        for wizard in self:
+            groups = wizard._sessions_to_move().filtered(lambda session: session.state == "open").group_id \
+                if wizard.target_state == "board" else self.env["ems.group"]
+            typed = {line.group_id.id: (line.start_datetime, line.space_id) for line in wizard.meeting_ids}
+            wizard.meeting_ids = [Command.clear()] + [
+                Command.create({"group_id": group.id, "start_datetime": typed.get(group.id, (False, False))[0],
+                                "space_id": typed.get(group.id, (False, self.env["ems.space"]))[1] and typed[group.id][1].id})
+                for group in groups.sorted("name")]
+
+    def _ems_schedule_boards(self, rounds):
+        """Dates each board's minute as given and sends its call, unless one with that date is out."""
+        Minute = self.env["ems.minute"].sudo()
+        for line in self.meeting_ids.filtered("start_datetime"):
+            minute = Minute.search([("group_id", "=", line.group_id.id), ("grade_round", "=", rounds.get(line.group_id.id)),
+                                    ("board_is_current", "=", True)], limit=1)
+            if not minute or (minute.call_sent_datetime and minute.start_datetime == line.start_datetime):
+                continue
+            minute.write({"start_datetime": line.start_datetime, **({"space_id": line.space_id.id} if line.space_id else {})})
+            # One job each: rendering and queueing the emails takes a moment.
+            minute.with_delay(description=_("Send the call of the evaluation board"))._ems_board_send_call()
+
     def _target_sessions(self):
         """Every session of each chosen group's evaluation in progress: the earliest one not
         finalised, else the latest (to undo its finalisation). Whole groups only (issue #916)."""
@@ -393,6 +420,11 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
         if self.delete_evaluation:
             return self._ems_delete_evaluation(sessions)
 
+        # Asked of whoever applies from the screen: a row of the list left untouched is not validated.
+        if (self.env.context.get("ems_require_board_dates") and self.target_state == "board"
+                and self.meeting_ids.filtered(lambda line: not line.start_datetime)):
+            raise UserError(_("Set the date and time of each group's evaluation board."))
+
         settings = {}
         if self.provisional != KEEP:
             if self.provisional_warning and not self.confirm_provisional:
@@ -412,7 +444,10 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
         if settings:
             sessions.write(settings)
         if moving:
+            rounds = {session.group_id.id: session.round for session in moving}
             moving.with_context(**{SKIP_ANALYSIS: self.skip_analysis}).write({"state": self.target_state})
+            if self.target_state == "board":
+                self._ems_schedule_boards(rounds)
         if self.announce and self.target_state == "published":
             # In the background: about 20 ms per email (rendering and queueing it), so a whole
             # round of every FP study (~1,400 emails) would keep the click waiting for half a minute.
@@ -428,3 +463,14 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
         groups = len(sessions.group_id)
         sessions.sudo().unlink()
         return self._ems_notify_and_reload(_("Evaluation deleted for %(count)s group(s).", count=groups))
+
+
+class EmsGradeEvaluationStateWizardMeeting(models.TransientModel):
+    _name = "ems.grade_evaluation_state_wizard.meeting"
+    _description = "When and where a group's evaluation board is held (Modify evaluation wizard)."
+
+    wizard_id = fields.Many2one(comodel_name="ems.grade_evaluation_state_wizard", required=True, ondelete="cascade")
+    group_id = fields.Many2one(string="Group", comodel_name="ems.group", required=True)
+    start_datetime = fields.Datetime(string="Date and time")
+    space_id = fields.Many2one(string="Room", comodel_name="ems.space", domain="[('reservable', '=', True)]")
+

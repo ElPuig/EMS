@@ -3265,6 +3265,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3456,6 +3457,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3599,6 +3601,7 @@ msgstr "Data"
 #: model:ir.model.fields,field_description:ems.field_ems_strike__date model_terms:ir.ui.view,arch_db:ems.report_authorization_certificate
 #: model:ir.model.fields,field_description:ems.field_ems_minute__start_datetime
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__start_datetime
 msgid "Date and time"
 msgstr "Data i hora"
 
@@ -3977,6 +3980,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -5199,6 +5203,7 @@ msgstr "Atorgar accés"
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__group_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__group_id
 msgid "Group"
 msgstr "Grup"
 
@@ -5638,6 +5643,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__id
 msgid "ID"
 msgstr "ID"
 
@@ -6432,6 +6438,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6623,6 +6630,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -11235,6 +11243,7 @@ msgstr "Indica si hi ha nota final (la nota calculada està disponible)."
 #: model:ir.model.fields,field_description:ems.field_ems_previous_curriculum_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__wizard_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__wizard_id
 msgid "Wizard"
 msgstr "Assistent"
 
@@ -20584,6 +20593,7 @@ msgstr "Registrat, però no és a la llista de convocats"
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__space_id
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__space_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute__space_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__space_id
 msgid "Room"
 msgstr "Sala"
 
@@ -60758,3 +60768,46 @@ msgstr "L'acta d'una junta d'avaluació s'aprova quan se'n publiquen les notes."
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "The grades are not published yet. The minute would be sent now, would not follow later corrections of the grades and nothing would be sent when they are published. Approve it anyway?"
 msgstr "Les notes encara no estan publicades. L'acta s'enviaria ara, no recolliria les correccions posteriors de les notes i en publicar-les no s'enviaria res. L'aprovo igualment?"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_flow_locked
+msgid "Moved by its evaluation"
+msgstr "La mou la seva avaluació"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__board_flow_locked
+msgid "The call, the meeting and the approval of an evaluation board's minute follow the evaluation: only the administrator does them by hand."
+msgstr "La convocatòria, la reunió i l'aprovació de l'acta d'una junta d'avaluació segueixen l'avaluació: només l'administrador les fa a mà."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "This is done by advancing the evaluation: only the administrator can do it by hand."
+msgstr "Això es fa avançant l'avaluació: només l'administrador ho pot fer a mà."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+msgid "Send the call of the evaluation board"
+msgstr "Envia la convocatòria de la junta d'avaluació"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__meeting_ids
+msgid "Boards"
+msgstr "Juntes"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_evaluation_state_wizard_meeting
+msgid "When and where a group's evaluation board is held (Modify evaluation wizard)."
+msgstr "Quan i on es fa la junta d'avaluació d'un grup."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+msgid "Evaluation boards (the call is sent to the teaching team)"
+msgstr "Juntes d'avaluació (s'envia la convocatòria a l'equip docent)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+msgid "Set the date and time of each group's evaluation board."
+msgstr "Indica la data i l'hora de la junta d'avaluació de cada grup."

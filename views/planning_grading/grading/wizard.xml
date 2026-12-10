@@ -69,6 +69,17 @@
                                invisible="delete_evaluation or (target_state != 'published' and (target_state != 'keep' or not has_published))"/>
                         <field name="announce" invisible="delete_evaluation or target_state != 'published'"/>
                     </group>
+                    <!-- Issue #958: moving to the board, each group's date: its call is sent with it. -->
+                    <div name="board_meetings" invisible="delete_evaluation or target_state != 'board' or not meeting_ids">
+                        <div class="fw-bold">Evaluation boards (the call is sent to the teaching team)</div>
+                        <field name="meeting_ids">
+                            <list editable="bottom" create="0" delete="0">
+                                <field name="group_id" readonly="1" force_save="1"/>
+                                <field name="start_datetime" required="parent.target_state == 'board'"/>
+                                <field name="space_id" options="{'no_create': True}"/>
+                            </list>
+                        </field>
+                    </div>
                     <div class="alert alert-info" role="status" invisible="not summary">
                         <p class="mb-1">Affected evaluations:</p>
                         <field name="summary" readonly="1" nolabel="1"/>
@@ -110,7 +121,7 @@
                         <field name="publish_warning" readonly="1" nolabel="1"/>
                     </div>
                     <footer>
-                        <button name="action_apply_state" type="object" string="Apply" class="btn-primary"/>
+                        <button name="action_apply_state" type="object" string="Apply" class="btn-primary" context="{'ems_require_board_dates': True}"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>

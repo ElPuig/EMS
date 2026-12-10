@@ -153,3 +153,7 @@ The texts every new evaluation board minute starts with in **Group difficulties*
 [← Back to the Head of Studies index](index.md)
 
 **Loss of the right to continuous assessment (PDAC):** teachers set it by typing **P** and can correct it in that same evaluation. Once carried over from an earlier one, while the evaluation is **Ready to publish**, you can remove it by typing the right grade in the cell.
+
+## The call of each board
+
+When you move groups to **Evaluation board** with **Modify evaluation**, give the date and time of each group's board (and the room, if you want): the call is sent to its teaching team with them. The call, the meeting and the approval of a board minute follow the evaluation, so they cannot be done by hand (the administrator aside).

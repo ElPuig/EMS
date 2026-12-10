@@ -153,3 +153,7 @@ A **Gestió d'avaluacions → Ajustos de la junta d'avaluació** hi ha el percen
 [← Tornar a l'índex del cap d'estudis](index.md)
 
 **Pèrdua del dret a l'avaluació contínua (PDAC):** el professorat la posa escrivint **P** i la pot corregir a la mateixa avaluació. Quan ve arrossegada d'una avaluació anterior, amb l'avaluació **A punt per publicar**, la podeu treure escrivint la nota correcta a la casella.
+
+## La convocatòria de cada junta
+
+En passar grups a **Junta d'avaluació** amb **Modificar l'avaluació**, indica la data i l'hora de la junta de cada grup (i l'aula, si vols): la convocatòria s'envia a l'equip docent amb aquestes dades. La convocatòria, la reunió i l'aprovació de l'acta d'una junta segueixen l'avaluació, així que no es poden fer a mà (tret de l'administrador).

@@ -43,7 +43,9 @@ Every criterion starts empty. **An empty criterion is never zero:** the applicat
 
 ## 3. Organise the interviews
 
-**Many at once:** on the call, click **Actions > Schedule interviews**. Choose the modality (or none, for every one), the **First interview**, the **Minutes per interview**, the **Place** and the **Evaluators**. EMS proposes the admitted applicants without an interview date yet, by modality and name: remove or reorder whoever you need. **Schedule** gives each one the next slot, assigns them the evaluators and, with **Send the interview calls** ticked, emails each applicant the date and place (at least 24 hours ahead). Each evaluator gets a task per interview, which is done when they submit its score, and the whole list (date and time, place and applicant) in their next daily summary, not one email per interview.
+**Many at once:** on the call, click **Actions > Schedule interviews**. Choose the modality (or none, for every one), the **First interview**, the **Minutes per interview**, the **Place** and the **Evaluators**. EMS proposes the admitted applicants without an interview date yet, by modality and name: remove whoever you don't need, add a row with **Add a line**, and drag the rows by their handle to put them in the order of the slots. **Schedule interviews** gives each one, in the order of the list, the next slot, assigns them the evaluators and, with **Send the interview calls** ticked, emails each applicant the date and place (at least 24 hours ahead). Each evaluator gets a task per interview, which is done when they submit its score, and the whole list (date and time, place and applicant) in their next daily summary, not one email per interview.
+
+**Several pairs of evaluators or several days:** run **Schedule interviews** once per block (the same day, place and pair of evaluators, slots one after the other), with only that block's applicants in the list.
 
 **One by one**, on the **Interview** tab of each admitted application:
 

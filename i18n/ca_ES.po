@@ -3253,6 +3253,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3443,6 +3444,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3963,6 +3965,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -5616,6 +5619,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__id
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__id
 msgid "ID"
 msgstr "ID"
 
@@ -6408,6 +6412,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6598,6 +6603,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_summer_period__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_session_wizard_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -7084,6 +7090,7 @@ msgstr "Mòbil"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__modality_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_search
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__modality_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__modality_id
 msgid "Modality"
 msgstr "Modalitat"
 
@@ -8967,7 +8974,6 @@ msgstr "Desar"
 #. module: ems
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_group__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee_base__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee_public__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_attendance_schedule_form model_terms:ir.ui.view,arch_db:ems.view_employee_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_notice_form model:ir.model.fields,field_description:ems.field_ems_guard_duty_board__board_attendance_ids model:ir.model.fields,field_description:ems.field_res_partner__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_contact_form model:ir.model.fields,field_description:ems.field_res_users__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_users_form_profile_ems_restrictions model_terms:ir.ui.view,arch_db:ems.portal_schedule code:addons/ems/controllers/portal_schedule.py:0 model:ir.model.fields,field_description:ems.field_ems_space__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_space_form
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_schedule_form
 msgid "Schedule"
 msgstr "Horari"
 
@@ -9276,6 +9282,7 @@ msgstr "Enviat el"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_field__sequence
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__sequence
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__sequence
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__sequence
 msgid "Sequence"
 msgstr "Seqüència"
 
@@ -12642,6 +12649,7 @@ msgstr "openpyxl és necessari per importar fitxers xlsx."
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_document__applicant_uploads
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_field__applicant_input
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__application_id
 msgid "Applicant"
 msgstr "Sol·licitant"
 
@@ -32442,6 +32450,7 @@ msgstr "Convocatòria a l'entrevista enviada el"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__interview_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__interview_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__interview_date
 msgid "Interview date"
 msgstr "Data de l'entrevista"
 
@@ -33507,7 +33516,7 @@ msgstr "Una persona avaluadora només puntua la rúbrica de les seves avaluacion
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_offer_wizard__audience
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution_line__audience
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_announce__audience
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__application_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__line_ids
 #: code:addons/ems/models/erasmus/quality.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_history_list
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__call_audience
@@ -41993,8 +42002,8 @@ msgstr "Destinacions i places de la modalitat (en triaràs una per torns, segons
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_schedule_form
-msgid "EMS gives each applicant, in the order of the list, the next slot from the first interview on, in the same place, and assigns them the evaluators."
-msgstr "L'EMS dona a cada persona, en l'ordre de la llista, la franja següent a partir de la primera entrevista, al mateix lloc, i li assigna les persones avaluadores."
+msgid "EMS gives each applicant, in the order of the list (drag the rows to change it), the next slot from the first interview on, in the same place, and assigns them the evaluators."
+msgstr "L'EMS dona a cada persona, en l'ordre de la llista (arrossega les files per canviar-lo), la franja següent a partir de la primera entrevista, al mateix lloc, i li assigna les persones avaluadores."
 
 #. module: ems
 #. odoo-python
@@ -42062,9 +42071,9 @@ msgid "If you disagree, you can claim until"
 msgstr "Si no hi estàs d'acord, pots reclamar fins al"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview_schedule__application_ids
-msgid "In this order. By default, the admitted applicants without an interview date yet."
-msgstr "En aquest ordre. Per defecte, les persones admeses que encara no tenen data d'entrevista."
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview_schedule__line_ids
+msgid "In this order (drag the rows to change it). By default, the admitted applicants without an interview date yet."
+msgstr "En aquest ordre (arrossega les files per canviar-lo). Per defecte, les persones admeses que encara no tenen data d'entrevista."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__duration
@@ -60501,3 +60510,13 @@ msgstr "Alumnes vistos:"
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 msgid "The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"
 msgstr "Es tornen a llegir les notes de tot el grup i es tornen a proposar les decisions, substituint les triades. Voleu continuar?"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_interview_schedule_line
+msgid "Erasmus+ interview schedule applicant"
+msgstr "Persona sol·licitant de la programació d'entrevistes Erasmus+"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__schedule_id
+msgid "Interview schedule"
+msgstr "Programació d'entrevistes"

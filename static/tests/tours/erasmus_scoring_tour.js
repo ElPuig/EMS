@@ -120,3 +120,46 @@ registry.category("web_tour.tours").add("ems_erasmus_ranking_interviews", {
         },
     ],
 });
+
+// The Erasmus team schedules the interviews from the call: the applicants are a list in the
+// order the slots follow, with a handle to drag them (2026-12-10).
+registry.category("web_tour.tours").add("ems_erasmus_schedule_interviews", {
+    test: true,
+    steps: () => [
+        ...clickAction("action_schedule_interviews", "Open the interview schedule"),
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_data_row:has(.o_row_handle) td[name='application_id']:contains('Erasmus Test Student')",
+            content: "The admitted applicant is in the list, with a handle to reorder it",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='place'] input",
+            content: "Place",
+            run: "edit Room 12",
+        },
+        {
+            // Same day and month, so the date reads the same in every language's format.
+            trigger: ".modal .o_field_widget[name='date_start'] input",
+            content: "First interview",
+            run: "edit 12/12/2099 10:00",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='duration'] input",
+            content: "Minutes per interview",
+            run: "edit 15",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='send_call'] input",
+            content: "No interview call in this test",
+            run: "click",
+        },
+        {
+            trigger: ".modal footer button[name='action_confirm']",
+            content: "Schedule",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal))",
+            content: "The dialog closes",
+        },
+    ],
+});

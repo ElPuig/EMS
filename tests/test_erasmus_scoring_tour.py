@@ -47,3 +47,10 @@ class TestErasmusScoringTour(HttpCase):
         """The team's Interviews screen opens, list and form."""
         self.start_tour('/odoo/action-ems.action_erasmus_interview', 'ems_erasmus_ranking_interviews',
                         login='test_erasmus_team')
+
+    def test_schedule_interviews_tour(self):
+        """The team schedules the interviews from the call's Actions, in the order of the list."""
+        self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', 'ems_erasmus_schedule_interviews',
+                        login='test_erasmus_team')
+        self.assertEqual(self.application.interview_place, 'Room 12')
+        self.assertEqual(self.application.interview_date.date().isoformat(), '2099-12-12')

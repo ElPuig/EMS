@@ -135,7 +135,7 @@
             <field name="arch" type="xml">
                 <form string="Schedule interviews">
                     <p class="text-muted">
-                        EMS gives each applicant, in the order of the list, the next slot from the first interview on, in the same place, and assigns them the evaluators.
+                        EMS gives each applicant, in the order of the list (drag the rows to change it), the next slot from the first interview on, in the same place, and assigns them the evaluators.
                     </p>
                     <group>
                         <group>
@@ -150,15 +150,17 @@
                             <field name="send_call"/>
                         </group>
                     </group>
-                    <field name="application_ids" options="{'no_create': True}">
-                        <list>
-                            <field name="partner_id"/>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="application_id" options="{'no_create': True, 'no_open': True}"
+                                   domain="[('call_id', '=', parent.call_id), ('state', '=', 'admitted')]"/>
                             <field name="modality_id"/>
                             <field name="interview_date" options="{'show_seconds': False}"/>
                         </list>
                     </field>
                     <footer>
-                        <button name="action_confirm" type="object" string="Schedule" class="btn-primary"/>
+                        <button name="action_confirm" type="object" string="Schedule interviews" class="btn-primary"/>
                         <button string="Cancel" special="cancel"/>
                     </footer>
                 </form>

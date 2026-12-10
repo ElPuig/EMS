@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, tagged
 
@@ -295,9 +295,9 @@ class TestErasmusInterview(ErasmusScoringCase):
         wizard = self.env['ems.erasmus.interview.schedule'].with_user(self.erasmus_user).with_context(
             active_id=self.call.id).create({'date_start': start, 'duration': 20, 'place': 'Room 12',
                                             'evaluator_ids': [(6, 0, (self.evaluator_1 | self.evaluator_2).ids)]})
-        self.assertEqual(wizard.application_ids, first | second)
+        self.assertEqual(wizard.line_ids.application_id, first | second)
         wizard.action_confirm()
-        dates = wizard.application_ids.mapped('interview_date')
+        dates = wizard.line_ids.application_id.mapped('interview_date')
         self.assertEqual(dates, [start, start + timedelta(minutes=20)])
         self.assertEqual(set((first | second).mapped('interview_place')), {'Room 12'})
         self.assertEqual(first.interview_ids.evaluator_id, self.evaluator_1 | self.evaluator_2)
@@ -322,7 +322,25 @@ class TestErasmusInterview(ErasmusScoringCase):
         self.assertIn(second.partner_id.name, own_notice.body)
         wizard = self.env['ems.erasmus.interview.schedule'].with_context(active_id=self.call.id).create({
             'date_start': start, 'place': 'Room 12'})
-        self.assertFalse(wizard.application_ids, "Who already has an interview date is not proposed again.")
+        self.assertFalse(wizard.line_ids, "Who already has an interview date is not proposed again.")
+
+    def test_schedule_keeps_the_order_of_the_list(self):
+        """The slots follow the list as the team left it, not the applications' own order (latest
+        submitted first): the 2026-12-10 plan put each student at a chosen time."""
+        first, second = self._admitted(), self._admitted(self.second)
+        self.call.action_close()
+        start = fields.Datetime.now().replace(microsecond=0) + timedelta(days=3)
+        wizard = self.env['ems.erasmus.interview.schedule'].with_user(self.erasmus_user).with_context(
+            active_id=self.call.id).create({'date_start': start, 'duration': 15, 'place': 'Room 12',
+                                            'send_call': False})
+        # What the dialog saves when the rows are dragged into this order: first, then second.
+        wizard.line_ids = [Command.clear(),
+                           Command.create({'sequence': 1, 'application_id': first.id}),
+                           Command.create({'sequence': 2, 'application_id': second.id})]
+        self.env.invalidate_all()  # the button runs in a new request, reading the list back
+        wizard.action_confirm()
+        self.assertEqual(first.interview_date, start)
+        self.assertEqual(second.interview_date, start + timedelta(minutes=15))
 
     def test_one_interview_only_with_a_reason(self):
         application = self._admitted()

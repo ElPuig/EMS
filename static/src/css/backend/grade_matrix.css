@@ -345,12 +345,21 @@
     padding: 6px 14px;
 }
 
+/* The list of evaluations, as wide as any Odoo list: white, the group's column fixed so that the
+   states of every round line up. */
 .o_grade_evaluations {
-    max-width: 720px;
+    height: 100%;
+    overflow-y: auto;
+    background-color: var(--o-view-background-color, #ffffff);
+}
+
+.o_grade_evaluations_search {
+    max-width: 420px;
 }
 
 .o_grade_evaluations_table td:first-child {
-    width: 65%;
+    width: 30%;
+    min-width: 220px;
 }
 
 /* ── Tutor view (client action) ──────────────────────────────────────────── */

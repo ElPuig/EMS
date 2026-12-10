@@ -9,6 +9,15 @@
             <field name="res_model">ems.grade_evaluation</field>
             <field name="view_mode">list</field>
             <field name="context">{'search_default_group_by_round': 1}</field>
+            <field name="path">evaluations</field>
+        </record>
+
+        <!-- The screen of one evaluation (a row of the list opens it): its own address,
+             /odoo/evaluations/<evaluation>/evaluation, so that reloading or sharing it keeps it. -->
+        <record model="ir.actions.client" id="action_grade_evaluation_screen">
+            <field name="name">Evaluation</field>
+            <field name="tag">ems.grade_evaluation</field>
+            <field name="path">evaluation</field>
         </record>
 
         <menuitem name="Evaluation" sequence="1" id="menu_grade_evaluations" parent="menu_grades" action="action_grade_evaluation_list"/>

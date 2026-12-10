@@ -607,6 +607,15 @@ class TestGradeSubject(TransactionCase):
         self.env.cr.precommit.run()
         self.assertIn('state', evaluation.message_ids.tracking_value_ids.field_id.mapped('name'))
 
+    def test_evaluation_screen_by_its_address(self):
+        stranger_user, _stranger = self._make_teacher('test_eval_address', 'Teacher Address')
+        evaluation = self._new_session().evaluation_id
+        action = evaluation.action_open()
+        self.assertEqual((action['context'], action['path']), ({'active_id': evaluation.id}, 'evaluation'))
+        Evaluation = self.env['ems.grade_evaluation']
+        self.assertEqual(Evaluation.with_user(self.teacher_user).get_screen(evaluation.id)['group_id'], self.group.id)
+        self.assertFalse(Evaluation.with_user(stranger_user).get_screen(evaluation.id))
+
     def test_evaluations_open_are_seen_by_whoever_has_a_subject(self):
         stranger_user, _stranger = self._make_teacher('test_eval_open', 'Teacher Open')
         self._new_session()

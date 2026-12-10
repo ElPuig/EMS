@@ -144,6 +144,29 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_minute_breadcrum
     ],
 });
 
+// Issue #958: the screen has its own address (what a reload asks for), and comes back to the student.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_reload", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        { trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)", content: "Second student", run: "click" },
+        { trigger: ".o_grade_tutor_name:contains('Beta')", content: "Shown" },
+        {
+            trigger: ".o_grade_evaluation",
+            content: "The address names the evaluation",
+            run() {
+                if (!/\/evaluations\/\d+\/evaluation$/.test(window.location.pathname)) {
+                    throw new Error(`Unexpected address ${window.location.pathname}`);
+                }
+                window.location.reload();
+            },
+            expectUnloadPage: true,
+        },
+        { trigger: ".o_grade_tutor_name:contains('Beta')", content: "Back on the same evaluation and student" },
+    ],
+});
+
 // Issue #958: a module another group has already closed stays in sight, read only.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_closed_elsewhere", {
     test: true,

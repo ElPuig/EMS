@@ -24,7 +24,7 @@ It runs when a subject is created, deleted or changes state, group or round, whe
 ## Screens
 
 - **List** (`views/planning_grading/grading/evaluation.xml`, menu "Planning and Grading > Grades > Evaluation"): the one entry to the grades, grouped by round, with filters by state, own tutored groups and readiness for the board. The "Ready for the board" column (`board_readiness`, only while open) says whether every subject has its analysis and its grades (`_ems_ready_for_board`): one grade entered or changed in the 1st and 2nd rounds, every outcome of every non-convalidated student in the 3rd, none in the second sitting. The badge (`ems_readiness_badge`, green or red) shows on hover the subjects to check and why (`board_missing`).
-- A row opens the evaluation screen (`action_open`, client action `ems.grade_evaluation`), described in [grade_subject.md](grade_subject.md). `get_evaluation_view(group, round)` says what it shows to the user.
+- A row opens the evaluation screen (`action_open`, client action `ems.grade_evaluation`, address `/odoo/evaluations/<evaluation>/evaluation`; the view and student are kept in the tab's session storage across a reload), described in [grade_subject.md](grade_subject.md). `get_evaluation_view(group, round)` says what it shows to the user.
 
 ## Access
 

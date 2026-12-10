@@ -1,7 +1,8 @@
 /** @odoo-module **/
 
 import { Chatter } from "@mail/chatter/web_portal/chatter";
-import { Component, onWillStart, useChildSubEnv, useState } from "@odoo/owl";
+import { Component, onWillStart, useChildSubEnv, useEffect, useState } from "@odoo/owl";
+import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { View } from "@web/views/view";
@@ -13,7 +14,8 @@ import { GradeTutorMatrix } from "./grade_tutor_matrix";
 // - open: the user's subjects one by one, in the session form (the tutor goes on seeing their students);
 // - from the board on: the students one by one, the tutors' view, read only for whoever cannot edit.
 // Where the students' view is the default, the subject form (statistics, analysis) stays one click away.
-// The context is the one the board's steps already pass back and forth: ems_board_group/round/student.
+// The evaluation is the one in the address (active_id); the view and the student on screen are
+// remembered in the tab, so that reloading it comes back to them.
 export class GradeEvaluation extends Component {
     static template = "ems.GradeEvaluation";
     static components = { BoardStepper, Chatter, GradeTutorMatrix, View };
@@ -26,9 +28,10 @@ export class GradeEvaluation extends Component {
         // The forms embedded below would rename this screen after their record in the breadcrumbs
         // (to "Unnamed" while it loads, or when they go).
         useChildSubEnv({ config: { ...this.env.config, setDisplayName: () => {} } });
-        this.groupId = context.ems_board_group;
-        this.round = context.ems_board_round;
-        this.studentId = context.ems_board_student;
+        this.evaluationId = context.active_id;
+        this.memory = `ems.grade_evaluation.${this.evaluationId}`;
+        const remembered = JSON.parse(browser.sessionStorage.getItem(this.memory) || "{}");
+        this.studentId = remembered.studentId;
         this.state = useState({ view: null, idx: 0, tab: null, mode: "student", groupViewId: null });
         // Shared with the students' view: the board's data (and the student on screen) and the state
         // of its automatic save.
@@ -40,10 +43,42 @@ export class GradeEvaluation extends Component {
         // The embedded subject form does not hear the screen being left: this does, so what is pending
         // is saved however the user leaves (the way back, a menu).
         useSetupAction({ beforeLeave: () => this.leaveGuard.check?.() });
+        useEffect(
+            () => this.remember(),
+            () => [this.state.tab, this.state.idx, this.state.mode, this.board.studentId, this.board.minute?.id]
+        );
         onWillStart(async () => {
-            this.state.view = await this.orm.call("ems.grade_evaluation", "get_evaluation_view", [this.groupId, this.round]);
+            this.state.view = await this.orm.call("ems.grade_evaluation", "get_screen", [this.evaluationId]);
             this.state.tab = this.state.view ? this.state.view.mode : null;
+            if (this.state.view) {
+                this.env.config.setDisplayName(`${this.state.view.group_name} - ${this.state.view.round_label}`);
+                await this.restore(remembered);
+            }
         });
+    }
+
+    // What was on screen before the tab was reloaded.
+    async restore({ tab, idx, mode, minuteId }) {
+        if (tab === "subjects" && this.state.view.sessions.length) {
+            this.state.tab = tab;
+        }
+        if (idx > 0 && idx < this.state.view.sessions.length) {
+            this.state.idx = idx;
+        }
+        if (mode === "group" && minuteId) {
+            const minute = await this.orm.call("ems.minute", "ems_board_session_data", [this.state.view.group_id, this.state.view.round]);
+            if (minute && minute.id === minuteId) {
+                this.board.minute = minute;
+                await this.setMode("group");
+            }
+        }
+    }
+
+    remember() {
+        const { tab, idx, mode } = this.state;
+        browser.sessionStorage.setItem(this.memory, JSON.stringify({
+            tab, idx, mode, studentId: this.board.studentId, minuteId: this.board.minute?.id,
+        }));
     }
 
     get sessions() {

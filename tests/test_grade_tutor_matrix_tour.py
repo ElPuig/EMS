@@ -139,6 +139,9 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.grade_subject.sudo().write({'state': 'board'})
         self.start_tour("/odoo", "ems_grade_tutor_matrix_minute_breadcrumb", login="test_tutor_grade_tutor_matrix_tour")
 
+    def test_grade_tutor_matrix_reload_tour(self):
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_reload", login="test_tutor_grade_tutor_matrix_tour")
+
     def test_grade_tutor_matrix_closed_elsewhere_tour(self):
         """Issue #958: a module another group has already closed is shown, read only."""
         group_b = self.env['ems.group'].create({'course': 2, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})

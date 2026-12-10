@@ -84,10 +84,16 @@ class EmsGradeEvaluation(models.Model):
     def action_open(self):
         """The evaluation screen (the list's rows open it)."""
         self.ensure_one()
-        return {
-            "type": "ir.actions.client", "tag": "ems.grade_evaluation", "name": self.display_name,
-            "context": {"ems_board_group": self.group_id.id, "ems_board_round": self.round},
-        }
+        action = self.env["ir.actions.actions"]._for_xml_id("ems.action_grade_evaluation_screen")
+        # active_id goes in the address, which is what survives a reload.
+        return {**action, "name": self.display_name, "context": {"active_id": self.id}}
+
+    @api.model
+    def get_screen(self, evaluation_id):
+        """get_evaluation_view() of the evaluation in the screen's address; False if the user does
+        not see it (or it is gone)."""
+        evaluation = self.search([("id", "=", evaluation_id)])
+        return self.get_evaluation_view(evaluation.group_id.id, evaluation.round) if evaluation else False
 
     @api.model
     def get_evaluation_view(self, group_id, grade_round):

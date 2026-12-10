@@ -28,6 +28,10 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_open_subjects", {
             content: "In grading stage: only their two subjects, paged like the students' view",
         },
         {
+            trigger: ".o_grade_evaluation:not(:has(.o_grade_evaluation_tabs))",
+            content: "No students' view while the evaluation is open (the teacher is not the tutor)",
+        },
+        {
             trigger: ".o_grade_evaluation .o_field_widget[name='subject_id']:contains('Alpha Subject')",
             content: "The first subject, alphabetically",
         },
@@ -47,19 +51,20 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_open_subjects", {
     ],
 });
 
-// Issue #973: while it is open the tutor starts on the subjects and may look at the students, read
-// only. None of the board's steps, although it already has its minute, and the states shown once.
+// Issue #973: while it is open the tutor starts on the subjects they teach and may look at all their
+// students, read only. None of the board's steps, although it already has its minute, and the states shown once.
 registry.category("web_tour.tours").add("ems_grade_evaluation_reopened_tutor", {
     test: true,
     url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         { trigger: ".o_data_row td[name='group_id']", content: "Open the evaluation", run: "click" },
-        { trigger: ".o_grade_evaluation .o_field_widget[name='subject_id']:contains('Alpha Subject')", content: "The subject's form" },
+        { trigger: ".o_grade_evaluation .o_field_widget[name='subject_id']:contains('Beta Subject')", content: "The subject's form" },
+        { trigger: ".o_grade_evaluation .o_grade_tutor_count:contains('(1 / 1)')", content: "Only the one they teach" },
         { trigger: ".o_grade_evaluation_progress [data-value='open'].o_arrow_button_current", content: "The state, on the bar" },
         { trigger: ".o_grade_evaluation_content:not(:has(.o_statusbar_status))", content: "No second state bar on the form" },
         { trigger: ".o_grade_evaluation_tab_subjects.active", content: "By subject by default" },
         { trigger: ".o_grade_evaluation_tab_students", content: "The students", run: "click" },
-        { trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", content: "The student's grades" },
+        { trigger: ".o_grade_tutor tbody tr:contains('Gamma Subject') td.o_grade_matrix_cell", content: "The student's grades, of every subject" },
         {
             trigger: ".o_grade_evaluation:not(:has(.o_ems_board_stepper)):not(:has(.o_grade_tutor_board_title)):not(:has(.o_grade_evaluation_minute))",
             content: "Nothing of the board: nothing to start, no data of the minute",
@@ -110,8 +115,8 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_board_read_only", 
         { trigger: ".o_grade_evaluation_chatter .o-mail-Composer-send:not(:disabled)", content: "Send", run: "click" },
         { trigger: ".o_grade_evaluation_chatter .o-mail-Message-body:contains('Seen from home')", content: "Written" },
         {
-            trigger: ".o_grade_evaluation_back",
-            content: "The way back, on the one bar",
+            trigger: ".o_grade_evaluation:not(:has(.o_grade_evaluation_tabs)) .o_grade_evaluation_back",
+            content: "From the board on there are no tabs, and the way back is on the one bar",
             run: "click",
         },
         { trigger: ".o_data_row", content: "Back on the list" },

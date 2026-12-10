@@ -505,6 +505,9 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]', max_height=360,
             marks=[(section, '1', 'right')],
         )
+        # The tutor edits in it from the board on (issue #973).
+        write_grade_analysis(sessions)
+        sessions.sudo().write({'state': 'board'})
         self._capture(
             '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-02.png',
             login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
@@ -512,6 +515,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             marks=[('.o_grade_evaluation_title', '1', 'left'),
                    ('.o_grade_tutor_count', '2', 'right'),
                    ('.o_grade_tutor_navbtn:last-of-type', '3', 'left')],
+            max_height=420,
         )
         edit = ("(function () { var cell = document.querySelectorAll("
                 "'.o_grade_tutor_scroll tbody tr:first-child td.o_grade_matrix_cell')[2];"
@@ -522,6 +526,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             run=[open_row, edit], wait_after=['.o_grade_tutor_scroll tbody tr', 'input.o_grade_matrix_input'],
             marks=[('input.o_grade_matrix_input', '1', 'right')],
         )
+        sessions.sudo().write({'state': 'open'})
 
         # --- Work placement evaluation (EM) ---
         em_url = '/odoo/action-ems.action_em_grading_wizard'

@@ -70,10 +70,11 @@ class TestGradeAnalysis(TransactionCase):
         self.assertNotIn(self.session, self.env['ems.grade_subject'].search([('analysis_pending', '=', True)]))
 
     def test_who_writes_it_and_until_when(self):
-        for user in (self.teacher_user, self.tutor_user):
-            self._as(user).write({'analysis_results': user.login})
-        with self.assertRaises(UserError):
-            self._as(self.other_teacher_user).write({'analysis_results': 'No'})
+        self._as(self.teacher_user).write({'analysis_results': 'While open'})
+        # Issue #973: while open, not the tutor of a subject they do not teach.
+        for user in (self.other_teacher_user, self.tutor_user):
+            with self.assertRaises(UserError):
+                self._as(user).write({'analysis_results': 'No'})
         # Issue #951: in the board only the tutor's chain writes it.
         self.session.state = 'board'
         self.assertFalse(self._as(self.teacher_user).can_edit_analysis)

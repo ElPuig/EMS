@@ -49,6 +49,9 @@ class TestGradeEvaluationTour(HttpCase):
         """Issue #973: the minute stays when the evaluation is reopened; its steps do not."""
         tutor_user = create_role_user(self, 'teacher', 'tour_tutor_grade_evaluation_open', name='Grade Evaluation Tour Open Tutor')
         self.group.tutor_id = create_role_employee(self, tutor_user, name='Grade Evaluation Tour Open Tutor')
+        # They teach one of the three subjects.
+        self.env['ems.teaching'].create({'teacher_id': self.group.tutor_id.id, 'group_id': self.group.id,
+                                         'subject_id': self.sessions[1].subject_id.id})
         self.sessions.write({'state': 'board'})
         self.assertTrue(self.sessions._ems_board_minutes())
         self.sessions.write({'state': 'open'})

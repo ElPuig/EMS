@@ -136,11 +136,10 @@ class EmsGradeSubject(models.Model):
     @api.depends_context("uid")
     @api.depends("state", "group_id")
     def _compute_can_edit(self):
-        # open: everyone in scope; board: only the group's tutor (and admin); ready to publish: the
+        # open: the subject's teachers (issue #973); board: only the group's tutor; ready to publish: the
         # Head of Studies, who corrects what is left before publishing (issue #921), and admin;
         # published and final: only admin (issue #879 lets an accepted claim correct a published grade).
-        # "In scope" mirrors the line rules (security/rules/grading.xml): the teachers of the session (or
-        # whoever created it) and the group's tutor scope. Whoever only reads every session (the
+        # While open: the teachers of the session (or whoever created it). Whoever only reads every session (the
         # secretariat, the Head of Studies outside "ready") must not be offered a grid it cannot save.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
@@ -150,7 +149,7 @@ class EmsGradeSubject(models.Model):
             if is_admin:
                 session.can_edit = True
             elif session.state == "open":
-                session.can_edit = is_tutor or session.create_uid == user or user in session.teaching_user_ids
+                session.can_edit = session.create_uid == user or user in session.teaching_user_ids
             elif session.state == "board":
                 session.can_edit = is_tutor
             elif session.state == "ready":
@@ -194,14 +193,16 @@ class EmsGradeSubject(models.Model):
 
     def _ems_check_can_edit(self, student=None):
         """Raise the reason the current user may not edit this session's grades (see can_edit).
-        Shared by the outcome and subject lines' write(), which pass the line's student: while the
-        session is open or in the board, the tutor who follows the student may edit their grades
-        too, whatever group the session is (issue #878: a 2nd-year student's 1st-year module)."""
+        Shared by the outcome and subject lines' write(), which pass the line's student: once the
+        student's own evaluation is at the board, the tutor who follows them may edit their grades
+        too, whatever group the session is and whether it is still open there (issue #878: a 2nd-year
+        student's 1st-year module). Never before their board (issue #973)."""
         for session in self:
             if session.can_edit:
                 continue
             if (student and session.state in ("open", "board")
-                    and base.EmsBase.user_acts_as_tutor(self, student.tutor_id)):
+                    and base.EmsBase.user_acts_as_tutor(self, student.tutor_id)
+                    and session._ems_at_board_for(student)):
                 continue
             if session.state == "final":
                 raise UserError(_("This evaluation session is final; only administrators can edit the grades."))
@@ -209,7 +210,17 @@ class EmsGradeSubject(models.Model):
                 raise self._ems_ready_error()
             if session.state == "published":
                 raise UserError(_("The grades of this evaluation session are published; only administrators can edit them."))
+            if session.state == "open":
+                raise UserError(_("While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."))
             raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))
+
+    def _ems_at_board_for(self, student):
+        """Whether the student is at the board in this round: this session is, or the evaluation of
+        the group that tutors them (a module taken with another group)."""
+        self.ensure_one()
+        return self.state == "board" or bool(self.env["ems.grade_evaluation"].sudo().search_count([
+            ("group_id", "=", student.sudo().tutorship_group_id.id), ("round", "=", self.round),
+            ("state", "=", "board")], limit=1))
 
     @api.depends("group_id", "subject_id", "round")
     def _compute_display_name(self):

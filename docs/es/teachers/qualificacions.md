@@ -40,7 +40,7 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 
 Haz clic en la línea de tu grupo. La pantalla depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)):
 
-- **Abierta:** tus módulos de ese grupo, **uno a uno**, con las flechas **◀ ▶** o la lista de arriba. El tutor del grupo (y quien está por encima de él) tiene todos los módulos y, además, la pestaña **Por estudiante**, solo para consultar.
+- **Abierta:** tus módulos de ese grupo, **uno a uno**, con las flechas **◀ ▶** o la lista de arriba. El tutor del grupo (y quien está por encima de él) tiene también solo los módulos que imparte y, además, la pestaña **Por estudiante** con todas las notas de sus alumnos, solo para consultar; si no imparte ninguno, ve directamente esta vista.
 - **Junta y posteriores:** el **alumnado del grupo uno a uno**, con todos sus módulos, como lo ve el tutor, en **solo lectura** (salvo que tu rol pueda editar en ese estado).
 
 En la barra de arriba están siempre **← Evaluaciones**, el grupo, en qué estado está la evaluación y, a partir de la junta, **Abrir el acta**. Cada evaluación tiene su dirección: puedes recargar la página o guardarla en favoritos.
@@ -222,23 +222,23 @@ Si otra persona cambia una nota, un comentario o un texto mientras tú lo tenía
 
 ## Estados de la evaluación
 
-Cada sesión de evaluación tiene un **estado** que determina quién la puede editar:
+Cada evaluación (un grupo y una convocatoria) tiene un **estado** que determina quién la puede editar:
 
 | Estado | Quién puede editar |
 |--------|--------------------|
-| **Abierta** | El profesorado de la materia y el tutor del grupo pueden introducir y modificar notas. |
+| **Abierta** | Solo el profesorado de la materia introduce y modifica notas. El tutor las consulta todas, pero solo edita las de las materias que imparte. |
 | **Junta de evaluación** | Solo el **tutor** (y la administración) puede editar; el profesorado ve la vista por alumnos, solo lectura. |
 | **Lista para publicar** | Ni el profesorado ni el tutor pueden cambiar nada (notas, comentarios o análisis); solo el jefe de estudios, la dirección y la administración corrigen notas. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede editar la **administración**. |
 | **Finalizada** | Solo la **administración**. |
 
-El tutor que sigue a un alumno también puede editar las notas de ese alumno en una sesión de otro grupo (por ejemplo, un módulo de 1.º de un alumno de 2.º) mientras está en junta.
+El tutor que sigue a un alumno también puede editar las notas de ese alumno en una sesión de otro grupo (por ejemplo, un módulo de 1.º de un alumno de 2.º), una vez la evaluación de su grupo está en la junta.
 
 El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la sesión, verás las notas, pero no las podrás modificar.
 
 **Quién puede consultar la junta.** A partir de la junta, todo el profesorado del grupo ve la vista por alumnos con lo que se escribe para el acta, y la puede abrir. Orientación y coordinación de convivencia ven las evaluaciones de todos los grupos. En ambos casos, solo lectura. Quien no tiene ninguna relación con un grupo no ve sus evaluaciones.
 
-![Estado de la sesión de evaluación en la cabecera](../../assets/teachers/teachers-07-estat.png)
+![El estado de la evaluación en la barra de arriba](../../assets/teachers/teachers-07-estat.png)
 
 ---
 

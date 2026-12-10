@@ -29,7 +29,7 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 
 ![Planning and Grading menu with the Evaluation option](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> The list has **one line per group and round**. Open your group's line: while the evaluation is **open** it shows the grades **by subject**, and the **By student** tab shows this student-by-student view **for reference only**; from the **board** on, only this view, where you can now edit and which the group's other teachers also see, read only. If the group has no subjects of its own, its line opens this view straight away. It shows **the group's own students** (the ones it tutors), with every subject they take; whoever belongs to another group and attends one of its subjects is discussed at their own board. A subject a student takes with a group that has already closed it shows a padlock, read only.
+> The list has **one line per group and round**. Open your group's line: while the evaluation is **open** it shows **by subject** only the subjects you teach, and the **By student** tab shows this student-by-student view, with every subject, **for reference only**; from the **board** on, only this view, where you can now edit and which the group's other teachers also see, read only. If you teach none of them, the line opens this view straight away. It shows **the group's own students** (the ones it tutors), with every subject they take; whoever belongs to another group and attends one of its subjects is discussed at their own board. A subject a student takes with a group that has already closed it shows a padlock, read only.
 
 ---
 

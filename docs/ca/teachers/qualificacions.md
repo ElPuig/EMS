@@ -40,7 +40,7 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 
 Fes clic a la línia del teu grup. La pantalla depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)):
 
-- **Oberta:** els teus mòduls d'aquell grup, **un per un**, amb les fletxes **◀ ▶** o la llista de dalt. El tutor del grup (i qui és per sobre seu) hi té tots els mòduls i, a més, la pestanya **Per estudiant**, només per consultar.
+- **Oberta:** els teus mòduls d'aquell grup, **un per un**, amb les fletxes **◀ ▶** o la llista de dalt. El tutor del grup (i qui és per sobre seu) hi té també només els mòduls que imparteix i, a més, la pestanya **Per estudiant** amb totes les notes dels seus alumnes, només per consultar; si no n'imparteix cap, veu directament aquesta vista.
 - **Junta i següents:** l'**alumnat del grup un per un**, amb tots els seus mòduls, com el veu el tutor, en **només lectura** (tret que el teu rol pugui editar en aquell estat).
 
 A la barra de dalt hi ha sempre **← Avaluacions**, el grup, en quin estat és l'avaluació i, a partir de la junta, **Obre l'acta**. Cada avaluació té la seva adreça: pots recarregar la pàgina o desar-la als preferits.
@@ -222,23 +222,23 @@ Si una altra persona canvia una nota, un comentari o un text mentre tu el tenies
 
 ## Estats de l'avaluació
 
-Cada sessió d'avaluació té un **estat** que determina qui la pot editar:
+Cada avaluació (un grup i una convocatòria) té un **estat** que determina qui la pot editar:
 
 | Estat | Qui pot editar |
 |-------|----------------|
-| **Oberta** | El professorat de la matèria i el tutor del grup poden introduir i modificar notes. |
+| **Oberta** | Només el professorat de la matèria introdueix i modifica notes. El tutor les consulta totes, però només edita les de les matèries que imparteix. |
 | **Junta d'avaluació** | Només el **tutor** (i l'administració) pot editar; el professorat veu la vista per alumnes, només de lectura. |
 | **A punt per publicar** | Ni el professorat ni el tutor poden canviar res (notes, comentaris o anàlisi); només el cap d'estudis, la direcció i l'administració corregeixen notes. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot editar l'**administració**. |
 | **Finalitzada** | Només l'**administració**. |
 
-El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest alumne en una sessió d'un altre grup (per exemple, un mòdul de 1r d'un alumne de 2n) mentre està en junta.
+El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest alumne en una sessió d'un altre grup (per exemple, un mòdul de 1r d'un alumne de 2n), un cop l'avaluació del seu grup és a la junta.
 
 L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió, veuràs les notes, però no les podràs modificar.
 
 **Qui pot consultar la junta.** A partir de la junta, tot el professorat del grup veu la vista per alumnes amb el que s'escriu per a l'acta, i la pot obrir. Orientació i coordinació de convivència veuen les avaluacions de tots els grups. En tots dos casos, només de lectura. Qui no té cap relació amb un grup no en veu les avaluacions.
 
-![Estat de la sessió d'avaluació a la capçalera](../../assets/teachers/teachers-07-estat.png)
+![L'estat de l'avaluació a la barra de dalt](../../assets/teachers/teachers-07-estat.png)
 
 ---
 

@@ -40,7 +40,8 @@
     </record>
 
     <record id="rule_grade_subject_tutor" model="ir.rule">
-        <!-- A group's tutor can edit all the grade sessions of the tutored group, even for subjects they don't teach. -->
+        <!-- A group's tutor reads every grade session of the tutored group, even of subjects they don't teach. What they may
+             write in each state is checked in Python (_ems_check_can_edit, can_edit_analysis): not before the board (issue #973). -->
         <field name="name">Grade session: tutored group</field>
         <field name="model_id" ref="ems.model_ems_grade_subject"/>
         <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>

@@ -29,7 +29,7 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 
 ![Menú Planificación y calificación con la opción Evaluación](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> El listado tiene **una línea por grupo y evaluación**. Abre la línea de tu grupo: mientras la evaluación está **abierta** tienes en ella las notas **por asignatura**, y la pestaña **Por estudiante** te muestra esta vista alumno a alumno **solo para consultarla**; a partir de la **junta**, solo esta vista, en la que ya puedes editar y que el resto del profesorado del grupo también ve, en lectura. Si el grupo no tiene asignaturas propias, la línea abre directamente esta vista. Aparece **el alumnado propio del grupo** (el de tutoría), con todos los módulos que cursa; quien es de otro grupo y cursa alguno de sus módulos se trata en la junta del suyo. Un módulo que un alumno cursa con un grupo que ya lo ha cerrado se ve con un candado, en solo lectura.
+> El listado tiene **una línea por grupo y evaluación**. Abre la línea de tu grupo: mientras la evaluación está **abierta** tienes en ella **por asignatura** solo los módulos que impartes, y la pestaña **Por estudiante** te muestra esta vista alumno a alumno, con todos los módulos, **solo para consultarla**; a partir de la **junta**, solo esta vista, en la que ya puedes editar y que el resto del profesorado del grupo también ve, en lectura. Si no impartes ninguno, la línea abre directamente esta vista. Aparece **el alumnado propio del grupo** (el de tutoría), con todos los módulos que cursa; quien es de otro grupo y cursa alguno de sus módulos se trata en la junta del suyo. Un módulo que un alumno cursa con un grupo que ya lo ha cerrado se ve con un candado, en solo lectura.
 
 ---
 

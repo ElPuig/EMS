@@ -99,8 +99,9 @@ class EmsGradeEvaluation(models.Model):
     @api.model
     def get_evaluation_view(self, group_id, grade_round):
         """What the evaluation screen of a group and round shows this user: the subjects one by one
-        while it is open, the students one by one from the board on. Whoever acts as tutor may also
-        look at the students while it is open, without editing there (issue #973)."""
+        while it is open, the students one by one from the board on. While it is open, whoever acts as
+        tutor gets only the subjects they can edit, and may also look at all their students without
+        editing there (issue #973)."""
         Subject = self.env["ems.grade_subject"]
         subjects = Subject.search([("group_id", "=", group_id), ("round", "=", grade_round)])
         group = self.env["ems.group"].browse(group_id)
@@ -125,19 +126,20 @@ class EmsGradeEvaluation(models.Model):
         if is_admin:
             editable_states = STATE_ORDER
         else:
-            editable_states = (["open", "board"] if is_tutor and state != "open" else []) + (["ready"] if manages else [])
+            editable_states = (["open", "board"] if tutor_edits else []) + (["ready"] if manages else [])
+        listed = subjects.filtered("can_edit") if is_tutor and not is_admin and state == "open" else subjects
         return {
             "evaluation_id": self.search([("group_id", "=", group_id), ("round", "=", grade_round)]).id,
             "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
             "round_label": dict(self._fields["round"]._description_selection(self.env))[grade_round],
             "progress": [{"state": step, "label": label} for step, label in self._fields["state"]._description_selection(self.env)],
-            "mode": "subjects" if subjects and state == "open" else "students",
-            "tabs": bool(subjects) and state == "open" and is_tutor,
+            "mode": "subjects" if listed and state == "open" else "students",
+            "tabs": bool(listed) and state == "open" and is_tutor,
             # "readonly" is about the whole screen: the subjects' forms and the students' view.
             "readonly": students_readonly and not any(subjects.mapped("can_edit")),
             "students_readonly": students_readonly, "lines_domain": lines_domain, "editable_states": editable_states,
             "sessions": [{"id": subject.id, "name": subject.subject_id.display_name}
-                         for subject in subjects.sorted(lambda subject: subject.subject_id.display_name)],
+                         for subject in listed.sorted(lambda subject: subject.subject_id.display_name)],
         }
 
     @api.model

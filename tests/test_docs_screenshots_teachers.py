@@ -1462,7 +1462,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         evaluation screen reaches it through the list; a screenshot needs a plain URL)."""
         action = self.env['ir.actions.act_window'].create({
             'name': 'Avaluacions', 'res_model': 'ems.grade_subject', 'view_mode': 'list,form',
-            'domain': str([('id', 'in', sessions.ids)]),
+            'domain': str([('id', 'in', sessions.ids)]), 'context': str({'ems_in_evaluation': True}),
         })
         return '/odoo/action-%d/%%d' % action.id
 
@@ -1496,8 +1496,11 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_teacher', wait_for=grid, max_height=200)
         self._capture(form_url, '.o_grade_matrix', 'teachers-05-columnes-nota.png',
                       login='doc_shot_teacher', wait_for=grid)
-        self._capture(form_url, '.o_form_statusbar .o_statusbar_status', 'teachers-07-estat.png',
-                      login='doc_shot_teacher', wait_for='.o_form_statusbar .o_statusbar_status')
+        # The evaluation's state, on the evaluation screen's bar (issue #973).
+        open_row = ("[...document.querySelectorAll('.o_data_row')].find((row) => row.textContent.includes('Oberta'))"
+                    ".querySelector('td[name=group_id]').click();")
+        self._capture(url, '.o_grade_evaluation_progress', 'teachers-07-estat.png', login='doc_shot_teacher',
+                      wait_for='.o_data_row td[name=group_id]', run=open_row, wait_after='.o_grade_evaluation_progress')
         # Issue #917: the banner asking for the analysis and its fields, one of them written.
         second_round.analysis_results = "El grup ha assolit els RA treballats; costa més el RA3."
         self._capture(form_url, '.o_form_view', 'teachers-09-analisi.png',
@@ -1609,8 +1612,6 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_hos_grades', wait_for=".modal div[name='provisional_warning']")
 
         second_round.state = 'published'
-        self._capture(form_url, '.o_form_statusbar .o_statusbar_status', 'teachers-07-estat.png',
-                      login='doc_shot_teacher', wait_for='.o_form_statusbar .o_statusbar_status')
 
         # Issue #879: the 2nd evaluation is the current one, its claims period running. The student
         # claimed an outcome of the 1st evaluation, which the teacher denied (it stays under that

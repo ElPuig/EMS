@@ -681,6 +681,25 @@ class TestGradeSession(TransactionCase):
         minute = own._ems_board_minutes()
         self.assertEqual(minute._ems_board_students_to_see().student_id, self.student1 | self.student2)
 
+    def test_head_of_studies_corrects_a_repeater_while_their_group_is_open(self):
+        """Issue #958: the grade missing in a module already ready to publish is typed from the
+        repeater's own group, even while that group's evaluation is still open."""
+        head_user, _head = self._make_teacher('test_head_repeater', 'Head Repeater')
+        head_user.groups_id = [(4, self.env.ref('ems.group_head_of_studies').id)]
+        other_group = self._second_group()
+        self.student2.main_group_id = other_group
+        first_year = self._new_session()
+        first_year.fill_students()
+        subject = self.env['ems.subject'].create({
+            'code': 'TGSUB959', 'acronym': 'TG959', 'name': 'Second year subject', 'study_ids': [(4, self.study.id)]})
+        self.env['ems.enrollment'].create({'student_id': self.student2.id, 'group_id': other_group.id, 'subject_id': subject.id})
+        self.env['ems.grade_session'].create({
+            'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id,
+        }).fill_students()
+        first_year.state = 'ready'
+        view = self.env['ems.grade_session'].with_user(head_user).get_evaluation_view(other_group.id, '1')
+        self.assertEqual((view['state'], view['readonly'], view['editable_states']), ('open', False, ['ready']))
+
     def test_teacher_of_another_group_does_not_read_the_board(self):
         stranger_user, _stranger = self._make_teacher('test_eval_stranger', 'Teacher Stranger')
         session = self._new_session()

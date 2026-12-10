@@ -155,8 +155,12 @@ class EmsGradeSession(models.Model):
         state = min(states, key=order.index)
         is_tutor = base.EmsBase.user_acts_as_tutor(self, group.tutor_id)
         editable = state in ("open", "board")
+        # Whoever manages evaluations also corrects, from here, what is ready to publish of a
+        # student whose other subjects are elsewhere (a repeater), whatever this group's own state.
         readonly = not (any(sessions.mapped("can_edit")) or (is_tutor and editable)
-                        or self.env.user.has_group("ems.group_academic_admin"))
+                        or self.env.user.has_group("ems.group_academic_admin")
+                        or (self._ems_user_manages_sessions() and self.env["ems.grade_subject_line"].search_count(
+                            lines_domain + [("session_state", "=", "ready")], limit=1)))
         # A student's subject may be further on than the group's evaluation (a repeater's module with
         # another group): it stays in sight, and only these states can be changed.
         if self.env.user.has_group("ems.group_academic_admin"):

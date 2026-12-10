@@ -28,17 +28,16 @@
                 <t t-if="state.view and state.tab === 'subjects' and !hasTabs" t-call="ems.GradeEvaluationPager"/>
                 <div class="o_grade_evaluation_end">
                     <t t-if="state.view and !state.view.readonly" t-call="ems.GradeAutosaveStatus"/>
-                    <!-- The board's minute: how far it is and its own page, whatever is shown below. -->
-                    <t t-if="board.minute">
-                        <div class="o_statusbar_status o_grade_evaluation_progress">
-                            <button t-foreach="board.minute.progress.slice().reverse()" t-as="step" t-key="step.state" type="button" disabled="disabled"
-                                    class="btn btn-secondary o_arrow_button" t-att-class="{ o_arrow_button_current: step.state === board.minute.state }"
-                                    t-att-data-value="step.state" t-esc="step.label"/>
-                        </div>
-                        <button type="button" class="btn btn-link o_grade_evaluation_minute" t-on-click="() => this.openMinute()">
-                            <i class="fa fa-external-link me-1"/>Open the minute
-                        </button>
-                    </t>
+                    <!-- How far the evaluation is, whatever is shown below; and, once it has one, its board
+                         minute's own page. -->
+                    <div t-if="state.view" class="o_statusbar_status o_grade_evaluation_progress">
+                        <button t-foreach="state.view.progress.slice().reverse()" t-as="step" t-key="step.state" type="button" disabled="disabled"
+                                class="btn btn-secondary o_arrow_button" t-att-class="{ o_arrow_button_current: step.state === state.view.state }"
+                                t-att-data-value="step.state" t-esc="step.label"/>
+                    </div>
+                    <button t-if="board.minute" type="button" class="btn btn-link o_grade_evaluation_minute" t-on-click="() => this.openMinute()">
+                        <i class="fa fa-external-link me-1"/>Open the minute
+                    </button>
                 </div>
             </div>
             <!-- What is under the bar, and the evaluation's conversation: beside it on a wide

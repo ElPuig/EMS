@@ -123,6 +123,7 @@ class EmsGradeEvaluation(models.Model):
             "evaluation_id": self.search([("group_id", "=", group_id), ("round", "=", grade_round)]).id,
             "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
             "round_label": dict(self._fields["round"]._description_selection(self.env))[grade_round],
+            "progress": [{"state": step, "label": label} for step, label in self._fields["state"]._description_selection(self.env)],
             "mode": "subjects" if subjects and state == "open" and not is_tutor else "students",
             "readonly": readonly, "lines_domain": lines_domain, "editable_states": editable_states,
             "sessions": [{"id": subject.id, "name": subject.subject_id.display_name}

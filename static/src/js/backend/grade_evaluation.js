@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { Chatter } from "@mail/chatter/web_portal/chatter";
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, useChildSubEnv, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { View } from "@web/views/view";
@@ -23,6 +23,9 @@ export class GradeEvaluation extends Component {
         this.orm = useService("orm");
         this.action = useService("action");
         const context = this.props.action?.context || {};
+        // The forms embedded below would rename this screen after their record in the breadcrumbs
+        // (to "Unnamed" while it loads, or when they go).
+        useChildSubEnv({ config: { ...this.env.config, setDisplayName: () => {} } });
         this.groupId = context.ems_board_group;
         this.round = context.ems_board_round;
         this.studentId = context.ems_board_student;

@@ -61,9 +61,7 @@ class EmsMinute(models.Model):
         self.ensure_one()
         students = self._ems_board_students_to_see()
         unseen = students.filtered(lambda line: not line.reviewed)
-        labels = dict(self._fields["state"]._description_selection(self.env))
         return {
-            "progress": [{"state": state, "label": labels[state]} for state in ("draft", "meeting", "to_approve", "approved")],
             "students": len(students),
             "seen": len(students - unseen),
             "unseen": unseen.mapped("student_id.name"),

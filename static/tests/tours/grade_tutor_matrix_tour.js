@@ -131,6 +131,19 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_typed_while_savi
     ],
 });
 
+// Issue #958: opening the minute from the whole group's view keeps the evaluation's name on the way back.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_minute_breadcrumb", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        { trigger: ".o_ems_board_mode_group", content: "The whole group", run: "click" },
+        { trigger: ".o_grade_evaluation_group .o_form_view", content: "Its form is embedded" },
+        { trigger: ".o_grade_evaluation_minute", content: "Open the minute", run: "click" },
+        { trigger: ".o_control_panel .breadcrumb-item:contains('TGTM1A')", content: "The evaluation keeps its name" },
+    ],
+});
+
 // Issue #958: a module another group has already closed stays in sight, read only.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_closed_elsewhere", {
     test: true,
@@ -256,7 +269,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", 
         { trigger: ".o_grade_tutor_name:contains('Beta')", content: "Shown" },
         { trigger: "body:not(:has(.modal)) .o_ems_board_seen:contains('2 / 2')", content: "Everybody seen" },
         { trigger: ".o_grade_tutor_board textarea[name='comments']", content: "Pending on the student", run: "edit Applied on switching" },
-        { trigger: ".o_grade_evaluation_progress [data-value='meeting'].o_arrow_button_current", content: "The minute's progress in the bar" },
+        { trigger: ".o_grade_evaluation_progress [data-value='board'].o_arrow_button_current", content: "The evaluation's progress in the bar" },
         { trigger: ".o_grade_evaluation_minute", content: "And the way to the minute, while on the students" },
         { trigger: ".o_ems_board_mode_group", content: "The whole group", run: "click" },
         { trigger: ".o_grade_evaluation_group:not(:has(.o_statusbar_status:visible)) .o_form_view", content: "The same bar: the form shows no progress of its own" },

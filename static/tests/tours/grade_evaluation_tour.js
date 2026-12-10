@@ -22,6 +22,7 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_open_subjects", {
                 this.anchor.querySelector("td[name='group_id']").click();
             },
         },
+        { trigger: ".o_grade_evaluation_progress [data-value='open'].o_arrow_button_current", content: "The evaluation's progress, also while open" },
         {
             trigger: ".o_grade_evaluation .o_grade_tutor_count:contains('(1 / 2)')",
             content: "In grading stage: only their two subjects, paged like the students' view",

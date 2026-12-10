@@ -88,3 +88,18 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_board_read_only", 
         { trigger: ".o_data_row", content: "Back on the list" },
     ],
 });
+
+// Issue #956: guidance and coexistence follow a board they take no part in, with what it writes down.
+registry.category("web_tour.tours").add("ems_grade_evaluation_board_support_reader", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        { trigger: ".o_data_row:contains('TGEV') td[name='group_id']", content: "Open the evaluation", run: "click" },
+        { trigger: ".o_grade_tutor textarea[name='comments'][readonly]", content: "The board's data of the student, read only" },
+        { trigger: ".o_ems_board_stepper:not(:has(.o_ems_board_start))", content: "Nothing to start" },
+        { trigger: ".o_ems_board_mode_group", content: "The whole group", run: "click" },
+        { trigger: ".o_grade_evaluation_group .o_form_renderer.o_form_readonly", content: "The minute, read only" },
+        { trigger: ".o_grade_evaluation_minute", content: "Open the minute", run: "click" },
+        { trigger: ".o_form_view .o_form_renderer.o_form_readonly", content: "Also read only on its own page" },
+    ],
+});

@@ -48,3 +48,11 @@ class TestGradeEvaluationTour(HttpCase):
     def test_board_evaluation_is_read_only_for_a_teacher(self):
         self.sessions.write({'state': 'board'})
         self.start_tour("/odoo", "ems_grade_evaluation_board_read_only", login="tour_teacher_grade_evaluation")
+
+    def test_board_evaluation_is_read_only_for_coexistence(self):
+        # With a tutor: a minute without a writer is anybody's to write.
+        tutor_user = create_role_user(self, 'teacher', 'tour_tutor_grade_evaluation', name='Grade Evaluation Tour Tutor')
+        self.group.tutor_id = create_role_employee(self, tutor_user, name='Grade Evaluation Tour Tutor')
+        create_role_user(self, 'coexistence', 'tour_coexistence_grade_evaluation', name='Grade Evaluation Tour Coexistence')
+        self.sessions.write({'state': 'board'})
+        self.start_tour("/odoo", "ems_grade_evaluation_board_support_reader", login="tour_coexistence_grade_evaluation")

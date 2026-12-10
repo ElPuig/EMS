@@ -234,6 +234,8 @@ El tutor que sigue a un alumno también puede editar las notas de ese alumno en 
 
 El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la sesión, verás las notas, pero no las podrás modificar.
 
+**Quién puede consultar la junta.** A partir de la junta, todo el profesorado del grupo ve la vista por alumnos con lo que se escribe para el acta, y la puede abrir. Orientación y coordinación de convivencia ven las evaluaciones de todos los grupos. En ambos casos, solo lectura. Quien no tiene ninguna relación con un grupo no ve sus evaluaciones.
+
 ![Estado de la sesión de evaluación en la cabecera](../../assets/teachers/teachers-07-estat.png)
 
 ---

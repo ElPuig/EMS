@@ -234,6 +234,8 @@ The tutor who follows a student can also edit that student's grades in a session
 
 The Head of Studies changes the state. If you do not have permission in the session's state, you will see the grades but will not be able to modify them.
 
+**Who can look at the board.** From the board on, every teacher of the group sees the students' view with what is written for the minute, and can open it. Guidance and the coexistence coordination see the evaluations of every group. Both read only. Whoever has nothing to do with a group does not see its evaluations.
+
 ![Grade session state in the header](../../assets/teachers/teachers-07-estat.png)
 
 ---

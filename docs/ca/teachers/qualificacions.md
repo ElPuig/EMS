@@ -234,6 +234,8 @@ El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest al
 
 L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió, veuràs les notes, però no les podràs modificar.
 
+**Qui pot consultar la junta.** A partir de la junta, tot el professorat del grup veu la vista per alumnes amb el que s'escriu per a l'acta, i la pot obrir. Orientació i coordinació de convivència veuen les avaluacions de tots els grups. En tots dos casos, només de lectura. Qui no té cap relació amb un grup no en veu les avaluacions.
+
 ![Estat de la sessió d'avaluació a la capçalera](../../assets/teachers/teachers-07-estat.png)
 
 ---

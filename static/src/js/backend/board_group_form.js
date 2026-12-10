@@ -2,14 +2,14 @@
 
 // The "whole group" step of an evaluation board: the minute's own form embedded in the evaluation
 // screen (issue #958), which asks it through `leaveGuard` to save before it goes and draws its save
-// button.
+// button. Whoever only reads the minute (issue #956) gets it read only, as on its own form.
 import { onMounted, onPatched, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { FormController } from "@web/views/form/form_controller";
 import { formView } from "@web/views/form/form_view";
+import { EmsCanEditFormController } from "./can_edit_form";
 
-export class BoardGroupFormController extends FormController {
-    static props = { ...FormController.props, leaveGuard: { type: Object, optional: true } };
+export class BoardGroupFormController extends EmsCanEditFormController {
+    static props = { ...EmsCanEditFormController.props, leaveGuard: { type: Object, optional: true } };
 
     setup() {
         super.setup();

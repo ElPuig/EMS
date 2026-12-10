@@ -105,6 +105,7 @@ Quan un document s'ha de corregir o en falta un d'obligatori, marca'l i fes clic
 ## 5. Admetre o excloure
 
 - **Admet**: els requisits han de ser *Compleix* i tots els documents obligatoris, *Vàlid*.
+- **Admetre'n moltes de cop:** a la llista de sol·licituds, selecciona-les i fes clic a **Acció > Admet**. L'EMS admet les que estan a punt i deixa les altres tal com estaven. En un avís et diu quantes ha admès i, per a cada sol·licitud no admesa, què li falta.
 - **Exclou**: primer escriu el motiu d'exclusió. També funciona amb una sol·licitud admesa, per exemple quan l'alumne no es presenta a l'entrevista.
 - **Torna a revisió** desfà qualsevol de les dues decisions.
 

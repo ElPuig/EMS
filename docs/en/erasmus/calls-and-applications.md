@@ -105,6 +105,7 @@ When a document needs changes or a required one is missing, mark it and click **
 ## 5. Admit or exclude
 
 - **Admit**: the requirements must be *Met* and every required document *Valid*.
+- **Admitting many at once:** in the applications list, select them and click **Action > Admit**. EMS admits the ready ones and leaves the others as they were. A notification tells you how many it admitted and, for each application not admitted, what it is missing.
 - **Exclude**: write the exclusion reason first. It also works on an admitted application, for example when the student does not attend the interview.
 - **Back to review** undoes either decision.
 

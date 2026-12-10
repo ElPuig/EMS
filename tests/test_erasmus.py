@@ -465,6 +465,34 @@ class TestErasmusApplication(TransactionCase):
         application.action_back_to_review()
         self.assertEqual(application.state, 'submitted')
 
+    def test_admit_from_the_list_admits_the_ready_ones_and_says_why_not_the_rest(self):
+        """The list's bulk "Admit": every application ready is admitted, the rest stay as they are
+        and the team is told the reason of each, instead of the whole selection failing."""
+        second, third, fourth = self.env['res.partner'].create([
+            {'name': f'Erasmus Test {name}', 'contact_type': 'student', 'student_id': next_student_id(),
+             'main_group_id': self.group.id, 'birth_date': '2000-01-01'} for name in ('Second', 'Third', 'Fourth')])
+        ready, no_checks, no_documents, draft = (self._apply(partner) for partner in (
+            self.student, second, third, fourth))
+        for application in (ready, no_checks, no_documents):
+            upload(application, self.cv)
+            application.action_submit()
+        self._line(ready, self.cv).action_mark_valid()
+        self._line(no_checks, self.cv).action_mark_valid()
+        (ready | no_documents).requirements_check = 'met'
+        applications = ready | no_checks | no_documents | draft
+        with self.assertRaises(AccessError):
+            applications.with_user(self.teacher_user).action_admit_bulk()
+        result = applications.with_user(self.erasmus_user).action_admit_bulk()
+        self.assertEqual(ready.state, 'admitted')
+        self.assertEqual((no_checks | no_documents).mapped('state'), ['submitted', 'submitted'])
+        self.assertEqual(draft.state, 'draft')
+        message = result['params']['message']
+        self.assertNotIn(self.student.name, message)
+        for partner in (second, third):
+            self.assertIn(partner.name, message)
+        self.assertNotIn(fourth.name, message)
+        self.assertIn(': 1.', message)
+
     def test_exclude_needs_a_reason(self):
         application = self._apply()
         upload(application, self.cv)

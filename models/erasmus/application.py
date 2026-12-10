@@ -619,15 +619,46 @@ class EmsErasmusApplication(models.Model):
         self._ems_set_state('subsanation')
         self._ems_send('ems.email_template_erasmus_application_subsanation')
 
+    def _ems_admit_blocker(self):
+        """Why this application cannot be admitted now, or an empty string when it can."""
+        self.ensure_one()
+        if self.state != 'submitted':
+            return _("The application of %s is not in the right state for this action.", self.partner_id.name)
+        if self.requirements_check != 'met':
+            return _("Every admission check must be met to admit %s.", self.partner_id.name)
+        if self.document_ids.filtered(lambda line: line.is_required and line.review_state != 'valid'):
+            return _("Every required document of %s must be valid to admit the application.", self.partner_id.name)
+        return ''
+
     def action_admit(self):
         self._ems_check_manager()
         for application in self:
-            application._ems_check_state(('submitted',))
-            if application.requirements_check != 'met':
-                raise UserError(_("Every admission check must be met to admit %s.", application.partner_id.name))
-            if application.document_ids.filtered(lambda line: line.is_required and line.review_state != 'valid'):
-                raise UserError(_("Every required document of %s must be valid to admit the application.",
-                                  application.partner_id.name))
+            blocker = application._ems_admit_blocker()
+            if blocker:
+                raise UserError(blocker)
+        warning = self._ems_admit()
+        return self._ems_admit_notification(warning, 'warning') if warning else None
+
+    def action_admit_bulk(self):
+        """The list's "Admit" (adriamt, 2026-12-10: a whole call admitted one by one): it admits
+        every selected application that is ready and leaves the rest as they are, saying why each
+        one was not admitted, instead of failing the whole selection on the first one."""
+        self._ems_check_manager()
+        to_review = self.filtered(lambda application: application.state == 'submitted')
+        blockers = {application: application._ems_admit_blocker() for application in to_review}
+        ready = to_review.filtered(lambda application: not blockers[application])
+        warning = ready._ems_admit() if ready else ''
+        not_admitted = [blocker for blocker in blockers.values() if blocker]
+        messages = [_("Applications admitted: %s.", len(ready)), warning]
+        if not_admitted:
+            messages += [_("Not admitted:"), *not_admitted]
+        if self - to_review:
+            messages.append(_("Not pending review, left as they were: %s.", len(self - to_review)))
+        return self._ems_admit_notification(" ".join(filter(None, messages)),
+                                            'warning' if warning or not_admitted else 'success')
+
+    def _ems_admit(self):
+        """Admit these applications (already checked); returns the warning for the team, if any."""
         self._ems_activities_done()
         self._ems_set_state('admitted')
         # The 2026-11-04 usage test: a teacher without a DNI in their employee file stops the list of
@@ -635,14 +666,17 @@ class EmsErasmusApplication(models.Model):
         missing = self.filtered(lambda application: application.audience == 'staff'
                                 and not application._ems_identity_document())
         if not missing:
-            return None
+            return ''
         message = _("Ask the Secretary to fill in the identity document (DNI/NIE or passport) in the employee file "
                     "of: %s. Without it, the resolution lists cannot be prepared.",
                     ", ".join(missing.partner_id.mapped('name')))
         for application in missing:
             application.chatter(message)
+        return message
+
+    def _ems_admit_notification(self, message, level):
         return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
-            'type': 'warning', 'sticky': True, 'message': message,
+            'type': level, 'sticky': level != 'success', 'message': message,
             'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}}}
 
     def action_exclude(self):

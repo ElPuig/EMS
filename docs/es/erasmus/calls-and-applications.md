@@ -105,6 +105,7 @@ Cuando hay que corregir un documento o falta uno obligatorio, márcalo y haz cli
 ## 5. Admitir o excluir
 
 - **Admitir**: los requisitos deben estar en *Cumple* y todos los documentos obligatorios en *Válido*.
+- **Admitir muchas a la vez:** en la lista de solicitudes, selecciónalas y haz clic en **Acción > Admitir**. EMS admite las que están listas y deja las demás como estaban. Un aviso te dice cuántas ha admitido y, para cada solicitud no admitida, qué le falta.
 - **Excluir**: primero escribe el motivo de exclusión. También funciona con una solicitud admitida, por ejemplo cuando el alumno no se presenta a la entrevista.
 - **Volver a revisión** deshace cualquiera de las dos decisiones.
 

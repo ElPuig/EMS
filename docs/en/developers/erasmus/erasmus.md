@@ -174,7 +174,11 @@ stateDiagram-v2
   list's own field (`write()` in `document_review.py`). Admitting a staff application whose employee
   file has no DNI/NIE nor passport (`_ems_identity_document()`) still admits it, but warns the team
   (sticky notification and a chatter note): only the Secretary fills it in, and the resolution lists
-  cannot be prepared without it. Preparing a resolution with an incomplete score names, per person,
+  cannot be prepared without it. The list's **Admit** (`action_admit_bulk`, a server action bound
+  to the list only, since the form has the button) runs the same checks (`_ems_admit_blocker()`) on
+  every selected application in *submitted*: it admits the ready ones and returns one notification
+  with how many were admitted and each blocker of the rest, instead of failing on the first one;
+  applications in any other state are only counted. Preparing a resolution with an incomplete score names, per person,
   what is missing (`_ems_score_missing()`, by the fields' labels). **Exclude** needs the exclusion reason. It also deletes the
   application's evaluations still to score (interviews, plan ratings) with their to-dos, and, once
   the admission list is published (e.g. not attending the interview), emails the reason

@@ -31298,6 +31298,7 @@ msgid "Admission"
 msgstr "Admissió"
 
 #. module: ems
+#: model:ir.actions.server,name:ems.action_erasmus_application_admit_bulk
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Admit"
 msgstr "Admet"
@@ -60918,3 +60919,21 @@ msgstr "Enviar al tutor l'anàlisi de l'avaluació"
 #: code:addons/ems/models/grades/grade_analysis.py:0
 msgid "The evaluation analysis is written by the subject's teachers or the group's tutor, until the evaluation is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."
 msgstr "L'anàlisi de l'avaluació l'escriuen el professorat de l'assignatura o el tutor del grup, fins que l'avaluació es finalitza, i no mentre està a punt per publicar. En la junta només l'escriu el tutor. Un administrador sempre ho pot fer."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Applications admitted: %s."
+msgstr "Sol·licituds admeses: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Not admitted:"
+msgstr "No admeses:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Not pending review, left as they were: %s."
+msgstr "No estaven pendents de revisió i no han canviat: %s."

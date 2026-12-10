@@ -59665,16 +59665,6 @@ msgid "Missing analyses"
 msgstr "Análisis que faltan"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__skip_analysis
-msgid "Move on anyway"
-msgstr "Pasar igualmente"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__skip_analysis
-msgid "Move to the board although some evaluation analyses are missing. They are still needed to finalise."
-msgstr "Pasa a Junta aunque falten análisis. Seguirán siendo necesarios para finalizar."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__can_force_analysis
 msgid "Can send without every analysis"
 msgstr "Puede enviar sin todos los análisis"
@@ -59790,12 +59780,6 @@ msgstr ""
 #: code:addons/ems/models/grades/grade_analysis.py:0
 msgid "Grades saved. The evaluation analysis is missing"
 msgstr "Notas guardadas. Falta el análisis de la evaluación"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/grade_analysis.py:0
-msgid "Only the subject's teachers, the group's tutor or an administrator write the evaluation analysis, until the evaluation is finalised and except while it is ready to publish."
-msgstr "El análisis de la evaluación solo lo escriben el profesorado de la asignatura, el tutor del grupo o un administrador, hasta que la evaluación se finaliza, y no mientras está lista para publicar."
 
 #. module: ems
 #. odoo-python
@@ -60940,3 +60924,34 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Not entered"
 msgstr "Sin introducir"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+msgid "These evaluation analyses are missing, so the board is not reached yet:"
+msgstr "Faltan estos análisis de la evaluación, así que todavía no se llega a la junta:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+msgid "With <strong>Force next step</strong> the groups move to the board anyway. From then on only the tutor writes what is missing: its teachers are asked in their daily summary to send it to the tutor."
+msgstr "Con <strong>Forzar el siguiente paso</strong>, los grupos pasan igualmente a la junta. A partir de entonces solo el tutor escribe lo que falta: al profesorado de la asignatura se le pide, en el resumen diario, que se lo envíe al tutor."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+msgid "Force next step"
+msgstr "Forzar el siguiente paso"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
+msgid "In the board only the tutor writes it: its teachers send the text to the tutor."
+msgstr "En la junta solo lo escribe el tutor: el profesorado de la asignatura le envía el texto."
+
+#. module: ems
+#: model:mail.activity.type,name:ems.mail_activity_grade_analysis_to_tutor
+msgid "Send the evaluation analysis to the tutor"
+msgstr "Enviar al tutor el análisis de la evaluación"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_analysis.py:0
+msgid "The evaluation analysis is written by the subject's teachers or the group's tutor, until the evaluation is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."
+msgstr "El análisis de la evaluación lo escriben el profesorado de la asignatura o el tutor del grupo, hasta que la evaluación se finaliza, y no mientras está lista para publicar. En la junta solo lo escribe el tutor. Un administrador siempre puede hacerlo."

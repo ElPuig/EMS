@@ -114,9 +114,11 @@ The emails and the PDF are generated in the background. A minute with no writer 
 
 Teachers must write the [analysis of each subject](../teachers/qualificacions.md#the-evaluation-analysis). A missing one shows as a red notice on the subject's sheet and in the board minute.
 
-- **Moving to the board:** if any is missing, the **Missing evaluation analyses** box says which subject, who writes it and what is missing, and nothing is applied. Tick **Move on anyway** if the group has to move regardless.
+- **Moving to the board:** if any is missing, a red box (**These evaluation analyses are missing**) says which subject, who writes it and what is missing, and **Apply** gives way to **Force next step**: use it if the group has to move regardless. From then on the teachers can no longer write the analysis; their daily summary asks them to send their texts to the tutor, who writes them.
 - **Finalising:** not possible while any is missing.
 - **Board minute:** the tutor cannot finish the session while an analysis is missing or a student has not been seen. If the board has to be closed anyway, move the group to **Ready to publish** from **Modify evaluation**: the minute marks the pending subjects.
+
+![Moving to the board with analyses missing: the Force next step button](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
 The analyses of past evaluations are kept at the end of the course, under **Grades → Evaluation analyses**.
 

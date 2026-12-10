@@ -57,7 +57,7 @@ El PDF del acta incluye todo lo que se ha registrado de cada alumno: los RA, **T
 
 El acta tiene la sección **Análisis de la evaluación**, con lo que el profesorado ha escrito de cada materia. EMS la copia de las sesiones y la actualiza mientras el acta está en borrador o en reunión.
 
-Para escribir o completar el análisis de una materia, haz clic en su línea, en el acta o en el paso **Todo el grupo** de la junta: se abre su análisis, el mismo que el profesorado ve en la sesión de evaluación. Rellena lo que falta y haz clic en **Guardar análisis**; el acta lo muestra enseguida. Puedes hacerlo hasta que finalices la sesión.
+Para escribir o completar el análisis de una materia, haz clic en su línea, en el acta o en el paso **Todo el grupo** de la junta: se abre su análisis, el mismo que el profesorado ve en la sesión de evaluación. Rellena lo que falta y haz clic en **Guardar análisis**; el acta lo muestra enseguida. Puedes hacerlo hasta que finalices la sesión. En la junta el profesorado ya no puede escribirlo: si falta alguno, te enviarán los textos.
 
 ![El análisis de una materia abierto desde el acta, con un texto todavía pendiente](../../assets/tutors/acta-junta-05-analisi-dialeg.png)
 

@@ -206,7 +206,9 @@ Per a l'anàlisi dels resultats tens les xifres al [resum d'aprovats i suspesos]
 
 Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n'has escrit i quines falten; **Escriu-la ara** et porta als camps. En deixar un mòdul amb l'anàlisi pendent després d'haver-hi posat notes, s'obre una finestra per escriure-la per escriure-la (pots triar **Més tard**), i tens la tasca al teu resum diari fins que la completes. Les notes es desen igualment.
 
-L'escrivim mentre l'avaluació no estigui finalitzada. Sense ella el grup no passa a la junta (llevat que el cap d'estudis ho forci), el tutor no pot enviar l'acta a aprovar i l'avaluació no es pot finalitzar.
+L'escrius tu fins que el grup passa a la junta. **A la junta només l'escriu el tutor**: si no l'has acabada, envia-li els textos; al teu resum diari tindràs la tasca **Enviar al tutor l'anàlisi de l'avaluació** fins que estigui completa. Mentre l'avaluació està a punt per publicar no es pot escriure, i un cop publicada la pots tornar a completar fins que es finalitzi.
+
+Sense ella el grup no passa a la junta (llevat que el cap d'estudis ho forci), el tutor no pot enviar l'acta a aprovar i l'avaluació no es pot finalitzar.
 
 ---
 

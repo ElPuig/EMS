@@ -206,7 +206,9 @@ Para el análisis de los resultados tienes las cifras en el [resumen de aprobado
 
 Mientras falte alguna parte, un **aviso rojo** sobre la cuadrícula dice cuántas has escrito y cuáles faltan; **Escribirlo ahora** te lleva a los campos. Al dejar un módulo con el análisis pendiente después de haber puesto notas, se abre una ventana para escribirlo (puedes elegir **Más tarde**), y tienes la tarea en tu resumen diario hasta que lo completes. Las notas se guardan igualmente.
 
-Se puede escribir mientras la evaluación no esté finalizada. Sin él el grupo no pasa a la junta (salvo que la jefatura de estudios lo fuerce), el tutor no puede enviar el acta a aprobar y la evaluación no se puede finalizar.
+Lo escribes tú hasta que el grupo pasa a la junta. **En la junta solo lo escribe el tutor**: si no lo has terminado, envíale los textos; en tu resumen diario tendrás la tarea **Enviar al tutor el análisis de la evaluación** hasta que esté completo. Mientras la evaluación está lista para publicar no se puede escribir, y una vez publicada puedes volver a completarlo hasta que se finalice.
+
+Sin él el grupo no pasa a la junta (salvo que la jefatura de estudios lo fuerce), el tutor no puede enviar el acta a aprobar y la evaluación no se puede finalizar.
 
 ---
 

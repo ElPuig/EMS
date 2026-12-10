@@ -114,9 +114,11 @@ Els correus i el PDF es generen en segon pla. Una acta sense redactor o amb una 
 
 El professorat ha d'escriure l'[anàlisi de cada matèria](../teachers/qualificacions.md#lanàlisi-de-lavaluació). La que falta es veu en un avís vermell a la fitxa de l'assignatura i a l'acta de la junta.
 
-- **Passar a la Junta:** si en falta alguna, el requadre **Anàlisis de l'avaluació que falten** diu de quina matèria, qui l'ha d'escriure i què hi falta, i no s'aplica res. Marca **Passa igualment** si el grup ha de passar-hi de totes maneres.
+- **Passar a la Junta:** si en falta alguna, un requadre vermell (**Falten aquestes anàlisis de l'avaluació**) diu de quina matèria, qui l'ha d'escriure i què hi falta, i el botó **Aplica** deixa pas a **Força el pas següent**: fes-lo servir si el grup hi ha de passar igualment. A partir d'aleshores el professorat ja no pot escriure l'anàlisi; al seu resum diari se li demana que enviï els textos al tutor, que és qui els escriu.
 - **Finalitzar:** no es pot mentre en falti alguna.
 - **Acta de la junta:** el tutor no pot finalitzar la sessió mentre falti alguna anàlisi o quedi algun alumne sense veure. Si cal tancar la junta igualment, passa el grup a **A punt per publicar** des de **Modificar l'avaluació**: l'acta marca les matèries pendents.
+
+![Passar a la junta amb anàlisis pendents: el botó Força el pas següent](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
 Les anàlisis de les avaluacions passades es conserven en acabar el curs i es consulten a **Qualificacions → Anàlisis de l'avaluació**.
 

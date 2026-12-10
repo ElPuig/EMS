@@ -28,3 +28,4 @@ ems.mail_activity_student_walkout_validate,Validate the student walkout,default,
 ems.mail_activity_grade_claim_answer,Answer the grade claim,default,ems.grade_claim,fa-balance-scale,False
 ems.mail_activity_board_minute_write,Write the evaluation board minute,default,ems.minute,fa-pencil-square-o,False
 ems.mail_activity_grade_analysis,Write the evaluation analysis,default,ems.grade_subject,fa-pencil-square-o,False
+ems.mail_activity_grade_analysis_to_tutor,Send the evaluation analysis to the tutor,default,ems.grade_subject,fa-paper-plane-o,False

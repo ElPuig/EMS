@@ -29,6 +29,11 @@ class TestGradeAnalysisTour(HttpCase):
                         "ems_grade_analysis_state_wizard", login=self.hos_user.login)
         self.assertEqual(self.grade_subject.state, 'board')
 
+    def test_teacher_board_tour(self):
+        self.grade_subject.with_context(ems_skip_analysis_check=True).state = 'board'
+        self.start_tour(f"/odoo/ems.grade_subject/{self.grade_subject.id}",
+                        "ems_grade_analysis_teacher_board", login="test_claim_teacher")
+
     def test_minute_tour(self):
         self.grade_subject.with_context(ems_skip_analysis_check=True).state = 'board'
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])

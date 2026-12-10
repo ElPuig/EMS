@@ -26,6 +26,7 @@
                     <!-- Always in sight while grading (issue #917). -->
                     <div class="alert alert-danger o_ems_analysis_notice d-flex gap-3 align-items-center" role="alert" invisible="not analysis_notice">
                         <field name="analysis_notice" class="fw-bold"/>
+                        <div class="o_ems_analysis_send" invisible="state != 'board' or can_edit_analysis">In the board only the tutor writes it: its teachers send the text to the tutor.</div>
                         <widget name="ems_scroll_to" target="ems_analysis" invisible="not can_edit_analysis"/>
                     </div>
 

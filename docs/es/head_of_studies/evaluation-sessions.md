@@ -114,9 +114,11 @@ Los correos y el PDF se generan en segundo plano. Un acta sin redactor o con una
 
 El profesorado debe escribir el [análisis de cada materia](../teachers/qualificacions.md#el-análisis-de-la-evaluación). El que falta se ve en un aviso rojo en la ficha de la asignatura y en el acta de la junta.
 
-- **Pasar a la Junta:** si falta alguno, el recuadro **Análisis de la evaluación que faltan** dice de qué materia, quién debe escribirlo y qué falta, y no se aplica nada. Marca **Pasar igualmente** si el grupo debe pasar de todas formas.
+- **Pasar a la Junta:** si falta alguno, un recuadro rojo (**Faltan estos análisis de la evaluación**) dice de qué materia, quién debe escribirlo y qué falta, y el botón **Aplica** deja paso a **Forzar el siguiente paso**: úsalo si el grupo debe pasar igualmente. A partir de entonces el profesorado ya no puede escribir el análisis; en su resumen diario se le pide que envíe los textos al tutor, que es quien los escribe.
 - **Finalizar:** no se puede mientras falte alguno.
 - **Acta de la junta:** el tutor no puede finalizar la sesión mientras falte algún análisis o quede algún alumno sin ver. Si hay que cerrar la junta igualmente, pasa el grupo a **Lista para publicar** desde **Modificar la evaluación**: el acta marca las materias pendientes.
+
+![Pasar a la junta con análisis pendientes: el botón Forzar el siguiente paso](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
 Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se consultan en **Calificaciones → Análisis de la evaluación**.
 

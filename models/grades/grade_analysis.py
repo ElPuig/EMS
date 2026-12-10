@@ -19,6 +19,8 @@ HARMONIZATION_FIELD = "analysis_harmonization"
 # board minute's "anyway", both checking who asks).
 SKIP_ANALYSIS = "ems_skip_analysis_check"
 ANALYSIS_TASK = "ems.mail_activity_grade_analysis"
+# For whoever cannot write it while the evaluation is in the board (issue #951).
+SEND_ANALYSIS_TASK = "ems.mail_activity_grade_analysis_to_tutor"
 
 
 class EmsGradeSubject(models.Model):
@@ -112,12 +114,14 @@ class EmsGradeSubject(models.Model):
     def _compute_can_edit_analysis(self):
         # Until finalised (the grades may already be read-only by then), except while the evaluation
         # is ready to publish, when teachers and tutors change nothing (issue #921): the subject's
-        # teachers and the group's tutorship chain; the administrator always.
+        # teachers and the group's tutorship chain. In the board only the chain, which the teachers
+        # send their texts to (issue #951). The administrator always.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
         for session in self:
             session.can_edit_analysis = is_admin or (session.state not in ("ready", "final") and (
-                user in session.sudo().teaching_user_ids or base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)))
+                (session.state != "board" and user in session.sudo().teaching_user_ids)
+                or base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)))
 
     def ems_analysis_conflict(self, loaded, values):
         """The message to show instead of saving `values` over what somebody else wrote since the
@@ -151,22 +155,38 @@ class EmsGradeSubject(models.Model):
     # --- the task and the copies ------------------------------------------------------------------
 
     def _ems_sync_analysis_task(self):
-        """A quiet "Write the evaluation analysis" task for each teacher of the session, done for all
-        of them once it is complete."""
-        activity_type = self.env.ref(ANALYSIS_TASK)
+        """A quiet task for each teacher of the session, done for all of them once it is complete:
+        "Write the evaluation analysis" for whoever can write it, "Send the evaluation analysis to
+        the tutor" while it is in the board, and none while it is ready to publish (issue #951)."""
+        write_type, send_type = self.env.ref(ANALYSIS_TASK), self.env.ref(SEND_ANALYSIS_TASK)
         today = self.env["ems.datetime_utils"].get_local_today()
         sessions = self.sudo()
         required = sessions._ems_required_analysis()
         missing = sessions._ems_missing_analysis(required)
-        for session in sessions.filtered(lambda session: session.id in required):
-            session._ems_sync_user_tasks(activity_type, session.teaching_user_ids, today, done=session.id not in missing)
+        sessions = sessions.filtered(lambda session: session.id in required)
+        # Both read for every session before any task changes: changing one empties the cache, and
+        # the teachers (and their substitutes) and the chains of command cost several queries each.
+        teachers = {session.id: session.teaching_user_ids for session in sessions}
+        chains = {tutor.id: tutor.tutor_scope_user_ids
+                  for tutor in sessions.filtered(lambda session: session.state == "board").group_id.tutor_id}
+        for session in sessions:
+            users = teachers[session.id]
+            writers = senders = users.browse()
+            if session.state == "board":
+                writers = users & chains.get(session.group_id.tutor_id.id, users.browse())
+                senders = users - writers
+            elif session.state != "ready":
+                writers = users
+            done = session.id not in missing
+            session._ems_sync_user_tasks(write_type, writers, today, done=done)
+            session._ems_sync_user_tasks(send_type, senders, today, done=done)
 
     def write(self, vals):
         analysis = set(ANALYSIS_FIELDS) & set(vals)
         if analysis and not self.env.su and not all(session.can_edit_analysis for session in self):
-            raise UserError(_("Only the subject's teachers, the group's tutor or an administrator write the evaluation analysis, until the evaluation is finalised and except while it is ready to publish."))
+            raise UserError(_("The evaluation analysis is written by the subject's teachers or the group's tutor, until the evaluation is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."))
         result = super().write(vals)
-        if analysis or vals.get("state") == "board":
+        if analysis or "state" in vals:
             self._ems_sync_analysis_task()
         return result
 

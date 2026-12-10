@@ -1579,6 +1579,16 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'claim_date_to': today + timedelta(days=34)})
         board.filtered(lambda session: session.group_id == other_group).fill_students()
         sessions = fixture['first_round'] | second_round | board | sessions.exists()
+        # Issue #951: moving to the board with analyses missing, "Force next step" instead of Apply.
+        force_action = Action.create({
+            'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
+            'view_mode': 'form', 'target': 'new',
+            'view_id': self.env.ref('ems.view_grade_evaluation_state_wizard_form').id,
+            'context': str({'default_mode': 'group', 'default_group_ids': board.group_id.ids,
+                            'default_target_state': 'board'}),
+        })
+        self._capture('/odoo/action-%d' % force_action.id, '.modal-content', 'evaluation-sessions-04-forcar.png',
+                      login='doc_shot_hos_grades', wait_for=".modal button[name='action_force_state']")
         # Issue #917: the board needs every analysis.
         write_grade_analysis(board)
         # Publishing starts from "ready to publish" (issue #921).

@@ -210,7 +210,8 @@ own read-only lines, never what the tutor writes. A minute created before this f
 the first time an analysis of its group is saved or it is sent, so no migration is needed.
 
 The lines are never written by hand, but whoever may write a session's analysis (`can_edit_analysis`:
-the subject's teachers, the group's tutor and their chain, the administrator) writes it from the
+the group's tutor and their chain, and the administrator; the subject's teachers only until the
+evaluation reaches the board, issue #951) writes it from the
 minute (issue #959): the `ems_board_analysis` widget (`board_analysis_field.js`) turns a click on a
 line whose `can_edit` is set (non-stored, per user: that right, while the minute is a draft or in the
 meeting) into `action_open_analysis`, which opens the session's own analysis dialog

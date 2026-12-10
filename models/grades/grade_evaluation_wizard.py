@@ -254,10 +254,8 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     summary = fields.Text(string="Evaluations to change", compute="_compute_summary")
     publish_warning = fields.Text(string="Ungraded subjects", compute="_compute_publish_warning",
                                   help="Sessions about to be published with no outcome graded at all.")
-    # Issue #917: the board needs every analysis unless told otherwise; finalising always does.
+    # Issue #917: the board needs every analysis unless forced; finalising always does.
     analysis_warning = fields.Text(string="Missing analyses", compute="_compute_analysis_warning")
-    skip_analysis = fields.Boolean(string="Move on anyway",
-                                   help="Move to the board although some evaluation analyses are missing. They are still needed to finalise.")
     # Asked when publishing (issue #916): the claims open then, so that is when the dates are known.
     claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False)
     claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
@@ -408,6 +406,10 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
                 if wizard.target_state in ("board", "ready", "published", "final") else []
             wizard.analysis_warning = "\n".join(lines) or False
 
+    def action_force_state(self):
+        """"Force next step" (issue #951): to the board although some analyses are missing."""
+        return self.with_context(**{SKIP_ANALYSIS: True}).action_apply_state()
+
     def action_apply_state(self):
         self.ensure_one()
         if not self._session_scope_domain():
@@ -445,7 +447,7 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
             sessions.write(settings)
         if moving:
             rounds = {session.group_id.id: session.round for session in moving}
-            moving.with_context(**{SKIP_ANALYSIS: self.skip_analysis}).write({"state": self.target_state})
+            moving.write({"state": self.target_state})
             if self.target_state == "board":
                 self._ems_schedule_boards(rounds)
         if self.announce and self.target_state == "published":

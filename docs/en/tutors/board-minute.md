@@ -57,7 +57,7 @@ The minute's PDF includes everything recorded for each student: outcomes, **Has 
 
 The minute has an **Evaluation analyses** section with what the teachers wrote about each subject. EMS copies it from the sessions and keeps it up to date while the minute is a draft or in the meeting.
 
-To write or complete a subject's analysis, click its line, in the minute or in the board's **Whole group** step: its analysis opens, the same one the teachers see in their evaluation session. Fill in what is missing and click **Save analysis**; the minute shows it straight away. You can do this until you finish the session.
+To write or complete a subject's analysis, click its line, in the minute or in the board's **Whole group** step: its analysis opens, the same one the teachers see in their evaluation session. Fill in what is missing and click **Save analysis**; the minute shows it straight away. You can do this until you finish the session. In the board the teachers can no longer write it: if any is missing, they send you their texts.
 
 ![A subject's analysis opened from the minute, with one text still missing](../../assets/tutors/acta-junta-05-analisi-dialeg.png)
 

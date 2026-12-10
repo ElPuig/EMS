@@ -206,7 +206,9 @@ The figures for the results analysis are in the [passed and failed summary](#pas
 
 While any part is missing, a **red banner** above the grid says how many you have written and which are missing; **Write it now** takes you to the fields. Every time you apply grades with the analysis pending a window opens to write it (you can choose **Later**), and the task stays in your daily summary until it is complete. The grades are saved anyway.
 
-It can be written until the evaluation is finalised. Without it the group does not move to the board (unless the Head of Studies forces it), the tutor cannot send the minute for approval and the evaluation cannot be finalised.
+You write it until the group moves to the board. **In the board only the tutor writes it**: if you have not finished it, send them your texts; your daily summary keeps the task **Send the evaluation analysis to the tutor** until it is complete. It cannot be written while the evaluation is ready to publish, and once published you can complete it again until it is finalised.
+
+Without it the group does not move to the board (unless the Head of Studies forces it), the tutor cannot send the minute for approval and the evaluation cannot be finalised.
 
 ---
 

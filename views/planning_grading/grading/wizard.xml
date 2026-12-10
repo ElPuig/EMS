@@ -109,19 +109,21 @@
                         </div>
                     </div>
                     <div class="alert alert-danger" role="alert" name="analysis_warning" invisible="not analysis_warning">
-                        <p class="mb-1">Missing evaluation analyses:</p>
+                        <p class="mb-1" invisible="target_state == 'board'">Missing evaluation analyses:</p>
+                        <p class="fw-bold mb-1" invisible="target_state != 'board'">These evaluation analyses are missing, so the board is not reached yet:</p>
                         <field name="analysis_warning" readonly="1" nolabel="1"/>
-                        <div invisible="target_state != 'board'">
-                            <field name="skip_analysis" class="me-2"/>
-                            <label for="skip_analysis"/>
-                        </div>
+                        <!-- Issue #951. -->
+                        <p class="mt-2 mb-0" invisible="target_state != 'board'">With <strong>Force next step</strong> the groups move to the board anyway. From then on only the tutor writes what is missing: its teachers are asked in their daily summary to send it to the tutor.</p>
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not publish_warning">
                         <p class="mb-1">These sessions have no outcome graded at all. You can publish them anyway:</p>
                         <field name="publish_warning" readonly="1" nolabel="1"/>
                     </div>
                     <footer>
-                        <button name="action_apply_state" type="object" string="Apply" class="btn-primary" context="{'ems_require_board_dates': True}"/>
+                        <button name="action_apply_state" type="object" string="Apply" class="btn-primary" context="{'ems_require_board_dates': True}"
+                                invisible="not delete_evaluation and target_state == 'board' and analysis_warning"/>
+                        <button name="action_force_state" type="object" string="Force next step" class="btn-warning" context="{'ems_require_board_dates': True}"
+                                invisible="delete_evaluation or target_state != 'board' or not analysis_warning"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>

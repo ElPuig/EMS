@@ -215,16 +215,18 @@ flowchart TD
     G["first grade saved"] --> T["quiet task for each teacher of the session"]
     G --> D["banner on the session + dialog after saving grades"]
     D --> W["texts complete: task done, banner gone"]
-    O["state: open"] -->|"something missing"| X{"Move on anyway?"}
+    O["state: open"] -->|"something missing"| X{"Force next step?"}
     X -->|"yes (state wizard)"| B["state: board"]
     X -->|no| O
+    B --> S["task: send it to the tutor"]
     B --> P["state: published"] -->|"something missing: refused"| F["state: final"]
 ```
 
 | What | Rule |
 |---|---|
-| Written by (`can_edit_analysis`) | The subject's teachers and the group's tutor scope until the session is final, except while it is ready to publish (issue #921); the administrator always. |
-| Blocks | Open to board (skippable with the `ems_skip_analysis_check` context, set by the state wizard's "Move on anyway"); finalising, always. Old and imported evaluations too. |
+| Written by (`can_edit_analysis`) | The subject's teachers and the group's tutor scope until the session is final, except while it is ready to publish (issue #921). In the board only the tutor scope (issue #951): the teachers send it their texts. The administrator always. |
+| Task (`_ems_sync_analysis_task`, on every grade save, analysis write and state change) | "Write the evaluation analysis" for the teachers who can write it; in the board, "Send the evaluation analysis to the tutor" for those who cannot; none while ready to publish. Two activity types, so the daily summary names what is asked in each reader's language; no email of its own. |
+| Blocks | Open to board (skippable with the `ems_skip_analysis_check` context, set by the state wizard's **Force next step** button, `action_force_state`, which takes the place of Apply while something is missing); finalising, always. Old and imported evaluations too. |
 | Board minute | A copy of every subject's texts, see [evaluation_board_minute.md](../quality/evaluation_board_minute.md). |
 | Archive | `ems.grade_analysis_record`, created by the course transition before it deletes the sessions. Read by the Heads of Studies, the Director, the quality committee and the administrator (all), and by teachers (their own); nobody writes it, the administrator may delete. The quality committee reads groups, studies and subjects for this. |
 
@@ -232,6 +234,11 @@ Measured on the dev database (`odoo shell`, 269 simulated sessions, 23,391 outco
 2026-12-03): a teacher's session list 73 ms, the "Analysis pending" filter 13-16 ms, the state wizard
 over every study 0.27 s (170 queries), moving the 33 groups to the board 3.3 s (board minutes, copies
 and tasks included).
+
+The task sync (issue #951), measured the same way on 70 sessions: first tasks 0.5 s, nothing to
+change 0.12 s, to the board (every task changes type) 0.8 s. The sessions' teachers and the tutors'
+chains of command are read once before any task changes: read inside the loop, each change emptied
+the cache and the same step took 6 s.
 
 ## Passed and failed counts (issue #919)
 

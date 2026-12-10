@@ -74,7 +74,7 @@ registry.category("web_tour.tours").add("ems_grade_analysis_teacher", {
     ],
 });
 
-// The Head of Studies is told what is missing before the board, and may move on anyway.
+// The Head of Studies is told what is missing before the board, and may force the step.
 registry.category("web_tour.tours").add("ems_grade_analysis_state_wizard", {
     test: true,
     steps: () => [
@@ -99,9 +99,24 @@ registry.category("web_tour.tours").add("ems_grade_analysis_state_wizard", {
         { trigger: ".modal [name='board_meetings'] .o_data_row td[name='start_datetime']", content: "The board's date", run: "click" },
         { trigger: ".modal [name='board_meetings'] .o_selected_row [name='start_datetime'] input", content: "Type it", run: "edit 12/20/2030 10:00:00 && press Tab" },
         { trigger: "div[name='analysis_warning']", content: "What is missing is listed" },
-        { trigger: "div[name='analysis_warning'] [name='skip_analysis'] input", content: "Move on anyway", run: "click" },
-        { trigger: "button[name='action_apply_state']", content: "Apply", run: "click" },
+        {
+            trigger: ".modal footer:not(:has(button[name='action_apply_state'])) button[name='action_force_state']",
+            content: "Apply gives way to Force next step",
+            run: "click",
+        },
         { trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view", content: "Applied" },
+    ],
+});
+
+// Issue #951: in the board the subject's teacher reads the analysis and sends it to the tutor.
+registry.category("web_tour.tours").add("ems_grade_analysis_teacher_board", {
+    test: true,
+    steps: () => [
+        { trigger: `${NOTICE} .o_ems_analysis_send`, content: "Told to send it to the tutor" },
+        {
+            trigger: "div[name='ems_analysis']:not(:has(textarea))",
+            content: "Read only",
+        },
     ],
 });
 

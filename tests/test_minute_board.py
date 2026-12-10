@@ -73,20 +73,17 @@ class TestMinuteBoard(TransactionCase):
 
     def test_the_groups_teachers_read_the_board_minute_but_do_not_write_it(self):
         """Issue #958: whoever teaches something to the group sees what the tutor sees in the board view,
-        read only; a teacher of another group sees nothing."""
+        read only (who sees nothing: test_grade_evaluation_access)."""
         minute = self._to_board()
         teacher_user = create_role_user(self, 'teacher', 'board_group_teacher', name='Board Group Teacher')
         teacher = create_role_employee(self, teacher_user)
         self.env['ems.teaching'].create({'teacher_id': teacher.id, 'group_id': self.group.id, 'subject_id': self.grade_subject.subject_id.id})
-        stranger_user = create_role_user(self, 'teacher', 'board_stranger_teacher', name='Board Stranger Teacher')
-        create_role_employee(self, stranger_user)
         self.assertTrue(self.Minute.with_user(teacher_user).search([('id', '=', minute.id)]))
         self.assertTrue(self.env['ems.minute.board.student'].with_user(teacher_user).search([('minute_id', '=', minute.id)]))
         self.assertTrue(self.Minute.with_user(teacher_user).browse(minute.id).board_student_ids)
         self.assertFalse(self.Minute.with_user(teacher_user).browse(minute.id).can_edit_board)
         with self.assertRaises(AccessError):
             minute.with_user(teacher_user).write({'abstract': 'not mine'})
-        self.assertFalse(self.Minute.with_user(stranger_user).search([('id', '=', minute.id)]))
 
     def test_who_sees_every_minute_sees_its_board_lines(self):
         """The administrator and the quality coordinator open and correct a board minute of a group

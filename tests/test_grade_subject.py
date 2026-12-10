@@ -789,13 +789,6 @@ class TestGradeSubject(TransactionCase):
         view = self.env['ems.grade_evaluation'].with_user(head_user).get_evaluation_view(other_group.id, '1')
         self.assertEqual((view['state'], view['readonly'], view['editable_states']), ('open', False, ['ready']))
 
-    def test_teacher_of_another_group_does_not_read_the_board(self):
-        stranger_user, _stranger = self._make_teacher('test_eval_stranger', 'Teacher Stranger')
-        session = self._new_session()
-        session.fill_students()
-        session.write({'state': 'board'})
-        self.assertFalse(session.grade_outcome_line_ids.with_user(stranger_user).search([('grade_subject_id', '=', session.id)]))
-
     def test_tutor_can_edit_in_board(self):
         tutor_user, tutor_employee = self._make_teacher('test_tutor_board', 'Tutor Board')
         self.group.tutor_id = tutor_employee

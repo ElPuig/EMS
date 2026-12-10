@@ -1,12 +1,13 @@
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_employee, create_role_user, write_grade_analysis
+from .common import create_role_user, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
 
 
 class TestGradeEvaluationAccess(TransactionCase):
-    """Issue #956: who reads an evaluation board without taking part in it, and who does not."""
+    """Issue #956: who reads an evaluation board without taking part in it, and who does not. The
+    group's own teachers are covered by test_minute_board and test_grade_subject."""
 
     @classmethod
     def setUpClass(cls):
@@ -14,10 +15,6 @@ class TestGradeEvaluationAccess(TransactionCase):
         build_claim_fixture(cls)
         cls.orientation = create_role_user(cls, 'orientation', 'test_eval_access_orientation', name='Access Orientation')
         cls.coexistence = create_role_user(cls, 'coexistence', 'test_eval_access_coexistence', name='Access Coexistence')
-        cls.group_teacher = create_role_user(cls, 'teacher', 'test_eval_access_teacher', name='Access Group Teacher')
-        cls.env['ems.teaching'].create({
-            'teacher_id': create_role_employee(cls, cls.group_teacher).id,
-            'group_id': cls.group.id, 'subject_id': cls.subject.id})
         write_grade_analysis(cls.grade_subject)
         cls.grade_subject.with_user(cls.head_of_studies).write({'state': 'board'})
         cls.minute = cls.grade_subject._ems_board_minutes()
@@ -34,7 +31,7 @@ class TestGradeEvaluationAccess(TransactionCase):
             ('minute_id.board_is_current', '=', True)])
 
     def test_readers_see_the_whole_board_and_change_nothing(self):
-        for user in (self.orientation, self.coexistence, self.group_teacher):
+        for user in (self.orientation, self.coexistence):
             with self.subTest(user=user.name):
                 view = self._screen(user)
                 self.assertEqual((view['mode'], view['readonly']), ('students', True))
@@ -57,5 +54,7 @@ class TestGradeEvaluationAccess(TransactionCase):
         # Nor through the screen's address.
         self.assertFalse(self._screen(user))
         self.assertFalse(self.env['ems.grade_subject_line'].with_user(user).search([('student_id', '=', self.student.id)]))
+        self.assertFalse(self.env['ems.grade_outcome_line'].with_user(user).search([('student_id', '=', self.student.id)]))
+        self.assertFalse(self.env['ems.minute'].with_user(user).search([('id', '=', self.minute.id)]))
         self.assertFalse(self.env['ems.minute'].with_user(user).ems_board_session_data(self.group.id, '1'))
         self.assertFalse(self._board_lines(user))

@@ -12547,12 +12547,10 @@ msgid "%(student)s: tutor '%(tutor)s' has no document number — dedup skipped, 
 msgstr "%(student)s: el tutor/a '%(tutor)s' no tiene número de documento — se ha omitido la deduplicación, puede haberse creado un contacto de familia nuevo aunque ya existiera uno."
 
 #. module: ems
-#: model:ir.ui.menu,name:ems.menu_grade_evaluations
 #: model:ir.model.fields,field_description:ems.field_ems_grade_import_wizard__round
 #: model:ir.model.fields,field_description:ems.field_ems_minute__grade_round
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__action
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__evaluation_id
-#: model:ir.actions.act_window,name:ems.action_grade_evaluation_list
 msgid "Evaluation"
 msgstr "Evaluación"
 
@@ -60630,6 +60628,7 @@ msgstr "Evaluado en la junta de %s"
 #. module: ems
 #. odoo-javascript
 #: model:ir.ui.menu,name:ems.menu_grades
+#: model:ir.actions.act_window,name:ems.action_grade_evaluation_list
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 msgid "Evaluations"
 msgstr "Evaluaciones"
@@ -61295,3 +61294,8 @@ msgstr ""
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "«%(value)s» is not a valid grade (a number from 0 to 10)."
 msgstr "«%(value)s» no es una nota válida (un número del 0 al 10)."
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_grade_evaluations
+msgid "Evaluation list"
+msgstr "Listado de evaluaciones"

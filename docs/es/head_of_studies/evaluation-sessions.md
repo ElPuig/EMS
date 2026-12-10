@@ -29,7 +29,7 @@ Esta guía explica cómo el jefe de estudios (y el jefe de estudios adjunto) ges
 - **Crear sesiones de evaluación**
 - **Modificar la evaluación**
 
-Las evaluaciones están en **Planificación y calificación → Evaluaciones → Evaluación**: una línea por grupo y evaluación, con filtros por estado y la columna **Lista para pasar a junta** (al pasar el ratón por un **No** se ve qué asignaturas hay que revisar: en la 1ª y 2ª hace falta el análisis y alguna nota de esa evaluación; en la 3ª, todos los RA; en la segunda convocatoria, solo el análisis).
+Las evaluaciones están en **Planificación y calificación → Evaluaciones → Listado de evaluaciones**: una línea por grupo y evaluación, con filtros por estado y la columna **Lista para pasar a junta** (al pasar el ratón por un **No** se ve qué asignaturas hay que revisar: en la 1ª y 2ª hace falta el análisis y alguna nota de esa evaluación; en la 3ª, todos los RA; en la segunda convocatoria, solo el análisis).
 
 ---
 

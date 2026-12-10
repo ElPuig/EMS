@@ -31,13 +31,13 @@ This guide explains how teachers record and review the grades for their subjects
 
 ## Access
 
-**Planning and Grading → Evaluations → Evaluation**
+**Planning and Grading → Evaluations → Evaluation list**
 
 ---
 
 ## Finding your grade session
 
-**Planning and Grading → Evaluations → Evaluation** is a list with **one line per group and round**, grouped by round. You can search for a group, filter by state, see only **My groups** (those you tutor) or group by study or state. The **Ready for the board** column says, while the evaluation is open, whether every subject has its grades and its analysis; hover over a **No** to see which ones to check.
+**Planning and Grading → Evaluations → Evaluation list** is a list with **one line per group and round**, grouped by round. You can search for a group, filter by state, see only **My groups** (those you tutor) or group by study or state. The **Ready for the board** column says, while the evaluation is open, whether every subject has its grades and its analysis; hover over a **No** to see which ones to check.
 
 Click your group's line. The screen depends on the evaluation's **state** (see [Evaluation states](#evaluation-states)):
 

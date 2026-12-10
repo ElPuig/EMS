@@ -29,7 +29,7 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 - **Create grade sessions**
 - **Modify evaluation**
 
-Evaluations are under **Planning and Grading → Evaluations → Evaluation**: one line per group and round, with filters by state and the **Ready for the board** column (hover over a **No** to see which subjects to check: the 1st and 2nd need the analysis and a grade of that round; the 3rd, every outcome; the second sitting, only the analysis).
+Evaluations are under **Planning and Grading → Evaluations → Evaluation list**: one line per group and round, with filters by state and the **Ready for the board** column (hover over a **No** to see which subjects to check: the 1st and 2nd need the analysis and a grade of that round; the 3rd, every outcome; the second sitting, only the analysis).
 
 ---
 

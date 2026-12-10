@@ -31,13 +31,13 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 
 ## Accés
 
-**Planificació i qualificació → Avaluacions → Avaluació**
+**Planificació i qualificació → Avaluacions → Llistat d'avaluacions**
 
 ---
 
 ## Trobar la teva sessió d'avaluació
 
-**Planificació i qualificació → Avaluacions → Avaluació** és una llista amb **una línia per grup i avaluació**, agrupada per avaluació. Pots buscar un grup, filtrar per estat, veure només **Els meus grups** (els que tutoritzes) o agrupar per estudi o estat. La columna **Llesta per passar a junta** diu, mentre l'avaluació és oberta, si totes les assignatures tenen notes i anàlisi; en passar el ratolí per un **No** es veu quines cal revisar.
+**Planificació i qualificació → Avaluacions → Llistat d'avaluacions** és una llista amb **una línia per grup i avaluació**, agrupada per avaluació. Pots buscar un grup, filtrar per estat, veure només **Els meus grups** (els que tutoritzes) o agrupar per estudi o estat. La columna **Llesta per passar a junta** diu, mentre l'avaluació és oberta, si totes les assignatures tenen notes i anàlisi; en passar el ratolí per un **No** es veu quines cal revisar.
 
 Fes clic a la línia del teu grup. La pantalla depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)):
 

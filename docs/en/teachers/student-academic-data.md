@@ -30,7 +30,7 @@ If the student takes part, or took part, in an Erasmus+ mobility managed with EM
 
 Holding the **Guidance coordinator** or **Coexistence coordinator** role, you consult the data of every student in the centre, not only your own tutees':
 
-- **Grades** — Planning and Grading → Evaluations → Evaluation.
+- **Grades** — Planning and Grading → Evaluations → Evaluation list.
 - **Academic history** — as described above.
 - **Daily attendance and justifications** — Student's Attendances.
 - **Attendance issues** — Student's Attendances → Issues.

@@ -29,7 +29,7 @@ Aquesta guia explica com el cap d'estudis (i el cap d'estudis adjunt) gestiona c
 - **Crea sessions d'avaluació**
 - **Modificar l'avaluació**
 
-Les avaluacions són a **Planificació i qualificació → Avaluacions → Avaluació**: una línia per grup i avaluació, amb filtres per estat i la columna **Llesta per passar a junta** (en passar el ratolí per un **No** es veu quines assignatures cal revisar: a la 1a i la 2a cal l'anàlisi i alguna nota d'aquella avaluació; a la 3a, tots els RA; a la segona convocatòria, només l'anàlisi).
+Les avaluacions són a **Planificació i qualificació → Avaluacions → Llistat d'avaluacions**: una línia per grup i avaluació, amb filtres per estat i la columna **Llesta per passar a junta** (en passar el ratolí per un **No** es veu quines assignatures cal revisar: a la 1a i la 2a cal l'anàlisi i alguna nota d'aquella avaluació; a la 3a, tots els RA; a la segona convocatòria, només l'anàlisi).
 
 ---
 

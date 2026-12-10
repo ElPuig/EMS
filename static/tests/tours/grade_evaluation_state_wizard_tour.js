@@ -2,31 +2,24 @@
 
 import { registry } from "@web/core/registry";
 
-// ems.grade_session_state_wizard: bulk state transition (open -> board/final) by level,
-// study or group. Its sibling ems.grade_session_wizard already has a shallow smoke test
-// (grade_session_tour.js), but neither wizard's widget="radio" mode field had ever actually
+// ems.grade_evaluation_state_wizard: bulk state transition (open -> board/final) by level,
+// study or group. Its sibling ems.grade_evaluation_wizard already has a shallow smoke test
+// (grade_subject_tour.js), but neither wizard's widget="radio" mode field had ever actually
 // been clicked/switched in a real browser - this tour does that (default 'study' mode ->
 // 'level' mode, revealing level_ids and hiding study_ids, then 'group' mode) and drives the whole flow through
 // to a real state change, verified against the DB afterward.
-registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", {
+registry.category("web_tour.tours").add("ems_grade_evaluation_state_wizard_apply", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        {
-            // The user's own search, which must survive the wizard.
-            trigger: ".o_searchview_input",
-            content: "Search the tour's group",
-            run: "edit TGSSW",
-        },
-        { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
-        { trigger: ".o_searchview_facet:contains('TGSSW')", content: "The search is applied" },
+        { trigger: ".o_group_header", content: "The evaluation list loaded" },
         {
             trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
             content: "Open the Grades menu",
             run: "click",
         },
         {
-            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_state_wizard']",
+            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_evaluation_state_wizard']",
             content: "Open the wizard from its menu",
             run: "click",
         },
@@ -85,9 +78,11 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
             content: "To the board",
             run: "selectByLabel Board",
         },
+        { trigger: ".modal [name='board_meetings'] .o_data_row td[name='start_datetime']", content: "The board's date", run: "click" },
+        { trigger: ".modal [name='board_meetings'] .o_selected_row [name='start_datetime'] input", content: "Type it", run: "edit 12/20/2030 10:00:00 && press Tab" },
         {
             trigger: ".modal footer button[name='action_apply_state']",
-            // This is a target="new" dialog (action_grade_session_state_wizard) - the
+            // This is a target="new" dialog (action_grade_evaluation_state_wizard) - the
             // <footer> from the form's arch ends up a sibling of .o_form_view inside
             // .modal-content, not nested under it, unlike a directly-navigated action's own
             // page. A ".o_form_view footer ..." selector (which does work for a plain page)
@@ -97,36 +92,25 @@ registry.category("web_tour.tours").add("ems_grade_session_state_wizard_apply", 
             run: "click",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSSW')",
-            content: "Back where the wizard was opened, with the search kept",
-        },
-        {
-            trigger: ".o_list_view .o_group_header",
-            content: "Same screen, grouped as before",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_group_header",
+            content: "Back at the evaluation list, reloaded",
         },
     ],
 });
 
 // Publishing, from the menu on a whole group: the claims period is asked here (issue #916). The
 // last step also proves the screen is usable again: while the overlay is up, no trigger matches.
-registry.category("web_tour.tours").add("ems_grade_session_state_publish", {
+registry.category("web_tour.tours").add("ems_grade_subject_state_publish", {
     test: true,
     steps: () => [
-        {
-            // The user's own search, which must survive the wizard.
-            trigger: ".o_searchview_input",
-            content: "Search the tour's group",
-            run: "edit TGSSW",
-        },
-        { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
-        { trigger: ".o_searchview_facet:contains('TGSSW')", content: "The search is applied" },
+        { trigger: ".o_group_header", content: "The evaluation list loaded" },
         {
             trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
             content: "Open the Grades menu",
             run: "click",
         },
         {
-            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_state_wizard']",
+            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_evaluation_state_wizard']",
             content: "Open the wizard from its menu",
             run: "click",
         },
@@ -167,12 +151,8 @@ registry.category("web_tour.tours").add("ems_grade_session_state_publish", {
             run: "click",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSSW')",
-            content: "Published, and back where the wizard was opened",
-        },
-        {
-            trigger: ".o_list_view .o_group_header",
-            content: "Same screen, grouped as before",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_group_header",
+            content: "Back at the evaluation list, reloaded",
         },
     ],
 });
@@ -186,7 +166,7 @@ const openForGroup = () => [
         run: "click",
     },
     {
-        trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_state_wizard']",
+        trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_evaluation_state_wizard']",
         content: "Open the wizard from its menu",
         run: "click",
     },
@@ -201,7 +181,7 @@ const openForGroup = () => [
 const APPLY = ".modal footer button[name='action_apply_state']";
 const DONE = "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_list_view";
 
-registry.category("web_tour.tours").add("ems_grade_session_forbid_provisional", {
+registry.category("web_tour.tours").add("ems_grade_subject_forbid_provisional", {
     test: true,
     steps: () => [
         ...openForGroup(),
@@ -218,7 +198,7 @@ registry.category("web_tour.tours").add("ems_grade_session_forbid_provisional", 
     ],
 });
 
-registry.category("web_tour.tours").add("ems_grade_session_delete_unused", {
+registry.category("web_tour.tours").add("ems_grade_subject_delete_unused", {
     test: true,
     steps: () => [
         ...openForGroup(),

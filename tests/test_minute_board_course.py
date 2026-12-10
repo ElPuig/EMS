@@ -12,19 +12,19 @@ class TestMinuteBoardCourse(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
-        write_grade_analysis(cls.grade_session)
+        write_grade_analysis(cls.grade_subject)
         cls.course = cls.env['ems.minute']._ems_board_course()
         cls.past_course = previous_course(cls.env, cls.course)
 
     def _to_board(self):
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})
-        return self.grade_session._ems_board_minutes()
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
+        return self.grade_subject._ems_board_minutes()
 
     def _past_minute(self):
         """A minute left from the previous course for the same group and evaluation."""
         old = self._to_board()
         old.sudo().course_id = self.past_course
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'open'})
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'open'})
         return old
 
     def _line(self, minute):
@@ -63,13 +63,13 @@ class TestMinuteBoardCourse(TransactionCase):
     def test_the_grades_leave_an_earlier_minute_alone(self):
         old = self._past_minute()
         self._line(old).sudo().write({'passed_count': 7, 'evaluated_count': 7})
-        self.env['ems.grade_session'].with_user(self.teacher_user).apply_grade_changes(
+        self.env['ems.grade_subject'].with_user(self.teacher_user).apply_grade_changes(
             {self.line2.id: {'score': 8, 'is_scored': True}}, {})
         old.sudo().action_board_refresh_grades()
         self.assertEqual((self._line(old).passed_count, self._line(old).evaluated_count), (7, 7))
         self.assertFalse(old.board_analysis_warning)
         self.assertFalse(old._ems_board_sessions())
-        self.grade_session.sudo().state = 'ready'
+        self.grade_subject.sudo().state = 'ready'
         self.assertFalse(old.with_user(self.tutor_user).board_family_comment_frozen)
 
     def test_the_term_starts_over_with_the_course(self):

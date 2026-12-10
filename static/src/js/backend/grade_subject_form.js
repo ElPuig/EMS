@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { useSubEnv } from "@odoo/owl";
+import { onMounted, onPatched, useSubEnv } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { FormController } from "@web/views/form/form_controller";
 import { formView } from "@web/views/form/form_view";
@@ -12,18 +12,30 @@ const ANALYSIS_FIELDS = ["analysis_results", "analysis_improvements", "analysis_
 
 /**
  * The grade session's form (issue #878). Its grade matrix keeps the teacher's edits in a buffer of
- * its own until they are applied, so the record itself never looks dirty: Odoo's pager would move
+ * its own until they are saved, so the record itself never looks dirty: Odoo's pager would move
  * to the next session and drop them without a word. The matrix registers its leave check here
  * (env.gradeMatrixLeaveGuard), and the pager asks it first, with the same dialog as leaving the
- * screen.
+ * screen. Embedded in the evaluation screen (issue #958), whose own pager asks it the same way: it
+ * passes the guard object in as the prop `leaveGuard`.
  */
-export class GradeSessionFormController extends FormController {
+export class GradeSubjectFormController extends FormController {
+    static props = { ...FormController.props, leaveGuard: { type: Object, optional: true } };
+
     setup() {
         super.setup();
-        this.gradeMatrixLeaveGuard = { check: null };
+        this.gradeMatrixLeaveGuard = this.props.leaveGuard || { check: null };
         useSubEnv({ gradeMatrixLeaveGuard: this.gradeMatrixLeaveGuard });
         this.analysisOrm = useService("orm");
         this.analysisDialog = useService("dialog");
+        // Embedded without a control panel, the form shows no save button of its own: the evaluation
+        // screen draws one from this (the guard is its reactive state).
+        const guard = this.gradeMatrixLeaveGuard;
+        const publish = () => {
+            guard.dirty = !!this.model.root && this.model.root.dirty;
+            guard.save = () => this.model.root.save();
+        };
+        onMounted(publish);
+        onPatched(publish);
     }
 
     // A subject's teachers share the session (issue #917): a text somebody else wrote since this
@@ -32,7 +44,7 @@ export class GradeSessionFormController extends FormController {
         const names = ANALYSIS_FIELDS.filter((name) => name in changes);
         if (record.resId && names.length) {
             const pick = (source) => Object.fromEntries(names.map((name) => [name, source[name] || ""]));
-            const conflict = await this.analysisOrm.call("ems.grade_session", "ems_analysis_conflict",
+            const conflict = await this.analysisOrm.call("ems.grade_subject", "ems_analysis_conflict",
                 [[record.resId], pick(record._values), pick(changes)]);
             if (conflict) {
                 this.analysisDialog.add(AlertDialog, { title: _t("Evaluation analysis not saved"), body: conflict });
@@ -51,7 +63,7 @@ export class GradeSessionFormController extends FormController {
     }
 }
 
-registry.category("views").add("ems_grade_session_form", {
+registry.category("views").add("ems_grade_subject_form", {
     ...formView,
-    Controller: GradeSessionFormController,
+    Controller: GradeSubjectFormController,
 });

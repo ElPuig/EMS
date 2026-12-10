@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.ReadinessBadgeField">
+        <span t-if="value" class="badge rounded-pill o_ems_readiness" t-att-class="value === 'yes' ? 'text-bg-success' : 'text-bg-danger'"
+              t-att-title="missing" t-esc="label"/>
+    </t>
+</templates>

@@ -171,13 +171,13 @@ class EmsEmGradingWizard(models.TransientModel):
         A convalidated module has no work placement to grade."""
         lines = self.env['ems.grade_subject_line'].sudo().search([
             ('student_id', '=', student.id),
-            ('grade_session_id.group_id', '=', self.group_id.id),
+            ('grade_subject_id.group_id', '=', self.group_id.id),
         ]).filtered(lambda line: line.external_ponderation > 0 and not line.is_convalidated)
         last_lines = self.env['ems.grade_subject_line'].sudo()
         for subject in lines.mapped('subject_id'):
             subject_lines = lines.filtered(lambda line: line.subject_id == subject)
             # round is a single-digit selection, so a string comparison is enough.
-            last_lines |= max(subject_lines, key=lambda line: line.grade_session_id.round)
+            last_lines |= max(subject_lines, key=lambda line: line.grade_subject_id.round)
         return last_lines
 
     def _pending_subject_records(self, student):
@@ -261,7 +261,7 @@ class EmsEmGradingWizard(models.TransientModel):
         """The apply runs with sudo, so never trust the line's target references coming
         back from the client: both must belong to the wizard's group."""
         if line.subject_line_id:
-            if line.subject_line_id.sudo().grade_session_id.group_id != self.group_id:
+            if line.subject_line_id.sudo().grade_subject_id.group_id != self.group_id:
                 raise UserError(_("Invalid module line: it does not belong to the selected group."))
         elif line.subject_record_id:
             record = line.subject_record_id.sudo().record_id

@@ -24,7 +24,8 @@ YES_NO = [('yes', "Yes"), ('no', "No")]
 LANGUAGE_SCORES = {'none': 0.0, 'b1': 2.5, 'b2': 5.0, 'c1': 7.5, 'c2': 10.0}
 # Values set by hand that keep who set them and when (<field>_user_id, <field>_date).
 STAMPED_FIELDS = ('requirements_check', 'language_level', 'fewer_opportunities_check',
-                  'first_mobility', 'last_staff_mobility', 'seniority', 'merits_checked')
+                  'first_mobility', 'last_staff_mobility', 'seniority', 'merits_checked',
+                  'grade_average_certificate')
 # Application states whose data is frozen when the call closes.
 SUBMITTED_STATES = ('submitted', 'subsanation', 'admitted', 'excluded')
 # Application states that compete in the ranking (issue #685): admitted, and the results after it.
@@ -116,6 +117,8 @@ class EmsErasmusApplication(models.Model):
     _order = 'submit_date desc, id desc'
     _sql_constraints = [
         ('call_partner_unique', 'unique(call_id, partner_id)', "A person can only apply once to each call."),
+        ('grade_average_certificate_range', 'CHECK(grade_average_certificate BETWEEN 0 AND 10)',
+         "The certificate average goes from 0 to 10."),
     ]
 
     call_id = fields.Many2one(string="Call", comodel_name='ems.erasmus.call', required=True, ondelete='restrict',
@@ -123,6 +126,10 @@ class EmsErasmusApplication(models.Model):
     partner_id = fields.Many2one(string="Applicant", comodel_name='res.partner', required=True, ondelete='restrict',
                                  index=True)
     audience = fields.Selection(string="Applicants", related='call_id.audience', store=True)
+    # What the student studies and their shift, from their main group: shown in the list to sort the
+    # applications (stored so the team can group and filter by them).
+    study_id = fields.Many2one(string="Study", related='partner_id.main_group_id.study_id', store=True)
+    shift = fields.Selection(string="Shift", related='partner_id.main_group_id.shift', store=True)
     employee_id = fields.Many2one(string="Employee", comodel_name='hr.employee', ondelete='restrict', readonly=True,
                                   help="Staff call: the applicant's employee file.")
     modality_id = fields.Many2one(string="Modality", comodel_name='ems.erasmus.call.modality', ondelete='restrict',
@@ -208,6 +215,16 @@ class EmsErasmusApplication(models.Model):
     grade_average_ems = fields.Float(string="Average from EMS", digits=(4, 2), readonly=True, copy=False)
     grade_average_from_ems = fields.Boolean(string="Average from EMS found", readonly=True, copy=False)
     grade_average = fields.Float(string="Record average", digits=(4, 2), compute='_compute_scores', store=True)
+    # Issue #945, art. 12: an applicant with no average in EMS (e.g. new this course) brings the one of
+    # their previous studies' certificate. 0 is "not entered": nobody passes a cycle with a 0 average.
+    grade_average_certificate = fields.Float(
+        string="Certificate average", digits=(4, 2), tracking=True, copy=False,
+        help="Only when EMS has no average for the applicant: the average of the academic certificate of their "
+             "previous studies (0 to 10). An average found in EMS prevails.")
+    grade_average_certificate_user_id = fields.Many2one(string="Certificate average entered by",
+                                                        comodel_name='res.users', readonly=True, copy=False)
+    grade_average_certificate_date = fields.Datetime(string="Certificate average entered on", readonly=True,
+                                                     copy=False)
     language_level = fields.Selection(string="Language certificate", tracking=True, copy=False, selection=[
         ('none', "None"), ('b1', "B1"), ('b2', "B2"), ('c1', "C1"), ('c2', "C2")],
         help="The highest official foreign-language certificate the applicant uploaded.")
@@ -375,7 +392,7 @@ class EmsErasmusApplication(models.Model):
                 application.call_id.panel_ids.user_id - ratings.panel_member_id)
             application.plan_score = round(sum(submitted.mapped('score')) / len(submitted), 2) if submitted else 0.0
 
-    @api.depends('grade_average_ems', 'grade_average_from_ems', 'scoring_frozen_date',
+    @api.depends('grade_average_ems', 'grade_average_from_ems', 'grade_average_certificate', 'scoring_frozen_date',
                  'interview_general', 'interview_english', 'interview_complete', 'language_level',
                  'fewer_opportunities_check', 'first_mobility', 'strike_count', 'call_id.min_score', 'audience',
                  'plan_score', 'plan_complete', 'last_staff_mobility', 'seniority', 'merits_checked',
@@ -390,9 +407,10 @@ class EmsErasmusApplication(models.Model):
             if application.audience == 'staff':
                 application._ems_staff_scores()
                 continue
-            average = application.grade_average_ems
+            from_ems = application.grade_average_from_ems
+            average = application.grade_average_ems if from_ems else application.grade_average_certificate
             application.grade_average = average
-            application.score_a_pending = not (application.scoring_frozen_date and application.grade_average_from_ems)
+            application.score_a_pending = not (application.scoring_frozen_date and (from_ems or average))
             application.score_a = average * 4
             application.score_b = application.interview_general + application.interview_english
             application.score_c = LANGUAGE_SCORES.get(application.language_level, 0.0)
@@ -799,24 +817,32 @@ class EmsErasmusApplication(models.Model):
 
     def _ems_freeze_scoring_data(self):
         """Copy the record average (A) and the conduct warnings (F) as EMS has them now: what the
-        selection is based on, never recomputed afterwards."""
-        Grade = self.env['ems.erasmus.application.grade'].sudo()
+        selection is based on. The warnings are never recomputed afterwards; the average, only when
+        the Erasmus team asks for it (issue #945, `_ems_freeze_grade_average`)."""
+        self._ems_freeze_grade_average()
         for application in self.sudo():
-            grades = application._ems_grade_values()
-            average, hours = self._ems_grade_average(grades)
             study = application.partner_id.main_group_id.study_id
             strikes = self.env['ems.strike'].sudo().search([
                 ('student_id', '=', application.partner_id.id), ('group_id.study_id', '=', study.id),
                 ('date', '<=', application.call_id.date_close)]) if study else self.env['ems.strike']
+            application.write({'strike_ids': [(6, 0, strikes.ids)], 'strike_count': len(strikes)})
+
+    def _ems_freeze_grade_average(self):
+        """Copy the record average (A) and its modules as EMS has them now. Returns
+        {application: (previous average or None, new average or None)}, None meaning no average in EMS."""
+        Grade = self.env['ems.erasmus.application.grade'].sudo()
+        now = fields.Datetime.now()
+        changes = {}
+        for application in self.sudo():
+            grades = application._ems_grade_values()
+            average, hours = self._ems_grade_average(grades)
+            changes[application] = (application.grade_average_ems if application.grade_average_from_ems else None,
+                                    average if hours else None)
             application.grade_line_ids.unlink()
             Grade.create([{**vals, 'application_id': application.id} for vals in grades])
-            application.write({
-                'scoring_frozen_date': fields.Datetime.now(),
-                'grade_average_ems': average,
-                'grade_average_from_ems': bool(hours),
-                'strike_ids': [(6, 0, strikes.ids)],
-                'strike_count': len(strikes),
-            })
+            application.write({'scoring_frozen_date': now, 'grade_average_ems': average,
+                               'grade_average_from_ems': bool(hours)})
+        return changes
 
     def _ems_grade_values(self):
         self.ensure_one()
@@ -842,9 +868,9 @@ class EmsErasmusApplication(models.Model):
             return []
         found = {}  # module -> its values, None when it is left out
         lines = self.env['ems.grade_subject_line'].sudo().search([
-            ('student_id', '=', partner.id), ('grade_session_id.subject_id.study_ids', 'in', study.ids)])
-        for subject, subject_lines in lines.grouped(lambda line: line.grade_session_id.subject_id).items():
-            last = max(subject_lines, key=lambda line: line.grade_session_id.round)
+            ('student_id', '=', partner.id), ('grade_subject_id.subject_id.study_ids', 'in', study.ids)])
+        for subject, subject_lines in lines.grouped(lambda line: line.grade_subject_id.subject_id).items():
+            last = max(subject_lines, key=lambda line: line.grade_subject_id.round)
             if last.is_convalidated:
                 found[('subject', subject.id)] = None
             elif last.computed_is_scored or last.internal_is_scored:

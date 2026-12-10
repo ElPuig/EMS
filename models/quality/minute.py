@@ -1545,6 +1545,7 @@ class EmsMinute(models.Model):
                 'approver_name': centre.approver_employee_id.name or centre.approver_role_id.name,
                 'approval_label': format_date(centre.env, centre.approval_date),
                 'pdf_url': f"{centre.get_base_url()}/web/content/{minute.sudo().pdf_attachment_id.id}?download=false",
+                'changes': centre._ems_changes_since_draft(),
             }
             subject = centre.env._("Approved minute: %(name)s (%(date)s)", name=centre.name, date=date_label)
             if minute.modality == 'email':
@@ -1555,6 +1556,11 @@ class EmsMinute(models.Model):
                 count = centre._ems_mail_people('ems.minute_approved_email', subject, values, staff, guests,
                                                 {'pdf_url': False}, lambda: minute.sudo().pdf_attachment_id.raw)
             minute.sudo().message_post(body=_("Approved minute sent to %s people.", count), author_id=self.env.user.partner_id.id)
+
+    def _ems_changes_since_draft(self):
+        """What the approved minute's email lists as changed since the draft: only the evaluation
+        boards keep track of it (minute_board_changes.py)."""
+        return []
 
     def action_reopen(self):
         """Take back the approval to change the minute (issue #756): it goes back to waiting for

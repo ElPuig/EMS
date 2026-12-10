@@ -66,11 +66,11 @@ class ErasmusScoringCase(TransactionCase):
     def _current_grade(self, partner, subject, grade, group=None, **vals):
         """A live grade line of this course for `partner`: an overridden internal grade."""
         values = {'group_id': (group or self.group).id, 'subject_id': subject.id, 'round': '1'}
-        session = self.env['ems.grade_session'].search([(key, '=', value) for key, value in values.items()]) \
-            or self.env['ems.grade_session'].create(values)
+        session = self.env['ems.grade_subject'].search([(key, '=', value) for key, value in values.items()]) \
+            or self.env['ems.grade_subject'].create(values)
         line = session.grade_subject_line_ids.filtered(lambda subject_line: subject_line.student_id == partner)
         line = line or self.env['ems.grade_subject_line'].create({
-            'grade_session_id': session.id, 'student_id': partner.id})
+            'grade_subject_id': session.id, 'student_id': partner.id})
         line.write({'is_overridden': True, 'internal_score': grade, **vals})
         return line
 
@@ -126,10 +126,10 @@ class TestErasmusRecordAverage(ErasmusScoringCase):
 
     def test_module_with_nothing_evaluated_is_left_out(self):
         self._current_grade(self.student, self.subject_a, 8)
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject_b.id, 'round': '1'})
         if not session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student):
-            self.env['ems.grade_subject_line'].create({'grade_session_id': session.id, 'student_id': self.student.id})
+            self.env['ems.grade_subject_line'].create({'grade_subject_id': session.id, 'student_id': self.student.id})
         application = self._admitted()
         self.call.action_close()
         self.assertEqual(application.grade_line_ids.subject_id, self.subject_a)
@@ -147,6 +147,82 @@ class TestErasmusRecordAverage(ErasmusScoringCase):
         self.assertFalse(application.grade_line_ids)
         self.assertTrue(application.score_a_pending)
         self.assertFalse(application.score_complete)
+
+    def test_recompute_takes_the_grades_entered_after_closing(self):
+        """Issue #945: the team recomputes the average when it likes (e.g. after the 1st assessment);
+        the conduct warnings stay the ones frozen at closing."""
+        line = self._current_grade(self.student, self.subject_a, 6)
+        application = self._admitted()
+        self._strike(self.student)
+        self.call.action_close()
+        strikes = application.strike_ids
+        line.internal_score = 9
+        self._current_grade(self.student, self.subject_b, 6)
+        self.call.with_user(self.erasmus_user).action_recompute_grade_average()
+        self.assertAlmostEqual(application.grade_average, 7.0)  # (9 x 60 + 6 x 120) / 180
+        self.assertEqual(sorted(application.grade_line_ids.mapped('grade')), [6, 9])
+        self.assertEqual(application.strike_ids, strikes)
+        log = self.call.message_ids[0].body
+        self.assertIn(self.student.name, log)
+        self.assertIn('(1 application)', log)
+        self.assertIn('6.00', log)
+        self.assertIn('7.00', log)
+
+    def test_recompute_writes_the_averages_in_the_readers_number_format(self):
+        """Issue #945: 8,00 in Catalan, as the forms show it, not 8.00."""
+        self._admitted()
+        self.call.action_close()
+        self._current_grade(self.student, self.subject_a, 8)
+        # Set on purpose rather than relying on the database's languages (see test_minute.py).
+        self.env['res.lang']._activate_lang('ca_ES')
+        self.call.with_user(self.erasmus_user).with_context(lang='ca_ES').action_recompute_grade_average()
+        self.assertIn('8,00', self.call.message_ids[0].body)
+
+    def test_recompute_gives_an_average_to_an_applicant_who_had_none(self):
+        application = self._admitted()
+        self.call.action_close()
+        self.assertTrue(application.score_a_pending)
+        self._current_grade(self.student, self.subject_a, 8)
+        self.call.with_user(self.erasmus_user).action_recompute_grade_average()
+        self.assertFalse(application.score_a_pending)
+        self.assertAlmostEqual(application.grade_average, 8.0)
+
+    def test_recompute_only_on_a_closed_call_before_the_provisional_resolution(self):
+        self._admitted()
+        with self.assertRaises(UserError):
+            self.call.with_user(self.erasmus_user).action_recompute_grade_average()
+        self.call.action_close()
+        self.env['ems.erasmus.resolution'].sudo().create({
+            'call_id': self.call.id, 'kind': 'provisional', 'state': 'published'})
+        with self.assertRaises(UserError):
+            self.call.with_user(self.erasmus_user).action_recompute_grade_average()
+
+    def test_recompute_only_by_the_erasmus_team(self):
+        self._admitted()
+        self.call.action_close()
+        with self.assertRaises(AccessError):
+            self.call.with_user(self.evaluator_1).action_recompute_grade_average()
+
+    def test_certificate_average_when_ems_has_none(self):
+        """Art. 12: without an average in EMS, the one of the previous studies' certificate."""
+        application = self._admitted()
+        self.call.action_close()
+        application.with_user(self.erasmus_user).grade_average_certificate = 7.5
+        self.assertFalse(application.score_a_pending)
+        self.assertAlmostEqual(application.grade_average, 7.5)
+        self.assertAlmostEqual(application.score_a, 30.0)
+        self.assertEqual(application.grade_average_certificate_user_id, self.erasmus_user)
+        self.assertTrue(application.grade_average_certificate_date)
+        with self.assertRaises(Exception):
+            application.grade_average_certificate = 11
+
+    def test_the_ems_average_prevails_over_the_certificate(self):
+        application = self._admitted()
+        self.call.action_close()
+        application.grade_average_certificate = 5.0
+        self._current_grade(self.student, self.subject_a, 8)
+        self.call.action_recompute_grade_average()
+        self.assertAlmostEqual(application.grade_average, 8.0)
 
     def test_secretariat_has_no_access(self):
         application = self._admitted()

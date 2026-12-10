@@ -205,12 +205,12 @@ class ems_course_transition_wizard(models.TransientModel):
         if groups is None:
             groups = self._scope_groups()
         latest = {}
-        for session in self.env['ems.grade_session'].search([
+        for session in self.env['ems.grade_subject'].search([
                 ('group_id', 'in', groups.ids)]):
             key = (session.group_id.id, session.subject_id.id)
             if key not in latest or session.round > latest[key].round:
                 latest[key] = session
-        return self.env['ems.grade_session'].browse([s.id for s in latest.values()])
+        return self.env['ems.grade_subject'].browse([s.id for s in latest.values()])
 
     def _unclosed_origin_studies(self):
         """Studies this run pulls a student OUT of, whose evaluation is still open.
@@ -344,7 +344,7 @@ class ems_course_transition_wizard(models.TransientModel):
         self.ensure_one()
         students = self._scope_students()
         groups = self._scope_groups()
-        sessions = self.env['ems.grade_session'].search([('group_id', 'in', groups.ids)])
+        sessions = self.env['ems.grade_subject'].search([('group_id', 'in', groups.ids)])
         return sum([
             self.env['ems.enrollment'].search_count([('student_id', 'in', students.ids)]),
             len(sessions),
@@ -1014,7 +1014,7 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
         # outgoing one is still there. The cascade takes the outcome and subject lines
         # with it, and is_locked resets naturally.
         # Their evaluation analyses are kept apart first (issue #917).
-        sessions = self.env['ems.grade_session'].sudo().search([('group_id', 'in', groups.ids)])
+        sessions = self.env['ems.grade_subject'].sudo().search([('group_id', 'in', groups.ids)])
         sessions._ems_archive_analysis(self.source_course_id)
         sessions.unlink()
         # The delegate and sub-delegate of a group that has just been emptied. The helper

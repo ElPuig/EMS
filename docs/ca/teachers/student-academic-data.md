@@ -30,7 +30,7 @@ Si l'alumne participa, o ha participat, en una mobilitat Erasmus+ gestionada amb
 
 Amb el rol de **Coordinador/a d'orientació** o de **Coordinador/a de convivència**, consultes les dades de tot l'alumnat del centre, no només les dels teus tutoritzats:
 
-- **Notes** — Planificació i Qualificació → Notes → Avaluació per grup i matèria.
+- **Notes** — Planificació i Qualificació → Notes → Avaluació.
 - **Historial acadèmic** — tal com s'ha descrit més amunt.
 - **Assistència diària i justificacions** — Assistència de l'alumnat.
 - **Incidències d'assistència** — Assistència de l'alumnat → Incidències.

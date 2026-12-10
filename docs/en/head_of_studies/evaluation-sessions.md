@@ -29,7 +29,7 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 - **Create grade sessions**
 - **Modify evaluation**
 
-The sessions themselves are in **Planning and Grading → Grades → Evaluation by group and subject**.
+Evaluations are under **Planning and Grading → Grades → Evaluation**: one line per group and round, with filters by state and the **Ready for the board** column (hover over a **No** to see which subjects to check: the 1st and 2nd need the analysis and a grade of that round; the 3rd, every outcome; the second sitting, only the analysis).
 
 ---
 
@@ -87,7 +87,7 @@ Once it has been used the tick box is not there and the box says why, group by g
 | State | Meaning |
 |-------|---------|
 | **Open** | The teachers of each subject and the tutor grade. |
-| **Evaluation board** | Only the tutor (and the administrator) can change grades. Moving a group's sessions there creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
+| **Evaluation board** | Only the tutor, their chiefs ([if the tutor is away](../tutors/junta-avaluacio.md#if-the-tutor-is-away)) and the administrator can change grades. Moving a group's sessions there creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
 | **Ready to publish** | Teachers and the tutor can no longer change anything: grades, comments, the analysis or the tutor's comment for the family. The Head of Studies, the Director and the administrator can correct grades before publishing. Students do not see them yet. |
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
 | **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered or an analysis is pending. |
@@ -98,7 +98,7 @@ An evaluation moves **one step at a time**, forward or back, and always **for th
 
 ## The board minute follows the evaluation
 
-The tutor holds the board from [Evaluation for tutors](../tutors/junta-avaluacio.md#the-steps-of-the-board) and, on finishing it, the group's evaluation moves to **Ready to publish**. The minute's state changes by itself with the evaluation's, whether the tutor moves it or you do:
+The tutor holds the board from [Evaluation](../tutors/junta-avaluacio.md#the-steps-of-the-board) and, on finishing it, the group's evaluation moves to **Ready to publish**. The minute's state changes by itself with the evaluation's, whether the tutor moves it or you do:
 
 | The evaluation moves | The minute | Email |
 |---|---|---|
@@ -112,11 +112,13 @@ The emails and the PDF are generated in the background. A minute with no writer 
 
 ## The evaluation analysis
 
-Teachers must write the [analysis of each subject](../teachers/qualificacions.md#the-evaluation-analysis). In the session list, those still missing it carry the **Analysis pending** label (there is a filter with the same name).
+Teachers must write the [analysis of each subject](../teachers/qualificacions.md#the-evaluation-analysis). A missing one shows as a red notice on the subject's sheet and in the board minute.
 
-- **Moving to the board:** if any is missing, the **Missing evaluation analyses** box says which subject, who writes it and what is missing, and nothing is applied. Tick **Move on anyway** if the group has to move regardless.
+- **Moving to the board:** if any is missing, a red box (**These evaluation analyses are missing**) says which subject, who writes it and what is missing, and **Apply** gives way to **Force next step**: use it if the group has to move regardless. From then on the teachers can no longer write the analysis; their daily summary asks them to send their texts to the tutor, who writes them.
 - **Finalising:** not possible while any is missing.
 - **Board minute:** the tutor cannot finish the session while an analysis is missing or a student has not been seen. If the board has to be closed anyway, move the group to **Ready to publish** from **Modify evaluation**: the minute marks the pending subjects.
+
+![Moving to the board with analyses missing: the Force next step button](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
 The analyses of past evaluations are kept at the end of the course, under **Grades → Evaluation analyses**.
 
@@ -124,7 +126,7 @@ The analyses of past evaluations are kept at the end of the course, under **Grad
 
 ## Publishing the grades
 
-Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them in each session's grid (**Evaluation by group and subject**), with **Apply changes**. In this state, and only for the teachers below you, the grid also has the **Override Internal** column, to set the internal grade by hand in an exceptional case.
+Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them student by student (**Evaluation**, the group's line). The grades of a student of another group are corrected on their own group's line. In this state, and only for the teachers below you, there is also the **Override Internal** column, to set the internal grade by hand in an exceptional case.
 
 When the target state is **Published**:
 
@@ -153,3 +155,7 @@ The texts every new evaluation board minute starts with in **Group difficulties*
 [← Back to the Head of Studies index](index.md)
 
 **Loss of the right to continuous assessment (PDAC):** teachers set it by typing **P** and can correct it in that same evaluation. Once carried over from an earlier one, while the evaluation is **Ready to publish**, you can remove it by typing the right grade in the cell.
+
+## The call of each board
+
+When you move groups to **Evaluation board** with **Modify evaluation**, give the date and time of each group's board (and the room, if you want): the call is sent to its teaching team with them. The call, the meeting and the approval of a board minute follow the evaluation, so they cannot be done by hand (the administrator aside).

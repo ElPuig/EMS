@@ -5,7 +5,7 @@
     overflow: visible;
 }
 
-/* Toolbar (Apply changes) sticks to the top; the header row sticks just below it. */
+/* The session grid's toolbar sticks to the top; the header row sticks just below it. */
 .o_grade_matrix_toolbar {
     position: sticky;
     top: 0;
@@ -20,29 +20,6 @@
 .o_grade_matrix_hint {
     font-size: 0.85em;
     color: #6c757d;
-}
-
-/* Processing veil shown while applying changes (write + save). */
-.o_grade_matrix_overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1050;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(255, 255, 255, 0.6);
-}
-
-.o_grade_matrix_overlay_box {
-    display: flex;
-    align-items: center;
-    padding: 16px 24px;
-    font-size: 1.1em;
-    color: var(--o-brand-primary, #714b67);
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
 }
 
 .o_grade_matrix table {
@@ -200,6 +177,7 @@
 
 .o_grade_matrix_notesinput {
     width: 100%;
+    text-overflow: ellipsis;
     border: 1px solid transparent;
     background: transparent;
 }
@@ -282,10 +260,142 @@
     outline-offset: -2px;
 }
 
+/* The session form (issue #958): as wide as the screen, the comments column taking what is left. */
+.o_form_view.o_ems_grade_subject_form .o_form_renderer,
+.o_form_view.o_ems_grade_subject_form .o_form_sheet_bg,
+.o_form_view.o_ems_grade_subject_form .o_form_sheet_bg > .o_form_sheet {
+    max-width: none;
+}
+
+.o_grade_matrix table.o_grade_matrix_session {
+    width: 100%;
+}
+
+/* The evaluation screen's bar, the same for every mode: it stays put while what is under it changes. */
+.o_grade_evaluation_bar {
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: 50px;
+    gap: 12px;
+    padding: 6px 12px;
+    background-color: var(--o-view-background-color, #ffffff);
+    border-bottom: 1px solid var(--o-border-color, #dee2e6);
+}
+
+.o_grade_evaluation_bar .o_ems_board_stepper {
+    flex: 1 1 auto;
+    width: auto;
+    padding: 0;
+    border: 0;
+}
+
+/* What is under the bar and the conversation: one below the other (the whole area scrolling), and
+   side by side on a wide screen, each scrolling on its own - as Odoo's forms do with their chatter. */
+.o_grade_evaluation_body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.o_grade_evaluation_content {
+    display: flex;
+    flex: 1 0 100%;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100%;
+}
+
+.o_grade_evaluation_chatter {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--o-border-color, #dee2e6);
+    background-color: var(--o-view-background-color, #ffffff);
+}
+
+@media (min-width: 1534px) {
+    .o_grade_evaluation_body {
+        flex-direction: row;
+        overflow: hidden;
+    }
+
+    .o_grade_evaluation_content {
+        flex: 1 1 auto;
+    }
+
+    .o_grade_evaluation_chatter {
+        flex: 0 0 430px;
+        overflow-y: auto;
+        border-top: 0;
+        border-left: 1px solid var(--o-border-color, #dee2e6);
+    }
+}
+
+.o_grade_evaluation_progress {
+    display: flex;
+    flex-direction: row-reverse;
+}
+
+/* Read only, the current step marked: Odoo styles its arrows only inside a form. */
+.o_grade_evaluation_progress .o_arrow_button:disabled {
+    padding: 3px 10px;
+    border: 1px solid var(--o-border-color, #dee2e6);
+    border-radius: 0;
+    font-size: 0.85em;
+    color: #6c757d;
+    opacity: 1;
+}
+
+.o_grade_evaluation_progress .o_arrow_button.o_arrow_button_current:disabled {
+    border-color: var(--o-brand-primary, #714b67);
+    background-color: #e9e0e7;
+    color: #212529;
+    font-weight: 700;
+}
+
+/* Nobody follows an evaluation (a follower would be emailed every message): only mentions. */
+.o_grade_evaluation_chatter .o-mail-Followers,
+.o_grade_evaluation_chatter .o-mail-Chatter-follow {
+    display: none !important;
+}
+
+.o_grade_evaluation_chatter .o-mail-Chatter-topbar {
+    flex-wrap: wrap;
+    overflow-x: hidden;
+}
+
+.o_grade_evaluation_end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.o_grade_evaluation_pager {
+    justify-content: center;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.o_grade_evaluation_subject_select {
+    width: 34rem;
+    max-width: 45vw;
+    font-weight: 600;
+}
+
+.o_grade_evaluation_pager .o_grade_tutor_navbtn {
+    font-size: 1em;
+    padding: 6px 14px;
+}
+
 /* ── Tutor view (client action) ──────────────────────────────────────────── */
 
 /* The tutor view fills the action area and scrolls vertically as a whole (pager, grid and the board's
-   comments together); only the toolbar, with "Apply changes", stays pinned on top. The grid keeps its
+   comments together). The grid keeps its
    own horizontal scrollbar for when there are many RAs. */
 .o_grade_tutor {
     display: flex;
@@ -307,6 +417,58 @@
 .o_grade_tutor_scroll {
     overflow-x: auto;
     padding: 0 12px 12px;
+}
+
+/* A module already closed in the group it is taken with (issue #958). */
+.o_grade_tutor tr.o_grade_tutor_row_closed {
+    opacity: 0.65;
+}
+
+/* The subject's orientative outcomes (issue #958): a discreet button at the end of its name. */
+.o_grade_tutor td.o_grade_tutor_subject {
+    padding-right: 26px;
+}
+
+.o_grade_tutor_provisional {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    transform: translateY(-50%);
+    padding: 0 4px;
+    color: #adb5bd;
+}
+
+.o_grade_tutor_provisional_on {
+    color: var(--o-brand-primary, #714b67);
+}
+
+/* A student of another group (issue #958): a mark at the start of the row, its group on hover. */
+.o_grade_matrix table.o_grade_matrix_marked td.o_grade_matrix_c_first {
+    padding-left: 22px;
+}
+
+.o_grade_matrix_board_group {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #17a2b8;
+    cursor: help;
+}
+
+/* The automatic save's state (issue #958), where the apply button used to be. */
+.o_grade_autosave {
+    font-size: 0.85em;
+    color: #6c757d;
+    white-space: nowrap;
+}
+
+.o_grade_autosave[data-state="saved"] {
+    color: #198754;
+}
+
+.o_grade_autosave[data-state="failed"] {
+    color: #dc3545;
 }
 
 /* The teachers' comments take the rest of the row's width; the text wraps inside the row's height and
@@ -480,19 +642,6 @@
 .o_grade_tutor_count {
     color: #6c757d;
     font-size: 1.1em;
-}
-
-.o_grade_tutor_scope {
-    font-size: 0.9em;
-    color: #6c757d;
-    display: flex;
-    align-items: center;
-}
-
-.o_grade_tutor_group_select {
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    padding: 1px 4px;
 }
 
 /* The RA header row sticks to the top of the scroll region. */

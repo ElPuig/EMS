@@ -17,15 +17,17 @@ Cuando termine el plazo de solicitud, haz clic en **Acciones > Cerrar las solici
 - **A. Nota media del expediente:** todos los módulos del ciclo que cursa el alumno, de todos sus cursos. Los cursos anteriores cuentan con la nota final; los módulos de este curso, con la nota provisional de los resultados de aprendizaje evaluados hasta el momento. Un módulo repetido cuenta una sola vez, con la nota más reciente. Los módulos convalidados y los que aún no tienen nada evaluado quedan fuera. La media se pondera por las horas de cada módulo.
 - **F. Amonestaciones:** los avisos del alumno en este ciclo hasta la fecha de cierre. EMS solo tiene los avisos registrados desde que se usa.
 
-Los cambios posteriores de notas o de avisos no modifican estos valores. Los verás en la pestaña **Baremación** de cada solicitud, con la lista de módulos usados.
+Los avisos posteriores no modifican la F. La media, en cambio, la puedes volver a calcular cuando quieras (por ejemplo, después de la 1.ª evaluación): haz clic en **Acciones > Recalcular la media del expediente** en la convocatoria. EMS la vuelve a calcular para todas las solicitudes presentadas con las notas que tiene en ese momento, y en el historial de la convocatoria apunta qué medias han cambiado, de cuánto a cuánto. Lo puedes hacer tantas veces como haga falta, hasta que se publica la resolución provisional.
+
+Estos valores los verás en la pestaña **Baremación** de cada solicitud, con la lista de módulos usados.
 
 Cada criterio muestra los puntos sobre el máximo (*36 / 40*), y la fecha está en **Puntuación fijada el**.
 
 ![Los puntos de cada criterio sobre el máximo](../../assets/erasmus/puntuacio-sobre-maxim.png)
 
-> **Consejo:** cierra la convocatoria justo después de la fecha de cierre, para que los datos sean los que tenía EMS ese día.
+> **Consejo:** cierra la convocatoria justo después de la fecha de cierre. Si quieres que la media cuente notas posteriores, recalcúlala antes de la resolución provisional.
 
-Un alumno que se ha incorporado al centro este curso solo tiene los módulos de este curso: su media es la nota provisional de los resultados de aprendizaje que ya tienen nota. Si un alumno no tiene ningún resultado de aprendizaje con nota, la media queda *pendiente* y la solicitud no tiene la puntuación completa.
+Un alumno que se ha incorporado al centro este curso solo tiene los módulos de este curso: su media es la nota provisional de los resultados de aprendizaje que ya tienen nota. Si un alumno no tiene ningún resultado de aprendizaje con nota, la media queda *pendiente* y la solicitud no tiene la puntuación completa. Entonces escribe en **Media del certificado** (pestaña **Baremación**) la media del certificado académico de los estudios anteriores que aporte (artículo 12 de la convocatoria): cuenta como criterio A, y EMS registra quién la ha puesto y cuándo. Si más adelante EMS encuentra una media al recalcularla, prevalece la de EMS.
 
 ## 2. Rellenar los criterios que comprueba el equipo
 

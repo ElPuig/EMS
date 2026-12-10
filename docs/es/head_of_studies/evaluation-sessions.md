@@ -29,7 +29,7 @@ Esta guía explica cómo el jefe de estudios (y el jefe de estudios adjunto) ges
 - **Crear sesiones de evaluación**
 - **Modificar la evaluación**
 
-Las sesiones están en **Planificación y calificación → Calificaciones → Evaluación por grupo y materia**.
+Las evaluaciones están en **Planificación y calificación → Calificaciones → Evaluación**: una línea por grupo y evaluación, con filtros por estado y la columna **Lista para pasar a junta** (al pasar el ratón por un **No** se ve qué asignaturas hay que revisar: en la 1ª y 2ª hace falta el análisis y alguna nota de esa evaluación; en la 3ª, todos los RA; en la segunda convocatoria, solo el análisis).
 
 ---
 
@@ -87,7 +87,7 @@ Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por
 | Estado | Qué significa |
 |--------|---------------|
 | **Abierta** | El profesorado de cada materia y el tutor ponen las notas. |
-| **Junta de evaluación** | Solo el tutor (y la administración) puede modificar las notas. Pasar las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
+| **Junta de evaluación** | Solo el tutor, sus jefes ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)) y la administración pueden modificar las notas. Pasar las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
 | **Lista para publicar** | El profesorado y el tutor ya no pueden cambiar nada: ni notas, ni comentarios, ni el análisis, ni el comentario del tutor para las familias. El jefe de estudios, la dirección y la administración pueden corregir las notas antes de publicar. El alumnado todavía no las ve. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |
 | **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta o algún análisis pendiente. |
@@ -98,7 +98,7 @@ Una evaluación avanza **de uno en uno**, hacia delante o hacia atrás, y siempr
 
 ## El acta de la junta sigue a la evaluación
 
-El tutor lleva la junta desde [Evaluación para tutores](../tutors/junta-avaluacio.md#los-pasos-de-la-junta) y, al finalizarla, la evaluación del grupo pasa a **Lista para publicar**. El estado del acta cambia solo con el de la evaluación, tanto si la avanza el tutor como si lo haces tú:
+El tutor lleva la junta desde [Evaluación](../tutors/junta-avaluacio.md#los-pasos-de-la-junta) y, al finalizarla, la evaluación del grupo pasa a **Lista para publicar**. El estado del acta cambia solo con el de la evaluación, tanto si la avanza el tutor como si lo haces tú:
 
 | La evaluación pasa | El acta | Correo |
 |---|---|---|
@@ -112,11 +112,13 @@ Los correos y el PDF se generan en segundo plano. Un acta sin redactor o con una
 
 ## El análisis de la evaluación
 
-El profesorado debe escribir el [análisis de cada materia](../teachers/qualificacions.md#el-análisis-de-la-evaluación). En la lista de sesiones, las que lo tienen pendiente llevan la etiqueta **Análisis pendiente** (hay un filtro con el mismo nombre).
+El profesorado debe escribir el [análisis de cada materia](../teachers/qualificacions.md#el-análisis-de-la-evaluación). El que falta se ve en un aviso rojo en la ficha de la asignatura y en el acta de la junta.
 
-- **Pasar a la Junta:** si falta alguno, el recuadro **Análisis de la evaluación que faltan** dice de qué materia, quién debe escribirlo y qué falta, y no se aplica nada. Marca **Pasar igualmente** si el grupo debe pasar de todas formas.
+- **Pasar a la Junta:** si falta alguno, un recuadro rojo (**Faltan estos análisis de la evaluación**) dice de qué materia, quién debe escribirlo y qué falta, y el botón **Aplica** deja paso a **Forzar el siguiente paso**: úsalo si el grupo debe pasar igualmente. A partir de entonces el profesorado ya no puede escribir el análisis; en su resumen diario se le pide que envíe los textos al tutor, que es quien los escribe.
 - **Finalizar:** no se puede mientras falte alguno.
 - **Acta de la junta:** el tutor no puede finalizar la sesión mientras falte algún análisis o quede algún alumno sin ver. Si hay que cerrar la junta igualmente, pasa el grupo a **Lista para publicar** desde **Modificar la evaluación**: el acta marca las materias pendientes.
+
+![Pasar a la junta con análisis pendientes: el botón Forzar el siguiente paso](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
 Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se consultan en **Calificaciones → Análisis de la evaluación**.
 
@@ -124,7 +126,7 @@ Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se
 
 ## Publicar las notas
 
-Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges en la cuadrícula de cada sesión (**Evaluación por grupo y materia**), con **Aplicar cambios**. En este estado, y solo para los profesores que dependen de ti, la cuadrícula tiene además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
+Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges alumno por alumno (**Evaluación**, línea del grupo). Las notas de un alumno de otro grupo se corrigen en la línea de su grupo. En este estado, y solo para los profesores que dependen de ti, está además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
 
 Cuando el estado destino es **Publicada**:
 
@@ -153,3 +155,7 @@ En **Gestión de evaluaciones → Ajustes de la junta de evaluación** está el 
 [← Volver al índice del jefe de estudios](index.md)
 
 **Pérdida del derecho a evaluación continua (PDAC):** el profesorado la pone escribiendo **P** y puede corregirla en la misma evaluación. Cuando viene arrastrada de una evaluación anterior, con la evaluación **Lista para publicar**, podéis quitarla escribiendo la nota correcta en la casilla.
+
+## La convocatoria de cada junta
+
+Al pasar grupos a **Junta de evaluación** con **Modificar la evaluación**, indica la fecha y la hora de la junta de cada grupo (y el aula, si quieres): la convocatoria se envía al equipo docente con esos datos. La convocatoria, la reunión y la aprobación del acta de una junta siguen la evaluación, así que no se pueden hacer a mano (salvo el administrador).

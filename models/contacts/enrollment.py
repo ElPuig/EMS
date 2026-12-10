@@ -85,7 +85,7 @@ class EmsEnrollment(models.Model):
         enrollments = super().create(vals_list)
         for enrollment in enrollments:
             self._ems_resync_student_lines(enrollment.student_id, enrollment.subject_id)
-            enrollment._ems_sync_grade_session_add()
+            enrollment._ems_sync_grade_subject_add()
         return enrollments
 
     # What anybody who can't edit enrollments themselves (the tutor and the chiefs above them, see
@@ -107,7 +107,7 @@ class EmsEnrollment(models.Model):
     def unlink(self):
         if not self.env.context.get('ems_bypass_grade_guard'):
             for enrollment in self:
-                if self.env['ems.grade_session']._ems_has_scored_grades(
+                if self.env['ems.grade_subject']._ems_has_scored_grades(
                     enrollment.student_id.id, enrollment.group_id.id, enrollment.subject_id.id
                 ):
                     raise UserError(_("This enrollment cannot be deleted: the student already has grades assigned for this group and subject."))
@@ -121,7 +121,7 @@ class EmsEnrollment(models.Model):
         res = super().unlink()
         self.env['ems.enrollment.slot']._ems_resync(previous)
         for student_id, group_id, subject_id in snapshots:
-            self._ems_sync_grade_session_remove(student_id, group_id, subject_id)
+            self._ems_sync_grade_subject_remove(student_id, group_id, subject_id)
         return res
 
     def _ems_attends(self, group, weekday, start_time, end_time):
@@ -256,7 +256,7 @@ class EmsEnrollment(models.Model):
     @api.model
     def _ems_still_enrolled(self, student_id, subject_id, group_ids):
         """True if an ems.enrollment row still exists for this student+subject in any
-        of the given group_ids - the guard of '_ems_sync_grade_session_remove' below, and
+        of the given group_ids - the guard of '_ems_sync_grade_subject_remove' below, and
         of any future caller needing the same "does a sibling enrollment still cover
         this student" check."""
         # sudo(): a guard protecting a system cascade must see every enrollment, not only the
@@ -267,12 +267,12 @@ class EmsEnrollment(models.Model):
             ('group_id', 'in', group_ids),
         ]))
 
-    def _ems_sync_grade_session_add(self):
+    def _ems_sync_grade_subject_add(self):
         self.ensure_one()
         # sudo(): same reasoning as _ems_attended_lines() - a teacher only sees
-        # their own grade sessions (rule_grade_session_teacher_own), so without it a session
+        # their own grade sessions (rule_grade_subject_teacher_own), so without it a session
         # belonging to a different teacher never got the new student's lines.
-        sessions = self.env['ems.grade_session'].sudo().search([
+        sessions = self.env['ems.grade_subject'].sudo().search([
             ('group_id', '=', self.group_id.id),
             ('subject_id', '=', self.subject_id.id),
             ('state', '=', 'open'),
@@ -281,12 +281,11 @@ class EmsEnrollment(models.Model):
             session._ems_add_students_lines(self.student_id)
 
     @api.model
-    def _ems_sync_grade_session_remove(self, student_id, group_id, subject_id):
-        # A sibling enrollment of the same group still covering the student keeps the lines - see
-        # plans/grade_session_remove_missing_still_enrolled_guard.md.
+    def _ems_sync_grade_subject_remove(self, student_id, group_id, subject_id):
+        # A sibling enrollment of the same group still covering the student keeps the lines.
         if self._ems_still_enrolled(student_id, subject_id, [group_id]):
             return
-        sessions = self.env['ems.grade_session'].sudo().search([
+        sessions = self.env['ems.grade_subject'].sudo().search([
             ('group_id', '=', group_id),
             ('subject_id', '=', subject_id),
             ('state', '=', 'open'),

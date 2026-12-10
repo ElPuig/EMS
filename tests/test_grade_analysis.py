@@ -16,14 +16,16 @@ class TestGradeAnalysis(TransactionCase):
         build_claim_fixture(cls)
         cls.hos_user = cls.tutor.parent_id.parent_id.user_id
         cls.env['ems.teaching'].create({'teacher_id': cls.teacher.id, 'group_id': cls.group.id, 'subject_id': cls.subject.id})
-        cls.session = cls.grade_session
+        cls.session = cls.grade_subject
 
     def _as(self, user, record=None):
         return (record or self.session).with_user(user)
 
-    def _tasks(self):
-        return self.session.activity_ids.filtered(
-            lambda activity: activity.activity_type_id == self.env.ref('ems.mail_activity_grade_analysis'))
+    def _tasks(self, xmlid='ems.mail_activity_grade_analysis'):
+        return self.session.activity_ids.filtered(lambda activity: activity.activity_type_id == self.env.ref(xmlid))
+
+    def _send_tasks(self):
+        return self._tasks('ems.mail_activity_grade_analysis_to_tutor')
 
     def _other_group_taught_by(self, teacher):
         group = self.env['ems.group'].create({
@@ -62,26 +64,35 @@ class TestGradeAnalysis(TransactionCase):
         self.assertFalse(self.session.analysis_pending)
 
     def test_search_pending(self):
-        pending = self.env['ems.grade_session'].search([('analysis_pending', '=', True)])
+        pending = self.env['ems.grade_subject'].search([('analysis_pending', '=', True)])
         self.assertIn(self.session, pending)
         self.session.write(TEXTS)
-        self.assertNotIn(self.session, self.env['ems.grade_session'].search([('analysis_pending', '=', True)]))
+        self.assertNotIn(self.session, self.env['ems.grade_subject'].search([('analysis_pending', '=', True)]))
 
     def test_who_writes_it_and_until_when(self):
         for user in (self.teacher_user, self.tutor_user):
             self._as(user).write({'analysis_results': user.login})
         with self.assertRaises(UserError):
             self._as(self.other_teacher_user).write({'analysis_results': 'No'})
+        # Issue #951: in the board only the tutor's chain writes it.
         self.session.state = 'board'
-        self.assertTrue(self._as(self.teacher_user).can_edit_analysis)
-        self._as(self.teacher_user).write({'analysis_results': 'Written in the board'})
+        self.assertFalse(self._as(self.teacher_user).can_edit_analysis)
+        with self.assertRaises(UserError):
+            self._as(self.teacher_user).write({'analysis_results': 'Written in the board'})
+        for user in (self.tutor_user, self.hos_user):
+            self._as(user).write({'analysis_results': user.login})
+        self.session.state = 'ready'
+        with self.assertRaises(UserError):
+            self._as(self.tutor_user).write({'analysis_results': 'Frozen'})
+        self.session.state = 'published'
+        self._as(self.teacher_user).write({'analysis_results': 'After publishing'})
         self.session.state = 'final'
         with self.assertRaises(UserError):
             self._as(self.teacher_user).write({'analysis_results': 'Too late'})
 
     def test_task_from_the_first_grade_until_complete(self):
         self.assertFalse(self._tasks())
-        self.env['ems.grade_session'].with_user(self.teacher_user).apply_grade_changes(
+        self.env['ems.grade_subject'].with_user(self.teacher_user).apply_grade_changes(
             {str(self.line2.id): {'score': 6, 'is_scored': True}}, {})
         self.assertEqual(self._tasks().user_id, self.teacher_user)
         self._as(self.teacher_user).write(TEXTS)
@@ -92,6 +103,28 @@ class TestGradeAnalysis(TransactionCase):
             self._as(self.hos_user).write({'state': 'board'})
         self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
         self.assertEqual(self.session.state, 'board')
+
+    def test_task_asks_to_send_it_to_the_tutor_in_the_board(self):
+        """Issue #951: whoever cannot write it in the board is asked to send it to the tutor."""
+        tutor_teaches = {'teacher_id': self.tutor.id, 'group_id': self.group.id, 'subject_id': self.subject.id}
+        self.env['ems.teaching'].create(tutor_teaches)
+        self.session.invalidate_recordset()
+        self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        self.assertEqual(self._send_tasks().user_id, self.teacher_user)
+        self.assertEqual(self._tasks().user_id, self.tutor_user, "A tutor who teaches it writes it")
+        self._as(self.hos_user).write({'state': 'open'})
+        self.assertFalse(self._send_tasks())
+        self.assertEqual(self._tasks().user_id, self.teacher_user | self.tutor_user)
+        self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        self._as(self.tutor_user).write(TEXTS)
+        self.assertFalse(self._send_tasks() | self._tasks())
+
+    def test_no_task_while_ready_to_publish(self):
+        """Nobody asked can write it then; the task comes back with the publication."""
+        self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        self.session.state = 'ready'
+        self.assertFalse(self._send_tasks() | self._tasks())
+        self.session.state = 'published'
         self.assertEqual(self._tasks().user_id, self.teacher_user)
 
     def test_finalising_always_needs_it(self):
@@ -101,15 +134,14 @@ class TestGradeAnalysis(TransactionCase):
         self.session.write(TEXTS)
         self._as(self.hos_user).write({'state': 'final'})
 
-    def test_state_wizard_warns_and_lets_move_on(self):
-        wizard = self.env['ems.grade_session_state_wizard'].with_user(self.hos_user).create({
+    def test_state_wizard_warns_and_lets_force(self):
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self.hos_user).create({
             'mode': 'group', 'group_ids': [(6, 0, self.group.ids)]})
         wizard.target_state = 'board'
         self.assertIn('Results analysis', wizard.analysis_warning)
         with self.assertRaises(UserError):
             wizard.action_apply_state()
-        wizard.skip_analysis = True
-        wizard.action_apply_state()
+        wizard.action_force_state()
         self.assertEqual(self.session.state, 'board')
 
     def test_a_text_written_meanwhile_is_not_overwritten(self):
@@ -140,7 +172,7 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         super().setUpClass()
         build_claim_fixture(cls)
         cls.hos_user = cls.tutor.parent_id.parent_id.user_id
-        cls.session = cls.grade_session
+        cls.session = cls.grade_subject
         cls.session.state = 'board'
         cls.minute = cls.env['ems.minute'].search([('group_id', '=', cls.group.id), ('grade_round', '=', '1')])
 
@@ -163,21 +195,43 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         self.minute.state = 'meeting'
         self.assertEqual(line.analysis_results, 'Later')
 
-    def test_the_tutor_cannot_send_it_while_missing(self):
+    def test_the_tutor_writes_it_from_the_minute(self):
+        """Issue #959: a line opens its session's analysis for whoever may write it, while the
+        minute is being written."""
         self.minute.state = 'meeting'
-        minute = self._minute(self.tutor_user)
-        self.assertFalse(minute.can_force_analysis)
+        line = self.minute.board_analysis_ids
+        self.assertTrue(line.with_user(self.tutor_user).can_edit)
+        self.assertFalse(line.with_user(self.other_teacher_user).can_edit)
+        action = line.with_user(self.tutor_user).action_open_analysis()
+        self.assertEqual((action['res_model'], action['res_id']), ('ems.grade_subject', self.session.id))
+        self.assertEqual(action['views'], [(self.env.ref('ems.view_grade_subject_analysis_form').id, 'form')])
+        self.session.with_user(self.tutor_user).write(TEXTS)
+        self.assertEqual((line.analysis_results, line.status), ('Half passed', False))
+        self.minute.state = 'to_approve'
+        line.invalidate_recordset(['can_edit'])
+        self.assertFalse(line.with_user(self.tutor_user).can_edit, "The copy is frozen once sent")
+
+    def _admin(self):
+        return create_role_user(self, 'academic_admin', 'analysis_minute_admin', name='Analysis Minute Admin')
+
+    def test_it_is_not_sent_by_hand_while_missing(self):
+        """Issue #958: the evaluation sends a board's minute; by hand only the administrator, and
+        still not without every analysis."""
+        self.minute.state = 'meeting'
+        for user in (self.tutor_user, self.hos_user):
+            for method in ('action_open_submit_dialog', 'action_submit', 'action_submit_without_analysis'):
+                with self.assertRaisesRegex(UserError, 'advancing the evaluation'):
+                    getattr(self._minute(user), method)()
+        admin = self._minute(self._admin())
         for method in ('action_open_submit_dialog', 'action_submit'):
             with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
-                getattr(minute, method)()
-        with self.assertRaises(AccessError):
-            minute.action_submit_without_analysis()
+                getattr(admin, method)()
         self.session.write(TEXTS)
-        minute.action_open_submit_dialog()
+        admin.action_open_submit_dialog()
 
-    def test_the_head_of_studies_can_send_it_anyway(self):
+    def test_the_administrator_can_send_it_anyway(self):
         self.minute.state = 'meeting'
-        minute = self._minute(self.hos_user)
+        minute = self._minute(self._admin())
         self.assertTrue(minute.can_force_analysis)
         minute.action_submit_without_analysis()
         self.assertEqual(self.minute.state, 'to_approve')

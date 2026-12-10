@@ -93,10 +93,10 @@ class TestPortalTour(HttpCase):
                 'planning_outcome_ids': [(0, 0, {'outcome_id': outcome.id, 'ponderation': 100.0})],
             })
         group = self.env['ems.group'].create({'course': 1, 'acronym': 'A', 'level_id': study.level_id.id, 'study_id': study.id})
-        sessions = self.env['ems.grade_session']
+        sessions = self.env['ems.grade_subject']
         for current in (subject, hidden):
             self.env['ems.enrollment'].create({'student_id': self.student.id, 'group_id': group.id, 'subject_id': current.id})
-            session = self.env['ems.grade_session'].create({'group_id': group.id, 'subject_id': current.id, 'round': '1'})
+            session = self.env['ems.grade_subject'].create({'group_id': group.id, 'subject_id': current.id, 'round': '1'})
             session.fill_students()
             session.grade_outcome_line_ids.write({'score': 7, 'is_scored': True})
             sessions |= session

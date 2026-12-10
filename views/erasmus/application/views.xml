@@ -13,6 +13,8 @@
                     <field name="call_id" optional="hide" column_invisible="context.get('default_call_id')"/>
                     <field name="audience" optional="hide"/>
                     <!-- Issue #772 (note 7.1): staff have no modality; the project of their mobility instead. -->
+                    <field name="study_id" optional="show" column_invisible="context.get('ems_staff_call')"/>
+                    <field name="shift" optional="show" column_invisible="context.get('ems_staff_call')"/>
                     <field name="modality_id" column_invisible="context.get('ems_staff_call')"/>
                     <field name="project_id" optional="show" column_invisible="not context.get('ems_staff_call')"/>
                     <field name="submit_date" options="{'show_time': False}"/>
@@ -54,6 +56,8 @@
                     <group>
                         <filter name="group_call" string="Call" context="{'group_by': 'call_id'}"/>
                         <filter name="group_modality" string="Modality" context="{'group_by': 'modality_id'}"/>
+                        <filter name="group_study" string="Study" context="{'group_by': 'study_id'}"/>
+                        <filter name="group_shift" string="Shift" context="{'group_by': 'shift'}"/>
                         <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
                     </group>
                 </search>
@@ -299,6 +303,11 @@
                                     <group string="A. Record average">
                                         <field name="grade_average"/>
                                         <field name="score_a_pending" invisible="not score_a_pending"/>
+                                        <field name="grade_average_from_ems" invisible="1"/>
+                                        <!-- Issue #945, art. 12: no average in EMS, the certificate's. -->
+                                        <field name="grade_average_certificate" readonly="not can_manage"
+                                               invisible="grade_average_from_ems" widget="ems_blank_zero_float"
+                                               placeholder="Not entered"/>
                                     </group>
                                     <group string="Checked by the Erasmus team">
                                         <field name="language_level" readonly="not can_manage"/>

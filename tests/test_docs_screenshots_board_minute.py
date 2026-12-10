@@ -51,7 +51,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
     def _round(self, grade_round, scores):
         """Sessions of a round, graded from `scores` ({student index: [9 scores, 3 per module]}), moved to
         the board by the Head of Studies: EMS creates its minute."""
-        sessions = self.env['ems.grade_session']
+        sessions = self.env['ems.grade_subject']
         for subject in self.subjects:
             session = sessions.create({'group_id': self.group.id, 'subject_id': subject.id, 'round': grade_round,
                                        'teacher_id': self.tutor.id})
@@ -59,7 +59,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
             sessions |= session
         for index, student in enumerate(self.students):
             for line in sessions.grade_outcome_line_ids.filtered(lambda line: line.student_id == student):
-                position = self.subjects.ids.index(line.grade_session_id.subject_id.id) * 3 + int(line.outcome_id.acronym[2]) - 1
+                position = self.subjects.ids.index(line.grade_subject_id.subject_id.id) * 3 + int(line.outcome_id.acronym[2]) - 1
                 if not line.is_locked:
                     line.write({'score': scores[index][position], 'is_scored': True})
         write_grade_analysis(sessions)
@@ -110,7 +110,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                       viewport_width=1440, beyond_viewport=False)
         # Issue #917: the subjects' analyses in the minute, one of them still missing.
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '3')])
-        sessions = self.env['ems.grade_session'].search([('group_id', '=', self.group.id), ('round', '=', '3')])
+        sessions = self.env['ems.grade_subject'].search([('group_id', '=', self.group.id), ('round', '=', '3')])
         texts = {'analysis_results': 'Bons resultats en conjunt.', 'analysis_improvements': 'Més pràctiques guiades.',
                  'analysis_planning': "S'han fet tots els RA previstos.", 'analysis_harmonization': False}
         sessions.write(texts)
@@ -119,6 +119,12 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_board_tutor', wait_for="div[name='block_board_analysis'] .o_data_row",
                       run=self.SHOW_STUDENTS.replace('block_board_students', 'block_board_analysis'),
                       wait_after="div[name='block_board_analysis']", viewport_width=1440, beyond_viewport=False)
+        # Issue #959: the tutor clicks the pending subject's line and writes its analysis.
+        open_pending = ("Array.from(document.querySelectorAll(\"div[name='block_board_analysis'] td[name='subject_id']\"))"
+                        ".find((cell) => cell.textContent.includes('Bases de dades')).click()")
+        self._capture('/odoo/action-ems.action_minute/%d' % minute.id, '.modal-content', 'acta-junta-05-analisi-dialeg.png',
+                      login='doc_shot_board_tutor', wait_for="div[name='block_board_analysis'] .o_data_row",
+                      run=open_pending, wait_after=".modal [name='analysis_results'] textarea")
         # The analyses kept from past courses, as the quality committee reads them.
         sessions._ems_archive_analysis(self.env.company.current_course_id)
         action = self.env.ref('ems.action_grade_analysis_record')

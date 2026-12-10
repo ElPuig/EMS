@@ -18,21 +18,21 @@ class TestMinuteBoardSession(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
-        write_grade_analysis(cls.grade_session)
+        write_grade_analysis(cls.grade_subject)
         # The jobs (draft email, approval) run right away.
         cls.env = cls.env(context=dict(cls.env.context, queue_job__no_delay=True))
-        cls.grade_session = cls.grade_session.with_env(cls.env)
+        cls.grade_subject = cls.grade_subject.with_env(cls.env)
         cls.head_of_studies = cls.head_of_studies.with_env(cls.env)
 
     def _to_board(self):
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})
-        return self.grade_session._ems_board_minutes()
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
+        return self.grade_subject._ems_board_minutes()
 
     def _see_everybody(self, minute):
         minute.board_student_ids.with_user(self.tutor_user).ems_mark_seen()
 
     def _move(self, state):
-        self.grade_session.with_user(self.head_of_studies).write({'state': state})
+        self.grade_subject.with_user(self.head_of_studies).write({'state': state})
 
     def _mails(self, minute):
         return self.env['mail.message'].search([('model', '=', 'ems.minute'), ('res_id', '=', minute.id)]).mapped('body')
@@ -57,7 +57,7 @@ class TestMinuteBoardSession(TransactionCase):
             self.teacher.sudo().work_email = 'board.teacher@example.com'
             self._see_everybody(minute)
             minute.with_user(self.tutor_user).action_board_finish_session()
-        self.assertEqual(self.grade_session.state, 'ready')
+        self.assertEqual(self.grade_subject.state, 'ready')
         self.assertEqual(minute.state, 'to_approve')
         self.assertEqual(send_draft.call_count, 1)
         self.assertEqual(minute.submitted_by_id, self.tutor_user)
@@ -77,7 +77,9 @@ class TestMinuteBoardSession(TransactionCase):
         self.assertEqual(minute.duration, 1.5)
         # With a room, a longer meeting could clash with the next reservation.
         self._move('board')
-        minute.sudo().write({'space_id': self.env['ems.space'].search([], limit=1).id, 'duration': 1.0})
+        # A room of its own: a real one may be taken at the hour the suite runs.
+        room = self.env['ems.space'].create({'code': 'TMBS-A', 'name': 'Test Board Room'})
+        minute.sudo().write({'space_id': room.id, 'duration': 1.0})
         with patch.object(fields.Datetime, 'now', return_value=later):
             minute.with_user(self.tutor_user).action_board_finish_session()
         self.assertEqual(minute.duration, 1.0)
@@ -87,7 +89,7 @@ class TestMinuteBoardSession(TransactionCase):
         minute.with_user(self.tutor_user).action_board_start_session()
         self._see_everybody(minute)
         self._move('open')
-        with self.assertRaisesRegex(UserError, re.escape(self.grade_session.display_name)):
+        with self.assertRaisesRegex(UserError, re.escape(self.grade_subject.display_name)):
             minute.with_user(self.tutor_user).action_board_finish_session()
 
     def test_ready_to_publish_closes_the_attendance(self):
@@ -112,14 +114,14 @@ class TestMinuteBoardSession(TransactionCase):
         minute = self._to_board()
         minute.with_user(self.tutor_user).action_board_start_session()
         self._see_everybody(minute)
-        self.grade_session.sudo().analysis_results = False
+        self.grade_subject.sudo().analysis_results = False
         with self.assertRaises(UserError):
             minute.with_user(self.tutor_user).action_board_finish_session()
         with self.assertRaises(UserError):
             minute.with_user(self.tutor_user).action_board_finish_session(force=True)
-        self.assertEqual(self.grade_session.state, 'board')
+        self.assertEqual(self.grade_subject.state, 'board')
         minute.with_user(self.head_of_studies).action_board_finish_session(force=True)
-        self.assertEqual((self.grade_session.state, minute.state), ('ready', 'to_approve'))
+        self.assertEqual((self.grade_subject.state, minute.state), ('ready', 'to_approve'))
 
     def test_students_not_seen_stop_the_tutor_not_the_head_of_studies(self):
         minute = self._to_board()
@@ -137,7 +139,7 @@ class TestMinuteBoardSession(TransactionCase):
             minute.with_user(self.tutor_user).action_board_finish_session()
         self.assertTrue(minute.with_user(self.head_of_studies).ems_board_step_data()['can_force'])
         minute.with_user(self.head_of_studies).action_board_finish_session(force=True)
-        self.assertEqual(self.grade_session.state, 'ready')
+        self.assertEqual(self.grade_subject.state, 'ready')
 
     def test_a_student_without_subjects_is_not_waited_for(self):
         """Nobody can be shown a student the tutors' view does not list."""
@@ -172,7 +174,7 @@ class TestMinuteBoardSession(TransactionCase):
         self._move('ready')
         minute.sudo().redactor_employee_id = False
         self._move('published')
-        self.assertEqual(self.grade_session.state, 'published')
+        self.assertEqual(self.grade_subject.state, 'published')
         self.assertEqual(minute.state, 'to_approve')
 
     def test_a_minute_of_an_earlier_course_is_left_alone(self):

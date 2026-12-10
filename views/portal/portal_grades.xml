@@ -127,7 +127,7 @@
                                 <t t-else=""><t t-out="answer[2].name"/><t t-if="answer[3]">. <t t-out="answer[3]"/></t></t>
                             </div>
                         </t>
-                        <form t-if="current and can_claim and claim.state == 'teacher_denied' and claim.session_id.state == 'published' and claim.escalation_deadline and today &lt;= claim.escalation_deadline"
+                        <form t-if="current and can_claim and claim.state == 'teacher_denied' and claim.grade_subject_id.state == 'published' and claim.escalation_deadline and today &lt;= claim.escalation_deadline"
                               t-attf-action="/my/calificaciones/reclamar/{{ claim.id }}/tutor" method="post" class="mt-2 o_ems_grade_claim_escalate">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <label class="form-label" t-attf-for="escalate_{{ claim.id }}">If the grade still does not match, you can take the claim to the tutor until <t t-out="claim.escalation_deadline" t-options="{'widget': 'date'}"/>:</label>

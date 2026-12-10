@@ -1,7 +1,10 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { editGradeMatrixCell } from "@ems/../tests/tours/grade_matrix_helpers";
+import {
+    clickGradeMatrixCell, editGradeMatrixCell, pressInGradeMatrixCell, typeInGradeMatrixCell,
+    openEvaluationSubject, typedWhileSavingSteps,
+} from "@ems/../tests/tours/grade_matrix_helpers";
 
 // A cell that does not open its edit box.
 function editGradeMatrixCellRefused(selector) {
@@ -18,48 +21,58 @@ function editGradeMatrixCellRefused(selector) {
     };
 }
 
-// The action groups by round then group (see menu.xml), so the seeded session starts inside a
-// collapsed group row, named after ems.group's computed name (study acronym, course, acronym).
-const openSeededSession = [
+// The seeded session, from the evaluation list (named after ems.group's computed name: study acronym,
+// course, acronym).
+const openSeededSession = openEvaluationSubject("TGMX1A", "Test Subject (Grade Matrix Tour)");
+const openSeededSessionOfRound = (round) => openEvaluationSubject("TGMX1A", "Test Subject (Grade Matrix Tour)", round);
+
+// ems.grade_subject's form is create="0"/duplicate="0" (sessions are only created through the
+// grade_evaluation_wizard, already covered by grade_subject_tour.js) - this tour opens a
+// pre-seeded session from the evaluation list instead.
+// A grade typed and applied in the grid of a session's form.
+const gridEntrySteps = () => [
     {
-        trigger: ".o_list_view .o_group_header:contains('TGMX1A')",
-        content: "Expand the seeded session's group",
-        run: "click",
+        trigger: ".o_grade_matrix table tbody tr",
+        content: "Grade matrix grid rendered with student rows",
+    },
+    editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "8"),
+    {
+        trigger: ".o_grade_autosave[data-state='saved']",
+        content: "The grade is saved on its own",
     },
     {
-        trigger: ".o_list_view .o_data_row td[name='subject_id']:contains('Test Subject (Grade Matrix Tour)')",
-        content: "Open the seeded grade session",
-        run: "click",
+        trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('8')",
+        content: "The entered score persisted and re-rendered after apply",
     },
 ];
 
-// ems.grade_session's form is create="0"/duplicate="0" (sessions are only created through the
-// grade_session_wizard, already covered by grade_session_tour.js) - this tour opens a
-// pre-seeded session from the list instead, matching the "existing record from a list" pattern
-// already used by strike_tour.js's ems_strike_consult.
 registry.category("web_tour.tours").add("ems_grade_matrix_entry", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         {
-            trigger: ".o_list_view",
-            content: "Grade sessions list loaded",
+            trigger: ".o_data_row td[name=group_id]",
+            content: "Evaluations list loaded: one line per group and round",
         },
         ...openSeededSession,
-        {
-            trigger: ".o_grade_matrix table tbody tr",
-            content: "Grade matrix grid rendered with student rows",
-        },
-        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "8"),
-        {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
-            content: "Apply changes is enabled now that the buffer is dirty",
-            run: "click",
-        },
-        {
-            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('8')",
-            content: "The entered score persisted and re-rendered after apply",
-        },
+        ...gridEntrySteps(),
+    ],
+});
+
+// The same on the form of a session past the open state (opened by its own address).
+registry.category("web_tour.tours").add("ems_grade_matrix_ready", {
+    test: true,
+    steps: gridEntrySteps,
+});
+
+// Issue #958: columns 3 and 4 are RA1 and RA2.
+registry.category("web_tour.tours").add("ems_grade_matrix_typed_while_saving", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        ...openSeededSession,
+        ...typedWhileSavingSteps(
+            ".o_grade_matrix tbody tr:first-child td:nth-child(3)", ".o_grade_matrix tbody tr:first-child td:nth-child(4)"),
     ],
 });
 
@@ -67,55 +80,37 @@ registry.category("web_tour.tours").add("ems_grade_matrix_entry", {
 // reused its buffer and showed empty cells until the page was reloaded.
 registry.category("web_tour.tours").add("ems_grade_matrix_pager", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
+        ...openEvaluationSubject("TGMX1A", "Pager Subject (Grade Matrix Tour)"),
         {
-            trigger: ".o_list_view .o_group_header:contains('TGMX1A')",
-            content: "Expand the seeded sessions' group",
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('9')",
+            content: "The first subject of the pager (alphabetical) shows its grade",
+        },
+        // Issue #958: the pager saves what is pending and moves on, without asking.
+        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "5"),
+        {
+            trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)",
+            content: "Go to the other subject with a change still pending",
             run: "click",
         },
+        { trigger: ".modal .modal-footer button.btn-secondary", content: "The pending analysis is offered on leaving: later", run: "click" },
         {
-            trigger: ".o_list_view .o_data_row td[name='subject_id']:contains('Test Subject (Grade Matrix Tour)')",
-            content: "Open the first session (its first cell graded 3)",
-            run: "click",
+            trigger: "body:not(:has(.modal)) .o_grade_evaluation .o_field_widget[name='subject_id']:contains('Test Subject (Grade Matrix Tour)')",
+            content: "The other subject is loaded",
         },
         {
             trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('3')",
-            content: "The first session's grade is shown",
-        },
-        // Unapplied changes: the pager asks first (structural selectors, the admin's language varies).
-        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "5"),
-        {
-            trigger: ".o_pager_next",
-            content: "Try to go to the other session with an unapplied change",
-            run: "click",
-        },
-        {
-            trigger: ".modal .modal-footer button:not(.btn-primary)",
-            content: "Warned: stay",
-            run: "click",
-        },
-        {
-            trigger: ".o_field_widget[name='subject_id']:contains('Test Subject (Grade Matrix Tour)')",
-            content: "Still on the first session",
-        },
-        {
-            trigger: ".o_pager_next",
-            content: "Go to the other session again",
-            run: "click",
-        },
-        {
-            trigger: ".modal .modal-footer button.btn-primary",
-            content: "Warned: leave and discard",
-            run: "click",
-        },
-        {
-            trigger: ".o_field_widget[name='subject_id']:contains('Pager Subject (Grade Matrix Tour)')",
-            content: "The other session is loaded",
-        },
-        {
-            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('9')",
             content: "Its grade is shown without reloading the page",
+        },
+        {
+            trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-left)",
+            content: "Back to the first subject",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('5')",
+            content: "The grade was saved when leaving it",
         },
     ],
 });
@@ -123,18 +118,9 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pager", {
 // Issue #934: the outcomes' columns in natural order, RA2 before RA10.
 registry.category("web_tour.tours").add("ems_grade_matrix_ra_order", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        {
-            trigger: ".o_list_view .o_group_header:contains('TGMX1A')",
-            content: "Expand the seeded sessions' group",
-            run: "click",
-        },
-        {
-            trigger: ".o_list_view .o_data_row td[name='subject_id']:contains('Order Subject (Grade Matrix Tour)')",
-            content: "Open the session with ten outcomes or more",
-            run: "click",
-        },
+        ...openEvaluationSubject("TGMX1A", "Order Subject (Grade Matrix Tour)"),
         {
             trigger: ".o_grade_matrix thead tr:has(th:nth-child(3):contains('RA1-')):has(th:nth-child(4):contains('RA2-')):has(th:nth-child(5):contains('RA10-'))",
             content: "RA1, RA2, RA10",
@@ -145,9 +131,9 @@ registry.category("web_tour.tours").add("ems_grade_matrix_ra_order", {
 // Issue #934: in the second sitting a blank outcome reads "Did not sit", never "Pending".
 registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        ...openSeededSession,
+        ...openSeededSessionOfRound("4"),
         {
             trigger: ".o_grade_matrix tbody tr:first-child:has(td.o_grade_matrix_final:contains('NP')) td.o_grade_matrix_cell.o_grade_cell_pending:contains('Did not sit')",
             content: "Outcomes not sat, and the final grade NP",
@@ -159,7 +145,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
         // There is no loss of continuous assessment in the second sitting: "p" writes nothing.
         editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "p"),
         {
-            trigger: ".o_grade_matrix:has(.o_grade_matrix_toolbar button:disabled) tbody tr:first-child td.o_grade_matrix_cell.o_grade_cell_pending:contains('Did not sit')",
+            trigger: ".o_grade_matrix:has(.o_grade_autosave) tbody tr:first-child td.o_grade_matrix_cell.o_grade_cell_pending:contains('Did not sit')",
             content: "Still not sat, and nothing to apply",
         },
     ],
@@ -168,7 +154,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
 // Issue #934: "P" typed in a cell is the loss of continuous assessment; over a selection, it fills it.
 registry.category("web_tour.tours").add("ems_grade_matrix_pdac", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSession,
         editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "p"),
@@ -203,17 +189,11 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pdac", {
             content: "Both selected cells are PDAC",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            trigger: ".o_grade_autosave[data-state='saved']",
             content: "Apply",
-            run: "click",
         },
         {
-            trigger: ".modal .modal-footer button.btn-secondary",
-            content: "The pending analysis is offered: later",
-            run: "click",
-        },
-        {
-            trigger: ".o_grade_matrix_toolbar button:disabled",
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Applied",
         },
         // In the evaluation it was set in, the teacher corrects it.
@@ -223,17 +203,11 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pdac", {
             content: "Corrected in the same evaluation",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            trigger: ".o_grade_autosave[data-state='saved']",
             content: "Apply the correction",
-            run: "click",
         },
         {
-            trigger: ".modal .modal-footer button.btn-secondary",
-            content: "The pending analysis is offered: later",
-            run: "click",
-        },
-        {
-            trigger: ".o_grade_matrix_toolbar button:disabled",
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Applied",
         },
     ],
@@ -242,9 +216,9 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pdac", {
 // A PDAC carried over from an earlier evaluation: not the teacher's to take back.
 registry.category("web_tour.tours").add("ems_grade_matrix_pdac_carried", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        ...openSeededSession,
+        ...openSeededSessionOfRound("2"),
         editGradeMatrixCellRefused(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell"),
         {
             trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('PDAC')",
@@ -264,7 +238,7 @@ function stat(row, col, text) {
 
 registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSession,
         // Issue #922: neither the claims period (not published yet) nor the provisional switch.
@@ -322,14 +296,8 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
             content: "The computed columns wait for the apply",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
-            content: "Apply changes",
-            run: "click",
-        },
-        {
-            trigger: ".modal .modal-footer button.btn-secondary",
-            content: "The pending analysis is offered: later",
-            run: "click",
+            trigger: ".o_grade_autosave[data-state='saved']",
+            content: "The grades are saved on their own",
         },
         stat("failed", "internal", "2 \\(50%\\)"),
         stat("evaluated", "internal", "4 \\(100%\\)"),
@@ -347,9 +315,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
 // Issue #928: the Head of Studies above the teacher overrides a centre grade, ready to publish.
 registry.category("web_tour.tours").add("ems_grade_matrix_override", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
     steps: () => [
-        ...openSeededSession,
         {
             trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_override input[type='checkbox']",
             content: "Override Gamma's centre grade",
@@ -361,12 +327,11 @@ registry.category("web_tour.tours").add("ems_grade_matrix_override", {
             run: "edit 7 && press Tab",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            trigger: ".o_grade_autosave[data-state='saved']",
             content: "Apply the override",
-            run: "click",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:disabled",
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Applied",
         },
     ],
@@ -374,9 +339,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_override", {
 
 registry.category("web_tour.tours").add("ems_grade_matrix_stats_readonly", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
     steps: () => [
-        ...openSeededSession,
         {
             trigger: ".o_form_sheet:has(.o_field_widget[name='claim_date_from']):has(.o_field_widget[name='claim_date_to']):not(:has(.o_field_widget[name='allow_provisional']))",
             content: "A published session shows its claims period (issue #922)",
@@ -388,7 +351,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_readonly", {
 
 registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSession,
         stat("passed", "final", "2 \\(67%\\)"),
@@ -407,18 +370,9 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
 // second group header of the grid is the second evaluation's.
 registry.category("web_tour.tours").add("ems_grade_matrix_locked", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        {
-            trigger: ".o_list_view tbody tr:nth-child(4) .o_group_name",
-            content: "Expand the second evaluation's group",
-            run: "click",
-        },
-        {
-            trigger: ".o_list_view .o_data_row td[name='subject_id']",
-            content: "Open the second evaluation's session",
-            run: "click",
-        },
+        ...openEvaluationSubject("TGMX1A", "Test Subject (Grade Matrix Tour)", "2"),
         {
             trigger: ".o_grade_matrix td.o_grade_cell_locked",
             content: "A passed outcome is locked, its padlock drawn with the icon font",
@@ -428,6 +382,54 @@ registry.category("web_tour.tours").add("ems_grade_matrix_locked", {
                     console.error(`Locked cell padlock: ${content} in ${fontFamily}`);
                 }
             },
+        },
+    ],
+});
+
+// Issue #960: a grade typed in a cell is kept however the cell is left (a click on another cell, the
+// up/down arrows, Shift+Tab), and Escape still discards it. Columns: 3 = RA1, 4 = RA2.
+const teacherCell = (row, col) => `.o_grade_matrix tbody tr:nth-child(${row}) td:nth-child(${col})`;
+function keptAndMoved(row, col, value, toRow, toCol) {
+    return {
+        trigger: `${teacherCell(row, col)} span:contains('${value}'):not(:has(input))`,
+        content: `The ${value} is kept and the selection moved`,
+        run: () => {
+            if (!document.querySelector(`${teacherCell(toRow, toCol)}.o_grade_cell_anchor`)) {
+                throw new Error(`The selection did not move to row ${toRow}, column ${toCol}.`);
+            }
+        },
+    };
+}
+registry.category("web_tour.tours").add("ems_grade_matrix_keyboard", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        ...openSeededSession,
+        typeInGradeMatrixCell(teacherCell(1, 3), "6"),
+        clickGradeMatrixCell(teacherCell(1, 4)),
+        keptAndMoved(1, 3, "6", 1, 4),
+        typeInGradeMatrixCell(teacherCell(1, 4), "7"),
+        pressInGradeMatrixCell("ArrowDown"),
+        keptAndMoved(1, 4, "7", 2, 4),
+        typeInGradeMatrixCell(teacherCell(2, 4), "5"),
+        pressInGradeMatrixCell("Tab", { shiftKey: true }),
+        keptAndMoved(2, 4, "5", 2, 3),
+        typeInGradeMatrixCell(teacherCell(2, 3), "4"),
+        pressInGradeMatrixCell("ArrowUp"),
+        keptAndMoved(2, 3, "4", 1, 3),
+        typeInGradeMatrixCell(teacherCell(1, 3), "9"),
+        pressInGradeMatrixCell("Escape"),
+        {
+            trigger: `${teacherCell(1, 3)} span:contains('6')`,
+            content: "Escape discarded the 9",
+        },
+        {
+            trigger: ".o_grade_autosave[data-state='saved']",
+            content: "Apply the four grades",
+        },
+        {
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
+            content: "Applied",
         },
     ],
 });

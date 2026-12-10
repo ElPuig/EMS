@@ -4,7 +4,7 @@
 
 # Junta de evaluación: revisar las calificaciones por alumno
 
-Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alumnos de su grupo en la vista **Evaluación para tutores**, pensada para la **junta de evaluación**: muestra **un alumno cada vez** con **todas sus asignaturas**, para que puedas ver y cerrar su evaluación de conjunto.
+Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alumnos de su grupo en la vista **Evaluación**, pensada para la **junta de evaluación**: muestra **un alumno cada vez** con **todas sus asignaturas**, para que puedas ver y cerrar su evaluación de conjunto.
 
 ---
 
@@ -17,7 +17,7 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 5. [Revisar y ajustar las calificaciones](#revisar-y-ajustar-las-calificaciones)
 6. [RA bloqueados y notas orientativas](#ra-bloqueados-y-notas-orientativas)
 7. [Datos para el acta de la junta de evaluación](#datos-para-el-acta-de-la-junta-de-evaluación)
-8. [Aplicar los cambios](#aplicar-los-cambios)
+8. [Guardar los cambios](#guardar-los-cambios)
 9. [Los pasos de la junta](#los-pasos-de-la-junta)
 10. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
@@ -25,11 +25,11 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 
 ## Acceso
 
-**Planificación y calificación → Calificaciones → Evaluación para tutores** **(1)**
+**Planificación y calificación → Calificaciones → Evaluación** **(1)**
 
-![Menú Planificación y calificación con la opción Evaluación para tutores](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
+![Menú Planificación y calificación con la opción Evaluación](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> La vista carga **los alumnos que tutorizas**, agrupados por su grupo de tutoría, y sus sesiones **abiertas o en junta**, así que al entrar ya ves al primer alumno. Las sesiones publicadas y finalizadas no aparecen: ya no se pueden editar.
+> El listado tiene **una línea por grupo y evaluación**. Abre la línea de tu grupo: mientras la evaluación está **abierta** tienes esta vista alumno a alumno (y la pestaña **Por asignatura** con las cuadrículas de tus módulos); a partir de la **junta**, solo esta vista, que el resto del profesorado del grupo también ve, en lectura. Aparece **el alumnado propio del grupo** (el de tutoría), con todos los módulos que cursa; quien es de otro grupo y cursa alguno de sus módulos se trata en la junta del suyo. Un módulo que un alumno cursa con un grupo que ya lo ha cerrado se ve con un candado, en solo lectura.
 
 ---
 
@@ -43,13 +43,13 @@ La vista muestra **un alumno cada vez** (foto y nombre en la parte superior) con
 - **Centro**, **Final** y **Comentarios:** las columnas de resumen de la nota del módulo, igual que en la vista de profesores (véase [Cómo se calcula la nota](#cómo-se-calcula-la-nota)).
 - **Comentarios:** el comentario de cada profesor sobre el alumno en esa asignatura. Ocupa hasta la derecha de la vista; si el texto es largo, la letra se hace más pequeña para que quepa, y al pasar el ratón por encima se muestra entero. Haz clic para editarlo.
 
-Si la ventana es pequeña, la vista se desplaza entera hacia abajo (la barra con **Aplicar cambios** se queda siempre arriba).
+Si la ventana es pequeña, la vista se desplaza entera hacia abajo.
 
 ![Vista de un alumno con todas sus asignaturas](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
 En la imagen:
 
-- **(1)** Selector de **grupo** (arriba a la derecha) y, al lado, la evaluación actual (por ejemplo, *2a*).
+- **(1)** El grupo y la evaluación, en la barra de arriba.
 - **(2)** **Selector de alumno**: desplegable para elegir directamente un alumno del grupo (al lado, el contador *1 / 19* indica en cuál estás y cuántos hay).
 - **(3)** **Flecha** para pasar al alumno siguiente.
 
@@ -69,9 +69,7 @@ El **contador** (*1 / 19*) te indica en qué alumno estás y cuántos hay en el 
 
 ## Seleccionar el grupo
 
-Si tutorizas alumnos de **más de un grupo**, elige el grupo en el selector **Group** **(1)** de la parte superior derecha. La evaluación (por ejemplo, *2a*) se selecciona automáticamente.
-
-Si solo tutorizas un grupo, no hace falta tocar el selector.
+Cada grupo tiene **su propia línea** en el listado **Evaluación**; para cambiar de grupo, vuelve al listado (botón **← Evaluaciones**, arriba a la izquierda) y abre la línea del otro grupo. La evaluación (por ejemplo, *2a*) es la de la línea.
 
 ---
 
@@ -80,14 +78,15 @@ Si solo tutorizas un grupo, no hace falta tocar el selector.
 La cuadrícula funciona como una hoja de cálculo, igual que la vista de profesores:
 
 - **Editar:** haz clic en una celda y empieza a teclear, o haz doble clic (o pulsa **Enter**).
-- **Moverte:** usa las **flechas** del teclado; con **Enter** bajas de fila y con **Tab** pasas de columna.
+- **Moverte:** usa las **flechas** del teclado; con **Enter** bajas de fila, con **Tab** pasas a la columna siguiente y con **Mayús+Tab** a la anterior.
+- **Conservar o descartar:** lo que escribes en una celda se conserva al salir de ella, con el teclado o haciendo clic en otra celda; **Esc** lo descarta.
 - **Borrar:** selecciona la celda y pulsa **Supr**.
 
 ![Edición de una celda en la vista de tutor](../../assets/tutors/JuntaAvaluacio-tutors-03.png)
 
 En la imagen, **(1)** muestra una celda seleccionada para editar.
 
-> **Quién puede editar durante la junta:** cuando la evaluación está en estado **Junta de evaluación**, **solo el tutor** (y la administración) puede modificar las notas; el profesorado solo consulta. Es el momento de revisar y cerrar la calificación de cada alumno asignatura por asignatura. Puedes editar las notas de los alumnos que tutorizas en todas las asignaturas que aparecen, también las que se imparten en otro grupo.
+> **Quién puede editar durante la junta:** cuando la evaluación está en estado **Junta de evaluación**, **solo el tutor** puede modificar las notas (también pueden, si el tutor falta, sus jefes: consulta [Si el tutor falta](#si-el-tutor-falta), y la administración); el profesorado solo consulta. Es el momento de revisar y cerrar la calificación de cada alumno asignatura por asignatura. Puedes editar las notas de los alumnos que tutorizas en todas las asignaturas que aparecen, también las que se imparten en otro grupo.
 
 Al acabar la junta, **Finalizar la sesión** (consulta [Los pasos de la junta](#los-pasos-de-la-junta)) pasa la evaluación a **Lista para publicar**: a partir de ahí ya no puedes cambiar notas, comentarios ni el comentario para las familias. Si hace falta una corrección, pídesela al jefe de estudios.
 
@@ -100,7 +99,7 @@ Igual que en la vista de profesores:
 - **Colores:** **verde** (nota ≥ 5, aprobado), **rojo** (nota < 5, suspenso), **blanco** (sin informar).
 - **RA bloqueados:** un RA **ya aprobado con una nota definitiva en una evaluación anterior** aparece en **verde con un candado** y no se puede modificar.
 - **Nota del módulo orientativa:** mientras queden RA por evaluar o con nota orientativa, la nota del centro se muestra **en cursiva y con un asterisco** (`*`); cambiará cuando se informen los RA que faltan. La nota final solo aparece cuando todos los RA están evaluados, y lleva el mismo asterisco mientras alguno tenga nota orientativa.
-- **Nota de un RA orientativa:** se marca por **columna entera** (todos los alumnos del RA o ninguno), desde la cuadrícula de la sesión de la materia. El alumno la ve con el asterisco en el portal.
+- **Nota de un RA orientativa:** es de **todo el RA** (todos los alumnos o ninguno). En la vista por alumno, el botón **✱** junto al nombre de la asignatura abre las casillas de sus RA. El alumno la ve con el asterisco en el portal.
 
 ---
 
@@ -115,41 +114,44 @@ Cuando la evaluación llega a la **Junta de evaluación**, debajo de las asignat
 - **(3)** **Comentarios del equipo docente**: internos, quedan en el acta de la junta; el alumno y la familia no los ven nunca.
 - **(4)** **Comentario del tutor para la familia**: se muestra al alumno y a la familia en el portal y en el PDF de notas cuando se publican las notas de la evaluación.
 
-Estos datos se guardan junto con las notas al pulsar **Aplicar cambios**. Si alguien los ha cambiado en el acta mientras los tenías abiertos, se te avisa igual que con las notas.
+Estos datos se guardan solos, como las notas. Si alguien los ha cambiado en el acta mientras los tenías abiertos, se te avisa igual que con las notas.
 
 > Puedes editarlos mientras el acta no esté aprobada. Si el acta ya está aprobada, el bloque se muestra solo para leer. Antes de que la evaluación llegue a la junta, en lugar del bloque ves el aviso **«Los datos de la junta del alumno (resumen de RA, trabajo, decisión y comentarios) se podrán rellenar aquí cuando la evaluación llegue a la junta.»**
 
 ---
 
-## Aplicar los cambios
+## Guardar los cambios
 
-Los cambios se guardan en un **borrador local** y no se guardan hasta que pulsas **Aplicar cambios** **(2)**.
+No hay botón para guardar: las notas, los comentarios y los datos del acta **se guardan solos** al cabo de un momento y al cambiar de alumno, de vista o al salir. En la barra de arriba se ve **Guardando…** o **Guardado**; si no se puede guardar, **No guardado** con **Reintentar**. Si otra persona ha cambiado alguna de esas notas mientras las tenías abiertas, eliges **Sobrescribir con las mías** o **Cancelar**.
 
-- Mientras haya cambios pendientes aparece el aviso **«Cambios pendientes: las notas se recalcularán al aplicar.»** y las columnas calculadas (Centro, Final) se muestran en **gris**.
-- Al pulsar **Aplicar cambios**, se guarda todo de golpe y el sistema recalcula las notas del módulo.
-- Si otra persona ha cambiado alguna de esas notas mientras las tenías abiertas, no se guarda nada hasta que elijas **Sobrescribir con las mías** o **Cancelar**.
-- Si intentas **cambiar de grupo o salir de la vista sin aplicar**, el sistema te avisa para que no pierdas el trabajo.
+Para marcar un resultado de aprendizaje como **orientativo** (para todo el grupo), pulsa **✱** junto al nombre de la asignatura.
 
 ---
 
 ## Los pasos de la junta
 
-Cuando el grupo tiene el acta de la junta, arriba de la vista están los pasos de la sesión.
+Cuando el grupo tiene el acta de la junta, la barra de arriba tiene los pasos de la sesión, iguales en las dos vistas.
 
-![Los pasos de la junta en la vista de tutores](../../assets/tutors/JuntaAvaluacio-tutors-05.png)
+![Los pasos de la junta](../../assets/tutors/JuntaAvaluacio-tutors-05.png)
 
-1. **Iniciar la sesión**: la junta empieza en ese momento y el acta se abre para escribir en ella. Antes de iniciarla ya puedes ir preparando los datos de cada alumno.
-2. **Por estudiante**: la vista de siempre, alumno por alumno. Cada alumno que se muestra con la sesión iniciada queda **visto** (lleva una marca en el desplegable y cuenta en **Alumnos vistos**).
-3. **Todo el grupo**: la parte del acta que es del grupo (asistencia, acuerdos, dificultades, datos estadísticos, análisis de la evaluación y anexos), sin salir de la junta. Los cambios pendientes se guardan al pasar de un modo al otro.
-4. **Finalizar la sesión**: la evaluación pasa a **Lista para publicar** y el borrador del acta se envía por correo a todas las personas convocadas. A partir de ahí ya no puedes cambiar notas ni el comentario para las familias.
+1. **Iniciar la sesión**: la junta empieza en ese momento y el acta se abre para escribir. Antes puedes ir preparando los datos de cada alumno.
+2. **Por estudiante**: alumno por alumno. Cada alumno que se muestra con la sesión iniciada queda **visto** (cuenta en **Alumnos vistos**).
+3. **Todo el grupo**: la parte del acta que es del grupo (asistencia, acuerdos, dificultades, datos estadísticos, análisis y anexos), en la misma pantalla. Los cambios se guardan al cambiar de vista.
+4. **Finalizar la sesión**: la evaluación pasa a **Lista para publicar** y el borrador del acta se envía a todos los convocados. A partir de aquí ya no puedes cambiar notas ni el comentario para las familias.
 
 ![El modo «Todo el grupo»](../../assets/tutors/JuntaAvaluacio-tutors-06.png)
 
-No se puede finalizar la sesión si queda algún alumno sin ver o falta algún análisis de la evaluación: EMS te dice cuáles. Si hay que cerrarla igualmente, lo hace el jefe de estudios desde **Modificar la evaluación**.
+No se puede finalizar si queda algún alumno sin ver o falta algún análisis: EMS te dice cuáles. Si hay que cerrarla igualmente, lo hace el jefe de estudios: el que está por encima del tutor (o la dirección) desde el mismo botón, que lo advierte y pide confirmación, o cualquiera desde **Modificar la evaluación**.
 
-En la 3a evaluación y en la segunda convocatoria, bajo los datos de cada alumno están también **Actualizar los RA a partir de las notas** (vuelve a leer las notas de todo el grupo y vuelve a proponer las decisiones) y **Generar la propuesta de matrícula** o **Abrir la propuesta de matrícula** (consulta [La propuesta de matrícula](board-minute.md#la-propuesta-de-matrícula)).
+En la 3ª evaluación y la segunda convocatoria, bajo los datos de cada alumno están también **Actualizar los RA a partir de las notas** y **Generar la propuesta de matrícula** o **Abrir la propuesta de matrícula** (véase [La propuesta de matrícula](board-minute.md#la-propuesta-de-matrícula)).
 
-![Los botones de la 3a evaluación](../../assets/tutors/JuntaAvaluacio-tutors-07.png)
+![Los botones de la 3ª evaluación](../../assets/tutors/JuntaAvaluacio-tutors-07.png)
+
+---
+
+## Si el tutor falta
+
+La junta la puede llevar cualquiera de quienes están por encima del tutor: su **jefe de departamento** o **jefe de seminario**, su **jefe de estudios** o **jefe de estudios adjunto**, la **dirección** y la administración. No hay que cambiar nada: abren la línea del grupo en **Evaluación** y tienen la misma vista y los mismos botones que el tutor, desde **Iniciar la sesión** hasta **Finalizar la sesión**. Los jefes de otros departamentos no.
 
 ---
 

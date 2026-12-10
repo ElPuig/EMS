@@ -394,10 +394,10 @@ class EmsStudentYearRecord(models.Model):
         ems.grade_subject_line, freezing the planning weights in force."""
         lines = self.env['ems.grade_subject_line'].search([('student_id', '=', student.id)])
         vals_list = []
-        for subject in lines.mapped('grade_session_id.subject_id'):
-            subject_lines = lines.filtered(lambda line: line.grade_session_id.subject_id == subject)
+        for subject in lines.mapped('grade_subject_id.subject_id'):
+            subject_lines = lines.filtered(lambda line: line.grade_subject_id.subject_id == subject)
             # round is a single-digit selection, so a string comparison is enough.
-            last = max(subject_lines, key=lambda line: line.grade_session_id.round)
+            last = max(subject_lines, key=lambda line: line.grade_subject_id.round)
             outcome_vals, state = self._outcome_vals_and_state(student, subject)
             convalidation = self.env['ems.convalidation']
             if last.is_convalidated:
@@ -407,7 +407,7 @@ class EmsStudentYearRecord(models.Model):
             vals_list.append({
                 'subject_id': subject.id,
                 'subject_name': subject.display_name,
-                'group_name': last.grade_session_id.group_id.name,
+                'group_name': last.grade_subject_id.group_id.name,
                 'internal_weight': last.internal_ponderation,
                 'external_weight': last.external_ponderation,
                 'internal_grade': last.internal_score,
@@ -435,12 +435,12 @@ class EmsStudentYearRecord(models.Model):
         placement fails nothing."""
         lines = self.env['ems.grade_outcome_line'].search([
             ('student_id', '=', student.id),
-            ('grade_session_id.subject_id', '=', subject.id)])
+            ('grade_subject_id.subject_id', '=', subject.id)])
         vals_list = []
         state = 'passed' if lines._ems_subjects_passed().get((student.id, subject.id)) else 'failed'
         for outcome in lines.mapped('outcome_id'):
             outcome_lines = lines.filtered(lambda line: line.outcome_id == outcome).sorted(
-                key=lambda line: line.grade_session_id.round)
+                key=lambda line: line.grade_subject_id.round)
             vals = {
                 'outcome_id': outcome.id,
                 'outcome_name': outcome.display_name,
@@ -449,7 +449,7 @@ class EmsStudentYearRecord(models.Model):
             final_score = 0
             final_is_scored = False
             for line in outcome_lines:
-                session_round = line.grade_session_id.round
+                session_round = line.grade_subject_id.round
                 vals[f'round{session_round}_score'] = line.score
                 vals[f'round{session_round}_is_scored'] = line.is_scored
                 if line.is_scored:

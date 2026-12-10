@@ -1,14 +1,12 @@
 /** @odoo-module **/
 
 // The steps of an evaluation board (issue #949): start the session, work student by student (the
-// tutors' view) or on the whole group (the board minute's own form), and finish it. The same header
-// in both screens; the server decides what each action does.
-import { Component, onWillStart, onWillUpdateProps, useState } from "@odoo/owl";
+// tutors' view) or on the whole group (the board minute's own form), and finish it. Part of the
+// evaluation screen's bar (grade_evaluation), the same for both; the server decides what each does.
+import { Component } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
-import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 
 export class BoardStepper extends Component {
     static template = "ems.BoardStepper";
@@ -20,8 +18,8 @@ export class BoardStepper extends Component {
         save: Function,
         // Reads the screen again once the session has started.
         reload: Function,
-        // Kept to come back to the same group and student.
-        context: { type: Object, optional: true },
+        // Shows the other mode.
+        onMode: Function,
     };
 
     setup() {
@@ -92,50 +90,9 @@ export class BoardStepper extends Component {
         );
     }
 
-    // The two modes replace each other: no breadcrumb piles up while switching.
     async setMode(mode) {
-        if (mode === this.props.mode || !(await this.props.save())) {
-            return;
+        if (mode !== this.props.mode && (await this.props.save())) {
+            await this.props.onMode(mode);
         }
-        const additionalContext = this.props.context || {};
-        const action =
-            mode === "group"
-                ? await this.orm.call("ems.minute", "action_board_open_group_step", [[this.props.minute.id]])
-                : "ems.action_grade_tutor_matrix";
-        await this.action.doAction(action, { additionalContext, stackPosition: "replaceCurrentAction" });
     }
 }
-
-// The header on the group step, which is a form of the minute.
-export class BoardStepperWidget extends Component {
-    static template = "ems.BoardStepperWidget";
-    static components = { BoardStepper };
-    static props = { ...standardWidgetProps };
-
-    setup() {
-        this.orm = useService("orm");
-        this.state = useState({ minute: null });
-        onWillStart(() => this._load(this.props.record.resId));
-        onWillUpdateProps((props) => this._load(props.record.resId));
-    }
-
-    async _load(resId) {
-        this.state.minute = resId ? await this.orm.call("ems.minute", "ems_board_step_data", [[resId]]) : null;
-    }
-
-    get context() {
-        const { ems_board_group, ems_board_student } = this.props.record.context;
-        return { ems_board_group, ems_board_student };
-    }
-
-    save() {
-        return this.props.record.save();
-    }
-
-    async reload() {
-        await this.props.record.load();
-        await this._load(this.props.record.resId);
-    }
-}
-
-registry.category("view_widgets").add("ems_board_stepper", { component: BoardStepperWidget });

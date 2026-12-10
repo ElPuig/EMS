@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data>
-        <record model="ir.ui.view" id="view_grade_session_wizard_form">
-            <field name="name">ems.grade_session_wizard.form</field>
-            <field name="model">ems.grade_session_wizard</field>
+        <record model="ir.ui.view" id="view_grade_evaluation_wizard_form">
+            <field name="name">ems.grade_evaluation_wizard.form</field>
+            <field name="model">ems.grade_evaluation_wizard</field>
             <field name="arch" type="xml">
-                <form string="Create grade sessions" js_class="ems_grade_session_wizard_form">
+                <form string="Create grade sessions" js_class="ems_grade_evaluation_wizard_form">
                     <group>
                         <field name="mode" widget="radio" options="{'horizontal': true}"/>
                         <field name="level_ids" widget="many2many_tags" invisible="mode != 'level'" required="mode == 'level'"/>
@@ -34,20 +34,20 @@
             </field>
         </record>
 
-        <record model="ir.actions.act_window" id="action_grade_session_wizard">
+        <record model="ir.actions.act_window" id="action_grade_evaluation_wizard">
             <field name="name">Create grade sessions</field>
-            <field name="res_model">ems.grade_session_wizard</field>
+            <field name="res_model">ems.grade_evaluation_wizard</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
         </record>
 
-        <menuitem name="Create grade sessions" sequence="1" id="menu_grade_session_wizard" parent="menu_grade_management" action="action_grade_session_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
+        <menuitem name="Create grade sessions" sequence="1" id="menu_grade_evaluation_wizard" parent="menu_grade_management" action="action_grade_evaluation_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
 
-        <record model="ir.ui.view" id="view_grade_session_state_wizard_form">
-            <field name="name">ems.grade_session_state_wizard.form</field>
-            <field name="model">ems.grade_session_state_wizard</field>
+        <record model="ir.ui.view" id="view_grade_evaluation_state_wizard_form">
+            <field name="name">ems.grade_evaluation_state_wizard.form</field>
+            <field name="model">ems.grade_evaluation_state_wizard</field>
             <field name="arch" type="xml">
-                <form string="Modify evaluation" js_class="ems_grade_session_state_wizard_form">
+                <form string="Modify evaluation" js_class="ems_grade_evaluation_state_wizard_form">
                     <!-- Always whole groups (issue #916): there is no way to change one subject's state. -->
                     <group>
                         <field name="mode" widget="radio" options="{'horizontal': true}"/>
@@ -69,6 +69,17 @@
                                invisible="delete_evaluation or (target_state != 'published' and (target_state != 'keep' or not has_published))"/>
                         <field name="announce" invisible="delete_evaluation or target_state != 'published'"/>
                     </group>
+                    <!-- Issue #958: moving to the board, each group's date: its call is sent with it. -->
+                    <div name="board_meetings" invisible="delete_evaluation or target_state != 'board' or not meeting_ids">
+                        <div class="fw-bold">Evaluation boards (the call is sent to the teaching team)</div>
+                        <field name="meeting_ids">
+                            <list editable="bottom" create="0" delete="0">
+                                <field name="group_id" readonly="1" force_save="1"/>
+                                <field name="start_datetime" required="parent.target_state == 'board'"/>
+                                <field name="space_id" options="{'no_create': True}"/>
+                            </list>
+                        </field>
+                    </div>
                     <div class="alert alert-info" role="status" invisible="not summary">
                         <p class="mb-1">Affected evaluations:</p>
                         <field name="summary" readonly="1" nolabel="1"/>
@@ -98,32 +109,34 @@
                         </div>
                     </div>
                     <div class="alert alert-danger" role="alert" name="analysis_warning" invisible="not analysis_warning">
-                        <p class="mb-1">Missing evaluation analyses:</p>
+                        <p class="mb-1" invisible="target_state == 'board'">Missing evaluation analyses:</p>
+                        <p class="fw-bold mb-1" invisible="target_state != 'board'">These evaluation analyses are missing, so the board is not reached yet:</p>
                         <field name="analysis_warning" readonly="1" nolabel="1"/>
-                        <div invisible="target_state != 'board'">
-                            <field name="skip_analysis" class="me-2"/>
-                            <label for="skip_analysis"/>
-                        </div>
+                        <!-- Issue #951. -->
+                        <p class="mt-2 mb-0" invisible="target_state != 'board'">With <strong>Force next step</strong> the groups move to the board anyway. From then on only the tutor writes what is missing: its teachers are asked in their daily summary to send it to the tutor.</p>
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not publish_warning">
                         <p class="mb-1">These sessions have no outcome graded at all. You can publish them anyway:</p>
                         <field name="publish_warning" readonly="1" nolabel="1"/>
                     </div>
                     <footer>
-                        <button name="action_apply_state" type="object" string="Apply" class="btn-primary"/>
+                        <button name="action_apply_state" type="object" string="Apply" class="btn-primary" context="{'ems_require_board_dates': True}"
+                                invisible="not delete_evaluation and target_state == 'board' and analysis_warning"/>
+                        <button name="action_force_state" type="object" string="Force next step" class="btn-warning" context="{'ems_require_board_dates': True}"
+                                invisible="delete_evaluation or target_state != 'board' or not analysis_warning"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>
             </field>
         </record>
 
-        <record model="ir.actions.act_window" id="action_grade_session_state_wizard">
+        <record model="ir.actions.act_window" id="action_grade_evaluation_state_wizard">
             <field name="name">Modify evaluation</field>
-            <field name="res_model">ems.grade_session_state_wizard</field>
+            <field name="res_model">ems.grade_evaluation_state_wizard</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
         </record>
 
-        <menuitem name="Modify evaluation" sequence="2" id="menu_grade_session_state_wizard" parent="menu_grade_management" action="action_grade_session_state_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
+        <menuitem name="Modify evaluation" sequence="2" id="menu_grade_evaluation_state_wizard" parent="menu_grade_management" action="action_grade_evaluation_state_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
     </data>
 </odoo>

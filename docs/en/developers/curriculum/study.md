@@ -173,7 +173,7 @@ No record-level rules exist for this model. Teacher/Secretary/Portal read access
 | `ems.attendance_session_header` / `_line` | `study_ids` | Related (`store=True`) | Inherited from the attendance template |
 | `ems.student.year_record` | `study_id` | Many2one | Historical academic record |
 | `ems.em_grading_wizard` | `study_id` | Many2one | Work-placement grading scope |
-| `ems.grade_session_state_wizard` | `study_ids` | Many2many | Bulk grade-session state changes |
+| `ems.grade_evaluation_state_wizard` | `study_ids` | Many2many | Bulk grade-session state changes |
 | `ems.limesurvey_header` | `study_ids` | Many2many | Survey targeting by study |
 
 ---

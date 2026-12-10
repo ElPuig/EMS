@@ -585,10 +585,10 @@ class TestContactMainGroupChange(TransactionCase):
     def test_write_raises_if_old_enrollment_has_scored_grades(self):
         student = self._student(self.group)
         teacher = self.env['hr.employee'].create({'name': 'TMG Teacher', 'employee_type': 'teacher'})
-        # The session must exist BEFORE the enrollment for _ems_sync_grade_session_add() (fired
+        # The session must exist BEFORE the enrollment for _ems_sync_grade_subject_add() (fired
         # by ems.enrollment.create()) to populate its lines - creating it after would leave the
         # session with no line for this student to score at all.
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '1', 'teacher_id': teacher.id})
         enrollment = self._enrollment(student, self.group)
         # This subject has no outcomes, so grade_outcome_line_ids stays empty -
@@ -702,10 +702,10 @@ class TestContactStudyChange(TransactionCase):
     def test_write_study_id_keeps_old_enrollment_with_scored_grades(self):
         student = self._student()
         teacher = self.env['hr.employee'].create({'name': 'TSC Teacher', 'employee_type': 'teacher'})
-        # The session must exist BEFORE the enrollment for _ems_sync_grade_session_add() (fired
+        # The session must exist BEFORE the enrollment for _ems_sync_grade_subject_add() (fired
         # by ems.enrollment.create()) to populate its lines - see TestContactMainGroupChange's
         # own test_write_raises_if_old_enrollment_has_scored_grades for the same ordering note.
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.old_group.id, 'subject_id': self.old_subject.id, 'round': '1', 'teacher_id': teacher.id})
         old_enrollment = self._old_enrollment(student)
         line = session.grade_subject_line_ids.filtered(lambda l: l.student_id == student)
@@ -724,7 +724,7 @@ class TestContactStudyChange(TransactionCase):
         # verification rule).
         student = self._student()
         teacher = self.env['hr.employee'].create({'name': 'TSC Teacher ES', 'employee_type': 'teacher'})
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.old_group.id, 'subject_id': self.old_subject.id, 'round': '1', 'teacher_id': teacher.id})
         self._old_enrollment(student)
         line = session.grade_subject_line_ids.filtered(lambda l: l.student_id == student)

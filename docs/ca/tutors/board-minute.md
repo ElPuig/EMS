@@ -4,7 +4,7 @@
 
 # Acta de la junta d'avaluació
 
-Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'avaluació**, EMS et crea l'acta d'aquella junta, ja omplerta amb el que pot llegir d'EMS. La completes durant la junta, normalment des d'[Avaluació per a tutors](junta-avaluacio.md#els-passos-de-la-junta), i després l'acta segueix l'avaluació tota sola: en finalitzar la sessió queda **per aprovar** i, quan es publiquen les notes, **aprovada**.
+Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'avaluació**, EMS et crea l'acta d'aquella junta, ja omplerta amb el que pot llegir d'EMS. La completes durant la junta, normalment des d'[Avaluació](junta-avaluacio.md#els-passos-de-la-junta), i després l'acta segueix l'avaluació tota sola: en finalitzar la sessió queda **per aprovar** i, quan es publiquen les notes, **aprovada**.
 
 ---
 
@@ -43,11 +43,11 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 2. A **Alumnat**, marca **Té feina** per als alumnes que tenen una feina fora dels estudis (les dades estadístiques els compten) i escriu:
    - **Comentaris de l'equip docent**: el que diu la junta de l'alumne. Queden a l'acta i mai no es mostren a l'alumne ni a la família.
    - **Comentari del tutor per a la família**: el teu comentari general per a l'alumne i la família.
-   També pots omplir la fila de cada alumne des d'**Avaluació per a tutors**, mentre en revises les notes (vegeu [Junta d'avaluació](junta-avaluacio.md#dades-per-a-lacta-de-la-junta-davaluació)).
+   També pots omplir la fila de cada alumne des d'**Avaluació**, mentre en revises les notes (vegeu [Junta d'avaluació](junta-avaluacio.md#dades-per-a-lacta-de-la-junta-davaluació)).
 3. Si les notes han canviat durant la junta, prem **Actualitza els RA a partir de les notes**.
-4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i **finalitza la sessió** des d'[Avaluació per a tutors](junta-avaluacio.md#els-passos-de-la-junta).
+4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i **finalitza la sessió** des d'[Avaluació](junta-avaluacio.md#els-passos-de-la-junta).
 
-No cal enviar l'acta ni aprovar-la a mà: queda **per aprovar** quan l'avaluació passa a **A punt per publicar** (i el seu esborrany s'envia per correu a tothom qui estava convocat) i **aprovada**, a nom de qui publica, quan es publiquen les notes (i s'envia l'acta aprovada). Si l'avaluació torna enrere, l'acta també, sense cap correu. No rebràs la tasca d'aprovar-la.
+No cal convocar, enviar ni aprovar l'acta a mà: la **convocatòria** surt quan el cap d'estudis passa el grup a la junta; l'acta queda **per aprovar** quan l'avaluació passa a **A punt per publicar** (l'esborrany s'envia als convocats) i **aprovada**, a nom de qui publica, quan es publiquen les notes. Si s'ha canviat alguna cosa després de l'esborrany (notes, decisions, comentaris...), el correu de l'acta aprovada ho llista. Si l'avaluació torna enrere, l'acta també, sense cap correu. Aquestes accions no es poden fer a mà (tret de l'administrador).
 
 El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Té feina**, els dos comentaris i, a partir de la 2a avaluació, la decisió de la junta i **Abandona**.
 
@@ -55,7 +55,11 @@ El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Té 
 
 ## L'anàlisi de les matèries
 
-L'acta porta la secció **Anàlisis de l'avaluació**, amb el que el professorat ha escrit de cada matèria. EMS la copia de les sessions i l'actualitza mentre l'acta està en esborrany o en reunió; no s'hi escriu a mà.
+L'acta porta la secció **Anàlisis de l'avaluació**, amb el que el professorat ha escrit de cada matèria. EMS la copia de les sessions i l'actualitza mentre l'acta està en esborrany o en reunió.
+
+Per escriure o completar l'anàlisi d'una matèria, fes clic a la seva línia, a l'acta o al pas **Tot el grup** de la junta: s'obre la seva anàlisi, la mateixa que el professorat veu a la sessió d'avaluació. Omple el que falta i fes clic a **Desa l'anàlisi**; l'acta la mostra de seguida. Ho pots fer fins que finalitzis la sessió. A la junta el professorat ja no la pot escriure: si en falta alguna, te n'enviaran els textos.
+
+![L'anàlisi d'una matèria oberta des de l'acta, amb un text encara pendent](../../assets/tutors/acta-junta-05-analisi-dialeg.png)
 
 Mentre falti alguna anàlisi, un avís a dalt de l'acta diu de quina matèria, de qui i què hi falta, i **no pots finalitzar la sessió**. El que hagis escrit a l'acta es conserva. Si cal tancar-la igualment, ho fa el cap d'estudis des de **Modificar l'avaluació**.
 

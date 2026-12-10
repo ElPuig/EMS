@@ -17,15 +17,17 @@ When the application period is over, click **Actions > Close applications** on t
 - **A. Record average:** every module of the student's current cycle, all its years. Past years count with the final grade; this year's modules with the provisional grade of the learning outcomes evaluated so far. A module repeated counts once, with its latest grade. Convalidated modules and modules with nothing evaluated yet are left out. The average is weighted by the hours of each module.
 - **F. Conduct warnings:** the student's warnings in this cycle up to the closing date. EMS only has the warnings recorded since it started being used.
 
-Later changes in grades or warnings do not change these values. You see them on the **Scoring** tab of each application, with the list of modules used.
+Later warnings do not change F. The average, however, you can compute again whenever you like (for example, after the 1st assessment): click **Actions > Recompute the record average** on the call. EMS computes it again for every submitted application with the grades it has at that moment, and notes in the call's history which averages changed, from what to what. You can do it as many times as needed, until the provisional resolution is published.
+
+You see these values on the **Scoring** tab of each application, with the list of modules used.
 
 Each criterion shows its points over its maximum (*36 / 40*), and the date is under **Scoring data frozen on**.
 
 ![A criterion's points over their maximum](../../assets/erasmus/puntuacio-sobre-maxim.png)
 
-> **Tip:** close the call right after the closing date, so the data is the one EMS had on that date.
+> **Tip:** close the call right after the closing date. If you want the average to count later grades, recompute it before the provisional resolution.
 
-A student who joined the centre this year only has this year's modules: their average is the provisional grade of the learning outcomes already graded. If a student has no learning outcome graded at all, the average stays *pending* and the application has no complete score.
+A student who joined the centre this year only has this year's modules: their average is the provisional grade of the learning outcomes already graded. If a student has no learning outcome graded at all, the average stays *pending* and the application has no complete score. Then enter in **Certificate average** (**Scoring** tab) the average of the academic certificate of their previous studies they bring (article 12 of the call): it counts as criterion A, and EMS records who entered it and when. If EMS later finds an average when it is recomputed, the one in EMS prevails.
 
 ## 2. Fill in the criteria checked by the team
 

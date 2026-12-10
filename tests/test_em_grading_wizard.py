@@ -84,10 +84,10 @@ class TestEmGradingWizard(TransactionCase):
 
     def _session(self, subject, grade_round="1", group=None):
         group = group or self.group
-        session = self.env['ems.grade_session'].search([
+        session = self.env['ems.grade_subject'].search([
             ('group_id', '=', group.id), ('subject_id', '=', subject.id),
             ('round', '=', grade_round)], limit=1)
-        session = session or self.env['ems.grade_session'].create({
+        session = session or self.env['ems.grade_subject'].create({
             'group_id': group.id, 'subject_id': subject.id, 'round': grade_round})
         session.fill_students()
         return session
@@ -108,7 +108,7 @@ class TestEmGradingWizard(TransactionCase):
     def _subject_line(self, student, subject):
         return self.env['ems.grade_subject_line'].search([
             ('student_id', '=', student.id),
-            ('grade_session_id.subject_id', '=', subject.id)], limit=1)
+            ('grade_subject_id.subject_id', '=', subject.id)], limit=1)
 
     def _archived_subject(self, student, internal_grade=6, year=2095):
         """A previous-course year record whose subject1 is passed with the final still
@@ -181,7 +181,7 @@ class TestEmGradingWizard(TransactionCase):
         session2 = self._session(self.subject1, grade_round="2")
         wizard = self._form().save()
         self.assertEqual(len(wizard.line_ids), 1)
-        self.assertEqual(wizard.line_ids.subject_line_id.grade_session_id, session2)
+        self.assertEqual(wizard.line_ids.subject_line_id.grade_subject_id, session2)
 
     def test_archived_pending_final_is_offered(self):
         student = self._student('EM Archived Student')
@@ -242,12 +242,12 @@ class TestEmGradingWizard(TransactionCase):
         self.assertEqual((line.external_score, line.external_is_scored), (3, True))
         self.assertEqual((line.has_final, line.final_score), (True, 4))
         outcomes = self.env['ems.grade_outcome_line'].search([
-            ('student_id', '=', student.id), ('grade_session_id.subject_id', '=', self.subject1.id)])
+            ('student_id', '=', student.id), ('grade_subject_id.subject_id', '=', self.subject1.id)])
         key = (student.id, self.subject1.id)
         self.assertFalse(outcomes._ems_subjects_passed()[key])
         # Nothing to sit again in the second sitting: every outcome is passed.
         self.assertTrue(outcomes._ems_subjects_passed(placement=False)[key])
-        second = self.env['ems.grade_session'].create({
+        second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject1.id, 'round': '4'})
         second.fill_students()
         self.assertNotIn(student, second.grade_subject_line_ids.student_id)
@@ -261,7 +261,7 @@ class TestEmGradingWizard(TransactionCase):
         """The EM arrives after the rounds are closed: a finalised session must not
         block the tutor (the wizard lifts the state guard for the EM fields only)."""
         student = self._live_student()
-        self._subject_line(student, self.subject1).grade_session_id.write({'state': 'final'})
+        self._subject_line(student, self.subject1).grade_subject_id.write({'state': 'final'})
         form = self._form(user=self.tutor_user)
         self._grade_student(form, 0, 8)
         form.save().action_apply()
@@ -273,7 +273,7 @@ class TestEmGradingWizard(TransactionCase):
         """Issue #921: while the evaluation is ready to publish, the tutor changes nothing,
         the work placement grade included; the administrator still may."""
         student = self._live_student()
-        self._subject_line(student, self.subject1).grade_session_id.write({'state': 'ready'})
+        self._subject_line(student, self.subject1).grade_subject_id.write({'state': 'ready'})
         self.tutor_user.lang = 'en_US'
         form = self._form(user=self.tutor_user)
         self._grade_student(form, 0, 8)

@@ -9,7 +9,7 @@ the follow-up of earlier agreements, the agreements and the signatures are the m
 ```mermaid
 sequenceDiagram
     participant HoS as Head of Studies
-    participant S as ems.grade_session
+    participant S as ems.grade_subject
     participant M as ems.minute (JA)
     participant T as Tutor
     HoS->>S: state = board (state wizard)
@@ -36,7 +36,7 @@ family comment): the minute records the whole board (developer, 2026-11-30).
 
 ## Creation
 
-`ems.grade_session.write()` (`models/quality/minute_board.py`): when sessions move to `board`,
+`ems.grade_subject.write()` (`models/quality/minute_board.py`): when sessions move to `board`,
 `ems.minute._ems_create_board_minutes(sessions)` creates, in sudo, one minute per group and round that
 has none yet, written by the group's tutor (`redactor_employee_id`), and gives the tutor a quiet task
 (`ems.mail_activity_board_minute_write`, via `_ems_sync_user_tasks`), marked done once the minute is
@@ -60,7 +60,7 @@ course's evaluation gets its own.
 ## The board's decisions (issue #881)
 
 Rounds `1`-`3` are the continuous evaluation (the course's first sitting); round `4` is the **second
-sitting** (`SECOND_SITTING` in `grade_session.py`), which only the students with a module pending reach,
+sitting** (`SECOND_SITTING` in `grade_subject.py`), which only the students with a module pending reach,
 and only for that module (see "Second sitting" below). Each `ems.minute.board.student` line carries a
 `decision`, and a separate `dropout` box:
 
@@ -99,7 +99,7 @@ the administrators' alone.
 
 ### Second sitting
 
-- **Sessions:** `ems.grade_session._ems_add_students_lines()` skips, in round `4`, the students who passed
+- **Sessions:** `ems.grade_subject._ems_add_students_lines()` skips, in round `4`, the students who passed
   the session's module before it (`_ems_students_passed_before`, same rule, convalidation included), and
   carries over only the passed outcomes: a failed one starts unscored, so a module the student does not sit
   stays unscored (an Esfera "NP" does the same). The creation wizard drops a round `4` session left with
@@ -161,11 +161,11 @@ in the portal.
 the published and final ones: the comment appears with the grades, never before.
 
 While a session of the group's round is ready to publish, only the Head of Studies or an administrator
-can change it (issue #921, see [grade_session.md](../grades/grade_session.md)).
+can change it (issue #921, see [grade_subject.md](../grades/grade_subject.md)).
 
 ## The student's line from the tutors' view (issue #898)
 
-The tutors' evaluation view (`static/src/js/backend/grade_tutor_matrix.js`, "Evaluation for tutors")
+The tutors' evaluation view (`static/src/js/backend/grade_tutor_matrix.js`, "Evaluation")
 shows, under each student's grid, the student's line of this minute: the outcomes summary
 (`evaluated_count`, `passed_count` and their rate, read-only), **Has a job** (`works`: a job outside the
 studies, not how they work in class), the board's decision and **Drops out** (only in the rounds that
@@ -208,6 +208,16 @@ of sending. The Head of Studies in the tutor's chain and the administrator get *
 they do not write the minute; the copy then says what is pending. Refreshing the copy only touches its
 own read-only lines, never what the tutor writes. A minute created before this feature gets its copy
 the first time an analysis of its group is saved or it is sent, so no migration is needed.
+
+The lines are never written by hand, but whoever may write a session's analysis (`can_edit_analysis`:
+the group's tutor and their chain, and the administrator; the subject's teachers only until the
+evaluation reaches the board, issue #951) writes it from the
+minute (issue #959): the `ems_board_analysis` widget (`board_analysis_field.js`) turns a click on a
+line whose `can_edit` is set (non-stored, per user: that right, while the minute is a draft or in the
+meeting) into `action_open_analysis`, which opens the session's own analysis dialog
+(`view_grade_subject_analysis_form`, with its check against overwriting a co-teacher's text). The
+minute is saved first and read again when the dialog closes, so the copy written by the session's
+`write()` shows at once. Anybody else gets Odoo's read-only dialog of the line.
 
 ## The course a board minute belongs to (issue #947)
 
@@ -257,17 +267,19 @@ them. Only the students the view lists count (those with a subject in the evalua
 analysis (the Head or Deputy Head of Studies of the tutor's chain and the administrator may force the
 last two, `_ems_board_user_may_force`). It stores the real duration (not
 with a room, whose reservation would grow) and writes the sessions with sudo, after those checks:
-`ems.grade_session.write()` lets a sudo write change the managed fields.
+`ems.grade_subject.write()` lets a sudo write change the managed fields.
 
-The tutors' view only lists the students the user tutors, so the steps (and the forced finish) are only
-reachable by the group's tutor. A Head of Studies who is not the tutor closes a stuck board from
+**With the tutor away** (issue #957), whoever acts as tutor (`tutor_scope_user_ids`: the Department or
+Seminar Chief, the Head or Deputy Head of Studies above them and the Director; plus the administrator)
+gets the same students' view and steps: the record rules, `can_edit`, the minute's write rules and the
+forced finish all go by that scope. A Head of Studies outside that chain closes a stuck board from
 "Modify evaluation", and the minute follows.
 
 **3rd evaluation and second sitting:** the tutors' view offers, under the student's data, "Update the
 outcomes from the grades" (the minute's own action, after a confirmation, since it replaces the chosen
 decisions) and the line's enrollment proposal button, with the same conditions as the minute's table.
 
-**Following the evaluation** (`ems.grade_session.write()`, whatever moves the state):
+**Following the evaluation** (`ems.grade_subject.write()`, whatever moves the state):
 
 - To ready to publish: `_ems_board_submit()` closes the NFC attendance and sends the minute for
   approval, even one never started; the draft email is a job.
@@ -306,3 +318,15 @@ failed modules of its 14 students, 17.3 ms; setting a decision on every line, re
 modules included, 18.3 ms; the options of the 14 lines, 15.7 ms; the final decisions of 14 students,
 5.6 ms (one search); the transition's mismatch check over a study scope of 1,153 students, 29.9 ms,
 incoming enrollments index included.
+
+## Changes after the draft (issue #958)
+
+`minute_board_changes.py` keeps `board_draft_snapshot` (Json) when the minute is submitted: the round's grades of its students in any group's sessions, what the board wrote on each student, and a fingerprint of the statistics, difficulties, sections, agreements and pending topics. `_ems_changes_since_draft()` compares it with the present, and the approved minute's email (`ems.minute_approved_email`) lists the differences: grades and decisions with the old and new value, comments and the other blocks only as modified. A minute with no snapshot, or with no changes, is sent as before.
+
+## Approval
+
+A board minute is approved by publishing its grades (`_ems_board_approve`). While its evaluation is not published, `can_approve` is false and `action_approve` refuses for everybody but the academic administrator (`_ems_user_may_approve_now`, issue #958). Once published, if it could not be approved by itself, its approver and their chain approve it by hand.
+
+## Moved by its evaluation (issue #958)
+
+For everybody but the academic administrator, a current board minute's call, meeting, sending for approval, draft, way back and deletion are refused (`board_flow_locked`, `_ems_check_board_flow`; the board's own steps pass the `ems_board_flow` context, jobs run as superuser). Moving groups to the board asks each one's date and room (`ems.grade_evaluation_state_wizard.meeting`); the minute takes them and a job sends the call, unless one with that date is already out.

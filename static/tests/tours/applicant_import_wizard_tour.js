@@ -59,7 +59,7 @@ registry.category("web_tour.tours").add("ems_applicant_import_wizard_upload", {
         },
         {
             // target="new" dialog - footer is a sibling of .o_form_view, not nested under
-            // it (see the same gotcha documented in grade_session_state_wizard_tour.js).
+            // it (see the same gotcha documented in grade_evaluation_state_wizard_tour.js).
             trigger: ".modal footer button[name='action_import']",
             content: "Import applicants",
             run: "click",

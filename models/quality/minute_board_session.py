@@ -8,9 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..grades.grade_analysis import SKIP_ANALYSIS
-from ..grades.grade_session import grade_state_selection
-
-STATE_ORDER = [state for state, _label in grade_state_selection]
+from ..grades.grade_subject import STATE_ORDER, grade_state_selection
 # The evaluation states in which the board has not finished yet.
 BOARD_OPEN_STATES = ("open", "board")
 PUBLISHED_STATES = ("published", "final")
@@ -30,7 +28,7 @@ class EmsMinute(models.Model):
         states = {}
         boards = self.filtered("grade_round")
         if boards:
-            for group, grade_round, state in self.env["ems.grade_session"].sudo()._read_group(
+            for group, grade_round, state in self.env["ems.grade_subject"].sudo()._read_group(
                     [("group_id", "in", boards.group_id.ids), ("round", "in", boards.mapped("grade_round"))],
                     groupby=["group_id", "round", "state"]):
                 key = (group.id, grade_round)
@@ -45,16 +43,16 @@ class EmsMinute(models.Model):
     def ems_board_session_data(self, group_id, grade_round):
         """What the tutors' view needs to offer the board's steps: the evaluation's minute, or False
         while it has none or the user cannot read it."""
-        sessions = self.env["ems.grade_session"].sudo().search([("group_id", "=", group_id), ("round", "=", grade_round)])
+        sessions = self.env["ems.grade_subject"].sudo().search([("group_id", "=", group_id), ("round", "=", grade_round)])
         minute = self.search([("id", "in", sessions._ems_board_minutes().ids)], limit=1, order="id desc")
         return minute._ems_board_step_data() if minute else False
 
     def _ems_board_students_to_see(self):
-        """The minute's students the tutors' view shows: those with a subject in the evaluation's
-        sessions. One search."""
+        """The minute's students the tutors' view shows: those with a subject graded in this round, in
+        any group's sessions (issue #958: a repeater may only take another group's). One search."""
         self.ensure_one()
         graded = self.env["ems.grade_subject_line"].sudo().search(
-            [("grade_session_id", "in", self._ems_board_sessions().ids)]).student_id
+            [("student_id", "in", self.board_student_ids.student_id.ids), ("round", "=", self.grade_round)]).student_id
         return self.board_student_ids.filtered(lambda line: line.student_id in graded)
 
     def _ems_board_step_data(self):
@@ -67,6 +65,7 @@ class EmsMinute(models.Model):
             "unseen": unseen.mapped("student_id.name"),
             "id": self.id,
             "state": self.state,
+            "state_label": dict(self._fields["state"]._description_selection(self.env))[self.state],
             "can_edit": self.can_edit_board,
             "sessions_state": self.board_sessions_state,
             "can_force": self._ems_board_user_may_force(),
@@ -85,12 +84,12 @@ class EmsMinute(models.Model):
         self.check_access("write")
         if self.state == "draft":
             self.start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
-        self.action_start_meeting()
+        self.with_context(ems_board_flow=True).action_start_meeting()
         return True
 
     def action_board_finish_session(self, force=False):
         """The board is over: its evaluation moves to ready to publish, which sends the minute
-        (EmsGradeSession.write). Whoever writes the minute (the group's tutor and the chain of
+        (EmsGradeSubject.write). Whoever writes the minute (the group's tutor and the chain of
         command above them) may finish it although they cannot change an evaluation's state, so the
         rules of that change are checked here and the sessions written with sudo. A student not seen
         yet or a missing analysis stops it, unless the Head of Studies or an administrator forces
@@ -169,14 +168,93 @@ class EmsMinute(models.Model):
                 continue
             minute.action_approve()
 
+    board_flow_locked = fields.Boolean(string="Moved by its evaluation", compute="_compute_board_flow_locked",
+                                       help="The call, the meeting and the approval of an evaluation board's minute follow "
+                                            "the evaluation: only the administrator does them by hand.")
+
+    @api.depends("grade_round", "board_is_current")
+    @api.depends_context("uid")
+    def _compute_board_flow_locked(self):
+        admin = self.env.user.has_group("ems.group_academic_admin")
+        for minute in self:
+            minute.board_flow_locked = bool(minute.grade_round) and minute.board_is_current and not admin
+
+    def _ems_check_board_flow(self):
+        """Refuses doing by hand what the evaluation does (the board's own steps and jobs pass)."""
+        if not self.env.su and not self.env.context.get("ems_board_flow") and any(self.mapped("board_flow_locked")):
+            raise UserError(_("This is done by advancing the evaluation: only the administrator can do it by hand."))
+
+    def action_send_call(self):
+        self._ems_check_board_flow()
+        return super().action_send_call()
+
+    def action_start_meeting(self):
+        self._ems_check_board_flow()
+        return super().action_start_meeting()
+
+    def action_back_to_draft(self):
+        self._ems_check_board_flow()
+        return super().action_back_to_draft()
+
+    def action_back_to_meeting(self):
+        self._ems_check_board_flow()
+        return super().action_back_to_meeting()
+
+    def action_open_submit_dialog(self):
+        self._ems_check_board_flow()
+        return super().action_open_submit_dialog()
+
+    def action_submit(self):
+        self._ems_check_board_flow()
+        return super().action_submit()
+
+    def action_send_draft(self):
+        self._ems_check_board_flow()
+        return super().action_send_draft()
+
+    def action_reopen(self):
+        self._ems_check_board_flow()
+        return super().action_reopen()
+
+    def unlink(self):
+        self._ems_check_board_flow()
+        return super().unlink()
+
+    def _ems_board_send_call(self):
+        """Job: the call of a board whose date was given when its evaluation moved to it."""
+        for minute in self.sudo():
+            if minute.state in ("draft", "meeting") and (minute.attendee_ids.filtered("work_email")
+                                                         or minute.guest_ids.filtered(lambda guest: guest.send_call and guest.email)):
+                minute.action_send_call()
+
+    def _ems_user_may_approve_now(self):
+        """A board minute is approved by publishing its grades (_ems_board_approve): until then only
+        the administrator may do it by hand (issue #958), since it would be sent early and stay as it
+        is while the grades can still be corrected."""
+        self.ensure_one()
+        return (self.board_sessions_state in (False, *PUBLISHED_STATES)
+                or self.env.su or self.env.user.has_group("ems.group_academic_admin"))
+
+    @api.depends("approver_employee_id", "approver_role_id", "board_sessions_state")
+    @api.depends_context("uid")
+    def _compute_can_approve(self):
+        super()._compute_can_approve()
+        for minute in self.filtered("can_approve"):
+            minute.can_approve = minute._ems_user_may_approve_now()
+
+    def action_approve(self):
+        if not all(minute._ems_user_may_approve_now() for minute in self):
+            raise UserError(_("An evaluation board's minute is approved when its grades are published."))
+        return super().action_approve()
+
     def _ems_approver_users(self):
         # Approved by the publication of the grades: nobody gets a task to approve it.
         self.ensure_one()
         return self.env["res.users"] if self.grade_round else super()._ems_approver_users()
 
 
-class EmsGradeSession(models.Model):
-    _inherit = "ems.grade_session"
+class EmsGradeSubject(models.Model):
+    _inherit = "ems.grade_subject"
 
     def write(self, vals):
         before = {session.id: session.state for session in self} if "state" in vals else {}

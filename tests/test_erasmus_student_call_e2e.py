@@ -96,10 +96,10 @@ class TestErasmusStudentCallEndToEnd(TransactionCase):
         group = partner.main_group_id
         subject = cls.subjects.filtered(lambda subject: group.study_id in subject.study_ids)
         values = {'group_id': group.id, 'subject_id': subject.id, 'round': '1'}
-        session = cls.env['ems.grade_session'].search([(key, '=', value) for key, value in values.items()]) \
-            or cls.env['ems.grade_session'].create(values)
+        session = cls.env['ems.grade_subject'].search([(key, '=', value) for key, value in values.items()]) \
+            or cls.env['ems.grade_subject'].create(values)
         line = session.grade_subject_line_ids.filtered(lambda line: line.student_id == partner) \
-            or cls.env['ems.grade_subject_line'].create({'grade_session_id': session.id, 'student_id': partner.id})
+            or cls.env['ems.grade_subject_line'].create({'grade_subject_id': session.id, 'student_id': partner.id})
         line.write({'is_overridden': True, 'internal_score': grade})
 
     # --- helpers ----------------------------------------------------------------------------

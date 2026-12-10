@@ -15,14 +15,14 @@ class TestMinuteBoardTour(HttpCase):
         build_claim_fixture(cls)
 
     def test_minute_board_tour(self):
-        write_grade_analysis(self.grade_session)
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})
+        write_grade_analysis(self.grade_subject)
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
         self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_minute_board", login="test_claim_tutor")
         self.assertEqual(minute.board_student_ids[:1].family_comment, 'Keep working on RA2.')
 
     def test_minute_board_decision_tour(self):
-        final_session = self.env['ems.grade_session'].create({
+        final_session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4', 'teacher_id': self.teacher.id})
         final_session.fill_students()
         write_grade_analysis(final_session)

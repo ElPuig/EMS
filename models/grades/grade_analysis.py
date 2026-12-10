@@ -10,7 +10,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
 
 from ..shared import base
-from .grade_session import grade_round_selection
+from .grade_subject import grade_round_selection
 
 ANALYSIS_FIELDS = ("analysis_results", "analysis_improvements", "analysis_planning", "analysis_harmonization")
 # Only required when other groups of the study have the subject with a different team of teachers.
@@ -19,10 +19,12 @@ HARMONIZATION_FIELD = "analysis_harmonization"
 # board minute's "anyway", both checking who asks).
 SKIP_ANALYSIS = "ems_skip_analysis_check"
 ANALYSIS_TASK = "ems.mail_activity_grade_analysis"
+# For whoever cannot write it while the evaluation is in the board (issue #951).
+SEND_ANALYSIS_TASK = "ems.mail_activity_grade_analysis_to_tutor"
 
 
-class EmsGradeSession(models.Model):
-    _inherit = "ems.grade_session"
+class EmsGradeSubject(models.Model):
+    _inherit = "ems.grade_subject"
 
     analysis_results = fields.Text(string="Results analysis")
     analysis_improvements = fields.Text(string="Improvement proposals")
@@ -30,7 +32,6 @@ class EmsGradeSession(models.Model):
     analysis_harmonization = fields.Text(string="Harmonization analysis",
                                          help="Mandatory only when other groups of the study have the subject with a different team of teachers.")
     analysis_pending = fields.Boolean(string="Analysis pending", compute="_compute_analysis_state", search="_search_analysis_pending")
-    analysis_badge = fields.Char(string="Analysis", compute="_compute_analysis_state")
     analysis_notice = fields.Char(string="Analysis notice", compute="_compute_analysis_state")
     can_edit_analysis = fields.Boolean(string="Can edit the analysis", compute="_compute_can_edit_analysis")
 
@@ -55,11 +56,11 @@ class EmsGradeSession(models.Model):
         """{session id: the analysis fields it must have}. Only a session with some student who is
         not convalidated asks for one. Two queries for every session."""
         evaluated = {session.id for session, in self.env["ems.grade_subject_line"].sudo()._read_group(
-            [("grade_session_id", "in", self._origin.ids), ("is_convalidated", "=", False)], ["grade_session_id"])}
+            [("grade_subject_id", "in", self._origin.ids), ("is_convalidated", "=", False)], ["grade_subject_id"])}
         harmonized = self._ems_harmonization_sessions()
         return {
-            session_id: tuple(name for name in ANALYSIS_FIELDS if name != HARMONIZATION_FIELD or session_id in harmonized)
-            for session_id in evaluated
+            grade_subject_id: tuple(name for name in ANALYSIS_FIELDS if name != HARMONIZATION_FIELD or grade_subject_id in harmonized)
+            for grade_subject_id in evaluated
         }
 
     def _ems_missing_analysis(self, required=None):
@@ -67,7 +68,7 @@ class EmsGradeSession(models.Model):
         required = self._ems_required_analysis() if required is None else required
         missing = {session._origin.id: [name for name in required.get(session._origin.id, ()) if not (session[name] or "").strip()]
                    for session in self}
-        return {session_id: names for session_id, names in missing.items() if names}
+        return {grade_subject_id: names for grade_subject_id, names in missing.items() if names}
 
     def _ems_analysis_labels(self, names):
         return ", ".join(self._fields[name]._description_string(self.env) for name in names)
@@ -91,7 +92,6 @@ class EmsGradeSession(models.Model):
             names = missing.get(session._origin.id, [])
             total = len(required.get(session._origin.id, ()))
             session.analysis_pending = bool(names)
-            session.analysis_badge = _("Analysis pending") if names else False
             session.analysis_notice = _("Mandatory: evaluation analysis (%(done)s of %(total)s). Missing: %(missing)s.",
                                         done=total - len(names), total=total,
                                         missing=session._ems_analysis_labels(names)) if names else False
@@ -114,12 +114,14 @@ class EmsGradeSession(models.Model):
     def _compute_can_edit_analysis(self):
         # Until finalised (the grades may already be read-only by then), except while the evaluation
         # is ready to publish, when teachers and tutors change nothing (issue #921): the subject's
-        # teachers and the group's tutorship chain; the administrator always.
+        # teachers and the group's tutorship chain. In the board only the chain, which the teachers
+        # send their texts to (issue #951). The administrator always.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
         for session in self:
             session.can_edit_analysis = is_admin or (session.state not in ("ready", "final") and (
-                user in session.sudo().teaching_user_ids or base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)))
+                (session.state != "board" and user in session.sudo().teaching_user_ids)
+                or base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)))
 
     def ems_analysis_conflict(self, loaded, values):
         """The message to show instead of saving `values` over what somebody else wrote since the
@@ -136,38 +138,55 @@ class EmsGradeSession(models.Model):
         return _("Somebody else wrote this meanwhile, so nothing has been saved. What you typed is still on screen: join both texts, then reload the page and save them.\n\n%(texts)s",
                  texts="\n\n".join(theirs))
 
-    def action_open_analysis(self):
-        """The analysis on its own, in a dialog (asked after saving grades while it is missing)."""
+    def action_open_analysis(self, name=None):
+        """The analysis on its own, in a dialog: asked after saving grades while it is missing, and
+        opened from the board's minute (issue #959)."""
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Grades saved. The evaluation analysis is missing"),
+            "name": name or _("Grades saved. The evaluation analysis is missing"),
             "res_model": self._name,
             "res_id": self.id,
             "view_mode": "form",
-            "views": [(self.env.ref("ems.view_grade_session_analysis_form").id, "form")],
+            "views": [(self.env.ref("ems.view_grade_subject_analysis_form").id, "form")],
             "target": "new",
         }
 
     # --- the task and the copies ------------------------------------------------------------------
 
     def _ems_sync_analysis_task(self):
-        """A quiet "Write the evaluation analysis" task for each teacher of the session, done for all
-        of them once it is complete."""
-        activity_type = self.env.ref(ANALYSIS_TASK)
+        """A quiet task for each teacher of the session, done for all of them once it is complete:
+        "Write the evaluation analysis" for whoever can write it, "Send the evaluation analysis to
+        the tutor" while it is in the board, and none while it is ready to publish (issue #951)."""
+        write_type, send_type = self.env.ref(ANALYSIS_TASK), self.env.ref(SEND_ANALYSIS_TASK)
         today = self.env["ems.datetime_utils"].get_local_today()
         sessions = self.sudo()
         required = sessions._ems_required_analysis()
         missing = sessions._ems_missing_analysis(required)
-        for session in sessions.filtered(lambda session: session.id in required):
-            session._ems_sync_user_tasks(activity_type, session.teaching_user_ids, today, done=session.id not in missing)
+        sessions = sessions.filtered(lambda session: session.id in required)
+        # Both read for every session before any task changes: changing one empties the cache, and
+        # the teachers (and their substitutes) and the chains of command cost several queries each.
+        teachers = {session.id: session.teaching_user_ids for session in sessions}
+        chains = {tutor.id: tutor.tutor_scope_user_ids
+                  for tutor in sessions.filtered(lambda session: session.state == "board").group_id.tutor_id}
+        for session in sessions:
+            users = teachers[session.id]
+            writers = senders = users.browse()
+            if session.state == "board":
+                writers = users & chains.get(session.group_id.tutor_id.id, users.browse())
+                senders = users - writers
+            elif session.state != "ready":
+                writers = users
+            done = session.id not in missing
+            session._ems_sync_user_tasks(write_type, writers, today, done=done)
+            session._ems_sync_user_tasks(send_type, senders, today, done=done)
 
     def write(self, vals):
         analysis = set(ANALYSIS_FIELDS) & set(vals)
         if analysis and not self.env.su and not all(session.can_edit_analysis for session in self):
-            raise UserError(_("Only the subject's teachers, the group's tutor or an administrator write the evaluation analysis, until the evaluation is finalised and except while it is ready to publish."))
+            raise UserError(_("The evaluation analysis is written by the subject's teachers or the group's tutor, until the evaluation is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."))
         result = super().write(vals)
-        if analysis or vals.get("state") == "board":
+        if analysis or "state" in vals:
             self._ems_sync_analysis_task()
         return result
 
@@ -176,8 +195,8 @@ class EmsGradeSession(models.Model):
         result = super().apply_grade_changes(outcome_vals, subject_vals, provisional_outcomes, loaded, **kwargs)
         if result is True:
             # The task exists from the first grade saved, not only once the board comes.
-            sessions = self.env["ems.grade_outcome_line"].browse([int(key) for key in outcome_vals]).grade_session_id
-            sessions |= self.env["ems.grade_subject_line"].browse([int(key) for key in subject_vals]).grade_session_id
+            sessions = self.env["ems.grade_outcome_line"].browse([int(key) for key in outcome_vals]).grade_subject_id
+            sessions |= self.env["ems.grade_subject_line"].browse([int(key) for key in subject_vals]).grade_subject_id
             sessions._ems_sync_analysis_task()
         return result
 

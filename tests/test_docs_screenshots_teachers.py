@@ -1431,7 +1431,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'student_id': student.id, 'group_id': group.id, 'subject_id': subject.id,
         } for student in students])
 
-        Session = self.env['ems.grade_session']
+        Session = self.env['ems.grade_subject']
         def session(grade_group, grade_round):
             new = Session.create({'group_id': grade_group.id, 'subject_id': subject.id,
                                   'round': grade_round, 'teacher_id': self.teacher_employee.id})
@@ -1457,22 +1457,27 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         return {'study': study, 'group': group, 'students': students, 'first_round': first_round,
                 'second_round': second_round, 'sessions': sessions}
 
+    def _session_form_url(self, sessions):
+        """A throwaway window action over the sessions, to open a session's form directly (the
+        evaluation screen reaches it through the list; a screenshot needs a plain URL)."""
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Avaluacions', 'res_model': 'ems.grade_subject', 'view_mode': 'list,form',
+            'domain': str([('id', 'in', sessions.ids)]),
+        })
+        return '/odoo/action-%d/%%d' % action.id
+
     def test_capture_grading(self):
         fixture = self._grading_fixture()
         first_round, second_round, sessions = fixture['first_round'], fixture['second_round'], fixture['sessions']
-        # The native list, scoped to these fixtures for this (rolled-back) test.
-        self.env.ref('ems.action_grade_session_tree').domain = str([('id', 'in', sessions.ids)])
-        url = '/odoo/action-ems.action_grade_session_tree'
-        click = "document.querySelector(%s).click();"
+        # The evaluation list: one line per group and round, grouped by round.
+        url = '/odoo/action-ems.action_grade_evaluation_list'
         self._capture(
             url, '.o_web_client', 'teachers-01-llista-sessions.png', login='doc_shot_teacher',
-            wait_for='.o_group_header', max_height=360,
-            click='.o_group_header', wait_after='.o_group_header.o_group_open + .o_group_header',
+            wait_for='.o_data_row td[name=group_id]', max_height=360,
             marks=[(".o_main_navbar [data-menu-xmlid='ems.menu_grades']", '1', 'right'),
-                   ('.o_group_header.o_group_open .o_group_name', '2', 'text-right'),
-                   ('.o_group_header.o_group_open + .o_group_header .o_group_name', '3', 'text-right')],
+                   ('.o_data_row td[name=group_id]', '2', 'text-right')],
         )
-        form_url = '%s/%d' % (url, second_round.id)
+        form_url = self._session_form_url(sessions) % second_round.id
         grid = '.o_grade_matrix tbody tr'
         self._capture(form_url, '.o_grade_matrix', 'teachers-02-graella.png',
                       login='doc_shot_teacher', wait_for=grid)
@@ -1491,12 +1496,6 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_teacher', wait_for=grid, max_height=200)
         self._capture(form_url, '.o_grade_matrix', 'teachers-05-columnes-nota.png',
                       login='doc_shot_teacher', wait_for=grid)
-        # Pending changes: a cell edited and committed to the local draft, Apply enabled.
-        commit = "document.querySelector('input.o_grade_matrix_input').blur();"
-        self._capture(form_url, '.o_grade_matrix', 'teachers-06-aplicar-canvis.png',
-                      login='doc_shot_teacher', wait_for=grid, max_height=260,
-                      run=[edit, type_grade + commit],
-                      wait_after=['input.o_grade_matrix_input', '.o_grade_matrix_toolbar button:not(:disabled)'])
         self._capture(form_url, '.o_form_statusbar .o_statusbar_status', 'teachers-07-estat.png',
                       login='doc_shot_teacher', wait_for='.o_form_statusbar .o_statusbar_status')
         # Issue #917: the banner asking for the analysis and its fields, one of them written.
@@ -1512,13 +1511,12 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         second_round.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == students[4] and line.outcome_id.acronym in ('RA3', 'RA4')
         ).write({'is_pdac': True})
-        self.env.ref('ems.action_grade_session_tree').domain = str([('subject_id', '=', second_round.subject_id.id)])
-        url = '/odoo/action-ems.action_grade_session_tree/%d'
+        url = self._session_form_url(sessions)
         grid = '.o_grade_matrix tbody tr'
         self._capture(url % second_round.id, '.o_grade_matrix', 'teachers-10-pdac.png',
                       login='doc_shot_teacher', wait_for=grid)
         sessions.write({'state': 'final'})
-        second_sitting = self.env['ems.grade_session'].create({
+        second_sitting = self.env['ems.grade_subject'].create({
             'group_id': second_round.group_id.id, 'subject_id': second_round.subject_id.id, 'round': '4',
             'teacher_id': self.teacher_employee.id,
         })
@@ -1542,8 +1540,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         comments = ('Ha de lliurar la pràctica 3.', 'Bona feina.', '', 'Cal repassar les consultes.', '', '')
         for line in second_round.grade_subject_line_ids:
             line.notes = comments[students.ids.index(line.student_id.id)] or False
-        self.env.ref('ems.action_grade_session_tree').domain = str([('id', 'in', sessions.ids)])
-        form_url = '/odoo/action-ems.action_grade_session_tree/%d' % second_round.id
+        form_url = self._session_form_url(sessions) % second_round.id
         grid = '.o_grade_matrix tbody tr'
         self._capture(form_url, '.o_grade_matrix', 'teachers-08-provisional.png',
                       login='doc_shot_teacher', wait_for=grid,
@@ -1567,29 +1564,39 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                 'student_id': self._student(enrolled_group, 'Exemple Alumne %s' % enrolled_group.acronym).id,
                 'group_id': enrolled_group.id, 'subject_id': subject.id})
         create_action = Action.create({
-            'name': "Crea sessions d'avaluació", 'res_model': 'ems.grade_session_wizard',
+            'name': "Crea sessions d'avaluació", 'res_model': 'ems.grade_evaluation_wizard',
             'view_mode': 'form', 'target': 'new',
-            'view_id': self.env.ref('ems.view_grade_session_wizard_form').id,
+            'view_id': self.env.ref('ems.view_grade_evaluation_wizard_form').id,
             'context': str({'default_study_ids': [fixture['study'].id]}),
         })
         self._capture('/odoo/action-%d' % create_action.id, '.modal-content', 'evaluation-sessions-01-crear.png',
                       login='doc_shot_hos_grades', wait_for=".modal .o_field_widget[name='line_ids'] .o_data_row")
 
         # The evaluation in progress of two groups in the board stage, about to be published.
-        board = second_round | self.env['ems.grade_session'].create({
+        board = second_round | self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '2',
             'teacher_id': self.teacher_employee.id, 'claim_date_from': today + timedelta(days=30),
             'claim_date_to': today + timedelta(days=34)})
         board.filtered(lambda session: session.group_id == other_group).fill_students()
         sessions = fixture['first_round'] | second_round | board | sessions.exists()
+        # Issue #951: moving to the board with analyses missing, "Force next step" instead of Apply.
+        force_action = Action.create({
+            'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
+            'view_mode': 'form', 'target': 'new',
+            'view_id': self.env.ref('ems.view_grade_evaluation_state_wizard_form').id,
+            'context': str({'default_mode': 'group', 'default_group_ids': board.group_id.ids,
+                            'default_target_state': 'board'}),
+        })
+        self._capture('/odoo/action-%d' % force_action.id, '.modal-content', 'evaluation-sessions-04-forcar.png',
+                      login='doc_shot_hos_grades', wait_for=".modal button[name='action_force_state']")
         # Issue #917: the board needs every analysis.
         write_grade_analysis(board)
         # Publishing starts from "ready to publish" (issue #921).
         board.write({'state': 'ready'})
         state_action = Action.create({
-            'name': "Modificar l'avaluació", 'res_model': 'ems.grade_session_state_wizard',
+            'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
             'view_mode': 'form', 'target': 'new',
-            'view_id': self.env.ref('ems.view_grade_session_state_wizard_form').id,
+            'view_id': self.env.ref('ems.view_grade_evaluation_state_wizard_form').id,
             'context': str({'default_mode': 'group', 'default_group_ids': board.group_id.ids,
                             'default_target_state': 'published', 'default_announce': True}),
         })
@@ -1619,7 +1626,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             lambda line: line.student_id == student and line.outcome_id.acronym == 'RA2')
         Claim = self.env['ems.grade_claim'].sudo()
         Claim.create({
-            'session_id': first_round.id, 'student_id': student.id, 'kind': 'outcome', 'outcome_line_id': earlier.id,
+            'grade_subject_id': first_round.id, 'student_id': student.id, 'kind': 'outcome', 'outcome_line_id': earlier.id,
             'subject_line_id': first_round.grade_subject_line_ids.filtered(lambda line: line.student_id == student).id,
             'claimed_score': earlier.score, 'reason': "La pràctica 2 no hi és comptada.", 'filed_by_id': student.id,
             'state': 'teacher_denied', 'teacher_reason_id': self.env.ref('ems.grade_claim_denial_matches').id,

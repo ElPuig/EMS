@@ -2,7 +2,7 @@
 
 ## Overview
 
-`ems.enrollment` is the ternary junction row **student × group × subject** — a student is only actually "in" a subject once this row exists, not merely by having a `main_group_id`. It is the single source of truth two other models read from: [`ems.group.enrolled_student_ids`/`enrollment_view_ids`](group.md#_compute_enrolled_student_ids--_compute_enrollment_ids) (which students are effectively in a group) and `ems.attendance_template`/`ems.grade_session` (who should have attendance/grade lines for a subject). This doc covers `ems.enrollment` itself; the two `ems.group` computed fields that read from it are documented in [`ems.group`](group.md), not repeated here.
+`ems.enrollment` is the ternary junction row **student × group × subject** — a student is only actually "in" a subject once this row exists, not merely by having a `main_group_id`. It is the single source of truth two other models read from: [`ems.group.enrolled_student_ids`/`enrollment_view_ids`](group.md#_compute_enrolled_student_ids--_compute_enrollment_ids) (which students are effectively in a group) and `ems.attendance_template`/`ems.grade_subject` (who should have attendance/grade lines for a subject). This doc covers `ems.enrollment` itself; the two `ems.group` computed fields that read from it are documented in [`ems.group`](group.md), not repeated here.
 
 **Module file:** `models/contacts/enrollment.py`
 
@@ -21,7 +21,7 @@
 
 `_inherit = ['ems.base']` pulls in `mail.thread`/`mail.activity.mixin` (chatter) plus `user_is_admin`/`user_is_tutor` helper fields — heavier than a pure junction table strictly needs, but consistent with the rest of the module's base mixin usage.
 
-**`_sql_constraints` uniqueness on `(student_id, group_id, subject_id)` — fixed 2026-07-30.** The production database had 21 pre-existing duplicate triples (42 rows), all field-identical within their pair (only `id`/timestamps differed — no data-merge needed). Fixed with `('unique_student_group_subject', 'UNIQUE(student_id, group_id, subject_id)', ...)`. Since duplicates already existed, `migrations/18.0.0.22.0/pre-migrate.py::_dedupe_ems_enrollment` deletes the higher-id row of each duplicate pair via raw SQL **before** Odoo's schema sync tries to create the constraint — deliberately not through ORM `unlink()`, since at the time `unlink()`'s `_ems_sync_grade_session_remove` had no "is the student still enrolled via another row" guard (unlike its sibling `_ems_sync_attendance_template_remove`) and would have risked wiping the surviving duplicate's grade lines for an open session. That asymmetry is now fixed too — see [below](#createunlink--keeping-two-side-systems-in-sync). Tested in `tests/test_enrollment.py::test_duplicate_student_group_subject_raises`/`test_same_student_different_group_is_allowed`.
+**`_sql_constraints` uniqueness on `(student_id, group_id, subject_id)` — fixed 2026-07-30.** The production database had 21 pre-existing duplicate triples (42 rows), all field-identical within their pair (only `id`/timestamps differed — no data-merge needed). Fixed with `('unique_student_group_subject', 'UNIQUE(student_id, group_id, subject_id)', ...)`. Since duplicates already existed, `migrations/18.0.0.22.0/pre-migrate.py::_dedupe_ems_enrollment` deletes the higher-id row of each duplicate pair via raw SQL **before** Odoo's schema sync tries to create the constraint — deliberately not through ORM `unlink()`, since at the time `unlink()`'s `_ems_sync_grade_subject_remove` had no "is the student still enrolled via another row" guard (unlike its sibling `_ems_sync_attendance_template_remove`) and would have risked wiping the surviving duplicate's grade lines for an open session. That asymmetry is now fixed too — see [below](#createunlink--keeping-two-side-systems-in-sync). Tested in `tests/test_enrollment.py::test_duplicate_student_group_subject_raises`/`test_same_student_different_group_is_allowed`.
 
 ### `default_get()` — admin/secretary-only manual creation
 
@@ -68,12 +68,12 @@ flowchart TD
 
 ### `create()`/`unlink()` — keeping two side systems in sync
 
-An enrollment row is the trigger that adds/removes a student from whichever attendance schedule lines and `ems.grade_session`s already exist for that subject/group:
+An enrollment row is the trigger that adds/removes a student from whichever attendance schedule lines and `ems.grade_subject`s already exist for that subject/group:
 
 ```mermaid
 flowchart TD
     A["create()"] --> B["_ems_resync_student_lines(student, subject)"]
-    A --> C["_ems_sync_grade_session_add() — only 'open' sessions"]
+    A --> C["_ems_sync_grade_subject_add() — only 'open' sessions"]
     W["write() changing group_id"] --> B2["_ems_resync_student_lines(..., lines attended before)"]
     D["unlink()"] --> E{"ems_bypass_grade_guard in context?"}
     E -- no --> F{"student already has scored grades\nfor this group+subject?"}
@@ -82,24 +82,24 @@ flowchart TD
     E -- yes --> H
     H --> I["delete the slots, super().unlink()"]
     I --> J["_ems_resync_student_lines(..., lines attended before)"]
-    I --> K["_ems_sync_grade_session_remove() — only 'open' sessions"]
+    I --> K["_ems_sync_grade_subject_remove() — only 'open' sessions"]
 ```
 
 - **Attendance rosters:** which schedule lines an enrollment makes its student attend is decided by `_ems_attends()`: every line of its own group's templates for the subject (`group_ids` can cover several groups, co-teaching), or only its custom slots (issue #534). `_ems_resync_student_lines(student, subject, previous_lines)` adds the student to every line their enrollments in that subject attend now, and removes them from the lines they attended before (`previous_lines`) that no longer apply - so a co-teaching student enrolled through two groups of the same template stays in it when one enrollment goes. The whole mechanism, custom slots included, is documented in [`enrollment_slot.md`](enrollment_slot.md).
 - **`_ems_still_enrolled(student_id, subject_id, group_ids)` — added 2026-07-30:** shared `@api.model` helper (`True` if an `ems.enrollment` row still exists for that student+subject in any of the given `group_ids`), the guard of the grade-session remove hook below.
-- **Grade session add/remove:** only touches sessions in `state = 'open'` — `board`/`final` sessions are frozen and must not gain or lose lines from a later enrollment change. `_ems_sync_grade_session_remove` now also checks `_ems_still_enrolled` (for the exact `group_id` being removed) before deleting grade lines — added for symmetry with the attendance-template guard above; the only historical trigger (a duplicate `ems.enrollment` row for the same triple) is itself now prevented by the `_sql_constraints` above, so this is defensive rather than currently reachable through normal use.
+- **Grade session add/remove:** only touches sessions in `state = 'open'` — `board`/`final` sessions are frozen and must not gain or lose lines from a later enrollment change. `_ems_sync_grade_subject_remove` now also checks `_ems_still_enrolled` (for the exact `group_id` being removed) before deleting grade lines — added for symmetry with the attendance-template guard above; the only historical trigger (a duplicate `ems.enrollment` row for the same triple) is itself now prevented by the `_sql_constraints` above, so this is defensive rather than currently reachable through normal use.
 - **`ems_bypass_grade_guard`** (context flag): the withdrawal flow (`res.partner._ems_clear_operational_records`, see [`contact.md`](contact.md)) unlinks enrollments with `sudo().with_context(ems_bypass_grade_guard=True)` — it runs *after* the academic history has already frozen the grades, so the normal "has scored grades" guard would otherwise block exactly the cleanup it needs to do.
 
 #### Both cascades run under `sudo()` (issue #435)
 
-`_ems_attended_lines()`, `_ems_student_subject_enrollments()`, `_ems_still_enrolled()`, both `_ems_sync_grade_session_*` searches and `ems.grade_session._ems_has_scored_grades()` all `sudo()` their own reads/writes. They are system-level consequences of an enrollment change that was *already* authorized when the row was created or deleted — not separate actions the acting user must independently be entitled to perform on the attendance/grading side. This is the same reasoning `_ems_move_group()` documents for its own `sudo()` below.
+`_ems_attended_lines()`, `_ems_student_subject_enrollments()`, `_ems_still_enrolled()`, both `_ems_sync_grade_subject_*` searches and `ems.grade_subject._ems_has_scored_grades()` all `sudo()` their own reads/writes. They are system-level consequences of an enrollment change that was *already* authorized when the row was created or deleted — not separate actions the acting user must independently be entitled to perform on the attendance/grading side. This is the same reasoning `_ems_move_group()` documents for its own `sudo()` below.
 
 Without it, **who** created the enrollment silently decided how much of the cascade happened, because both side systems are access-restricted in ways `ems.enrollment` is not:
 
 | Acting user | What used to happen |
 |---|---|
 | Academic admin | Everything synced (unrestricted rules on both models) — which is why this went unnoticed. |
-| Teacher (incl. a secretary who also teaches) | `rule_attendance_template_teacher_own` / `rule_attendance_schedule_teacher_own` / `rule_grade_session_teacher_own` scope the search to templates and sessions they teach, so the search returned **nothing** and the cascade was a silent no-op. |
+| Teacher (incl. a secretary who also teaches) | `rule_attendance_template_teacher_own` / `rule_attendance_schedule_teacher_own` / `rule_grade_subject_teacher_own` scope the search to templates and sessions they teach, so the search returned **nothing** and the cascade was a silent no-op. |
 | Secretary (no teaching) | Read-only on `ems.attendance_template`/`ems.attendance_schedule` (`ir.model.access.csv`), so the roster write raised an `AccessError` and took the whole enrollment creation down with it. |
 
 Found in production (2026-09-10): a secretary who also teaches enrolled seven ex-ESO students into SA1A from the student form's *Enrollment Data* list. All seven `ems.enrollment` rows were created correctly, and none of them reached a single one of that group's 25 attendance schedule lines — the teachers' roll-call lists simply never showed the new students. The same silent gap applied in reverse (deleting an enrollment left the student in the roster) and to open grade sessions (the student got no grade lines).

@@ -161,7 +161,7 @@ Read-only (`domain_force` `[]`, `perm_read` only), in `security/rules/student_da
 | Area | Models | Was previously limited to |
 |------|--------|---------------------------|
 | Contacts and enrolment | `res.partner`, `ems.enrollment`, `ems.authorization` | Already readable by any teacher - covered here only so the technical group stands alone |
-| Grades | `ems.grade_session`, `ems.grade_subject_line`, `ems.grade_outcome_line` | The teacher who owns the session, or the group's tutor |
+| Grades | `ems.grade_subject`, `ems.grade_subject_line`, `ems.grade_outcome_line` | The teacher who owns the session, or the group's tutor |
 | Academic record | `ems.student.year_record`, `.subject`, `.outcome` | **Now every teacher** - see below |
 | Daily attendance | `ems.attendance_session_header`, `ems.attendance_session_line`, `ems.attendance_justification` | The session's own teacher, or the student's tutor |
 | Attendance issues | `ems.attendance_issue_tutor`, `ems.attendance_issue_student`, `ems.attendance_issue_status` | The student's tutor |
@@ -215,19 +215,14 @@ them. Each gains `ems.group_student_data_reader` alongside its existing groups:
 | `menu_year_record` | `views/planning_grading/grading/year_record/menu.xml` | admin, secretary, Head of Studies (now `group_teacher`, see above) |
 
 The attendance, coexistence and grading menus carry no `groups` attribute at all, so they follow
-their children's own access and need no change - `menu_grade_sessions` ("Evaluation by group and
-subject", a plain `ems.grade_session` list) therefore becomes reachable on the ACL alone, and is
+their children's own access and need no change - `menu_grade_evaluations` ("Evaluation", a client action over `ems.grade_subject`) therefore becomes reachable on the ACL alone, and is
 the screen these posts consult grades from.
 
-**Two menus were deliberately left alone**, both initially opened up in this issue and then
-reverted once their actual target was traced:
+**One menu was deliberately left alone**, initially opened up in this issue and then reverted
+once its actual target was traced:
 
 - `menu_ems_enrollments` points at a **`sale.order`** list, not `ems.enrollment` - financial data,
   explicitly out of scope.
-- `menu_grade_tutor` is the tutor's own OWL matrix, whose client-side loader filters on
-  `group_id.tutor_id.user_id = uid` (`static/src/js/backend/grade_tutor_matrix.js`). It would
-  render empty for a guidance or coexistence user, so it is the wrong entry point regardless of
-  permissions.
 
 ### The screen filter that record rules alone cannot reach
 

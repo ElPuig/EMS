@@ -1,0 +1,105 @@
+/** @odoo-module **/
+
+import { registry } from "@web/core/registry";
+
+// Issue #958: one line per evaluation for a teacher, and what opens inside depends on its state.
+registry.category("web_tour.tours").add("ems_grade_evaluation_open_subjects", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        {
+            trigger: ".o_data_row .o_ems_readiness.text-bg-danger[title*='Alpha Subject']",
+            content: "Not ready for the board, and which subjects to check on hover",
+        },
+        {
+            trigger: ".o_data_row",
+            content: "One line for the group's evaluation, however many subjects the teacher gives it",
+            run() {
+                const rows = document.querySelectorAll(".o_data_row");
+                if (rows.length !== 1) {
+                    throw new Error(`Expected one line per evaluation, found ${rows.length}`);
+                }
+                this.anchor.querySelector("td[name='group_id']").click();
+            },
+        },
+        { trigger: ".o_grade_evaluation_progress [data-value='open'].o_arrow_button_current", content: "The evaluation's progress, also while open" },
+        {
+            trigger: ".o_grade_evaluation .o_grade_tutor_count:contains('(1 / 2)')",
+            content: "In grading stage: only their two subjects, paged like the students' view",
+        },
+        {
+            trigger: ".o_grade_evaluation:not(:has(.o_grade_evaluation_tabs))",
+            content: "No students' view while the evaluation is open (the teacher is not the tutor)",
+        },
+        {
+            trigger: ".o_grade_evaluation .o_field_widget[name='subject_id']:contains('Alpha Subject')",
+            content: "The first subject, alphabetically",
+        },
+        {
+            trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)",
+            content: "Next subject",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_evaluation .o_grade_tutor_count:contains('(2 / 2)')",
+            content: "The second subject",
+        },
+        {
+            trigger: ".o_grade_evaluation .o_field_widget[name='subject_id']:contains('Beta Subject')",
+            content: "Its form is loaded",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_grade_evaluation_board_read_only", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        { trigger: ".o_data_row td[name='group_id']", content: "Open the evaluation", run: "click" },
+        {
+            trigger: ".o_grade_evaluation .o_grade_tutor",
+            content: "From the board on: the students' view, as the tutor sees it",
+        },
+        {
+            trigger: ".o_grade_evaluation_bar:not(:has(.o_grade_autosave))",
+            content: "Read only: nothing to apply",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell",
+            content: "A cell opens no edit box",
+            run: async (helpers) => {
+                helpers.anchor.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+                await new Promise((resolve) => setTimeout(resolve, 200));
+                if (document.querySelector("input.o_grade_matrix_input")) {
+                    throw new Error("A read only evaluation opened an edit box.");
+                }
+            },
+        },
+        // The evaluation's conversation: a teacher who only reads the grades writes in it.
+        { trigger: ".o_grade_evaluation_chatter .o-mail-Chatter-logNote", content: "A note", run: "click" },
+        { trigger: ".o_grade_evaluation_chatter .o-mail-Composer-input", content: "Write it", run: "edit Seen from home" },
+        { trigger: ".o_grade_evaluation_chatter .o-mail-Composer-send:not(:disabled)", content: "Send", run: "click" },
+        { trigger: ".o_grade_evaluation_chatter .o-mail-Message-body:contains('Seen from home')", content: "Written" },
+        {
+            trigger: ".o_grade_evaluation:not(:has(.o_grade_evaluation_tabs)) .o_grade_evaluation_back",
+            content: "From the board on there is no subjects' tab, and the way back is on the one bar",
+            run: "click",
+        },
+        { trigger: ".o_data_row", content: "Back on the list" },
+    ],
+});
+
+// Issue #956: guidance and coexistence follow a board they take no part in, with what it writes down.
+registry.category("web_tour.tours").add("ems_grade_evaluation_board_support_reader", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        { trigger: ".o_data_row:contains('TGEV') td[name='group_id']", content: "Open the evaluation", run: "click" },
+        { trigger: ".o_grade_tutor textarea[name='comments'][readonly]", content: "The board's data of the student, read only" },
+        { trigger: ".o_ems_board_stepper:not(:has(.o_ems_board_start))", content: "Nothing to start" },
+        { trigger: ".o_ems_board_mode_group", content: "The whole group", run: "click" },
+        { trigger: ".o_grade_evaluation_group .o_form_renderer.o_form_readonly", content: "The minute, read only" },
+        { trigger: ".o_grade_evaluation_minute", content: "Open the minute", run: "click" },
+        { trigger: ".o_form_view .o_form_renderer.o_form_readonly", content: "Also read only on its own page" },
+    ],
+});

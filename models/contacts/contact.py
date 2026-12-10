@@ -1614,7 +1614,7 @@ class ResPartner(models.Model):
         for partner in self:
             group = partner.main_group_id
             # Subject enrollments: without this the student stays in group.enrolled_student_ids
-            # and grade_session.fill_students() would put them back in every new round.
+            # and grade_subject.fill_students() would put them back in every new round.
             # ems_bypass_grade_guard: this withdrawal flow runs AFTER the academic history has
             # already been frozen (see docstring above) and deliberately clears the live grade
             # lines itself right below, so ems.enrollment.unlink()'s usual "has scored grades"
@@ -1832,8 +1832,8 @@ class ResPartner(models.Model):
         have scored grades: those are kept and listed in a chatter note opened by `intro`. Shared by
         the template refresh above and the enrollment's change of studies (issue #875)."""
         self.ensure_one()
-        GradeSession = self.env['ems.grade_session']
-        kept = enrollments.filtered(lambda enrollment: GradeSession._ems_has_scored_grades(
+        GradeSubject = self.env['ems.grade_subject']
+        kept = enrollments.filtered(lambda enrollment: GradeSubject._ems_has_scored_grades(
             self.id, enrollment.group_id.id, enrollment.subject_id.id))
         (enrollments - kept).unlink()
         if kept:

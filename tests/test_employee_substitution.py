@@ -113,19 +113,19 @@ class TestEmployeeSubstitution(GuardDutyBoardCase):
 
     def test_the_substitute_reads_the_titulars_tutoring_and_grades_while_it_lasts(self):
         issue = self.env['ems.attendance_issue_tutor'].create({'tutor_id': self.titular.id, 'issue_date': self._monday()})
-        grade_session = self.env['ems.grade_session'].create({
+        grade_subject = self.env['ems.grade_subject'].create({
             'group_id': self.group_c.id, 'subject_id': self.subject2.id, 'teacher_id': self.titular.id})
-        for record in (issue, grade_session):
+        for record in (issue, grade_subject):
             with self.assertRaises(AccessError):
                 record.with_user(self.substitute_user).check_access('read')
 
         self.substitute.substitute_of_id = self.titular
-        for record in (issue, grade_session):
+        for record in (issue, grade_subject):
             record.with_user(self.substitute_user).check_access('read')
         self.assertTrue(self.env['ems.base'].with_user(self.substitute_user).user_acts_as_tutor(self.titular))
 
         self.substitute.substitute_of_id = False
-        for record in (issue, grade_session):
+        for record in (issue, grade_subject):
             with self.assertRaises(AccessError):
                 record.with_user(self.substitute_user).check_access('read')
 

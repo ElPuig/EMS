@@ -40,7 +40,7 @@ This guide explains how teachers record and review the grades for their subjects
 
 Click your group's line. The screen depends on the evaluation's **state** (see [Evaluation states](#evaluation-states)):
 
-- **Open:** your subjects in that group, **one by one**, with the **◀ ▶** arrows or the list at the top.
+- **Open:** your subjects in that group, **one by one**, with the **◀ ▶** arrows or the list at the top. The group's tutor (and whoever is above them) also has only the subjects they teach there, plus the **By student** tab with all their students' grades, for reference only; if they teach none, they get that view straight away.
 - **Board and later:** the **group's students one by one**, with all their subjects, as the tutor sees them, **read only** (unless your role may edit in that state).
 
 The bar at the top always has **← Evaluations**, the group, how far the evaluation is and, from the board on, **Open the minute**. Each evaluation has its own address: you can reload the page or bookmark it.
@@ -222,23 +222,23 @@ If somebody else changes a grade, a comment or a text while you had it open, EMS
 
 ## Evaluation states
 
-Each grade session has a **state** that determines who can edit it:
+Each evaluation (a group and a round) has a **state** that determines who can edit it:
 
 | State | Who can edit |
 |-------|--------------|
-| **Open** | The teachers of the subject and the group's tutor can enter and modify grades. |
+| **Open** | Only the teachers of the subject enter and modify grades. The tutor looks at all of them but edits only those of the subjects they teach. |
 | **Board** | Only the **tutor** (and the administration) can edit; teachers see the students' view, read only. |
 | **Ready to publish** | Neither teachers nor the tutor can change anything (grades, comments or analysis); only the Head of Studies, the Director and the administrator correct grades. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
 | **Finalised** | Only the **administration**. |
 
-The tutor who follows a student can also edit that student's grades in a session of another group (for example, a 1st-year subject of a 2nd-year student) while it is open or in the board stage.
+The tutor who follows a student can also edit that student's grades in a session of another group (for example, a 1st-year subject of a 2nd-year student), once the evaluation of the student's group is at the board.
 
 The Head of Studies changes the state. If you do not have permission in the session's state, you will see the grades but will not be able to modify them.
 
 **Who can look at the board.** From the board on, every teacher of the group sees the students' view with what is written for the minute, and can open it. Guidance and the coexistence coordination see the evaluations of every group. Both read only. Whoever has nothing to do with a group does not see its evaluations.
 
-![Grade session state in the header](../../assets/teachers/teachers-07-estat.png)
+![The evaluation's state on the top bar](../../assets/teachers/teachers-07-estat.png)
 
 ---
 

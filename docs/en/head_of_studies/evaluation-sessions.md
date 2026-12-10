@@ -86,7 +86,7 @@ Once it has been used the tick box is not there and the box says why, group by g
 
 | State | Meaning |
 |-------|---------|
-| **Open** | The teachers of each subject and the tutor grade. |
+| **Open** | The teachers of each subject grade. The tutor only looks at the subjects they do not teach. |
 | **Evaluation board** | Only the tutor, their chiefs ([if the tutor is away](../tutors/junta-avaluacio.md#if-the-tutor-is-away)) and the administrator can change grades. Moving a group's sessions there creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
 | **Ready to publish** | Teachers and the tutor can no longer change anything: grades, comments, the analysis or the tutor's comment for the family. The Head of Studies, the Director and the administrator can correct grades before publishing. Students do not see them yet. |
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |

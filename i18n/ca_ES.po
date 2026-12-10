@@ -60840,8 +60840,8 @@ msgstr "Enviar al tutor l'anàlisi de l'avaluació"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_analysis.py:0
-msgid "The evaluation analysis is written by the subject's teachers or the group's tutor, until the evaluation is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."
-msgstr "L'anàlisi de l'avaluació l'escriuen el professorat de l'assignatura o el tutor del grup, fins que l'avaluació es finalitza, i no mentre està a punt per publicar. En la junta només l'escriu el tutor. Un administrador sempre ho pot fer."
+msgid "The evaluation analysis is written by the subject's teachers and, once the evaluation has left open, by the group's tutor, until it is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."
+msgstr "L'anàlisi de l'avaluació l'escriu el professorat de l'assignatura i, quan l'avaluació ja no està oberta, el tutor del grup, fins que es finalitza i no mentre està a punt per publicar. En la junta només l'escriu el tutor. Un administrador sempre ho pot fer."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_erasmus_interview_schedule_line
@@ -60957,3 +60957,9 @@ msgstr "L'entrevista comença el %s: es pot enviar a partir d'aleshores."
 #, python-format
 msgid "These interviews end after the call's interview/evaluation deadline (%(deadline)s), so their evaluators could not submit them: %(names)s. Schedule them earlier or move the deadline."
 msgstr "Aquestes entrevistes acaben després del termini d'entrevistes/avaluació de la convocatòria (%(deadline)s), així que les persones avaluadores no les podrien enviar: %(names)s. Programa-les abans o allarga el termini."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject.py:0
+msgid "While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."
+msgstr "Mentre l'avaluació és oberta, només el professorat de l'assignatura (o un administrador) pot editar les notes."

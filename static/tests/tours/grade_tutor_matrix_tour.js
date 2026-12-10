@@ -28,10 +28,6 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             trigger: ".o_grade_tutor_name:contains('Alpha')",
             content: "First student (sorted by lastname) is shown",
         },
-        {
-            trigger: ".o_grade_tutor_board_hint",
-            content: "Issue #898: no board yet, so no comments: the view says where they will be",
-        },
         editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
         {
             trigger: ".o_grade_autosave:not([data-state='idle'])",

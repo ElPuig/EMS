@@ -60876,8 +60876,8 @@ msgstr "Enviar al tutor el análisis de la evaluación"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_analysis.py:0
-msgid "The evaluation analysis is written by the subject's teachers or the group's tutor, until the evaluation is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."
-msgstr "El análisis de la evaluación lo escriben el profesorado de la asignatura o el tutor del grupo, hasta que la evaluación se finaliza, y no mientras está lista para publicar. En la junta solo lo escribe el tutor. Un administrador siempre puede hacerlo."
+msgid "The evaluation analysis is written by the subject's teachers and, once the evaluation has left open, by the group's tutor, until it is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."
+msgstr "El análisis de la evaluación lo escriben el profesorado de la asignatura y, cuando la evaluación ya no está abierta, el tutor del grupo, hasta que se finaliza y no mientras está lista para publicar. En la junta solo lo escribe el tutor. Un administrador siempre puede hacerlo."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_erasmus_interview_schedule_line
@@ -60993,3 +60993,9 @@ msgstr "La entrevista empieza el %s: se puede enviar a partir de entonces."
 #, python-format
 msgid "These interviews end after the call's interview/evaluation deadline (%(deadline)s), so their evaluators could not submit them: %(names)s. Schedule them earlier or move the deadline."
 msgstr "Estas entrevistas acaban después del plazo de entrevistas/evaluación de la convocatoria (%(deadline)s), así que las personas evaluadoras no podrían enviarlas: %(names)s. Prográmalas antes o amplía el plazo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject.py:0
+msgid "While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."
+msgstr "Mientras la evaluación está abierta, solo el profesorado de la asignatura (o un administrador) puede editar las notas."

@@ -42,8 +42,11 @@ class EmsMinute(models.Model):
     @api.model
     def ems_board_session_data(self, group_id, grade_round):
         """What the tutors' view needs to offer the board's steps: the evaluation's minute, or False
-        while it has none or the user cannot read it."""
+        while it has none, is open (a reopened one keeps its minute, issue #973) or the user cannot
+        read it."""
         sessions = self.env["ems.grade_subject"].sudo().search([("group_id", "=", group_id), ("round", "=", grade_round)])
+        if "open" in sessions.mapped("state"):
+            return False
         minute = self.search([("id", "in", sessions._ems_board_minutes().ids)], limit=1, order="id desc")
         return minute._ems_board_step_data() if minute else False
 

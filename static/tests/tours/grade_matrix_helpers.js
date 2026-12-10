@@ -75,8 +75,8 @@ export function clickGradeMatrixCell(selector) {
 }
 
 // Issue #958: the grades have one entry, a line per evaluation (group and round). The steps that open
-// one subject's session form from it: the evaluation, then (where the students' view is the default,
-// from the board on) the "By subject" tab, then the subject in the pager. A null round takes any.
+// one subject's session form from it: the open evaluation, then the subject in the pager. A null round
+// takes any.
 // The rows are told apart by the round's name, which for the second sitting (round "4") is translated.
 function roundLabels(round) {
     const names = round === "4" ? ["Second sitting", "Segona", "Segunda"] : round ? [round] : [];
@@ -95,11 +95,7 @@ export function openEvaluationSubject(group, subject, round = "1") {
             content: "The evaluation screen loaded",
             run: async (helpers) => {
                 for (let i = 0; i < 50; i++) {
-                    const tab = helpers.anchor.querySelector(".o_grade_evaluation_tab_subjects");
                     const select = helpers.anchor.querySelector(".o_grade_evaluation_subject_select");
-                    if (tab && !select) {
-                        tab.click();
-                    }
                     if (select) {
                         const option = [...select.options].find((o) => o.textContent.includes(subject));
                         if (option && select.value !== option.value) {
@@ -120,8 +116,8 @@ export function openEvaluationSubject(group, subject, round = "1") {
     ];
 }
 
-// The first (or the named group's) evaluation of the list, whatever its subjects: the students' view of
-// the tutors, or the subjects' one while it is open.
+// The first (or the named group's) evaluation of the list: the subjects' view while it is open, the
+// students' one from the board on.
 export function openEvaluation(group = "") {
     return {
         trigger: group ? `.o_data_row:contains('${group}') td[name='group_id']` : ".o_data_row td[name='group_id']",

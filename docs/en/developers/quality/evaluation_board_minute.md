@@ -247,7 +247,7 @@ stateDiagram-v2
     ready --> board: back to the meeting, no email
 ```
 
-**Header** (`BoardStepper`, the same on both screens, shown once the evaluation has a minute):
+**Header** (`BoardStepper`, the same on both screens, shown once the evaluation has a minute and is no longer open: `ems_board_session_data` returns False while any subject is, so a reopened evaluation keeps its minute but offers no steps):
 
 | Control | Shown to | Does |
 |---|---|---|

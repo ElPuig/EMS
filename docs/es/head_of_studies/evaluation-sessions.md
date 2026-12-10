@@ -86,7 +86,7 @@ Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por
 
 | Estado | Qué significa |
 |--------|---------------|
-| **Abierta** | El profesorado de cada materia y el tutor ponen las notas. |
+| **Abierta** | El profesorado de cada materia pone las notas. El tutor solo consulta las que no imparte. |
 | **Junta de evaluación** | Solo el tutor, sus jefes ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)) y la administración pueden modificar las notas. Pasar las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
 | **Lista para publicar** | El profesorado y el tutor ya no pueden cambiar nada: ni notas, ni comentarios, ni el análisis, ni el comentario del tutor para las familias. El jefe de estudios, la dirección y la administración pueden corregir las notas antes de publicar. El alumnado todavía no las ve. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |

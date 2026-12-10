@@ -22,9 +22,10 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 10. [Notes orientatives](#notes-orientatives)
 11. [Desar les notes](#desar-les-notes)
 12. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
-13. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
-14. [Estats de l'avaluació](#estats-de-lavaluació)
-15. [Com es calcula la nota](#com-es-calcula-la-nota)
+13. [Treballar amb un full de càlcul](#treballar-amb-un-full-de-càlcul)
+14. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
+15. [Estats de l'avaluació](#estats-de-lavaluació)
+16. [Com es calcula la nota](#com-es-calcula-la-nota)
 
 ---
 
@@ -209,6 +210,41 @@ Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n
 L'escrius tu fins que el grup passa a la junta. **A la junta només l'escriu el tutor**: si no l'has acabada, envia-li els textos; al teu resum diari tindràs la tasca **Enviar al tutor l'anàlisi de l'avaluació** fins que estigui completa. Mentre l'avaluació està a punt per publicar no es pot escriure, i un cop publicada la pots tornar a completar fins que es finalitzi.
 
 Sense ella el grup no passa a la junta (llevat que el cap d'estudis ho forci), el tutor no pot enviar l'acta a aprovar i l'avaluació no es pot finalitzar.
+
+---
+
+## Treballar amb un full de càlcul
+
+Pots posar les notes, els comentaris i l'anàlisi de l'avaluació en un full de càlcul (Excel o LibreOffice) i pujar-lo després a EMS. Ho trobes al desplegable **Accions** de la sessió d'avaluació, mentre hi pots posar notes:
+
+![El desplegable Accions amb Descarregar plantilla i Pujar notes](../../assets/teachers/teachers-12-full-de-calcul-accions.png)
+
+### Descarregar la plantilla
+
+**Accions → Descarregar plantilla** baixa un fitxer `.xlsx` amb el que ara hi ha a EMS:
+
+- Una fila per alumne amb **IDALU**, **Cognoms**, **Nom** i **Correu electrònic**.
+- Una columna per RA, en el mateix ordre que la graella; **Empresa**, si la programació hi dona pes; i **Comentaris**.
+- Les cel·les grises són RA aprovats en una avaluació anterior: no es poden canviar i en pujar el fitxer s'ignoren.
+- Sota l'alumnat, l'**Anàlisi de l'avaluació (obligatòria)**: una fila per apartat, amb el text a la dreta. Si en aquest estat de l'avaluació no la pots escriure, les cel·les surten grises.
+
+### Omplir-la
+
+- A cada cel·la de RA o d'Empresa escriu un nombre del 0 al 10; els decimals s'arrodoneixen com a la graella (6,49 és un 6 i 6,5 un 7). Per a la pèrdua del dret a l'avaluació contínua escriu **P** (no a la segona convocatòria ni a Empresa).
+- Que una nota sigui orientativa es marca a la graella, a la columna del RA: al full no s'escriu (**6\*** no és una nota vàlida).
+- Una cel·la buida no canvia res.
+- Pots ordenar les files i afegir-hi files i columnes teves (per exemple, una llista on també hi ha l'alumnat que repeteix el mòdul). Només es llegeixen l'alumnat i les columnes d'aquesta sessió d'avaluació; la resta s'ignora.
+- Cada alumne es busca per l'**IDALU** o, si és buit o no coincideix amb ningú de la sessió, pel **Correu electrònic**. Les columnes del nom són només de referència. Les capçaleres IDALU i Correu electrònic tenen una nota que ho recorda.
+
+### Pujar-la
+
+1. **Accions → Pujar notes**, tria el fitxer i fes clic a **Continuar**.
+2. Revisa el resum: quantes notes, comentaris i apartats de l'anàlisi canviaran, quantes cel·les i files s'ignoren, i la llista de les que no s'importen i per què.
+3. Fes clic a **Importa**. La graella mostra les notes noves.
+
+![La confirmació de la importació, amb el resum i les cel·les que no s'importen](../../assets/teachers/teachers-13-full-de-calcul-confirmacio.png)
+
+**Importa** només surt si el fitxer canvia alguna cosa. Un fitxer descarregat d'una altra sessió d'avaluació no s'accepta: descarrega la plantilla de la sessió on el vols pujar.
 
 ---
 

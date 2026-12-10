@@ -1503,6 +1503,56 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture(form_url, '.o_form_view', 'teachers-09-analisi.png',
                       login='doc_shot_teacher', wait_for="div[name='ems_analysis'] textarea")
 
+    def test_capture_grade_spreadsheet(self):
+        """Issue #961: the two entries of the Actions dropdown, and the confirmation of an upload."""
+        import base64
+        import io
+        import openpyxl
+        fixture = self._grading_fixture()
+        second_round = fixture['second_round']
+        form_url = self._session_form_url(fixture['sessions']) % second_round.id
+        toggle = '.o_form_view .o_form_statusbar .o_ems_actions_toggle'
+        self._capture(
+            form_url, '#ems-clip', 'teachers-12-full-de-calcul-accions.png', login='doc_shot_teacher',
+            wait_for='.o_grade_matrix tbody tr',
+            run=["document.querySelector(%s).click();" % json.dumps(toggle),
+                 self._union_clip_js(['.o_form_statusbar', '.o_ems_actions_menu'])],
+            wait_after=['.o_ems_actions_menu', '#ems-clip'], beyond_viewport=False)
+        # A filled-in file: RA3 and RA4 graded (one with decimals, one out of range), a comment,
+        # and a student of another list, so the summary shows every kind of line.
+        session = second_round.with_user(self.teacher_user)
+        session.action_download_grade_template()
+        wizard = self.env['ems.grade_spreadsheet_wizard'].search(
+            [('grade_subject_id', '=', second_round.id)], order='id desc', limit=1)
+        workbook = openpyxl.load_workbook(io.BytesIO(base64.b64decode(wizard.file)))
+        sheet = workbook.worksheets[0]
+        header = [cell.value for cell in sheet[1]]
+        for row, values in enumerate(((None, 6.5), (5, 7), (None, 11), (None, 8), (6, 4), (7, 9)), start=2):
+            for acronym, value in zip(('RA3', 'RA4'), values):
+                if value is not None:
+                    sheet.cell(row, header.index(acronym) + 1).value = value
+        sheet.cell(2, header.index('Comentaris') + 1).value = 'Ha millorat molt aquest trimestre.'
+        # Row 8 is the blank row before the analysis: a student of another list there.
+        sheet.cell(8, 1).value, sheet.cell(8, 2).value = '99999999999', 'Alumne Repetidor'
+        sheet.cell(8, header.index('RA4') + 1).value = 7
+        buffer = io.BytesIO()
+        workbook.save(buffer)
+        upload = ("(function () { var bytes = Uint8Array.from(atob(%s), function (c) { return c.charCodeAt(0); });"
+                  " var transfer = new DataTransfer(); transfer.items.add(new File([bytes], 'BD 2a.xlsx'));"
+                  " var input = document.querySelector(\".modal .o_field_widget[name='file'] .o_input_file\");"
+                  " input.files = transfer.files; input.dispatchEvent(new Event('change', {bubbles: true})); })();"
+                  % json.dumps(base64.b64encode(buffer.getvalue()).decode()))
+        self._capture(
+            form_url, '.modal-content', 'teachers-13-full-de-calcul-confirmacio.png', login='doc_shot_teacher',
+            wait_for='.o_grade_matrix tbody tr',
+            run=["document.querySelector(%s).click();" % json.dumps(toggle),
+                 "document.querySelector(\".o_ems_actions_menu button[name='action_upload_grades']\").click();",
+                 upload,
+                 "document.querySelector(\".modal footer button[name='action_check']\").click();"],
+            wait_after=['.o_ems_actions_menu', ".modal .o_field_widget[name='file']",
+                        ".modal .o_field_widget[name='file'] input.o_input",
+                        ".modal .o_field_widget[name='summary']"])
+
     def test_capture_pdac_and_second_sitting(self):
         """Issue #934: a loss of the right to continuous assessment in the grid, and a second sitting
         with outcomes not sat."""

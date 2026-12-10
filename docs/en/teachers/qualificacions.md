@@ -22,9 +22,10 @@ This guide explains how teachers record and review the grades for their subjects
 10. [Orientative grades](#orientative-grades)
 11. [Saving the grades](#saving-the-grades)
 12. [The evaluation analysis](#the-evaluation-analysis)
-13. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
-14. [Evaluation states](#evaluation-states)
-15. [How the grade is computed](#how-the-grade-is-computed)
+13. [Working with a spreadsheet](#working-with-a-spreadsheet)
+14. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
+15. [Evaluation states](#evaluation-states)
+16. [How the grade is computed](#how-the-grade-is-computed)
 
 ---
 
@@ -209,6 +210,41 @@ While any part is missing, a **red banner** above the grid says how many you hav
 You write it until the group moves to the board. **In the board only the tutor writes it**: if you have not finished it, send them your texts; your daily summary keeps the task **Send the evaluation analysis to the tutor** until it is complete. It cannot be written while the evaluation is ready to publish, and once published you can complete it again until it is finalised.
 
 Without it the group does not move to the board (unless the Head of Studies forces it), the tutor cannot send the minute for approval and the evaluation cannot be finalised.
+
+---
+
+## Working with a spreadsheet
+
+You can put the grades, the comments and the evaluation analysis in a spreadsheet (Excel or LibreOffice) and upload it to EMS afterwards. You find it in the grade session's **Actions** dropdown, while you can enter grades:
+
+![The Actions dropdown with Download template and Upload grades](../../assets/teachers/teachers-12-full-de-calcul-accions.png)
+
+### Downloading the template
+
+**Actions → Download template** downloads an `.xlsx` file with what EMS holds now:
+
+- One row per student with **IDALU**, **Last name**, **First name** and **Email**.
+- One column per learning outcome, in the grid's order; **External**, when the planning gives the work placement a weight; and **Comments**.
+- Grey cells are outcomes passed in an earlier evaluation: they cannot be changed and are ignored on upload.
+- Under the students, the **Evaluation analysis (mandatory)**: one row per section, with the text on the right. When you cannot write it in the evaluation's current state, its cells are grey.
+
+### Filling it in
+
+- In each outcome or External cell type a number from 0 to 10; decimals are rounded as in the grid (6.49 is a 6 and 6.5 a 7). For the loss of the right to continuous assessment type **P** (not in the second sitting, nor in External).
+- Whether a grade is orientative is marked in the grid, on the outcome's column: it is not typed in the sheet (**6\*** is not a valid grade).
+- An empty cell changes nothing.
+- You can sort the rows and add rows and columns of your own (for instance, a list that also has the students repeating the module). Only this grade session's students and columns are read; the rest is ignored.
+- Each student is found by the **IDALU** or, when it is empty or matches no one of the session, by the **Email**. The name columns are for reference only. The IDALU and Email headers carry a note saying so.
+
+### Uploading it
+
+1. **Actions → Upload grades**, choose the file and click **Continue**.
+2. Check the summary: how many grades, comments and analysis sections will change, how many cells and rows are ignored, and the list of those that are not imported and why.
+3. Click **Import**. The grid shows the new grades.
+
+![The import confirmation, with the summary and the cells that are not imported](../../assets/teachers/teachers-13-full-de-calcul-confirmacio.png)
+
+**Import** only appears when the file changes something. A file downloaded from another grade session is refused: download the template of the session you want to upload it to.
 
 ---
 

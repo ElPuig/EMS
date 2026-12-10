@@ -60741,3 +60741,26 @@ msgstr "No lista para pasar a junta"
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation__board_readiness
 msgid "While the evaluation is open: every subject has its grades and its analysis."
 msgstr "Mientras la evaluación está abierta: todas las asignaturas tienen las notas y el análisis."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__board_missing
+msgid "Subjects to check"
+msgstr "Asignaturas por revisar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "grades"
+msgstr "notas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "analysis"
+msgstr "análisis"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "To check:"
+msgstr "Hay que revisar:"

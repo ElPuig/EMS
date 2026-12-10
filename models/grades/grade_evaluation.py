@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 
-from odoo import api, fields, models
+from odoo import api, fields, models, _
 
 from ..shared import base
 from .grade_subject import grade_round_selection, grade_state_selection
@@ -33,6 +33,7 @@ class EmsGradeEvaluation(models.Model):
     board_readiness = fields.Selection(string="Ready for the board", selection=[("yes", "Yes"), ("no", "No")],
                                        compute="_compute_board_readiness", search="_search_board_readiness",
                                        help="While the evaluation is open: every subject has its grades and its analysis.")
+    board_missing = fields.Text(string="Subjects to check", compute="_compute_board_readiness")
 
     @api.depends("group_id.name", "round")
     @api.depends_context("lang")
@@ -52,13 +53,19 @@ class EmsGradeEvaluation(models.Model):
     def _compute_board_readiness(self):
         # The whole group's, whoever looks (sudo). Empty once past open, and without subjects of its own.
         pending = self.sudo().filtered(lambda evaluation: evaluation.state == "open" and evaluation.grade_subject_ids)
-        ready = pending.grade_subject_ids._ems_ready_for_board()
+        graded = pending.grade_subject_ids._ems_with_board_grades()
         for evaluation in self:
             subjects = evaluation.sudo().grade_subject_ids
             if evaluation.state != "open" or not subjects:
-                evaluation.board_readiness = False
-            else:
-                evaluation.board_readiness = "yes" if not subjects - ready else "no"
+                evaluation.board_readiness = evaluation.board_missing = False
+                continue
+            missing = []
+            for subject in subjects.sorted(lambda subject: subject.subject_id.display_name):
+                reasons = ([_("grades")] if subject not in graded else []) + ([_("analysis")] if subject.analysis_pending else [])
+                if reasons:
+                    missing.append(f"{subject.subject_id.display_name} ({', '.join(reasons)})")
+            evaluation.board_readiness = "no" if missing else "yes"
+            evaluation.board_missing = "\n".join([_("To check:")] + missing) if missing else False
 
     def _search_board_readiness(self, operator, value):
         values = value if isinstance(value, (list, tuple)) else [value]

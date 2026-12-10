@@ -560,8 +560,10 @@ class TestGradeSubject(TransactionCase):
         self.assertEqual(self._readiness(session), 'no')
         write_grade_analysis(session)
         self.assertEqual(self._readiness(session), 'no')  # no grade yet
+        self.assertIn(self.subject.display_name, session.evaluation_id.board_missing)
         session.grade_outcome_line_ids[0].write({'score': 6, 'is_scored': True})
         self.assertEqual(self._readiness(session), 'yes')  # one grade is enough in the 1st round
+        self.assertFalse(session.evaluation_id.board_missing)
         self.assertIn(session.evaluation_id, self.env['ems.grade_evaluation'].search([('board_readiness', '=', 'yes')]))
         session.state = 'board'
         self.assertFalse(self._readiness(session))

@@ -404,10 +404,15 @@ class EmsGradeSubject(models.Model):
 
     def _ems_ready_for_board(self):
         """Those of these subjects with nothing left to do before the board (issue #958): the analysis
-        written, and the grades entered. How many grades depends on the round: in the 1st and 2nd one
-        entered or changed is enough (a student may be missing for good reasons); in the 3rd every
-        outcome of every student not convalidated; in the second sitting none, since nobody may sit."""
-        subjects = self.filtered(lambda subject: not subject.analysis_pending)
+        written, and the grades entered."""
+        return self._ems_with_board_grades().filtered(lambda subject: not subject.analysis_pending)
+
+    def _ems_with_board_grades(self):
+        """Those of these subjects with the grades the board asks for. How many depends on the round:
+        in the 1st and 2nd one entered or changed is enough (a student may be missing for good
+        reasons); in the 3rd every outcome of every student not convalidated; in the second sitting
+        none, since nobody may sit."""
+        subjects = self
         by_round = subjects.grouped("round")
         ready = by_round.get(SECOND_SITTING, self.browse())
         OutcomeLine, SubjectLine = self.env["ems.grade_outcome_line"], self.env["ems.grade_subject_line"]

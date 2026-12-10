@@ -8,6 +8,10 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_open_subjects", {
     url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         {
+            trigger: ".o_data_row .o_ems_readiness.text-bg-danger[title*='Alpha Subject']",
+            content: "Not ready for the board, and which subjects to check on hover",
+        },
+        {
             trigger: ".o_data_row",
             content: "One line for the group's evaluation, however many subjects the teacher gives it",
             run() {

@@ -13,8 +13,7 @@
                     <field name="round"/>
                     <field name="state" widget="badge" decoration-success="state == 'open'" decoration-warning="state == 'board'"
                            decoration-primary="state == 'ready'" decoration-info="state == 'published'" decoration-muted="state == 'final'"/>
-                    <field name="board_readiness" widget="badge" decoration-success="board_readiness == 'yes'"
-                           decoration-warning="board_readiness == 'no'" optional="show"/>
+                    <field name="board_readiness" widget="ems_readiness_badge" optional="show"/>
                     <field name="claim_date_from" optional="hide"/>
                     <field name="claim_date_to" optional="hide"/>
                 </list>

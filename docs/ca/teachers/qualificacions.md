@@ -22,25 +22,26 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 10. [Notes orientatives](#notes-orientatives)
 11. [Desar les notes](#desar-les-notes)
 12. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
-13. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
-14. [Estats de l'avaluació](#estats-de-lavaluació)
-15. [Com es calcula la nota](#com-es-calcula-la-nota)
+13. [Treballar amb un full de càlcul](#treballar-amb-un-full-de-càlcul)
+14. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
+15. [Estats de l'avaluació](#estats-de-lavaluació)
+16. [Com es calcula la nota](#com-es-calcula-la-nota)
 
 ---
 
 ## Accés
 
-**Planificació i qualificació → Qualificacions → Avaluació**
+**Planificació i qualificació → Avaluacions → Llistat d'avaluacions**
 
 ---
 
 ## Trobar la teva sessió d'avaluació
 
-**Planificació i qualificació → Qualificacions → Avaluació** és una llista amb **una línia per grup i avaluació**, agrupada per avaluació. Pots buscar un grup, filtrar per estat, veure només **Els meus grups** (els que tutoritzes) o agrupar per estudi o estat. La columna **Llesta per passar a junta** diu, mentre l'avaluació és oberta, si totes les assignatures tenen notes i anàlisi; en passar el ratolí per un **No** es veu quines cal revisar.
+**Planificació i qualificació → Avaluacions → Llistat d'avaluacions** és una llista amb **una línia per grup i avaluació**, agrupada per avaluació. Pots buscar un grup, filtrar per estat, veure només **Els meus grups** (els que tutoritzes) o agrupar per estudi o estat. La columna **Llesta per passar a junta** diu, mentre l'avaluació és oberta, si totes les assignatures tenen notes i anàlisi; en passar el ratolí per un **No** es veu quines cal revisar.
 
 Fes clic a la línia del teu grup. La pantalla depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)):
 
-- **Oberta:** els teus mòduls d'aquell grup, **un per un**, amb les fletxes **◀ ▶** o la llista de dalt.
+- **Oberta:** els teus mòduls d'aquell grup, **un per un**, amb les fletxes **◀ ▶** o la llista de dalt. El tutor del grup (i qui és per sobre seu) hi té també només els mòduls que imparteix i, a més, la pestanya **Per estudiant** amb totes les notes dels seus alumnes, només per consultar; si no n'imparteix cap, veu directament aquesta vista.
 - **Junta i següents:** l'**alumnat del grup un per un**, amb tots els seus mòduls, com el veu el tutor, en **només lectura** (tret que el teu rol pugui editar en aquell estat).
 
 A la barra de dalt hi ha sempre **← Avaluacions**, el grup, en quin estat és l'avaluació i, a partir de la junta, **Obre l'acta**. Cada avaluació té la seva adreça: pots recarregar la pàgina o desar-la als preferits.
@@ -212,6 +213,41 @@ Sense ella el grup no passa a la junta (llevat que el cap d'estudis ho forci), e
 
 ---
 
+## Treballar amb un full de càlcul
+
+Pots posar les notes, els comentaris i l'anàlisi de l'avaluació en un full de càlcul (Excel o LibreOffice) i pujar-lo després a EMS. Ho trobes al desplegable **Accions** de la barra de dalt de la pantalla d'avaluació, per al mòdul que tens a la vista, mentre hi pots posar notes:
+
+![El desplegable Accions amb Descarregar plantilla i Pujar notes](../../assets/teachers/teachers-12-full-de-calcul-accions.png)
+
+### Descarregar la plantilla
+
+**Accions → Descarregar plantilla** baixa un fitxer `.xlsx` amb el que ara hi ha a EMS:
+
+- Una fila per alumne amb **IDALU**, **Cognoms**, **Nom** i **Correu electrònic**.
+- Una columna per RA, en el mateix ordre que la graella; **Empresa**, si la programació hi dona pes; i **Comentaris**.
+- Les cel·les grises són RA aprovats en una avaluació anterior: no es poden canviar i en pujar el fitxer s'ignoren.
+- Sota l'alumnat, l'**Anàlisi de l'avaluació (obligatòria)**: una fila per apartat, amb el text a la dreta. Si en aquest estat de l'avaluació no la pots escriure, les cel·les surten grises.
+
+### Omplir-la
+
+- A cada cel·la de RA o d'Empresa escriu un nombre del 0 al 10; els decimals s'arrodoneixen com a la graella (6,49 és un 6 i 6,5 un 7). Per a la pèrdua del dret a l'avaluació contínua escriu **P** (no a la segona convocatòria ni a Empresa).
+- Que una nota sigui orientativa es marca a la graella, a la columna del RA: al full no s'escriu (**6\*** no és una nota vàlida).
+- Una cel·la buida no canvia res.
+- Pots ordenar les files i afegir-hi files i columnes teves (per exemple, una llista on també hi ha l'alumnat que repeteix el mòdul). Només es llegeixen l'alumnat i les columnes d'aquesta sessió d'avaluació; la resta s'ignora.
+- Cada alumne es busca per l'**IDALU** o, si és buit o no coincideix amb ningú de la sessió, pel **Correu electrònic**. Les columnes del nom són només de referència. Les capçaleres IDALU i Correu electrònic tenen una nota que ho recorda.
+
+### Pujar-la
+
+1. **Accions → Pujar notes**, tria el fitxer i fes clic a **Continuar**.
+2. Revisa el resum: quantes notes, comentaris i apartats de l'anàlisi canviaran, quantes cel·les i files s'ignoren, i la llista de les que no s'importen i per què.
+3. Fes clic a **Importa**. La graella mostra les notes noves.
+
+![La confirmació de la importació, amb el resum i les cel·les que no s'importen](../../assets/teachers/teachers-13-full-de-calcul-confirmacio.png)
+
+**Importa** només surt si el fitxer canvia alguna cosa. Un fitxer descarregat d'una altra sessió d'avaluació no s'accepta: descarrega la plantilla de la sessió on el vols pujar.
+
+---
+
 ## Quan la matèria la fa més d'una persona
 
 Tot el professorat que imparteix la matèria al grup comparteix **la mateixa sessió**: hi pot posar notes i comentaris, escriure l'anàlisi (una de sola) i respondre les reclamacions. La columna i el camp **Professors** diuen qui són.
@@ -222,23 +258,23 @@ Si una altra persona canvia una nota, un comentari o un text mentre tu el tenies
 
 ## Estats de l'avaluació
 
-Cada sessió d'avaluació té un **estat** que determina qui la pot editar:
+Cada avaluació (un grup i una convocatòria) té un **estat** que determina qui la pot editar:
 
 | Estat | Qui pot editar |
 |-------|----------------|
-| **Oberta** | El professorat de la matèria i el tutor del grup poden introduir i modificar notes. |
-| **Junta d'avaluació** | Només el **tutor** (i l'administració) pot editar; el professorat veu la vista per alumnes, només de lectura. |
+| **Oberta** | Només el professorat de la matèria introdueix i modifica notes. El tutor les consulta totes, però només edita les de les matèries que imparteix. |
+| **Junta d'avaluació** | Només el **tutor** (i l'administració) pot editar, el tutor a partir que inicia la sessió de la junta; el professorat veu la vista per alumnes, només de lectura. |
 | **A punt per publicar** | Ni el professorat ni el tutor poden canviar res (notes, comentaris o anàlisi); només el cap d'estudis, la direcció i l'administració corregeixen notes. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot editar l'**administració**. |
 | **Finalitzada** | Només l'**administració**. |
 
-El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest alumne en una sessió d'un altre grup (per exemple, un mòdul de 1r d'un alumne de 2n) mentre està oberta o en junta.
+El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest alumne en una sessió d'un altre grup (per exemple, un mòdul de 1r d'un alumne de 2n), un cop l'avaluació del seu grup és a la junta.
 
 L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió, veuràs les notes, però no les podràs modificar.
 
 **Qui pot consultar la junta.** A partir de la junta, tot el professorat del grup veu la vista per alumnes amb el que s'escriu per a l'acta, i la pot obrir. Orientació i coordinació de convivència veuen les avaluacions de tots els grups. En tots dos casos, només de lectura. Qui no té cap relació amb un grup no en veu les avaluacions.
 
-![Estat de la sessió d'avaluació a la capçalera](../../assets/teachers/teachers-07-estat.png)
+![L'estat de l'avaluació a la barra de dalt](../../assets/teachers/teachers-07-estat.png)
 
 ---
 

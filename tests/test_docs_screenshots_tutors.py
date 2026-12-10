@@ -23,7 +23,7 @@ from odoo.addons.ems.models.shared.attendance_mixin import EMS_BYPASS_TEMPLATE_L
 
 from .common import (
     DocsScreenshotMixin, create_level_study_group, create_role_employee, create_role_user,
-    draw_invented_student_photo, mock_outgoing_email, next_student_id, open_yearly_period, write_grade_analysis,
+    draw_invented_student_photo, mock_outgoing_email, next_student_id, open_yearly_period, write_grade_analysis, start_board
 )
 from .test_contact_data_request import valid_dni
 
@@ -505,6 +505,10 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]', max_height=360,
             marks=[(section, '1', 'right')],
         )
+        # The tutor edits in it from the board on (issue #973).
+        write_grade_analysis(sessions)
+        sessions.sudo().write({'state': 'board'})
+        start_board(sessions)
         self._capture(
             '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-02.png',
             login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
@@ -512,6 +516,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             marks=[('.o_grade_evaluation_title', '1', 'left'),
                    ('.o_grade_tutor_count', '2', 'right'),
                    ('.o_grade_tutor_navbtn:last-of-type', '3', 'left')],
+            max_height=420,
         )
         edit = ("(function () { var cell = document.querySelectorAll("
                 "'.o_grade_tutor_scroll tbody tr:first-child td.o_grade_matrix_cell')[2];"
@@ -522,6 +527,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             run=[open_row, edit], wait_after=['.o_grade_tutor_scroll tbody tr', 'input.o_grade_matrix_input'],
             marks=[('input.o_grade_matrix_input', '1', 'right')],
         )
+        sessions.sudo().write({'state': 'open'})
 
         # --- Work placement evaluation (EM) ---
         em_url = '/odoo/action-ems.action_em_grading_wizard'
@@ -560,6 +566,13 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         write_grade_analysis(sessions)
         sessions.sudo().write({'round': '2'})
         sessions.sudo().write({'state': 'board'})
+        # Before the session starts: its button, and everything read only.
+        self._capture(
+            '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-05a.png',
+            login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
+            click='.o_data_row td[name=group_id]', wait_after='.o_ems_board_readonly', max_height=260,
+        )
+        start_board(sessions)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '2')])
         minute.board_student_ids.write({
             'decision': 'repeat_risk',
@@ -578,8 +591,6 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         )
 
         # --- The steps of the board (issue #949): the session being held, by student and group ---
-        tutor = minute.redactor_employee_id.user_id
-        minute.with_user(tutor).action_board_start_session()
         self._capture(
             '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-05.png',
             login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
@@ -595,6 +606,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         sessions.sudo().write({'state': 'open'})
         sessions.sudo().write({'round': '3'})
         sessions.sudo().write({'state': 'board'})
+        start_board(sessions)
         self.env['ems.minute'].search(
             [('group_id', '=', self.group.id), ('grade_round', '=', '3')]).board_student_ids.write({'decision': 'repeat'})
         self._capture(

@@ -37,7 +37,7 @@ The Head of Studies of the student's tutor's chain and an administrator answer e
 `ems.grade_claim.denial_reason` inherits `ems.reason.catalog` (sequence, active) and adds
 `requires_details` ("Others" asks for a text), as the student walkout's rejection reasons. Seeded in
 `data/main/ems.grade_claim.denial_reason.xml` with `noupdate`: the Head of Studies edits and reorders
-them in **Grades > Evaluation management > Claim denial reasons**.
+them in **Evaluations > Evaluation management > Claim denial reasons**.
 
 ## Filing (portal)
 
@@ -66,7 +66,7 @@ shared with the non-official PDF (`ems.report_student_grades`), which prints eve
 
 ## Answering (backend)
 
-**Grades > Grade claims** (pending by default). The form's Actions dropdown offers **Accept** and
+**Evaluations > Grade claims** (pending by default). The form's Actions dropdown offers **Accept** and
 **Deny** (`action_accept`/`action_deny`), which open `ems.grade_claim.answer_wizard`; the methods
 `ems_accept()`/`ems_deny()` check `_ems_check_can_answer()` (the session is still published, the
 claim pending, and the user answers it):

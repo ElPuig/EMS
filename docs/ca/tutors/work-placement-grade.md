@@ -12,7 +12,7 @@ La nota que poseu s'aplica a **tots els mòduls d'aquell estudiant que tinguin p
 
 ## On es troba
 
-**Planificació i qualificacions → Qualificacions → Avaluació estada a l'empresa (EM)**.
+**Planificació i qualificacions → Avaluacions → Avaluació estada a l'empresa (EM)**.
 
 ![El menú d'avaluació de l'estada a l'empresa](../../assets/tutors/Posar-Nota-EM-01.png)
 
@@ -61,7 +61,7 @@ I a l'inrevés: amb algun RA suspès, la nota final del mòdul ja és definitiva
 
 La secretaria i l'administració fan servir aquesta mateixa pantalla, sense restricció de grup. És la via per qualificar les estades que encara queden pendents de cursos anteriors, també les que cal repetir perquè es van suspendre.
 
-Per localitzar-les: **Planificació i qualificacions → Qualificacions → Històric acadèmic**, filtre **Estada pendent**. Cada línia és un mòdul d'un curs passat amb l'estada per fer o per repetir — exactament les caselles que la matriu ofereix sota una capçalera de **Curs anterior**, i en completa la nota final amb els pesos congelats al registre de l'històric.
+Per localitzar-les: **Planificació i qualificacions → Avaluacions → Històric acadèmic**, filtre **Estada pendent**. Cada línia és un mòdul d'un curs passat amb l'estada per fer o per repetir — exactament les caselles que la matriu ofereix sota una capçalera de **Curs anterior**, i en completa la nota final amb els pesos congelats al registre de l'històric.
 
 ---
 

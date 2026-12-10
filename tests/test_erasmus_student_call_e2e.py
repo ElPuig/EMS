@@ -9,21 +9,21 @@ from .test_erasmus import PDF
 from .test_erasmus_scoring import score_interview
 
 # Per student: (record grade, interview general/english per criterion, language level, fewer
-# opportunities, first mobility). Interviews are 0-5 per criterion: 4 general (max 20), 3 English
-# (max 15). Totals: A = grade x 4, B = 4g + 3e, C/D/E as in art. 12.
+# opportunities, first mobility). Interviews score 0, 1, 3 or 5 per criterion: 4 general (max 20),
+# 3 English (max 15). Totals: A = grade x 4, B = 4g + 3e, C/D/E as in art. 12.
 GM = {
     'gm_best': (9.0, 5, 5, 'b2', 'no', 'yes'),       # 36 + 35 + 5 + 0 + 5 = 81
-    'gm_second': (8.0, 4, 4, 'b1', 'no', 'yes'),     # 32 + 28 + 2.5 + 5 = 67.5
-    'gm_reserve_1': (7.0, 4, 3, 'none', 'no', 'yes'),  # 28 + 25 + 5 = 58
-    'gm_reserve_2': (6.0, 4, 3, 'none', 'no', 'yes'),  # 24 + 25 + 5 = 54
-    'gm_low': (3.0, 2, 1, 'none', 'no', 'no'),       # 12 + 11 = 23 < 50
+    'gm_second': (8.0, 5, 3, 'b1', 'no', 'yes'),     # 32 + 29 + 2.5 + 5 = 68.5
+    'gm_reserve_1': (7.0, 5, 3, 'none', 'no', 'yes'),  # 28 + 29 + 5 = 62
+    'gm_reserve_2': (6.0, 5, 3, 'none', 'no', 'yes'),  # 24 + 29 + 5 = 58
+    'gm_low': (3.0, 1, 1, 'none', 'no', 'no'),       # 12 + 7 = 19 < 50
 }
 GS = {
-    'gs_tie_1': (8.0, 4, 4, 'b1', 'no', 'yes'),      # 32 + 28 + 2.5 + 5 = 67.5
-    'gs_tie_2': (8.0, 4, 4, 'b1', 'no', 'yes'),      # same: drawn
-    'gs_claim': (8.0, 4, 4, 'none', 'no', 'yes'),    # 32 + 28 + 5 = 65; B2 after the claim: 70
-    'gs_corrected': (6.0, 4, 3, 'none', 'no', 'no'),  # 24 + 25 = 49, + 10 (D accredited below) = 59
-    'gs_single': (7.0, 4, 3, 'b1', 'no', 'no'),      # 28 + 25 + 2.5 = 55.5, one interview
+    'gs_tie_1': (8.0, 5, 3, 'b1', 'no', 'yes'),      # 32 + 29 + 2.5 + 5 = 68.5
+    'gs_tie_2': (8.0, 5, 3, 'b1', 'no', 'yes'),      # same: drawn
+    'gs_claim': (8.0, 5, 3, 'none', 'no', 'yes'),    # 32 + 29 + 5 = 66; B2 after the claim: 71
+    'gs_corrected': (6.0, 3, 3, 'none', 'no', 'no'),  # 24 + 21 = 45, + 10 (D accredited below) = 55
+    'gs_single': (7.0, 5, 3, 'b1', 'no', 'no'),      # 28 + 29 + 2.5 = 59.5, one interview
 }
 
 
@@ -116,7 +116,6 @@ class TestErasmusStudentCallEndToEnd(TransactionCase):
 
     def _review(self, application, valid=True):
         team = application.with_user(self.technician)
-        team.requirements_check = 'met'
         lines = team.document_ids
         if valid:
             lines.filtered('attachment_ids').action_mark_valid()
@@ -223,6 +222,10 @@ class TestErasmusStudentCallEndToEnd(TransactionCase):
         no_show.action_exclude()
         single = self.apps['gs_single'].with_user(self.technician)
         single.single_interview_reason = 'Second evaluator ill'
+        # The interviews take place: none is submitted before it starts (issue #969).
+        for application in self.apps.values():
+            if application.interview_date:
+                application.sudo().interview_date = fields.Datetime.now() - timedelta(hours=1)
         for name, values in {**GM, **GS}.items():
             self._score(self.apps[name], values)
         # gs_corrected declared fewer opportunities and the team accredited it.

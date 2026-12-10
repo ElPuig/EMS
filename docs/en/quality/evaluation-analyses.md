@@ -8,7 +8,7 @@ In each evaluation, teachers write for every subject and group the **results ana
 
 ## Where to read them
 
-**Planning and Grading → Grades → Evaluation analyses**, grouped by course and study. They can also be grouped or searched by subject, group and teacher. They are read-only.
+**Planning and Grading → Evaluations → Evaluation analyses**, grouped by course and study. They can also be grouped or searched by subject, group and teacher. They are read-only.
 
 It holds the analyses of evaluations **from closed courses**: they are kept when the course transition runs. While the course is open, each group has them in its evaluation board minute.
 

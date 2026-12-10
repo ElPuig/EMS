@@ -14,7 +14,7 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
-from .common import DocsScreenshotMixin, create_role_user, mock_outgoing_email
+from .common import DocsScreenshotMixin, create_role_user, mock_outgoing_email, next_student_id
 from .test_erasmus_group_mobility import create_group_mobility_fixtures
 from .test_erasmus_staff import STAFF_PLAN, create_staff_call_fixtures
 from .test_erasmus import PDF
@@ -101,10 +101,10 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
         application = self.env['ems.erasmus.application'].create({
             'call_id': self.call.id, 'partner_id': self.student.id, 'modality_id': self.call.modality_ids.id,
             'fewer_opportunities_check': 'yes', 'first_mobility': 'yes', 'language_level': 'b2', 'state': 'admitted',
-            'requirements_check': 'met', 'scoring_frozen_date': fields.Datetime.now()})
+            'scoring_frozen_date': fields.Datetime.now()})
         self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '.o_form_sheet',
                       'sollicitud-capcalera.png', login=self.TECHNICIAN,
-                      wait_for='.o_field_widget[name=requirements_check]', max_height=420)
+                      wait_for='.o_field_widget[name=score_total]', max_height=420)
 
     def test_capture_mobility_phases(self):
         """Issue #785 (5.5): the mobility's real phases, here during the stay."""
@@ -133,6 +133,25 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
                       'classificacio-convocatoria.png', login=self.TECHNICIAN, wait_for=ranking, click=[ranking],
                       wait_after=['.o_list_renderer .o_data_row'], max_height=220)
 
+    def test_capture_interview_schedule(self):
+        """Issue #966: the interview schedule, its list of applicants with the drag handle."""
+        self.call.state = 'closed'
+        second = self.env['res.partner'].create({
+            'name': 'Pau Exemple', 'contact_type': 'student', 'student_id': next_student_id(),
+            'main_group_id': self.student.main_group_id.id, 'email': 'pau.exemple@example.com'})
+        for partner in (self.student, second):
+            self.env['ems.erasmus.application'].create({
+                'call_id': self.call.id, 'partner_id': partner.id, 'modality_id': self.call.modality_ids.id,
+                'state': 'admitted'})
+        # From the Actions dropdown, or the header itself when it is the only action offered.
+        open_schedule = (
+            "(async () => { const toggle = document.querySelector('.o_ems_actions_toggle');"
+            " if (toggle) { toggle.click(); await new Promise((resolve) => setTimeout(resolve, 500)); }"
+            " document.querySelector('button[name=action_schedule_interviews]').click(); })()")
+        self._capture(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', '.modal-content',
+                      'programar-entrevistes.png', login=self.TECHNICIAN, wait_for='.o_form_statusbar',
+                      run=[open_schedule], wait_after=['.modal .o_row_handle'])
+
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
 class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
@@ -154,7 +173,6 @@ class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
             {'declared_never_staff_mobility': True, 'declared_centre_start_date': '2015-09-01', **STAFF_PLAN},
             {self.id_document.id: [('id.pdf', PDF)]})
         application.action_submit()
-        application.requirements_check = 'met'
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         application.action_admit()
         self.staff_call.action_close()
@@ -189,7 +207,6 @@ class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
                            "competència lingüística."},
             {self.id_document.id: [('id.pdf', PDF)]})
         application.action_submit()
-        application.requirements_check = 'met'
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         application.action_admit()
         self.staff_call.action_close()

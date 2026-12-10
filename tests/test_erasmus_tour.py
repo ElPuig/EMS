@@ -34,10 +34,16 @@ class TestErasmusTour(HttpCase):
         application = self._submitted_application()
         self.start_tour('/odoo/action-ems.action_erasmus_application', 'ems_erasmus_review',
                         login='test_erasmus_team')
-        self.assertEqual(application.requirements_check, 'met')
         document = application.document_ids.filtered('is_required')
         self.assertEqual(document.review_state, 'needs_change', "Sent back after being marked valid")
         self.assertEqual(document.review_comment, 'Upload it in English')
+
+    def test_admit_bulk_tour(self):
+        application = self._submitted_application()
+        application.document_ids.filtered('attachment_ids').action_mark_valid()
+        self.start_tour('/odoo/action-ems.action_erasmus_application', 'ems_erasmus_admit_bulk',
+                        login='test_erasmus_team')
+        self.assertEqual(application.state, 'admitted')
 
     def test_calls_tour(self):
         self.start_tour('/odoo/action-ems.action_erasmus_call', 'ems_erasmus_calls', login='test_erasmus_team')

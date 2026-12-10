@@ -168,13 +168,17 @@ stateDiagram-v2
   for every member of the Erasmus team (`_ems_ask_review`, `call._ems_erasmus_team()`: the
   `ems.group_erasmus` internal users), so it shows in their daily pending-tasks digest; admitting,
   excluding or asking for corrections again marks it done.
-- **Admit** needs the requirements met, every required document *Valid* and, in a students' call,
-  no conduct block (below). A line is never *Valid* without a file (`_ems_has_files()`: one of the
+- **Admit** needs an applicant who still meets the call's requirements (`_ems_still_eligible()`,
+  below), every required document *Valid* and, in a students' call, no conduct block (below). A line is never *Valid* without a file (`_ems_has_files()`: one of the
   participant's, or of the team for a document the team provides), from the button or from the
   list's own field (`write()` in `document_review.py`). Admitting a staff application whose employee
   file has no DNI/NIE nor passport (`_ems_identity_document()`) still admits it, but warns the team
   (sticky notification and a chatter note): only the Secretary fills it in, and the resolution lists
-  cannot be prepared without it. Preparing a resolution with an incomplete score names, per person,
+  cannot be prepared without it. The list's **Admit** (`action_admit_bulk`, a server action bound
+  to the list only, since the form has the button) runs the same checks (`_ems_admit_blocker()`) on
+  every selected application in *submitted*: it admits the ready ones and returns one notification
+  with how many were admitted and each blocker of the rest, instead of failing on the first one;
+  applications in any other state are only counted. Preparing a resolution with an incomplete score names, per person,
   what is missing (`_ems_score_missing()`, by the fields' labels). **Exclude** needs the exclusion reason. It also deletes the
   application's evaluations still to score (interviews, plan ratings) with their to-dos, and, once
   the admission list is published (e.g. not attending the interview), emails the reason
@@ -226,9 +230,14 @@ A document whose own `confidential` field is set (`ems.erasmus.application.docum
 
 ## Admission checks
 
-**Requirements** (enrolled in a modality's level, no previous Erasmus+ internship in this cycle,
-family authorization if minor): recorded by the Erasmus team, with result (*Pending*, *Met*,
-*Not met*), author and date stamped by `write()`.
+**Requirements** are never ticked by hand (issue #974). EMS already enforces them when the
+application is created: only the portal creates one (`_ems_portal_get_or_create`), and only for a
+call in `res.partner._ems_erasmus_calls()` (a student of one of its modalities' levels; in a staff
+call, art. 6: `_ems_staff_can_apply`). Admitting re-checks it (`_ems_still_eligible()`: an active
+partner, a modality for their current level, or the staff rule on the application's employee), so
+whoever left the centre or changed level since is not admitted, and the blocker says why. A
+previous Erasmus+ mobility rules nobody out: it only scores (criterion E, `first_mobility`). A minor
+needs no family authorization to apply.
 
 **Conduct** (students' call, art. 6), never recorded by hand: EMS has no register of
 disciplinary sanctions, only the conduct warnings (`ems.strike`), and the coexistence team reviews
@@ -532,7 +541,10 @@ false: e.g. a student new this course with nothing evaluated yet), the team ente
 previous studies' certificate in `grade_average_certificate` (0-10, SQL check; stamped with who and
 when like the other manual criteria). `grade_average` takes it and A is no longer pending. An
 average found in EMS (at closing or when recomputed) always prevails; 0 means "not entered" and the
-form shows it empty (`ems_blank_zero_float`, below). The call's history writes the averages in the
+form shows it empty (`ems_blank_zero_float`, below), and so does a pending `grade_average` (issue #968:
+no real average is 0). In the Interview tab's list, an interview still to score shows no
+`general_score`/`english_score` (`invisible="state == 'draft'"`, as in the team's Interviews list: a
+submitted 0 is real). The call's history writes the averages in the
 reader's number format (`formatLang`: *8,00* in Catalan).
 
 **Record average (A)** - `_ems_grade_lines()`, every module of the applicant's current cycle
@@ -606,11 +618,15 @@ The Erasmus team sets the interview's date and place on the application (`interv
 internal user). *Send interview call* emails the applicant the date and place
 (`email_template_erasmus_interview_call`), at least 24 hours ahead (art. 11).
 
-Each evaluator scores annex 4's rubric, 0-5 per criterion, all required to submit:
+Each evaluator scores annex 4's rubric, 0 (no answer), 1, 3 or 5 per criterion (`RUBRIC`, issue #970), all
+required to submit. Every interview asks the same questions so the scores compare: the form shows one
+fixed question above each general criterion and the English conversation's three questions once above
+that part (view text, translated for the general ones, English everywhere for the English ones); the
+level descriptors are each field's `help`, the native "?" tooltip:
 
 | Part | Criteria | Field |
 |---|---|---|
-| General (max 20) | motivation, maturity and autonomy, handling difficulties, adaptation and communication | `general_score` |
+| General (max 20) | motivation, maturity and autonomy, handling difficulties, money management (`money_management`) | `general_score` |
 | English (max 15) | comprehension, fluency and interaction, accuracy, vocabulary and pronunciation | `english_score` |
 
 ```mermaid
@@ -884,7 +900,7 @@ what differs:
 | Who sees the call on the portal | A student whose main group's level is in a modality | An internal user with an employee file (`res.partner._ems_erasmus_employee`) |
 | Modality | Computed from the level when applying; required to publish | Not needed to publish (the places may change), but publishing without places warns the team (`action_publish()` returns a notification); required before preparing the provisional resolution; the team assigns each selected person's project and period |
 | Documents | Configured per call; a new call brings the five of art. 8 (`_ems_student_documents`, on create) | Only the optional language certificates (`_ems_staff_documents`, on create and on the `audience` onchange); the plan is written in the form (`PLAN_FIELDS`) |
-| Admission checks | Requirements; a serious conduct record this course is pointed out, the team may exclude | Requirements only |
+| Admission checks | Still a student of one of its levels (automatic); a serious conduct record this course is pointed out, the team may exclude | Still meets art. 6 (automatic) |
 | Scoring | Art. 12 (A-F), A and F frozen at closing | Art. 11 of the staff call (1-5): the panel, what the applicant declares (last mobility, seniority, language) and the merits the team records |
 | Ranking | Per modality | One list for the whole call |
 | Places | Per modality | Issue #772: `project_place_ids` (places per project, the team's planning), offered as one pool (`_ems_places()`, the sum); staff only see the total |
@@ -1509,12 +1525,18 @@ flowchart LR
   optional or not applicable), the files that count (`current_attachment_ids`), the `link_url` of a
   link and, optional, `attachment_ids` (*Every version*).
 - **Interviews**: `ems.erasmus.interview.schedule` (wizard, Actions of the call) gives the admitted
-  applicants consecutive slots, the same place and evaluators, and sends the calls. The evaluators'
+  applicants consecutive slots, in the order of its `line_ids` (`ems.erasmus.interview.schedule.line`,
+  a `sequence` handle: a many2many would read back in the applications' own `_order` and lose the
+  order the team chose), the same place and evaluators, and sends the calls. The evaluators'
   tasks (one per interview, done on submitting it) are scheduled quietly
   (`mail_activity_quick_update`) and each evaluator gets the whole list as an `ems.info_notice` on the
   call (`_ems_notify_evaluators`), in their next daily summary, not one email per interview. The interview
-  form writes annex 4's descriptors under each criterion; interviews and plan ratings have
-  **Submit and next** (`action_submit_next`).
+  form shows the fixed questions and keeps annex 4's descriptors in each criterion's "?"; interviews and plan ratings have
+  **Submit and next** (`action_submit_next`). The wizard's `deadline_warning` (non-stored) names the
+  applicants whose slot ends after the call's `interview_deadline`: a warning shown above the list,
+  never a block. An interview is submitted only from its `interview_date` on, by anyone, and never
+  without one (`_ems_check_submit_time`, a hook of `ems.erasmus.evaluation.action_submit` that plan
+  ratings leave empty), compared with the centre's clock (`call._ems_now()`); issue #969.
 - **Plan ratings**: `rating_status` (stored) shows an abstention as such.
 - **Direction**: `scores_hidden` (non-stored, `depends_context('uid')`) replaces the zeros of a staff
   application with an explanation while the panel rates (`_ems_panel_pending`, shared with
@@ -1544,7 +1566,8 @@ flowchart LR
   Odoo's integer widget printing nothing for 0, with the view's placeholder while editing: no limit
   and any length (`support.rate.band_to`, `min_days`), no data (`quality.history.staff_*`), not
   known (`diffusion.recipient_count`). `ems_blank_zero_float` is the same for a float: not entered
-  (`application.grade_average_certificate`, placeholder *Not entered*). Odoo has no option for this
+  (`application.grade_average_certificate`, placeholder *Not entered*; `application.grade_average`
+  while pending). Odoo has no option for this
   and `invisible` would hide the input of an editable list's row or a form. Only the display
   changes: the column still holds 0.
 
@@ -1687,7 +1710,7 @@ flowchart LR
 - **Call:** every button shows a count (`_compute_step_counts`, one `_read_group` per model for the
   whole set, read as superuser: only numbers, each list still applies the reader's rights). *Ranking*
   stays after the definitive resolution.
-- **Application:** requirements, total score and rank on top; the answers and the documents in one
+- **Application:** total score and rank on top; the answers and the documents in one
   *Application* tab (`name='documents'` kept for the tours); the teacher's file as a *Staff record*
   button (`action_open_employee`).
 - **Mobility:** the team's actions pass `ems_mobility_short_name`, so the breadcrumb (a

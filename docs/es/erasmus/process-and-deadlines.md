@@ -69,7 +69,7 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 2. **Revisa los documentos** de cada solicitud: ✓ *Válido* o ✗ *Hay que corregir*, con un comentario. El filtro *Por revisar* te muestra las pendientes.
 3. **Pedir la subsanación** (Acciones) a quien tiene que corregir algo. El alumno recibe un correo con la lista y el plazo de subsanación.
 4. Cuando el alumno vuelve a enviar la solicitud, recibes una tarea: revisa los ficheros nuevos.
-5. **Admitir** o **Excluir** cada solicitud. Para admitirla, tiene que cumplir los requisitos y todos los documentos obligatorios tienen que ser válidos. Al pasar el plazo de subsanación, **excluye** (escribiendo el motivo) a quien no ha corregido: está en *Subsanación requerida*.
+5. **Admitir** o **Excluir** cada solicitud. Para admitirla, todos los documentos obligatorios tienen que ser válidos (los requisitos los comprueba EMS). Al pasar el plazo de subsanación, **excluye** (escribiendo el motivo) a quien no ha corregido: está en *Subsanación requerida*.
 6. **Lista de admitidos:** cuando todas están admitidas o excluidas, prepárala y publícala (pestaña **Resoluciones**).
 7. **Criterios del equipo:** en la pestaña **Baremación** de cada admitida, rellena **Certificado de idioma**, **Menos oportunidades acreditadas** y **Primera movilidad**. Un criterio vacío deja la solicitud fuera de la clasificación.
 8. **Entrevistas:** prográmalas y envía las convocatorias (como mínimo 24 horas antes). Ver [Organizar las entrevistas con dos personas](#organizar-las-entrevistas-con-dos-personas).

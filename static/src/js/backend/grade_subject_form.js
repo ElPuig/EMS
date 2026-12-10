@@ -33,6 +33,8 @@ export class GradeSubjectFormController extends FormController {
         const publish = () => {
             guard.dirty = !!this.model.root && this.model.root.dirty;
             guard.save = () => this.model.root.save();
+            // What a form button does when its dialog closes (the screen's own actions, issue #961).
+            guard.reload = () => this.model.load();
         };
         onMounted(publish);
         onPatched(publish);
@@ -52,6 +54,16 @@ export class GradeSubjectFormController extends FormController {
             }
         }
         return super.onWillSaveRecord(record, changes);
+    }
+
+    // An action of the form (the spreadsheet's download and upload, issue #961) works on what is saved:
+    // the grid's pending grades are written first, as when leaving the screen.
+    async beforeExecuteActionButton(clickParams) {
+        const check = this.gradeMatrixLeaveGuard.check;
+        if (check && (await check()) === false) {
+            return false;
+        }
+        return super.beforeExecuteActionButton(clickParams);
     }
 
     async onPagerUpdate(params) {

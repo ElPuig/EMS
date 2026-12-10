@@ -21,7 +21,7 @@ The subject's **teachers** in the group answer first (any of them). If it is den
 
 ## Where you find them
 
-**Planning and Grading → Grades → Grade claims**
+**Planning and Grading → Evaluations → Grade claims**
 
 The list opens with the **Pending** filter. A new claim is also a task in your daily summary until you answer it.
 

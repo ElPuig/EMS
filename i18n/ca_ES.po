@@ -2514,6 +2514,7 @@ msgstr "Pot editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_answer_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -2775,6 +2776,7 @@ msgstr "Comentari"
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 #: code:addons/ems/models/quality/minute_board_changes.py:0
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Comments"
 msgstr "Comentaris"
 
@@ -2867,6 +2869,7 @@ msgstr "Confirmar matrícula"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_working_schedules_import_wizard
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_change_notice_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
 msgid "Continue"
 msgstr "Continuar"
 
@@ -3259,6 +3262,8 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3451,6 +3456,8 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3974,6 +3981,8 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -4265,11 +4274,13 @@ msgid "Educational Management System"
 msgstr "Sistema de gestió educativa"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__email model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__email model:ir.model.fields,field_description:ems.field_ems_notice_line__email model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__recipient_email model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__col_email model:ir.model.fields,field_description:ems.field_res_partner_relation_all__other_partner_email model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly model_terms:ir.ui.view,arch_db:ems.view_portal_access_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.portal_contact_data_family_fields
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form_student_emails
 #: model:ir.model.fields,field_description:ems.field_ems_minute_guest__email
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__email
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Email"
 msgstr "Correu electrònic"
 
@@ -4724,6 +4735,7 @@ msgstr "Camp per emmagatzemar el color que s'utilitzarà a la vista de calendari
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document_link_import__file_data
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_file_removal_wizard__attachment_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file
 #, python-format
 msgid "File"
 msgstr "Fitxer"
@@ -4793,6 +4805,7 @@ msgstr "Primer pagament"
 #: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__student_firstname
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__student_firstname
 #: model:ir.model.fields,field_description:ems.field_ems_minute_guest__name
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "First name"
 msgstr "Nom"
 
@@ -5118,6 +5131,7 @@ msgstr "Línia de qualificació per RA: la nota d'un estudiant per a un únic re
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__grade_subject_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__grade_subject_id model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__grade_subject_id model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__grade_subject_id
 msgid "Grade session"
 msgstr "Sessió d'avaluació"
 
@@ -5134,9 +5148,10 @@ msgstr "Línia d'assignatura: la nota d'assignatura d'un estudiant dins d'una se
 #. module: ems
 #. odoo-python
 #: code:addons/ems/controllers/portal_grades.py:0
-#: model:ir.ui.menu,name:ems.menu_grades model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Grades"
 msgstr "Qualificacions"
 
@@ -5637,6 +5652,8 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -5903,6 +5920,7 @@ msgstr "Drets d'imatge"
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0 model_terms:ir.ui.view,arch_db:ems.report_enrollment model_terms:ir.ui.view,arch_db:ems.view_working_schedules_import_wizard
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard_line__to_import
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
 msgid "Import"
 msgstr "Importa"
 
@@ -6432,6 +6450,8 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6624,6 +6644,8 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -6635,6 +6657,7 @@ msgstr "Última actualització el"
 #: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__student_lastname
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__student_lastname
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__student_lastname
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Last name"
 msgstr "Cognoms"
 
@@ -7111,6 +7134,7 @@ msgstr "Mòbil"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__modality_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_search
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__modality_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__modality_id
 msgid "Modality"
 msgstr "Modalitat"
 
@@ -8078,7 +8102,6 @@ msgstr "Pla de pagament"
 #: model:ir.model.fields.selection,name:ems.selection__ems_meeting_presence_line__state__pending
 #: model_terms:ir.ui.view,arch_db:ems.report_meeting_presence
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_tutor__status__pending
-#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__requirements_check__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__sanction_check__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__fewer_opportunities_check__pending
@@ -8985,7 +9008,6 @@ msgstr "Desar"
 #. module: ems
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_group__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee_base__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee_public__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_attendance_schedule_form model_terms:ir.ui.view,arch_db:ems.view_employee_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_notice_form model:ir.model.fields,field_description:ems.field_ems_guard_duty_board__board_attendance_ids model:ir.model.fields,field_description:ems.field_res_partner__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_contact_form model:ir.model.fields,field_description:ems.field_res_users__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_users_form_profile_ems_restrictions model_terms:ir.ui.view,arch_db:ems.portal_schedule code:addons/ems/controllers/portal_schedule.py:0 model:ir.model.fields,field_description:ems.field_ems_space__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_space_form
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_schedule_form
 msgid "Schedule"
 msgstr "Horari"
 
@@ -9294,6 +9316,7 @@ msgstr "Enviat el"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_field__sequence
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__sequence
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__sequence
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__sequence
 msgid "Sequence"
 msgstr "Seqüència"
 
@@ -10045,6 +10068,7 @@ msgstr "Nota de l'assignatura suggerida aplicant les ponderacions de la planific
 #: code:addons/ems/models/erasmus/export.py:0
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__summary
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__summary
 msgid "Summary"
 msgstr "Resum"
 
@@ -10903,6 +10927,7 @@ msgstr "Actualitzar alumnes des de CSV"
 #. odoo-python
 #: code:addons/ems/models/communications/limesurvey.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_spreadsheet_wizard__state__upload
 msgid "Upload"
 msgstr "Pujar"
 
@@ -11533,6 +11558,7 @@ msgstr "Mateix docent, aula diferent"
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_wizard_form
 #, python-format
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_answer_wizard_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_spreadsheet_wizard__state__confirm
 msgid "Confirm"
 msgstr "Confirmar"
 
@@ -12335,6 +12361,7 @@ msgstr "Centre"
 #: code:addons/ems/models/grades/grade_subject.py:0
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0 code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 #: code:addons/ems/models/quality/minute_board_changes.py:0
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "External"
 msgstr "Empresa"
 
@@ -12520,12 +12547,10 @@ msgid "%(student)s: tutor '%(tutor)s' has no document number — dedup skipped, 
 msgstr "%(student)s: el tutor/a '%(tutor)s' no té número de document — s'ha omès la deduplicació, pot haver-se creat un contacte de família nou encara que ja n'existís un."
 
 #. module: ems
-#: model:ir.ui.menu,name:ems.menu_grade_evaluations
 #: model:ir.model.fields,field_description:ems.field_ems_grade_import_wizard__round
 #: model:ir.model.fields,field_description:ems.field_ems_minute__grade_round
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__action
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__evaluation_id
-#: model:ir.actions.act_window,name:ems.action_grade_evaluation_list
 msgid "Evaluation"
 msgstr "Avaluació"
 
@@ -12674,6 +12699,7 @@ msgstr "openpyxl és necessari per importar fitxers xlsx."
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_document__applicant_uploads
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_field__applicant_input
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__application_id
 msgid "Applicant"
 msgstr "Sol·licitant"
 
@@ -21946,6 +21972,7 @@ msgstr "No es pot posar un strike amb data futura."
 
 #. module: ems
 #. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 #: code:addons/ems/static/src/xml/backend/list_header_actions.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model_terms:ir.ui.view,arch_db:ems.view_employee_form
@@ -22994,6 +23021,7 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document_link_import__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file_name
 msgid "File name"
 msgstr "Nom del fitxer"
 
@@ -26069,6 +26097,7 @@ msgstr "Cada alumne del fitxer es busca a EMS amb el seu expedient."
 #. odoo-python
 #: code:addons/ems/models/grades/title_import_wizard.py:0
 #: code:addons/ems/models/enrollment/enrollment_close_wizard.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__issues_html
 msgid "Issues"
 msgstr "Incidències"
 
@@ -31298,6 +31327,7 @@ msgid "Admission"
 msgstr "Admissió"
 
 #. module: ems
+#: model:ir.actions.server,name:ems.action_erasmus_application_admit_bulk
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Admit"
 msgstr "Admet"
@@ -31703,7 +31733,6 @@ msgstr "Marca quins documents cal corregir abans de demanar l'esmena."
 
 #. module: ems
 #. odoo-python
-#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__requirements_check__met
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__sanction_check__met
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 msgid "Met"
@@ -31752,7 +31781,6 @@ msgid "No serious sanction"
 msgstr "Sense sancions greus"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__requirements_check__not_met
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__sanction_check__not_met
 msgid "Not met"
 msgstr "No compleix"
@@ -31883,27 +31911,6 @@ msgstr "Obligatori per a menors d'edat"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_task__requirement
 msgid "Requirement"
 msgstr "Caràcter"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__requirements_check
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid "Requirements"
-msgstr "Requisits"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__requirements_check_user_id
-msgid "Requirements checked by"
-msgstr "Requisits comprovats per"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__requirements_check_date
-msgid "Requirements checked on"
-msgstr "Requisits comprovats el"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__requirements_check_note
-msgid "Requirements note"
-msgstr "Nota sobre els requisits"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__sanction_check_note
@@ -32076,81 +32083,6 @@ msgstr ""
 "                    Una part es fa en anglès. Cal arribar-hi 15 minuts abans."
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__accuracy
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: constant errors, hard to understand. 2-3: errors that do not prevent "
-"understanding. 4-5: few errors, varied and professional vocabulary."
-msgstr ""
-"0-1: errors constants, costa molt d'entendre'l. 2-3: errors que no "
-"impedeixen entendre'l. 4-5: pocs errors, vocabulari variat i professional."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__comprehension
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: does not understand most questions. 2-3: understands simple questions. "
-"4-5: understands without difficulty, work questions too."
-msgstr ""
-"0-1: no entén la majoria de preguntes. 2-3: entén les preguntes senzilles. "
-"4-5: ho entén tot sense dificultat, també les preguntes sobre la feina."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__motivation
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: mainly living abroad or leisure, unrelated to the cycle. 2-3: general "
-"training motivation. 4-5: explains what they want to learn, how it relates "
-"to the cycle and their future, and how they expect to grow."
-msgstr ""
-"0-1: sobretot viure fora o l'oci, sense relació amb el cicle. 2-3: motivació"
-" formativa general. 4-5: explica què vol aprendre, com es relaciona amb el "
-"cicle i el seu futur, i com espera créixer."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__maturity
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: no idea of living alone abroad or of the expenses. 2-3: a general idea,"
-" with gaps. 4-5: knows how to organise travel, housing, food and the grant."
-msgstr ""
-"0-1: no té clar què implica viure sol a fora ni les despeses. 2-3: una idea "
-"general, amb llacunes. 4-5: sap organitzar el viatge, l'allotjament, la "
-"manutenció i la beca."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__fluency
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: single words. 2-3: a simple conversation with pauses and help. 4-5: "
-"fluent, asks and reacts naturally."
-msgstr ""
-"0-1: paraules soltes. 2-3: una conversa senzilla amb pauses i ajuda. 4-5: "
-"fluïdesa, pregunta i reacciona amb naturalitat."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__adaptation
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: very short or unclear answers. 2-3: communicates correctly. 4-5: clear "
-"and confident, open to other cultures and ways of working."
-msgstr ""
-"0-1: respostes molt breus o poc clares. 2-3: es comunica correctament. 4-5: "
-"clar i segur, obert a altres cultures i maneres de treballar."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__difficulties
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: would give up or keep quiet. 2-3: aware of difficulties, vague answers."
-" 4-5: would talk to the company and the Erasmus coordination, look for "
-"solutions and not give up."
-msgstr ""
-"0-1: abandonaria o no ho diria. 2-3: reconeix les dificultats, amb respostes"
-" vagues. 4-5: en parlaria amb l'empresa i la coordinació Erasmus, buscaria "
-"solucions i no abandonaria."
-
-#. module: ems
 #: model:mail.template,body_html:ems.email_template_erasmus_interview_call
 msgid ""
 "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
@@ -32217,11 +32149,6 @@ msgstr "A. Mitjana de l'expedient"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__accuracy
 msgid "Accuracy, vocabulary and pronunciation"
 msgstr "Correcció, vocabulari i pronunciació"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__adaptation
-msgid "Adaptation and communication"
-msgstr "Adaptació i comunicació"
 
 #. module: ems
 #: model:ir.model.constraint,message:ems.constraint_ems_erasmus_interview_application_evaluator_unique
@@ -32485,6 +32412,7 @@ msgstr "Convocatòria a l'entrevista enviada el"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__interview_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__interview_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__interview_date
 msgid "Interview date"
 msgstr "Data de l'entrevista"
 
@@ -32533,11 +32461,6 @@ msgstr "Llengua comprovada per"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__language_level_date
 msgid "Language checked on"
 msgstr "Llengua comprovada el"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__maturity
-msgid "Maturity, autonomy and money management"
-msgstr "Maduresa, autonomia i gestió econòmica"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__min_score
@@ -33550,7 +33473,7 @@ msgstr "Una persona avaluadora només puntua la rúbrica de les seves avaluacion
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_offer_wizard__audience
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution_line__audience
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_announce__audience
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__application_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__line_ids
 #: code:addons/ems/models/erasmus/quality.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_history_list
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__call_audience
@@ -33641,8 +33564,8 @@ msgstr "Mèrit del personal Erasmus+"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-msgid "Every admission check must be met to admit %s."
-msgstr "Per admetre %s s'han de complir totes les comprovacions d'admissió."
+msgid "%s no longer meets the call's requirements: not a student of one of its levels (a teacher of one of its levels or of the Direction, in a staff call)."
+msgstr "%s ja no compleix els requisits de la convocatòria: no és alumne d'un dels seus nivells (en una convocatòria de personal, docent d'un dels seus nivells o de la Direcció)."
 
 #. module: ems
 #. odoo-python
@@ -34896,6 +34819,7 @@ msgstr "Signat pel participant"
 #: model_terms:ir.ui.view,arch_db:ems.report_ex_officio_withdrawal_document
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__step_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__state
 msgid "Step"
 msgstr "Pas"
 
@@ -42105,9 +42029,9 @@ msgid "If you disagree, you can claim until"
 msgstr "Si no hi estàs d'acord, pots reclamar fins al"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview_schedule__application_ids
-msgid "In this order. By default, the admitted applicants without an interview date yet."
-msgstr "En aquest ordre. Per defecte, les persones admeses que encara no tenen data d'entrevista."
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview_schedule__line_ids
+msgid "In this order (drag the rows to change it). By default, the admitted applicants without an interview date yet."
+msgstr "En aquest ordre (arrossega les files per canviar-lo). Per defecte, les persones admeses que encara no tenen data d'entrevista."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__duration
@@ -59664,7 +59588,9 @@ msgid "Evaluation analysis"
 msgstr "Anàlisi de l'avaluació"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Evaluation analysis (mandatory)"
 msgstr "Anàlisi de l'avaluació (obligatòria)"
 
@@ -60665,6 +60591,8 @@ msgstr "Avaluat a la junta de %s"
 
 #. module: ems
 #. odoo-javascript
+#: model:ir.ui.menu,name:ems.menu_grades
+#: model:ir.actions.act_window,name:ems.action_grade_evaluation_list
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 msgid "Evaluations"
 msgstr "Avaluacions"
@@ -60916,5 +60844,442 @@ msgstr "Enviar al tutor l'anàlisi de l'avaluació"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_analysis.py:0
-msgid "The evaluation analysis is written by the subject's teachers or the group's tutor, until the evaluation is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."
-msgstr "L'anàlisi de l'avaluació l'escriuen el professorat de l'assignatura o el tutor del grup, fins que l'avaluació es finalitza, i no mentre està a punt per publicar. En la junta només l'escriu el tutor. Un administrador sempre ho pot fer."
+msgid "The evaluation analysis is written by the subject's teachers and, once the evaluation has left open, by the group's tutor, until it is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."
+msgstr "L'anàlisi de l'avaluació l'escriu el professorat de l'assignatura i, quan l'avaluació ja no està oberta, el tutor del grup, fins que es finalitza i no mentre està a punt per publicar. En la junta només l'escriu el tutor. Un administrador sempre ho pot fer."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_interview_schedule_line
+msgid "Erasmus+ interview schedule applicant"
+msgstr "Persona sol·licitant de la programació d'entrevistes Erasmus+"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__schedule_id
+msgid "Interview schedule"
+msgstr "Programació d'entrevistes"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__motivation
+msgid "1: mainly living abroad or leisure, unrelated to the cycle. 3: general training motivation. 5: explains what they want to learn, how it relates to the cycle and their future, and how they expect to grow."
+msgstr "1: sobretot viure fora o l'oci, sense relació amb el cicle. 3: motivació formativa general. 5: explica què vol aprendre, com es relaciona amb el cicle i el seu futur, i com espera créixer."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__maturity
+msgid "1: would ignore it or leave. 3: would put up with it or complain, without a plan. 5: would talk to the flatmate calmly, agree on rules and tell the coordination if it does not improve."
+msgstr "1: ho ignoraria o marxaria. 3: ho aguantaria o es queixaria, sense cap pla. 5: en parlaria amb calma amb el company, pactaria normes i ho comunicaria a la coordinació si no millora."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__difficulties
+msgid "1: would give up or keep quiet. 3: aware of difficulties, vague answers. 5: would talk to the company and the Erasmus coordination, look for solutions and not give up."
+msgstr "1: abandonaria o no ho diria. 3: reconeix les dificultats, amb respostes vagues. 5: en parlaria amb l'empresa i la coordinació Erasmus, buscaria solucions i no abandonaria."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__money_management
+msgid "1: no idea of costs. 3: a general idea, with gaps. 5: realistic budget for travel, housing and food, knows how and when the grant is paid."
+msgstr "1: no té idea dels costos. 3: una idea general, amb llacunes. 5: pressupost realista per al viatge, l'allotjament i la manutenció; sap com i quan es cobra la beca."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__comprehension
+msgid "1: does not understand most questions. 3: understands simple questions. 5: understands without difficulty, work questions too."
+msgstr "1: no entén la majoria de preguntes. 3: entén les preguntes senzilles. 5: ho entén tot sense dificultat, també les preguntes sobre la feina."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__fluency
+msgid "1: single words. 3: a simple conversation with pauses and help. 5: fluent, asks and reacts naturally."
+msgstr "1: paraules soltes. 3: una conversa senzilla amb pauses i ajuda. 5: fluïdesa, pregunta i reacciona amb naturalitat."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__accuracy
+msgid "1: constant errors, hard to understand. 3: errors that do not prevent understanding. 5: few errors, varied and professional vocabulary."
+msgstr "1: errors constants, costa molt d'entendre'l. 3: errors que no impedeixen entendre'l. 5: pocs errors, vocabulari variat i professional."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__maturity
+msgid "Maturity and autonomy"
+msgstr "Maduresa i autonomia"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__money_management
+msgid "Money management"
+msgstr "Gestió econòmica"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "<strong>Why do you want to do your work placement abroad? What do you want to learn there that you would not learn here?</strong>"
+msgstr "<strong>Per què vols fer les pràctiques a l'estranger? Què hi vols aprendre que no aprendries aquí?</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "<strong>Imagine you share accommodation and there are problems living together: your flatmate is sloppy, does not help... How would you handle it?</strong>"
+msgstr "<strong>Imagina que comparteixes allotjament i sorgeixen problemes de convivència: el teu company és deixat, no col·labora… Com ho gestionaries?</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "<strong>Imagine that at the company you do not do the tasks you had in mind, or you do repetitive ones and you do not feel comfortable. How would you handle it?</strong>"
+msgstr "<strong>Imagina que a l'empresa no fas les tasques que tenies al cap, o en fas de repetitives i no t'hi trobes bé. Com ho gestionaries?</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "<strong>How will you organise the trip, the accommodation and the money for the month? What budget do you think you will need?</strong>"
+msgstr "<strong>Com t'organitzaràs el viatge, l'allotjament i els diners del mes? Quin pressupost calcules que necessitaràs?</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "Tell us about yourself and what you are studying."
+msgstr "Tell us about yourself and what you are studying."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "What tasks would you like to do in a company in your field?"
+msgstr "What tasks would you like to do in a company in your field?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?"
+msgstr "How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__deadline_warning
+msgid "Deadline warning"
+msgstr "Avís del termini"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+msgid "Set the interview date first: an interview is submitted once it has taken place."
+msgstr "Primer cal posar la data de l'entrevista: una entrevista s'envia quan ja s'ha fet."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+#, python-format
+msgid "The interview starts on %s: it can be submitted from then on."
+msgstr "L'entrevista comença el %s: es pot enviar a partir d'aleshores."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+#, python-format
+msgid "These interviews end after the call's interview/evaluation deadline (%(deadline)s), so their evaluators could not submit them: %(names)s. Schedule them earlier or move the deadline."
+msgstr "Aquestes entrevistes acaben després del termini d'entrevistes/avaluació de la convocatòria (%(deadline)s), així que les persones avaluadores no les podrien enviar: %(names)s. Programa-les abans o allarga el termini."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject.py:0
+msgid "While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."
+msgstr "Mentre l'avaluació és oberta, només el professorat de l'assignatura (o un administrador) pot editar les notes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Applications admitted: %s."
+msgstr "Sol·licituds admeses: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Not admitted:"
+msgstr "No admeses:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Not pending review, left as they were: %s."
+msgstr "No estaven pendents de revisió i no han canviat: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"%(locked)s cell(s) will be ignored because the learning outcome was already "
+"passed in an earlier evaluation."
+msgstr ""
+"S'ignoraran %(locked)s cel·la(es) perquè el resultat d'aprenentatge ja "
+"estava superat en una avaluació anterior."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"%(others)s row(s) are ignored because neither their IDALU nor their email "
+"matches a student of this evaluation session."
+msgstr ""
+"S'ignoren %(others)s fila(es) perquè ni l'IDALU ni el correu electrònic no "
+"coincideixen amb cap alumne d'aquesta sessió d'avaluació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"%(section)s: the evaluation analysis cannot be written by you in this state "
+"of the evaluation."
+msgstr ""
+"%(section)s: en aquest estat de l'avaluació no podeu escriure l'anàlisi de "
+"l'avaluació."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+msgid "<strong>These cells and rows are not imported:</strong>"
+msgstr "<strong>Aquestes cel·les i files no s'importen:</strong>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Choose the file to upload."
+msgstr "Trieu el fitxer que voleu pujar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+msgid ""
+"Choose the template downloaded from this evaluation session (\"Actions\", \"Download template\"),\n"
+"                            filled in with the grades, the comments and the evaluation analysis. Empty cells change nothing."
+msgstr ""
+"Trieu la plantilla descarregada d'aquesta sessió d'avaluació («Accions», "
+"«Descarregar plantilla»), emplenada amb les notes, els comentaris i "
+"l'anàlisi de l'avaluació. Les cel·les buides no canvien res."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Column %(column)s is repeated: only the first one is read."
+msgstr "La columna %(column)s està repetida: només es llegeix la primera."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Columns that are not part of this evaluation session are ignored: "
+"%(columns)s."
+msgstr ""
+"S'ignoren les columnes que no són d'aquesta sessió d'avaluació: %(columns)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Confirm the import"
+msgstr "Confirmar la importació"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
+msgid "Download template"
+msgstr "Descarregar plantilla"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+msgid ""
+"Each row's student is found by the <strong>IDALU</strong> column or, when it is empty or\n"
+"                            matches no one of this evaluation session, by the <strong>Email</strong> column; the name\n"
+"                            columns are for reference only. Rows of students who are not in this evaluation session\n"
+"                            are ignored."
+msgstr ""
+"L'alumne de cada fila es busca per la columna <strong>IDALU</strong> o, si "
+"és buida o no coincideix amb ningú d'aquesta sessió d'avaluació, per la "
+"columna <strong>Correu electrònic</strong>; les columnes del nom són només "
+"de referència. Les files d'alumnes que no són d'aquesta sessió d'avaluació "
+"s'ignoren."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Every grade, comment and analysis text that is not empty in the file will "
+"replace the current one. %(grades)s grade(s), %(comments)s comment(s) and "
+"%(sections)s section(s) of the evaluation analysis will change."
+msgstr ""
+"Totes les notes, els comentaris i els textos de l'anàlisi no buits del "
+"fitxer substituiran els valors actuals. Es modificaran %(grades)s nota(es), "
+"%(comments)s comentari(s) i %(sections)s apartat(s) de l'anàlisi de "
+"l'avaluació."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_spreadsheet_wizard
+msgid "Grade session spreadsheet (download and upload grades and comments)"
+msgstr ""
+"Full de càlcul de la sessió d'avaluació (descarregar i pujar notes i "
+"comentaris)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__has_changes
+msgid "Has changes"
+msgstr "Té canvis"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Imported: %(grades)s grade(s), %(comments)s comment(s) and %(sections)s "
+"section(s) of the evaluation analysis."
+msgstr ""
+"S'han importat %(grades)s nota(es), %(comments)s comentari(s) i %(sections)s"
+" apartat(s) de l'anàlisi de l'avaluació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Not a grade"
+msgstr "No és una nota"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "P (loss of the right to continuous assessment) is not possible here."
+msgstr "Aquí no es pot posar P (pèrdua del dret a l'avaluació contínua)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Row %(row)s has neither an IDALU nor an email: it is ignored."
+msgstr "La fila %(row)s no té IDALU ni correu electrònic: s'ignora."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Row %(row)s, %(column)s: %(reason)s"
+msgstr "Fila %(row)s, %(column)s: %(reason)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Row %(row)s: %(student)s is already in an earlier row; this one is ignored."
+msgstr ""
+"Fila %(row)s: %(student)s ja és en una fila anterior; aquesta s'ignora."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "The file cannot be read as an .xlsx spreadsheet: %(error)s"
+msgstr "El fitxer no es pot llegir com a full de càlcul .xlsx: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"The file changes nothing: every grade, comment and analysis text in it is "
+"already in EMS."
+msgstr ""
+"El fitxer no canvia res: totes les notes, els comentaris i els textos de "
+"l'anàlisi que conté ja són a EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "The file has no IDALU nor Email column, which tell the students apart."
+msgstr ""
+"El fitxer no té cap columna IDALU ni Correu electrònic, que són les que "
+"identifiquen l'alumnat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"The file has no column of this evaluation session's grades: it must be the "
+"template downloaded from it."
+msgstr ""
+"El fitxer no té cap columna de notes d'aquesta sessió d'avaluació: ha de ser"
+" la plantilla que se n'ha descarregat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"The file has no rows: it must be the template downloaded from this "
+"evaluation session."
+msgstr ""
+"El fitxer no té cap fila: ha de ser la plantilla descarregada d'aquesta "
+"sessió d'avaluació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"This column identifies the student: by IDALU or, when it is empty or matches"
+" no one of this evaluation session, by email. The other columns of the "
+"student are for reference only, and rows of students who are not in this "
+"evaluation session are ignored."
+msgstr ""
+"Aquesta columna identifica l'alumne: per l'IDALU o, si és buit o no "
+"coincideix amb ningú d'aquesta sessió d'avaluació, pel correu electrònic. "
+"Les altres columnes de l'alumne són només de referència, i les files "
+"d'alumnes que no són d'aquesta sessió d'avaluació s'ignoren."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"This file was downloaded from another evaluation session (%(title)s): "
+"download the template of this one."
+msgstr ""
+"Aquest fitxer es va descarregar d'una altra sessió d'avaluació (%(title)s): "
+"descarregueu la plantilla d'aquesta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Type a number from 0 to 10 (decimals are rounded), or P for the loss of the "
+"right to continuous assessment."
+msgstr ""
+"Escriviu un nombre del 0 al 10 (els decimals s'arrodoneixen), o P per a la "
+"pèrdua del dret a l'avaluació contínua."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Type a number from 0 to 10 (decimals are rounded)."
+msgstr "Escriviu un nombre del 0 al 10 (els decimals s'arrodoneixen)."
+
+#. module: ems
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
+msgid "Upload grades"
+msgstr "Pujar notes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"a loss of the right to continuous assessment from an earlier evaluation can "
+"only be removed by the Head of Studies while the evaluation is ready to "
+"publish."
+msgstr ""
+"una pèrdua del dret a l'avaluació contínua d'una avaluació anterior només la"
+" pot treure el cap d'estudis mentre l'avaluació està a punt per publicar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "«%(value)s» is not a valid grade (a number from 0 to 10)."
+msgstr "«%(value)s» no és una nota vàlida (un nombre del 0 al 10)."
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_grade_evaluations
+msgid "Evaluation list"
+msgstr "Llistat d'avaluacions"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+msgid "Read only until the session starts"
+msgstr "Només lectura fins que comenci la sessió"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_content_locked
+msgid "Board not started"
+msgstr "Junta no iniciada"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__board_content_locked
+msgid "An evaluation board's session has not been started: its minute and its evaluation are read only. The call can still be prepared, and the administrator is never stopped."
+msgstr "La sessió de la junta d'avaluació no s'ha iniciat: l'acta i l'avaluació són de només lectura. La convocatòria es pot preparar, i l'administrador no queda mai bloquejat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
+msgstr "La sessió de la junta no s'ha iniciat: fins llavors l'avaluació és de només lectura. Inicia-la des de la pantalla d'avaluació."

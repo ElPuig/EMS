@@ -27,7 +27,7 @@ Cada criteri mostra els punts sobre el màxim (*36 / 40*), i la data és a **Pun
 
 > **Consell:** tanca la convocatòria just després de la data de tancament. Si vols que la mitjana compti notes posteriors, recalcula-la abans de la resolució provisional.
 
-Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aquest curs: la seva mitjana és la nota provisional dels resultats d'aprenentatge que ja tenen nota. Si un alumne no té cap resultat d'aprenentatge amb nota, la mitjana queda *pendent* i la sol·licitud no té la puntuació completa. Llavors escriu a **Mitjana del certificat** (pestanya **Baremació**) la mitjana del certificat acadèmic dels estudis anteriors que aporti (article 12 de la convocatòria): compta com a criteri A, i l'EMS registra qui l'ha posada i quan. Si més endavant l'EMS troba una mitjana en recalcular-la, preval la de l'EMS.
+Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aquest curs: la seva mitjana és la nota provisional dels resultats d'aprenentatge que ja tenen nota. Si un alumne no té cap resultat d'aprenentatge amb nota, la mitjana queda *pendent* i la sol·licitud no té la puntuació completa; mentre està pendent, **Mitjana de l'expedient** surt buida. Llavors escriu a **Mitjana del certificat** (pestanya **Baremació**) la mitjana del certificat acadèmic dels estudis anteriors que aporti (article 12 de la convocatòria): compta com a criteri A, i l'EMS registra qui l'ha posada i quan. Si més endavant l'EMS troba una mitjana en recalcular-la, preval la de l'EMS.
 
 ## 2. Omplir els criteris que comprova l'equip
 
@@ -45,7 +45,15 @@ Tots els criteris comencen buits. **Un criteri buit no és mai un zero:** la sol
 
 ## 3. Organitzar les entrevistes
 
-**Moltes alhora:** a la convocatòria, fes clic a **Accions > Programa les entrevistes**. Tria la modalitat (o cap, per a totes), la **Primera entrevista**, els **Minuts per entrevista**, el **Lloc** i les **Persones avaluadores**. L'EMS proposa les persones admeses que encara no tenen data d'entrevista, per modalitat i nom: treu o reordena qui calgui. **Programa** dona a cadascuna la franja següent, li assigna les persones avaluadores i, amb **Envia les convocatòries d'entrevista** marcat, envia per correu a cada persona la data i el lloc (com a mínim 24 hores abans). Cada persona avaluadora rep una tasca per entrevista, que queda feta quan n'envia la puntuació, i tota la llista (dia i hora, lloc i candidat) al seu pròxim resum diari, no un correu per entrevista.
+**Moltes alhora:** a la convocatòria, fes clic a **Accions > Programa les entrevistes**. Tria la modalitat (o cap, per a totes), la **Primera entrevista**, els **Minuts per entrevista**, el **Lloc** i les **Persones avaluadores**. L'EMS proposa les persones admeses que encara no tenen data d'entrevista, per modalitat i nom: treu qui no calgui, afegeix una fila amb **Afegir una línia** i arrossega les files per la nansa per posar-les en l'ordre de les franges. **Programa les entrevistes** dona a cadascuna, en l'ordre de la llista, la franja següent, li assigna les persones avaluadores i, amb **Envia les convocatòries d'entrevista** marcat, envia per correu a cada persona la data i el lloc (com a mínim 24 hores abans). Cada persona avaluadora rep una tasca per entrevista, que queda feta quan n'envia la puntuació, i tota la llista (dia i hora, lloc i candidat) al seu pròxim resum diari, no un correu per entrevista.
+
+![La programació d'entrevistes: arrossega les files per la nansa per fixar l'ordre de les franges](../../assets/erasmus/programar-entrevistes.png)
+
+**Diverses parelles d'avaluadors o diversos dies:** fes servir **Programa les entrevistes** un cop per bloc (el mateix dia, lloc i parella d'avaluadors, amb les franges una darrere l'altra), amb només les persones d'aquell bloc a la llista.
+
+Si alguna franja acaba després del **Termini d'entrevistes/avaluació** de la convocatòria, el formulari t'avisa amb el nom de les persones afectades: les persones avaluadores no en podrien enviar la puntuació. Programa-les abans o allarga el termini. És només un avís: **Programa les entrevistes** continua disponible.
+
+Una entrevista només es pot enviar a partir de la seva hora d'inici (ni les persones avaluadores ni l'equip Erasmus la poden enviar abans), i mai si no té data d'entrevista.
 
 **Una per una**, a la pestanya **Entrevista** de cada sol·licitud admesa:
 
@@ -53,7 +61,9 @@ Tots els criteris comencen buits. **Un criteri buit no és mai un zero:** la sol
 2. A la llista, afegeix les **dues persones avaluadores** (qualsevol membre del personal). Cadascuna rep una tasca a l'EMS i veu l'entrevista a **Erasmus+ > La meva participació > Entrevistes per puntuar**. Només veuen la seva entrevista: ni la puntuació de l'altra persona avaluadora ni la resta de la sol·licitud.
 3. Fes clic a **Accions > Enviar la convocatòria a l'entrevista**. L'alumne rep un correu amb la data i el lloc. S'ha d'enviar com a mínim 24 hores abans de l'entrevista.
 
-Cada persona avaluadora puntua els 7 criteris de la rúbrica (annex 4) de 0 a 5, amb els descriptors escrits al formulari, i l'envia. La puntuació de l'entrevista és la mitjana de les dues. Si per una causa justificada només l'ha pogut valorar una persona, escriu-ho a **Motiu d'una sola valoració**.
+Cada persona avaluadora fa les preguntes fixes que mostra el formulari (una per criteri general, tres per a la conversa en anglès), puntua els 7 criteris de la rúbrica (annex 4) amb 0, 1, 3 o 5 (els descriptors surten a l'**?** de cada criteri) i l'envia. La puntuació de l'entrevista és la mitjana de les dues. Si per una causa justificada només l'ha pogut valorar una persona, escriu-ho a **Motiu d'una sola valoració**.
+
+A la llista de la pestanya **Entrevista**, les parts general i d'anglès d'una persona avaluadora surten buides mentre no n'ha enviat la puntuació, i no compten per a la mitjana.
 
 A la convocatòria, el **Termini d'entrevistes/avaluació** fixa fins quan les persones avaluadores poden reobrir i canviar la seva valoració. Després, només l'equip Erasmus pot reobrir una entrevista, des del botó **Entrevistes** de la convocatòria, escrivint una **Nota de rectificació**.
 

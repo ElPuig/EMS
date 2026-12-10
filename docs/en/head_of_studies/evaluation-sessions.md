@@ -24,12 +24,12 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 
 ## Access
 
-**Planning and Grading → Grades → Evaluation management**:
+**Planning and Grading → Evaluations → Evaluation management**:
 
 - **Create grade sessions**
 - **Modify evaluation**
 
-Evaluations are under **Planning and Grading → Grades → Evaluation**: one line per group and round, with filters by state and the **Ready for the board** column (hover over a **No** to see which subjects to check: the 1st and 2nd need the analysis and a grade of that round; the 3rd, every outcome; the second sitting, only the analysis).
+Evaluations are under **Planning and Grading → Evaluations → Evaluation list**: one line per group and round, with filters by state and the **Ready for the board** column (hover over a **No** to see which subjects to check: the 1st and 2nd need the analysis and a grade of that round; the 3rd, every outcome; the second sitting, only the analysis).
 
 ---
 
@@ -86,7 +86,7 @@ Once it has been used the tick box is not there and the box says why, group by g
 
 | State | Meaning |
 |-------|---------|
-| **Open** | The teachers of each subject and the tutor grade. |
+| **Open** | The teachers of each subject grade. The tutor only looks at the subjects they do not teach. |
 | **Evaluation board** | Only the tutor, their chiefs ([if the tutor is away](../tutors/junta-avaluacio.md#if-the-tutor-is-away)) and the administrator can change grades. Moving a group's sessions there creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
 | **Ready to publish** | Teachers and the tutor can no longer change anything: grades, comments, the analysis or the tutor's comment for the family. The Head of Studies, the Director and the administrator can correct grades before publishing. Students do not see them yet. |
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
@@ -120,7 +120,7 @@ Teachers must write the [analysis of each subject](../teachers/qualificacions.md
 
 ![Moving to the board with analyses missing: the Force next step button](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
-The analyses of past evaluations are kept at the end of the course, under **Grades → Evaluation analyses**.
+The analyses of past evaluations are kept at the end of the course, under **Evaluations → Evaluation analyses**.
 
 ---
 
@@ -142,7 +142,7 @@ From then on, students and families see the grades in the portal's **Grades** ca
 
 ## Grade claims
 
-During the claims period, students can claim a published grade from the portal. The teacher answers first and the tutor in a second instance; you can answer either instance of the claims of the students of your area, from **Grades → Grade claims** (see [Grade claims: answering them](../teachers/grade-claims.md)).
+During the claims period, students can claim a published grade from the portal. The teacher answers first and the tutor in a second instance; you can answer either instance of the claims of the students of your area, from **Evaluations → Grade claims** (see [Grade claims: answering them](../teachers/grade-claims.md)).
 
 The reasons teachers and tutors choose when denying a claim are in **Evaluation management → Claim denial reasons**: you can add, rename and reorder them, and archive the ones you do not use. Tick **Requires details** for a reason that needs an explanation, like **Others**.
 

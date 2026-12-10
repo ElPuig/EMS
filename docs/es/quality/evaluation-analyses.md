@@ -8,7 +8,7 @@ En cada evaluación, el profesorado escribe para cada materia y grupo el **anál
 
 ## Dónde se consultan
 
-**Planificación y calificación → Calificaciones → Análisis de la evaluación**, agrupados por curso y estudio. También se pueden agrupar o buscar por materia, grupo y profesor. Son solo de lectura.
+**Planificación y calificación → Evaluaciones → Análisis de la evaluación**, agrupados por curso y estudio. También se pueden agrupar o buscar por materia, grupo y profesor. Son solo de lectura.
 
 Están los análisis de las evaluaciones **de cursos ya cerrados**: se conservan al hacer el cambio de curso. Mientras el curso está abierto, cada grupo los tiene en el acta de su junta de evaluación.
 

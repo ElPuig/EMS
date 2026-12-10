@@ -22,25 +22,26 @@ This guide explains how teachers record and review the grades for their subjects
 10. [Orientative grades](#orientative-grades)
 11. [Saving the grades](#saving-the-grades)
 12. [The evaluation analysis](#the-evaluation-analysis)
-13. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
-14. [Evaluation states](#evaluation-states)
-15. [How the grade is computed](#how-the-grade-is-computed)
+13. [Working with a spreadsheet](#working-with-a-spreadsheet)
+14. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
+15. [Evaluation states](#evaluation-states)
+16. [How the grade is computed](#how-the-grade-is-computed)
 
 ---
 
 ## Access
 
-**Planning and Grading → Grades → Evaluation**
+**Planning and Grading → Evaluations → Evaluation list**
 
 ---
 
 ## Finding your grade session
 
-**Planning and Grading → Grades → Evaluation** is a list with **one line per group and round**, grouped by round. You can search for a group, filter by state, see only **My groups** (those you tutor) or group by study or state. The **Ready for the board** column says, while the evaluation is open, whether every subject has its grades and its analysis; hover over a **No** to see which ones to check.
+**Planning and Grading → Evaluations → Evaluation list** is a list with **one line per group and round**, grouped by round. You can search for a group, filter by state, see only **My groups** (those you tutor) or group by study or state. The **Ready for the board** column says, while the evaluation is open, whether every subject has its grades and its analysis; hover over a **No** to see which ones to check.
 
 Click your group's line. The screen depends on the evaluation's **state** (see [Evaluation states](#evaluation-states)):
 
-- **Open:** your subjects in that group, **one by one**, with the **◀ ▶** arrows or the list at the top.
+- **Open:** your subjects in that group, **one by one**, with the **◀ ▶** arrows or the list at the top. The group's tutor (and whoever is above them) also has only the subjects they teach there, plus the **By student** tab with all their students' grades, for reference only; if they teach none, they get that view straight away.
 - **Board and later:** the **group's students one by one**, with all their subjects, as the tutor sees them, **read only** (unless your role may edit in that state).
 
 The bar at the top always has **← Evaluations**, the group, how far the evaluation is and, from the board on, **Open the minute**. Each evaluation has its own address: you can reload the page or bookmark it.
@@ -212,6 +213,41 @@ Without it the group does not move to the board (unless the Head of Studies forc
 
 ---
 
+## Working with a spreadsheet
+
+You can put the grades, the comments and the evaluation analysis in a spreadsheet (Excel or LibreOffice) and upload it to EMS afterwards. You find it in the **Actions** dropdown of the evaluation screen's top bar, for the module on screen, while you can enter grades:
+
+![The Actions dropdown with Download template and Upload grades](../../assets/teachers/teachers-12-full-de-calcul-accions.png)
+
+### Downloading the template
+
+**Actions → Download template** downloads an `.xlsx` file with what EMS holds now:
+
+- One row per student with **IDALU**, **Last name**, **First name** and **Email**.
+- One column per learning outcome, in the grid's order; **External**, when the planning gives the work placement a weight; and **Comments**.
+- Grey cells are outcomes passed in an earlier evaluation: they cannot be changed and are ignored on upload.
+- Under the students, the **Evaluation analysis (mandatory)**: one row per section, with the text on the right. When you cannot write it in the evaluation's current state, its cells are grey.
+
+### Filling it in
+
+- In each outcome or External cell type a number from 0 to 10; decimals are rounded as in the grid (6.49 is a 6 and 6.5 a 7). For the loss of the right to continuous assessment type **P** (not in the second sitting, nor in External).
+- Whether a grade is orientative is marked in the grid, on the outcome's column: it is not typed in the sheet (**6\*** is not a valid grade).
+- An empty cell changes nothing.
+- You can sort the rows and add rows and columns of your own (for instance, a list that also has the students repeating the module). Only this grade session's students and columns are read; the rest is ignored.
+- Each student is found by the **IDALU** or, when it is empty or matches no one of the session, by the **Email**. The name columns are for reference only. The IDALU and Email headers carry a note saying so.
+
+### Uploading it
+
+1. **Actions → Upload grades**, choose the file and click **Continue**.
+2. Check the summary: how many grades, comments and analysis sections will change, how many cells and rows are ignored, and the list of those that are not imported and why.
+3. Click **Import**. The grid shows the new grades.
+
+![The import confirmation, with the summary and the cells that are not imported](../../assets/teachers/teachers-13-full-de-calcul-confirmacio.png)
+
+**Import** only appears when the file changes something. A file downloaded from another grade session is refused: download the template of the session you want to upload it to.
+
+---
+
 ## When more than one person teaches the subject
 
 Every teacher of the subject in the group shares **the same session**: they can give grades and comments, write the analysis (a single one) and answer claims. The **Teachers** column and field say who they are.
@@ -222,23 +258,23 @@ If somebody else changes a grade, a comment or a text while you had it open, EMS
 
 ## Evaluation states
 
-Each grade session has a **state** that determines who can edit it:
+Each evaluation (a group and a round) has a **state** that determines who can edit it:
 
 | State | Who can edit |
 |-------|--------------|
-| **Open** | The teachers of the subject and the group's tutor can enter and modify grades. |
-| **Board** | Only the **tutor** (and the administration) can edit; teachers see the students' view, read only. |
+| **Open** | Only the teachers of the subject enter and modify grades. The tutor looks at all of them but edits only those of the subjects they teach. |
+| **Board** | Only the **tutor** (and the administration) can edit, the tutor from the moment they start the board's session; teachers see the students' view, read only. |
 | **Ready to publish** | Neither teachers nor the tutor can change anything (grades, comments or analysis); only the Head of Studies, the Director and the administrator correct grades. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
 | **Finalised** | Only the **administration**. |
 
-The tutor who follows a student can also edit that student's grades in a session of another group (for example, a 1st-year subject of a 2nd-year student) while it is open or in the board stage.
+The tutor who follows a student can also edit that student's grades in a session of another group (for example, a 1st-year subject of a 2nd-year student), once the evaluation of the student's group is at the board.
 
 The Head of Studies changes the state. If you do not have permission in the session's state, you will see the grades but will not be able to modify them.
 
 **Who can look at the board.** From the board on, every teacher of the group sees the students' view with what is written for the minute, and can open it. Guidance and the coexistence coordination see the evaluations of every group. Both read only. Whoever has nothing to do with a group does not see its evaluations.
 
-![Grade session state in the header](../../assets/teachers/teachers-07-estat.png)
+![The evaluation's state on the top bar](../../assets/teachers/teachers-07-estat.png)
 
 ---
 

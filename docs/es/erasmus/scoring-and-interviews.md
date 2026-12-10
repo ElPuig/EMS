@@ -27,7 +27,7 @@ Cada criterio muestra los puntos sobre el máximo (*36 / 40*), y la fecha está 
 
 > **Consejo:** cierra la convocatoria justo después de la fecha de cierre. Si quieres que la media cuente notas posteriores, recalcúlala antes de la resolución provisional.
 
-Un alumno que se ha incorporado al centro este curso solo tiene los módulos de este curso: su media es la nota provisional de los resultados de aprendizaje que ya tienen nota. Si un alumno no tiene ningún resultado de aprendizaje con nota, la media queda *pendiente* y la solicitud no tiene la puntuación completa. Entonces escribe en **Media del certificado** (pestaña **Baremación**) la media del certificado académico de los estudios anteriores que aporte (artículo 12 de la convocatoria): cuenta como criterio A, y EMS registra quién la ha puesto y cuándo. Si más adelante EMS encuentra una media al recalcularla, prevalece la de EMS.
+Un alumno que se ha incorporado al centro este curso solo tiene los módulos de este curso: su media es la nota provisional de los resultados de aprendizaje que ya tienen nota. Si un alumno no tiene ningún resultado de aprendizaje con nota, la media queda *pendiente* y la solicitud no tiene la puntuación completa; mientras está pendiente, **Nota media del expediente** sale vacía. Entonces escribe en **Media del certificado** (pestaña **Baremación**) la media del certificado académico de los estudios anteriores que aporte (artículo 12 de la convocatoria): cuenta como criterio A, y EMS registra quién la ha puesto y cuándo. Si más adelante EMS encuentra una media al recalcularla, prevalece la de EMS.
 
 ## 2. Rellenar los criterios que comprueba el equipo
 
@@ -45,7 +45,15 @@ Todos los criterios empiezan vacíos. **Un criterio vacío nunca es un cero:** l
 
 ## 3. Organizar las entrevistas
 
-**Muchas a la vez:** en la convocatoria, haz clic en **Acciones > Programar las entrevistas**. Elige la modalidad (o ninguna, para todas), la **Primera entrevista**, los **Minutos por entrevista**, el **Lugar** y las **Personas evaluadoras**. EMS propone las personas admitidas que aún no tienen fecha de entrevista, por modalidad y nombre: quita o reordena a quien haga falta. **Programar** da a cada una la franja siguiente, le asigna las personas evaluadoras y, con **Enviar las convocatorias de entrevista** marcado, envía por correo a cada persona la fecha y el lugar (como mínimo 24 horas antes). Cada persona evaluadora recibe una tarea por entrevista, que queda hecha cuando envía su puntuación, y toda la lista (día y hora, lugar y candidato) en su próximo resumen diario, no un correo por entrevista.
+**Muchas a la vez:** en la convocatoria, haz clic en **Acciones > Programar las entrevistas**. Elige la modalidad (o ninguna, para todas), la **Primera entrevista**, los **Minutos por entrevista**, el **Lugar** y las **Personas evaluadoras**. EMS propone las personas admitidas que aún no tienen fecha de entrevista, por modalidad y nombre: quita a quien no haga falta, añade una fila con **Añadir una línea** y arrastra las filas por el asa para ponerlas en el orden de las franjas. **Programar las entrevistas** da a cada una, en el orden de la lista, la franja siguiente, le asigna las personas evaluadoras y, con **Enviar las convocatorias de entrevista** marcado, envía por correo a cada persona la fecha y el lugar (como mínimo 24 horas antes). Cada persona evaluadora recibe una tarea por entrevista, que queda hecha cuando envía su puntuación, y toda la lista (día y hora, lugar y candidato) en su próximo resumen diario, no un correo por entrevista.
+
+![La programación de entrevistas: arrastra las filas por el asa para fijar el orden de las franjas](../../assets/erasmus/programar-entrevistes.png)
+
+**Varias parejas de evaluadores o varios días:** usa **Programar las entrevistas** una vez por bloque (el mismo día, lugar y pareja de evaluadores, con las franjas una detrás de otra), con solo las personas de ese bloque en la lista.
+
+Si alguna franja acaba después del **Plazo de entrevistas/evaluación** de la convocatoria, el formulario te avisa con el nombre de las personas afectadas: las personas evaluadoras no podrían enviar su puntuación. Prográmalas antes o amplía el plazo. Es solo un aviso: **Programar las entrevistas** sigue disponible.
+
+Una entrevista solo se puede enviar a partir de su hora de inicio (ni las personas evaluadoras ni el equipo Erasmus pueden enviarla antes), y nunca si no tiene fecha de entrevista.
 
 **Una a una**, en la pestaña **Entrevista** de cada solicitud admitida:
 
@@ -53,7 +61,9 @@ Todos los criterios empiezan vacíos. **Un criterio vacío nunca es un cero:** l
 2. En la lista, añade las **dos personas evaluadoras** (cualquier miembro del personal). Cada una recibe una tarea en EMS y ve la entrevista en **Erasmus+ > Mi participación > Entrevistas por puntuar**. Solo ven su entrevista: ni la puntuación de la otra persona evaluadora ni el resto de la solicitud.
 3. Haz clic en **Acciones > Enviar la convocatoria a la entrevista**. El alumno recibe un correo con la fecha y el lugar. Se debe enviar como mínimo 24 horas antes de la entrevista.
 
-Cada persona evaluadora puntúa los 7 criterios de la rúbrica (anexo 4) de 0 a 5, con los descriptores escritos en el formulario, y la envía. La puntuación de la entrevista es la media de las dos. Si por una causa justificada solo la ha podido valorar una persona, escríbelo en **Motivo de una sola valoración**.
+Cada persona evaluadora hace las preguntas fijas que muestra el formulario (una por criterio general, tres para la conversación en inglés), puntúa los 7 criterios de la rúbrica (anexo 4) con 0, 1, 3 o 5 (los descriptores aparecen en el **?** de cada criterio) y la envía. La puntuación de la entrevista es la media de las dos. Si por una causa justificada solo la ha podido valorar una persona, escríbelo en **Motivo de una sola valoración**.
+
+En la lista de la pestaña **Entrevista**, las partes general y de inglés de una persona evaluadora salen vacías mientras no ha enviado su puntuación, y no cuentan para la media.
 
 En la convocatoria, el **Plazo de entrevistas/evaluación** fija hasta cuándo las personas evaluadoras pueden reabrir y cambiar su valoración. Después, solo el equipo Erasmus puede reabrir una entrevista, desde el botón **Entrevistas** de la convocatoria, escribiendo una **Nota de rectificación**.
 

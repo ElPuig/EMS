@@ -99,8 +99,9 @@ class EmsGradeEvaluation(models.Model):
     @api.model
     def get_evaluation_view(self, group_id, grade_round):
         """What the evaluation screen of a group and round shows this user: the subjects one by one
-        while it is open (a tutor goes on seeing their students one by one, editing), the students
-        one by one from the board on, read only unless the user may edit something there."""
+        while it is open, the students one by one from the board on. While it is open, whoever acts as
+        tutor gets only the subjects they can edit, and may also look at all their students without
+        editing there (issue #973)."""
         Subject = self.env["ems.grade_subject"]
         subjects = Subject.search([("group_id", "=", group_id), ("round", "=", grade_round)])
         group = self.env["ems.group"].browse(group_id)
@@ -113,28 +114,33 @@ class EmsGradeEvaluation(models.Model):
             return False
         state = min(states, key=STATE_ORDER.index)
         is_tutor = base.EmsBase.user_acts_as_tutor(self, group.tutor_id)
-        editable = state in ("open", "board")
         manages = Subject._ems_user_manages_sessions()
-        # Whoever manages evaluations also corrects, from here, what is ready to publish of a
-        # student whose other subjects are elsewhere (a repeater), whatever this group's own state.
-        readonly = not (any(subjects.mapped("can_edit")) or (is_tutor and editable)
-                        or self.env.user.has_group("ems.group_academic_admin")
-                        or (manages and Line.search_count(lines_domain + [("evaluation_state", "=", "ready")], limit=1)))
+        is_admin = self.env.user.has_group("ems.group_academic_admin")
+        tutor_edits = (is_tutor and state == "board"
+                       and (group_id, grade_round) not in self.env["ems.minute"]._ems_unstarted_boards([group_id], [grade_round]))
+        # Whoever manages evaluations also corrects, from the students' view, what is ready to publish
+        # of a student whose other subjects are elsewhere (a repeater), whatever this group's own state.
+        students_readonly = not (is_admin or tutor_edits
+                                 or (manages and Line.search_count(lines_domain + [("evaluation_state", "=", "ready")], limit=1)))
         # A student's subject may be further on than the group's evaluation (a repeater's module with
-        # another group): it stays in sight, and only these states can be changed.
-        if self.env.user.has_group("ems.group_academic_admin"):
+        # another group): it stays in sight, and only these states can be changed there.
+        if is_admin:
             editable_states = STATE_ORDER
         else:
-            editable_states = (["open", "board"] if is_tutor else []) + (["ready"] if manages else [])
+            editable_states = (["open", "board"] if tutor_edits else []) + (["ready"] if manages else [])
+        listed = subjects.filtered("can_edit") if is_tutor and not is_admin and state == "open" else subjects
         return {
             "evaluation_id": self.search([("group_id", "=", group_id), ("round", "=", grade_round)]).id,
             "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
             "round_label": dict(self._fields["round"]._description_selection(self.env))[grade_round],
             "progress": [{"state": step, "label": label} for step, label in self._fields["state"]._description_selection(self.env)],
-            "mode": "subjects" if subjects and state == "open" and not is_tutor else "students",
-            "readonly": readonly, "lines_domain": lines_domain, "editable_states": editable_states,
-            "sessions": [{"id": subject.id, "name": subject.subject_id.display_name}
-                         for subject in subjects.sorted(lambda subject: subject.subject_id.display_name)],
+            "mode": "subjects" if listed and state == "open" else "students",
+            "tabs": bool(listed) and state == "open" and is_tutor,
+            # "readonly" is about the whole screen: the subjects' forms and the students' view.
+            "readonly": students_readonly and not any(subjects.mapped("can_edit")),
+            "students_readonly": students_readonly, "lines_domain": lines_domain, "editable_states": editable_states,
+            "sessions": [{"id": subject.id, "name": subject.subject_id.display_name, "can_edit": subject.can_edit}
+                         for subject in listed.sorted(lambda subject: subject.subject_id.display_name)],
         }
 
     @api.model

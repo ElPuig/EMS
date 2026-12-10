@@ -22,25 +22,26 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 10. [Notas orientativas](#notas-orientativas)
 11. [Guardar las notas](#guardar-las-notas)
 12. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
-13. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
-14. [Estados de la evaluación](#estados-de-la-evaluación)
-15. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
+13. [Trabajar con una hoja de cálculo](#trabajar-con-una-hoja-de-cálculo)
+14. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
+15. [Estados de la evaluación](#estados-de-la-evaluación)
+16. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
 ---
 
 ## Acceso
 
-**Planificación y calificación → Calificaciones → Evaluación**
+**Planificación y calificación → Evaluaciones → Listado de evaluaciones**
 
 ---
 
 ## Encontrar tu sesión de evaluación
 
-**Planificación y calificación → Calificaciones → Evaluación** es una lista con **una línea por grupo y evaluación**, agrupada por evaluación. Puedes buscar un grupo, filtrar por estado, ver solo **Mis grupos** (los que tutorizas) o agrupar por estudio o estado. La columna **Lista para pasar a junta** dice, mientras la evaluación está abierta, si todas las asignaturas tienen notas y análisis; al pasar el ratón por un **No** se ve cuáles hay que revisar.
+**Planificación y calificación → Evaluaciones → Listado de evaluaciones** es una lista con **una línea por grupo y evaluación**, agrupada por evaluación. Puedes buscar un grupo, filtrar por estado, ver solo **Mis grupos** (los que tutorizas) o agrupar por estudio o estado. La columna **Lista para pasar a junta** dice, mientras la evaluación está abierta, si todas las asignaturas tienen notas y análisis; al pasar el ratón por un **No** se ve cuáles hay que revisar.
 
 Haz clic en la línea de tu grupo. La pantalla depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)):
 
-- **Abierta:** tus módulos de ese grupo, **uno a uno**, con las flechas **◀ ▶** o la lista de arriba.
+- **Abierta:** tus módulos de ese grupo, **uno a uno**, con las flechas **◀ ▶** o la lista de arriba. El tutor del grupo (y quien está por encima de él) tiene también solo los módulos que imparte y, además, la pestaña **Por estudiante** con todas las notas de sus alumnos, solo para consultar; si no imparte ninguno, ve directamente esta vista.
 - **Junta y posteriores:** el **alumnado del grupo uno a uno**, con todos sus módulos, como lo ve el tutor, en **solo lectura** (salvo que tu rol pueda editar en ese estado).
 
 En la barra de arriba están siempre **← Evaluaciones**, el grupo, en qué estado está la evaluación y, a partir de la junta, **Abrir el acta**. Cada evaluación tiene su dirección: puedes recargar la página o guardarla en favoritos.
@@ -212,6 +213,41 @@ Sin él el grupo no pasa a la junta (salvo que la jefatura de estudios lo fuerce
 
 ---
 
+## Trabajar con una hoja de cálculo
+
+Puedes poner las notas, los comentarios y el análisis de la evaluación en una hoja de cálculo (Excel o LibreOffice) y subirla después a EMS. Lo encuentras en el desplegable **Acciones** de la barra superior de la pantalla de evaluación, para el módulo que tienes a la vista, mientras puedes poner notas:
+
+![El desplegable Acciones con Descargar plantilla y Subir notas](../../assets/teachers/teachers-12-full-de-calcul-accions.png)
+
+### Descargar la plantilla
+
+**Acciones → Descargar plantilla** descarga un archivo `.xlsx` con lo que hay ahora en EMS:
+
+- Una fila por alumno con **IDALU**, **Apellidos**, **Nombre** y **Correo electrónico**.
+- Una columna por RA, en el mismo orden que la cuadrícula; **Empresa**, si la programación le da peso; y **Comentarios**.
+- Las celdas grises son RA aprobados en una evaluación anterior: no se pueden cambiar y al subir el archivo se ignoran.
+- Bajo el alumnado, el **Análisis de la evaluación (obligatorio)**: una fila por apartado, con el texto a la derecha. Si en este estado de la evaluación no lo puedes escribir, las celdas salen grises.
+
+### Rellenarla
+
+- En cada celda de RA o de Empresa escribe un número del 0 al 10; los decimales se redondean como en la cuadrícula (6,49 es un 6 y 6,5 un 7). Para la pérdida del derecho a evaluación continua escribe **P** (no en la segunda convocatoria ni en Empresa).
+- Que una nota sea orientativa se marca en la cuadrícula, en la columna del RA: en la hoja no se escribe (**6\*** no es una nota válida).
+- Una celda vacía no cambia nada.
+- Puedes ordenar las filas y añadir filas y columnas propias (por ejemplo, una lista en la que también está el alumnado que repite el módulo). Solo se leen el alumnado y las columnas de esta sesión de evaluación; el resto se ignora.
+- Cada alumno se busca por el **IDALU** o, si está vacío o no coincide con nadie de la sesión, por el **Correo electrónico**. Las columnas del nombre son solo de referencia. Las cabeceras IDALU y Correo electrónico tienen una nota que lo recuerda.
+
+### Subirla
+
+1. **Acciones → Subir notas**, elige el archivo y haz clic en **Continuar**.
+2. Revisa el resumen: cuántas notas, comentarios y apartados del análisis cambiarán, cuántas celdas y filas se ignoran, y la lista de las que no se importan y por qué.
+3. Haz clic en **Importar**. La cuadrícula muestra las notas nuevas.
+
+![La confirmación de la importación, con el resumen y las celdas que no se importan](../../assets/teachers/teachers-13-full-de-calcul-confirmacio.png)
+
+**Importar** solo aparece si el archivo cambia algo. Un archivo descargado de otra sesión de evaluación no se acepta: descarga la plantilla de la sesión en la que lo quieres subir.
+
+---
+
 ## Cuando la materia la imparte más de una persona
 
 Todo el profesorado que imparte la materia en el grupo comparte **la misma sesión**: puede poner notas y comentarios, escribir el análisis (uno solo) y responder las reclamaciones. La columna y el campo **Profesores** dicen quiénes son.
@@ -222,23 +258,23 @@ Si otra persona cambia una nota, un comentario o un texto mientras tú lo tenía
 
 ## Estados de la evaluación
 
-Cada sesión de evaluación tiene un **estado** que determina quién la puede editar:
+Cada evaluación (un grupo y una convocatoria) tiene un **estado** que determina quién la puede editar:
 
 | Estado | Quién puede editar |
 |--------|--------------------|
-| **Abierta** | El profesorado de la materia y el tutor del grupo pueden introducir y modificar notas. |
-| **Junta de evaluación** | Solo el **tutor** (y la administración) puede editar; el profesorado ve la vista por alumnos, solo lectura. |
+| **Abierta** | Solo el profesorado de la materia introduce y modifica notas. El tutor las consulta todas, pero solo edita las de las materias que imparte. |
+| **Junta de evaluación** | Solo el **tutor** (y la administración) puede editar, el tutor a partir de que inicia la sesión de la junta; el profesorado ve la vista por alumnos, solo lectura. |
 | **Lista para publicar** | Ni el profesorado ni el tutor pueden cambiar nada (notas, comentarios o análisis); solo el jefe de estudios, la dirección y la administración corrigen notas. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede editar la **administración**. |
 | **Finalizada** | Solo la **administración**. |
 
-El tutor que sigue a un alumno también puede editar las notas de ese alumno en una sesión de otro grupo (por ejemplo, un módulo de 1.º de un alumno de 2.º) mientras está abierta o en junta.
+El tutor que sigue a un alumno también puede editar las notas de ese alumno en una sesión de otro grupo (por ejemplo, un módulo de 1.º de un alumno de 2.º), una vez la evaluación de su grupo está en la junta.
 
 El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la sesión, verás las notas, pero no las podrás modificar.
 
 **Quién puede consultar la junta.** A partir de la junta, todo el profesorado del grupo ve la vista por alumnos con lo que se escribe para el acta, y la puede abrir. Orientación y coordinación de convivencia ven las evaluaciones de todos los grupos. En ambos casos, solo lectura. Quien no tiene ninguna relación con un grupo no ve sus evaluaciones.
 
-![Estado de la sesión de evaluación en la cabecera](../../assets/teachers/teachers-07-estat.png)
+![El estado de la evaluación en la barra de arriba](../../assets/teachers/teachers-07-estat.png)
 
 ---
 

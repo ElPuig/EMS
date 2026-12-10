@@ -4,11 +4,12 @@ from datetime import timedelta
 
 from markupsafe import Markup
 
-from odoo import _, api, fields, models
+from odoo import _, api, Command, fields, models
 from odoo.exceptions import UserError
 
-RUBRIC = [(str(points), str(points)) for points in range(6)]
-GENERAL_CRITERIA = ('motivation', 'maturity', 'difficulties', 'adaptation')
+# Issue #970: 0 no answer, 1 low, 3 medium, 5 high.
+RUBRIC = [('0', '0'), ('1', '1'), ('3', '3'), ('5', '5')]
+GENERAL_CRITERIA = ('motivation', 'maturity', 'difficulties', 'money_management')
 ENGLISH_CRITERIA = ('comprehension', 'fluency', 'accuracy')
 
 
@@ -32,29 +33,34 @@ class EmsErasmusInterview(models.Model):
     interview_date = fields.Datetime(string="Interview date", related='application_id.interview_date', store=True)
     interview_place = fields.Char(string="Interview place", related='application_id.interview_place')
 
+    # Issue #970: the evaluators read the same question aloud in every interview (the view shows
+    # it above each general criterion, and the English conversation's three questions above that
+    # part); the level descriptors are the fields' help, the native "?" tooltip.
     motivation = fields.Selection(string="Motivation", selection=RUBRIC, tracking=True,
-                                  help="0-1: mainly living abroad or leisure, unrelated to the cycle. 2-3: "
-                                       "general training motivation. 4-5: explains what they want to learn, how it "
-                                       "relates to the cycle and their future, and how they expect to grow.")
-    maturity = fields.Selection(string="Maturity, autonomy and money management", selection=RUBRIC, tracking=True,
-                                help="0-1: no idea of living alone abroad or of the expenses. 2-3: a general idea, "
-                                     "with gaps. 4-5: knows how to organise travel, housing, food and the grant.")
+                                  help="1: mainly living abroad or leisure, unrelated to the cycle. 3: general "
+                                       "training motivation. 5: explains what they want to learn, how it relates "
+                                       "to the cycle and their future, and how they expect to grow.")
+    maturity = fields.Selection(string="Maturity and autonomy", selection=RUBRIC, tracking=True,
+                                help="1: would ignore it or leave. 3: would put up with it or complain, without a "
+                                     "plan. 5: would talk to the flatmate calmly, agree on rules and tell the "
+                                     "coordination if it does not improve.")
     difficulties = fields.Selection(string="Handling difficulties", selection=RUBRIC, tracking=True,
-                                    help="0-1: would give up or keep quiet. 2-3: aware of difficulties, vague "
-                                         "answers. 4-5: would talk to the company and the Erasmus coordination, "
-                                         "look for solutions and not give up.")
-    adaptation = fields.Selection(string="Adaptation and communication", selection=RUBRIC, tracking=True,
-                                  help="0-1: very short or unclear answers. 2-3: communicates correctly. 4-5: "
-                                       "clear and confident, open to other cultures and ways of working.")
+                                    help="1: would give up or keep quiet. 3: aware of difficulties, vague answers. "
+                                         "5: would talk to the company and the Erasmus coordination, look for "
+                                         "solutions and not give up.")
+    money_management = fields.Selection(string="Money management", selection=RUBRIC, tracking=True,
+                                        help="1: no idea of costs. 3: a general idea, with gaps. 5: realistic "
+                                             "budget for travel, housing and food, knows how and when the grant "
+                                             "is paid.")
     comprehension = fields.Selection(string="Comprehension", selection=RUBRIC, tracking=True,
-                                     help="0-1: does not understand most questions. 2-3: understands simple "
-                                          "questions. 4-5: understands without difficulty, work questions too.")
+                                     help="1: does not understand most questions. 3: understands simple questions. "
+                                          "5: understands without difficulty, work questions too.")
     fluency = fields.Selection(string="Fluency and interaction", selection=RUBRIC, tracking=True,
-                               help="0-1: single words. 2-3: a simple conversation with pauses and help. 4-5: "
-                                    "fluent, asks and reacts naturally.")
+                               help="1: single words. 3: a simple conversation with pauses and help. 5: fluent, "
+                                    "asks and reacts naturally.")
     accuracy = fields.Selection(string="Accuracy, vocabulary and pronunciation", selection=RUBRIC, tracking=True,
-                                help="0-1: constant errors, hard to understand. 2-3: errors that do not prevent "
-                                     "understanding. 4-5: few errors, varied and professional vocabulary.")
+                                help="1: constant errors, hard to understand. 3: errors that do not prevent "
+                                     "understanding. 5: few errors, varied and professional vocabulary.")
     general_score = fields.Integer(string="General part (max 20)", compute='_compute_scores', store=True)
     english_score = fields.Integer(string="English part (max 15)", compute='_compute_scores', store=True)
 
@@ -73,6 +79,17 @@ class EmsErasmusInterview(models.Model):
 
     def _ems_activity_summary(self):
         return self.env['ems.base'].ems_elide(_("Score the Erasmus+ interview of %s", self.partner_id.name))
+
+    def _ems_check_submit_time(self):
+        """Issue #969: an interview is submitted once it has started, never before, whoever submits
+        it. Not at the end of its day: the rubric is filled in during the interview and sent when it
+        ends, with Submit and next for the following one the same morning."""
+        call = self.application_id.call_id
+        if not self.interview_date:
+            raise UserError(_("Set the interview date first: an interview is submitted once it has taken place."))
+        if self.interview_date > call._ems_now():
+            raise UserError(_("The interview starts on %s: it can be submitted from then on.",
+                              call._ems_local_format(self.interview_date)))
 
     def action_submit_next(self):
         """Submit and open the next interview this evaluator still has to score."""
@@ -112,10 +129,11 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
     modality_id = fields.Many2one(string="Modality", comodel_name='ems.erasmus.call.modality',
                                   domain="[('call_id', '=', call_id)]",
                                   help="Empty: the admitted applicants of every modality.")
-    application_ids = fields.Many2many(
-        string="Applicants", comodel_name='ems.erasmus.application', compute='_compute_application_ids', store=True,
-        readonly=False, domain="[('call_id', '=', call_id), ('state', '=', 'admitted')]",
-        help="In this order. By default, the admitted applicants without an interview date yet.")
+    line_ids = fields.One2many(
+        string="Applicants", comodel_name='ems.erasmus.interview.schedule.line', inverse_name='schedule_id',
+        compute='_compute_line_ids', store=True, readonly=False,
+        help="In this order (drag the rows to change it). By default, the admitted applicants without an "
+             "interview date yet.")
     date_start = fields.Datetime(string="First interview", required=True)
     duration = fields.Integer(string="Minutes per interview", required=True, default=20)
     place = fields.Char(string="Place", required=True)
@@ -124,6 +142,7 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
                                      help="Usually two: each one scores every interview of these slots.")
     send_call = fields.Boolean(string="Send the interview calls", default=True,
                                help="Emails each applicant the date and place (at least 24 hours ahead).")
+    deadline_warning = fields.Text(string="Deadline warning", compute='_compute_deadline_warning')
 
     @api.model
     def default_get(self, fields_list):
@@ -132,18 +151,45 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
         return values
 
     @api.depends('call_id', 'modality_id')
-    def _compute_application_ids(self):
+    def _compute_line_ids(self):
         for wizard in self:
-            wizard.application_ids = wizard.call_id.application_ids.filtered(
+            applications = wizard.call_id.application_ids.filtered(
                 lambda application: application.state == 'admitted' and not application.interview_date
                 and (not wizard.modality_id or application.modality_id == wizard.modality_id)).sorted(
                 lambda application: (application.modality_id.sequence, application.partner_id.name))
+            wizard.line_ids = [Command.clear()] + [
+                Command.create({'sequence': index, 'application_id': application.id})
+                for index, application in enumerate(applications)]
+
+    def _ems_applications_in_order(self):
+        """The applicants in the order of the list, the one the slots follow."""
+        self.ensure_one()
+        return self.line_ids.sorted('sequence').application_id
+
+    @api.depends('call_id.interview_deadline', 'line_ids.sequence', 'line_ids.application_id', 'date_start', 'duration')
+    def _compute_deadline_warning(self):
+        """Issue #969: the applicants whose slot ends after the call's interview/evaluation
+        deadline, since their evaluators could not submit it. A warning, not a block: the team may
+        move the deadline afterwards."""
+        for wizard in self:
+            deadline = wizard.call_id.interview_deadline
+            late = []
+            if deadline and wizard.date_start and wizard.duration > 0:
+                late = [application.partner_id.name for index, application in enumerate(wizard._ems_applications_in_order())
+                        if wizard.date_start + timedelta(minutes=(index + 1) * wizard.duration) > deadline]
+            wizard.deadline_warning = late and _(
+                "These interviews end after the call's interview/evaluation deadline (%(deadline)s), so their "
+                "evaluators could not submit them: %(names)s. Schedule them earlier or move the deadline.",
+                deadline=wizard.call_id._ems_local_format(deadline), names=", ".join(late)) or False
 
     def action_confirm(self):
         self.ensure_one()
         if not self.env['ems.erasmus.application']._ems_can_manage():
             raise UserError(_("Only the Erasmus team schedules the interviews."))
-        if not self.application_ids:
+        # Rows rather than a many2many, which reads back in the applications' own order (latest
+        # submitted first), so the slots did not follow the team's plan.
+        applications = self._ems_applications_in_order()
+        if not applications:
             raise UserError(_("There is nobody to schedule."))
         if self.duration <= 0:
             raise UserError(_("Each interview needs some minutes."))
@@ -151,7 +197,7 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
         # evaluator gets a single notice with the whole list instead of an email per interview.
         Interview = self.env['ems.erasmus.interview'].with_context(mail_activity_quick_update=True)
         created = Interview
-        for index, application in enumerate(self.application_ids):
+        for index, application in enumerate(applications):
             application.write({'interview_date': self.date_start + timedelta(minutes=index * self.duration),
                                'interview_place': self.place})
             missing = self.evaluator_ids - application.interview_ids.evaluator_id
@@ -159,7 +205,7 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
                                          for user in missing])
         self._ems_notify_evaluators(created)
         if self.send_call:
-            self.application_ids.action_send_interview_call()
+            applications.action_send_interview_call()
         return {'type': 'ir.actions.act_window_close'}
 
     def _ems_notify_evaluators(self, interviews):
@@ -177,3 +223,18 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
                     f"{Call._ems_local_format(interview.interview_date)} - {interview.interview_place} - "
                     f"{interview.partner_id.name}" for interview in own]))
             self.env['ems.info_notice']._ems_queue(evaluator, self.call_id, lambda _user, body=body: body)
+
+
+class EmsErasmusInterviewScheduleLine(models.TransientModel):
+    """One applicant of the interview schedule, at its place in the list."""
+    _name = 'ems.erasmus.interview.schedule.line'
+    _description = 'Erasmus+ interview schedule applicant'
+    _order = 'sequence, id'
+
+    schedule_id = fields.Many2one(string="Interview schedule", comodel_name='ems.erasmus.interview.schedule',
+                                  required=True, ondelete='cascade')
+    sequence = fields.Integer(string="Sequence", default=10)
+    application_id = fields.Many2one(string="Applicant", comodel_name='ems.erasmus.application', required=True,
+                                     ondelete='cascade')
+    modality_id = fields.Many2one(related='application_id.modality_id')
+    interview_date = fields.Datetime(related='application_id.interview_date')

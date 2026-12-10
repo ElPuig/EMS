@@ -32,7 +32,7 @@ The academic record of that course must already exist in the history.
 
 Use it with the list of title requests exported from Esfera, or with any list of the students who graduated.
 
-1. Go to **Planning and Grading → Grades → Import titles**.
+1. Go to **Planning and Grading → Evaluations → Import titles**.
 2. Choose the file (CSV or Excel).
 3. Check the **Course**: it shows the previous course by default. Change it if the titles belong to another course.
 4. Click **Preview**.
@@ -75,7 +75,7 @@ Only the first three results are registered.
 
 ![Register title wizard: the course and its effect on a student with no group](../../assets/secretary/titols-03-registrar.png)
 
-You can also tick **Title obtained** directly on a record of the academic history (**Planning and Grading → Grades → Academic history**): it has the same effects.
+You can also tick **Title obtained** directly on a record of the academic history (**Planning and Grading → Evaluations → Academic history**): it has the same effects.
 
 ---
 

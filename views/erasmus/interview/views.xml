@@ -76,24 +76,32 @@
                             </group>
                         </group>
                         <group>
+                            <!-- Issue #970: every interview asks the same questions, read aloud as written,
+                                 so the scores can be compared; the level descriptors are each field's "?". -->
                             <group string="General part (0-5 each)">
+                                <div colspan="2" name="motivation_question" class="mt-2"><strong>Why do you want to do your work placement abroad? What do you want to learn there that you would not learn here?</strong></div>
                                 <field name="motivation" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" class="text-muted small mb-2 o_ems_erasmus_rubric">0-1: mainly living abroad or leisure, unrelated to the cycle. 2-3: general training motivation. 4-5: explains what they want to learn, how it relates to the cycle and their future, and how they expect to grow.</div>
+                                <div colspan="2" name="maturity_question" class="mt-2"><strong>Imagine you share accommodation and there are problems living together: your flatmate is sloppy, does not help... How would you handle it?</strong></div>
                                 <field name="maturity" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" class="text-muted small mb-2 o_ems_erasmus_rubric">0-1: no idea of living alone abroad or of the expenses. 2-3: a general idea, with gaps. 4-5: knows how to organise travel, housing, food and the grant.</div>
+                                <div colspan="2" name="difficulties_question" class="mt-2"><strong>Imagine that at the company you do not do the tasks you had in mind, or you do repetitive ones and you do not feel comfortable. How would you handle it?</strong></div>
                                 <field name="difficulties" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" class="text-muted small mb-2 o_ems_erasmus_rubric">0-1: would give up or keep quiet. 2-3: aware of difficulties, vague answers. 4-5: would talk to the company and the Erasmus coordination, look for solutions and not give up.</div>
-                                <field name="adaptation" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" class="text-muted small mb-2 o_ems_erasmus_rubric">0-1: very short or unclear answers. 2-3: communicates correctly. 4-5: clear and confident, open to other cultures and ways of working.</div>
+                                <div colspan="2" name="money_management_question" class="mt-2"><strong>How will you organise the trip, the accommodation and the money for the month? What budget do you think you will need?</strong></div>
+                                <field name="money_management" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
                                 <field name="general_score"/>
                             </group>
                             <group string="English part (0-5 each)">
+                                <!-- One conversation; the three criteria are scored at the end, over all of it.
+                                     The questions are asked in English, so they are not translated. -->
+                                <div colspan="2" name="english_questions">
+                                    <ol class="fw-bold mb-2">
+                                        <li>Tell us about yourself and what you are studying.</li>
+                                        <li>What tasks would you like to do in a company in your field?</li>
+                                        <li>How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?</li>
+                                    </ol>
+                                </div>
                                 <field name="comprehension" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" class="text-muted small mb-2 o_ems_erasmus_rubric">0-1: does not understand most questions. 2-3: understands simple questions. 4-5: understands without difficulty, work questions too.</div>
                                 <field name="fluency" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" class="text-muted small mb-2 o_ems_erasmus_rubric">0-1: single words. 2-3: a simple conversation with pauses and help. 4-5: fluent, asks and reacts naturally.</div>
                                 <field name="accuracy" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" class="text-muted small mb-2 o_ems_erasmus_rubric">0-1: constant errors, hard to understand. 2-3: errors that do not prevent understanding. 4-5: few errors, varied and professional vocabulary.</div>
                                 <field name="english_score"/>
                             </group>
                         </group>
@@ -137,6 +145,9 @@
                     <p class="text-muted">
                         EMS gives each applicant, in the order of the list, the next slot from the first interview on, in the same place, and assigns them the evaluators.
                     </p>
+                    <div class="alert alert-warning" role="alert" invisible="not deadline_warning">
+                        <field name="deadline_warning" nolabel="1"/>
+                    </div>
                     <group>
                         <group>
                             <field name="call_id" readonly="1" options="{'no_open': True}"/>
@@ -150,15 +161,17 @@
                             <field name="send_call"/>
                         </group>
                     </group>
-                    <field name="application_ids" options="{'no_create': True}">
-                        <list>
-                            <field name="partner_id"/>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="application_id" options="{'no_create': True, 'no_open': True}"
+                                   domain="[('call_id', '=', parent.call_id), ('state', '=', 'admitted')]"/>
                             <field name="modality_id"/>
                             <field name="interview_date" options="{'show_seconds': False}"/>
                         </list>
                     </field>
                     <footer>
-                        <button name="action_confirm" type="object" string="Schedule" class="btn-primary"/>
+                        <button name="action_confirm" type="object" string="Schedule interviews" class="btn-primary"/>
                         <button string="Cancel" special="cancel"/>
                     </footer>
                 </form>

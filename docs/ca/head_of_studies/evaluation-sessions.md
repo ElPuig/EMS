@@ -24,12 +24,12 @@ Aquesta guia explica com el cap d'estudis (i el cap d'estudis adjunt) gestiona c
 
 ## Accés
 
-**Planificació i qualificació → Qualificacions → Gestió d'avaluacions**:
+**Planificació i qualificació → Avaluacions → Gestió d'avaluacions**:
 
 - **Crea sessions d'avaluació**
 - **Modificar l'avaluació**
 
-Les avaluacions són a **Planificació i qualificació → Qualificacions → Avaluació**: una línia per grup i avaluació, amb filtres per estat i la columna **Llesta per passar a junta** (en passar el ratolí per un **No** es veu quines assignatures cal revisar: a la 1a i la 2a cal l'anàlisi i alguna nota d'aquella avaluació; a la 3a, tots els RA; a la segona convocatòria, només l'anàlisi).
+Les avaluacions són a **Planificació i qualificació → Avaluacions → Llistat d'avaluacions**: una línia per grup i avaluació, amb filtres per estat i la columna **Llesta per passar a junta** (en passar el ratolí per un **No** es veu quines assignatures cal revisar: a la 1a i la 2a cal l'anàlisi i alguna nota d'aquella avaluació; a la 3a, tots els RA; a la segona convocatòria, només l'anàlisi).
 
 ---
 
@@ -86,7 +86,7 @@ Quan ja s'ha fet servir, la casella no surt i el requadre diu per què, grup per
 
 | Estat | Què vol dir |
 |-------|-------------|
-| **Oberta** | El professorat de cada matèria i el tutor posen les notes. |
+| **Oberta** | El professorat de cada matèria posa les notes. El tutor només consulta les que no imparteix. |
 | **Junta d'avaluació** | Només el tutor, els seus caps ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)) i l'administració poden modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
 | **A punt per publicar** | El professorat i el tutor ja no poden canviar res: ni notes, ni comentaris, ni l'anàlisi, ni el comentari del tutor per a les famílies. El cap d'estudis, la direcció i l'administració poden corregir les notes abans de publicar. L'alumnat encara no les veu. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
@@ -120,7 +120,7 @@ El professorat ha d'escriure l'[anàlisi de cada matèria](../teachers/qualifica
 
 ![Passar a la junta amb anàlisis pendents: el botó Força el pas següent](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
-Les anàlisis de les avaluacions passades es conserven en acabar el curs i es consulten a **Qualificacions → Anàlisis de l'avaluació**.
+Les anàlisis de les avaluacions passades es conserven en acabar el curs i es consulten a **Avaluacions → Anàlisis de l'avaluació**.
 
 ---
 
@@ -142,7 +142,7 @@ A partir d'aquest moment, l'alumnat i les famílies veuen les notes a la targeta
 
 ## Reclamacions de notes
 
-Durant el termini de reclamacions, l'alumnat pot reclamar una nota publicada des del portal. Primer respon el professor i, en segona instància, el tutor; tu pots respondre qualsevol de les dues instàncies de les reclamacions dels alumnes del teu àmbit, des de **Qualificacions → Reclamacions de notes** (vegeu [Reclamacions de notes: respondre-les](../teachers/grade-claims.md)).
+Durant el termini de reclamacions, l'alumnat pot reclamar una nota publicada des del portal. Primer respon el professor i, en segona instància, el tutor; tu pots respondre qualsevol de les dues instàncies de les reclamacions dels alumnes del teu àmbit, des d'**Avaluacions → Reclamacions de notes** (vegeu [Reclamacions de notes: respondre-les](../teachers/grade-claims.md)).
 
 Els motius que trien el professorat i els tutors en denegar una reclamació són a **Gestió d'avaluacions → Motius de denegació de reclamacions**: en pots afegir, canviar el nom i l'ordre, i arxivar els que no facis servir. Marca **Demana detalls** en un motiu que necessiti una explicació, com **Altres**.
 

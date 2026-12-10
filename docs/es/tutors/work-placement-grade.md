@@ -12,7 +12,7 @@ La nota que pongas se aplica a **todos los módulos de ese estudiante que tengan
 
 ## Dónde se encuentra
 
-**Planificación y calificaciones → Calificaciones → Evaluación prácticas de empresa (EM)**.
+**Planificación y calificaciones → Evaluaciones → Evaluación prácticas de empresa (EM)**.
 
 ![El menú de evaluación de las prácticas de empresa](../../assets/tutors/Posar-Nota-EM-01.png)
 
@@ -61,7 +61,7 @@ Y al revés: con algún RA suspendido, la nota final del módulo ya es definitiv
 
 La secretaría y la administración usan esta misma pantalla, sin restricción de grupo. Es la vía para calificar las prácticas que aún quedan pendientes de cursos anteriores, también las que hay que repetir porque se suspendieron.
 
-Para localizarlas: **Planificación y calificaciones → Calificaciones → Histórico académico**, filtro **Prácticas pendientes**. Cada línea es un módulo de un curso pasado con las prácticas por hacer o por repetir — exactamente las casillas que la matriz ofrece bajo una cabecera de **Curso anterior**, y completa su nota final con los pesos congelados en el registro del histórico.
+Para localizarlas: **Planificación y calificaciones → Evaluaciones → Histórico académico**, filtro **Prácticas pendientes**. Cada línea es un módulo de un curso pasado con las prácticas por hacer o por repetir — exactamente las casillas que la matriz ofrece bajo una cabecera de **Curso anterior**, y completa su nota final con los pesos congelados en el registro del histórico.
 
 ---
 

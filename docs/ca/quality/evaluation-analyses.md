@@ -8,7 +8,7 @@ En cada avaluació, el professorat escriu per a cada matèria i grup l'**anàlis
 
 ## On es consulten
 
-**Planificació i qualificació → Qualificacions → Anàlisis de l'avaluació**, agrupades per curs i estudi. També es poden agrupar o cercar per matèria, grup i professor. Són només de lectura.
+**Planificació i qualificació → Avaluacions → Anàlisis de l'avaluació**, agrupades per curs i estudi. També es poden agrupar o cercar per matèria, grup i professor. Són només de lectura.
 
 Hi ha les anàlisis de les avaluacions **de cursos ja tancats**: es conserven quan es fa el canvi de curs. Mentre el curs està obert, cada grup les té a l'acta de la seva junta d'avaluació.
 

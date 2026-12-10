@@ -36,7 +36,7 @@ class TestErasmusWorkflowWrites(ErasmusRecordsCase):
         self._refused(self.call, {'state': 'draft'})
         self._refused(application, {'grade_average_ems': 9.99})
         self._refused(application, {'strike_count': 0})
-        self._refused(application, {'requirements_check_user_id': self.erasmus_user.id})
+        self._refused(application, {'first_mobility_user_id': self.erasmus_user.id})
         self._refused(claim, {'state': 'resolved'})
         first.with_user(self.technician_user).write({'grant_amount': 900, 'city': 'Lyon'})
 

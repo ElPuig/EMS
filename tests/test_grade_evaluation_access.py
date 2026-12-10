@@ -1,7 +1,7 @@
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_employee, create_role_user, write_grade_analysis
+from .common import create_role_employee, create_role_user, write_grade_analysis, start_board
 from .test_grade_claim import build_claim_fixture
 
 
@@ -18,6 +18,7 @@ class TestGradeEvaluationAccess(TransactionCase):
         write_grade_analysis(cls.grade_subject)
         cls.grade_subject.with_user(cls.head_of_studies).write({'state': 'board'})
         cls.minute = cls.grade_subject._ems_board_minutes()
+        start_board(cls.grade_subject)
         cls.evaluation = cls.grade_subject.evaluation_id
         cls.board_line = cls.minute.board_student_ids.filtered(lambda line: line.student_id == cls.student)
 
@@ -83,11 +84,16 @@ class TestGradeEvaluationChain(TransactionCase):
         """The whole board, as the evaluation screen does it."""
         minute = self._to_board().with_user(user)
         view = self.env['ems.grade_evaluation'].with_user(user).get_screen(self.grade_subject.evaluation_id.id)
+        # Read only until the session starts, except for the administrator.
+        admin = user.has_group('ems.group_academic_admin')
+        self.assertEqual((view['mode'], view['readonly']), ('students', not admin))
+        minute.action_board_start_session()
+        self.env.invalidate_all()
+        view = self.env['ems.grade_evaluation'].with_user(user).get_screen(self.grade_subject.evaluation_id.id)
         self.assertEqual((view['mode'], view['readonly']), ('students', False))
         self.assertEqual(view['editable_states'][:2], ['open', 'board'])
         data = self.env['ems.minute'].with_user(user).ems_board_session_data(self.group.id, '1')
         self.assertEqual((data['id'], data['can_edit']), (minute.id, True))
-        minute.action_board_start_session()
         self.line2.with_user(user).write({'score': 6, 'is_scored': True})
         self.grade_subject.with_user(user).write({'analysis_improvements': 'Written by the chain'})
         line = minute.board_student_ids

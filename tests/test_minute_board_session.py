@@ -37,6 +37,45 @@ class TestMinuteBoardSession(TransactionCase):
     def _mails(self, minute):
         return self.env['mail.message'].search([('model', '=', 'ems.minute'), ('res_id', '=', minute.id)]).mapped('body')
 
+    def test_nothing_is_written_until_the_session_starts(self):
+        """The tutor, and whoever is above, only reads the board until the session is started; the
+        call stays theirs to prepare, and the administrator is never stopped."""
+        minute = self._to_board()
+        session = self.grade_subject.with_user(self.tutor_user)
+        grade = self.grade_subject.grade_outcome_line_ids[0].with_user(self.tutor_user)
+        comment = self.grade_subject.grade_subject_line_ids[0].with_user(self.tutor_user)
+        line = minute.board_student_ids[0].with_user(self.tutor_user)
+        tutor_minute = minute.with_user(self.tutor_user)
+        writes = {
+            'grade': lambda: grade.write({'score': 7, 'is_scored': True}),
+            'comment': lambda: comment.write({'notes': 'Not yet'}),
+            'analysis': lambda: session.write({'analysis_results': 'Not yet'}),
+            'student line': lambda: line.write({'comments': 'Not yet'}),
+            'group data': lambda: tutor_minute.write({'board_withdrawals': 'Not yet'}),
+            'difficulty': lambda: tutor_minute.board_difficulty_ids[0].write({'tests': 'Not yet'}),
+            'outcomes button': lambda: tutor_minute.action_board_refresh_grades(),
+        }
+        self.assertFalse(session.can_edit or session.can_edit_analysis or line.can_edit_line)
+        self.assertTrue(tutor_minute.board_content_locked)
+        view = self.env['ems.grade_evaluation'].with_user(self.tutor_user).get_evaluation_view(
+            session.group_id.id, session.round)
+        self.assertEqual((view['students_readonly'], view['editable_states']), (True, []))
+        for label, write in writes.items():
+            with self.subTest(label), self.assertRaisesRegex(UserError, 'has not been started'):
+                write()
+        tutor_minute.write({'start_datetime': '2030-01-01 10:00:00'})
+        self.assertFalse(minute.with_user(self.env.ref('base.user_admin')).board_content_locked)
+
+        tutor_minute.action_board_start_session()
+        self.env.invalidate_all()
+        self.assertTrue(session.can_edit and session.can_edit_analysis and line.can_edit_line)
+        for label, write in writes.items():
+            with self.subTest(label):
+                write()
+        view = self.env['ems.grade_evaluation'].with_user(self.tutor_user).get_evaluation_view(
+            session.group_id.id, session.round)
+        self.assertEqual((view['students_readonly'], view['editable_states']), (False, ['open', 'board']))
+
     def test_start_session_holds_the_meeting_now(self):
         minute = self._to_board()
         minute.sudo().start_datetime = '2020-01-01 10:00:00'

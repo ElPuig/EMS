@@ -18,14 +18,12 @@ from .workflow import check_applicant_action, check_kept, check_workflow_create,
 
 # Who reads what only the Erasmus team handles (confidential evidence, the criteria of the score).
 TEAM = 'ems.group_erasmus,ems.group_academic_admin'
-CHECK_STATES = [('pending', "Pending"), ('met', "Met"), ('not_met', "Not met")]
 YES_NO = [('yes', "Yes"), ('no', "No")]
 # Criterion C (art. 12): the highest language certificate.
 LANGUAGE_SCORES = {'none': 0.0, 'b1': 2.5, 'b2': 5.0, 'c1': 7.5, 'c2': 10.0}
 # Values set by hand that keep who set them and when (<field>_user_id, <field>_date).
-STAMPED_FIELDS = ('requirements_check', 'language_level', 'fewer_opportunities_check',
-                  'first_mobility', 'last_staff_mobility', 'seniority', 'merits_checked',
-                  'grade_average_certificate')
+STAMPED_FIELDS = ('language_level', 'fewer_opportunities_check', 'first_mobility', 'last_staff_mobility',
+                  'seniority', 'merits_checked', 'grade_average_certificate')
 # Application states whose data is frozen when the call closes.
 SUBMITTED_STATES = ('submitted', 'subsanation', 'admitted', 'excluded')
 # Application states that compete in the ranking (issue #685): admitted, and the results after it.
@@ -186,12 +184,6 @@ class EmsErasmusApplication(models.Model):
     mobility_ids = fields.One2many(string="Mobility", comodel_name='ems.erasmus.mobility',
                                    inverse_name='application_id')
 
-    requirements_check = fields.Selection(string="Requirements", selection=CHECK_STATES, default='pending',
-                                          required=True, tracking=True, copy=False)
-    requirements_check_note = fields.Text(string="Requirements note", copy=False)
-    requirements_check_user_id = fields.Many2one(string="Requirements checked by", comodel_name='res.users',
-                                                 readonly=True, copy=False)
-    requirements_check_date = fields.Datetime(string="Requirements checked on", readonly=True, copy=False)
     # Students' call art. 6: conduct is read from EMS's own conduct warnings, never checked by hand.
     # They rule nobody out (adriamt, 2026-11-03): the team may exclude the application, with the
     # reason, after hearing the teaching team or the coexistence team; each warning still takes
@@ -619,15 +611,59 @@ class EmsErasmusApplication(models.Model):
         self._ems_set_state('subsanation')
         self._ems_send('ems.email_template_erasmus_application_subsanation')
 
+    def _ems_admit_blocker(self):
+        """Why this submitted application cannot be admitted now, or an empty string when it can."""
+        self.ensure_one()
+        if not self._ems_still_eligible():
+            return _("%s no longer meets the call's requirements: not a student of one of its levels (a teacher of "
+                     "one of its levels or of the Direction, in a staff call).", self.partner_id.name)
+        if self.document_ids.filtered(lambda line: line.is_required and line.review_state != 'valid'):
+            return _("Every required document of %s must be valid to admit the application.", self.partner_id.name)
+        return ''
+
+    def _ems_still_eligible(self):
+        """Whether the applicant still meets the call's requirements (students' art. 5, staff's
+        art. 6) when admitted. EMS already checked them when the application was created (only the
+        portal creates one, `_ems_portal_get_or_create`), so they are never ticked by hand (issue
+        #974); this only catches whoever left the centre or changed level since. A previous
+        Erasmus+ mobility rules nobody out: it only scores (criterion E, `first_mobility`)."""
+        self.ensure_one()
+        if not self.partner_id.active:
+            return False
+        if self.audience == 'staff':
+            return bool(self.employee_id) and self.call_id._ems_staff_can_apply(self.employee_id)
+        return bool(self.call_id._ems_modality_for(self.partner_id))
+
     def action_admit(self):
         self._ems_check_manager()
         for application in self:
             application._ems_check_state(('submitted',))
-            if application.requirements_check != 'met':
-                raise UserError(_("Every admission check must be met to admit %s.", application.partner_id.name))
-            if application.document_ids.filtered(lambda line: line.is_required and line.review_state != 'valid'):
-                raise UserError(_("Every required document of %s must be valid to admit the application.",
-                                  application.partner_id.name))
+            blocker = application._ems_admit_blocker()
+            if blocker:
+                raise UserError(blocker)
+        warning = self._ems_admit()
+        return self._ems_admit_notification(warning, 'warning') if warning else None
+
+    def action_admit_bulk(self):
+        """The list's "Admit" (adriamt, 2026-12-10: a whole call admitted one by one): it admits
+        every selected application that is ready and leaves the rest as they are, saying why each
+        one was not admitted, instead of failing the whole selection on the first one."""
+        self._ems_check_manager()
+        to_review = self.filtered(lambda application: application.state == 'submitted')
+        blockers = {application: application._ems_admit_blocker() for application in to_review}
+        ready = to_review.filtered(lambda application: not blockers[application])
+        warning = ready._ems_admit() if ready else ''
+        not_admitted = [blocker for blocker in blockers.values() if blocker]
+        messages = [_("Applications admitted: %s.", len(ready)), warning]
+        if not_admitted:
+            messages += [_("Not admitted:"), *not_admitted]
+        if self - to_review:
+            messages.append(_("Not pending review, left as they were: %s.", len(self - to_review)))
+        return self._ems_admit_notification(" ".join(filter(None, messages)),
+                                            'warning' if warning or not_admitted else 'success')
+
+    def _ems_admit(self):
+        """Admit these applications (already checked); returns the warning for the team, if any."""
         self._ems_activities_done()
         self._ems_set_state('admitted')
         # The 2026-11-04 usage test: a teacher without a DNI in their employee file stops the list of
@@ -635,14 +671,17 @@ class EmsErasmusApplication(models.Model):
         missing = self.filtered(lambda application: application.audience == 'staff'
                                 and not application._ems_identity_document())
         if not missing:
-            return None
+            return ''
         message = _("Ask the Secretary to fill in the identity document (DNI/NIE or passport) in the employee file "
                     "of: %s. Without it, the resolution lists cannot be prepared.",
                     ", ".join(missing.partner_id.mapped('name')))
         for application in missing:
             application.chatter(message)
+        return message
+
+    def _ems_admit_notification(self, message, level):
         return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
-            'type': 'warning', 'sticky': True, 'message': message,
+            'type': level, 'sticky': level != 'success', 'message': message,
             'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}}}
 
     def action_exclude(self):

@@ -193,7 +193,6 @@ class TestErasmusStaffCallEndToEnd(TransactionCase):
         self.assertEqual((apps['senior_old'].declared_seniority, apps['senior_new'].declared_seniority), ('y5', 'y5'))
         for name in ('no_fix', 'fix'):
             team = self._team(apps[name])
-            team.requirements_check = 'met'
             team.document_ids.filtered(lambda line: line.call_document_id == self.certificate).action_mark_needs_change()
             team.action_request_subsanation()
             self.assertEqual(apps[name].state, 'subsanation')
@@ -205,7 +204,6 @@ class TestErasmusStaffCallEndToEnd(TransactionCase):
             if name == 'no_fix':
                 continue
             team = self._team(application)
-            team.requirements_check = 'met'
             team.document_ids.filtered('attachment_ids').action_mark_valid()
             team.action_admit()
         no_fix = self._team(apps['no_fix'])
@@ -387,7 +385,6 @@ class TestErasmusStaffCallEndToEnd(TransactionCase):
         call.with_user(self.technician).action_close()
         for application in apps.values():
             team = self._team(application)
-            team.requirements_check = 'met'
             team.document_ids.filtered('attachment_ids').action_mark_valid()
             team.action_admit()
         call.with_user(self.technician).action_send_to_panel()

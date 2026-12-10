@@ -219,6 +219,22 @@ meeting) into `action_open_analysis`, which opens the session's own analysis dia
 minute is saved first and read again when the dialog closes, so the copy written by the session's
 `write()` shows at once. Anybody else gets Odoo's read-only dialog of the line.
 
+## Nothing is written before the session starts
+
+While a current board minute is a draft (its session not started), the board and its evaluation are read only for
+everybody but an administrator: the tutor and the chain of command above them included. The call (date, place, room,
+convened people, guests, items to discuss) stays editable.
+
+- `ems.minute.board_content_locked` (non-stored, per user) drives the views; `_ems_check_board_started()` refuses on
+  the server: writes of `BOARD_CONTENT_FIELDS` on the minute, `write()` of the lines flagged `_ems_board_content`
+  (students, difficulties, sections, agreement reviews, pending topics) and "Update the outcomes from the grades".
+  EMS's own writes run with `sudo` and pass.
+- The evaluation follows it: `ems.grade_subject.can_edit` and `can_edit_analysis` are `False` for the tutor scope in a
+  `board` session whose minute is a draft (`_ems_unstarted_boards()`, one search per batch), the tutor of a repeater
+  edits another group's lines only once the student's own board has started, and `get_evaluation_view` returns the
+  students' view read only.
+- The board's bar says so next to "Start the session"; starting it reads the screen again.
+
 ## The course a board minute belongs to (issue #947)
 
 A group keeps its minutes from one course to the next, while its grade sessions are new each course.
@@ -247,7 +263,7 @@ stateDiagram-v2
     ready --> board: back to the meeting, no email
 ```
 
-**Header** (`BoardStepper`, the same on both screens, shown once the evaluation has a minute):
+**Header** (`BoardStepper`, the same on both screens, shown once the evaluation has a minute and is no longer open: `ems_board_session_data` returns False while any subject is, so a reopened evaluation keeps its minute but offers no steps):
 
 | Control | Shown to | Does |
 |---|---|---|

@@ -6,7 +6,7 @@ therefore not be a group act, nor wait for the course transition — as soon as 
 finishes, their tutor must be able to grade the placement for **all** of that student's
 modules at once.
 
-This wizard is the tool for that. It is reached from **Planning and Grading → Grades → Work
+This wizard is the tool for that. It is reached from **Planning and Grading → Evaluations → Work
 placement evaluation (EM)**, next to the other grading screens.
 
 The core grading models it writes into (`ems.grade_subject`, `ems.grade_subject_line`,

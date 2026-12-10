@@ -16,6 +16,13 @@ class EmsMinuteLineMixin(models.AbstractModel):
     would be evaluated without the minute's rules, so it would have to copy their domains."""
     _name = "ems.minute.line.mixin"
     _description = "Line of a minute"
+    # Lines holding what a meeting says: an evaluation board's are not written until its session starts.
+    _ems_board_content = False
+
+    def write(self, vals):
+        if self._ems_board_content:
+            self.minute_id._ems_check_board_started()
+        return super().write(vals)
 
     def _check_access(self, operation):
         result = super()._check_access(operation)
@@ -51,6 +58,7 @@ class EmsMinuteAgenda(models.Model):
 class EmsMinuteSectionValue(models.Model):
     _name = "ems.minute.section.value"
     _inherit = "ems.minute.line.mixin"
+    _ems_board_content = True
     _description = "Section of a minute, with whatever was written in it."
     _order = "minute_id, sequence, id"
 
@@ -133,6 +141,7 @@ class EmsMinuteGuest(models.Model):
 class EmsMinutePendingTopic(models.Model):
     _name = "ems.minute.pending.topic"
     _inherit = "ems.minute.line.mixin"
+    _ems_board_content = True
     _description = "Pending topic of a minute, carried over until somebody deals with it."
     _order = "minute_id, sequence, id"
 
@@ -150,6 +159,7 @@ class EmsMinuteAgreementReview(models.Model):
 
     _name = "ems.minute.agreement.review"
     _inherit = "ems.minute.line.mixin"
+    _ems_board_content = True
     _description = "Review of an open agreement in a minute: what was said, a new deadline, whether it is closed."
     _order = "minute_id, action_id"
     _sql_constraints = [

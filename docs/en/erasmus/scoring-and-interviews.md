@@ -27,7 +27,7 @@ Each criterion shows its points over its maximum (*36 / 40*), and the date is un
 
 > **Tip:** close the call right after the closing date. If you want the average to count later grades, recompute it before the provisional resolution.
 
-A student who joined the centre this year only has this year's modules: their average is the provisional grade of the learning outcomes already graded. If a student has no learning outcome graded at all, the average stays *pending* and the application has no complete score. Then enter in **Certificate average** (**Scoring** tab) the average of the academic certificate of their previous studies they bring (article 12 of the call): it counts as criterion A, and EMS records who entered it and when. If EMS later finds an average when it is recomputed, the one in EMS prevails.
+A student who joined the centre this year only has this year's modules: their average is the provisional grade of the learning outcomes already graded. If a student has no learning outcome graded at all, the average stays *pending* and the application has no complete score; while pending, **Record average** shows empty. Then enter in **Certificate average** (**Scoring** tab) the average of the academic certificate of their previous studies they bring (article 12 of the call): it counts as criterion A, and EMS records who entered it and when. If EMS later finds an average when it is recomputed, the one in EMS prevails.
 
 ## 2. Fill in the criteria checked by the team
 
@@ -45,7 +45,15 @@ Every criterion starts empty. **An empty criterion is never zero:** the applicat
 
 ## 3. Organise the interviews
 
-**Many at once:** on the call, click **Actions > Schedule interviews**. Choose the modality (or none, for every one), the **First interview**, the **Minutes per interview**, the **Place** and the **Evaluators**. EMS proposes the admitted applicants without an interview date yet, by modality and name: remove or reorder whoever you need. **Schedule** gives each one the next slot, assigns them the evaluators and, with **Send the interview calls** ticked, emails each applicant the date and place (at least 24 hours ahead). Each evaluator gets a task per interview, which is done when they submit its score, and the whole list (date and time, place and applicant) in their next daily summary, not one email per interview.
+**Many at once:** on the call, click **Actions > Schedule interviews**. Choose the modality (or none, for every one), the **First interview**, the **Minutes per interview**, the **Place** and the **Evaluators**. EMS proposes the admitted applicants without an interview date yet, by modality and name: remove whoever you don't need, add a row with **Add a line**, and drag the rows by their handle to put them in the order of the slots. **Schedule interviews** gives each one, in the order of the list, the next slot, assigns them the evaluators and, with **Send the interview calls** ticked, emails each applicant the date and place (at least 24 hours ahead). Each evaluator gets a task per interview, which is done when they submit its score, and the whole list (date and time, place and applicant) in their next daily summary, not one email per interview.
+
+![The interview schedule: drag the rows by their handle to set the order of the slots](../../assets/erasmus/programar-entrevistes.png)
+
+**Several pairs of evaluators or several days:** run **Schedule interviews** once per block (the same day, place and pair of evaluators, slots one after the other), with only that block's applicants in the list.
+
+If a slot ends after the call's **Interview/evaluation deadline**, the form warns you with the names of the applicants concerned: their evaluators could not submit the score. Schedule them earlier or extend the deadline. It is only a warning: **Schedule interviews** stays available.
+
+An interview can only be submitted from its start time on (neither the evaluators nor the Erasmus team can submit it earlier), and never without an interview date.
 
 **One by one**, on the **Interview** tab of each admitted application:
 
@@ -53,7 +61,9 @@ Every criterion starts empty. **An empty criterion is never zero:** the applicat
 2. In the list, add the **two evaluators** (anyone of the staff). Each evaluator gets a task in EMS and sees the interview in **Erasmus+ > My participation > Interviews to score**. They only see their own interview, not the other evaluator's score nor the rest of the application.
 3. Click **Actions > Send interview call**. The student receives an email with the date and place. It must be sent at least 24 hours before the interview.
 
-Each evaluator scores the 7 criteria of the rubric (annex 4) from 0 to 5, with the descriptors written on the form, and submits. The interview score is the average of both evaluators. If only one evaluator could score it for a justified reason, write it in **Reason for a single evaluation**.
+Each evaluator asks the fixed questions the form shows (one per general criterion, three for the English conversation), scores the 7 criteria of the rubric (annex 4) with 0, 1, 3 or 5 (the descriptors show on each criterion's **?**), and submits. The interview score is the average of both evaluators. If only one evaluator could score it for a justified reason, write it in **Reason for a single evaluation**.
+
+In the **Interview** tab's list, an evaluator's general and English parts show empty until they submit their score, and do not count for the mean.
 
 On the call, the **Interview/evaluation deadline** sets until when the evaluators can reopen and change their own evaluation. After it, only the Erasmus team can reopen an interview, from the **Interviews** button of the call, writing a **Rectification note**.
 

@@ -136,24 +136,27 @@ class EmsGradeSubject(models.Model):
     @api.depends_context("uid")
     @api.depends("state", "group_id")
     def _compute_can_edit(self):
-        # open: everyone in scope; board: only the group's tutor (and admin); ready to publish: the
+        # open: the subject's teachers (issue #973); board: only the group's tutor; ready to publish: the
         # Head of Studies, who corrects what is left before publishing (issue #921), and admin;
         # published and final: only admin (issue #879 lets an accepted claim correct a published grade).
-        # "In scope" mirrors the line rules (security/rules/grading.xml): the teachers of the session (or
-        # whoever created it) and the group's tutor scope. Whoever only reads every session (the
+        # While open: the teachers of the session (or whoever created it). Whoever only reads every session (the
         # secretariat, the Head of Studies outside "ready") must not be offered a grid it cannot save.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
+        # Nothing is written in a board before its session is started.
+        unstarted = self.sudo().filtered(lambda session: session.state == "board")._ems_unstarted()
         manages = self._ems_user_manages_sessions()
         for session in self:
-            is_tutor = base.EmsBase.user_acts_as_tutor(self, session.group_id.tutor_id)
+            # sudo: the tutor of a repeater edits their grades in a session of a group they cannot read.
+            record = session.sudo()
+            is_tutor = base.EmsBase.user_acts_as_tutor(self, record.group_id.tutor_id)
             if is_admin:
                 session.can_edit = True
-            elif session.state == "open":
-                session.can_edit = is_tutor or session.create_uid == user or user in session.teaching_user_ids
-            elif session.state == "board":
-                session.can_edit = is_tutor
-            elif session.state == "ready":
+            elif record.state == "open":
+                session.can_edit = record.create_uid == user or user in record.teaching_user_ids
+            elif record.state == "board":
+                session.can_edit = is_tutor and (record.group_id.id, record.round) not in unstarted
+            elif record.state == "ready":
                 session.can_edit = manages
             else:
                 session.can_edit = False
@@ -194,22 +197,53 @@ class EmsGradeSubject(models.Model):
 
     def _ems_check_can_edit(self, student=None):
         """Raise the reason the current user may not edit this session's grades (see can_edit).
-        Shared by the outcome and subject lines' write(), which pass the line's student: while the
-        session is open or in the board, the tutor who follows the student may edit their grades
-        too, whatever group the session is (issue #878: a 2nd-year student's 1st-year module)."""
+        Shared by the outcome and subject lines' write(), which pass the line's student: once the
+        student's own evaluation is at the board, the tutor who follows them may edit their grades
+        too, whatever group the session is and whether it is still open there (issue #878: a 2nd-year
+        student's 1st-year module). Never before their board (issue #973)."""
         for session in self:
             if session.can_edit:
                 continue
-            if (student and session.state in ("open", "board")
-                    and base.EmsBase.user_acts_as_tutor(self, student.tutor_id)):
+            record = session.sudo()
+            if (student and record.state in ("open", "board")
+                    and base.EmsBase.user_acts_as_tutor(self, student.tutor_id)
+                    and session._ems_at_board_for(student)):
                 continue
-            if session.state == "final":
+            if record.state == "final":
                 raise UserError(_("This evaluation session is final; only administrators can edit the grades."))
-            if session.state == "ready":
+            if record.state == "ready":
                 raise self._ems_ready_error()
-            if session.state == "published":
+            if record.state == "published":
                 raise UserError(_("The grades of this evaluation session are published; only administrators can edit them."))
+            # At the board, but its session (the group's, or the student's own) is not started yet.
+            at_board = record.state == "board" or (student and session._ems_student_at_board(student))
+            if at_board and base.EmsBase.user_acts_as_tutor(
+                    self, student.tutor_id if student else record.group_id.tutor_id):
+                raise UserError(self.env["ems.minute"]._ems_board_not_started_message())
+            if record.state == "open":
+                raise UserError(_("While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."))
             raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))
+
+    def _ems_unstarted(self):
+        """{(group id, round)} of these sessions whose board session is not started."""
+        return self.env["ems.minute"]._ems_unstarted_boards(self.group_id.ids, self.mapped("round")) if self else set()
+
+    def _ems_student_at_board(self, student):
+        """Whether the student is at the board in this round: this session is, or the evaluation of
+        the group that tutors them (a module taken with another group)."""
+        self.ensure_one()
+        return self.sudo().state == "board" or bool(self.env["ems.grade_evaluation"].sudo().search_count([
+            ("group_id", "=", student.sudo().tutorship_group_id.id), ("round", "=", self.sudo().round),
+            ("state", "=", "board")], limit=1))
+
+    def _ems_at_board_for(self, student):
+        """Whether the student is at a board already started in this round, so their tutor may edit."""
+        self.ensure_one()
+        if not self._ems_student_at_board(student):
+            return False
+        group = student.sudo().tutorship_group_id
+        grade_round = self.sudo().round
+        return (group.id, grade_round) not in self.env["ems.minute"]._ems_unstarted_boards(group.ids, [grade_round])
 
     @api.depends("group_id", "subject_id", "round")
     def _compute_display_name(self):
@@ -471,6 +505,16 @@ class EmsGradeSubject(models.Model):
 
     def reload_students(self):
         self.fill_students()
+
+    def action_download_grade_template(self):
+        """The session's grades and comments as an .xlsx to fill in (issue #961)."""
+        self.ensure_one()
+        return self.env["ems.grade_spreadsheet_wizard"].action_download_template(self)
+
+    def action_upload_grades(self):
+        """Read back a filled-in template (issue #961)."""
+        self.ensure_one()
+        return self.env["ems.grade_spreadsheet_wizard"].action_open_upload(self)
 
     @api.model
     def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None, loaded=None):

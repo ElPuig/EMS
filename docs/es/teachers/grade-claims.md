@@ -21,7 +21,7 @@ Primero responde el **profesorado** del módulo en el grupo (cualquiera de quien
 
 ## Dónde las encuentras
 
-**Planificación y calificación → Calificaciones → Reclamaciones de notas**
+**Planificación y calificación → Evaluaciones → Reclamaciones de notas**
 
 La lista se abre con el filtro **Pendiente**. Una reclamación nueva también es una tarea de tu resumen diario hasta que la respondes.
 

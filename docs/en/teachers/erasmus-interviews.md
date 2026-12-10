@@ -18,11 +18,32 @@ The list shows the totals once you have submitted each interview. You only see y
 
 ## 2. Score the rubric
 
-Open the interview and score each criterion from 0 to 5. The descriptors of the rubric (annex 4 of the call) are written under each criterion, so you can score during the interview; an intermediate score is fine when the answer is between two levels.
+Every interview asks the same questions, so that the scores of different candidates can be compared. The form shows them in bold: read them aloud as they are written.
+
+![Interview form with the questions and the rubric](../../assets/erasmus/entrevista-preguntes.png)
+
+**General part.** One question per criterion, right above its options:
+
+| Criterion | Question |
+|---|---|
+| Motivation | Why do you want to do your work placement abroad? What do you want to learn there that you would not learn here? |
+| Maturity and autonomy | Imagine you share accommodation and there are problems living together: your flatmate is sloppy, does not help... How would you handle it? |
+| Handling difficulties | Imagine that at the company you do not do the tasks you had in mind, or you do repetitive ones and you do not feel comfortable. How would you handle it? |
+| Money management | How will you organise the trip, the accommodation and the money for the month? What budget do you think you will need? |
+
+**English part.** One conversation, in English, with these three questions, shown once above the part:
+
+1. Tell us about yourself and what you are studying.
+2. What tasks would you like to do in a company in your field?
+3. How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?
+
+At the end of the conversation, score its three criteria over the whole of it.
+
+Each criterion has four options: **0** (no answer), **1** (low), **3** (medium) and **5** (high). The descriptors of each level (annex 4 of the call) show when you hover over the **?** next to the criterion's name.
 
 | Part | Criteria | Maximum |
 |---|---|---|
-| General | Motivation; maturity, autonomy and money management; handling difficulties; adaptation and communication | 20 |
+| General | Motivation; maturity and autonomy; handling difficulties; money management | 20 |
 | English | Comprehension; fluency and interaction; accuracy, vocabulary and pronunciation | 15 |
 
 You can write your own notes in **Evaluator's notes**.
@@ -30,6 +51,8 @@ You can write your own notes in **Evaluator's notes**.
 ## 3. Submit it
 
 Click **Actions > Submit** once every criterion is scored. The task is marked as done. **Actions > Submit and next** submits it and opens the next interview you still have to score.
+
+You cannot submit it before the interview's start time: until then, **Submit** and **Submit and next** tell you it has not started yet. From that time on you can submit it, with no need to wait for the next day: score during the interview, submit it when it ends and move on to the next one with **Submit and next** the same morning. An interview with no date cannot be submitted: tell the Erasmus team.
 
 Until the call's **interview/evaluation deadline** you can **Reopen** it and change it. After the deadline it can no longer be changed: if there is a mistake, tell the Erasmus team.
 

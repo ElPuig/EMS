@@ -14,7 +14,7 @@ The academic history is the frozen, per-course record of a student's progress: c
 
 **From the student's file:** Educational Community → Students → Student list → *[open the student]* → **Studies** tab, **Academic history** section (at the end).
 
-**From its own menu:** Planning and Grading → Grades → **Academic history**. The list opens grouped by course: click a course to expand it, or type the student's name in the search box.
+**From its own menu:** Planning and Grading → Evaluations → **Academic history**. The list opens grouped by course: click a course to expand it, or type the student's name in the search box.
 
 ![The Academic history section at the end of the Studies tab on a student's own file, one row per course](../../assets/teachers/historial-01-academic.png)
 
@@ -30,7 +30,7 @@ If the student takes part, or took part, in an Erasmus+ mobility managed with EM
 
 Holding the **Guidance coordinator** or **Coexistence coordinator** role, you consult the data of every student in the centre, not only your own tutees':
 
-- **Grades** — Planning and Grading → Grades → Evaluation.
+- **Grades** — Planning and Grading → Evaluations → Evaluation list.
 - **Academic history** — as described above.
 - **Daily attendance and justifications** — Student's Attendances.
 - **Attendance issues** — Student's Attendances → Issues.

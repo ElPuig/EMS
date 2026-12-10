@@ -24,12 +24,12 @@ Esta guía explica cómo el jefe de estudios (y el jefe de estudios adjunto) ges
 
 ## Acceso
 
-**Planificación y calificación → Calificaciones → Gestión de evaluaciones**:
+**Planificación y calificación → Evaluaciones → Gestión de evaluaciones**:
 
 - **Crear sesiones de evaluación**
 - **Modificar la evaluación**
 
-Las evaluaciones están en **Planificación y calificación → Calificaciones → Evaluación**: una línea por grupo y evaluación, con filtros por estado y la columna **Lista para pasar a junta** (al pasar el ratón por un **No** se ve qué asignaturas hay que revisar: en la 1ª y 2ª hace falta el análisis y alguna nota de esa evaluación; en la 3ª, todos los RA; en la segunda convocatoria, solo el análisis).
+Las evaluaciones están en **Planificación y calificación → Evaluaciones → Listado de evaluaciones**: una línea por grupo y evaluación, con filtros por estado y la columna **Lista para pasar a junta** (al pasar el ratón por un **No** se ve qué asignaturas hay que revisar: en la 1ª y 2ª hace falta el análisis y alguna nota de esa evaluación; en la 3ª, todos los RA; en la segunda convocatoria, solo el análisis).
 
 ---
 
@@ -86,7 +86,7 @@ Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por
 
 | Estado | Qué significa |
 |--------|---------------|
-| **Abierta** | El profesorado de cada materia y el tutor ponen las notas. |
+| **Abierta** | El profesorado de cada materia pone las notas. El tutor solo consulta las que no imparte. |
 | **Junta de evaluación** | Solo el tutor, sus jefes ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)) y la administración pueden modificar las notas. Pasar las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
 | **Lista para publicar** | El profesorado y el tutor ya no pueden cambiar nada: ni notas, ni comentarios, ni el análisis, ni el comentario del tutor para las familias. El jefe de estudios, la dirección y la administración pueden corregir las notas antes de publicar. El alumnado todavía no las ve. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |
@@ -120,7 +120,7 @@ El profesorado debe escribir el [análisis de cada materia](../teachers/qualific
 
 ![Pasar a la junta con análisis pendientes: el botón Forzar el siguiente paso](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
-Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se consultan en **Calificaciones → Análisis de la evaluación**.
+Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se consultan en **Evaluaciones → Análisis de la evaluación**.
 
 ---
 
@@ -142,7 +142,7 @@ A partir de ese momento, el alumnado y las familias ven las notas en la tarjeta 
 
 ## Reclamaciones de notas
 
-Durante el plazo de reclamaciones, el alumnado puede reclamar una nota publicada desde el portal. Primero responde el profesor y, en segunda instancia, el tutor; tú puedes responder cualquiera de las dos instancias de las reclamaciones de los alumnos de tu ámbito, desde **Calificaciones → Reclamaciones de notas** (véase [Reclamaciones de notas: responderlas](../teachers/grade-claims.md)).
+Durante el plazo de reclamaciones, el alumnado puede reclamar una nota publicada desde el portal. Primero responde el profesor y, en segunda instancia, el tutor; tú puedes responder cualquiera de las dos instancias de las reclamaciones de los alumnos de tu ámbito, desde **Evaluaciones → Reclamaciones de notas** (véase [Reclamaciones de notas: responderlas](../teachers/grade-claims.md)).
 
 Los motivos que eligen el profesorado y los tutores al denegar una reclamación están en **Gestión de evaluaciones → Motivos de denegación de reclamaciones**: puedes añadir, cambiar el nombre y el orden, y archivar los que no uses. Marca **Pide detalles** en un motivo que necesite una explicación, como **Otros**.
 

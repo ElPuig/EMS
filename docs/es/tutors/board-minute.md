@@ -36,6 +36,8 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 
 ## Completarla
 
+Primero **inicia la sesión** desde [Evaluación](junta-avaluacio.md): hasta entonces el acta es de solo lectura (solo se puede preparar la convocatoria).
+
 1. En **Dificultades del grupo**, escribe para cada área las **Pruebas** que la han detectado y los **Objetivos del equipo docente**, y elige el **Resultado o diagnóstico del grupo** (M: mal, R: regular, B: bien, MB: muy bien) y la **Prioridad**.
 
    ![Las dificultades del grupo en el acta](../../assets/tutors/acta-junta-01-dificultats.png)

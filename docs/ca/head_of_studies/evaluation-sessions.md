@@ -142,7 +142,7 @@ A partir d'aquest moment, l'alumnat i les famílies veuen les notes a la targeta
 
 ## Reclamacions de notes
 
-Durant el termini de reclamacions, l'alumnat pot reclamar una nota publicada des del portal. Primer respon el professor i, en segona instància, el tutor; tu pots respondre qualsevol de les dues instàncies de les reclamacions dels alumnes del teu àmbit, des de **Avaluacions → Reclamacions de notes** (vegeu [Reclamacions de notes: respondre-les](../teachers/grade-claims.md)).
+Durant el termini de reclamacions, l'alumnat pot reclamar una nota publicada des del portal. Primer respon el professor i, en segona instància, el tutor; tu pots respondre qualsevol de les dues instàncies de les reclamacions dels alumnes del teu àmbit, des d'**Avaluacions → Reclamacions de notes** (vegeu [Reclamacions de notes: respondre-les](../teachers/grade-claims.md)).
 
 Els motius que trien el professorat i els tutors en denegar una reclamació són a **Gestió d'avaluacions → Motius de denegació de reclamacions**: en pots afegir, canviar el nom i l'ordre, i arxivar els que no facis servir. Marca **Demana detalls** en un motiu que necessiti una explicació, com **Altres**.
 

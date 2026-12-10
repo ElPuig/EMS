@@ -204,22 +204,23 @@ class EmsGradeSubject(models.Model):
         for session in self:
             if session.can_edit:
                 continue
-            if (student and session.sudo().state in ("open", "board")
+            record = session.sudo()
+            if (student and record.state in ("open", "board")
                     and base.EmsBase.user_acts_as_tutor(self, student.tutor_id)
                     and session._ems_at_board_for(student)):
                 continue
-            if session.sudo().state == "final":
+            if record.state == "final":
                 raise UserError(_("This evaluation session is final; only administrators can edit the grades."))
-            if session.sudo().state == "ready":
+            if record.state == "ready":
                 raise self._ems_ready_error()
-            if session.sudo().state == "published":
+            if record.state == "published":
                 raise UserError(_("The grades of this evaluation session are published; only administrators can edit them."))
             # At the board, but its session (the group's, or the student's own) is not started yet.
-            at_board = session.sudo().state == "board" or (student and session._ems_student_at_board(student))
+            at_board = record.state == "board" or (student and session._ems_student_at_board(student))
             if at_board and base.EmsBase.user_acts_as_tutor(
-                    self, student.tutor_id if student else session.sudo().group_id.tutor_id):
+                    self, student.tutor_id if student else record.group_id.tutor_id):
                 raise UserError(self.env["ems.minute"]._ems_board_not_started_message())
-            if session.sudo().state == "open":
+            if record.state == "open":
                 raise UserError(_("While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."))
             raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))
 

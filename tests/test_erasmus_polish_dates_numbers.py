@@ -10,6 +10,7 @@ KEEP_TIME = {
     ('ems.erasmus.application', 'interview_date'),
     ('ems.erasmus.interview', 'interview_date'),
     ('ems.erasmus.interview.schedule', 'date_start'),
+    ('ems.erasmus.interview.schedule.line', 'interview_date'),
     ('ems.erasmus.mobility', 'turn_deadline'),
     ('ems.erasmus.offer', 'deadline'),
     ('ems.erasmus.offer.wizard', 'deadline'),

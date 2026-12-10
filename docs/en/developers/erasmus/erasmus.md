@@ -1509,7 +1509,9 @@ flowchart LR
   optional or not applicable), the files that count (`current_attachment_ids`), the `link_url` of a
   link and, optional, `attachment_ids` (*Every version*).
 - **Interviews**: `ems.erasmus.interview.schedule` (wizard, Actions of the call) gives the admitted
-  applicants consecutive slots, the same place and evaluators, and sends the calls. The evaluators'
+  applicants consecutive slots, in the order of its `line_ids` (`ems.erasmus.interview.schedule.line`,
+  a `sequence` handle: a many2many would read back in the applications' own `_order` and lose the
+  order the team chose), the same place and evaluators, and sends the calls. The evaluators'
   tasks (one per interview, done on submitting it) are scheduled quietly
   (`mail_activity_quick_update`) and each evaluator gets the whole list as an `ems.info_notice` on the
   call (`_ems_notify_evaluators`), in their next daily summary, not one email per interview. The interview

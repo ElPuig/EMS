@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from markupsafe import Markup
 
-from odoo import _, api, fields, models
+from odoo import _, api, Command, fields, models
 from odoo.exceptions import UserError
 
 RUBRIC = [(str(points), str(points)) for points in range(6)]
@@ -112,10 +112,11 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
     modality_id = fields.Many2one(string="Modality", comodel_name='ems.erasmus.call.modality',
                                   domain="[('call_id', '=', call_id)]",
                                   help="Empty: the admitted applicants of every modality.")
-    application_ids = fields.Many2many(
-        string="Applicants", comodel_name='ems.erasmus.application', compute='_compute_application_ids', store=True,
-        readonly=False, domain="[('call_id', '=', call_id), ('state', '=', 'admitted')]",
-        help="In this order. By default, the admitted applicants without an interview date yet.")
+    line_ids = fields.One2many(
+        string="Applicants", comodel_name='ems.erasmus.interview.schedule.line', inverse_name='schedule_id',
+        compute='_compute_line_ids', store=True, readonly=False,
+        help="In this order (drag the rows to change it). By default, the admitted applicants without an "
+             "interview date yet.")
     date_start = fields.Datetime(string="First interview", required=True)
     duration = fields.Integer(string="Minutes per interview", required=True, default=20)
     place = fields.Char(string="Place", required=True)
@@ -132,18 +133,24 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
         return values
 
     @api.depends('call_id', 'modality_id')
-    def _compute_application_ids(self):
+    def _compute_line_ids(self):
         for wizard in self:
-            wizard.application_ids = wizard.call_id.application_ids.filtered(
+            applications = wizard.call_id.application_ids.filtered(
                 lambda application: application.state == 'admitted' and not application.interview_date
                 and (not wizard.modality_id or application.modality_id == wizard.modality_id)).sorted(
                 lambda application: (application.modality_id.sequence, application.partner_id.name))
+            wizard.line_ids = [Command.clear()] + [
+                Command.create({'sequence': index, 'application_id': application.id})
+                for index, application in enumerate(applications)]
 
     def action_confirm(self):
         self.ensure_one()
         if not self.env['ems.erasmus.application']._ems_can_manage():
             raise UserError(_("Only the Erasmus team schedules the interviews."))
-        if not self.application_ids:
+        # The order of the list, which a many2many would lose: it reads back in the applications'
+        # own order (latest submitted first), so the slots did not follow the team's plan.
+        applications = self.line_ids.sorted('sequence').application_id
+        if not applications:
             raise UserError(_("There is nobody to schedule."))
         if self.duration <= 0:
             raise UserError(_("Each interview needs some minutes."))
@@ -151,7 +158,7 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
         # evaluator gets a single notice with the whole list instead of an email per interview.
         Interview = self.env['ems.erasmus.interview'].with_context(mail_activity_quick_update=True)
         created = Interview
-        for index, application in enumerate(self.application_ids):
+        for index, application in enumerate(applications):
             application.write({'interview_date': self.date_start + timedelta(minutes=index * self.duration),
                                'interview_place': self.place})
             missing = self.evaluator_ids - application.interview_ids.evaluator_id
@@ -159,7 +166,7 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
                                          for user in missing])
         self._ems_notify_evaluators(created)
         if self.send_call:
-            self.application_ids.action_send_interview_call()
+            applications.action_send_interview_call()
         return {'type': 'ir.actions.act_window_close'}
 
     def _ems_notify_evaluators(self, interviews):
@@ -177,3 +184,18 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
                     f"{Call._ems_local_format(interview.interview_date)} - {interview.interview_place} - "
                     f"{interview.partner_id.name}" for interview in own]))
             self.env['ems.info_notice']._ems_queue(evaluator, self.call_id, lambda _user, body=body: body)
+
+
+class EmsErasmusInterviewScheduleLine(models.TransientModel):
+    """One applicant of the interview schedule, at its place in the list."""
+    _name = 'ems.erasmus.interview.schedule.line'
+    _description = 'Erasmus+ interview schedule applicant'
+    _order = 'sequence, id'
+
+    schedule_id = fields.Many2one(string="Interview schedule", comodel_name='ems.erasmus.interview.schedule',
+                                  required=True, ondelete='cascade')
+    sequence = fields.Integer(string="Sequence", default=10)
+    application_id = fields.Many2one(string="Applicant", comodel_name='ems.erasmus.application', required=True,
+                                     ondelete='cascade')
+    modality_id = fields.Many2one(related='application_id.modality_id')
+    interview_date = fields.Datetime(related='application_id.interview_date')

@@ -50,6 +50,12 @@
                                     groups="ems.group_erasmus_coordinator,ems.group_academic_admin"
                                     confirm="EMS orders each tied set at random and keeps the draw: it cannot be undone. Continue?"
                                     help="Resolves the ties left in the ranking after every tie-break, as the call says."/>
+                            <!-- Issue #945: the record average again, e.g. once the 1st assessment is in. -->
+                            <button name="action_recompute_grade_average" type="object" string="Recompute the record average"
+                                    invisible="audience != 'student' or state != 'closed' or has_provisional_resolution"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    confirm="EMS will compute every applicant's record average again with the grades it has now. Continue?"
+                                    help="Computes the record average (criterion A) again with the grades in EMS now. Possible until the provisional resolution."/>
                             <button name="action_schedule_interviews" type="object" string="Schedule interviews"
                                     invisible="audience != 'student' or state != 'closed' or has_provisional_resolution"
                                     groups="ems.group_erasmus,ems.group_academic_admin"

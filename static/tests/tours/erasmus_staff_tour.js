@@ -449,3 +449,19 @@ registry.category("web_tour.tours").add("ems_erasmus_plan_ratings", {
         },
     ],
 });
+
+// A staff call's applications leave out the students' Study and Shift columns.
+registry.category("web_tour.tours").add("ems_erasmus_staff_application_columns", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .oe_stat_button[name='action_view_applications']",
+            content: "Open the call's applications",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view thead:has(th[data-name='project_id']):not(:has(th[data-name='study_id'], th[data-name='shift']))",
+            content: "No Study or Shift column in a staff call",
+        },
+    ],
+});

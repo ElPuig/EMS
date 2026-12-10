@@ -65,6 +65,12 @@ class TestErasmusStaffTour(HttpCase):
         self.start_tour('/odoo/action-ems.action_erasmus_call', 'ems_erasmus_staff_call', login='test_erasmus_team')
         self.assertEqual(len(application.plan_rating_ids), 3)
 
+    def test_staff_application_columns_tour(self):
+        """A staff call's applications leave out the students' Study and Shift columns."""
+        self._admitted_and_closed()
+        self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.staff_call.id}',
+                        'ems_erasmus_staff_application_columns', login='test_erasmus_team')
+
     def test_plan_ratings_tour(self):
         self._admitted_and_closed()
         self.staff_call.action_send_to_panel()

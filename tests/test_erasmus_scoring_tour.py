@@ -38,9 +38,31 @@ class TestErasmusScoringTour(HttpCase):
                         login='test_erasmus_team')
         self.assertEqual(self.application.language_level, 'b2')
         self.assertEqual(self.application.first_mobility, 'yes')
+        self.assertAlmostEqual(self.application.grade_average_certificate, 7.5)
+        self.assertAlmostEqual(self.application.grade_average, 7.5)
 
     def test_ranking_tour(self):
         self.start_tour('/odoo/action-ems.action_erasmus_ranking', 'ems_erasmus_ranking',
+                        login='test_erasmus_team')
+
+    def test_recompute_average_tour(self):
+        """Issue #945: from the call's Actions, by the Erasmus team; a grade entered after closing
+        counts."""
+        self.env['ems.grade_subject_line'].create({
+            'grade_session_id': self.env['ems.grade_session'].create({
+                'group_id': self.student.main_group_id.id, 'round': '1', 'subject_id': self.env['ems.subject'].create({
+                    'code': 'TERRCA', 'acronym': 'TRC', 'name': 'Erasmus Recompute Subject', 'internal_hours': 60,
+                    'study_ids': [(4, self.student.main_group_id.study_id.id)]}).id}).id,
+            'student_id': self.student.id, 'is_overridden': True, 'internal_score': 8})
+        self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', 'ems_erasmus_recompute_average',
+                        login='test_erasmus_team')
+        self.assertAlmostEqual(self.application.grade_average, 8.0)
+
+    def test_application_study_shift_tour(self):
+        """A students' call's applications show the study and shift of each student's main group,
+        and group by them."""
+        self.student.main_group_id.shift = 'morning'
+        self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', 'ems_erasmus_application_study_shift',
                         login='test_erasmus_team')
 
     def test_interviews_list_tour(self):

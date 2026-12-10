@@ -76,7 +76,8 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
         self.ensure_one()
         changes = self._ems_read_changes()
         counts = changes["counts"]
-        if self._ems_has_changes(changes):
+        has_changes = self._ems_has_changes(changes)
+        if has_changes:
             summary = _("Every grade, comment and analysis text that is not empty in the file will replace the current one. "
                         "%(grades)s grade(s), %(comments)s comment(s) and %(sections)s section(s) of the evaluation "
                         "analysis will change.", **counts)
@@ -93,7 +94,7 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
             "state": "confirm",
             "summary": summary,
             "issues_html": self.env["ems.base"].build_html_list(changes["issues"]),
-            "has_changes": self._ems_has_changes(changes),
+            "has_changes": has_changes,
         })
         return self._ems_reopen(_("Confirm the import"))
 
@@ -145,7 +146,7 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
         return columns
 
     def _ems_sections(self):
-        """[(analysis field, its label)], the rows of the analysis sheet."""
+        """[(analysis field, its label)], the rows of the analysis block under the students."""
         session = self.grade_subject_id
         return [(name, session._fields[name]._description_string(self.env)) for name in ANALYSIS_FIELDS]
 
@@ -184,14 +185,12 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
         session = self.grade_subject_id
         workbook.set_properties({"title": session.display_name, "comments": f"{SESSION_TAG}{session.id}"})
         formats = {
-            "header": workbook.add_format({"bold": True, "bg_color": "#F1EDEE", "border": 1, "locked": True, "valign": "top"}),
+            "header": workbook.add_format({"bold": True, "bg_color": "#F1EDEE", "border": 1, "valign": "top"}),
             "label": workbook.add_format({"bold": True, "bg_color": "#F1EDEE", "border": 1, "valign": "top", "text_wrap": True}),
-            "fixed": workbook.add_format({"locked": True}),
-            "editable": workbook.add_format({"locked": False, "align": "center"}),
-            "locked": workbook.add_format({"locked": True, "align": "center", "bg_color": "#D9D9D9", "font_color": "#595959"}),
-            "text": workbook.add_format({"locked": False, "text_wrap": True, "valign": "top"}),
-            "locked_text": workbook.add_format({"locked": True, "text_wrap": True, "valign": "top",
-                                                "bg_color": "#D9D9D9", "font_color": "#595959"}),
+            "grade": workbook.add_format({"align": "center"}),
+            "locked": workbook.add_format({"align": "center", "bg_color": "#D9D9D9", "font_color": "#595959"}),
+            "text": workbook.add_format({"text_wrap": True, "valign": "top"}),
+            "locked_text": workbook.add_format({"text_wrap": True, "valign": "top", "bg_color": "#D9D9D9", "font_color": "#595959"}),
         }
         self._ems_build_grades_sheet(workbook, formats)
         workbook.close()
@@ -218,18 +217,18 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
                 if key in STUDENT_KEYS:
                     value = {"idalu": student.student_id, "lastname": student.lastname, "firstname": student.firstname,
                              "email": student.email}[key]
-                    sheet.write_string(row, col, value or "", formats["fixed"])
+                    sheet.write_string(row, col, value or "")
                 elif key == "notes":
                     sheet.write_string(row, col, line.notes or "", formats["text"])
                 elif key == "external":
-                    self._ems_write_grade(sheet, row, col, line.external_is_scored and line.external_score, formats["editable"])
+                    self._ems_write_grade(sheet, row, col, line.external_is_scored and line.external_score, formats["grade"])
                 else:
                     outcome_line = outcome_lines.get((student.id, key))
                     if not outcome_line:
                         sheet.write_blank(row, col, None, formats["locked"])
                         continue
                     value = outcome_line.is_scored and (PDAC_TEXT if outcome_line.is_pdac else outcome_line.score)
-                    self._ems_write_grade(sheet, row, col, value, formats["locked" if outcome_line.is_locked else "editable"])
+                    self._ems_write_grade(sheet, row, col, value, formats["locked" if outcome_line.is_locked else "grade"])
         if subject_lines:
             allow_pdac = session.round != SECOND_SITTING
             for col, (key, _title) in enumerate(columns):

@@ -46,13 +46,15 @@ flowchart LR
   **every installed language**, so a file may come from a colleague with another one, and columns may be in any
   order (`_ems_match_columns`).
 - The grades sheet is not protected: a teacher may sort it and add rows and columns of their own (a list with
-  the students who repeat a module, for instance); only this session's students and columns are read back. An
-  outcome passed in an earlier evaluation (`is_locked`) is grey, and ignored on upload. Grade cells carry a data validation (a number from 0 to 10, or `P`/`PDAC`
-  outside the second sitting).
+  the students who repeat a module, for instance); only this session's students and columns are read back. Only
+  the header row is frozen: a frozen column would split the analysis texts merged across the columns. An outcome
+  passed in an earlier evaluation (`is_locked`) is grey, and ignored on upload. Grade cells carry a data
+  validation (a number from 0 to 10, or `P`/`PDAC` outside the second sitting).
 - Under the students, after a blank row, the evaluation analysis: a title row, then one row per section (the
   field's label in the first column, its text merged across the others). On upload a section is found by its
   label in any cell of a row (any installed language), wherever the row ended up, and its text is the first
-  non-empty cell after it; the title row is skipped. The rows of the block never count as students. They are written by the rules of the analysis itself (`can_edit_analysis`, see
+  non-empty cell after it; the title row is skipped. The rows of the block never count as students. They are
+  written by the rules of the analysis itself (`can_edit_analysis`, see
   [`grade_subject.md`](grade_subject.md)): while the evaluation is open, the subject's teachers, each with their
   grades; in the board only the tutor's chain; nobody but an administrator while ready to publish. When the user
   may not write them, the text cells are grey.
@@ -90,14 +92,29 @@ flowchart LR
 | Teacher of the session, the group's tutor scope, Head of Studies (ready to publish), administrator | Whenever the session's `can_edit` is true |
 | Anyone else (secretariat, a teacher of another subject) | No: the actions are hidden and refused server-side |
 
-`ir.model.access`: `group_teacher` and `group_academic_admin`, read/write/create (no unlink: transient records
-are vacuumed). Transient records are only readable by their creator, which also guards the `/web/content` download.
+`ir.model.access`: every internal user (`base.group_user`), read/write/create (no unlink: transient records are
+vacuumed). The gate is the session's `can_edit`, re-checked by every action, not a group: whoever the session lets
+edit (its teacher, whatever their role) can use the file too. Transient records are only readable by their
+creator, which also guards the `/web/content` download.
+
+## Why not a built-in mechanism
+
+- Odoo's own import (`base_import`) loads one record per row with a fixed column set: here a row is a student,
+  its columns are that session's outcomes (different per session), and each cell is a grade line with the grid's
+  rules (lock, PDAC, rounding). Writing through `apply_grade_changes()` keeps one code path with the grid.
+- `spreadsheet_oca` was evaluated for grade capture in issue #303 and ruled out (an in-browser spreadsheet, not a
+  file a teacher keeps and fills offline).
+- `xlsxwriter` (writing) and `openpyxl` (reading) are the libraries EMS already uses for its other spreadsheets
+  (walkout control sheet, Erasmus+, Esfera/GEDAC imports).
 
 ## Cost
 
-One read of the session's lines (a session is ~30 students x ~8 outcomes, ~240 cells) to build or read the file,
-and one batched write on import, the same as the grid's automatic save. Measured on this box's development data:
-see the closing notes of issue #961.
+One read of the session's lines to build or read the file, and one batched write on import, the same as the
+grid's automatic save: linear in the session's cells, with a fixed number of queries. Measured on the largest
+session of this box's development data (29 students, 261 outcome lines, 232 grades changed), `odoo shell`,
+rolled back: download 0.107 s / 37 queries cold, 0.048 s / 19 warm (an 11 KB file); check 0.596 s / 23 queries
+cold (mostly loading `openpyxl` the first time), 0.054 s / 19 warm; import 0.093 s / 45 queries cold, 0.089 s /
+41 warm. The file is read in `read_only` mode and is a few KB, kept in the transient record until it is vacuumed.
 
 ## Not covered
 
@@ -107,8 +124,10 @@ The tutors' view (several subjects at once), overriding the centre grade and ODS
 
 - `tests/test_grade_spreadsheet.py`: layout and values, external column only with a weight, locked cells, edit
   rights, untouched upload, replacing grades/comments/external, empty cells, locked and invalid cells, PDAC in the
-  second sitting, carried PDAC, decimals rounded, the analysis under the students (written, read by its label when moved, left when it cannot be), matching by IDALU or email with reordered columns and a Catalan header, a file of
-  another session, the state re-checked on import.
+  second sitting, carried PDAC, decimals rounded, the analysis under the students (written, read by its label
+  when moved, left when it cannot be), the notes on the key headers, matching by IDALU or email (empty or
+  mistyped IDALU) with reordered columns and a Catalan header, a row with neither, files that cannot be used, a
+  file of another session, the state re-checked on import.
 - `tests/test_grade_spreadsheet_tour.py` + `static/tests/tours/grade_spreadsheet_tour.js`: as the session's
   teacher, from the evaluation screen, the two actions offered, upload of a filled-in file, confirmation and the
   grid showing the imported grade.

@@ -117,8 +117,10 @@ class TestGradeSpreadsheet(TransactionCase):
         self.assertEqual(rows[1], [self.student_a.student_id, 'Alpha', 'Ada', self.student_a.email, 7, 'P', None, 8, 'Good work'])
         self.assertEqual(rows[2][:5], [self.student_b.student_id, 'Beta', 'Bea', self.student_b.email, None])
         self.assertEqual(wizard.file_name, f'{self.group.name} TGSS 1a.xlsx')
-        # Free to sort and to add rows or columns of the teacher's own.
+        # Free to sort and to add rows or columns of the teacher's own; only the header row is frozen,
+        # so the analysis texts merged across the columns are not split.
         self.assertFalse(workbook.worksheets[0].protection.sheet)
+        self.assertEqual(workbook.worksheets[0].freeze_panes, 'A2')
 
     def test_template_without_placement_weight_has_no_external_column(self):
         self.planning.write({'internal_ponderation': 100.0, 'external_ponderation': 0.0})
@@ -262,6 +264,22 @@ class TestGradeSpreadsheet(TransactionCase):
         upload.action_import()
         self.assertEqual(self._line(self.grade_session, self.student_a, self.ra1).score, 3)
         self.assertEqual(self._line(self.grade_session, self.student_b, self.ra1).score, 4)
+
+    def test_files_that_cannot_be_used_are_refused(self):
+        other = openpyxl.Workbook()
+        other.active.append(['Name', 'Grade'])
+        no_keys = openpyxl.Workbook()
+        no_keys.active.append(['Last name', 'RA1'])
+        for data in (base64.b64encode(b'not a spreadsheet'), other, no_keys):
+            with self.assertRaises(UserError):
+                self._upload(data)
+
+    def test_row_without_idalu_nor_email_is_reported(self):
+        _wizard, workbook = self._template()
+        self._edit(workbook, {(3, 'IDALU'): None, (3, 'Email'): None, (3, 'RA1'): 5})
+        upload = self._upload(workbook)
+        self.assertIn('Row 3 has neither an IDALU nor an email', upload.issues_html)
+        self.assertFalse(upload.has_changes)
 
     def test_file_of_another_session_is_refused(self):
         _wizard, workbook = self._template()

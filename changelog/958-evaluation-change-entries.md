@@ -21,6 +21,12 @@
 - From the board stage on there is no "By subject" tab: back, the board's steps and the students share one bar.
 - Orientative outcomes are ticked from a menu on each subject's row.
 
+## Grades save on their own:
+- No "Apply changes" button: the grids save a moment after each change and when leaving. The evaluation analysis is offered on leaving a subject.
+
+## One header for the students and the whole group:
+- The board's whole group step opens inside the same screen, under the same bar.
+
 ## Repeaters are discussed at their own group's board:
 - Their tutor keeps seeing, read only, the modules already closed in the group they take them with.
 - The board's "students seen" count includes students who only take another group's modules.

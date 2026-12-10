@@ -29,7 +29,7 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 
 ![Menú Planificació i qualificació amb l'opció Avaluació](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> El llistat té **una línia per avaluació de cada grup**, agrupades per avaluació. Obre la línia del teu grup: mentre l'avaluació és **oberta** hi tens aquesta vista alumne a alumne, i a partir de la **junta** tot el professorat del grup veu la mateixa vista (només de lectura si el seu rol no hi pot editar en aquell estat). La pestanya **Per assignatura** mostra els formularis de cada matèria. La vista mostra **l'alumnat propi del grup** (el que té de tutoria), amb tots els mòduls que cursa. Un alumne d'un altre grup que fa algun dels seus mòduls es tracta a la junta del seu grup. Un mòdul que un alumne cursa amb un altre grup que ja l'ha tancat continua a la vista, amb un cadenat, només de lectura.
+> El llistat té **una línia per avaluació de cada grup**, agrupades per avaluació. Obre la línia del teu grup: mentre l'avaluació és **oberta** hi tens aquesta vista alumne a alumne, i a partir de la **junta** tot el professorat del grup veu la mateixa vista (només de lectura si el seu rol no hi pot editar en aquell estat). Mentre és oberta, la pestanya **Per assignatura** hi afegeix les graelles de les teves matèries. La vista mostra **l'alumnat propi del grup** (el que té de tutoria), amb tots els mòduls que cursa. Un alumne d'un altre grup que fa algun dels seus mòduls es tracta a la junta del seu grup. Un mòdul que un alumne cursa amb un altre grup que ja l'ha tancat continua a la vista, amb un cadenat, només de lectura.
 
 ---
 
@@ -99,7 +99,7 @@ Igual que a la vista de professors:
 - **Colors:** **verd** (nota ≥ 5, aprovat), **vermell** (nota < 5, suspès), **blanc** (sense informar).
 - **RA bloquejats:** un RA **ja aprovat amb una nota definitiva en una avaluació anterior** apareix en **verd amb un cadenat** i no es pot modificar.
 - **Nota del mòdul orientativa:** mentre quedin RA per avaluar o amb nota orientativa, la nota del centre es mostra **en cursiva i amb un asterisc** (`*`); canviarà quan s'informin els RA que falten. La nota final només apareix quan tots els RA estan avaluats, i porta el mateix asterisc mentre algun tingui nota orientativa.
-- **Nota d'un RA orientativa:** es marca per **columna sencera** (tots els alumnes del RA o cap), des de la graella de la sessió de la matèria. L'alumne la veu amb l'asterisc al portal.
+- **Nota d'un RA orientativa:** és de **tot el RA** (tots els alumnes o cap). A la vista per alumne, el botó **✱** al costat del nom de l'assignatura obre les caselles dels seus RA. L'alumne la veu amb l'asterisc al portal.
 
 ---
 

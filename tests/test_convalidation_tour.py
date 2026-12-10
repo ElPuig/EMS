@@ -2,7 +2,7 @@ import base64
 
 from odoo.tests import HttpCase, tagged
 
-from .common import mock_outgoing_email, next_student_id
+from .common import grade_session_form_url, mock_outgoing_email, next_student_id
 from .test_portal_convalidation import create_portal_convalidation_fixtures
 
 
@@ -140,16 +140,16 @@ class TestConvalidationTour(HttpCase):
                         login=self.head_of_studies.login)
 
     def test_grade_matrix_shows_cv(self):
-        self._convalidated_session()
-        self.start_tour("/odoo", "ems_convalidation_grade_matrix", login=self.teacher.login)
+        session = self._convalidated_session()
+        self.start_tour(grade_session_form_url(self.env, session), "ems_convalidation_grade_matrix", login=self.teacher.login)
 
     def test_grade_tutor_matrix_shows_cv(self):
         self._convalidated_session()
         self.start_tour("/odoo", "ems_convalidation_grade_tutor_matrix", login=self.teacher.login)
 
     def test_grade_matrix_shows_cv_alone_without_grade(self):
-        self._convalidated_session(grade_type='without_grade')
-        self.start_tour("/odoo", "ems_convalidation_grade_matrix_without_grade", login=self.teacher.login)
+        session = self._convalidated_session(grade_type='without_grade')
+        self.start_tour(grade_session_form_url(self.env, session), "ems_convalidation_grade_matrix_without_grade", login=self.teacher.login)
 
     def test_grade_tutor_matrix_shows_cv_alone_without_grade(self):
         self._convalidated_session(grade_type='without_grade')

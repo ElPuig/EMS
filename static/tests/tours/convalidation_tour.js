@@ -2,7 +2,7 @@
 
 import { registry } from "@web/core/registry";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
-import { openEvaluation, openEvaluationSubject } from "@ems/../tests/tours/grade_matrix_helpers";
+import { openEvaluation } from "@ems/../tests/tours/grade_matrix_helpers";
 
 // Issues #276 and #529 - subject convalidations. Every tour runs against records seeded by
 // tests/test_convalidation_tour.py and uses structural selectors (button names, CSS classes),
@@ -406,9 +406,7 @@ registry.category("web_tour.tours").add("ems_convalidation_student_button", {
 // A convalidated subject reads CV in the teacher's grade matrix...
 registry.category("web_tour.tours").add("ems_convalidation_grade_matrix", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
     steps: () => [
-        ...openEvaluationSubject("", "", null),
         {
             trigger: ".o_grade_matrix tbody tr td.o_grade_matrix_final:contains('CV')",
             content: "The convalidated student's final grade reads CV",
@@ -437,8 +435,7 @@ const gradelessCvStep = (table) => ({
 
 registry.category("web_tour.tours").add("ems_convalidation_grade_matrix_without_grade", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
-    steps: () => [...openEvaluationSubject("", "", null), gradelessCvStep(".o_grade_matrix")],
+    steps: () => [gradelessCvStep(".o_grade_matrix")],
 });
 
 registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix_without_grade", {

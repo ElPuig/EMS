@@ -104,6 +104,22 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_group_switch", {
     ],
 });
 
+// Issue #958: the orientative outcomes are ticked from the subject's row, for the whole group.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_orientative", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluations",
+    steps: () => [
+        openEvaluation(),
+        editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
+        { trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_provisional", content: "The subject's menu", run: "click" },
+        { trigger: ".o_grade_tutor_provisional_menu input[data-outcome='RA1']", content: "RA1 is orientative", run: "click" },
+        { trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7*')", content: "Shown at once" },
+        { trigger: ".o_grade_matrix_toolbar button:not(:disabled)", content: "Apply", run: "click" },
+        { trigger: ".o_grade_matrix_toolbar button:disabled", content: "Applied" },
+        { trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7*')", content: "And kept after reloading" },
+    ],
+});
+
 // Issue #958: a module another group has already closed stays in sight, read only.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_closed_elsewhere", {
     test: true,

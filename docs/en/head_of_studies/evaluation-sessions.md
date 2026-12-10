@@ -112,7 +112,7 @@ The emails and the PDF are generated in the background. A minute with no writer 
 
 ## The evaluation analysis
 
-Teachers must write the [analysis of each subject](../teachers/qualificacions.md#the-evaluation-analysis). In the session list, those still missing it carry the **Analysis pending** label (there is a filter with the same name).
+Teachers must write the [analysis of each subject](../teachers/qualificacions.md#the-evaluation-analysis). A missing one shows as a red notice on the subject's sheet and in the board minute.
 
 - **Moving to the board:** if any is missing, the **Missing evaluation analyses** box says which subject, who writes it and what is missing, and nothing is applied. Tick **Move on anyway** if the group has to move regardless.
 - **Finalising:** not possible while any is missing.
@@ -124,7 +124,7 @@ The analyses of past evaluations are kept at the end of the course, under **Grad
 
 ## Publishing the grades
 
-Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them in each session's grid (**Evaluation**), with **Apply changes**. In this state, and only for the teachers below you, the grid also has the **Override Internal** column, to set the internal grade by hand in an exceptional case.
+Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them student by student (**Evaluation**, the group's line), with **Apply changes**. The grades of a student of another group are corrected on their own group's line. In this state, and only for the teachers below you, there is also the **Override Internal** column, to set the internal grade by hand in an exceptional case.
 
 When the target state is **Published**:
 

@@ -362,6 +362,43 @@
     opacity: 0.65;
 }
 
+/* The subject's orientative outcomes (issue #958): a discreet button at the end of its name. */
+.o_grade_tutor td.o_grade_tutor_subject {
+    padding-right: 26px;
+}
+
+.o_grade_tutor_provisional {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    transform: translateY(-50%);
+    padding: 0 4px;
+    color: #adb5bd;
+}
+
+.o_grade_tutor_provisional_on {
+    color: var(--o-brand-primary, #714b67);
+}
+
+/* The one bar from the board on: back and the board's steps. */
+.o_grade_tutor .o_ems_board_stepper .o_grade_evaluation_back {
+    padding-left: 0;
+}
+
+/* A student of another group (issue #958): a mark at the start of the row, its group on hover. */
+.o_grade_matrix table.o_grade_matrix_marked td.o_grade_matrix_c_first {
+    padding-left: 22px;
+}
+
+.o_grade_matrix_board_group {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #17a2b8;
+    cursor: help;
+}
+
 /* The teachers' comments take the rest of the row's width; the text wraps inside the row's height and
    shrinks (fitNotes() in grade_tutor_matrix.js) instead of making the row taller. */
 .o_grade_tutor table {

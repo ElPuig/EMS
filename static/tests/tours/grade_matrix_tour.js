@@ -29,6 +29,24 @@ const openSeededSessionOfRound = (round) => openEvaluationSubject("TGMX1A", "Tes
 // ems.grade_session's form is create="0"/duplicate="0" (sessions are only created through the
 // grade_session_wizard, already covered by grade_session_tour.js) - this tour opens a
 // pre-seeded session from the evaluation list instead.
+// A grade typed and applied in the grid of a session's form.
+const gridEntrySteps = () => [
+    {
+        trigger: ".o_grade_matrix table tbody tr",
+        content: "Grade matrix grid rendered with student rows",
+    },
+    editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "8"),
+    {
+        trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+        content: "Apply changes is enabled now that the buffer is dirty",
+        run: "click",
+    },
+    {
+        trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('8')",
+        content: "The entered score persisted and re-rendered after apply",
+    },
+];
+
 registry.category("web_tour.tours").add("ems_grade_matrix_entry", {
     test: true,
     url: "/odoo/action-ems.action_grade_evaluations",
@@ -38,21 +56,14 @@ registry.category("web_tour.tours").add("ems_grade_matrix_entry", {
             content: "Evaluations list loaded: one line per group and round",
         },
         ...openSeededSession,
-        {
-            trigger: ".o_grade_matrix table tbody tr",
-            content: "Grade matrix grid rendered with student rows",
-        },
-        editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "8"),
-        {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
-            content: "Apply changes is enabled now that the buffer is dirty",
-            run: "click",
-        },
-        {
-            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell span:contains('8')",
-            content: "The entered score persisted and re-rendered after apply",
-        },
+        ...gridEntrySteps(),
     ],
+});
+
+// The same on the form of a session past the open state (opened by its own address).
+registry.category("web_tour.tours").add("ems_grade_matrix_ready", {
+    test: true,
+    steps: gridEntrySteps,
 });
 
 // Issue #878: moving to another session with the pager must show that session's grades. The grid
@@ -321,9 +332,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
 // Issue #928: the Head of Studies above the teacher overrides a centre grade, ready to publish.
 registry.category("web_tour.tours").add("ems_grade_matrix_override", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
     steps: () => [
-        ...openSeededSession,
         {
             trigger: ".o_grade_matrix tbody tr:nth-child(4) td.o_grade_matrix_override input[type='checkbox']",
             content: "Override Gamma's centre grade",
@@ -348,9 +357,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_override", {
 
 registry.category("web_tour.tours").add("ems_grade_matrix_stats_readonly", {
     test: true,
-    url: "/odoo/action-ems.action_grade_evaluations",
     steps: () => [
-        ...openSeededSession,
         {
             trigger: ".o_form_sheet:has(.o_field_widget[name='claim_date_from']):has(.o_field_widget[name='claim_date_to']):not(:has(.o_field_widget[name='allow_provisional']))",
             content: "A published session shows its claims period (issue #922)",

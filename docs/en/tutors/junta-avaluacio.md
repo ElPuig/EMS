@@ -29,7 +29,7 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 
 ![Planning and Grading menu with the Evaluation option](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> The list has **one line per evaluation of each group**, grouped by round. Open your group's line: while the evaluation is **open** you get this student-by-student view, and from the **board** stage on everybody who teaches the group sees the same view (read only unless their role may edit in that state). The **By subject** tab shows the subject forms. The view shows **the group's own students** (the ones it tutors), with every module they take. A student of another group who attends one of its modules is discussed at their own group's board. A module a student takes with another group that has already closed it stays in sight, with a padlock, read only.
+> The list has **one line per evaluation of each group**, grouped by round. Open your group's line: while the evaluation is **open** you get this student-by-student view, and from the **board** stage on everybody who teaches the group sees the same view (read only unless their role may edit in that state). While it is open, the **By subject** tab adds the grids of your own subjects. The view shows **the group's own students** (the ones it tutors), with every module they take. A student of another group who attends one of its modules is discussed at their own group's board. A module a student takes with another group that has already closed it stays in sight, with a padlock, read only.
 
 ---
 
@@ -99,7 +99,7 @@ The same as in the teachers' view:
 - **Colours:** **green** (grade ≥ 5, pass), **red** (grade < 5, fail), **white** (not informed).
 - **Locked outcomes:** an outcome **already passed with a definitive grade in an earlier round** appears **green with a padlock** and cannot be modified.
 - **Orientative subject grade:** while there are outcomes still to be evaluated or with an orientative grade, the internal grade is shown **in italics with an asterisk** (`*`); it will change when the missing outcomes are informed. The final grade only appears once every outcome is evaluated, and carries the same asterisk while any of them is orientative.
-- **Orientative outcome grade:** it is marked for the **whole column** (every student of the outcome or none), from the subject session's grid. The student sees it with the asterisk in the portal.
+- **Orientative outcome grade:** it belongs to the **whole outcome** (every student or none). In the student-by-student view, the **✱** button next to the subject's name opens the checkboxes of its outcomes. The student sees it with the asterisk in the portal.
 
 ---
 

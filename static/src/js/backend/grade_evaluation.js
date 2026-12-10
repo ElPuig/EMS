@@ -4,6 +4,7 @@ import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { View } from "@web/views/view";
+import { backToEvaluations } from "./board_stepper";
 import { GradeTutorMatrix } from "./grade_tutor_matrix";
 
 // What opens when an evaluation (group and round) is chosen (issue #958), by its state and the user:
@@ -51,9 +52,14 @@ export class GradeEvaluation extends Component {
         return this._formProps;
     }
 
-    // Whoever sees the students' view by default can also go to the subjects' form.
+    // While it is open, whoever sees the students' view (the tutor) also grades their subjects. From the
+    // board on there is only the students' view, whose own bar carries the way back.
     get hasTabs() {
-        return !!this.state.view && this.state.view.mode === "students" && this.sessions.length > 0;
+        return !!this.state.view && this.state.view.mode === "students" && this.state.view.state === "open" && this.sessions.length > 0;
+    }
+
+    get hasBar() {
+        return !this.state.view || this.state.tab !== "students" || this.hasTabs;
     }
 
     // Leaving a subject or a view asks what leaving the screen would (the form saves or asks about its changes).
@@ -81,9 +87,8 @@ export class GradeEvaluation extends Component {
         }
     }
 
-    // The action's own leave checks apply (or ask about) what is pending.
     back() {
-        return this.action.doAction("ems.action_grade_evaluations", { clearBreadcrumbs: true });
+        return backToEvaluations(this.action);
     }
 
     onSelect(ev) {

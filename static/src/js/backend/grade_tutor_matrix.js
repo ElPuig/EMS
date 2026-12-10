@@ -4,6 +4,7 @@ import { Component, useState, useRef, onWillStart, onMounted, onPatched, onWillU
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
+import { Dropdown } from "@web/core/dropdown/dropdown";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
@@ -13,7 +14,7 @@ import {
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 import { editKeyMove } from "./grade_matrix_edit";
-import { BoardStepper } from "./board_stepper";
+import { backToEvaluations, BoardStepper } from "./board_stepper";
 
 // What the tutor types on the student's line of the board minute (issue #898).
 const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropout"];
@@ -33,8 +34,8 @@ const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropou
 // applied with the grades.
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
-    static components = { BoardStepper };
-    static props = { groupId: Number, groupName: String, round: String, linesDomain: Array, editableStates: Array, readonly: Boolean, studentId: { type: Number, optional: true } };
+    static components = { BoardStepper, Dropdown };
+    static props = { groupId: Number, groupName: String, round: String, linesDomain: Array, editableStates: Array, readonly: Boolean, standalone: Boolean, studentId: { type: Number, optional: true } };
 
     setup() {
         this.orm = useService("orm");
@@ -48,7 +49,7 @@ export class GradeTutorMatrix extends Component {
         this.state = useState({ loading: true, empty: false, studentIdx: 0 });
         this.data = useState({ students: [], hasBoard: false, minute: false });
         // Buffers keyed by record id (persist across students until applied).
-        this.buffer = useState({ outcomes: {}, subjects: {}, board: {} });
+        this.buffer = useState({ outcomes: {}, subjects: {}, board: {}, provisional: {} });
         this.dirty = useState({ value: false });
         this.applying = useState({ value: false });
         // Single selected cell (anchor) as indices into the current student's rows/columns.
@@ -103,8 +104,8 @@ export class GradeTutorMatrix extends Component {
         const style = getComputedStyle(this.rootRef.el || document.body);
         context.font = `600 ${style.fontSize} ${style.fontFamily}`;
         const longest = Math.max(0, ...[...names].map((name) => context.measureText(name).width));
-        // Cell padding and borders, plus a little air.
-        this.widths.subject = Math.round(Math.min(Math.max(200, longest + 24), window.innerWidth / 2));
+        // Cell padding and borders, the orientative button and a little air.
+        this.widths.subject = Math.round(Math.min(Math.max(200, longest + 50), window.innerWidth / 2));
     }
 
     // ── Teachers' comments column ────────────────────────────────────────────
@@ -133,6 +134,35 @@ export class GradeTutorMatrix extends Component {
             // Still too long at the smallest size: show its beginning, not its middle.
             el.classList.toggle("o_grade_tutor_notes_clipped", el.scrollHeight > el.clientHeight);
         }
+    }
+
+    back() {
+        return backToEvaluations(this.action);
+    }
+
+    isTicked(row, outcomeId) {
+        return (this.buffer.provisional[row.sessionId] || []).includes(outcomeId);
+    }
+
+    hasTicks(row) {
+        return (this.buffer.provisional[row.sessionId] || []).length > 0;
+    }
+
+    // "Orientative" is a whole outcome's, for every student of the session (issue #931).
+    toggleProvisional(row, outcomeId, ev) {
+        const checked = ev.target.checked;
+        const ticks = (this.buffer.provisional[row.sessionId] || []).filter((id) => id !== outcomeId);
+        this.buffer.provisional[row.sessionId] = (checked ? [...ticks, outcomeId] : ticks).sort((a, b) => a - b);
+        for (const student of this.data.students) {
+            for (const other of student.subjectRows.filter((r) => r.sessionId === row.sessionId)) {
+                const line = other.outcomes.find((ol) => ol && ol.outcome_id[0] === outcomeId);
+                const b = line && this.buffer.outcomes[line.id];
+                if (b) {
+                    b.is_provisional = checked && b.is_scored && !b.is_pdac;
+                }
+            }
+        }
+        this.dirty.value = true;
     }
 
     subjectTitle(row) {
@@ -198,7 +228,7 @@ export class GradeTutorMatrix extends Component {
         }
 
         const studentIds = [...new Set(subjectLines.map((sl) => sl.student_id[0]))];
-        const [outcomeLines, allBoardLines, minute] = await Promise.all([
+        const [outcomeLines, allBoardLines, minute, sessions] = await Promise.all([
             this.orm.searchRead(
                 "ems.grade_outcome_line",
                 [
@@ -229,7 +259,33 @@ export class GradeTutorMatrix extends Component {
                 ]
             ),
             this.orm.call("ems.minute", "ems_board_session_data", [this.props.groupId, this.props.round]),
+            // Only the sessions the user reaches: the orientative ticks are the whole group's.
+            this.orm.searchRead(
+                "ems.grade_session", [["id", "in", [...new Set(subjectLines.map((sl) => sl.grade_session_id[0]))]]],
+                ["allow_provisional", "provisional_outcome_ids", "can_edit"]
+            ),
         ]);
+        const ticks = {}, sessionsById = new Map(sessions.map((session) => [session.id, session]));
+        for (const session of sessions) {
+            ticks[session.id] = [...session.provisional_outcome_ids].sort((a, b) => a - b);
+        }
+        this.buffer.provisional = ticks;
+        this._provisionalRaw = Object.fromEntries(Object.entries(ticks).map(([id, ids]) => [id, [...ids]]));
+        // The outcomes of each session, for its menu.
+        const sessionOutcomes = new Map();
+        for (const ol of outcomeLines) {
+            const outcomes = sessionOutcomes.get(ol.grade_session_id[0]) || new Map();
+            outcomes.set(ol.outcome_id[0], ol.outcome_acronym || "");
+            sessionOutcomes.set(ol.grade_session_id[0], outcomes);
+        }
+        const provisionalMenu = (sessionId) => {
+            const session = sessionsById.get(sessionId);
+            if (!session || !session.allow_provisional || !session.can_edit) {
+                return null;
+            }
+            const outcomes = [...(sessionOutcomes.get(sessionId) || [])].map(([id, label]) => ({ id, label }));
+            return outcomes.length ? { sessionId, outcomes: outcomes.sort((a, b) => compareAcronyms(a.label, b.label)) } : null;
+        };
         this.data.minute = minute;
         // The lines of the very minute the board's steps act on (issue #949).
         const boardLines = allBoardLines.filter((bl) => minute && bl.minute_id[0] === minute.id);
@@ -306,6 +362,9 @@ export class GradeTutorMatrix extends Component {
                 canOverride: sl.can_override,
                 // A module further on than this evaluation (taken with another group) is only read.
                 readOnly: this.readOnly || !this.props.editableStates.includes(sl.session_state),
+                sessionId: sl.grade_session_id[0],
+                provisional: this.readOnly || !this.props.editableStates.includes(sl.session_state)
+                    ? null : provisionalMenu(sl.grade_session_id[0]),
                 // Model-computed values (shown greyed while there are pending edits).
                 model: {
                     internal_score: sl.internal_score,
@@ -548,7 +607,8 @@ export class GradeTutorMatrix extends Component {
             b.score = score;
             b.is_scored = is_scored;
             b.is_pdac = is_pdac;
-            b.is_provisional = is_scored && !is_pdac && b.is_provisional;
+            const ticks = this.buffer.provisional[row.sessionId];
+            b.is_provisional = is_scored && !is_pdac && (ticks ? ticks.includes(ol.outcome_id[0]) : b.is_provisional);
             this.dirty.value = true;
         }
     }
@@ -1129,8 +1189,17 @@ export class GradeTutorMatrix extends Component {
                 loaded.board[id] = raw;
             }
         }
-        if (Object.keys(outcomeVals).length || Object.keys(subjectVals).length || Object.keys(boardVals).length) {
-            const args = [outcomeVals, subjectVals, {}];
+        const provisional = {};
+        loaded.provisional = {};
+        for (const [sessionId, ids] of Object.entries(this.buffer.provisional)) {
+            const raw = this._provisionalRaw[sessionId] || [];
+            if (ids.join() !== raw.join()) {
+                provisional[sessionId] = [...ids];
+                loaded.provisional[sessionId] = raw;
+            }
+        }
+        if ([outcomeVals, subjectVals, boardVals, provisional].some((vals) => Object.keys(vals).length)) {
+            const args = [outcomeVals, subjectVals, provisional];
             if (!(await applyGradeChanges(this.orm, this.dialog, args, loaded, { board_vals: boardVals }))) {
                 return;
             }

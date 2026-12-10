@@ -39,7 +39,7 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 La entrada **Evaluación** muestra **una línea por evaluación** (un grupo y una evaluación), agrupadas por el número de evaluación (1a, 2a…). Haz clic en la línea de tu grupo para abrirla. Es la misma entrada para todo el mundo; lo que se abre depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)): Dentro de una evaluación, el botón **← Evaluaciones** te devuelve al listado.
 
 - **Abierta (notas):** tus módulos de ese grupo, **uno a uno**. Arriba hay un paginador (las flechas **◀ ▶**, la lista de módulos y un contador como *1 / 2*) para moverte entre los módulos que das al grupo. Solo ves los tuyos.
-- **Junta y posteriores:** los **alumnos uno a uno**, con todos sus módulos, exactamente como los ve el tutor del grupo, pero en **solo lectura** (no puedes cambiar nada salvo que tu rol pueda editar en ese estado). La pestaña **Por asignatura** lleva al formulario del módulo (estadísticas y análisis), que también puedes leer. Solo aparece el alumnado propio del grupo.
+- **Junta y posteriores:** los **alumnos uno a uno**, con todos sus módulos, exactamente como los ve el tutor del grupo, pero en **solo lectura** (no puedes cambiar nada salvo que tu rol pueda editar en ese estado). Solo aparece el alumnado propio del grupo.
 
 ![Lista de evaluaciones agrupada por evaluación](../../assets/teachers/teachers-01-llista-sessions.png)
 
@@ -58,7 +58,7 @@ Al abrir la sesión se muestra una cuadrícula tipo hoja de cálculo:
 
 ![Vista general de la cuadrícula de calificaciones](../../assets/teachers/teachers-02-graella.png)
 
-**Alumnado de otro grupo.** Si pones nota a alguien que pertenece a otro grupo, su fila muestra el nombre de ese grupo junto a los apellidos. Ponle las notas como siempre: se trata en la junta de su grupo, así que no lo encontrarás en la junta de este.
+**Alumnado de otro grupo.** Si pones nota a alguien que pertenece a otro grupo, su fila lleva un icono de flecha delante; pasa el ratón por encima para ver en qué junta se trata. Ponle las notas como siempre: no lo encontrarás en la junta de este grupo.
 
 Los colores de las celdas te ayudan a leerla de un vistazo:
 

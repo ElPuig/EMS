@@ -71,17 +71,10 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_board_read_only", 
             },
         },
         {
-            trigger: ".o_grade_evaluation_tab_subjects",
-            content: "The subjects' form is one click away",
+            trigger: ".o_grade_evaluation:not(:has(.o_grade_evaluation_tabs)) .o_grade_evaluation_back",
+            content: "From the board on there is no subjects' tab, and the way back is on the one bar",
             run: "click",
         },
-        {
-            trigger: ".o_grade_evaluation .o_grade_tutor_count:contains('(1 / 3)')",
-            content: "From the board on a teacher reads the whole group's subjects, not only their own",
-        },
-        {
-            trigger: ".o_grade_evaluation .o_field_widget[name='subject_id']",
-            content: "Its form",
-        },
+        { trigger: ".o_grade_evaluations_row", content: "Back on the list" },
     ],
 });

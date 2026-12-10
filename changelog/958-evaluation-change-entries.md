@@ -17,6 +17,10 @@
 ## The approved board minute says what changed after its draft:
 - Grades, decisions and comments changed once the draft was sent are listed in the approved minute's email.
 
+## The board is a single screen:
+- From the board stage on there is no "By subject" tab: back, the board's steps and the students share one bar.
+- Orientative outcomes are ticked from a menu on each subject's row.
+
 ## Repeaters are discussed at their own group's board:
 - Their tutor keeps seeing, read only, the modules already closed in the group they take them with.
 - The board's "students seen" count includes students who only take another group's modules.

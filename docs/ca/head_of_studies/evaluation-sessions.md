@@ -112,7 +112,7 @@ Els correus i el PDF es generen en segon pla. Una acta sense redactor o amb una 
 
 ## L'anàlisi de l'avaluació
 
-El professorat ha d'escriure l'[anàlisi de cada matèria](../teachers/qualificacions.md#lanàlisi-de-lavaluació). A la llista de sessions, les que la tenen pendent porten l'etiqueta **Anàlisi pendent** (hi ha un filtre amb el mateix nom).
+El professorat ha d'escriure l'[anàlisi de cada matèria](../teachers/qualificacions.md#lanàlisi-de-lavaluació). La que falta es veu en un avís vermell a la fitxa de l'assignatura i a l'acta de la junta.
 
 - **Passar a la Junta:** si en falta alguna, el requadre **Anàlisis de l'avaluació que falten** diu de quina matèria, qui l'ha d'escriure i què hi falta, i no s'aplica res. Marca **Passa igualment** si el grup ha de passar-hi de totes maneres.
 - **Finalitzar:** no es pot mentre en falti alguna.
@@ -124,7 +124,7 @@ Les anàlisis de les avaluacions passades es conserven en acabar el curs i es co
 
 ## Publicar les notes
 
-Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes a la graella de cada sessió (**Avaluació**), amb **Aplica els canvis**. En aquest estat, i només per als professors que depenen de tu, la graella també té la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
+Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes alumne per alumne (**Avaluació**, línia del grup), amb **Aplica els canvis**. Les notes d'un alumne d'un altre grup es corregeixen a la línia del seu grup. En aquest estat, i només per als professors que depenen de tu, hi ha també la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
 
 Quan l'estat destí és **Publicada**:
 

@@ -11,7 +11,12 @@
 
             <!-- Outside the loading switch: applying reloads the data while one of its steps waits. -->
             <BoardStepper t-if="data.minute and !state.empty" minute="data.minute" mode="'student'" context="stepContext"
-                          save="() => this.saveForStep()" reload="() => this._load()"/>
+                          back="props.standalone" save="() => this.saveForStep()" reload="() => this._load()"/>
+            <div t-elif="props.standalone" class="o_ems_board_stepper">
+                <button type="button" class="btn btn-link o_grade_evaluation_back" t-on-click="() => this.back()">
+                    <i class="fa fa-arrow-left me-1"/>Evaluations
+                </button>
+            </div>
 
             <t t-if="state.loading">
                 <div class="o_grade_tutor_center">
@@ -98,6 +103,25 @@
                                 <td class="o_grade_tutor_subject" t-att-title="subjectTitle(row)">
                                     <i t-if="row.readOnly and !readOnly" class="fa fa-lock text-muted me-1"/>
                                     <span class="o_grade_tutor_subject_txt" t-esc="row.subjectName"/>
+                                    <Dropdown t-if="row.provisional">
+                                        <button type="button" class="btn btn-sm o_grade_tutor_provisional"
+                                                t-att-class="{ o_grade_tutor_provisional_on: hasTicks(row) }"
+                                                title="Orientative outcomes">
+                                            <i class="fa fa-asterisk"/>
+                                        </button>
+                                        <t t-set-slot="content">
+                                            <div class="px-3 py-1 o_grade_tutor_provisional_menu">
+                                                <div class="fw-bold">Orientative outcomes</div>
+                                                <div class="text-muted small mb-1">For the whole group</div>
+                                                <label t-foreach="row.provisional.outcomes" t-as="outcome" t-key="outcome.id" class="form-check">
+                                                    <input type="checkbox" class="form-check-input" t-att-data-outcome="outcome.label"
+                                                           t-att-checked="isTicked(row, outcome.id)"
+                                                           t-on-change="(ev) => this.toggleProvisional(row, outcome.id, ev)"/>
+                                                    <span class="form-check-label" t-esc="outcome.label"/>
+                                                </label>
+                                            </div>
+                                        </t>
+                                    </Dropdown>
                                 </td>
                                 <t t-foreach="columns" t-as="col" t-key="col.id">
                                     <td class="text-center o_grade_matrix_cell" t-att-class="cellClass(row, col, row_index, col_index)"

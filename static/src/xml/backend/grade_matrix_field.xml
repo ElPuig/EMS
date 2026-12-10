@@ -17,11 +17,11 @@
                 <span t-if="showProvisional" class="o_grade_matrix_hint ms-2">
                     <i class="fa fa-info-circle me-1"/>To mark an outcome's grades as orientative, tick "Orientative" on its column.
                 </span>
+                <span t-if="hasOtherBoards" class="o_grade_matrix_hint ms-2 o_grade_matrix_other_boards">
+                    <i class="fa fa-share me-1 text-info"/>Another group's student: discussed at its board.
+                </span>
             </div>
-            <div t-if="hasOtherBoards" class="alert alert-info py-1 px-2 mb-2 o_grade_matrix_other_boards">
-                <i class="fa fa-info-circle me-1"/>The students marked with a group belong to it: you grade them here, and they are discussed at that group's board, not at this one's.
-            </div>
-            <table class="table table-sm table-bordered mb-0 o_grade_matrix_session" t-att-style="tableStyle">
+            <table class="table table-sm table-bordered mb-0 o_grade_matrix_session" t-att-class="{ o_grade_matrix_marked: hasOtherBoards }" t-att-style="tableStyle">
                 <colgroup>
                     <col t-att-style="colStyle('first')"/>
                     <col t-att-style="colStyle('last')"/>
@@ -67,13 +67,13 @@
                 <tbody>
                     <tr t-foreach="rows" t-as="row" t-key="row.id">
                         <td class="o_grade_matrix_c_first">
+                            <i t-if="row.boardGroup" class="fa fa-share o_grade_matrix_board_group" tabindex="0"
+                               t-att-data-tooltip="boardGroupTitle(row)" t-att-aria-label="boardGroupTitle(row)"/>
                             <img class="o_grade_matrix_avatar" t-att-src="avatarUrl(row.id)" alt=""/>
                             <span t-att-title="row.firstname" t-esc="row.firstname"/>
                         </td>
                         <td class="o_grade_matrix_c_last">
                             <span t-att-title="row.lastname" t-esc="row.lastname"/>
-                            <span t-if="row.boardGroup" class="badge text-bg-info ms-1 o_grade_matrix_board_group"
-                                  t-att-title="boardGroupTitle(row)" t-esc="row.boardGroup"/>
                         </td>
                         <t t-foreach="columns" t-as="col" t-key="col.id">
                             <td class="text-center o_grade_matrix_cell" t-att-class="cellClass(row, col, row_index, col_index)"

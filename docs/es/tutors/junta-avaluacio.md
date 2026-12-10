@@ -29,7 +29,7 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 
 ![Menú Planificación y calificación con la opción Evaluación](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> El listado tiene **una línea por evaluación de cada grupo**, agrupadas por evaluación. Abre la línea de tu grupo: mientras la evaluación está **abierta** tienes esta vista alumno a alumno, y a partir de la **junta** todo el profesorado del grupo ve la misma vista (solo lectura si su rol no puede editar en ese estado). La pestaña **Por asignatura** muestra los formularios de cada materia. La vista muestra **el alumnado propio del grupo** (el que tiene de tutoría), con todos los módulos que cursa. Un alumno de otro grupo que cursa alguno de sus módulos se trata en la junta de su grupo. Un módulo que un alumno cursa con otro grupo que ya lo ha cerrado sigue a la vista, con un candado, en solo lectura.
+> El listado tiene **una línea por evaluación de cada grupo**, agrupadas por evaluación. Abre la línea de tu grupo: mientras la evaluación está **abierta** tienes esta vista alumno a alumno, y a partir de la **junta** todo el profesorado del grupo ve la misma vista (solo lectura si su rol no puede editar en ese estado). Mientras está abierta, la pestaña **Por asignatura** añade las cuadrículas de tus materias. La vista muestra **el alumnado propio del grupo** (el que tiene de tutoría), con todos los módulos que cursa. Un alumno de otro grupo que cursa alguno de sus módulos se trata en la junta de su grupo. Un módulo que un alumno cursa con otro grupo que ya lo ha cerrado sigue a la vista, con un candado, en solo lectura.
 
 ---
 
@@ -99,7 +99,7 @@ Igual que en la vista de profesores:
 - **Colores:** **verde** (nota ≥ 5, aprobado), **rojo** (nota < 5, suspenso), **blanco** (sin informar).
 - **RA bloqueados:** un RA **ya aprobado con una nota definitiva en una evaluación anterior** aparece en **verde con un candado** y no se puede modificar.
 - **Nota del módulo orientativa:** mientras queden RA por evaluar o con nota orientativa, la nota del centro se muestra **en cursiva y con un asterisco** (`*`); cambiará cuando se informen los RA que faltan. La nota final solo aparece cuando todos los RA están evaluados, y lleva el mismo asterisco mientras alguno tenga nota orientativa.
-- **Nota de un RA orientativa:** se marca por **columna entera** (todos los alumnos del RA o ninguno), desde la cuadrícula de la sesión de la materia. El alumno la ve con el asterisco en el portal.
+- **Nota de un RA orientativa:** es de **todo el RA** (todos los alumnos o ninguno). En la vista por alumno, el botón **✱** junto al nombre de la asignatura abre las casillas de sus RA. El alumno la ve con el asterisco en el portal.
 
 ---
 

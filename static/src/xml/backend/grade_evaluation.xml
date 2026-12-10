@@ -3,7 +3,7 @@
     <t t-name="ems.GradeEvaluation">
         <div class="o_grade_evaluation d-flex flex-column h-100">
             <!-- One bar: back, the views and, on the subjects' one, its pager. -->
-            <div class="o_grade_evaluation_bar">
+            <div t-if="hasBar" class="o_grade_evaluation_bar">
                 <div class="d-flex align-items-center gap-2">
                     <button type="button" class="btn btn-link o_grade_evaluation_back" t-on-click="() => this.back()">
                         <i class="fa fa-arrow-left me-1"/>Evaluations
@@ -45,7 +45,7 @@
             </t>
             <t t-elif="state.tab === 'students'">
                 <GradeTutorMatrix groupId="state.view.group_id" groupName="state.view.group_name" round="state.view.round"
-                                  linesDomain="state.view.lines_domain" editableStates="state.view.editable_states" readonly="state.view.readonly" studentId="studentId"/>
+                                  linesDomain="state.view.lines_domain" editableStates="state.view.editable_states" readonly="state.view.readonly" standalone="!hasBar" studentId="studentId"/>
             </t>
             <t t-else="">
                 <div class="flex-grow-1 overflow-auto">

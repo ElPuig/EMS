@@ -2,7 +2,7 @@ from datetime import date
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_level_study_group, create_head_of_studies_branch, create_role_employee, create_role_user, next_student_id
+from .common import create_level_study_group, create_head_of_studies_branch, create_role_employee, create_role_user, grade_session_form_url, next_student_id
 
 
 @tagged('post_install', '-at_install')
@@ -194,13 +194,13 @@ class TestGradeMatrixTour(HttpCase):
         self._prepare_stats()
         create_head_of_studies_branch(self, 'TGMX928', self.teacher_employee)
         self.grade_session.state = 'ready'
-        self.start_tour("/odoo", "ems_grade_matrix_override", login=self.head_of_studies.login)
+        self.start_tour(grade_session_form_url(self.env, self.grade_session), "ems_grade_matrix_override", login=self.head_of_studies.login)
         self.assertEqual(self.grade_session.grade_subject_line_ids.filtered('is_overridden').mapped('internal_score'), [7])
 
     def test_grade_matrix_stats_readonly_tour(self):
         self._prepare_stats()
         self.grade_session.state = 'published'
-        self.start_tour("/odoo", "ems_grade_matrix_stats_readonly", login="tour_teacher_grade_stats")
+        self.start_tour(grade_session_form_url(self.env, self.grade_session), "ems_grade_matrix_stats_readonly", login="tour_teacher_grade_stats")
 
     def test_grade_matrix_stats_without_external_weight(self):
         """No work placement weight: nothing is counted in the External column."""
@@ -225,7 +225,7 @@ class TestGradeMatrixTour(HttpCase):
         create_role_user(self, 'head_of_studies', 'tour_hos_grade_ready')
         self.grade_session.fill_students()
         self.grade_session.state = 'ready'
-        self.start_tour("/odoo", "ems_grade_matrix_entry", login="tour_hos_grade_ready")
+        self.start_tour(grade_session_form_url(self.env, self.grade_session), "ems_grade_matrix_ready", login="tour_hos_grade_ready")
         line = self.grade_session.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student_first and line.outcome_id == self.outcome1)
         self.assertEqual((line.is_scored, line.score), (True, 8))

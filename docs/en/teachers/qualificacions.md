@@ -39,7 +39,7 @@ This guide explains how teachers record and review the grades for their subjects
 The **Evaluation** entry lists **one line per evaluation** (a group and a round), grouped by the evaluation's number (1a, 2a…). Click the line of your group to open it. It is the same entry for everybody; what opens depends on the **state** of the evaluation (see [Evaluation states](#evaluation-states)): Inside an evaluation, the **← Evaluations** button takes you back to the list.
 
 - **Open (grading):** your subjects in that group, **one by one**. At the top there is a pager (the **◀ ▶** arrows, the list of subjects and a counter such as *1 / 2*) to move between the subjects you teach the group. You only see yours.
-- **Board and later:** the **students one by one**, with all their subjects, exactly as the group's tutor sees them, but **read only** (you cannot change anything unless your role may edit in that state). The **By subject** tab takes you to the subject form (statistics and analysis), which you can also read. Only the group's own students appear.
+- **Board and later:** the **students one by one**, with all their subjects, exactly as the group's tutor sees them, but **read only** (you cannot change anything unless your role may edit in that state). Only the group's own students appear.
 
 ![Evaluation list grouped by round](../../assets/teachers/teachers-01-llista-sessions.png)
 
@@ -58,7 +58,7 @@ Opening the session shows a spreadsheet-like grid:
 
 ![Overview of the grading grid](../../assets/teachers/teachers-02-graella.png)
 
-**Students of another group.** If you grade somebody who belongs to another group, their row shows that group's name next to the surname. Grade them as usual: they are discussed at their own group's board, so you will not find them in this group's board.
+**Students of another group.** If you grade somebody who belongs to another group, their row starts with an arrow icon; hover over it to see which board discusses them. Grade them as usual: you will not find them in this group's board.
 
 The cell colours help you read it at a glance:
 

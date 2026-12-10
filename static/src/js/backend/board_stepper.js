@@ -10,12 +10,18 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 
+export function backToEvaluations(action) {
+    // The action's own leave checks apply (or ask about) what is pending.
+    return action.doAction("ems.action_grade_evaluations", { clearBreadcrumbs: true });
+}
+
 export class BoardStepper extends Component {
     static template = "ems.BoardStepper";
     static props = {
         // What ems.minute.ems_board_session_data returns.
         minute: Object,
         mode: String, // "student" or "group"
+        back: { type: Boolean, optional: true }, // false: the bar above already offers the way back
         // Saves what is pending on the screen; false keeps the user there.
         save: Function,
         // Reads the screen again once the session has started.
@@ -93,6 +99,10 @@ export class BoardStepper extends Component {
     }
 
     // The two modes replace each other: no breadcrumb piles up while switching.
+    back() {
+        return backToEvaluations(this.action);
+    }
+
     async setMode(mode) {
         if (mode === this.props.mode || !(await this.props.save())) {
             return;

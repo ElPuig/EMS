@@ -60547,13 +60547,9 @@ msgstr "Avaluat a la junta de %s"
 
 #. module: ems
 #. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
-msgid "The students marked with a group belong to it: you grade them here, and they are discussed at that group's board, not at this one's."
-msgstr "L'alumnat marcat amb un grup pertany a aquell grup: li poses les notes aquí i es tracta a la junta d'aquell grup, no en aquesta."
-
-#. module: ems
-#. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Evaluations"
 msgstr "Avaluacions"
 
@@ -60584,3 +60580,21 @@ msgstr "<strong>Canvis fets després d'enviar l'esborrany:</strong>"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_draft_snapshot
 msgid "Board draft snapshot"
 msgstr "Foto de l'esborrany de la junta"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Orientative outcomes"
+msgstr "Resultats orientatius"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "For the whole group"
+msgstr "Per a tot el grup"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+msgid "Another group's student: discussed at its board."
+msgstr "Alumnat d'un altre grup: es tracta a la seva junta."

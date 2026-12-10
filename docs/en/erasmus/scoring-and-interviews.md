@@ -47,6 +47,10 @@ Every criterion starts empty. **An empty criterion is never zero:** the applicat
 
 **Many at once:** on the call, click **Actions > Schedule interviews**. Choose the modality (or none, for every one), the **First interview**, the **Minutes per interview**, the **Place** and the **Evaluators**. EMS proposes the admitted applicants without an interview date yet, by modality and name: remove or reorder whoever you need. **Schedule** gives each one the next slot, assigns them the evaluators and, with **Send the interview calls** ticked, emails each applicant the date and place (at least 24 hours ahead). Each evaluator gets a task per interview, which is done when they submit its score, and the whole list (date and time, place and applicant) in their next daily summary, not one email per interview.
 
+If a slot ends after the call's **Interview/evaluation deadline**, the form warns you with the names of the applicants concerned: their evaluators could not submit the score. Schedule them earlier or extend the deadline. It is only a warning: **Schedule** stays available.
+
+An interview can only be submitted from its start time on (neither the evaluators nor the Erasmus team can submit it earlier), and never without an interview date.
+
 **One by one**, on the **Interview** tab of each admitted application:
 
 1. Fill in the **Interview date** and **Interview place**.

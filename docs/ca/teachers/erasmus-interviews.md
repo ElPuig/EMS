@@ -52,6 +52,8 @@ Pots escriure les teves observacions a **Notes de l'avaluador**.
 
 Fes clic a **Accions > Enviar** quan tinguis tots els criteris puntuats. La tasca queda feta. **Accions > Envia i següent** l'envia i obre la següent entrevista que encara has de puntuar.
 
+No la pots enviar abans de l'hora d'inici de l'entrevista: fins aleshores, **Enviar** i **Envia i següent** t'avisen que encara no ha començat. A partir d'aquella hora ja la pots enviar, no cal esperar l'endemà: puntua durant l'entrevista, envia-la quan acabi i passa a la següent amb **Envia i següent** el mateix matí. Si l'entrevista no té data, no es pot enviar: avisa l'equip Erasmus.
+
 Fins al **termini d'entrevistes/avaluació** de la convocatòria la pots **Reobrir** i canviar. Passat el termini ja no es pot modificar: si hi ha un error, avisa l'equip Erasmus.
 
 ---

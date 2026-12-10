@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
 from .common import create_role_user, mock_outgoing_email
@@ -23,6 +26,8 @@ class TestErasmusScoringTour(HttpCase):
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         application.action_admit()
         cls.call.action_close()
+        # It took place an hour ago: an interview is only submitted from its start (issue #969).
+        application.interview_date = fields.Datetime.now() - timedelta(hours=1)
         cls.application = application
         cls.interview = cls.env['ems.erasmus.interview'].create({
             'application_id': application.id, 'evaluator_id': cls.evaluator.id})
@@ -32,6 +37,14 @@ class TestErasmusScoringTour(HttpCase):
                         login='test_erasmus_tour_evaluator')
         self.assertEqual(self.interview.state, 'submitted')
         self.assertEqual((self.interview.general_score, self.interview.english_score), (12, 9))
+
+    def test_schedule_deadline_warning_tour(self):
+        """Issue #969: the Erasmus team is warned of the slots after the evaluation deadline."""
+        self.application.interview_date = False
+        self.call.interview_deadline = fields.Datetime.now() - timedelta(days=1)
+        self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', 'ems_erasmus_schedule_deadline_warning',
+                        login='test_erasmus_team')
+        self.assertFalse(self.application.interview_date, "The tour only cancels.")
 
     def test_scoring_tour(self):
         self.start_tour('/odoo/action-ems.action_erasmus_application', 'ems_erasmus_scoring',

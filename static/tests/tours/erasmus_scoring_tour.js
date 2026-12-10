@@ -205,3 +205,39 @@ registry.category("web_tour.tours").add("ems_erasmus_application_study_shift", {
         },
     ],
 });
+
+// Issue #969: scheduling warns when a slot ends after the call's interview/evaluation deadline
+// (the fixture moved it to yesterday), without stopping it.
+registry.category("web_tour.tours").add("ems_erasmus_schedule_deadline_warning", {
+    test: true,
+    steps: () => [
+        ...clickAction("action_schedule_interviews", "Schedule the interviews"),
+        {
+            trigger: ".modal .o_field_widget[name='date_start'] input",
+            content: "Set the first interview",
+            run: "edit 01/15/2030 10:00:00",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='duration'] input",
+            content: "Leave the date field so the warning is computed",
+            run: "click",
+        },
+        {
+            trigger: ".modal .alert-warning .o_field_widget[name='deadline_warning']:contains('Erasmus Test Student')",
+            content: "The applicant whose slot ends after the deadline is named",
+        },
+        {
+            trigger: ".modal .modal-footer button[name='action_confirm']",
+            content: "Scheduling is still offered: a warning, not a block",
+        },
+        {
+            trigger: ".modal .modal-footer button.btn-secondary",
+            content: "Close the dialog",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal))",
+            content: "The dialog is closed",
+        },
+    ],
+});

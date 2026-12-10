@@ -52,6 +52,8 @@ You can write your own notes in **Evaluator's notes**.
 
 Click **Actions > Submit** once every criterion is scored. The task is marked as done. **Actions > Submit and next** submits it and opens the next interview you still have to score.
 
+You cannot submit it before the interview's start time: until then, **Submit** and **Submit and next** tell you it has not started yet. From that time on you can submit it, with no need to wait for the next day: score during the interview, submit it when it ends and move on to the next one with **Submit and next** the same morning. An interview with no date cannot be submitted: tell the Erasmus team.
+
 Until the call's **interview/evaluation deadline** you can **Reopen** it and change it. After the deadline it can no longer be changed: if there is a mistake, tell the Erasmus team.
 
 ---

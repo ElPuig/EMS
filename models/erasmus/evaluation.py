@@ -95,6 +95,7 @@ class EmsErasmusEvaluation(models.AbstractModel):
             missing = [evaluation._fields[name].string for name in self._ems_criteria if not evaluation[name]]
             if missing:
                 raise UserError(_("Score every criterion first: %s", ", ".join(missing)))
+            evaluation._ems_check_submit_time()
         self.sudo().write({'state': 'submitted', 'submit_date': fields.Datetime.now()})
         self.sudo().activity_feedback(['mail.mail_activity_data_todo'])
 
@@ -124,6 +125,9 @@ class EmsErasmusEvaluation(models.AbstractModel):
             raise AccessError(_("This evaluation is assigned to someone else."))
         if self.is_locked:
             raise UserError(_("The review deadline has passed: the evaluation can no longer be changed."))
+
+    def _ems_check_submit_time(self):
+        """Hook: raise if it is too early to submit this evaluation."""
 
     def _ems_schedule_activity(self):
         self.ensure_one()

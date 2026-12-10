@@ -47,6 +47,10 @@ Todos los criterios empiezan vacíos. **Un criterio vacío nunca es un cero:** l
 
 **Muchas a la vez:** en la convocatoria, haz clic en **Acciones > Programar las entrevistas**. Elige la modalidad (o ninguna, para todas), la **Primera entrevista**, los **Minutos por entrevista**, el **Lugar** y las **Personas evaluadoras**. EMS propone las personas admitidas que aún no tienen fecha de entrevista, por modalidad y nombre: quita o reordena a quien haga falta. **Programar** da a cada una la franja siguiente, le asigna las personas evaluadoras y, con **Enviar las convocatorias de entrevista** marcado, envía por correo a cada persona la fecha y el lugar (como mínimo 24 horas antes). Cada persona evaluadora recibe una tarea por entrevista, que queda hecha cuando envía su puntuación, y toda la lista (día y hora, lugar y candidato) en su próximo resumen diario, no un correo por entrevista.
 
+Si alguna franja acaba después del **Plazo de entrevistas/evaluación** de la convocatoria, el formulario te avisa con el nombre de las personas afectadas: las personas evaluadoras no podrían enviar su puntuación. Prográmalas antes o amplía el plazo. Es solo un aviso: **Programar** sigue disponible.
+
+Una entrevista solo se puede enviar a partir de su hora de inicio (ni las personas evaluadoras ni el equipo Erasmus pueden enviarla antes), y nunca si no tiene fecha de entrevista.
+
 **Una a una**, en la pestaña **Entrevista** de cada solicitud admitida:
 
 1. Rellena la **Fecha de la entrevista** y el **Lugar de la entrevista**.

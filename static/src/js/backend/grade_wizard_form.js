@@ -13,7 +13,7 @@ import { blockingActionFormView, overlayLines } from "./blocking_action_form";
  * percentage — see blocking_action_form.js for why there is no live counter.
  */
 registry.category("views").add(
-    "ems_grade_session_wizard_form",
+    "ems_grade_evaluation_wizard_form",
     blockingActionFormView({
         action_create_sessions: () => overlayLines(
             _t("Creating the evaluation sessions…"),
@@ -26,7 +26,7 @@ registry.category("views").add(
 );
 
 registry.category("views").add(
-    "ems_grade_session_state_wizard_form",
+    "ems_grade_evaluation_state_wizard_form",
     blockingActionFormView({
         action_apply_state: () => overlayLines(
             _t("Changing the state of the evaluation sessions…"),

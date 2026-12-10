@@ -388,7 +388,7 @@ class TestExitManagement(TransactionCase):
         student = self._student('Cleanup Withdrawal')
         self.env['ems.enrollment'].create({
             'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': subject.id, 'round': '1'})
         session.fill_students()
         self.assertTrue(session.grade_subject_line_ids.filtered(

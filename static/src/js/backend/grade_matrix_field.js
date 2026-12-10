@@ -5,21 +5,23 @@ import { registry } from "@web/core/registry";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { useSetupAction } from "@web/search/action_hook";
 import { useService } from "@web/core/utils/hooks";
-import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import {
     compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
     NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
+import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
+import { editKeyMove } from "./grade_matrix_edit";
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
 // learning outcome, plus the external grade and the subject-level columns (internal / computed / final /
 // notes). All editing happens in a LOCAL BUFFER: typing, block paste, delete, arrows, the override
 // checkbox, the manual internal grade and the notes only touch the buffer, never the records. The
-// subject grades stay as computed by the model; while there are pending edits they are shown greyed and
-// the "Apply changes" button is enabled. Applying writes the whole buffer to the records and saves, so
-// the model recomputes everything server-side (the single source of truth for the calculations).
+// subject grades stay as computed by the model, greyed while there are pending edits. The buffer is saved
+// on its own (grade_autosave.js; the lines are written through apply_grade_changes, not the form's
+// record, so Odoo's form autosave does not reach them) and the model recomputes everything server-side
+// (the single source of truth for the calculations).
 export class GradeMatrixField extends Component {
     static template = "ems.GradeMatrixField";
     static props = { ...standardFieldProps };
@@ -38,12 +40,16 @@ export class GradeMatrixField extends Component {
         this.dialog = useService("dialog");
         this.orm = useService("orm");
         // Warn before leaving (in-app navigation and browser unload) with unapplied buffer changes.
+        this.notification = useService("notification");
+        this.autosave = useGradeAutosave({
+            dirty: this.dirty, save: () => this.applyChanges(), isTyping: () => this.edit.active,
+        });
         useSetupAction({
             beforeLeave: () => this._beforeLeave(),
             beforeUnload: (ev) => this._beforeUnload(ev),
         });
         // The session form's pager asks the same question before moving to another session
-        // (static/src/js/backend/grade_session_form.js).
+        // (static/src/js/backend/grade_subject_form.js).
         if (this.env.gradeMatrixLeaveGuard) {
             this.env.gradeMatrixLeaveGuard.check = () => this._beforeLeave();
             onWillUnmount(() => {
@@ -206,7 +212,7 @@ export class GradeMatrixField extends Component {
         for (const b of this._columnGradedBuffers(col)) {
             b.is_provisional = checked;
         }
-        this.dirty.value = true;
+        this.autosave.touch();
     }
 
     // Whether a cell is locked (an outcome already passed in an earlier round). Locked cells show the
@@ -244,7 +250,7 @@ export class GradeMatrixField extends Component {
                 b.is_provisional = is_scored && !is_pdac && this.isColumnProvisional(col);
             }
         }
-        this.dirty.value = true;
+        this.autosave.touch();
     }
 
     // ── Columns / rows ───────────────────────────────────────────────────────
@@ -269,6 +275,15 @@ export class GradeMatrixField extends Component {
         return cols;
     }
 
+    // Students of another group (issue #958): graded here, discussed at their own group's board.
+    get hasOtherBoards() {
+        return this.lines.some((line) => line.data.board_group_name);
+    }
+
+    boardGroupTitle(row) {
+        return _t("Evaluated at the board of %s", row.boardGroup);
+    }
+
     get rows() {
         const subjectByStudent = new Map();
         for (const line of this.subjectLines) {
@@ -282,6 +297,7 @@ export class GradeMatrixField extends Component {
                     id: studentId,
                     firstname: line.data.student_firstname || "",
                     lastname: line.data.student_lastname || "",
+                    boardGroup: line.data.board_group_name || "",
                     cells: {},
                     subject: subjectByStudent.get(studentId) || null,
                 });
@@ -324,9 +340,6 @@ export class GradeMatrixField extends Component {
     // ── Column resizing ──────────────────────────────────────────────────────
 
     colStyle(key) {
-        if (key === "notes") {
-            return `width:${this.notesColWidth}px`;
-        }
         const width = this.widths[key];
         if (width) {
             return `width:${width}px`;
@@ -338,15 +351,14 @@ export class GradeMatrixField extends Component {
         return fixed[key] ? `width:${fixed[key]}px` : "";
     }
 
-    get notesColWidth() {
-        if (this.widths.notes) {
-            return this.widths.notes;
-        }
-        let maxLen = 10;
-        for (const row of this.rows) {
-            maxLen = Math.max(maxLen, this.notesValue(row).length);
-        }
-        return Math.min(800, Math.max(160, maxLen * 8 + 20));
+    // The comments take the rest of the width; with many outcomes the table grows (and the form
+    // scrolls) rather than squeezing them to nothing.
+    get tableStyle() {
+        const width = (key, fallback) => this.widths[key] || fallback;
+        const columns = this.columns.reduce((total, col) => total + width("ra_" + col.id, 78), 0);
+        const total = width("first", 170) + width("last", 170) + columns + (this.canOverride ? width("check", 108) : 0)
+            + width("internal", 78) + width("final", 78) + width("notes", 280);
+        return `min-width:${total}px`;
     }
 
     onResizeStart(key, ev) {
@@ -682,7 +694,7 @@ export class GradeMatrixField extends Component {
         const b = this._subjectBuf(row);
         if (b) {
             b.is_overridden = ev.target.checked;
-            this.dirty.value = true;
+            this.autosave.touch();
         }
     }
 
@@ -694,7 +706,7 @@ export class GradeMatrixField extends Component {
         const value = this._parseScore(ev.target.value);
         if (value !== null) {
             b.internal_score = value;
-            this.dirty.value = true;
+            this.autosave.touch();
         }
     }
 
@@ -702,7 +714,7 @@ export class GradeMatrixField extends Component {
         const b = this._subjectBuf(row);
         if (b) {
             b.notes = ev.target.value;
-            this.dirty.value = true;
+            this.autosave.touch();
         }
     }
 
@@ -778,8 +790,12 @@ export class GradeMatrixField extends Component {
     // ── Mouse selection ──────────────────────────────────────────────────────
 
     onCellMouseDown(rowIndex, colIndex, ev) {
+        if (ev.target === this.editRef.el) {
+            return;  // a click inside the edit box places the cursor, editing goes on
+        }
         ev.preventDefault();  // avoid native text selection while dragging
-        this.edit.active = false;
+        // Keep what was being typed in the cell left behind, before the selection moves (issue #960).
+        this.commitEdit();
         if (ev.shiftKey && this.sel.r1 !== null) {
             this.sel.r2 = rowIndex;
             this.sel.c2 = colIndex;
@@ -859,29 +875,19 @@ export class GradeMatrixField extends Component {
 
     onEditKeydown(ev) {
         ev.stopPropagation();
-        if (ev.key === "Enter" || ev.key === "Tab") {
+        if (ev.key === "Escape") {
             ev.preventDefault();
-            this.commitEdit();
-            this._moveTo(this.sel.r1 + (ev.key === "Enter" ? 1 : 0), this.sel.c1 + (ev.key === "Tab" ? 1 : 0), false);
+            this.edit.active = false;
             if (this.rootRef.el) {
                 this.rootRef.el.focus();
             }
-        } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
-            const input = ev.target;
-            const goingRight = ev.key === "ArrowRight";
-            const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
-            const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
-            if ((goingRight && atEnd) || (!goingRight && atStart)) {
-                ev.preventDefault();
-                this.commitEdit();
-                this._moveTo(this.sel.r1, this.sel.c1 + (goingRight ? 1 : -1), false);
-                if (this.rootRef.el) {
-                    this.rootRef.el.focus();
-                }
-            }
-        } else if (ev.key === "Escape") {
+            return;
+        }
+        const move = editKeyMove(ev);
+        if (move) {
             ev.preventDefault();
-            this.edit.active = false;
+            this.commitEdit();
+            this._moveTo(this.sel.r1 + move.dr, this.sel.c1 + move.dc, false);
             if (this.rootRef.el) {
                 this.rootRef.el.focus();
             }
@@ -1012,26 +1018,12 @@ export class GradeMatrixField extends Component {
     // ── Leaving with unapplied changes ───────────────────────────────────────
 
     // Returning false blocks the in-app navigation (see clearUncommittedChanges).
-    _beforeLeave() {
-        if (!this.dirty.value) {
-            return;
+    async _beforeLeave() {
+        if (this.dirty.value && !(await saveBeforeLeaving(this.autosave, this.dirty, this.dialog))) {
+            return false;
         }
-        return new Promise((resolve) => {
-            this.dialog.add(
-                ConfirmationDialog,
-                {
-                    title: _t("Unapplied grade changes"),
-                    body: _t(
-                        "You have grade changes that have not been applied. If you leave now they will be lost."
-                    ),
-                    confirmLabel: _t("Leave and discard"),
-                    confirm: () => resolve(true),
-                    cancelLabel: _t("Stay"),
-                    cancel: () => resolve(false),
-                },
-                { onClose: () => resolve(false) }
-            );
-        });
+        await this._askForAnalysis();
+        return true;
     }
 
     _beforeUnload(ev) {
@@ -1050,6 +1042,8 @@ export class GradeMatrixField extends Component {
         this.applying.value = true;
         try {
             await this._applyChanges();
+        } catch (e) {
+            this.notification.add(e.data?.message || e.message || String(e), { type: "danger", sticky: true });
         } finally {
             this.applying.value = false;
         }
@@ -1109,28 +1103,49 @@ export class GradeMatrixField extends Component {
         }
         if (Object.keys(outcomeVals).length || Object.keys(subjectVals).length
                 || Object.keys(provisionalOutcomes).length) {
+            const sent = JSON.parse(JSON.stringify({ outcomes: this.buffer.outcomes, subjects: this.buffer.subjects }));
+            const sentTicks = Object.keys(this.buffer.provisionalCols).join();
             const written = await applyGradeChanges(this.orm, this.dialog,
                 [outcomeVals, subjectVals, provisionalOutcomes], loaded);
             if (!written) {
                 return;  // the buffer stays as typed
             }
+            this._gradesSaved = true;
             await this.props.record.load();
-        }
-        this._syncBuffer();
-        await this._askForAnalysis();
-    }
-
-    // Offered after every save of the grades while the analysis is missing (issue #917).
-    async _askForAnalysis() {
-        const { data, resId } = this.props.record;
-        if (!data.analysis_pending || !data.can_edit_analysis) {
+            // The grid stays usable while it saves: what was typed meanwhile is kept and saved next.
+            const current = { outcomes: this.buffer.outcomes, subjects: this.buffer.subjects };
+            const ticks = this.buffer.provisionalCols;
+            this._syncBuffer();
+            let typed = keepTypedSince(sent, current, this.buffer);
+            if (Object.keys(ticks).join() !== sentTicks) {
+                this.buffer.provisionalCols = ticks;
+                typed = true;
+            }
+            if (typed) {
+                this.autosave.touch();
+            }
             return;
         }
-        const action = await this.orm.call("ems.grade_session", "action_open_analysis", [[resId]]);
-        await this.env.services.action.doAction(action, {
-            onClose: async () => {
-                await this.props.record.load();
-            },
+        this._syncBuffer();
+    }
+
+    // Offered on leaving a session whose grades have been saved while its analysis is missing (issue
+    // #917; with the automatic save it can no longer follow each save, issue #958). Resolves once
+    // the dialog is closed.
+    async _askForAnalysis() {
+        const { data, resId } = this.props.record;
+        if (!this._gradesSaved || !data.analysis_pending || !data.can_edit_analysis) {
+            return;
+        }
+        this._gradesSaved = false;
+        const action = await this.orm.call("ems.grade_subject", "action_open_analysis", [[resId]]);
+        await new Promise((resolve) => {
+            this.env.services.action.doAction(action, {
+                onClose: async () => {
+                    await this.props.record.load();
+                    resolve();
+                },
+            });
         });
     }
 }

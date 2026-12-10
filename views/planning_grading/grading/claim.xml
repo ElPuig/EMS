@@ -42,7 +42,7 @@
                         <group>
                             <group>
                                 <field name="student_id" readonly="1"/>
-                                <field name="session_id" readonly="1"/>
+                                <field name="grade_subject_id" readonly="1"/>
                                 <field name="kind" readonly="1"/>
                                 <field name="outcome_id" readonly="1" invisible="kind != 'outcome'"/>
                             </group>

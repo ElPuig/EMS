@@ -10,7 +10,7 @@ import { _t } from "@web/core/l10n/translation";
 // True once written; false when the user keeps editing instead of overwriting. `kwargs` carries what
 // a grid writes besides the grades (the tutors' view: the board's comments, issue #898).
 export async function applyGradeChanges(orm, dialog, args, loaded, kwargs = {}) {
-    const result = await orm.call("ems.grade_session", "apply_grade_changes", args, { ...kwargs, loaded });
+    const result = await orm.call("ems.grade_subject", "apply_grade_changes", args, { ...kwargs, loaded });
     if (!result.conflicts) {
         return true;
     }
@@ -32,7 +32,7 @@ export async function applyGradeChanges(orm, dialog, args, loaded, kwargs = {}) 
         );
     });
     if (overwrite) {
-        await orm.call("ems.grade_session", "apply_grade_changes", args, kwargs);
+        await orm.call("ems.grade_subject", "apply_grade_changes", args, kwargs);
     }
     return overwrite;
 }

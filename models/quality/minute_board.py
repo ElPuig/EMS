@@ -6,7 +6,7 @@ from datetime import date
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from ..grades.grade_session import SECOND_SITTING, grade_round_selection
+from ..grades.grade_subject import SECOND_SITTING, grade_round_selection
 from ..shared import base
 
 BOARD_TYPE_XMLID = "__import__.minute_type_board"
@@ -225,7 +225,7 @@ class EmsMinuteBoardStudent(models.Model):
             counts = defaultdict(lambda: [0, 0])
             for outcome_line in self.env["ems.grade_outcome_line"].sudo().search([
                     ("student_id", "in", lines.student_id.ids),
-                    ("grade_session_id.round", "=", grade_round),
+                    ("grade_subject_id.round", "=", grade_round),
                     ("is_scored", "=", True)]):
                 count = counts[outcome_line.student_id.id]
                 count[1] += 1
@@ -344,7 +344,7 @@ class EmsMinute(models.Model):
     @api.depends_context("uid")
     def _compute_board_family_comment_frozen(self):
         """One search for the whole batch. sudo: the minute's writer need not read every session."""
-        Session = self.env["ems.grade_session"]
+        Session = self.env["ems.grade_subject"]
         frozen = set()
         if not Session._ems_user_manages_sessions():
             frozen = {(group.id, grade_round) for group, grade_round in Session.sudo()._read_group(
@@ -427,7 +427,7 @@ class EmsMinute(models.Model):
         searches for every student."""
         self.ensure_one()
         passed = self.env["ems.grade_outcome_line"]._ems_subjects_passed_in([
-            ("student_id", "in", students.ids), ("grade_session_id.round", "<=", self.grade_round)])
+            ("student_id", "in", students.ids), ("grade_subject_id.round", "<=", self.grade_round)])
         Subject = self.env["ems.subject"]
         subjects = defaultdict(lambda: (Subject, Subject))
         for (student_id, subject_id), is_passed in passed.items():
@@ -480,7 +480,7 @@ class EmsMinute(models.Model):
             ("tutorship_group_id", "=", self.group_id.id), ("contact_type", "=", "student")])
         if self.grade_round == FINAL_ROUND and students:
             students = self.env["ems.grade_subject_line"].sudo().search([
-                ("student_id", "in", students.ids), ("grade_session_id.round", "=", FINAL_ROUND)]).student_id
+                ("student_id", "in", students.ids), ("grade_subject_id.round", "=", FINAL_ROUND)]).student_id
         return students
 
     def _ems_board_prefill(self):
@@ -593,8 +593,8 @@ class EmsMinute(models.Model):
         return result
 
 
-class EmsGradeSession(models.Model):
-    _inherit = "ems.grade_session"
+class EmsGradeSubject(models.Model):
+    _inherit = "ems.grade_subject"
 
     def _ems_board_minutes(self, domain=()):
         """The board minutes of these sessions' evaluations matching `domain`. One search."""
@@ -633,7 +633,7 @@ class EmsGradeSession(models.Model):
             graded = self.env["ems.grade_outcome_line"].sudo().browse([int(line_id) for line_id in outcome_vals])
             lines.sudo().search([
                 ("student_id", "in", graded.student_id.ids),
-                ("minute_id.grade_round", "in", list(set(graded.grade_session_id.mapped("round")))),
+                ("minute_id.grade_round", "in", list(set(graded.grade_subject_id.mapped("round")))),
                 ("minute_id.state", "!=", "approved"), ("minute_id.board_is_current", "=", True),
             ])._ems_count_outcomes()
         return result

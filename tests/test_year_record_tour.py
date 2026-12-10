@@ -44,7 +44,7 @@ class TestYearRecordTour(HttpCase):
         cls.env['ems.enrollment'].create({
             'student_id': cls.student.id, 'group_id': cls.group.id, 'subject_id': cls.subject.id,
         })
-        session = cls.env['ems.grade_session'].create({
+        session = cls.env['ems.grade_subject'].create({
             'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': '1',
         })
         session.fill_students()

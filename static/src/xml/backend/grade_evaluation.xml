@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.GradeEvaluation">
+        <div class="o_grade_evaluation d-flex flex-column h-100">
+            <!-- One bar for every mode: where one is, then the views or the board's steps (or the
+                 subjects' pager), and what is pending on the right. -->
+            <div class="o_grade_evaluation_bar">
+                <button type="button" class="btn btn-link o_grade_evaluation_back" t-on-click="() => this.back()">
+                    <i class="fa fa-arrow-left me-1"/>Evaluations
+                </button>
+                <span t-if="state.view" class="o_grade_evaluation_title">
+                    <strong t-esc="state.view.group_name"/> · <t t-esc="state.view.round_label"/>
+                </span>
+                <ul t-if="hasTabs" class="nav nav-pills o_grade_evaluation_tabs">
+                    <li class="nav-item">
+                        <a class="nav-link o_grade_evaluation_tab_students" role="button" t-att-class="{ active: state.tab === 'students' }"
+                           t-on-click="() => this.setTab('students')">By student</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link o_grade_evaluation_tab_subjects" role="button" t-att-class="{ active: state.tab === 'subjects' }"
+                           t-on-click="() => this.setTab('subjects')">By subject</a>
+                    </li>
+                </ul>
+                <BoardStepper t-if="hasSteps" minute="board.minute" mode="state.mode" save="() => this.saveBoard()"
+                              reload="() => this.reloadBoard()" onMode="(mode) => this.setMode(mode)"/>
+                <!-- With the two tabs (a tutor while it is open) the pager goes under the bar, which stays
+                     the same for both. -->
+                <t t-if="state.view and state.tab === 'subjects' and !hasTabs" t-call="ems.GradeEvaluationPager"/>
+                <div class="o_grade_evaluation_end">
+                    <t t-if="state.view and !state.view.readonly" t-call="ems.GradeAutosaveStatus"/>
+                    <!-- How far the evaluation is, whatever is shown below; and, once it has one, its board
+                         minute's own page. -->
+                    <div t-if="state.view" class="o_statusbar_status o_grade_evaluation_progress">
+                        <button t-foreach="state.view.progress.slice().reverse()" t-as="step" t-key="step.state" type="button" disabled="disabled"
+                                class="btn btn-secondary o_arrow_button" t-att-class="{ o_arrow_button_current: step.state === state.view.state }"
+                                t-att-data-value="step.state" t-esc="step.label"/>
+                    </div>
+                    <button t-if="board.minute" type="button" class="btn btn-link o_grade_evaluation_minute" t-on-click="() => this.openMinute()">
+                        <i class="fa fa-external-link me-1"/>Open the minute
+                    </button>
+                </div>
+            </div>
+            <!-- What is under the bar, and the evaluation's conversation: beside it on a wide
+                 screen, below it otherwise. -->
+            <div class="o_grade_evaluation_body">
+                <div class="o_grade_evaluation_content">
+                    <t t-if="!state.view">
+                        <div class="o_grade_tutor_center o_grade_tutor_empty">
+                            <p>This evaluation has no grades to show.</p>
+                        </div>
+                    </t>
+                    <t t-elif="showsGroup">
+                        <div class="flex-grow-1 overflow-auto o_grade_evaluation_group">
+                            <View t-props="groupFormProps" t-key="board.minute.id"/>
+                        </div>
+                    </t>
+                    <t t-elif="state.tab === 'students'">
+                        <GradeTutorMatrix groupId="state.view.group_id" groupName="state.view.group_name" round="state.view.round"
+                                          linesDomain="state.view.lines_domain" editableStates="state.view.editable_states" readonly="state.view.readonly" studentId="board.studentId"
+                                          board="board" saveStatus="saveStatus" setApi="(api) => this.setStudentsApi(api)"/>
+                    </t>
+                    <t t-else="">
+                        <div t-if="hasTabs" class="d-flex justify-content-center py-2"><t t-call="ems.GradeEvaluationPager"/></div>
+                            <div class="flex-grow-1 overflow-auto">
+                            <View t-props="formProps" t-key="current.id"/>
+                        </div>
+                    </t>
+                </div>
+                <aside t-if="state.view and state.view.evaluation_id" class="o_grade_evaluation_chatter">
+                    <Chatter threadModel="'ems.grade_evaluation'" threadId="state.view.evaluation_id"/>
+                </aside>
+            </div>
+        </div>
+    </t>
+    <t t-name="ems.GradeEvaluationPager">
+        <div class="o_grade_evaluation_pager">
+            <button type="button" class="btn btn-secondary o_grade_tutor_navbtn" t-att-disabled="state.idx === 0" t-on-click="() => this.goTo(state.idx - 1)">
+                <i class="fa fa-chevron-left"/>
+            </button>
+            <select class="form-select o_grade_evaluation_subject_select" t-on-change="onSelect">
+                <option t-foreach="sessions" t-as="session" t-key="session.id" t-att-value="session_index"
+                        t-att-selected="session_index === state.idx" t-esc="session.name"/>
+            </select>
+            <button type="button" class="btn btn-secondary o_grade_tutor_navbtn" t-att-disabled="state.idx >= sessions.length - 1" t-on-click="() => this.goTo(state.idx + 1)">
+                <i class="fa fa-chevron-right"/>
+            </button>
+            <span class="o_grade_tutor_count" t-esc="'(' + (state.idx + 1) + ' / ' + sessions.length + ')'"/>
+        </div>
+    </t>
+</templates>

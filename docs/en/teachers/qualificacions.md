@@ -4,7 +4,7 @@
 
 # Evaluation: Record grades by learning outcome
 
-This guide explains how teachers record and review the grades for their subjects in the **Evaluation by group and subject** view, where each student is graded **learning outcome (LO) by learning outcome** and the system computes the subject grade.
+This guide explains how teachers record and review the grades for their subjects in the **Evaluation** view, where each student is graded **learning outcome (LO) by learning outcome** and the system computes the subject grade.
 
 ---
 
@@ -20,7 +20,7 @@ This guide explains how teachers record and review the grades for their subjects
 8. [The subject-grade columns](#the-subject-grade-columns)
 9. [Passed and failed summary](#passed-and-failed-summary)
 10. [Orientative grades](#orientative-grades)
-11. [Applying the changes](#applying-the-changes)
+11. [Saving the grades](#saving-the-grades)
 12. [The evaluation analysis](#the-evaluation-analysis)
 13. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
 14. [Evaluation states](#evaluation-states)
@@ -30,19 +30,26 @@ This guide explains how teachers record and review the grades for their subjects
 
 ## Access
 
-**Planning and Grading → Grades → Evaluation by group and subject**
+**Planning and Grading → Grades → Evaluation**
 
 ---
 
 ## Finding your grade session
 
-The view shows the list of **grade sessions** grouped first by **Round** (1a, 2a…) and then by **Group**, so you can quickly find the one you need.
+**Planning and Grading → Grades → Evaluation** is a list with **one line per group and round**, grouped by round. You can search for a group, filter by state, see only **My groups** (those you tutor) or group by study or state. The **Ready for the board** column says, while the evaluation is open, whether every subject has its grades and its analysis; hover over a **No** to see which ones to check.
 
-Each session corresponds to a combination of **group + subject + round**. Expand the round and the group and click the row of your subject to open it.
+Click your group's line. The screen depends on the evaluation's **state** (see [Evaluation states](#evaluation-states)):
 
-![Grade session list grouped by round and group](../../assets/teachers/teachers-01-llista-sessions.png)
+- **Open:** your subjects in that group, **one by one**, with the **◀ ▶** arrows or the list at the top.
+- **Board and later:** the **group's students one by one**, with all their subjects, as the tutor sees them, **read only** (unless your role may edit in that state).
 
-> **Tip:** You can filter or search by group, subject or round in the top bar. The **State** column shows whether the session is open, in the board stage, published or finalised (see [Evaluation states](#evaluation-states)).
+The bar at the top always has **← Evaluations**, the group, how far the evaluation is and, from the board on, **Open the minute**. Each evaluation has its own address: you can reload the page or bookmark it.
+
+![List of evaluations](../../assets/teachers/teachers-01-llista-sessions.png)
+
+## The evaluation's messages
+
+Beside the screen (below it, on a narrow one) are the **evaluation's messages**, where the whole teaching team can write, for instance if somebody cannot attend the board. A message does not email everybody: only whoever you mention with **@**.
 
 ---
 
@@ -57,6 +64,8 @@ Opening the session shows a spreadsheet-like grid:
 
 ![Overview of the grading grid](../../assets/teachers/teachers-02-graella.png)
 
+**Students of another group.** If you grade somebody who belongs to another group, their row starts with an arrow icon; hover over it to see which board discusses them. Grade them as usual: you will not find them in this group's board.
+
 The cell colours help you read it at a glance:
 
 - **Green:** grade equal to or above 5 (pass).
@@ -70,7 +79,8 @@ The cell colours help you read it at a glance:
 The grid works like a spreadsheet. To enter the grades:
 
 - **Type:** click a cell and start typing, or double-click it (or press **Enter**) to edit its value.
-- **Move around:** use the keyboard **arrows**; **Enter** moves down to the next row and **Tab** moves to the column on the right.
+- **Move around:** use the keyboard **arrows**; **Enter** moves down to the next row, **Tab** moves to the column on the right and **Shift+Tab** to the one on the left.
+- **Keep or discard:** what you type in a cell is kept when you leave it, with the keyboard or by clicking another cell; **Esc** discards it.
 - **Clear:** select the cell and press **Del**.
 - **Paste from a spreadsheet:** copy a block of grades (for example from Excel or Google Sheets) and paste it (**Ctrl+V**) on the starting cell; the block fills in automatically downwards and to the right.
 
@@ -78,7 +88,7 @@ Grades are whole numbers from **0 to 10**.
 
 ![Editing an outcome cell in the grid](../../assets/teachers/teachers-03-edicio-cel-la.png)
 
-> **Important:** The changes you make in the grid are **not saved** until you press **Apply changes** (see [Applying the changes](#applying-the-changes)).
+> Grades **save on their own** (see [Saving the grades](#saving-the-grades)).
 
 While a learning outcome has no grade, its cell reads **Pending**, and so does the **External** cell of a module with a work-placement weight. The **Internal** and **Final** columns also read **Pending** while the grade cannot be computed. Type the grade as usual; if you delete it, the cell is pending again.
 
@@ -170,15 +180,14 @@ In the image, **(1)** is the **Orientative** box of an outcome and **(2)** the h
 
 ---
 
-## Applying the changes
+## Saving the grades
 
-The grid works with a **local draft**: everything you type, paste or clear is stored temporarily and is not sent to the system until you press the **Apply changes** button.
+There is no save button: the grid **saves on its own** a moment after your last change and when you leave (to another subject, the list or another menu). You can keep typing while it saves.
 
-- While there are pending changes, the computed columns (Internal, Final) are shown in **grey** until you apply.
-- When you press **Apply changes**, everything is saved at once and the system recomputes the subject grades.
-- If you try to **leave the view or move to another session** with the arrows at the top **without applying**, the system warns you so you do not lose your work: **Stay** keeps you in the session with your changes, **Leave and discard** drops them.
-
-![Apply changes button with pending changes](../../assets/teachers/teachers-06-aplicar-canvis.png)
+- Above the grid you see the state: **Pending changes…**, **Saving…** or **Saved**. While changes are pending, **Internal** and **Final** are greyed.
+- If it cannot save, **Not saved** appears with **Retry**.
+- If somebody else changed any of those grades while you had them open, you choose **Overwrite with mine** or **Cancel**.
+- While typing in a cell, **Esc** discards what you are typing.
 
 ---
 
@@ -197,7 +206,9 @@ The figures for the results analysis are in the [passed and failed summary](#pas
 
 While any part is missing, a **red banner** above the grid says how many you have written and which are missing; **Write it now** takes you to the fields. Every time you apply grades with the analysis pending a window opens to write it (you can choose **Later**), and the task stays in your daily summary until it is complete. The grades are saved anyway.
 
-It can be written until the evaluation is finalised. Without it the group does not move to the board (unless the Head of Studies forces it), the tutor cannot send the minute for approval and the evaluation cannot be finalised.
+You write it until the group moves to the board. **In the board only the tutor writes it**: if you have not finished it, send them your texts; your daily summary keeps the task **Send the evaluation analysis to the tutor** until it is complete. It cannot be written while the evaluation is ready to publish, and once published you can complete it again until it is finalised.
+
+Without it the group does not move to the board (unless the Head of Studies forces it), the tutor cannot send the minute for approval and the evaluation cannot be finalised.
 
 ---
 
@@ -216,7 +227,7 @@ Each grade session has a **state** that determines who can edit it:
 | State | Who can edit |
 |-------|--------------|
 | **Open** | The teachers of the subject and the group's tutor can enter and modify grades. |
-| **Board** | Only the **tutor** (and the administration) can edit; teachers can only view. |
+| **Board** | Only the **tutor** (and the administration) can edit; teachers see the students' view, read only. |
 | **Ready to publish** | Neither teachers nor the tutor can change anything (grades, comments or analysis); only the Head of Studies, the Director and the administrator correct grades. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
 | **Finalised** | Only the **administration**. |
@@ -224,6 +235,8 @@ Each grade session has a **state** that determines who can edit it:
 The tutor who follows a student can also edit that student's grades in a session of another group (for example, a 1st-year subject of a 2nd-year student) while it is open or in the board stage.
 
 The Head of Studies changes the state. If you do not have permission in the session's state, you will see the grades but will not be able to modify them.
+
+**Who can look at the board.** From the board on, every teacher of the group sees the students' view with what is written for the minute, and can open it. Guidance and the coexistence coordination see the evaluations of every group. Both read only. Whoever has nothing to do with a group does not see its evaluations.
 
 ![Grade session state in the header](../../assets/teachers/teachers-07-estat.png)
 

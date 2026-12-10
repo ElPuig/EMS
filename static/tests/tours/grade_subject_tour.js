@@ -5,25 +5,18 @@ import { registry } from "@web/core/registry";
 // The Head of Studies creates the sessions of one group (issue #916): the proposal comes from what
 // already exists, can be changed per group, and a group with an unfinished evaluation is left out.
 // The full creation logic is covered by the backend TransactionCase tests.
-registry.category("web_tour.tours").add("ems_grade_session_ui", {
+registry.category("web_tour.tours").add("ems_grade_subject_ui", {
     test: true,
-    url: "/odoo/action-ems.action_grade_session_tree",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
-        {
-            // The user's own search, which must survive the wizard.
-            trigger: ".o_searchview_input",
-            content: "Search the tour's group",
-            run: "edit TGSUI",
-        },
-        { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
-        { trigger: ".o_searchview_facet:contains('TGSUI')", content: "The search is applied" },
+        { trigger: ".o_group_header", content: "The evaluation list loaded" },
         {
             trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_grades']",
             content: "Open the Grades menu",
             run: "click",
         },
         {
-            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_wizard']",
+            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_evaluation_wizard']",
             content: "Open the wizard from its menu",
             run: "click",
         },
@@ -104,12 +97,8 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
             content: "The group left out is reported",
         },
         {
-            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_searchview_facet:contains('TGSUI')",
-            content: "Back where the wizard was opened, with the search kept",
-        },
-        {
-            trigger: ".o_list_view .o_group_header",
-            content: "Same screen, grouped as before",
+            trigger: "body:not(:has(.modal)):not(:has(.o_blockUI)) .o_group_header",
+            content: "Back at the evaluation list, reloaded",
         },
     ],
 });

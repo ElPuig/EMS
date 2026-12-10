@@ -2,6 +2,7 @@
 
 import { registry } from "@web/core/registry";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
+import { openEvaluation } from "@ems/../tests/tours/grade_matrix_helpers";
 
 // Issues #276 and #529 - subject convalidations. Every tour runs against records seeded by
 // tests/test_convalidation_tour.py and uses structural selectors (button names, CSS classes),
@@ -416,8 +417,9 @@ registry.category("web_tour.tours").add("ems_convalidation_grade_matrix", {
 // ...and in the tutor's per-student view.
 registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix", {
     test: true,
-    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
+        openEvaluation(),
         {
             trigger: ".o_grade_tutor tbody tr td.o_grade_matrix_final:contains('CV')",
             content: "The convalidated subject's final grade reads CV",
@@ -438,8 +440,11 @@ registry.category("web_tour.tours").add("ems_convalidation_grade_matrix_without_
 
 registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix_without_grade", {
     test: true,
-    url: "/odoo/action-ems.action_grade_tutor_matrix",
-    steps: () => [gradelessCvStep(".o_grade_tutor")],
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        gradelessCvStep(".o_grade_tutor"),
+    ],
 });
 // Whether the documents are required, and that only the guidance for these grounds is shown.
 function assertGuidance(basis, origin, required) {

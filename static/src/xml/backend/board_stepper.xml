@@ -24,9 +24,4 @@
             </button>
         </div>
     </t>
-
-    <t t-name="ems.BoardStepperWidget">
-        <BoardStepper t-if="state.minute" minute="state.minute" mode="'group'" context="context"
-                      save="() => this.save()" reload="() => this.reload()"/>
-    </t>
 </templates>

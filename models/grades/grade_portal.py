@@ -6,7 +6,7 @@ from collections import defaultdict
 from odoo import models
 from odoo.tools import format_date
 
-from .grade_session import SECOND_SITTING
+from .grade_subject import SECOND_SITTING
 
 # Session states whose grades the student sees (issue #878): published (claims period) and final.
 PORTAL_GRADE_STATES = ("published", "final")
@@ -24,8 +24,8 @@ class ResPartner(models.Model):
         One search (a student has a few dozen lines). sudo: scoped to this student."""
         self.ensure_one()
         lines = self.env["ems.grade_subject_line"].sudo().search(
-            [("student_id", "=", self.id), ("session_state", "in", PORTAL_GRADE_STATES)])
-        return max(lines.grade_session_id.mapped("round"), default=False)
+            [("student_id", "=", self.id), ("evaluation_state", "in", PORTAL_GRADE_STATES)])
+        return max(lines.grade_subject_id.mapped("round"), default=False)
 
     def _ems_portal_grade_claims(self):
         """The student's grade claims (issue #879), for the portal and the grades' PDF, which show
@@ -44,32 +44,32 @@ class ResPartner(models.Model):
         self.ensure_one()
         subject_lines = self.env["ems.grade_subject_line"].sudo().search([
             ("student_id", "=", self.id),
-            ("session_state", "in", PORTAL_GRADE_STATES),
+            ("evaluation_state", "in", PORTAL_GRADE_STATES),
         ])
         if not subject_lines:
             return []
         outcome_lines = self.env["ems.grade_outcome_line"].sudo().search([
             ("student_id", "=", self.id),
-            ("grade_session_id", "in", subject_lines.grade_session_id.ids),
+            ("grade_subject_id", "in", subject_lines.grade_subject_id.ids),
         ])
         unchanged = set(outcome_lines._ems_unchanged_from_earlier_round().ids)
         # Issue #921: in a finalised evaluation, a definitive pass will not change any more.
         locked = set(outcome_lines.filtered(
-            lambda line: line.grade_session_id.state == "final" and line.is_scored and line.score >= 5
+            lambda line: line.grade_subject_id.state == "final" and line.is_scored and line.score >= 5
             and not line.is_provisional).ids)
         outcomes_by_session = defaultdict(list)
         lines_by_session = defaultdict(outcome_lines.browse)
         # Natural order (RA2 before RA10): the table puts each subject's outcomes in columns.
         for line in outcome_lines.sorted(lambda line: [int(part) if part.isdigit() else part
                                                        for part in re.split(r"(\d+)", line.outcome_id.acronym or "")]):
-            lines_by_session[line.grade_session_id.id] |= line
-            outcomes_by_session[line.grade_session_id.id].append({
+            lines_by_session[line.grade_subject_id.id] |= line
+            outcomes_by_session[line.grade_subject_id.id].append({
                 "acronym": line.outcome_id.acronym,
                 "name": line.outcome_id.name,
                 "score": line.score if line.is_scored else None,
                 "provisional": line.is_provisional,
                 "pdac": line.is_pdac,
-                "not_sat": not line.is_scored and line.grade_session_id.round == SECOND_SITTING,
+                "not_sat": not line.is_scored and line.grade_subject_id.round == SECOND_SITTING,
                 # Passed in an earlier round of the same subject: carried over, not re-evaluated.
                 "carried": line.is_locked,
                 # Failed in an earlier round and not evaluated again: the same grade (issue #879).
@@ -77,10 +77,10 @@ class ResPartner(models.Model):
                 "locked": line.id in locked,
             })
 
-        labels = dict(self.env["ems.grade_session"]._fields["round"]._description_selection(self.env))
+        labels = dict(self.env["ems.grade_subject"]._fields["round"]._description_selection(self.env))
         rounds = defaultdict(list)
         for line in subject_lines.sorted(lambda line: (line.subject_id.code or "", line.id)):
-            session = line.grade_session_id
+            session = line.grade_subject_id
             # A final grade only exists once every outcome is evaluated; until then the grids show
             # the internal grade as provisional, and so does the portal.
             score = line.final_score
@@ -123,8 +123,8 @@ class ResPartner(models.Model):
         } for round_key in sorted(rounds, reverse=True)]
 
 
-class EmsGradeSession(models.Model):
-    _inherit = "ems.grade_session"
+class EmsGradeSubject(models.Model):
+    _inherit = "ems.grade_subject"
 
     def _ems_announce_publication(self):
         """Email every student of these sessions that their grades are in the portal (issue #878):
@@ -136,7 +136,7 @@ class EmsGradeSession(models.Model):
         lines = self.sudo().grade_subject_line_ids.filtered("student_id")
         sessions_by_student_round = defaultdict(lambda: self.browse())
         for line in lines:
-            sessions_by_student_round[(line.student_id, line.grade_session_id.round)] |= line.grade_session_id
+            sessions_by_student_round[(line.student_id, line.grade_subject_id.round)] |= line.grade_subject_id
         for (student, round_key), sessions in sessions_by_student_round.items():
             claim_from = min(sessions.filtered("claim_date_from").mapped("claim_date_from"), default=None)
             claim_to = max(sessions.filtered("claim_date_to").mapped("claim_date_to"), default=None)

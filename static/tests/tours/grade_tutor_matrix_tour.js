@@ -1,17 +1,21 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { editGradeMatrixCell } from "@ems/../tests/tours/grade_matrix_helpers";
+import {
+    clickGradeMatrixCell, editGradeMatrixCell, pressInGradeMatrixCell, typeInGradeMatrixCell,
+    openEvaluation, typedWhileSavingSteps,
+} from "@ems/../tests/tours/grade_matrix_helpers";
 
-// ems.grade_tutor_matrix ("Planning and Grading > Grades > Evaluation for tutors") is a second
-// bespoke OWL client action, structurally unrelated to the standard list/form views - like the
+// The students' view of an evaluation ("Planning and Grading > Grades > Evaluation") is a
+// bespoke OWL component, structurally unrelated to the standard list/form views - like the
 // daily roll-call screen (ems_attendance_session_view), a crash here would fail the whole
 // screen, not just a widget. It had zero tour coverage before this. Renders one student at a
 // time (paginated), aggregating every subject the tutor's group has an open grade session for.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
     test: true,
-    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
+        openEvaluation(),
         {
             trigger: ".o_grade_tutor_pager",
             content: "The tutor matrix loaded with the first (only) tutored group/student",
@@ -30,22 +34,21 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
         },
         editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            trigger: ".o_grade_autosave:not([data-state='idle'])",
             content: "Apply changes is enabled now that the buffer is dirty",
-            run: "click",
-        },
-        {
-            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7')",
-            content: "The entered score persisted and re-rendered after apply",
         },
         {
             trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)",
-            content: "Page to the second student",
+            content: "Page to the second student without applying",
             run: "click",
         },
         {
             trigger: ".o_grade_tutor_name:contains('Beta')",
             content: "Second student is now shown - pagination renders correctly too",
+        },
+        {
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
+            content: "Issue #954: switching student applied the first one's grade, nothing is pending",
         },
         {
             trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_cell_pending:contains('Pending')",
@@ -66,14 +69,124 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             content: "The cell reads PDAC",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
-            content: "Apply it",
-            run: "click",
+            trigger: ".o_grade_tutor_student_select",
+            content: "Issue #954: back to the first student from the list, without applying",
+            run: "select 0",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:disabled",
-            content: "Applied",
+            trigger: ".o_grade_tutor_name:contains('Alpha')",
+            content: "The first student is shown again",
         },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7')",
+            content: "With the grade applied when leaving them",
+        },
+        {
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
+            content: "And the second student's PDAC applied too: nothing pending",
+        },
+    ],
+});
+
+// Issue #954 with the one entry of #958: leaving the evaluation for another group's applies the
+// pending grades, without asking.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_group_switch", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        { trigger: ".o_data_row:contains('TGTM1A') td[name='group_id']", content: "The first group", run: "click" },
+        { trigger: ".o_grade_tutor_name:contains('Alpha')", content: "Its first student" },
+        editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
+        { trigger: ".o_grade_autosave:not([data-state='idle'])", content: "A grade is pending" },
+        { trigger: ".o_grade_evaluation_back", content: "Back to the list without applying", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_data_row:contains('TGTM1B') td[name='group_id']", content: "No dialog: open the other group", run: "click" },
+        { trigger: ".o_grade_tutor_name:contains('Gamma')", content: "The other group's student" },
+    ],
+});
+
+// Issue #958: the orientative outcomes are ticked from the subject's row, for the whole group.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_orientative", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
+        { trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_provisional", content: "The subject's menu", run: "click" },
+        { trigger: ".o_grade_tutor_provisional_menu input[data-outcome='RA1']", content: "RA1 is orientative", run: "click" },
+        { trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7*')", content: "Shown at once" },
+        { trigger: ".o_grade_autosave[data-state='saved']", content: "Saved on its own" },
+        { trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']", content: "Applied" },
+        { trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7*')", content: "And kept after reloading" },
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_typed_while_saving", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        ...typedWhileSavingSteps(
+            ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell:nth-child(2)",
+            ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell:nth-child(3)"),
+    ],
+});
+
+// Issue #958: opening the minute from the whole group's view keeps the evaluation's name on the way back.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_minute_breadcrumb", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        { trigger: ".o_ems_board_mode_group", content: "The whole group", run: "click" },
+        { trigger: ".o_grade_evaluation_group .o_form_view", content: "Its form is embedded" },
+        { trigger: ".o_grade_evaluation_minute", content: "Open the minute", run: "click" },
+        { trigger: ".o_control_panel .breadcrumb-item:contains('TGTM1A')", content: "The evaluation keeps its name" },
+    ],
+});
+
+// Issue #958: the screen has its own address (what a reload asks for), and comes back to the student.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_reload", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        { trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)", content: "Second student", run: "click" },
+        { trigger: ".o_grade_tutor_name:contains('Beta')", content: "Shown" },
+        {
+            trigger: ".o_grade_evaluation",
+            content: "The address names the evaluation",
+            run() {
+                if (!/\/evaluations\/\d+\/evaluation$/.test(window.location.pathname)) {
+                    throw new Error(`Unexpected address ${window.location.pathname}`);
+                }
+                window.location.reload();
+            },
+            expectUnloadPage: true,
+        },
+        { trigger: ".o_grade_tutor_name:contains('Beta')", content: "Back on the same evaluation and student" },
+    ],
+});
+
+// Issue #958: a module another group has already closed stays in sight, read only.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_closed_elsewhere", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation("TGTM1A"),
+        { trigger: ".o_grade_tutor tbody tr.o_grade_tutor_row_closed:contains('Zzz closed elsewhere')", content: "Shown as closed" },
+        {
+            trigger: ".o_grade_tutor tbody tr.o_grade_tutor_row_closed td.o_grade_matrix_cell",
+            content: "A closed cell opens no edit box",
+            run: async (helpers) => {
+                helpers.anchor.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+                await new Promise((resolve) => setTimeout(resolve, 200));
+                if (document.querySelector("input.o_grade_matrix_input")) {
+                    throw new Error("A closed module opened an edit box.");
+                }
+            },
+        },
+        editGradeMatrixCell(".o_grade_tutor tbody tr:not(.o_grade_tutor_row_closed) td.o_grade_matrix_cell", "7"),
+        { trigger: ".o_grade_autosave:not([data-state='idle'])", content: "The open module is still editable" },
     ],
 });
 
@@ -81,8 +194,9 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
 // written below the grid and applied with the grades.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments", {
     test: true,
-    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
+        openEvaluation(),
         {
             trigger: ".o_grade_tutor_name:contains('Alpha')",
             content: "The first student is shown",
@@ -127,12 +241,11 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments",
             run: "edit Family comment from the tour",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            trigger: ".o_grade_autosave[data-state='saved']",
             content: "Apply the changes",
-            run: "click",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:disabled",
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Applied and reloaded",
         },
         {
@@ -164,8 +277,9 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments",
 // and finishes the session.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", {
     test: true,
-    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
+        openEvaluation(),
         { trigger: ".o_ems_board_stepper .o_ems_board_start", content: "Start the session", run: "click" },
         { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },
         { trigger: ".o_ems_board_started", content: "Started" },
@@ -178,7 +292,10 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", 
         { trigger: ".o_grade_tutor_name:contains('Beta')", content: "Shown" },
         { trigger: "body:not(:has(.modal)) .o_ems_board_seen:contains('2 / 2')", content: "Everybody seen" },
         { trigger: ".o_grade_tutor_board textarea[name='comments']", content: "Pending on the student", run: "edit Applied on switching" },
+        { trigger: ".o_grade_evaluation_progress [data-value='board'].o_arrow_button_current", content: "The evaluation's progress in the bar" },
+        { trigger: ".o_grade_evaluation_minute", content: "And the way to the minute, while on the students" },
         { trigger: ".o_ems_board_mode_group", content: "The whole group", run: "click" },
+        { trigger: ".o_grade_evaluation_group:not(:has(.o_statusbar_status:visible)) .o_form_view", content: "The same bar: the form shows no progress of its own" },
         {
             trigger: ".o_form_view:not(:has(div[name='block_board_students'])) div[name='block_board_difficulties'] td[name='tests']",
             content: "The group's difficulties, without the students",
@@ -200,13 +317,57 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", 
 // Issue #949: the 3rd evaluation reads the grades again and proposes the enrollment from this view.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_decision_round", {
     test: true,
-    url: "/odoo/action-ems.action_grade_tutor_matrix",
+    url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
+        openEvaluation(),
         { trigger: ".o_grade_tutor_board select[name='decision']", content: "Repeats", run: "select repeat" },
         { trigger: ".o_grade_tutor_propose", content: "The proposal is offered" },
         { trigger: ".o_grade_tutor_refresh", content: "Read the grades again", run: "click" },
         { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },
         { trigger: "body:not(:has(.modal)) .o_grade_tutor_refresh", content: "Read" },
-        { trigger: ".o_grade_matrix_toolbar button:disabled", content: "Nothing pending" },
+        { trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']", content: "Nothing pending" },
+    ],
+});
+
+// Issue #960: a grade typed in a cell is kept when another cell is clicked and with Shift+Tab, which
+// moves to the left. One subject, so one row: columns 2 = RA1, 3 = RA2.
+const tutorCell = (col) => `.o_grade_tutor tbody tr:first-child td:nth-child(${col})`;
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_keyboard", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        {
+            trigger: ".o_grade_tutor_name:contains('Alpha')",
+            content: "The first student is shown",
+        },
+        typeInGradeMatrixCell(tutorCell(2), "6"),
+        clickGradeMatrixCell(tutorCell(3)),
+        {
+            trigger: `${tutorCell(2)} span:contains('6')`,
+            content: "The 6 is kept",
+        },
+        {
+            trigger: `${tutorCell(3)}.o_grade_cell_anchor`,
+            content: "And the clicked cell is selected",
+        },
+        typeInGradeMatrixCell(tutorCell(3), "7"),
+        pressInGradeMatrixCell("Tab", { shiftKey: true }),
+        {
+            trigger: `${tutorCell(3)} span:contains('7')`,
+            content: "The 7 is kept",
+        },
+        {
+            trigger: `${tutorCell(2)}.o_grade_cell_anchor`,
+            content: "Shift+Tab went to the left",
+        },
+        {
+            trigger: ".o_grade_autosave[data-state='saved']",
+            content: "Apply both grades",
+        },
+        {
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
+            content: "Applied",
+        },
     ],
 });

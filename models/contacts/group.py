@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from collections import defaultdict
+
 from odoo import models, fields, api, _
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 
@@ -34,6 +36,9 @@ class EmsGroup(models.Model):
 	level_id = fields.Many2one(string='Level', comodel_name='ems.level')
 	study_id = fields.Many2one(string="Study", comodel_name="ems.study")
 	tutor_id = fields.Many2one(string="Tutor", comodel_name="hr.employee", domain="[('employee_type', '=', 'teacher')]")
+	teaching_user_ids = fields.Many2many(string="Users teaching the group", comodel_name="res.users", compute="_compute_teaching_user_ids",
+										 search="_search_teaching_user_ids", compute_sudo=True,
+										 help="Whoever teaches any subject to the group: the record rules let them read its evaluation board.")
 
 	# Issue #676: chosen among the students of the group and of its other halves, since they share it.
 	delegate_id = fields.Many2one(string="Delegate", comodel_name="res.partner", domain="[('contact_type', '=', 'student'), ('main_group_id', 'in', joinable_group_ids + [id])]")
@@ -97,6 +102,18 @@ class EmsGroup(models.Model):
 	# 'ReadonlyScheduleGridField', schedule_grid_readonly_field.js). Not stored - a plain
 	# per-request permission check, same as the teacher's own field.
 	can_edit_schedule = fields.Boolean(string="Can edit schedule", compute="_compute_can_edit_schedule", compute_sudo=True)
+
+
+	def _compute_teaching_user_ids(self):
+		by_group = defaultdict(lambda: self.env["hr.employee"])
+		for teaching in self.env["ems.teaching"].sudo().search([("group_id", "in", self.ids)]):
+			by_group[teaching.group_id.id] |= teaching.teacher_id
+		for group in self:
+			group.teaching_user_ids = by_group[group.id].acting_user_ids
+
+	def _search_teaching_user_ids(self, operator, value):
+		employees = self.env["hr.employee"].sudo().search([("acting_user_ids", operator, value)])
+		return [("id", "in", self.env["ems.teaching"].sudo().search([("teacher_id", "in", employees.ids)]).group_id.ids)]
 
 	@api.depends("group_type", "study_id.acronym", "course", "acronym")
 	def _compute_name(self):

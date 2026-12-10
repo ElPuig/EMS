@@ -29,7 +29,7 @@ Aquesta guia explica com el cap d'estudis (i el cap d'estudis adjunt) gestiona c
 - **Crea sessions d'avaluació**
 - **Modificar l'avaluació**
 
-Les sessions són a **Planificació i qualificació → Qualificacions → Avaluació per grup i matèria**.
+Les avaluacions són a **Planificació i qualificació → Qualificacions → Avaluació**: una línia per grup i avaluació, amb filtres per estat i la columna **Llesta per passar a junta** (en passar el ratolí per un **No** es veu quines assignatures cal revisar: a la 1a i la 2a cal l'anàlisi i alguna nota d'aquella avaluació; a la 3a, tots els RA; a la segona convocatòria, només l'anàlisi).
 
 ---
 
@@ -87,7 +87,7 @@ Quan ja s'ha fet servir, la casella no surt i el requadre diu per què, grup per
 | Estat | Què vol dir |
 |-------|-------------|
 | **Oberta** | El professorat de cada matèria i el tutor posen les notes. |
-| **Junta d'avaluació** | Només el tutor (i l'administració) pot modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
+| **Junta d'avaluació** | Només el tutor, els seus caps ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)) i l'administració poden modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
 | **A punt per publicar** | El professorat i el tutor ja no poden canviar res: ni notes, ni comentaris, ni l'anàlisi, ni el comentari del tutor per a les famílies. El cap d'estudis, la direcció i l'administració poden corregir les notes abans de publicar. L'alumnat encara no les veu. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
 | **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació sense resposta o alguna anàlisi pendent. |
@@ -98,7 +98,7 @@ Una avaluació avança **d'un en un**, endavant o enrere, i sempre **per a tot e
 
 ## L'acta de la junta segueix l'avaluació
 
-El tutor porta la junta des d'[Avaluació per a tutors](../tutors/junta-avaluacio.md#els-passos-de-la-junta) i, en finalitzar-la, l'avaluació del grup passa a **A punt per publicar**. L'estat de l'acta canvia sol amb el de l'avaluació, tant si l'avança el tutor com si ho fas tu:
+El tutor porta la junta des d'[Avaluació](../tutors/junta-avaluacio.md#els-passos-de-la-junta) i, en finalitzar-la, l'avaluació del grup passa a **A punt per publicar**. L'estat de l'acta canvia sol amb el de l'avaluació, tant si l'avança el tutor com si ho fas tu:
 
 | L'avaluació passa | L'acta | Correu |
 |---|---|---|
@@ -112,11 +112,13 @@ Els correus i el PDF es generen en segon pla. Una acta sense redactor o amb una 
 
 ## L'anàlisi de l'avaluació
 
-El professorat ha d'escriure l'[anàlisi de cada matèria](../teachers/qualificacions.md#lanàlisi-de-lavaluació). A la llista de sessions, les que la tenen pendent porten l'etiqueta **Anàlisi pendent** (hi ha un filtre amb el mateix nom).
+El professorat ha d'escriure l'[anàlisi de cada matèria](../teachers/qualificacions.md#lanàlisi-de-lavaluació). La que falta es veu en un avís vermell a la fitxa de l'assignatura i a l'acta de la junta.
 
-- **Passar a la Junta:** si en falta alguna, el requadre **Anàlisis de l'avaluació que falten** diu de quina matèria, qui l'ha d'escriure i què hi falta, i no s'aplica res. Marca **Passa igualment** si el grup ha de passar-hi de totes maneres.
+- **Passar a la Junta:** si en falta alguna, un requadre vermell (**Falten aquestes anàlisis de l'avaluació**) diu de quina matèria, qui l'ha d'escriure i què hi falta, i el botó **Aplica** deixa pas a **Força el pas següent**: fes-lo servir si el grup hi ha de passar igualment. A partir d'aleshores el professorat ja no pot escriure l'anàlisi; al seu resum diari se li demana que enviï els textos al tutor, que és qui els escriu.
 - **Finalitzar:** no es pot mentre en falti alguna.
 - **Acta de la junta:** el tutor no pot finalitzar la sessió mentre falti alguna anàlisi o quedi algun alumne sense veure. Si cal tancar la junta igualment, passa el grup a **A punt per publicar** des de **Modificar l'avaluació**: l'acta marca les matèries pendents.
+
+![Passar a la junta amb anàlisis pendents: el botó Força el pas següent](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
 Les anàlisis de les avaluacions passades es conserven en acabar el curs i es consulten a **Qualificacions → Anàlisis de l'avaluació**.
 
@@ -124,7 +126,7 @@ Les anàlisis de les avaluacions passades es conserven en acabar el curs i es co
 
 ## Publicar les notes
 
-Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes a la graella de cada sessió (**Avaluació per grup i matèria**), amb **Aplica els canvis**. En aquest estat, i només per als professors que depenen de tu, la graella també té la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
+Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes alumne per alumne (**Avaluació**, línia del grup). Les notes d'un alumne d'un altre grup es corregeixen a la línia del seu grup. En aquest estat, i només per als professors que depenen de tu, hi ha també la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
 
 Quan l'estat destí és **Publicada**:
 
@@ -153,3 +155,7 @@ A **Gestió d'avaluacions → Ajustos de la junta d'avaluació** hi ha el percen
 [← Tornar a l'índex del cap d'estudis](index.md)
 
 **Pèrdua del dret a l'avaluació contínua (PDAC):** el professorat la posa escrivint **P** i la pot corregir a la mateixa avaluació. Quan ve arrossegada d'una avaluació anterior, amb l'avaluació **A punt per publicar**, la podeu treure escrivint la nota correcta a la casella.
+
+## La convocatòria de cada junta
+
+En passar grups a **Junta d'avaluació** amb **Modificar l'avaluació**, indica la data i l'hora de la junta de cada grup (i l'aula, si vols): la convocatòria s'envia a l'equip docent amb aquestes dades. La convocatòria, la reunió i l'aprovació de l'acta d'una junta segueixen l'avaluació, així que no es poden fer a mà (tret de l'administrador).

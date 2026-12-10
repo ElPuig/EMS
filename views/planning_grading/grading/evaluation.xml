@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Issue #958: the one entry to the grades, for every role. A row opens the evaluation screen
+             (client action ems.grade_evaluation), which shows what its state and the user ask for. -->
+        <record model="ir.ui.view" id="view_grade_evaluation_list">
+            <field name="name">ems.grade_evaluation.list</field>
+            <field name="model">ems.grade_evaluation</field>
+            <field name="arch" type="xml">
+                <list action="action_open" type="object" create="0" delete="0" edit="0" expand="1">
+                    <field name="group_id"/>
+                    <field name="study_id" optional="show"/>
+                    <field name="round"/>
+                    <field name="state" widget="badge" decoration-success="state == 'open'" decoration-warning="state == 'board'"
+                           decoration-primary="state == 'ready'" decoration-info="state == 'published'" decoration-muted="state == 'final'"/>
+                    <field name="board_readiness" widget="ems_readiness_badge" optional="show"/>
+                    <field name="claim_date_from" optional="hide"/>
+                    <field name="claim_date_to" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="view_grade_evaluation_search">
+            <field name="name">ems.grade_evaluation.search</field>
+            <field name="model">ems.grade_evaluation</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="group_id"/>
+                    <field name="study_id"/>
+                    <filter name="my_groups" string="My groups" domain="[('group_id.tutor_id.user_id', '=', uid)]"/>
+                    <separator/>
+                    <filter name="state_open" string="Open" domain="[('state', '=', 'open')]"/>
+                    <filter name="state_board" string="Board" domain="[('state', '=', 'board')]"/>
+                    <filter name="state_ready" string="Ready to publish" domain="[('state', '=', 'ready')]"/>
+                    <filter name="state_published" string="Published" domain="[('state', '=', 'published')]"/>
+                    <filter name="state_final" string="Finalised" domain="[('state', '=', 'final')]"/>
+                    <separator/>
+                    <filter name="ready_for_board" string="Ready for the board" domain="[('board_readiness', '=', 'yes')]"/>
+                    <filter name="not_ready_for_board" string="Not ready for the board" domain="[('board_readiness', '=', 'no')]"/>
+                    <group>
+                        <filter name="group_by_round" string="Round" context="{'group_by': 'round'}"/>
+                        <filter name="group_by_study" string="Study" context="{'group_by': 'study_id'}"/>
+                        <filter name="group_by_state" string="State" context="{'group_by': 'state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+    </data>
+</odoo>

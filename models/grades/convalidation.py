@@ -1175,7 +1175,7 @@ class EmsConvalidationLine(models.Model):
             convalidated = grade is not None
             GradeLine.search([
                 ('student_id', '=', student.id),
-                ('grade_session_id.subject_id', '=', subject.id),
+                ('grade_subject_id.subject_id', '=', subject.id),
                 '|', ('is_convalidated', '!=', convalidated),
                 ('convalidation_grade', '!=', grade or 0),
             ]).write({'is_convalidated': convalidated, 'convalidation_grade': grade or 0})

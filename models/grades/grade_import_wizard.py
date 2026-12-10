@@ -10,7 +10,7 @@ from markupsafe import Markup
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
-from .grade_session import grade_round_selection
+from .grade_subject import grade_round_selection
 
 _logger = logging.getLogger(__name__)
 
@@ -187,7 +187,7 @@ class EmsGradeImportWizard(models.TransientModel):
         enrollments = self.env["ems.enrollment"].search([("student_id", "in", partners.ids)])
         groups = main_groups | enrollments.mapped("group_id")
 
-        sessions = self.env["ems.grade_session"].search([
+        sessions = self.env["ems.grade_subject"].search([
             ("group_id", "in", groups.ids),
             ("round", "=", self.round),
         ])
@@ -452,7 +452,7 @@ class EmsGradeImportWizard(models.TransientModel):
             self._log_error(stats, student.student_id, subject.code, "MP",
                 _("No subject grade line for student (not enrolled or session not filled)."))
             return
-        external_ponderation = line.grade_session_id.planning_id.external_ponderation
+        external_ponderation = line.grade_subject_id.planning_id.external_ponderation
         if not external_ponderation:
             # No work placement: final == internal, so the official MP is stored exactly as an override.
             line.write({"is_overridden": True, "internal_score": score})

@@ -20,20 +20,20 @@ class TestGradeCoTeaching(TransactionCase):
         cls.teachings = cls.env['ems.teaching'].create([
             {'teacher_id': teacher.id, 'group_id': cls.group.id, 'subject_id': cls.subject.id}
             for teacher in (cls.teacher, cls.co_teacher)])
-        cls.subject_line = cls.grade_session.grade_subject_line_ids
+        cls.subject_line = cls.grade_subject.grade_subject_line_ids
 
     def _reads(self, user):
-        return self.env['ems.grade_session'].with_user(user).search([('id', '=', self.grade_session.id)])
+        return self.env['ems.grade_subject'].with_user(user).search([('id', '=', self.grade_subject.id)])
 
     def test_every_teacher_of_the_subject_is_listed(self):
-        self.assertEqual(self.grade_session.teaching_teacher_ids, self.teacher | self.co_teacher)
-        self.assertEqual(self.grade_session.teaching_user_ids,
+        self.assertEqual(self.grade_subject.teaching_teacher_ids, self.teacher | self.co_teacher)
+        self.assertEqual(self.grade_subject.teaching_user_ids,
                          self.teacher_user | self.co_user | self.substitute_user)
 
     def test_co_teacher_and_substitute_grade_the_session(self):
         for user, score in ((self.co_user, 7), (self.substitute_user, 8)):
             self.assertTrue(self._reads(user))
-            session = self.grade_session.with_user(user)
+            session = self.grade_subject.with_user(user)
             self.assertTrue(session.can_edit)
             self.line2.with_user(user).write({'score': score, 'is_scored': True})
             self.subject_line.with_user(user).write({'notes': f'by {user.login}'})
@@ -55,11 +55,11 @@ class TestGradeCoTeaching(TransactionCase):
         self.assertTrue(self._reads(self.teacher_user))
 
     def test_found_by_the_name_of_any_of_its_teachers(self):
-        found = self.env['ems.grade_session'].search([('teaching_teacher_ids', 'ilike', self.co_teacher.name)])
-        self.assertIn(self.grade_session, found)
+        found = self.env['ems.grade_subject'].search([('teaching_teacher_ids', 'ilike', self.co_teacher.name)])
+        self.assertIn(self.grade_subject, found)
 
     def test_co_teacher_answers_the_claims(self):
-        self.grade_session.state = 'published'
+        self.grade_subject.state = 'published'
         claim = self.env['ems.grade_claim'].ems_file_from_portal(
             self.student, self.student, f'outcome-{self.line1.id}', 'RA1 left out a project')
         self.assertEqual(claim._ems_answer_users(), self.teacher_user | self.co_user | self.substitute_user)
@@ -76,8 +76,8 @@ class TestGradeSimultaneousEdit(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
-        cls.Session = cls.env['ems.grade_session']
-        cls.subject_line = cls.grade_session.grade_subject_line_ids
+        cls.Session = cls.env['ems.grade_subject']
+        cls.subject_line = cls.grade_subject.grade_subject_line_ids
 
     def _apply_outcome(self, line, loaded_score, score, **kwargs):
         loaded = {'outcomes': {str(line.id): {'score': loaded_score or 0, 'is_scored': loaded_score is not None,
@@ -129,10 +129,10 @@ class TestGradeSimultaneousEdit(TransactionCase):
             {}, {str(self.subject_line.id): {'is_overridden': True, 'internal_score': 7}}, loaded=loaded), True)
 
     def test_provisional_ticks_changed_by_somebody_else(self):
-        self.grade_session.provisional_outcome_ids = self.outcome1
+        self.grade_subject.provisional_outcome_ids = self.outcome1
         result = self.Session.apply_grade_changes(
-            {}, {}, {str(self.grade_session.id): [self.outcome2.id]},
-            loaded={'provisional': {str(self.grade_session.id): []}})
+            {}, {}, {str(self.grade_subject.id): [self.outcome2.id]},
+            loaded={'provisional': {str(self.grade_subject.id): []}})
         self.assertEqual([(conflict['theirs'], conflict['yours']) for conflict in result['conflicts']],
                          [('RA1', 'RA2')])
-        self.assertEqual(self.grade_session.provisional_outcome_ids, self.outcome1)
+        self.assertEqual(self.grade_subject.provisional_outcome_ids, self.outcome1)

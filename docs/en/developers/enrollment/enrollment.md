@@ -88,7 +88,7 @@ WHERE state != 'cancel' AND partner_id IS NOT NULL AND ems_course_id IS NOT NULL
 ```
 mirroring the Python constraint's own skip conditions exactly. `create()`/`write()` now
 catch the resulting `psycopg2.IntegrityError` (`_translate_enrollment_race_error`, matching
-the established pattern already used in `ems.grade_session.create()`) and re-raise the same
+the established pattern already used in `ems.grade_subject.create()`) and re-raise the same
 friendly `ValidationError` message, so the rare race case reads the same as the common
 already-blocked case rather than surfacing a raw DB error.
 

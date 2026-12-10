@@ -2,16 +2,6 @@
 <templates xml:space="preserve">
     <t t-name="ems.GradeTutorMatrix">
         <div class="o_grade_matrix o_grade_tutor" t-ref="root" tabindex="0" t-on-keydown="onRootKeydown">
-            <div t-if="applying.value" class="o_grade_matrix_overlay">
-                <div class="o_grade_matrix_overlay_box">
-                    <i class="fa fa-circle-o-notch fa-spin fa-2x me-2"/>
-                    <span>Applying changes…</span>
-                </div>
-            </div>
-
-            <!-- Outside the loading switch: applying reloads the data while one of its steps waits. -->
-            <BoardStepper t-if="data.minute and !state.empty" minute="data.minute" mode="'student'" context="stepContext"
-                          save="() => this.saveForStep()" reload="() => this._load()"/>
 
             <t t-if="state.loading">
                 <div class="o_grade_tutor_center">
@@ -22,30 +12,11 @@
                 <div class="o_grade_tutor_center o_grade_tutor_empty">
                     <div>
                         <i class="fa fa-info-circle fa-2x mb-2"/>
-                        <p>You do not tutor any group with an open evaluation.</p>
+                        <p>This evaluation has no grades to show.</p>
                     </div>
                 </div>
             </t>
             <t t-else="">
-                <!-- Toolbar: apply changes -->
-                <div class="o_grade_matrix_toolbar">
-                    <button type="button" class="btn btn-sm btn-primary" t-att-disabled="!dirty.value"
-                            t-on-click="() => this.applyChanges()">
-                        <i class="fa fa-check me-1"/>Apply changes
-                    </button>
-                    <span t-if="dirty.value" class="o_grade_matrix_hint ms-2">Pending changes — the grades will be recalculated on apply.</span>
-                    <span class="o_grade_tutor_scope ms-auto">
-                        <t t-if="data.groups.length > 1">
-                            <label class="me-1">Group:</label>
-                            <select class="o_grade_tutor_group_select" t-on-change="(ev) => this.onGroupChange(ev)">
-                                <option t-foreach="data.groups" t-as="g" t-key="g.id"
-                                        t-att-value="g.id" t-att-selected="g.id === state.groupId" t-esc="g.name"/>
-                            </select>
-                        </t>
-                        <span t-else="" class="fw-bold" t-esc="data.groupName"/>
-                        <span class="ms-2">· <t t-esc="roundLabel()"/></span>
-                    </span>
-                </div>
 
                 <!-- Student pager: ◀ far left, name centered, ▶ far right. -->
                 <div class="o_grade_tutor_pager" t-if="currentStudent">
@@ -101,9 +72,29 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr t-foreach="rows" t-as="row" t-key="row.subjectLineId">
-                                <td class="o_grade_tutor_subject" t-att-title="row.subjectName">
+                            <tr t-foreach="rows" t-as="row" t-key="row.subjectLineId" t-att-class="{ o_grade_tutor_row_closed: row.readOnly and !readOnly }">
+                                <td class="o_grade_tutor_subject" t-att-title="subjectTitle(row)">
+                                    <i t-if="row.readOnly and !readOnly" class="fa fa-lock text-muted me-1"/>
                                     <span class="o_grade_tutor_subject_txt" t-esc="row.subjectName"/>
+                                    <Dropdown t-if="row.provisional">
+                                        <button type="button" class="btn btn-sm o_grade_tutor_provisional"
+                                                t-att-class="{ o_grade_tutor_provisional_on: hasTicks(row) }"
+                                                title="Orientative outcomes">
+                                            <i class="fa fa-asterisk"/>
+                                        </button>
+                                        <t t-set-slot="content">
+                                            <div class="px-3 py-1 o_grade_tutor_provisional_menu">
+                                                <div class="fw-bold">Orientative outcomes</div>
+                                                <div class="text-muted small mb-1">For the whole group</div>
+                                                <label t-foreach="row.provisional.outcomes" t-as="outcome" t-key="outcome.id" class="form-check">
+                                                    <input type="checkbox" class="form-check-input" t-att-data-outcome="outcome.label"
+                                                           t-att-checked="isTicked(row, outcome.id)"
+                                                           t-on-change="(ev) => this.toggleProvisional(row, outcome.id, ev)"/>
+                                                    <span class="form-check-label" t-esc="outcome.label"/>
+                                                </label>
+                                            </div>
+                                        </t>
+                                    </Dropdown>
                                 </td>
                                 <t t-foreach="columns" t-as="col" t-key="col.id">
                                     <td class="text-center o_grade_matrix_cell" t-att-class="cellClass(row, col, row_index, col_index)"
@@ -122,12 +113,12 @@
                                     </td>
                                 </t>
                                 <td t-if="canOverride" class="text-center o_grade_matrix_sep o_grade_matrix_subject o_grade_matrix_override">
-                                    <input type="checkbox" t-if="row.canOverride" t-att-checked="isOverridden(row)"
+                                    <input type="checkbox" t-if="row.canOverride" t-att-checked="isOverridden(row)" t-att-disabled="row.readOnly"
                                            t-on-change="(ev) => this.onToggleOverride(row, ev)"
                                            t-on-keydown="(ev) => ev.stopPropagation()"/>
                                 </td>
                                 <td class="text-center o_grade_matrix_subject" t-att-class="internalCellClass(row)" t-att-title="provisionalTitle(row)">
-                                    <input t-if="row.canOverride and isOverridden(row)" type="number" min="0" max="10" step="1"
+                                    <input t-if="row.canOverride and isOverridden(row)" type="number" min="0" max="10" step="1" t-att-disabled="row.readOnly"
                                            class="o_grade_matrix_subinput"
                                            t-att-value="internalScore(row)"
                                            t-on-change="(ev) => this.onInternalChange(row, ev)"

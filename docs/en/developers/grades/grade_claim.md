@@ -82,7 +82,7 @@ subject lines' `write()` only honour **in sudo** (a flag any RPC can send is not
 grade (no longer provisional), or for a final-grade claim the internal grade overridden (the centre's
 part). Nothing else of the session opens.
 
-A session cannot be finalised while it has unanswered claims (`ems.grade_session._ems_check_state_change`).
+A session cannot be finalised while it has unanswered claims (`ems.grade_subject._ems_check_state_change`).
 
 ## Notifications
 

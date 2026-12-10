@@ -55,7 +55,7 @@ Re-running the generation never duplicates a record: the existing one is refresh
 Two entry points:
 
 - **Per student:** open the student's form — the **Academic history** section, at the end of the **Studies** tab, lists their records, ordered by study and course. For **former students** (alumni and withdrawals) the Studies tab stays visible with just this section: it is their permanent record.
-- **Cohort queries:** **Planning and Grading → Grades → Academic history** lists every record. Filter or group by course, study, group or academic result — e.g. "all the students of study X in course Y", or every record with the **Title obtained** mark.
+- **Cohort queries:** **Planning and Grading → Evaluations → Academic history** lists every record. Filter or group by course, study, group or academic result — e.g. "all the students of study X in course Y", or every record with the **Title obtained** mark.
 
 ![A course record of the academic history, with its subjects tab and their grades](../../assets/secretary/academic-history-record.png)
 
@@ -67,7 +67,7 @@ The **academic result** (*Fully passed*, *Partially passed*, *Repeating*, *Withd
 
 A grade review corrects the academic history of a course already closed. Secretariat, administration, Head of Studies and Director may apply one.
 
-1. Open **Planning and Grading → Grades → Academic history** and open the student's record for the course to correct.
+1. Open **Planning and Grading → Evaluations → Academic history** and open the student's record for the course to correct.
 2. Click **Grade review**.
 3. Choose what the review does:
    - **Correct a subject:** pick the subject and set the **Resolved grade** of every learning outcome the review resolves.
@@ -139,7 +139,7 @@ A cycle the student studied under a **previous curriculum** (the LOE cycles orga
 
 ![Previous curriculum record with its modules and units, the title and the attached document](../../assets/secretary/academic-history-previous-curriculum.png)
 
-The record shows as one more line of the student's **Academic history** (**Studies** tab), with its years in the **Course** column and **Previous curriculum** ticked, and in the **Academic history** tab of the student's convalidation requests. Click the line to open it. **Planning and Grading → Grades → Previous curricula** lists all of them. A title obtained at this centre also shows the **Holds a title obtained at this centre** notice on the convalidation request. To correct a grade, the title or the notes later, open the record and edit it.
+The record shows as one more line of the student's **Academic history** (**Studies** tab), with its years in the **Course** column and **Previous curriculum** ticked, and in the **Academic history** tab of the student's convalidation requests. Click the line to open it. **Planning and Grading → Evaluations → Previous curricula** lists all of them. A title obtained at this centre also shows the **Holds a title obtained at this centre** notice on the convalidation request. To correct a grade, the title or the notes later, open the record and edit it.
 
 ## Pending placements
 

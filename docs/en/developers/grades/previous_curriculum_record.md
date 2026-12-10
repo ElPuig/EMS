@@ -146,7 +146,7 @@ sequenceDiagram
   (`static/src/js/backend/history_lines_field.js`) opens the record behind a clicked line
   (`action_open_record()`, in a dialog) and reloads the form when it closes. The view's ACL is
   read-only, for the same groups that read the history.
-- **Planning and Grading → Grades → Previous curricula**: every record.
+- **Planning and Grading → Evaluations → Previous curricula**: every record.
 - **`has_centre_title`** on a convalidation request also counts a previous curriculum record with
   the title obtained whose `centre_code` is this centre's (`res.company.center_code`).
 

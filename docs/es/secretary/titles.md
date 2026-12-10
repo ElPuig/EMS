@@ -32,7 +32,7 @@ El expediente de ese curso debe existir ya en el histórico.
 
 Usadlo con el listado de solicitudes de título exportado de Esfera, o con cualquier listado del alumnado titulado.
 
-1. Id a **Planificación y calificación → Calificaciones → Importar títulos**.
+1. Id a **Planificación y calificación → Evaluaciones → Importar títulos**.
 2. Elegid el fichero (CSV o Excel).
 3. Comprobad el **Curso**: por defecto aparece el curso anterior. Cambiadlo si los títulos son de otro curso.
 4. Haced clic en **Previsualizar**.
@@ -75,7 +75,7 @@ Solo se registran los tres primeros resultados.
 
 ![Asistente Registrar título: el curso y su efecto sobre un alumno sin grupo](../../assets/secretary/titols-03-registrar.png)
 
-También podéis marcar **Título obtenido** directamente en un expediente del histórico académico (**Planificación y calificación → Calificaciones → Histórico académico**): tiene los mismos efectos.
+También podéis marcar **Título obtenido** directamente en un expediente del histórico académico (**Planificación y calificación → Evaluaciones → Histórico académico**): tiene los mismos efectos.
 
 ---
 

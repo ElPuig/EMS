@@ -25,7 +25,7 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 
 ## Acceso
 
-**Planificación y calificación → Calificaciones → Evaluación** **(1)**
+**Planificación y calificación → Evaluaciones → Evaluación** **(1)**
 
 ![Menú Planificación y calificación con la opción Evaluación](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 

@@ -12,7 +12,7 @@ The grade you enter is applied to **every module of that student carrying a plac
 
 ## Where to find it
 
-**Planning and Grading → Grades → Work placement evaluation (EM)**.
+**Planning and Grading → Evaluations → Work placement evaluation (EM)**.
 
 ![The work placement evaluation menu](../../assets/tutors/Posar-Nota-EM-01.png)
 
@@ -61,7 +61,7 @@ The other way round: with a failed learning outcome the module's final grade is 
 
 The secretariat and the administrators use this same screen, with no restriction of group. It is the way to grade the placements still pending from previous courses, those to be repeated after a failed one included.
 
-To find them: **Planning and Grading → Grades → Academic history**, filter **Placement pending**. Every line there is a module of a past course with its placement to be done or repeated — exactly the cells the matrix offers under a **Previous course** heading, whose final it completes with the weights frozen in the history record.
+To find them: **Planning and Grading → Evaluations → Academic history**, filter **Placement pending**. Every line there is a module of a past course with its placement to be done or repeated — exactly the cells the matrix offers under a **Previous course** heading, whose final it completes with the weights frozen in the history record.
 
 ---
 

@@ -5148,7 +5148,7 @@ msgstr "Línia d'assignatura: la nota d'assignatura d'un estudiant dins d'una se
 #. module: ems
 #. odoo-python
 #: code:addons/ems/controllers/portal_grades.py:0
-#: model:ir.ui.menu,name:ems.menu_grades model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
@@ -60593,6 +60593,7 @@ msgstr "Avaluat a la junta de %s"
 
 #. module: ems
 #. odoo-javascript
+#: model:ir.ui.menu,name:ems.menu_grades
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 msgid "Evaluations"
 msgstr "Avaluacions"

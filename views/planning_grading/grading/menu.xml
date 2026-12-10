@@ -2,7 +2,7 @@
 <odoo>
     <data>
         <!-- "Grades" groups the grade-session menus inside "Planning and Grading". -->
-        <menuitem name="Grades" sequence="1" id="menu_grades" parent="menu_planning"/>
+        <menuitem name="Evaluations" sequence="1" id="menu_grades" parent="menu_planning"/>
 
         <record model="ir.actions.act_window" id="action_grade_evaluation_list">
             <field name="name">Evaluation</field>

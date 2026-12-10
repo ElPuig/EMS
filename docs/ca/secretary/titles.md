@@ -32,7 +32,7 @@ L'expedient d'aquest curs ha d'existir ja a l'històric.
 
 Feu-lo servir amb el llistat de sol·licituds de títol exportat d'Esfera, o amb qualsevol llistat de l'alumnat titulat.
 
-1. Aneu a **Planificació i qualificació → Qualificacions → Importar títols**.
+1. Aneu a **Planificació i qualificació → Avaluacions → Importar títols**.
 2. Trieu el fitxer (CSV o Excel).
 3. Comproveu el **Curs**: per defecte surt el curs anterior. Canvieu-lo si els títols són d'un altre curs.
 4. Feu clic a **Previsualitzar**.
@@ -75,7 +75,7 @@ Només es registren els tres primers resultats.
 
 ![Assistent Registrar títol: el curs i el seu efecte sobre un alumne sense grup](../../assets/secretary/titols-03-registrar.png)
 
-També podeu marcar **Títol obtingut** directament en un expedient de l'històric acadèmic (**Planificació i qualificació → Qualificacions → Històric acadèmic**): té els mateixos efectes.
+També podeu marcar **Títol obtingut** directament en un expedient de l'històric acadèmic (**Planificació i qualificació → Avaluacions → Històric acadèmic**): té els mateixos efectes.
 
 ---
 

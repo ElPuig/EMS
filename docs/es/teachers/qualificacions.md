@@ -31,13 +31,13 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 
 ## Acceso
 
-**Planificación y calificación → Calificaciones → Evaluación**
+**Planificación y calificación → Evaluaciones → Evaluación**
 
 ---
 
 ## Encontrar tu sesión de evaluación
 
-**Planificación y calificación → Calificaciones → Evaluación** es una lista con **una línea por grupo y evaluación**, agrupada por evaluación. Puedes buscar un grupo, filtrar por estado, ver solo **Mis grupos** (los que tutorizas) o agrupar por estudio o estado. La columna **Lista para pasar a junta** dice, mientras la evaluación está abierta, si todas las asignaturas tienen notas y análisis; al pasar el ratón por un **No** se ve cuáles hay que revisar.
+**Planificación y calificación → Evaluaciones → Evaluación** es una lista con **una línea por grupo y evaluación**, agrupada por evaluación. Puedes buscar un grupo, filtrar por estado, ver solo **Mis grupos** (los que tutorizas) o agrupar por estudio o estado. La columna **Lista para pasar a junta** dice, mientras la evaluación está abierta, si todas las asignaturas tienen notas y análisis; al pasar el ratón por un **No** se ve cuáles hay que revisar.
 
 Haz clic en la línea de tu grupo. La pantalla depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)):
 

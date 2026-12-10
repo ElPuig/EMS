@@ -21,7 +21,7 @@ Primer respon el **professorat** del mòdul al grup (qualsevol dels qui l'impart
 
 ## On les trobes
 
-**Planificació i qualificació → Qualificacions → Reclamacions de notes**
+**Planificació i qualificació → Avaluacions → Reclamacions de notes**
 
 La llista s'obre amb el filtre **Pendent**. Una reclamació nova també és una tasca del teu resum diari fins que la respons.
 

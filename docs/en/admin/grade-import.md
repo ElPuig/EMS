@@ -10,7 +10,7 @@
 
 ## What This Is
 
-The official grades of every group live in Esfera. At the end of each evaluation you export them from Esfera as an xlsx file and load them here, so that EMS holds exactly the grades that were officially recorded. You will find it under **Planning and Grading → Grades → Import grades**.
+The official grades of every group live in Esfera. At the end of each evaluation you export them from Esfera as an xlsx file and load them here, so that EMS holds exactly the grades that were officially recorded. You will find it under **Planning and Grading → Evaluations → Import grades**.
 
 The import accepts both layouts Esfera produces (the flat `Notes Flat` sheet and the pivoted `Notes` one) and covers the three kinds of grade at once: learning outcomes (RA), work placement (EM) and the module's final grade (MP).
 

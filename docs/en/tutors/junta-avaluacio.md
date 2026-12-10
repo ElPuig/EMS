@@ -25,7 +25,7 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 
 ## Access
 
-**Planning and Grading → Grades → Evaluation** **(1)**
+**Planning and Grading → Evaluations → Evaluation** **(1)**
 
 ![Planning and Grading menu with the Evaluation option](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 

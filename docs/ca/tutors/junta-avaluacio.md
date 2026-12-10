@@ -25,7 +25,7 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 
 ## Accés
 
-**Planificació i qualificació → Qualificacions → Avaluació** **(1)**
+**Planificació i qualificació → Avaluacions → Avaluació** **(1)**
 
 ![Menú Planificació i qualificació amb l'opció Avaluació](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 

@@ -24,12 +24,12 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 
 ## Access
 
-**Planning and Grading → Grades → Evaluation management**:
+**Planning and Grading → Evaluations → Evaluation management**:
 
 - **Create grade sessions**
 - **Modify evaluation**
 
-Evaluations are under **Planning and Grading → Grades → Evaluation**: one line per group and round, with filters by state and the **Ready for the board** column (hover over a **No** to see which subjects to check: the 1st and 2nd need the analysis and a grade of that round; the 3rd, every outcome; the second sitting, only the analysis).
+Evaluations are under **Planning and Grading → Evaluations → Evaluation**: one line per group and round, with filters by state and the **Ready for the board** column (hover over a **No** to see which subjects to check: the 1st and 2nd need the analysis and a grade of that round; the 3rd, every outcome; the second sitting, only the analysis).
 
 ---
 
@@ -120,7 +120,7 @@ Teachers must write the [analysis of each subject](../teachers/qualificacions.md
 
 ![Moving to the board with analyses missing: the Force next step button](../../assets/head_of_studies/evaluation-sessions-04-forcar.png)
 
-The analyses of past evaluations are kept at the end of the course, under **Grades → Evaluation analyses**.
+The analyses of past evaluations are kept at the end of the course, under **Evaluations → Evaluation analyses**.
 
 ---
 
@@ -142,7 +142,7 @@ From then on, students and families see the grades in the portal's **Grades** ca
 
 ## Grade claims
 
-During the claims period, students can claim a published grade from the portal. The teacher answers first and the tutor in a second instance; you can answer either instance of the claims of the students of your area, from **Grades → Grade claims** (see [Grade claims: answering them](../teachers/grade-claims.md)).
+During the claims period, students can claim a published grade from the portal. The teacher answers first and the tutor in a second instance; you can answer either instance of the claims of the students of your area, from **Evaluations → Grade claims** (see [Grade claims: answering them](../teachers/grade-claims.md)).
 
 The reasons teachers and tutors choose when denying a claim are in **Evaluation management → Claim denial reasons**: you can add, rename and reorder them, and archive the ones you do not use. Tick **Requires details** for a reason that needs an explanation, like **Others**.
 

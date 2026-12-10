@@ -3,7 +3,7 @@
 The official grades of a group live in Esfera, the Catalan education department's system. At
 the end of each evaluation the centre exports them as an xlsx and imports them here, so EMS
 holds the same grades that were officially recorded. The wizard is reached from **Planning and
-Grading → Grades → Import grades**.
+Grading → Evaluations → Import grades**.
 
 It is a `TransientModel`: nothing is stored beyond the run, only the result HTML and a CSV log
 of everything that was applied or rejected.

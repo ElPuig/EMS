@@ -8,9 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..grades.grade_analysis import SKIP_ANALYSIS
-from ..grades.grade_subject import grade_state_selection
-
-STATE_ORDER = [state for state, _label in grade_state_selection]
+from ..grades.grade_subject import STATE_ORDER, grade_state_selection
 # The evaluation states in which the board has not finished yet.
 BOARD_OPEN_STATES = ("open", "board")
 PUBLISHED_STATES = ("published", "final")

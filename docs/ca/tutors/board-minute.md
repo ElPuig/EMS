@@ -47,7 +47,7 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 3. Si les notes han canviat durant la junta, prem **Actualitza els RA a partir de les notes**.
 4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i **finalitza la sessió** des d'[Avaluació](junta-avaluacio.md#els-passos-de-la-junta).
 
-No cal enviar l'acta ni aprovar-la a mà: queda **per aprovar** quan l'avaluació passa a **A punt per publicar** (i el seu esborrany s'envia per correu a tothom qui estava convocat) i **aprovada**, a nom de qui publica, quan es publiquen les notes (i s'envia l'acta aprovada). Si l'avaluació torna enrere, l'acta també, sense cap correu. No rebràs la tasca d'aprovar-la.
+No cal convocar, enviar ni aprovar l'acta a mà: la **convocatòria** surt quan el cap d'estudis passa el grup a la junta; l'acta queda **per aprovar** quan l'avaluació passa a **A punt per publicar** (l'esborrany s'envia als convocats) i **aprovada**, a nom de qui publica, quan es publiquen les notes. Si s'ha canviat alguna cosa després de l'esborrany (notes, decisions, comentaris...), el correu de l'acta aprovada ho llista. Si l'avaluació torna enrere, l'acta també, sense cap correu. Aquestes accions no es poden fer a mà (tret de l'administrador).
 
 El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Té feina**, els dos comentaris i, a partir de la 2a avaluació, la decisió de la junta i **Abandona**.
 
@@ -117,7 +117,3 @@ Escriu-lo abans que l'avaluació passi a **A punt per publicar**: des d'aleshore
 ---
 
 [← Tornar a l'índex de tutors](index.md)
-
-> Si s'ha canviat alguna cosa després d'enviar l'esborrany (notes, decisions, comentaris...), el correu de l'acta aprovada llista aquests canvis.
-
-> L'acta d'una junta d'avaluació s'aprova en publicar les notes: abans no es pot aprovar a mà (tret de l'administrador, a qui s'avisa del que comporta).

@@ -29,7 +29,7 @@ Esta guía explica cómo el jefe de estudios (y el jefe de estudios adjunto) ges
 - **Crear sesiones de evaluación**
 - **Modificar la evaluación**
 
-Las sesiones están en **Planificación y calificación → Calificaciones → Evaluación**.
+Las evaluaciones están en **Planificación y calificación → Calificaciones → Evaluación**: una línea por grupo y evaluación, con filtros por estado y la columna **Lista para pasar a junta** (al pasar el ratón por un **No** se ve qué asignaturas hay que revisar: en la 1ª y 2ª hace falta el análisis y alguna nota de esa evaluación; en la 3ª, todos los RA; en la segunda convocatoria, solo el análisis).
 
 ---
 
@@ -124,7 +124,7 @@ Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se
 
 ## Publicar las notas
 
-Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges alumno por alumno (**Evaluación**, línea del grupo), con **Aplicar cambios**. Las notas de un alumno de otro grupo se corrigen en la línea de su grupo. En este estado, y solo para los profesores que dependen de ti, está además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
+Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges alumno por alumno (**Evaluación**, línea del grupo). Las notas de un alumno de otro grupo se corrigen en la línea de su grupo. En este estado, y solo para los profesores que dependen de ti, está además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
 
 Cuando el estado destino es **Publicada**:
 

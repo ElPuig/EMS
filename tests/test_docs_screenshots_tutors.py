@@ -506,7 +506,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             marks=[(section, '1', 'right')],
         )
         self._capture(
-            '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_matrix', 'JuntaAvaluacio-tutors-02.png',
+            '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-02.png',
             login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
             click='.o_data_row td[name=group_id]', wait_after='.o_grade_tutor_scroll tbody tr',
             marks=[('.o_grade_evaluation_title', '1', 'left'),
@@ -581,17 +581,15 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         tutor = minute.redactor_employee_id.user_id
         minute.with_user(tutor).action_board_start_session()
         self._capture(
-            '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_matrix', 'JuntaAvaluacio-tutors-05.png',
+            '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-05.png',
             login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
             click='.o_data_row td[name=group_id]', wait_after='.o_ems_board_seen', max_height=260,
         )
-        group_action = self.env['ir.actions.act_window'].create({
-            'name': "Junta d'avaluació", 'res_model': 'ems.minute', 'view_mode': 'form', 'target': 'current',
-            'view_id': self.env.ref('ems.view_minute_board_group_form').id,
-        })
         self._capture(
-            '/odoo/action-%d/%d' % (group_action.id, minute.id), '.o_action_manager', 'JuntaAvaluacio-tutors-06.png',
-            login='doc_shot_tutor', wait_for='.o_ems_board_stepper', max_height=650,
+            '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-06.png',
+            login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
+            run=[open_row, "document.querySelector('.o_ems_board_mode_group').click();"],
+            wait_after=['.o_ems_board_stepper', '.o_grade_evaluation_group .o_form_view'], max_height=650,
         )
         # The 3rd evaluation: the outcomes read again and the enrollment proposal, from the view.
         sessions.sudo().write({'state': 'open'})

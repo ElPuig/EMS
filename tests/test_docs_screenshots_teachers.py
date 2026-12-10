@@ -1461,7 +1461,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         """A throwaway window action over the sessions, to open a session's form directly (the
         evaluation screen reaches it through the list; a screenshot needs a plain URL)."""
         action = self.env['ir.actions.act_window'].create({
-            'name': 'Grade sessions', 'res_model': 'ems.grade_subject', 'view_mode': 'list,form',
+            'name': 'Avaluacions', 'res_model': 'ems.grade_subject', 'view_mode': 'list,form',
             'domain': str([('id', 'in', sessions.ids)]),
         })
         return '/odoo/action-%d/%%d' % action.id
@@ -1496,12 +1496,6 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_teacher', wait_for=grid, max_height=200)
         self._capture(form_url, '.o_grade_matrix', 'teachers-05-columnes-nota.png',
                       login='doc_shot_teacher', wait_for=grid)
-        # Pending changes: a cell edited and committed to the local draft, Apply enabled.
-        commit = "document.querySelector('input.o_grade_matrix_input').blur();"
-        self._capture(form_url, '.o_grade_matrix', 'teachers-06-aplicar-canvis.png',
-                      login='doc_shot_teacher', wait_for=grid, max_height=260,
-                      run=[edit, type_grade + commit],
-                      wait_after=['input.o_grade_matrix_input', '.o_grade_matrix_toolbar button:not(:disabled)'])
         self._capture(form_url, '.o_form_statusbar .o_statusbar_status', 'teachers-07-estat.png',
                       login='doc_shot_teacher', wait_for='.o_form_statusbar .o_statusbar_status')
         # Issue #917: the banner asking for the analysis and its fields, one of them written.

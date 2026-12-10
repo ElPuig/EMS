@@ -12,7 +12,7 @@ const ANALYSIS_FIELDS = ["analysis_results", "analysis_improvements", "analysis_
 
 /**
  * The grade session's form (issue #878). Its grade matrix keeps the teacher's edits in a buffer of
- * its own until they are applied, so the record itself never looks dirty: Odoo's pager would move
+ * its own until they are saved, so the record itself never looks dirty: Odoo's pager would move
  * to the next session and drop them without a word. The matrix registers its leave check here
  * (env.gradeMatrixLeaveGuard), and the pager asks it first, with the same dialog as leaving the
  * screen. Embedded in the evaluation screen (issue #958), whose own pager asks it the same way: it

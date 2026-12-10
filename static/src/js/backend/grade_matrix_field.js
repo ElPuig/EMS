@@ -5,7 +5,6 @@ import { registry } from "@web/core/registry";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { useSetupAction } from "@web/search/action_hook";
 import { useService } from "@web/core/utils/hooks";
-import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import {
     compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
@@ -19,9 +18,10 @@ import { editKeyMove } from "./grade_matrix_edit";
 // learning outcome, plus the external grade and the subject-level columns (internal / computed / final /
 // notes). All editing happens in a LOCAL BUFFER: typing, block paste, delete, arrows, the override
 // checkbox, the manual internal grade and the notes only touch the buffer, never the records. The
-// subject grades stay as computed by the model; while there are pending edits they are shown greyed and
-// the "Apply changes" button is enabled. Applying writes the whole buffer to the records and saves, so
-// the model recomputes everything server-side (the single source of truth for the calculations).
+// subject grades stay as computed by the model, greyed while there are pending edits. The buffer is saved
+// on its own (grade_autosave.js; the lines are written through apply_grade_changes, not the form's
+// record, so Odoo's form autosave does not reach them) and the model recomputes everything server-side
+// (the single source of truth for the calculations).
 export class GradeMatrixField extends Component {
     static template = "ems.GradeMatrixField";
     static props = { ...standardFieldProps };

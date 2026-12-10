@@ -20,7 +20,7 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 8. [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)
 9. [Resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos)
 10. [Notas orientativas](#notas-orientativas)
-11. [Aplicar los cambios](#aplicar-los-cambios)
+11. [Guardar las notas](#guardar-las-notas)
 12. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
 13. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
 14. [Estados de la evaluación](#estados-de-la-evaluación)
@@ -36,14 +36,20 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 
 ## Encontrar tu sesión de evaluación
 
-La entrada **Evaluación** muestra **una línea por evaluación** (un grupo y una evaluación), agrupadas por el número de evaluación (1a, 2a…). Haz clic en la línea de tu grupo para abrirla. Es la misma entrada para todo el mundo; lo que se abre depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)): Dentro de una evaluación, el botón **← Evaluaciones** te devuelve al listado.
+**Planificación y calificación → Calificaciones → Evaluación** es una lista con **una línea por grupo y evaluación**, agrupada por evaluación. Puedes buscar un grupo, filtrar por estado, ver solo **Mis grupos** (los que tutorizas) o agrupar por estudio o estado. La columna **Lista para pasar a junta** dice, mientras la evaluación está abierta, si todas las asignaturas tienen notas y análisis; al pasar el ratón por un **No** se ve cuáles hay que revisar.
 
-- **Abierta (notas):** tus módulos de ese grupo, **uno a uno**. Arriba hay un paginador (las flechas **◀ ▶**, la lista de módulos y un contador como *1 / 2*) para moverte entre los módulos que das al grupo. Solo ves los tuyos.
-- **Junta y posteriores:** los **alumnos uno a uno**, con todos sus módulos, exactamente como los ve el tutor del grupo, pero en **solo lectura** (no puedes cambiar nada salvo que tu rol pueda editar en ese estado). Solo aparece el alumnado propio del grupo.
+Haz clic en la línea de tu grupo. La pantalla depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)):
 
-![Lista de evaluaciones agrupada por evaluación](../../assets/teachers/teachers-01-llista-sessions.png)
+- **Abierta:** tus módulos de ese grupo, **uno a uno**, con las flechas **◀ ▶** o la lista de arriba.
+- **Junta y posteriores:** el **alumnado del grupo uno a uno**, con todos sus módulos, como lo ve el tutor, en **solo lectura** (salvo que tu rol pueda editar en ese estado).
 
-> **Consejo:** Escribe una parte del nombre del grupo en el cuadro de búsqueda para encontrarlo. La insignia junto a cada grupo muestra el estado de su evaluación.
+En la barra de arriba están siempre **← Evaluaciones**, el grupo, en qué estado está la evaluación y, a partir de la junta, **Abrir el acta**. Cada evaluación tiene su dirección: puedes recargar la página o guardarla en favoritos.
+
+![Lista de evaluaciones](../../assets/teachers/teachers-01-llista-sessions.png)
+
+## Mensajes de la evaluación
+
+Al lado de la pantalla (debajo, en una pantalla estrecha) están los **mensajes de la evaluación**, donde todo el equipo docente puede escribir, por ejemplo si no puede asistir a la junta. Un mensaje no envía correo a todos: solo a quien menciones con **@**.
 
 ---
 
@@ -82,7 +88,7 @@ Las notas son números enteros del **0 al 10**.
 
 ![Edición de una celda de RA en la cuadrícula](../../assets/teachers/teachers-03-edicio-cel-la.png)
 
-> **Importante:** Los cambios que haces en la cuadrícula **no se guardan** hasta que pulsas **Aplicar los cambios** (véase [Aplicar los cambios](#aplicar-los-cambios)).
+> Las notas **se guardan solas** (véase [Guardar las notas](#guardar-las-notas)).
 
 Mientras un RA no tiene nota, su casilla dice **Pendiente**, igual que la de **Empresa** en los módulos con peso de prácticas. Las columnas **Centro** y **Final** también dicen **Pendiente** mientras la nota no se puede calcular. Para escribirla, hazlo como siempre; si la borras, vuelve a quedar pendiente.
 
@@ -152,7 +158,7 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 | **Total de alumnos** | Todos los alumnos de la cuadrícula. |
 
 - Cuenta todo lo que se ve en la cuadrícula, también las notas orientativas y las notas de los RA ya superados en evaluaciones anteriores.
-- Las columnas de RA y **Empresa** se recalculan mientras escribes. **Centro** y **Final** se ven en gris hasta que pulsas **Aplicar cambios**.
+- Las columnas de RA y **Empresa** se recalculan mientras escribes. **Centro** y **Final** se ven en gris hasta que se guarda, al cabo de un momento.
 - Si el módulo tiene parte de empresa, **Final** no tiene datos hasta que se informa esa nota. Si no la tiene, la columna **Empresa** queda sin recuento.
 - En la segunda convocatoria, el total son los alumnos que se presentan.
 
@@ -174,15 +180,14 @@ En la imagen, **(1)** es la casilla **Orientativa** de un RA y **(2)** la ayuda.
 
 ---
 
-## Aplicar los cambios
+## Guardar las notas
 
-La cuadrícula trabaja con un **borrador local**: todo lo que escribes, pegas o borras se guarda temporalmente y no se envía al sistema hasta que pulsas el botón **Aplicar los cambios**.
+No hay botón para guardar: la cuadrícula **guarda sola** al cabo de un momento del último cambio y al salir (a otro módulo, al listado o a otro menú). Mientras guarda puedes seguir escribiendo.
 
-- Mientras haya cambios pendientes, las columnas calculadas (Centro, Final) se muestran en **gris** hasta que aplicas.
-- Al pulsar **Aplicar los cambios**, se guarda todo de golpe y el sistema recalcula las notas del módulo.
-- Si intentas **salir de la vista o pasar a otra sesión** con las flechas de arriba **sin aplicar**, el sistema te avisa para que no pierdas el trabajo: **Permanecer** te deja en la sesión con los cambios, **Salir y descartar** los pierde.
-
-![Botón Aplicar los cambios con cambios pendientes](../../assets/teachers/teachers-06-aplicar-canvis.png)
+- Encima de la cuadrícula se ve el estado: **Cambios pendientes…**, **Guardando…** o **Guardado**. Mientras hay cambios pendientes, **Centro** y **Final** se ven en gris.
+- Si no se puede guardar, aparece **No guardado** con **Reintentar**.
+- Si otra persona ha cambiado alguna de esas notas mientras las tenías abiertas, eliges **Sobrescribir con las mías** o **Cancelar**.
+- Al escribir en una celda, **Esc** descarta lo que estás escribiendo.
 
 ---
 
@@ -199,7 +204,7 @@ Cada evaluación de cada materia necesita, además de las notas, su **análisis*
 
 Para el análisis de los resultados tienes las cifras en el [resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos).
 
-Mientras falte alguna parte, un **aviso rojo** sobre la cuadrícula dice cuántas has escrito y cuáles faltan; **Escribirlo ahora** te lleva a los campos. Cada vez que aplicas notas con el análisis pendiente se abre una ventana para escribirlo (puedes elegir **Más tarde**), y tienes la tarea en tu resumen diario hasta que lo completes. Las notas se guardan igualmente.
+Mientras falte alguna parte, un **aviso rojo** sobre la cuadrícula dice cuántas has escrito y cuáles faltan; **Escribirlo ahora** te lleva a los campos. Al dejar un módulo con el análisis pendiente después de haber puesto notas, se abre una ventana para escribirlo (puedes elegir **Más tarde**), y tienes la tarea en tu resumen diario hasta que lo completes. Las notas se guardan igualmente.
 
 Se puede escribir mientras la evaluación no esté finalizada. Sin él el grupo no pasa a la junta (salvo que la jefatura de estudios lo fuerce), el tutor no puede enviar el acta a aprobar y la evaluación no se puede finalizar.
 

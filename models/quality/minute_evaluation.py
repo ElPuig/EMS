@@ -2,7 +2,7 @@
 
 from markupsafe import Markup
 
-from odoo import api, fields, models, _
+from odoo import api, fields, models
 
 
 class EmsMinute(models.Model):

@@ -1402,8 +1402,10 @@ class TestCourseTransition(TransactionCase):
 
     def test_apply_deletes_the_grade_subjects_of_the_scope(self):
         session = self._session(self.group1, self.subject_int)
+        evaluation = session.evaluation_id
         self._applied()
         self.assertFalse(session.exists())
+        self.assertFalse(evaluation.exists())  # issue #958: with its last subject
 
     def test_apply_keeps_the_grade_subjects_out_of_scope(self):
         session = self._session(self.group_other, self.subject_int)

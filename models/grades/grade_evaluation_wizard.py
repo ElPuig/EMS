@@ -3,7 +3,7 @@
 from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError
 from .grade_analysis import SKIP_ANALYSIS
-from .grade_subject import SECOND_SITTING, grade_round_selection, grade_state_selection
+from .grade_subject import SECOND_SITTING, STATE_ORDER, grade_round_selection, grade_state_selection
 
 class EmsGradeScopeMixin(models.AbstractModel):
     _name = "ems.grade_scope_mixin"
@@ -308,7 +308,7 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     def _sessions_to_move(self):
         """The target sessions the chosen state changes: not those already in it, nor those more
         than one step ahead (see _compute_allowed_states)."""
-        order = [state for state, _label in grade_state_selection]
+        order = STATE_ORDER
         if self.target_state not in order:
             return self.env["ems.grade_subject"]
         return self._target_sessions().filtered(
@@ -338,7 +338,7 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     def _compute_allowed_states(self):
         # A session moves one step at a time (see ems.grade_subject._ems_check_state_change): offer
         # only the states every target session can reach, leaving out the one they are all in already.
-        order = [state for state, _label in grade_state_selection]
+        order = STATE_ORDER
         for wizard in self:
             current = set(wizard._target_sessions().mapped("state"))
             if not current:
@@ -367,7 +367,7 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
 
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_going_back(self):
-        order = [state for state, _label in grade_state_selection]
+        order = STATE_ORDER
         for wizard in self:
             wizard.going_back = any(order.index(session.state) > order.index(wizard.target_state)
                                     for session in wizard._sessions_to_move())

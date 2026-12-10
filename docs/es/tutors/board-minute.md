@@ -47,7 +47,7 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 3. Si las notas han cambiado durante la junta, pulsa **Actualizar los RA a partir de las notas**.
 4. Añade los acuerdos y el seguimiento de los anteriores, como en cualquier acta, y **finaliza la sesión** desde [Evaluación](junta-avaluacio.md#los-pasos-de-la-junta).
 
-No hace falta enviar el acta ni aprobarla a mano: queda **por aprobar** cuando la evaluación pasa a **Lista para publicar** (y su borrador se envía por correo a todas las personas convocadas) y **aprobada**, a nombre de quien publica, cuando se publican las notas (y se envía el acta aprobada). Si la evaluación vuelve atrás, el acta también, sin ningún correo. No recibirás la tarea de aprobarla.
+No hace falta convocar, enviar ni aprobar el acta a mano: la **convocatoria** sale cuando el jefe de estudios pasa el grupo a la junta; el acta queda **por aprobar** cuando la evaluación pasa a **Lista para publicar** (el borrador se envía a los convocados) y **aprobada**, a nombre de quien publica, cuando se publican las notas. Si se ha cambiado algo después del borrador (notas, decisiones, comentarios...), el correo del acta aprobada lo lista. Si la evaluación vuelve atrás, el acta también, sin ningún correo. Estas acciones no se pueden hacer a mano (salvo el administrador).
 
 El PDF del acta incluye todo lo que se ha registrado de cada alumno: los RA, **Tiene trabajo**, los dos comentarios y, a partir de la 2.ª evaluación, la decisión de la junta y **Abandona**.
 
@@ -117,7 +117,3 @@ Escríbelo antes de que la evaluación pase a **Lista para publicar**: desde ent
 ---
 
 [← Volver al índice de tutores](index.md)
-
-> Si se ha cambiado algo después de enviar el borrador (notas, decisiones, comentarios...), el correo del acta aprobada lista esos cambios.
-
-> El acta de una junta de evaluación se aprueba al publicar las notas: antes no se puede aprobar a mano (salvo el administrador, a quien se avisa de lo que supone).

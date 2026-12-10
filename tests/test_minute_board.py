@@ -296,6 +296,17 @@ class TestMinuteBoard(TransactionCase):
         self.assertEqual(minute.start_datetime, when)
         send.assert_called_once()
 
+    def test_minute_outlives_its_evaluation(self):
+        """Issue #958: an evaluation may go in the very request that linked the minute to it."""
+        write_grade_analysis(self.grade_subject)
+        self.grade_subject.sudo().write({'state': 'board'})
+        minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
+        self.grade_subject.sudo().write({'state': 'open'})
+        self.grade_subject.sudo().write({'round': '3'})
+        self.env.flush_all()
+        self.assertTrue(minute.exists())
+        self.assertFalse(minute.evaluation_id)
+
     def test_board_lines_follow_the_minute(self):
         minute = self._to_board()
         Lines = self.env['ems.minute.board.student']

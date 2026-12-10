@@ -117,7 +117,3 @@ Write it before the evaluation moves to **Ready to publish**: from then on only 
 ---
 
 [← Back to the tutors index](index.md)
-
-> If anything was changed after the draft was sent (grades, decisions, comments...), the email of the approved minute lists those changes.
-
-> An evaluation board's minute is approved by publishing the grades: until then it cannot be approved by hand (the administrator aside, who is warned of what that does).

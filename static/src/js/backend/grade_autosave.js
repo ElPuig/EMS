@@ -71,8 +71,8 @@ export async function saveBeforeLeaving(autosave, dirty, dialog) {
         dialog.add(
             ConfirmationDialog,
             {
-                title: _t("Unapplied grade changes"),
-                body: _t("You have grade changes that have not been applied. If you leave now they will be lost."),
+                title: _t("Unsaved grade changes"),
+                body: _t("Some grade changes could not be saved. If you leave now they will be lost."),
                 confirmLabel: _t("Leave and discard"),
                 confirm: () => resolve(true),
                 cancelLabel: _t("Stay"),

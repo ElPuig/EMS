@@ -5,7 +5,7 @@
     overflow: visible;
 }
 
-/* Toolbar (Apply changes) sticks to the top; the header row sticks just below it. */
+/* The session grid's toolbar sticks to the top; the header row sticks just below it. */
 .o_grade_matrix_toolbar {
     position: sticky;
     top: 0;
@@ -20,29 +20,6 @@
 .o_grade_matrix_hint {
     font-size: 0.85em;
     color: #6c757d;
-}
-
-/* Processing veil shown while applying changes (write + save). */
-.o_grade_matrix_overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1050;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(255, 255, 255, 0.6);
-}
-
-.o_grade_matrix_overlay_box {
-    display: flex;
-    align-items: center;
-    padding: 16px 24px;
-    font-size: 1.1em;
-    color: var(--o-brand-primary, #714b67);
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
 }
 
 .o_grade_matrix table {
@@ -418,7 +395,7 @@
 /* ── Tutor view (client action) ──────────────────────────────────────────── */
 
 /* The tutor view fills the action area and scrolls vertically as a whole (pager, grid and the board's
-   comments together); only the toolbar, with "Apply changes", stays pinned on top. The grid keeps its
+   comments together). The grid keeps its
    own horizontal scrollbar for when there are many RAs. */
 .o_grade_tutor {
     display: flex;
@@ -665,19 +642,6 @@
 .o_grade_tutor_count {
     color: #6c757d;
     font-size: 1.1em;
-}
-
-.o_grade_tutor_scope {
-    font-size: 0.9em;
-    color: #6c757d;
-    display: flex;
-    align-items: center;
-}
-
-.o_grade_tutor_group_select {
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    padding: 1px 4px;
 }
 
 /* The RA header row sticks to the top of the scroll region. */

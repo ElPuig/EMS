@@ -607,6 +607,23 @@ class TestGradeSubject(TransactionCase):
         self.env.cr.precommit.run()
         self.assertIn('state', evaluation.message_ids.tracking_value_ids.field_id.mapped('name'))
 
+    def test_evaluations_follow_the_tutorship_and_the_grades(self):
+        """Issue #958: the board of a group without subjects of its own comes and goes with the
+        students it tutors and with their grades."""
+        other_group = self._second_group()
+        session = self._new_session()
+        session.fill_students()
+        Evaluation = self.env['ems.grade_evaluation']
+        of_other = [('group_id', '=', other_group.id)]
+        self.assertFalse(Evaluation.search(of_other))
+        self.student2.main_group_id = other_group
+        self.assertEqual(Evaluation.search(of_other).round, '1')
+        self.student2.main_group_id = self.group
+        self.assertFalse(Evaluation.search(of_other))
+        self.student2.main_group_id = other_group
+        session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student2).unlink()
+        self.assertFalse(Evaluation.search(of_other))
+
     def test_evaluation_screen_by_its_address(self):
         stranger_user, _stranger = self._make_teacher('test_eval_address', 'Teacher Address')
         evaluation = self._new_session().evaluation_id

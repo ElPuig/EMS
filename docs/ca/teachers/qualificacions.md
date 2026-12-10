@@ -20,7 +20,7 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 8. [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)
 9. [Resum d'aprovats i suspesos](#resum-daprovats-i-suspesos)
 10. [Notes orientatives](#notes-orientatives)
-11. [Aplicar els canvis](#aplicar-els-canvis)
+11. [Desar les notes](#desar-les-notes)
 12. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
 13. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
 14. [Estats de l'avaluació](#estats-de-lavaluació)
@@ -36,14 +36,20 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 
 ## Trobar la teva sessió d'avaluació
 
-L'entrada **Avaluació** mostra **una línia per avaluació** (un grup i una avaluació), agrupades pel número d'avaluació (1a, 2a…). Fes clic a la línia del teu grup per obrir-la. És la mateixa entrada per a tothom; el que s'obre depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)): Dins d'una avaluació, el botó **← Avaluacions** et torna al llistat.
+**Planificació i qualificació → Qualificacions → Avaluació** és una llista amb **una línia per grup i avaluació**, agrupada per avaluació. Pots buscar un grup, filtrar per estat, veure només **Els meus grups** (els que tutoritzes) o agrupar per estudi o estat. La columna **Llesta per passar a junta** diu, mentre l'avaluació és oberta, si totes les assignatures tenen notes i anàlisi; en passar el ratolí per un **No** es veu quines cal revisar.
 
-- **Oberta (notes):** els teus mòduls d'aquell grup, **un per un**. A dalt hi ha un paginador (les fletxes **◀ ▶**, la llista de mòduls i un comptador com *1 / 2*) per moure't entre els mòduls que fas al grup. Només hi veus els teus.
-- **Junta i següents:** els **alumnes un per un**, amb tots els seus mòduls, exactament com els veu el tutor del grup, però en **només lectura** (no pots canviar res tret que el teu rol pugui editar en aquest estat). Només hi surt l'alumnat propi del grup.
+Fes clic a la línia del teu grup. La pantalla depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)):
 
-![Llista d'avaluacions agrupada per avaluació](../../assets/teachers/teachers-01-llista-sessions.png)
+- **Oberta:** els teus mòduls d'aquell grup, **un per un**, amb les fletxes **◀ ▶** o la llista de dalt.
+- **Junta i següents:** l'**alumnat del grup un per un**, amb tots els seus mòduls, com el veu el tutor, en **només lectura** (tret que el teu rol pugui editar en aquell estat).
 
-> **Consell:** Escriu una part del nom del grup al quadre de cerca per trobar-lo. La insígnia al costat de cada grup mostra l'estat de la seva avaluació.
+A la barra de dalt hi ha sempre **← Avaluacions**, el grup, en quin estat és l'avaluació i, a partir de la junta, **Obre l'acta**. Cada avaluació té la seva adreça: pots recarregar la pàgina o desar-la als preferits.
+
+![Llista d'avaluacions](../../assets/teachers/teachers-01-llista-sessions.png)
+
+## Missatges de l'avaluació
+
+Al costat de la pantalla (a sota, en una pantalla estreta) hi ha els **missatges de l'avaluació**, on tot l'equip docent pot escriure, per exemple si no pot assistir a la junta. Un missatge no envia correu a tothom: només a qui mencionis amb **@**.
 
 ---
 
@@ -82,7 +88,7 @@ Les notes són nombres enters del **0 al 10**.
 
 ![Edició d'una cel·la de RA a la graella](../../assets/teachers/teachers-03-edicio-cel-la.png)
 
-> **Important:** Els canvis que fas a la graella **no es desen** fins que prems **Aplica els canvis** (vegeu [Aplicar els canvis](#aplicar-els-canvis)).
+> Les notes **es desen soles** (vegeu [Desar les notes](#desar-les-notes)).
 
 Mentre un RA no té nota, la seva casella diu **Pendent**, igual que la d'**Empresa** en els mòduls amb pes d'estada. Les columnes **Centre** i **Final** també diuen **Pendent** mentre la nota no es pot calcular. Per escriure-la, fes-ho com sempre; si l'esborres, torna a quedar pendent.
 
@@ -152,7 +158,7 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 | **Total d'alumnes** | Tots els alumnes de la graella. |
 
 - Compta tot el que es veu a la graella, també les notes orientatives i les notes dels RA ja superats en avaluacions anteriors.
-- Les columnes de RA i **Empresa** es recalculen mentre escrius. **Centre** i **Final** es veuen en gris fins que prems **Aplica els canvis**.
+- Les columnes de RA i **Empresa** es recalculen mentre escrius. **Centre** i **Final** es veuen en gris fins que es desa, al cap d'un moment.
 - Si el mòdul té part d'empresa, **Final** no té dades fins que s'informa aquella nota. Si no en té, la columna **Empresa** queda sense recompte.
 - A la segona convocatòria, el total són els alumnes que s'hi presenten.
 
@@ -174,15 +180,14 @@ A la imatge, **(1)** és la casella **Orientativa** d'un RA i **(2)** l'ajuda.
 
 ---
 
-## Aplicar els canvis
+## Desar les notes
 
-La graella treballa amb un **esborrany local**: tot el que escrius, enganxes o esborres es guarda temporalment i no s'envia al sistema fins que prems el botó **Aplica els canvis**.
+No hi ha cap botó per desar: la graella **desa sola** al cap d'un moment de l'últim canvi i en sortir (a un altre mòdul, al llistat o a un altre menú). Mentre desa pots continuar escrivint.
 
-- Mentre hi hagi canvis pendents, les columnes calculades (Centre, Final) es mostren en **gris** fins que apliques.
-- Quan prems **Aplica els canvis**, es desa tot de cop i el sistema recalcula les notes del mòdul.
-- Si intentes **sortir de la vista o passar a una altra sessió** amb les fletxes de dalt **sense aplicar**, el sistema t'avisa perquè no perdis la feina: **Queda't** et deixa a la sessió amb els canvis, **Surt i descarta** els perd.
-
-![Botó Aplica els canvis amb canvis pendents](../../assets/teachers/teachers-06-aplicar-canvis.png)
+- A dalt de la graella es veu l'estat: **Canvis pendents…**, **Desant…** o **Desat**. Mentre hi ha canvis pendents, **Centre** i **Final** es veuen en gris.
+- Si no es pot desar, surt **No desat** amb **Torna-ho a provar**.
+- Si una altra persona ha canviat alguna d'aquelles notes mentre les tenies obertes, tries **Sobreescriu amb les meves** o **Cancel·la**.
+- En escriure en una cel·la, **Esc** descarta el que estàs escrivint.
 
 ---
 
@@ -199,7 +204,7 @@ Cada avaluació de cada matèria necessita, a més de les notes, la seva **anàl
 
 Per a l'anàlisi dels resultats tens les xifres al [resum d'aprovats i suspesos](#resum-daprovats-i-suspesos).
 
-Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n'has escrit i quines falten; **Escriu-la ara** et porta als camps. Cada cop que apliques notes amb l'anàlisi pendent s'obre una finestra per escriure-la (pots triar **Més tard**), i tens la tasca al teu resum diari fins que la completes. Les notes es desen igualment.
+Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n'has escrit i quines falten; **Escriu-la ara** et porta als camps. En deixar un mòdul amb l'anàlisi pendent després d'haver-hi posat notes, s'obre una finestra per escriure-la per escriure-la (pots triar **Més tard**), i tens la tasca al teu resum diari fins que la completes. Les notes es desen igualment.
 
 L'escrivim mentre l'avaluació no estigui finalitzada. Sense ella el grup no passa a la junta (llevat que el cap d'estudis ho forci), el tutor no pot enviar l'acta a aprovar i l'avaluació no es pot finalitzar.
 

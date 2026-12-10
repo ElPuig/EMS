@@ -77,9 +77,9 @@ class TestGradeImportWizard(TransactionCase):
                 'student_id': cls.student.id, 'group_id': cls.group.id, 'subject_id': subject.id,
             })
 
-    def _session(self, subject, round="1"):
+    def _session(self, subject, grade_round="1"):
         session = self.env['ems.grade_subject'].create({
-            'group_id': self.group.id, 'subject_id': subject.id, 'round': round,
+            'group_id': self.group.id, 'subject_id': subject.id, 'round': grade_round,
             'teacher_id': self.teacher_employee.id,
         })
         session.fill_students()
@@ -112,8 +112,8 @@ class TestGradeImportWizard(TransactionCase):
         wb.save(buf)
         return base64.b64encode(buf.getvalue())
 
-    def _run(self, file_b64, round="1", **extra):
-        vals = {'round': round, 'file': file_b64, 'file_name': 'x.xlsx'}
+    def _run(self, file_b64, grade_round="1", **extra):
+        vals = {'round': grade_round, 'file': file_b64, 'file_name': 'x.xlsx'}
         vals.update(extra)
         wizard = self.env['ems.grade_import_wizard'].create(vals)
         wizard.action_import()
@@ -198,10 +198,10 @@ class TestGradeImportWizard(TransactionCase):
 
     def test_locked_outcome_overwritten_releases_lock_without_touching_past(self):
         # Pass o1 in round 1, then it is locked in round 2.
-        s1 = self._session(self.subj_no_em, round="1")
+        s1 = self._session(self.subj_no_em, grade_round="1")
         r1_line = s1.grade_outcome_line_ids.filtered(lambda l: l.outcome_id == self.o1)
         r1_line.write({'score': 8, 'is_scored': True})
-        s2 = self._session(self.subj_no_em, round="2")
+        s2 = self._session(self.subj_no_em, grade_round="2")
         locked = s2.grade_outcome_line_ids.filtered(lambda l: l.outcome_id == self.o1)
         self.assertTrue(locked.is_locked)
         # Manual edit is still blocked.
@@ -209,7 +209,7 @@ class TestGradeImportWizard(TransactionCase):
             locked.write({'score': 3, 'is_scored': True})
         # The import overwrites the round-2 line and releases its lock, WITHOUT altering round 1.
         file = self._flat_xlsx([('9990001', 'GI01', 'GI01_01RA', 'RA', '01', 4)])
-        self._run(file, round="2")
+        self._run(file, grade_round="2")
         self.assertEqual(locked.score, 4)
         self.assertTrue(locked.is_lock_released)
         # Round 1 is untouched: its history is preserved.
@@ -388,7 +388,7 @@ class TestGradeImportWizard(TransactionCase):
         self.assertEqual(self._enrollment_count(student, subj_opt2), 0)
         self.assertIn('optional subjects', wizard.result_html)
 
-    def _other_group_session(self, subject, acronym='B', round="1"):
+    def _other_group_session(self, subject, acronym='B', grade_round="1"):
         """A session of 'subject' in another group, with the student enrolled there.
 
         Models both real cases: a split group, and a repeater taking a lower-year module with
@@ -401,7 +401,7 @@ class TestGradeImportWizard(TransactionCase):
             'student_id': self.student.id, 'group_id': other.id, 'subject_id': subject.id,
         })
         session = self.env['ems.grade_subject'].create({
-            'group_id': other.id, 'subject_id': subject.id, 'round': round,
+            'group_id': other.id, 'subject_id': subject.id, 'round': grade_round,
             'teacher_id': self.teacher_employee.id,
         })
         session.fill_students()

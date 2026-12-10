@@ -179,21 +179,27 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         line.invalidate_recordset(['can_edit'])
         self.assertFalse(line.with_user(self.tutor_user).can_edit, "The copy is frozen once sent")
 
-    def test_the_tutor_cannot_send_it_while_missing(self):
+    def _admin(self):
+        return create_role_user(self, 'academic_admin', 'analysis_minute_admin', name='Analysis Minute Admin')
+
+    def test_it_is_not_sent_by_hand_while_missing(self):
+        """Issue #958: the evaluation sends a board's minute; by hand only the administrator, and
+        still not without every analysis."""
         self.minute.state = 'meeting'
-        minute = self._minute(self.tutor_user)
-        self.assertFalse(minute.can_force_analysis)
+        for user in (self.tutor_user, self.hos_user):
+            for method in ('action_open_submit_dialog', 'action_submit', 'action_submit_without_analysis'):
+                with self.assertRaisesRegex(UserError, 'advancing the evaluation'):
+                    getattr(self._minute(user), method)()
+        admin = self._minute(self._admin())
         for method in ('action_open_submit_dialog', 'action_submit'):
             with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
-                getattr(minute, method)()
-        with self.assertRaises(AccessError):
-            minute.action_submit_without_analysis()
+                getattr(admin, method)()
         self.session.write(TEXTS)
-        minute.action_open_submit_dialog()
+        admin.action_open_submit_dialog()
 
-    def test_the_head_of_studies_can_send_it_anyway(self):
+    def test_the_administrator_can_send_it_anyway(self):
         self.minute.state = 'meeting'
-        minute = self._minute(self.hos_user)
+        minute = self._minute(self._admin())
         self.assertTrue(minute.can_force_analysis)
         minute.action_submit_without_analysis()
         self.assertEqual(self.minute.state, 'to_approve')

@@ -1,12 +1,10 @@
 /** @odoo-module **/
 
 import { Component, useState, useRef, onWillStart, onMounted, onPatched, onWillUnmount } from "@odoo/owl";
-import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import {
     compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
@@ -20,18 +18,16 @@ import { editKeyMove } from "./grade_matrix_edit";
 const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropout"];
 
 
-// Client action for the tutor's evaluation view: it aggregates the editable (open/board) grade sessions
-// of the tutor's students (issue #878: the students the tutor follows, in whichever group each subject
-// is) and shows, one STUDENT at a time, a grid with one row per
-// enrolled subject and the learning-outcome scores laid out positionally (RA 1..N, N = the largest RA
-// count among the student's subjects; cells a subject does not have are disabled), plus the same subject
-// columns as the per-subject view (External / Override Internal / Internal / Final / Notes). Editing goes
-// to a LOCAL BUFFER; "Apply changes" writes it to the records via the ORM and the model recomputes
+// The students' view of an evaluation (grade_evaluation): one STUDENT at a time, a grid with one row
+// per subject they take (issue #878: in whichever group each one is) and the learning-outcome scores
+// laid out positionally (RA 1..N, N = the largest RA count among the student's subjects; cells a subject
+// does not have are disabled), plus the same subject columns as the per-subject grid. Editing goes to a
+// LOCAL BUFFER, saved on its own (grade_autosave.js) through apply_grade_changes; the model recomputes
 // everything (the single source of truth). Single-cell editing only (no block paste): navigate with the
 // arrows / Enter / Tab, edit in place, clear with Delete. Once the evaluation is in the board, the
 // student's line of the board minute (issue #898: the outcomes summary, whether they have a job, the
-// decision, whether they drop out and the two comments) is edited below the grid, buffered and
-// applied with the grades.
+// decision, whether they drop out and the two comments) is edited below the grid and saved with the
+// grades.
 export class GradeTutorMatrix extends Component {
     static template = "ems.GradeTutorMatrix";
     static components = { Dropdown };

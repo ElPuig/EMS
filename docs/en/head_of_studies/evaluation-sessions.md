@@ -29,7 +29,7 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 - **Create grade sessions**
 - **Modify evaluation**
 
-The sessions themselves are in **Planning and Grading → Grades → Evaluation**.
+Evaluations are under **Planning and Grading → Grades → Evaluation**: one line per group and round, with filters by state and the **Ready for the board** column (hover over a **No** to see which subjects to check: the 1st and 2nd need the analysis and a grade of that round; the 3rd, every outcome; the second sitting, only the analysis).
 
 ---
 
@@ -124,7 +124,7 @@ The analyses of past evaluations are kept at the end of the course, under **Grad
 
 ## Publishing the grades
 
-Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them student by student (**Evaluation**, the group's line), with **Apply changes**. The grades of a student of another group are corrected on their own group's line. In this state, and only for the teachers below you, there is also the **Override Internal** column, to set the internal grade by hand in an exceptional case.
+Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them student by student (**Evaluation**, the group's line). The grades of a student of another group are corrected on their own group's line. In this state, and only for the teachers below you, there is also the **Override Internal** column, to set the internal grade by hand in an exceptional case.
 
 When the target state is **Published**:
 

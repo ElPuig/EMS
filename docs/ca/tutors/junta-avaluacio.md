@@ -17,7 +17,7 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 5. [Revisar i ajustar les qualificacions](#revisar-i-ajustar-les-qualificacions)
 6. [RA bloquejats i notes orientatives](#ra-bloquejats-i-notes-orientatives)
 7. [Dades per a l'acta de la junta d'avaluació](#dades-per-a-lacta-de-la-junta-davaluació)
-8. [Aplicar els canvis](#aplicar-els-canvis)
+8. [Desar els canvis](#desar-els-canvis)
 9. [Els passos de la junta](#els-passos-de-la-junta)
 10. [Com es calcula la nota](#com-es-calcula-la-nota)
 
@@ -29,7 +29,7 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 
 ![Menú Planificació i qualificació amb l'opció Avaluació](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> El llistat té **una línia per avaluació de cada grup**, agrupades per avaluació. Obre la línia del teu grup: mentre l'avaluació és **oberta** hi tens aquesta vista alumne a alumne, i a partir de la **junta** tot el professorat del grup veu la mateixa vista (només de lectura si el seu rol no hi pot editar en aquell estat). Mentre és oberta, la pestanya **Per assignatura** hi afegeix les graelles de les teves matèries. La vista mostra **l'alumnat propi del grup** (el que té de tutoria), amb tots els mòduls que cursa. Un alumne d'un altre grup que fa algun dels seus mòduls es tracta a la junta del seu grup. Un mòdul que un alumne cursa amb un altre grup que ja l'ha tancat continua a la vista, amb un cadenat, només de lectura.
+> El llistat té **una línia per grup i avaluació**. Obre la línia del teu grup: mentre l'avaluació és **oberta** tens aquesta vista alumne a alumne (i la pestanya **Per assignatura** amb les graelles dels teus mòduls); a partir de la **junta**, només aquesta vista, que la resta del professorat del grup també veu, en lectura. Hi surt **l'alumnat propi del grup** (el de tutoria), amb tots els mòduls que cursa; qui és d'un altre grup i hi fa algun mòdul es tracta a la junta del seu. Un mòdul que un alumne cursa amb un grup que ja l'ha tancat es veu amb un cadenat, només de lectura.
 
 ---
 
@@ -43,13 +43,13 @@ La vista mostra **un alumne cada vegada** (foto i nom a la part superior) amb **
 - **Centre**, **Final** i **Comentaris:** les columnes de resum de la nota del mòdul, igual que a la vista de professors (vegeu [Com es calcula la nota](#com-es-calcula-la-nota)).
 - **Comentaris:** el comentari de cada professor sobre l'alumne en aquella assignatura. Ocupa fins a la dreta de la vista; si el text és llarg, la lletra es fa més petita perquè hi càpiga, i en passar-hi el ratolí per sobre es mostra sencer. Fes-hi clic per editar-lo.
 
-Si la finestra és petita, la vista es desplaça sencera cap avall (la barra amb **Aplica els canvis** es queda sempre a dalt).
+Si la finestra és petita, la vista es desplaça sencera cap avall.
 
 ![Vista d'un alumne amb totes les seves assignatures](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
 A la imatge:
 
-- **(1)** El grup i l'avaluació actual (per exemple, *2a*), a dalt a la dreta.
+- **(1)** El grup i l'avaluació, a la barra de dalt.
 - **(2)** **Selector d'alumne**: desplegable per triar directament un alumne del grup (al costat, el comptador *1 / 19* indica en quin ets i quants n'hi ha).
 - **(3)** **Fletxa** per passar a l'alumne següent.
 
@@ -114,40 +114,36 @@ Quan l'avaluació arriba a la **Junta d'avaluació**, sota les assignatures de l
 - **(3)** **Comentaris de l'equip docent**: interns, queden a l'acta de la junta; l'alumne i la família no els veuen mai.
 - **(4)** **Comentari del tutor per a la família**: es mostra a l'alumne i a la família al portal i al PDF de notes quan es publiquen les notes de l'avaluació.
 
-Aquestes dades es desen juntament amb les notes en prémer **Aplica els canvis** o en passar a un altre alumne o sortir de l'avaluació. Si algú les ha canviat a l'acta mentre les tenies obertes, se t'avisa igual que amb les notes.
+Aquestes dades es desen soles, com les notes. Si algú les ha canviat a l'acta mentre les tenies obertes, se t'avisa igual que amb les notes.
 
 > Les pots editar mentre l'acta no estigui aprovada. Si l'acta ja està aprovada, el bloc es mostra només per llegir. Abans que l'avaluació arribi a la junta, en lloc del bloc veus l'avís **«Les dades de la junta de l'alumne (resum de RA, feina, decisió i comentaris) es podran omplir aquí quan l'avaluació arribi a la junta.»**
 
 ---
 
-## Aplicar els canvis
+## Desar els canvis
 
-Els canvis es guarden en un **esborrany local** i no es desen fins que prems **Aplica els canvis** **(2)** o passes a un altre alumne o surts de l'avaluació.
+No hi ha cap botó per desar: les notes, els comentaris i les dades de l'acta **es desen sols** al cap d'un moment i en canviar d'alumne, de vista o en sortir. A la barra de dalt es veu **Desant…** o **Desat**; si no es pot desar, **No desat** amb **Torna-ho a provar**. Si una altra persona ha canviat alguna d'aquelles notes mentre les tenies obertes, tries **Sobreescriu amb les meves** o **Cancel·la**.
 
-- Mentre hi hagi canvis pendents apareix l'avís **«Canvis pendents: les notes es recalcularan en aplicar.»** i les columnes calculades (Centre, Final) es mostren en **gris**.
-- En prémer **Aplica els canvis**, es desa tot de cop i el sistema recalcula les notes del mòdul.
-- En passar a un altre alumne (amb les fletxes o amb la llista) o en sortir de l'avaluació (tornar al llistat, una altra pestanya o un altre menú), primer s'aplica el que tinguis pendent, igual que si haguessis premut **Aplica els canvis**.
-- Si una altra persona ha canviat alguna d'aquelles notes mentre les tenies obertes, no es desa res fins que triïs **Sobreescriu amb les meves** o **Cancel·la**.
-- Si tanques o recarregues la pestanya del navegador amb canvis pendents, primer surt un avís perquè no perdis la feina.
+Per marcar un resultat d'aprenentatge com a **orientatiu** (per a tot el grup), prem **✱** al costat del nom de l'assignatura.
 
 ---
 
 ## Els passos de la junta
 
-Quan el grup té l'acta de la junta, a dalt de la vista hi ha els passos de la sessió.
+Quan el grup té l'acta de la junta, la barra de dalt té els passos de la sessió, iguals en les dues vistes.
 
-![Els passos de la junta a la vista de tutors](../../assets/tutors/JuntaAvaluacio-tutors-05.png)
+![Els passos de la junta](../../assets/tutors/JuntaAvaluacio-tutors-05.png)
 
-1. **Inicia la sessió**: la junta comença en aquell moment i l'acta s'obre per escriure-hi. Abans d'iniciar-la ja pots anar preparant les dades de cada alumne.
-2. **Per estudiant**: la vista de sempre, alumne per alumne. Cada alumne que es mostra amb la sessió iniciada queda **vist** (porta una marca al desplegable i compta a **Alumnes vistos**).
-3. **Tot el grup**: la part de l'acta que és del grup (assistència, acords, dificultats, dades estadístiques, anàlisis de l'avaluació i annexos), sense sortir de la junta. Els canvis pendents es desen en canviar d'un mode a l'altre.
-4. **Finalitza la sessió**: l'avaluació passa a **A punt per publicar** i l'esborrany de l'acta s'envia per correu a tothom qui estava convocat. A partir d'aquí ja no pots canviar notes ni el comentari per a les famílies.
+1. **Inicia la sessió**: la junta comença en aquell moment i l'acta s'obre per escriure-hi. Abans pots anar preparant les dades de cada alumne.
+2. **Per estudiant**: alumne per alumne. Cada alumne que es mostra amb la sessió iniciada queda **vist** (compta a **Alumnes vistos**).
+3. **Tot el grup**: la part de l'acta que és del grup (assistència, acords, dificultats, dades estadístiques, anàlisis i annexos), a la mateixa pantalla. Els canvis es desen en canviar de vista.
+4. **Finalitza la sessió**: l'avaluació passa a **A punt per publicar** i l'esborrany de l'acta s'envia a tothom qui estava convocat. A partir d'aquí ja no pots canviar notes ni el comentari per a les famílies.
 
 ![El mode «Tot el grup»](../../assets/tutors/JuntaAvaluacio-tutors-06.png)
 
-No es pot finalitzar la sessió si queda algun alumne sense veure o falta alguna anàlisi de l'avaluació: EMS et diu quins. Si cal tancar-la igualment, ho fa el cap d'estudis des de **Modificar l'avaluació**.
+No es pot finalitzar si queda algun alumne sense veure o falta alguna anàlisi: EMS et diu quins. Si cal tancar-la igualment, ho fa el cap d'estudis des de **Modificar l'avaluació**.
 
-A la 3a avaluació i a la segona convocatòria, sota les dades de cada alumne hi ha també **Actualitza els RA a partir de les notes** (torna a llegir les notes de tot el grup i torna a proposar les decisions) i **Genera la proposta de matrícula** o **Obre la proposta de matrícula** (vegeu [La proposta de matrícula](board-minute.md#la-proposta-de-matrícula)).
+A la 3a avaluació i a la segona convocatòria, sota les dades de cada alumne hi ha també **Actualitza els RA a partir de les notes** i **Genera la proposta de matrícula** o **Obre la proposta de matrícula** (vegeu [La proposta de matrícula](board-minute.md#la-proposta-de-matrícula)).
 
 ![Els botons de la 3a avaluació](../../assets/tutors/JuntaAvaluacio-tutors-07.png)
 

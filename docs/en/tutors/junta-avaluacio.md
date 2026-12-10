@@ -17,7 +17,7 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 5. [Reviewing and adjusting the grades](#reviewing-and-adjusting-the-grades)
 6. [Locked outcomes and orientative grades](#locked-outcomes-and-orientative-grades)
 7. [Data for the evaluation board minute](#data-for-the-evaluation-board-minute)
-8. [Applying the changes](#applying-the-changes)
+8. [Saving the changes](#saving-the-changes)
 9. [The steps of the board](#the-steps-of-the-board)
 10. [How the grade is computed](#how-the-grade-is-computed)
 
@@ -29,7 +29,7 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 
 ![Planning and Grading menu with the Evaluation option](../../assets/tutors/JuntaAvaluacio-tutors-01.png)
 
-> The list has **one line per evaluation of each group**, grouped by round. Open your group's line: while the evaluation is **open** you get this student-by-student view, and from the **board** stage on everybody who teaches the group sees the same view (read only unless their role may edit in that state). While it is open, the **By subject** tab adds the grids of your own subjects. The view shows **the group's own students** (the ones it tutors), with every module they take. A student of another group who attends one of its modules is discussed at their own group's board. A module a student takes with another group that has already closed it stays in sight, with a padlock, read only.
+> The list has **one line per group and round**. Open your group's line: while the evaluation is **open** you get this student-by-student view (and the **By subject** tab with the grids of your own subjects); from the **board** on, only this view, which the group's other teachers also see, read only. It shows **the group's own students** (the ones it tutors), with every subject they take; whoever belongs to another group and attends one of its subjects is discussed at their own board. A subject a student takes with a group that has already closed it shows a padlock, read only.
 
 ---
 
@@ -43,13 +43,13 @@ The view shows **one student at a time** (photo and name at the top) with **all 
 - **Int.**, **Final** and **Comments:** the subject-grade summary columns, the same as in the teachers' view (see [How the grade is computed](#how-the-grade-is-computed)). Hover over the abbreviated headers to see their full name (*Internal*).
 - **Comments:** each teacher's comment on the student in that subject. It reaches the right edge of the view; when the text is long, the font gets smaller so it fits, and hovering over it shows it in full. Click it to edit it.
 
-If the window is small, the whole view scrolls down (the bar with **Apply changes** always stays at the top).
+If the window is small, the whole view scrolls down.
 
 ![View of one student with all their subjects](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
 In the image:
 
-- **(1)** The group and the current round (for example, *2a*), shown at the top right.
+- **(1)** The group and the round, in the bar at the top.
 - **(2)** **Student selector**: a dropdown to jump directly to a student in the group (next to it, the *1 / 19* counter shows which one you are on and how many there are).
 - **(3)** **Arrow** to move to the next student.
 
@@ -114,42 +114,38 @@ When the evaluation reaches the **Evaluation board**, the **Data for the evaluat
 - **(3)** **Teaching team's comments**: internal, they stay in the board minute; the student and the family never see them.
 - **(4)** **Tutor's comment for the family**: shown to the student and the family in the portal and in the grades PDF when the round's grades are published.
 
-These data are saved together with the grades when you press **Apply changes** or move to another student or leave the evaluation. If somebody changed them in the minute while you had them open, you are warned the same way as with the grades.
+These data save on their own, like the grades. If somebody changed them in the minute while you had them open, you are warned as with the grades.
 
 > You can edit them while the minute is not approved. Once the minute is approved, the block is read-only. Before the evaluation reaches the board, instead of the block you see the notice **"The student's board data (outcomes summary, job, decision and comments) can be filled in here once the evaluation reaches the board."**
 
 ---
 
-## Applying the changes
+## Saving the changes
 
-The changes are stored in a **local draft** and are not saved until you press **Apply changes** **(2)** or move to another student or leave the evaluation.
+There is no save button: the grades, the comments and the minute's data **save on their own** after a moment and when you change student or view or leave. The bar at the top shows **Saving…** or **Saved**; if it cannot save, **Not saved** with **Retry**. If somebody else changed any of those grades while you had them open, you choose **Overwrite with mine** or **Cancel**.
 
-- While there are pending changes, the notice **"Pending changes — the grades will be recalculated on apply."** appears and the computed columns (Int., Final) are shown in **grey**.
-- When you press **Apply changes**, everything is saved at once and the system recomputes the subject grades.
-- When you move to another student (with the arrows or the list) or leave the evaluation (back to the list, another tab or another menu), whatever is pending is applied first, just as if you had pressed **Apply changes**.
-- If somebody else changed any of those grades while you had them open, nothing is saved until you choose **Overwrite with mine** or **Cancel**.
-- Closing or reloading the browser tab with changes pending shows a warning first, so you do not lose your work.
+To mark a learning outcome as **orientative** (for the whole group), press **✱** next to the subject's name.
 
 ---
 
 ## The steps of the board
 
-Once the group has its board minute, the top of the view shows the steps of the session.
+Once the group has its board minute, the bar at the top has the steps of the session, the same in both views.
 
-![The steps of the board in the tutors' view](../../assets/tutors/JuntaAvaluacio-tutors-05.png)
+![The steps of the board](../../assets/tutors/JuntaAvaluacio-tutors-05.png)
 
-1. **Start the session**: the board starts at that moment and the minute opens for writing. Before starting it you can already prepare each student's data.
-2. **By student**: the usual view, one student at a time. Each student shown once the session has started counts as **seen** (marked in the drop-down and counted in **Students seen**).
-3. **Whole group**: the part of the minute that is about the group (attendance, agreements, difficulties, statistics, evaluation analyses and annexes), without leaving the board. Pending changes are saved when you switch modes.
-4. **Finish the session**: the evaluation moves to **Ready to publish** and the draft of the minute is emailed to everybody convened. From then on you can no longer change grades or the comment for the family.
+1. **Start the session**: the board starts now and the minute opens for writing. You can prepare each student's data before.
+2. **By student**: one student at a time. Each student shown while the session is started counts as **seen** (**Students seen**).
+3. **Whole group**: the part of the minute about the group (attendance, agreements, difficulties, statistics, analyses and annexes), on the same screen. Changes are saved when you switch views.
+4. **Finish the session**: the evaluation moves to **Ready to publish** and the draft of the minute is emailed to everybody convened. From then on you can no longer change grades or the comment for the families.
 
 ![The "Whole group" mode](../../assets/tutors/JuntaAvaluacio-tutors-06.png)
 
-The session cannot be finished while a student has not been seen or an evaluation analysis is missing: EMS tells you which. If it has to be closed anyway, the Head of Studies does it from **Modify evaluation**.
+The session cannot be finished while a student has not been seen or an analysis is missing: EMS says which. If it must be closed anyway, the Head of Studies does it from **Modify evaluation**.
 
-In the 3rd evaluation and the second sitting, under each student's data you also have **Update the outcomes from the grades** (reads the whole group's grades again and proposes the decisions again) and **Generate the enrollment proposal** or **Open the enrollment proposal** (see [The enrollment proposal](board-minute.md#the-enrollment-proposal)).
+In the 3rd evaluation and the second sitting, under each student's data you also have **Update the outcomes from the grades** and **Generate the enrollment proposal** or **Open the enrollment proposal** (see [The enrollment proposal](board-minute.md#the-enrollment-proposal)).
 
-![The buttons of the 3rd evaluation](../../assets/tutors/JuntaAvaluacio-tutors-07.png)
+![The 3rd evaluation's buttons](../../assets/tutors/JuntaAvaluacio-tutors-07.png)
 
 ---
 

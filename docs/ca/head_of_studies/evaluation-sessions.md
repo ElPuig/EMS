@@ -29,7 +29,7 @@ Aquesta guia explica com el cap d'estudis (i el cap d'estudis adjunt) gestiona c
 - **Crea sessions d'avaluació**
 - **Modificar l'avaluació**
 
-Les sessions són a **Planificació i qualificació → Qualificacions → Avaluació**.
+Les avaluacions són a **Planificació i qualificació → Qualificacions → Avaluació**: una línia per grup i avaluació, amb filtres per estat i la columna **Llesta per passar a junta** (en passar el ratolí per un **No** es veu quines assignatures cal revisar: a la 1a i la 2a cal l'anàlisi i alguna nota d'aquella avaluació; a la 3a, tots els RA; a la segona convocatòria, només l'anàlisi).
 
 ---
 
@@ -124,7 +124,7 @@ Les anàlisis de les avaluacions passades es conserven en acabar el curs i es co
 
 ## Publicar les notes
 
-Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes alumne per alumne (**Avaluació**, línia del grup), amb **Aplica els canvis**. Les notes d'un alumne d'un altre grup es corregeixen a la línia del seu grup. En aquest estat, i només per als professors que depenen de tu, hi ha també la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
+Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes alumne per alumne (**Avaluació**, línia del grup). Les notes d'un alumne d'un altre grup es corregeixen a la línia del seu grup. En aquest estat, i només per als professors que depenen de tu, hi ha també la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
 
 Quan l'estat destí és **Publicada**:
 

@@ -5,9 +5,7 @@ from collections import defaultdict
 from odoo import api, fields, models, _
 
 from ..shared import base
-from .grade_subject import grade_round_selection, grade_state_selection
-
-STATE_ORDER = [state for state, _label in grade_state_selection]
+from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
 
 
 class EmsGradeEvaluation(models.Model):
@@ -171,7 +169,14 @@ class EmsGradeEvaluation(models.Model):
                 by_state[state] |= existing[key]
         for state, evaluations in by_state.items():
             evaluations.write({"state": state})
-        self.sudo().browse([evaluation.id for key, evaluation in existing.items() if key not in state_of]).unlink()
+        # Out of `existing` too: nothing below may be linked to them.
+        obsolete = self.sudo().browse([existing.pop(key).id for key in list(existing) if key not in state_of])
+        if obsolete:
+            # A link set earlier in this same request is still to be written: written first, so that
+            # the database empties it with the rest instead of writing it after the record is gone.
+            self.env["ems.grade_subject"].flush_model(["evaluation_id"])
+            self.env["ems.minute"].flush_model(["evaluation_id"])
+            obsolete.unlink()
         unlinked = defaultdict(lambda: Subject)
         for subject in subjects:
             evaluation = existing[(subject.group_id.id, subject.round)]

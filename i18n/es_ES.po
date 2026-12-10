@@ -1742,8 +1742,7 @@ msgid "Apply"
 msgstr "Aplicar"
 
 #. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
 msgid "Apply changes"
 msgstr "Aplicar cambios"
 
@@ -1751,12 +1750,6 @@ msgstr "Aplicar cambios"
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_authorization_template_form
 msgid "Apply to Pre-Enrollments"
 msgstr "Aplicar a prematrículas"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
-msgid "Applying changes…"
-msgstr "Aplicando cambios…"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_student_document_form model_terms:ir.ui.view,arch_db:ems.view_student_document_list
@@ -6662,8 +6655,6 @@ msgstr "Resultado del aprendizaje: lo que el estudiante debe aprender."
 
 #. module: ems
 #. odoo-javascript
-#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
-#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 #: code:addons/ems/static/src/js/backend/grade_autosave.js:0
 msgid "Leave and discard"
 msgstr "Salir y descartar"
@@ -7982,12 +7973,6 @@ msgstr "Centro"
 
 #. module: ems
 #. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
-msgid "Pending changes — the grades will be recalculated on apply."
-msgstr "Cambios pendientes: las notas se recalcularán al aplicar."
-
-#. module: ems
-#. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
 msgid "Override Internal"
 msgstr "Sobrescribir centro"
@@ -8121,12 +8106,6 @@ msgstr "Pendiente"
 #: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard__state__pending_info
 msgid "Pending teachers"
 msgstr "Profesores pendientes"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
-msgid "Pending changes — the computed grades will be recalculated on apply."
-msgstr "Cambios pendientes: las notas calculadas se recalcularán al aplicar."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_document__status__pending
@@ -8988,7 +8967,10 @@ msgstr "Sábado"
 
 #. module: ems
 #. odoo-javascript
-#: model_terms:ir.ui.view,arch_db:ems.view_contact_relation_wizard_form code:addons/ems/static/src/js/backend/attendance_session_view.js:0 code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0 code:addons/ems/static/src/xml/backend/schedule_grid_readonly_field.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_relation_wizard_form
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+#: code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0
+#: code:addons/ems/static/src/xml/backend/schedule_grid_readonly_field.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_followup_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_document_signatures_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
@@ -8996,7 +8978,6 @@ msgstr "Sábado"
 #: model_terms:ir.ui.view,arch_db:ems.view_walkout_levels_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
-#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 #: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
 msgid "Save"
 msgstr "Guardar"
@@ -9691,8 +9672,6 @@ msgstr "Estados"
 
 #. module: ems
 #. odoo-javascript
-#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
-#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 #: code:addons/ems/static/src/js/backend/grade_autosave.js:0
 msgid "Stay"
 msgstr "Permanecer"
@@ -10881,11 +10860,9 @@ msgstr "No se pueden actualizar algunos participantes"
 
 #. module: ems
 #. odoo-javascript
-#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
-#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 #: code:addons/ems/static/src/js/backend/grade_autosave.js:0
-msgid "Unapplied grade changes"
-msgstr "Cambios de notas sin aplicar"
+msgid "Unsaved grade changes"
+msgstr "Cambios de notas sin guardar"
 
 #. module: ems
 #: model:res.partner.relation.type,name:ems.relation_type_uncle_aunt
@@ -11723,11 +11700,9 @@ msgstr "Sí, eliminar permanentemente"
 
 #. module: ems
 #. odoo-javascript
-#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
-#: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 #: code:addons/ems/static/src/js/backend/grade_autosave.js:0
-msgid "You have grade changes that have not been applied. If you leave now they will be lost."
-msgstr "Tienes cambios de notas que no se han aplicado. Si sales ahora se perderán."
+msgid "Some grade changes could not be saved. If you leave now they will be lost."
+msgstr "Hay cambios de notas que no se han podido guardar. Si sales ahora, se perderán."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_authorizations_block model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process
@@ -60638,8 +60613,6 @@ msgstr "Evaluado en la junta de %s"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
-#: code:addons/ems/static/src/xml/backend/board_stepper.xml:0
-#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Evaluations"
 msgstr "Evaluaciones"
 

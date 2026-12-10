@@ -17,6 +17,7 @@ grade_round_selection = [("1", "1a"), ("2", "2a"), ("3", "3a"), (SECOND_SITTING,
 # administrator) may still correct anything.
 grade_state_selection = [("open", "Open"), ("board", "Board"), ("ready", "Ready to publish"),
                          ("published", "Published"), ("final", "Finalised")]
+STATE_ORDER = [state for state, _label in grade_state_selection]
 # Fields only the Head of Studies (or an administrator) may change on a session: its place in the
 # evaluation calendar and what teachers may do in it (issue #878).
 MANAGED_FIELDS = {"state", "claim_date_from", "claim_date_to", "allow_provisional"}
@@ -402,11 +403,6 @@ class EmsGradeSubject(models.Model):
                 return True
         return False
 
-    def _ems_ready_for_board(self):
-        """Those of these subjects with nothing left to do before the board (issue #958): the analysis
-        written, and the grades entered."""
-        return self._ems_with_board_grades().filtered(lambda subject: not subject.analysis_pending)
-
     def _ems_with_board_grades(self):
         """Those of these subjects with the grades the board asks for. How many depends on the round:
         in the 1st and 2nd one entered or changed is enough (a student may be missing for good
@@ -592,7 +588,7 @@ class EmsGradeSubject(models.Model):
         """A session moves one step at a time, forwards or backwards (issue #878): open, board,
         ready to publish, published, final. Publishing needs the claims period, which is when students may claim, and
         not an ended one (going back from final does not: it would force the claims open again)."""
-        order = [state for state, _label in grade_state_selection]
+        order = STATE_ORDER
         labels = dict(self._fields["state"]._description_selection(self.env))
         today = self.env["ems.datetime_utils"].get_local_today()
         for session in self:

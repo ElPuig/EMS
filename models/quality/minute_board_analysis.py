@@ -145,8 +145,10 @@ class EmsMinute(models.Model):
 
     def action_submit_without_analysis(self):
         """Send the minute although some analyses are missing: the Head of Studies in the tutor's
-        chain or the administrator, whether or not they write it."""
+        chain or the administrator, whether or not they write it. A current board's minute is sent by
+        its evaluation, so there only the administrator does it by hand (issue #958)."""
         self.ensure_one()
+        self._ems_check_board_flow()
         if not self.can_force_analysis:
             raise AccessError(_("Only the Head of Studies or an administrator can send the minute without every analysis."))
         return self.sudo().with_context(**{SKIP_ANALYSIS: True}).action_submit()

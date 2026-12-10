@@ -7,8 +7,9 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-RUBRIC = [(str(points), str(points)) for points in range(6)]
-GENERAL_CRITERIA = ('motivation', 'maturity', 'difficulties', 'adaptation')
+# Issue #970: 0 no answer, 1 low, 3 medium, 5 high.
+RUBRIC = [('0', '0'), ('1', '1'), ('3', '3'), ('5', '5')]
+GENERAL_CRITERIA = ('motivation', 'maturity', 'difficulties', 'money_management')
 ENGLISH_CRITERIA = ('comprehension', 'fluency', 'accuracy')
 
 
@@ -32,29 +33,34 @@ class EmsErasmusInterview(models.Model):
     interview_date = fields.Datetime(string="Interview date", related='application_id.interview_date', store=True)
     interview_place = fields.Char(string="Interview place", related='application_id.interview_place')
 
+    # Issue #970: the evaluators read the same question aloud in every interview (the view shows
+    # it above each general criterion, and the English conversation's three questions above that
+    # part); the level descriptors are the fields' help, the native "?" tooltip.
     motivation = fields.Selection(string="Motivation", selection=RUBRIC, tracking=True,
-                                  help="0-1: mainly living abroad or leisure, unrelated to the cycle. 2-3: "
-                                       "general training motivation. 4-5: explains what they want to learn, how it "
-                                       "relates to the cycle and their future, and how they expect to grow.")
-    maturity = fields.Selection(string="Maturity, autonomy and money management", selection=RUBRIC, tracking=True,
-                                help="0-1: no idea of living alone abroad or of the expenses. 2-3: a general idea, "
-                                     "with gaps. 4-5: knows how to organise travel, housing, food and the grant.")
+                                  help="1: mainly living abroad or leisure, unrelated to the cycle. 3: general "
+                                       "training motivation. 5: explains what they want to learn, how it relates "
+                                       "to the cycle and their future, and how they expect to grow.")
+    maturity = fields.Selection(string="Maturity and autonomy", selection=RUBRIC, tracking=True,
+                                help="1: would ignore it or leave. 3: would put up with it or complain, without a "
+                                     "plan. 5: would talk to the flatmate calmly, agree on rules and tell the "
+                                     "coordination if it does not improve.")
     difficulties = fields.Selection(string="Handling difficulties", selection=RUBRIC, tracking=True,
-                                    help="0-1: would give up or keep quiet. 2-3: aware of difficulties, vague "
-                                         "answers. 4-5: would talk to the company and the Erasmus coordination, "
-                                         "look for solutions and not give up.")
-    adaptation = fields.Selection(string="Adaptation and communication", selection=RUBRIC, tracking=True,
-                                  help="0-1: very short or unclear answers. 2-3: communicates correctly. 4-5: "
-                                       "clear and confident, open to other cultures and ways of working.")
+                                    help="1: would give up or keep quiet. 3: aware of difficulties, vague answers. "
+                                         "5: would talk to the company and the Erasmus coordination, look for "
+                                         "solutions and not give up.")
+    money_management = fields.Selection(string="Money management", selection=RUBRIC, tracking=True,
+                                        help="1: no idea of costs. 3: a general idea, with gaps. 5: realistic "
+                                             "budget for travel, housing and food, knows how and when the grant "
+                                             "is paid.")
     comprehension = fields.Selection(string="Comprehension", selection=RUBRIC, tracking=True,
-                                     help="0-1: does not understand most questions. 2-3: understands simple "
-                                          "questions. 4-5: understands without difficulty, work questions too.")
+                                     help="1: does not understand most questions. 3: understands simple questions. "
+                                          "5: understands without difficulty, work questions too.")
     fluency = fields.Selection(string="Fluency and interaction", selection=RUBRIC, tracking=True,
-                               help="0-1: single words. 2-3: a simple conversation with pauses and help. 4-5: "
-                                    "fluent, asks and reacts naturally.")
+                               help="1: single words. 3: a simple conversation with pauses and help. 5: fluent, "
+                                    "asks and reacts naturally.")
     accuracy = fields.Selection(string="Accuracy, vocabulary and pronunciation", selection=RUBRIC, tracking=True,
-                                help="0-1: constant errors, hard to understand. 2-3: errors that do not prevent "
-                                     "understanding. 4-5: few errors, varied and professional vocabulary.")
+                                help="1: constant errors, hard to understand. 3: errors that do not prevent "
+                                     "understanding. 5: few errors, varied and professional vocabulary.")
     general_score = fields.Integer(string="General part (max 20)", compute='_compute_scores', store=True)
     english_score = fields.Integer(string="English part (max 15)", compute='_compute_scores', store=True)
 

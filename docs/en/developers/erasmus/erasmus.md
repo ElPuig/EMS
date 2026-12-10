@@ -1523,7 +1523,11 @@ flowchart LR
   (`mail_activity_quick_update`) and each evaluator gets the whole list as an `ems.info_notice` on the
   call (`_ems_notify_evaluators`), in their next daily summary, not one email per interview. The interview
   form shows the fixed questions and keeps annex 4's descriptors in each criterion's "?"; interviews and plan ratings have
-  **Submit and next** (`action_submit_next`).
+  **Submit and next** (`action_submit_next`). The wizard's `deadline_warning` (non-stored) names the
+  applicants whose slot ends after the call's `interview_deadline`: a warning shown above the list,
+  never a block. An interview is submitted only from its `interview_date` on, by anyone, and never
+  without one (`_ems_check_submit_time`, a hook of `ems.erasmus.evaluation.action_submit` that plan
+  ratings leave empty), compared with the centre's clock (`call._ems_now()`); issue #969.
 - **Plan ratings**: `rating_status` (stored) shows an abstention as such.
 - **Direction**: `scores_hidden` (non-stored, `depends_context('uid')`) replaces the zeros of a staff
   application with an explanation while the panel rates (`_ems_panel_pending`, shared with

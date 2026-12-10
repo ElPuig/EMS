@@ -60932,3 +60932,28 @@ msgstr "What tasks would you like to do in a company in your field?"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
 msgid "How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?"
 msgstr "How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__deadline_warning
+msgid "Deadline warning"
+msgstr "Avís del termini"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+msgid "Set the interview date first: an interview is submitted once it has taken place."
+msgstr "Primer cal posar la data de l'entrevista: una entrevista s'envia quan ja s'ha fet."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+#, python-format
+msgid "The interview starts on %s: it can be submitted from then on."
+msgstr "L'entrevista comença el %s: es pot enviar a partir d'aleshores."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+#, python-format
+msgid "These interviews end after the call's interview/evaluation deadline (%(deadline)s), so their evaluators could not submit them: %(names)s. Schedule them earlier or move the deadline."
+msgstr "Aquestes entrevistes acaben després del termini d'entrevistes/avaluació de la convocatòria (%(deadline)s), així que les persones avaluadores no les podrien enviar: %(names)s. Programa-les abans o allarga el termini."

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
@@ -13,7 +14,11 @@ ENGLISH = ('comprehension', 'fluency', 'accuracy')
 
 def score_interview(interview, general, english):
     """Score every general criterion with `general` and every English one with `english`, and
-    submit the interview."""
+    submit the interview. An interview is only submitted once it has started (issue #969): one
+    with no date yet is given one an hour ago."""
+    application = interview.sudo().application_id
+    if not application.interview_date:
+        application.interview_date = fields.Datetime.now() - timedelta(hours=1)
     interview.write({**{name: str(general) for name in GENERAL}, **{name: str(english) for name in ENGLISH}})
     interview.action_submit()
 
@@ -310,6 +315,9 @@ class TestErasmusScore(ErasmusScoringCase):
 class TestErasmusInterview(ErasmusScoringCase):
 
     def _interview(self, application, evaluator):
+        """An interview that took place an hour ago, unless `application` already has a date."""
+        if not application.interview_date:
+            application.interview_date = fields.Datetime.now() - timedelta(hours=1)
         return self.env['ems.erasmus.interview'].create({
             'application_id': application.id, 'evaluator_id': evaluator.id})
 
@@ -348,6 +356,58 @@ class TestErasmusInterview(ErasmusScoringCase):
         interview.write({'comprehension': '0', 'fluency': '3', 'accuracy': '1'})
         interview.action_submit()
         self.assertEqual((interview.general_score, interview.english_score), (12, 4))
+
+    def test_submit_only_from_the_start_of_the_interview(self):
+        """Issue #969: neither the evaluator nor the Erasmus team submits an interview that has not
+        started yet; from its start time on, it can be submitted (the same morning, with Submit and
+        next), not only the day after."""
+        application = self._admitted()
+        start = fields.Datetime.now().replace(microsecond=0) + timedelta(hours=2)
+        application.interview_date = start
+        interview = self._interview(application, self.evaluator_1)
+        interview.with_user(self.evaluator_1).write({name: '3' for name in GENERAL + ENGLISH})
+        Call = type(self.env['ems.erasmus.call'])
+        with patch.object(Call, '_ems_now', return_value=start - timedelta(seconds=1)):
+            for user in (self.evaluator_1, self.erasmus_user):
+                with self.assertRaises(UserError):
+                    interview.with_user(user).action_submit()
+                with self.assertRaises(UserError):
+                    interview.with_user(user).action_submit_next()
+        self.assertEqual(interview.state, 'draft')
+        with patch.object(Call, '_ems_now', return_value=start):
+            interview.with_user(self.evaluator_1).action_submit()
+        self.assertEqual(interview.state, 'submitted')
+
+    def test_submit_needs_the_interview_date(self):
+        """Issue #969: an interview added by hand, with no date, is not submitted."""
+        application = self._admitted()
+        interview = self._interview(application, self.evaluator_1).with_user(self.evaluator_1)
+        application.interview_date = False
+        interview.write({name: '3' for name in GENERAL + ENGLISH})
+        with self.assertRaises(UserError):
+            interview.action_submit()
+        self.assertEqual(interview.state, 'draft')
+
+    def test_schedule_warns_of_slots_after_the_deadline(self):
+        """Issue #969: scheduling warns when a slot ends after the call's interview/evaluation
+        deadline (its evaluators could not score it), without stopping it."""
+        first, second = self._admitted(), self._admitted(self.second)
+        self.call.action_close()
+        start = fields.Datetime.now().replace(microsecond=0) + timedelta(days=3)
+        self.call.interview_deadline = start + timedelta(minutes=30)
+        wizard = self.env['ems.erasmus.interview.schedule'].with_user(self.erasmus_user).with_context(
+            active_id=self.call.id).create({'date_start': start, 'duration': 20, 'place': 'Room 12',
+                                            'evaluator_ids': [(6, 0, self.evaluator_1.ids)]})
+        self.assertEqual(wizard.application_ids, first | second)
+        on_time, late = wizard.application_ids
+        self.assertTrue(wizard.deadline_warning, "The second slot ends at +40 minutes, after the deadline (+30).")
+        self.assertIn(late.partner_id.name, wizard.deadline_warning)
+        self.assertNotIn(on_time.partner_id.name, wizard.deadline_warning)
+        wizard.duration = 15
+        self.assertFalse(wizard.deadline_warning, "Both slots end by the deadline.")
+        wizard.duration = 20
+        wizard.action_confirm()
+        self.assertEqual(late.interview_date, start + timedelta(minutes=20), "A warning, not a block.")
 
     def test_rubric_has_three_levels_and_no_answer(self):
         """Issue #970: 0 (no answer), 1, 3 or 5 per criterion; the maximums stay 20 and 15."""

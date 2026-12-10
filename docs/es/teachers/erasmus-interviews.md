@@ -52,6 +52,8 @@ Puedes escribir tus observaciones en **Notas del evaluador**.
 
 Haz clic en **Acciones > Enviar** cuando tengas todos los criterios puntuados. La tarea queda hecha. **Acciones > Enviar y siguiente** la envía y abre la siguiente entrevista que aún tienes que puntuar.
 
+No puedes enviarla antes de la hora de inicio de la entrevista: hasta entonces, **Enviar** y **Enviar y siguiente** te avisan de que aún no ha empezado. A partir de esa hora ya puedes enviarla, no hace falta esperar al día siguiente: puntúa durante la entrevista, envíala cuando acabe y pasa a la siguiente con **Enviar y siguiente** esa misma mañana. Si la entrevista no tiene fecha, no se puede enviar: avisa al equipo Erasmus.
+
 Hasta el **plazo de entrevistas/evaluación** de la convocatoria puedes **Reabrirla** y cambiarla. Pasado el plazo ya no se puede modificar: si hay un error, avisa al equipo Erasmus.
 
 ---

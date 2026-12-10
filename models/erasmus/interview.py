@@ -80,6 +80,17 @@ class EmsErasmusInterview(models.Model):
     def _ems_activity_summary(self):
         return self.env['ems.base'].ems_elide(_("Score the Erasmus+ interview of %s", self.partner_id.name))
 
+    def _ems_check_submit_time(self):
+        """Issue #969: an interview is submitted once it has started, never before, whoever submits
+        it. Not at the end of its day: the rubric is filled in during the interview and sent when it
+        ends, with Submit and next for the following one the same morning."""
+        call = self.application_id.call_id
+        if not self.interview_date:
+            raise UserError(_("Set the interview date first: an interview is submitted once it has taken place."))
+        if self.interview_date > call._ems_now():
+            raise UserError(_("The interview starts on %s: it can be submitted from then on.",
+                              call._ems_local_format(self.interview_date)))
+
     def action_submit_next(self):
         """Submit and open the next interview this evaluator still has to score."""
         self.ensure_one()
@@ -131,6 +142,7 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
                                      help="Usually two: each one scores every interview of these slots.")
     send_call = fields.Boolean(string="Send the interview calls", default=True,
                                help="Emails each applicant the date and place (at least 24 hours ahead).")
+    deadline_warning = fields.Text(string="Deadline warning", compute='_compute_deadline_warning')
 
     @api.model
     def default_get(self, fields_list):
@@ -148,6 +160,22 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
             wizard.line_ids = [Command.clear()] + [
                 Command.create({'sequence': index, 'application_id': application.id})
                 for index, application in enumerate(applications)]
+
+    @api.depends('call_id.interview_deadline', 'application_ids', 'date_start', 'duration')
+    def _compute_deadline_warning(self):
+        """Issue #969: the applicants whose slot ends after the call's interview/evaluation
+        deadline, since their evaluators could not submit it. A warning, not a block: the team may
+        move the deadline afterwards."""
+        for wizard in self:
+            deadline = wizard.call_id.interview_deadline
+            late = []
+            if deadline and wizard.date_start and wizard.duration > 0:
+                late = [application.partner_id.name for index, application in enumerate(wizard.application_ids)
+                        if wizard.date_start + timedelta(minutes=(index + 1) * wizard.duration) > deadline]
+            wizard.deadline_warning = late and _(
+                "These interviews end after the call's interview/evaluation deadline (%(deadline)s), so their "
+                "evaluators could not submit them: %(names)s. Schedule them earlier or move the deadline.",
+                deadline=wizard.call_id._ems_local_format(deadline), names=", ".join(late)) or False
 
     def action_confirm(self):
         self.ensure_one()

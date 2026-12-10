@@ -223,6 +223,10 @@ class TestErasmusStudentCallEndToEnd(TransactionCase):
         no_show.action_exclude()
         single = self.apps['gs_single'].with_user(self.technician)
         single.single_interview_reason = 'Second evaluator ill'
+        # The interviews take place: none is submitted before it starts (issue #969).
+        for application in self.apps.values():
+            if application.interview_date:
+                application.sudo().interview_date = fields.Datetime.now() - timedelta(hours=1)
         for name, values in {**GM, **GS}.items():
             self._score(self.apps[name], values)
         # gs_corrected declared fewer opportunities and the team accredited it.

@@ -145,6 +145,9 @@
                     <p class="text-muted">
                         EMS gives each applicant, in the order of the list, the next slot from the first interview on, in the same place, and assigns them the evaluators.
                     </p>
+                    <div class="alert alert-warning" role="alert" invisible="not deadline_warning">
+                        <field name="deadline_warning" nolabel="1"/>
+                    </div>
                     <group>
                         <group>
                             <field name="call_id" readonly="1" options="{'no_open': True}"/>

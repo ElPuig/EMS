@@ -592,6 +592,21 @@ class TestGradeSubject(TransactionCase):
         second.grade_outcome_line_ids.filtered(lambda line: not line.is_scored)[0].write({'score': 7, 'is_scored': True})
         self.assertEqual(self._readiness(second), 'yes')
 
+    def test_evaluation_conversation(self):
+        """Issue #958: whoever reads the evaluation writes in it, nobody ends up following it (no
+        email to the team) and its states are noted."""
+        session = self._new_session()
+        evaluation = session.evaluation_id
+        self.teacher_user.email = 'teacher.grade@example.com'
+        message = evaluation.with_user(self.teacher_user).message_post(body='Seen from home', subtype_xmlid='mail.mt_comment')
+        self.assertEqual(message.author_id, self.teacher_user.partner_id)
+        self.assertFalse(evaluation.message_follower_ids)
+        self.assertFalse(message.notification_ids)
+        self.env.cr.precommit.run()  # the evaluation's creation was its own request
+        session.state = 'board'
+        self.env.cr.precommit.run()
+        self.assertIn('state', evaluation.message_ids.tracking_value_ids.field_id.mapped('name'))
+
     def test_evaluations_open_are_seen_by_whoever_has_a_subject(self):
         stranger_user, _stranger = self._make_teacher('test_eval_open', 'Teacher Open')
         self._new_session()

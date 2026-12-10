@@ -17,6 +17,9 @@ class EmsGradeEvaluation(models.Model):
     _name = "ems.grade_evaluation"
     _description = "Evaluation of a group in one round."
     _order = "round, group_id"
+    _inherit = ["mail.thread"]
+    # The conversation of the evaluation (an asynchronous board): whoever reads it may write in it.
+    _mail_post_access = "read"
     _sql_constraints = [
         ("grade_evaluation_is_duped", "UNIQUE(group_id, round)", "This group already has this evaluation."),
     ]
@@ -25,6 +28,7 @@ class EmsGradeEvaluation(models.Model):
     study_id = fields.Many2one(string="Study", comodel_name="ems.study", related="group_id.study_id", store=True)
     round = fields.Selection(string="Round", selection=grade_round_selection, required=True, readonly=True)
     state = fields.Selection(string="State", selection=grade_state_selection, default="open", required=True, readonly=True,
+                             tracking=True,
                              help="The state of the subject furthest behind.")
     grade_subject_ids = fields.One2many(string="Subjects", comodel_name="ems.grade_subject", inverse_name="evaluation_id")
     minute_ids = fields.One2many(string="Board minutes", comodel_name="ems.minute", inverse_name="evaluation_id")
@@ -72,6 +76,11 @@ class EmsGradeEvaluation(models.Model):
         found = self.search([("state", "=", "open")]).filtered(lambda evaluation: evaluation.board_readiness in values)
         return [("id", "in" if operator in ("=", "in") else "not in", found.ids)]
 
+    def message_post(self, **kwargs):
+        # Nobody follows an evaluation: a message reaches only whoever is mentioned in it, so that
+        # writing one does not email the whole teaching team.
+        return super(EmsGradeEvaluation, self.with_context(mail_create_nosubscribe=True)).message_post(**kwargs)
+
     def action_open(self):
         """The evaluation screen (the list's rows open it)."""
         self.ensure_one()
@@ -111,6 +120,7 @@ class EmsGradeEvaluation(models.Model):
         else:
             editable_states = (["open", "board"] if is_tutor else []) + (["ready"] if manages else [])
         return {
+            "evaluation_id": self.search([("group_id", "=", group_id), ("round", "=", grade_round)]).id,
             "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
             "round_label": dict(self._fields["round"]._description_selection(self.env))[grade_round],
             "mode": "subjects" if subjects and state == "open" and not is_tutor else "students",
@@ -145,7 +155,7 @@ class EmsGradeEvaluation(models.Model):
                     for evaluation in self.sudo().search([("round", "in", rounds)])}
         state_of = {key: min(values, key=STATE_ORDER.index) for key, values in states.items()}
         missing = [key for key in state_of if key not in existing]
-        created = self.sudo().create([{"group_id": group_id, "round": grade_round, "state": state_of[(group_id, grade_round)]}
+        created = self.sudo().with_context(mail_create_nolog=True, mail_create_nosubscribe=True).create([{"group_id": group_id, "round": grade_round, "state": state_of[(group_id, grade_round)]}
                                       for group_id, grade_round in missing])
         existing.update(zip(missing, created))
         by_state = defaultdict(lambda: self.sudo())

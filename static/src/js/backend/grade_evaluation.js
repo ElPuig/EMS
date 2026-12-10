@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import { Chatter } from "@mail/chatter/web_portal/chatter";
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -15,7 +16,7 @@ import { GradeTutorMatrix } from "./grade_tutor_matrix";
 // The context is the one the board's steps already pass back and forth: ems_board_group/round/student.
 export class GradeEvaluation extends Component {
     static template = "ems.GradeEvaluation";
-    static components = { BoardStepper, GradeTutorMatrix, View };
+    static components = { BoardStepper, Chatter, GradeTutorMatrix, View };
     static props = { "*": true };
 
     setup() {
@@ -25,7 +26,7 @@ export class GradeEvaluation extends Component {
         this.groupId = context.ems_board_group;
         this.round = context.ems_board_round;
         this.studentId = context.ems_board_student;
-        this.state = useState({ view: null, idx: 0, tab: null, mode: "student", groupViewId: null });
+        this.state = useState({ view: null, idx: 0, tab: null, mode: "student", groupViewId: null, chat: false, messages: 0 });
         // Shared with the students' view: the board's data (and the student on screen) and the state
         // of its automatic save.
         this.board = useState({ minute: false, studentId: this.studentId });
@@ -40,6 +41,7 @@ export class GradeEvaluation extends Component {
         onWillStart(async () => {
             this.state.view = await this.orm.call("ems.grade_evaluation", "get_evaluation_view", [this.groupId, this.round]);
             this.state.tab = this.state.view ? this.state.view.mode : null;
+            await this.countMessages();
         });
     }
 
@@ -156,6 +158,21 @@ export class GradeEvaluation extends Component {
         return crumbs.length > 1
             ? this.action.restore(crumbs[crumbs.length - 2].jsId)
             : this.action.doAction("ems.action_grade_evaluation_list", { clearBreadcrumbs: true });
+    }
+
+    // What people wrote in the evaluation's conversation (the automatic notes aside).
+    async countMessages() {
+        const id = this.state.view?.evaluation_id;
+        this.state.messages = id ? await this.orm.searchCount("mail.message", [
+            ["model", "=", "ems.grade_evaluation"], ["res_id", "=", id], ["message_type", "=", "comment"],
+        ]) : 0;
+    }
+
+    async toggleChat() {
+        this.state.chat = !this.state.chat;
+        if (!this.state.chat) {
+            await this.countMessages();
+        }
     }
 
     onSelect(ev) {

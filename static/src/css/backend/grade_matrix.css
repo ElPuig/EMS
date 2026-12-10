@@ -314,6 +314,26 @@
     border: 0;
 }
 
+.o_grade_evaluation_body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.o_grade_evaluation_content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.o_grade_evaluation_chatter {
+    flex: 0 0 min(430px, 40vw);
+    overflow-y: auto;
+    border-left: 1px solid var(--o-border-color, #dee2e6);
+    background-color: var(--o-view-background-color, #ffffff);
+}
+
 .o_grade_evaluation_end {
     display: flex;
     align-items: center;

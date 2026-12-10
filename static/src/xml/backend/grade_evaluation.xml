@@ -43,31 +43,43 @@
                     <!-- The two forms (a subject's analysis, the group's minute) save on leaving, or here. -->
                     <button t-if="leaveGuard.dirty and (state.tab === 'subjects' or showsGroup)" type="button" class="btn btn-primary o_form_button_save"
                             t-on-click="() => leaveGuard.save()">Save</button>
+                    <button t-if="state.view and state.view.evaluation_id" type="button" class="btn btn-link o_grade_evaluation_messages"
+                            t-att-class="{ active: state.chat }" title="Messages" t-on-click="() => this.toggleChat()">
+                        <i class="fa fa-comments me-1"/>Messages<span t-if="state.messages" class="badge rounded-pill text-bg-primary ms-1" t-esc="state.messages"/>
+                    </button>
                     <button t-if="showsGroup" type="button" class="btn btn-link o_grade_evaluation_minute" t-on-click="() => this.openMinute()">
                         <i class="fa fa-external-link me-1"/>Open the minute
                     </button>
                 </div>
             </div>
-            <t t-if="!state.view">
-                <div class="o_grade_tutor_center o_grade_tutor_empty">
-                    <p>This evaluation has no grades to show.</p>
+            <!-- What is under the bar, and beside it the evaluation's conversation when asked for. -->
+            <div class="o_grade_evaluation_body">
+                <div class="o_grade_evaluation_content">
+                    <t t-if="!state.view">
+                        <div class="o_grade_tutor_center o_grade_tutor_empty">
+                            <p>This evaluation has no grades to show.</p>
+                        </div>
+                    </t>
+                    <t t-elif="showsGroup">
+                        <div class="flex-grow-1 overflow-auto o_grade_evaluation_group">
+                            <View t-props="groupFormProps" t-key="board.minute.id"/>
+                        </div>
+                    </t>
+                    <t t-elif="state.tab === 'students'">
+                        <GradeTutorMatrix groupId="state.view.group_id" groupName="state.view.group_name" round="state.view.round"
+                                          linesDomain="state.view.lines_domain" editableStates="state.view.editable_states" readonly="state.view.readonly" studentId="board.studentId"
+                                          board="board" saveStatus="saveStatus" setApi="(api) => this.setStudentsApi(api)"/>
+                    </t>
+                    <t t-else="">
+                        <div class="flex-grow-1 overflow-auto">
+                            <View t-props="formProps" t-key="current.id"/>
+                        </div>
+                    </t>
                 </div>
-            </t>
-            <t t-elif="showsGroup">
-                <div class="flex-grow-1 overflow-auto o_grade_evaluation_group">
-                    <View t-props="groupFormProps" t-key="board.minute.id"/>
-                </div>
-            </t>
-            <t t-elif="state.tab === 'students'">
-                <GradeTutorMatrix groupId="state.view.group_id" groupName="state.view.group_name" round="state.view.round"
-                                  linesDomain="state.view.lines_domain" editableStates="state.view.editable_states" readonly="state.view.readonly" studentId="board.studentId"
-                                  board="board" saveStatus="saveStatus" setApi="(api) => this.setStudentsApi(api)"/>
-            </t>
-            <t t-else="">
-                <div class="flex-grow-1 overflow-auto">
-                    <View t-props="formProps" t-key="current.id"/>
-                </div>
-            </t>
+                <aside t-if="state.chat" class="o_grade_evaluation_chatter">
+                    <Chatter threadModel="'ems.grade_evaluation'" threadId="state.view.evaluation_id"/>
+                </aside>
+            </div>
         </div>
     </t>
 </templates>

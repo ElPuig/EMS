@@ -244,6 +244,7 @@ class TestMinuteBoard(TransactionCase):
                 patch.object(Minute, '_ems_mail_people', return_value=1) as send:
             minute.sudo()._ems_send_approved()
         self.assertEqual(len(send.call_args.args[2]['changes']), 5)
+        self.assertTrue(minute.evaluation_id.message_ids.filtered(lambda message: 'RA2' in (message.body or '')))
 
     def test_board_lines_follow_the_minute(self):
         minute = self._to_board()

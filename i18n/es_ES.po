@@ -1178,6 +1178,7 @@ msgstr "Acción"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction
 msgid "Action Needed"
 msgstr "Acción necesaria"
 
@@ -1966,6 +1967,7 @@ msgstr "Archivo adjunto"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_attachment_count
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_attachment_count
 msgid "Attachment Count"
 msgstr "Cantidad de adjuntos"
 
@@ -4843,6 +4845,7 @@ msgstr "Hacer un seguimiento"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_follower_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_follower_ids
 msgid "Followers"
 msgstr "Seguidores"
 
@@ -4880,6 +4883,7 @@ msgstr "Seguidores"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_partner_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Seguidores (Compañeros)"
 
@@ -5339,6 +5343,7 @@ msgstr "Tiene tasas"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__has_message
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__has_message
 msgid "Has Message"
 msgstr "Tiene mensaje"
 
@@ -6120,6 +6125,7 @@ msgstr "Es tasa de matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_is_follower
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_is_follower
 msgid "Is Follower"
 msgstr "Es seguidor"
 
@@ -7002,10 +7008,12 @@ msgstr "Mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error
 msgid "Message Delivery error"
 msgstr "Error de entrega del mensaje"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_justification__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__message_ids model:ir.model.fields,field_description:ems.field_ems_base__message_ids model:ir.model.fields,field_description:ems.field_ems_enrollment__message_ids model:ir.model.fields,field_description:ems.field_ems_grade_subject__message_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__message_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__message_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__message_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__message_ids model:ir.model.fields,field_description:ems.field_ems_notice__message_ids model:ir.model.fields,field_description:ems.field_ems_notice_line__message_ids model:ir.model.fields,field_description:ems.field_ems_student_document__message_ids model:ir.model.fields,field_description:ems.field_ems_teaching__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_planning__message_ids
@@ -7039,6 +7047,8 @@ msgstr "Error de entrega del mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_ids
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_ids
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -7607,6 +7617,7 @@ msgstr "Número"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction_counter
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Cantidad de acciones"
 
@@ -7644,6 +7655,7 @@ msgstr "Cantidad de acciones"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error_counter
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error_counter
 msgid "Number of errors"
 msgstr "Cantidad de errores"
 
@@ -8422,6 +8434,7 @@ msgstr "Plantilla de presupuesto"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__rating_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__rating_ids
 msgid "Ratings"
 msgstr "Cualificaciones"
 
@@ -8947,6 +8960,7 @@ msgstr "En ejecución"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_sms_error
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Error de entrega de un SMS"
 
@@ -11117,6 +11131,7 @@ msgstr "Estamos trabajando en esta sección para ofrecerte la mejor experiencia.
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__website_message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__website_message_ids
 msgid "Website Messages"
 msgstr "Mensajes del sitio web"
 
@@ -60764,3 +60779,9 @@ msgstr "análisis"
 #: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "To check:"
 msgstr "Hay que revisar:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_evaluation.py:0
+msgid "Changes made after the draft was sent:"
+msgstr "Cambios hechos después de enviar el borrador:"

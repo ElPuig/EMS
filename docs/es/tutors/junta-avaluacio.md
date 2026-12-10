@@ -86,7 +86,7 @@ La cuadrícula funciona como una hoja de cálculo, igual que la vista de profeso
 
 En la imagen, **(1)** muestra una celda seleccionada para editar.
 
-> **Quién puede editar durante la junta:** cuando la evaluación está en estado **Junta de evaluación**, **solo el tutor** (y la administración) puede modificar las notas; el profesorado solo consulta. Es el momento de revisar y cerrar la calificación de cada alumno asignatura por asignatura. Puedes editar las notas de los alumnos que tutorizas en todas las asignaturas que aparecen, también las que se imparten en otro grupo.
+> **Quién puede editar durante la junta:** cuando la evaluación está en estado **Junta de evaluación**, **solo el tutor** puede modificar las notas (también pueden, si el tutor falta, sus jefes: consulta [Si el tutor falta](#si-el-tutor-falta), y la administración); el profesorado solo consulta. Es el momento de revisar y cerrar la calificación de cada alumno asignatura por asignatura. Puedes editar las notas de los alumnos que tutorizas en todas las asignaturas que aparecen, también las que se imparten en otro grupo.
 
 Al acabar la junta, **Finalizar la sesión** (consulta [Los pasos de la junta](#los-pasos-de-la-junta)) pasa la evaluación a **Lista para publicar**: a partir de ahí ya no puedes cambiar notas, comentarios ni el comentario para las familias. Si hace falta una corrección, pídesela al jefe de estudios.
 
@@ -141,11 +141,17 @@ Cuando el grupo tiene el acta de la junta, la barra de arriba tiene los pasos de
 
 ![El modo «Todo el grupo»](../../assets/tutors/JuntaAvaluacio-tutors-06.png)
 
-No se puede finalizar si queda algún alumno sin ver o falta algún análisis: EMS te dice cuáles. Si hay que cerrarla igualmente, lo hace el jefe de estudios desde **Modificar la evaluación**.
+No se puede finalizar si queda algún alumno sin ver o falta algún análisis: EMS te dice cuáles. Si hay que cerrarla igualmente, lo hace el jefe de estudios: el que está por encima del tutor (o la dirección) desde el mismo botón, que lo advierte y pide confirmación, o cualquiera desde **Modificar la evaluación**.
 
 En la 3ª evaluación y la segunda convocatoria, bajo los datos de cada alumno están también **Actualizar los RA a partir de las notas** y **Generar la propuesta de matrícula** o **Abrir la propuesta de matrícula** (véase [La propuesta de matrícula](board-minute.md#la-propuesta-de-matrícula)).
 
 ![Los botones de la 3ª evaluación](../../assets/tutors/JuntaAvaluacio-tutors-07.png)
+
+---
+
+## Si el tutor falta
+
+La junta la puede llevar cualquiera de quienes están por encima del tutor: su **jefe de departamento** o **jefe de seminario**, su **jefe de estudios** o **jefe de estudios adjunto**, la **dirección** y la administración. No hay que cambiar nada: abren la línea del grupo en **Evaluación** y tienen la misma vista y los mismos botones que el tutor, desde **Iniciar la sesión** hasta **Finalizar la sesión**. Los jefes de otros departamentos no.
 
 ---
 

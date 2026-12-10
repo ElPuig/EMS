@@ -86,7 +86,7 @@ La graella funciona com un full de càlcul, igual que la vista de professors:
 
 A la imatge, **(1)** mostra una cel·la seleccionada per editar.
 
-> **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació**, **només el tutor** (i l'administració) pot modificar les notes; el professorat només consulta. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
+> **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació**, **només el tutor** pot modificar les notes (també ho poden fer, si el tutor falta, els seus caps: vegeu [Si el tutor falta](#si-el-tutor-falta), i l'administració); el professorat només consulta. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
 
 En acabar la junta, **Finalitza la sessió** (vegeu [Els passos de la junta](#els-passos-de-la-junta)) passa l'avaluació a **A punt per publicar**: a partir d'aquí ja no pots canviar notes, comentaris ni el comentari per a les famílies. Si cal una correcció, demana-la al cap d'estudis.
 
@@ -141,11 +141,17 @@ Quan el grup té l'acta de la junta, la barra de dalt té els passos de la sessi
 
 ![El mode «Tot el grup»](../../assets/tutors/JuntaAvaluacio-tutors-06.png)
 
-No es pot finalitzar si queda algun alumne sense veure o falta alguna anàlisi: EMS et diu quins. Si cal tancar-la igualment, ho fa el cap d'estudis des de **Modificar l'avaluació**.
+No es pot finalitzar si queda algun alumne sense veure o falta alguna anàlisi: EMS et diu quins. Si cal tancar-la igualment, ho fa el cap d'estudis: el que està per sobre del tutor (o la direcció) des del mateix botó, que ho adverteix i demana confirmació, o qualsevol des de **Modificar l'avaluació**.
 
 A la 3a avaluació i a la segona convocatòria, sota les dades de cada alumne hi ha també **Actualitza els RA a partir de les notes** i **Genera la proposta de matrícula** o **Obre la proposta de matrícula** (vegeu [La proposta de matrícula](board-minute.md#la-proposta-de-matrícula)).
 
 ![Els botons de la 3a avaluació](../../assets/tutors/JuntaAvaluacio-tutors-07.png)
+
+---
+
+## Si el tutor falta
+
+La junta la pot portar qualsevol dels qui estan per sobre del tutor: el seu **cap de departament** o **cap de seminari**, el seu **cap d'estudis** o **cap d'estudis adjunt**, la **direcció** i l'administració. No cal canviar res: obren la línia del grup a **Avaluació** i tenen la mateixa vista i els mateixos botons que el tutor, des d'**Inicia la sessió** fins a **Finalitza la sessió**. Els caps d'altres departaments no.
 
 ---
 

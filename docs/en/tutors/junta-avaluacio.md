@@ -86,7 +86,7 @@ The grid works like a spreadsheet, the same as the teachers' view:
 
 In the image, **(1)** shows a cell selected for editing.
 
-> **Who can edit during the board:** when the round is in the **Board** state, **only the tutor** (and the administration) can modify the grades; teachers can only view. This is the moment to review and close each student's grades subject by subject. You can edit the grades of the students you tutor in every subject shown, also those taught in another group.
+> **Who can edit during the board:** when the round is in the **Board** state, **only the tutor** can modify the grades (so can their chiefs if the tutor is away, see [If the tutor is away](#if-the-tutor-is-away), and the administration); teachers can only view. This is the moment to review and close each student's grades subject by subject. You can edit the grades of the students you tutor in every subject shown, also those taught in another group.
 
 At the end of the board, **Finish the session** (see [The steps of the board](#the-steps-of-the-board)) moves the evaluation to **Ready to publish**: from then on you can no longer change grades, comments or the comment for the family. Ask the Head of Studies for any correction.
 
@@ -141,11 +141,17 @@ Once the group has its board minute, the bar at the top has the steps of the ses
 
 ![The "Whole group" mode](../../assets/tutors/JuntaAvaluacio-tutors-06.png)
 
-The session cannot be finished while a student has not been seen or an analysis is missing: EMS says which. If it must be closed anyway, the Head of Studies does it from **Modify evaluation**.
+The session cannot be finished while a student has not been seen or an analysis is missing: EMS says which. If it must be closed anyway, the Head of Studies does it: the one above the tutor (or the Director) from the same button, which warns and asks for confirmation, or any of them from **Modify evaluation**.
 
 In the 3rd evaluation and the second sitting, under each student's data you also have **Update the outcomes from the grades** and **Generate the enrollment proposal** or **Open the enrollment proposal** (see [The enrollment proposal](board-minute.md#the-enrollment-proposal)).
 
 ![The 3rd evaluation's buttons](../../assets/tutors/JuntaAvaluacio-tutors-07.png)
+
+---
+
+## If the tutor is away
+
+Whoever is above the tutor can hold the board: their **Department Chief** or **Seminar Chief**, their **Head of Studies** or **Deputy Head of Studies**, the **Director** and the administrator. Nothing has to be changed: they open the group's line in **Evaluation** and get the same view and buttons as the tutor, from **Start the session** to **Finish the session**. Chiefs of other departments do not.
 
 ---
 

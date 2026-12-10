@@ -268,8 +268,10 @@ last two, `_ems_board_user_may_force`). It stores the real duration (not
 with a room, whose reservation would grow) and writes the sessions with sudo, after those checks:
 `ems.grade_subject.write()` lets a sudo write change the managed fields.
 
-The tutors' view only lists the students the user tutors, so the steps (and the forced finish) are only
-reachable by the group's tutor. A Head of Studies who is not the tutor closes a stuck board from
+**With the tutor away** (issue #957), whoever acts as tutor (`tutor_scope_user_ids`: the Department or
+Seminar Chief, the Head or Deputy Head of Studies above them and the Director; plus the administrator)
+gets the same students' view and steps: the record rules, `can_edit`, the minute's write rules and the
+forced finish all go by that scope. A Head of Studies outside that chain closes a stuck board from
 "Modify evaluation", and the minute follows.
 
 **3rd evaluation and second sitting:** the tutors' view offers, under the student's data, "Update the

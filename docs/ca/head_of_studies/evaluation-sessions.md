@@ -87,7 +87,7 @@ Quan ja s'ha fet servir, la casella no surt i el requadre diu per què, grup per
 | Estat | Què vol dir |
 |-------|-------------|
 | **Oberta** | El professorat de cada matèria i el tutor posen les notes. |
-| **Junta d'avaluació** | Només el tutor (i l'administració) pot modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
+| **Junta d'avaluació** | Només el tutor, els seus caps ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)) i l'administració poden modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
 | **A punt per publicar** | El professorat i el tutor ja no poden canviar res: ni notes, ni comentaris, ni l'anàlisi, ni el comentari del tutor per a les famílies. El cap d'estudis, la direcció i l'administració poden corregir les notes abans de publicar. L'alumnat encara no les veu. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
 | **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació sense resposta o alguna anàlisi pendent. |

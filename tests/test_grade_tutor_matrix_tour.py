@@ -172,10 +172,20 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.assertEqual(notes, 'Teacher note from the tour')
 
     def test_grade_tutor_matrix_board_session_tour(self):
+        self._board_session("test_tutor_grade_tutor_matrix_tour")
+
+    def test_department_chief_guides_the_board_tour(self):
+        """Issue #957: with the tutor away, the Department Chief above them holds the whole board."""
+        chief = create_role_user(self, 'department_chief', 'test_chief_grade_tutor_matrix_tour',
+                                 name='Grade Tutor Matrix Tour Chief')
+        self.tutor_employee.parent_id = create_role_employee(self, chief, name='Grade Tutor Matrix Tour Chief')
+        self._board_session("test_chief_grade_tutor_matrix_tour")
+
+    def _board_session(self, login):
         write_grade_analysis(self.grade_subject)
         self.grade_subject.sudo().write({'state': 'board'})
         minute = self.grade_subject._ems_board_minutes()
-        self.start_tour("/odoo", "ems_grade_tutor_matrix_board_session", login="test_tutor_grade_tutor_matrix_tour")
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_board_session", login=login)
         self.assertEqual((self.grade_subject.state, minute.state), ('ready', 'to_approve'))
         self.assertIn('Written by the tour', minute.board_difficulty_ids.mapped('tests'))
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student_second)

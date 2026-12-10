@@ -103,6 +103,7 @@ from . import test_attendance_reports
 from . import test_attendance_reports_tour
 from . import test_attendance_issue_tour
 from . import test_grade_subject
+from . import test_grade_spreadsheet
 from . import test_grade_claim
 from . import test_grade_co_teaching
 from . import test_grade_analysis
@@ -266,6 +267,7 @@ from . import test_limesurvey_recipient_delete
 from . import test_limesurvey_block_tour
 from . import test_shared_mixins
 from . import test_grade_matrix_tour
+from . import test_grade_spreadsheet_tour
 from . import test_grade_tutor_matrix_tour
 from . import test_grade_evaluation_tour
 from . import test_employee_staff_permissions

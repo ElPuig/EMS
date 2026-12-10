@@ -1483,7 +1483,8 @@ class TestGradeSubject(TransactionCase):
 
     def test_state_is_not_changed_from_a_session_or_a_selection(self):
         self.assertFalse(self.env.ref('ems.action_grade_evaluation_state_wizard_selection', raise_if_not_found=False))
-        self.assertNotIn('ems_actions', self.env['ems.grade_subject'].get_view(
+        # The form's own Actions (issue #961: the spreadsheet) never change the state.
+        self.assertNotIn('action_open_state_wizard', self.env['ems.grade_subject'].get_view(
             self.env.ref('ems.view_grade_subject_form').id, 'form')['arch'])
 
     def test_state_wizard_finds_the_evaluation_in_progress(self):

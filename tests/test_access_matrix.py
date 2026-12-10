@@ -63,6 +63,7 @@ ACCESS_MATRIX = {
     # answers; nobody writes them directly but an administrator. The answer wizard is the teachers'.
     'ems.grade_claim': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.grade_claim.answer_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
+    'ems.grade_spreadsheet_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     'ems.grade_claim.denial_reason': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     # Issue #708: departments are written by whoever manages employees only (a database installed
     # with an older 'hr' let every internal user write them).

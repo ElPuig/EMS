@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Issue #961: a session's grades and comments uploaded from its template, in two steps. -->
+        <record model="ir.ui.view" id="view_grade_spreadsheet_wizard_form">
+            <field name="name">ems.grade_spreadsheet_wizard.form</field>
+            <field name="model">ems.grade_spreadsheet_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Upload grades">
+                    <field name="state" invisible="1"/>
+                    <field name="has_changes" invisible="1"/>
+                    <field name="grade_subject_id" invisible="1"/>
+                    <div invisible="state != 'upload'">
+                        <p>
+                            Choose the template downloaded from this evaluation session ("Actions", "Download template"),
+                            filled in with the grades, the comments and the evaluation analysis. Empty cells change nothing.
+                        </p>
+                        <p>
+                            Each row's student is found by the <strong>IDALU</strong> column or, when it is empty or
+                            matches no one of this evaluation session, by the <strong>Email</strong> column; the name
+                            columns are for reference only. Rows of students who are not in this evaluation session
+                            are ignored.
+                        </p>
+                        <group>
+                            <field name="file" widget="binary" filename="file_name" required="state == 'upload'"/>
+                            <field name="file_name" invisible="1"/>
+                        </group>
+                    </div>
+                    <div invisible="state != 'confirm'">
+                        <field name="summary" nolabel="1" class="o_ems_grade_spreadsheet_summary"/>
+                        <div invisible="not issues_html" class="mt-3">
+                            <strong>These cells and rows are not imported:</strong>
+                            <field name="issues_html" nolabel="1" class="o_ems_grade_spreadsheet_issues"/>
+                        </div>
+                    </div>
+                    <footer>
+                        <button name="action_check" type="object" string="Continue" class="btn-primary" invisible="state != 'upload'"/>
+                        <button name="action_import" type="object" string="Import" class="btn-primary" invisible="state != 'confirm' or not has_changes"/>
+                        <button special="cancel" string="Cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

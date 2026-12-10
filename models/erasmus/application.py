@@ -612,10 +612,8 @@ class EmsErasmusApplication(models.Model):
         self._ems_send('ems.email_template_erasmus_application_subsanation')
 
     def _ems_admit_blocker(self):
-        """Why this application cannot be admitted now, or an empty string when it can."""
+        """Why this submitted application cannot be admitted now, or an empty string when it can."""
         self.ensure_one()
-        if self.state != 'submitted':
-            return _("The application of %s is not in the right state for this action.", self.partner_id.name)
         if not self._ems_still_eligible():
             return _("%s no longer meets the call's requirements: not a student of one of its levels (a teacher of "
                      "one of its levels or of the Direction, in a staff call).", self.partner_id.name)
@@ -639,6 +637,7 @@ class EmsErasmusApplication(models.Model):
     def action_admit(self):
         self._ems_check_manager()
         for application in self:
+            application._ems_check_state(('submitted',))
             blocker = application._ems_admit_blocker()
             if blocker:
                 raise UserError(blocker)

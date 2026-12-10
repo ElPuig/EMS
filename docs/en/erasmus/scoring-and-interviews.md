@@ -51,7 +51,7 @@ Every criterion starts empty. **An empty criterion is never zero:** the applicat
 
 **Several pairs of evaluators or several days:** run **Schedule interviews** once per block (the same day, place and pair of evaluators, slots one after the other), with only that block's applicants in the list.
 
-If a slot ends after the call's **Interview/evaluation deadline**, the form warns you with the names of the applicants concerned: their evaluators could not submit the score. Schedule them earlier or extend the deadline. It is only a warning: **Schedule** stays available.
+If a slot ends after the call's **Interview/evaluation deadline**, the form warns you with the names of the applicants concerned: their evaluators could not submit the score. Schedule them earlier or extend the deadline. It is only a warning: **Schedule interviews** stays available.
 
 An interview can only be submitted from its start time on (neither the evaluators nor the Erasmus team can submit it earlier), and never without an interview date.
 

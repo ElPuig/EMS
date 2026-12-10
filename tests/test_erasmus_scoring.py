@@ -397,16 +397,21 @@ class TestErasmusInterview(ErasmusScoringCase):
         wizard = self.env['ems.erasmus.interview.schedule'].with_user(self.erasmus_user).with_context(
             active_id=self.call.id).create({'date_start': start, 'duration': 20, 'place': 'Room 12',
                                             'evaluator_ids': [(6, 0, self.evaluator_1.ids)]})
-        self.assertEqual(wizard.application_ids, first | second)
-        on_time, late = wizard.application_ids
+        applications = wizard._ems_applications_in_order()
+        self.assertEqual(applications, first | second)
+        on_time, late = applications
         self.assertTrue(wizard.deadline_warning, "The second slot ends at +40 minutes, after the deadline (+30).")
         self.assertIn(late.partner_id.name, wizard.deadline_warning)
         self.assertNotIn(on_time.partner_id.name, wizard.deadline_warning)
         wizard.duration = 15
         self.assertFalse(wizard.deadline_warning, "Both slots end by the deadline.")
         wizard.duration = 20
+        # Dragging the late one to the top moves the warning to the other.
+        wizard.line_ids.filtered(lambda line: line.application_id == late).sequence = -1
+        self.assertIn(on_time.partner_id.name, wizard.deadline_warning)
+        self.assertNotIn(late.partner_id.name, wizard.deadline_warning)
         wizard.action_confirm()
-        self.assertEqual(late.interview_date, start + timedelta(minutes=20), "A warning, not a block.")
+        self.assertEqual(on_time.interview_date, start + timedelta(minutes=20), "A warning, not a block.")
 
     def test_rubric_has_three_levels_and_no_answer(self):
         """Issue #970: 0 (no answer), 1, 3 or 5 per criterion; the maximums stay 20 and 15."""

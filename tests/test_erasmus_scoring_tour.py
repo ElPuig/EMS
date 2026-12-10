@@ -84,6 +84,8 @@ class TestErasmusScoringTour(HttpCase):
 
     def test_schedule_interviews_tour(self):
         """The team schedules the interviews from the call's Actions, in the order of the list."""
+        # Only who has no interview date yet is proposed.
+        self.application.interview_date = False
         self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', 'ems_erasmus_schedule_interviews',
                         login='test_erasmus_team')
         self.assertEqual(self.application.interview_place, 'Room 12')

@@ -51,7 +51,7 @@ Todos los criterios empiezan vacíos. **Un criterio vacío nunca es un cero:** l
 
 **Varias parejas de evaluadores o varios días:** usa **Programar las entrevistas** una vez por bloque (el mismo día, lugar y pareja de evaluadores, con las franjas una detrás de otra), con solo las personas de ese bloque en la lista.
 
-Si alguna franja acaba después del **Plazo de entrevistas/evaluación** de la convocatoria, el formulario te avisa con el nombre de las personas afectadas: las personas evaluadoras no podrían enviar su puntuación. Prográmalas antes o amplía el plazo. Es solo un aviso: **Programar** sigue disponible.
+Si alguna franja acaba después del **Plazo de entrevistas/evaluación** de la convocatoria, el formulario te avisa con el nombre de las personas afectadas: las personas evaluadoras no podrían enviar su puntuación. Prográmalas antes o amplía el plazo. Es solo un aviso: **Programar las entrevistas** sigue disponible.
 
 Una entrevista solo se puede enviar a partir de su hora de inicio (ni las personas evaluadoras ni el equipo Erasmus pueden enviarla antes), y nunca si no tiene fecha de entrevista.
 

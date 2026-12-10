@@ -161,7 +161,12 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
                 Command.create({'sequence': index, 'application_id': application.id})
                 for index, application in enumerate(applications)]
 
-    @api.depends('call_id.interview_deadline', 'application_ids', 'date_start', 'duration')
+    def _ems_applications_in_order(self):
+        """The applicants in the order of the list, the one the slots follow."""
+        self.ensure_one()
+        return self.line_ids.sorted('sequence').application_id
+
+    @api.depends('call_id.interview_deadline', 'line_ids.sequence', 'line_ids.application_id', 'date_start', 'duration')
     def _compute_deadline_warning(self):
         """Issue #969: the applicants whose slot ends after the call's interview/evaluation
         deadline, since their evaluators could not submit it. A warning, not a block: the team may
@@ -170,7 +175,7 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
             deadline = wizard.call_id.interview_deadline
             late = []
             if deadline and wizard.date_start and wizard.duration > 0:
-                late = [application.partner_id.name for index, application in enumerate(wizard.application_ids)
+                late = [application.partner_id.name for index, application in enumerate(wizard._ems_applications_in_order())
                         if wizard.date_start + timedelta(minutes=(index + 1) * wizard.duration) > deadline]
             wizard.deadline_warning = late and _(
                 "These interviews end after the call's interview/evaluation deadline (%(deadline)s), so their "
@@ -181,9 +186,9 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
         self.ensure_one()
         if not self.env['ems.erasmus.application']._ems_can_manage():
             raise UserError(_("Only the Erasmus team schedules the interviews."))
-        # The order of the list, which a many2many would lose: it reads back in the applications'
-        # own order (latest submitted first), so the slots did not follow the team's plan.
-        applications = self.line_ids.sorted('sequence').application_id
+        # Rows rather than a many2many, which reads back in the applications' own order (latest
+        # submitted first), so the slots did not follow the team's plan.
+        applications = self._ems_applications_in_order()
         if not applications:
             raise UserError(_("There is nobody to schedule."))
         if self.duration <= 0:

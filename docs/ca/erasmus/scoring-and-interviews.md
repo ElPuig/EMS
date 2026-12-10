@@ -51,7 +51,7 @@ Tots els criteris comencen buits. **Un criteri buit no és mai un zero:** la sol
 
 **Diverses parelles d'avaluadors o diversos dies:** fes servir **Programa les entrevistes** un cop per bloc (el mateix dia, lloc i parella d'avaluadors, amb les franges una darrere l'altra), amb només les persones d'aquell bloc a la llista.
 
-Si alguna franja acaba després del **Termini d'entrevistes/avaluació** de la convocatòria, el formulari t'avisa amb el nom de les persones afectades: les persones avaluadores no en podrien enviar la puntuació. Programa-les abans o allarga el termini. És només un avís: **Programa** continua disponible.
+Si alguna franja acaba després del **Termini d'entrevistes/avaluació** de la convocatòria, el formulari t'avisa amb el nom de les persones afectades: les persones avaluadores no en podrien enviar la puntuació. Programa-les abans o allarga el termini. És només un avís: **Programa les entrevistes** continua disponible.
 
 Una entrevista només es pot enviar a partir de la seva hora d'inici (ni les persones avaluadores ni l'equip Erasmus la poden enviar abans), i mai si no té data d'entrevista.
 

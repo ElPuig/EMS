@@ -170,6 +170,26 @@ class EmsMinute(models.Model):
                 continue
             minute.action_approve()
 
+    def _ems_user_may_approve_now(self):
+        """A board minute is approved by publishing its grades (_ems_board_approve): until then only
+        the administrator may do it by hand (issue #958), since it would be sent early and stay as it
+        is while the grades can still be corrected."""
+        self.ensure_one()
+        return (self.board_sessions_state in (False, *PUBLISHED_STATES)
+                or self.env.su or self.env.user.has_group("ems.group_academic_admin"))
+
+    @api.depends("approver_employee_id", "approver_role_id", "board_sessions_state")
+    @api.depends_context("uid")
+    def _compute_can_approve(self):
+        super()._compute_can_approve()
+        for minute in self.filtered("can_approve"):
+            minute.can_approve = minute._ems_user_may_approve_now()
+
+    def action_approve(self):
+        if not all(minute._ems_user_may_approve_now() for minute in self):
+            raise UserError(_("An evaluation board's minute is approved when its grades are published."))
+        return super().action_approve()
+
     def _ems_approver_users(self):
         # Approved by the publication of the grades: nobody gets a task to approve it.
         self.ensure_one()

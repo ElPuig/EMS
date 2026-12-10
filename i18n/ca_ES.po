@@ -60747,3 +60747,14 @@ msgstr "Cal revisar:"
 #: code:addons/ems/models/quality/minute_evaluation.py:0
 msgid "Changes made after the draft was sent:"
 msgstr "Canvis fets després d'enviar l'esborrany:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "An evaluation board's minute is approved when its grades are published."
+msgstr "L'acta d'una junta d'avaluació s'aprova quan se'n publiquen les notes."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "The grades are not published yet. The minute would be sent now, would not follow later corrections of the grades and nothing would be sent when they are published. Approve it anyway?"
+msgstr "Les notes encara no estan publicades. L'acta s'enviaria ara, no recolliria les correccions posteriors de les notes i en publicar-les no s'enviaria res. L'aprovo igualment?"

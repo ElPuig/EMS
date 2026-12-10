@@ -246,6 +246,24 @@ class TestMinuteBoard(TransactionCase):
         self.assertEqual(len(send.call_args.args[2]['changes']), 5)
         self.assertTrue(minute.evaluation_id.message_ids.filtered(lambda message: 'RA2' in (message.body or '')))
 
+    def test_board_minute_is_not_approved_by_hand_before_publication(self):
+        """Issue #958: it is approved by publishing the grades. Approving it before would send it
+        early and freeze it while the grades can still be corrected."""
+        minute = self._to_board()
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.assertEqual(minute.state, 'to_approve')
+        self.env.invalidate_all()
+        for user in (self.tutor_user, self.head_of_studies):
+            self.assertFalse(minute.with_user(user).can_approve)
+            with self.assertRaises(UserError):
+                minute.with_user(user).action_approve()
+        admin = create_role_user(self, 'academic_admin', 'board_approve_admin', name='Board Approve Admin')
+        self.assertTrue(minute.with_user(admin).can_approve)
+        # Published but not approved (the job could not): by hand again.
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'published'})
+        self.env.invalidate_all()
+        self.assertTrue(minute.with_user(self.tutor_user).can_approve)
+
     def test_board_lines_follow_the_minute(self):
         minute = self._to_board()
         Lines = self.env['ems.minute.board.student']

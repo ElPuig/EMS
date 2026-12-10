@@ -45,8 +45,11 @@
                             <!-- A participant of a meeting held by email, on an item or in general (issue #822). -->
                             <button name="action_open_intervention_wizard" string="Add interventions" type="object" invisible="not can_intervene"/>
                             <!-- Only for whoever gives the approval (can_approve), not for whoever can edit. -->
-                            <button name="action_approve" string="Approve" type="object" invisible="not can_approve or state != 'to_approve'"
+                            <button name="action_approve" string="Approve" type="object" invisible="not can_approve or state != 'to_approve' or board_sessions_state in ('open', 'board', 'ready')"
                                     confirm="Once approved, its PDF is filed and the minute can only be changed by undoing the approval. Approve it?"/>
+                            <!-- A board's minute before its grades are published: only the administrator (issue #958). -->
+                            <button name="action_approve" string="Approve" type="object" invisible="not can_approve or state != 'to_approve' or board_sessions_state not in ('open', 'board', 'ready')"
+                                    confirm="The grades are not published yet. The minute would be sent now, would not follow later corrections of the grades and nothing would be sent when they are published. Approve it anyway?"/>
                             <!-- Whoever approves it, answers for the scope or wrote it (can_reopen). -->
                             <button name="action_reopen" string="Undo the approval" type="object" invisible="not can_reopen"
                                     confirm="The minute goes back to waiting for approval so it can be changed, and will have to be approved again: the new approval date will say when. Undo the approval?"/>

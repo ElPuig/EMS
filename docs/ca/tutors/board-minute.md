@@ -119,3 +119,5 @@ Escriu-lo abans que l'avaluació passi a **A punt per publicar**: des d'aleshore
 [← Tornar a l'índex de tutors](index.md)
 
 > Si s'ha canviat alguna cosa després d'enviar l'esborrany (notes, decisions, comentaris...), el correu de l'acta aprovada llista aquests canvis.
+
+> L'acta d'una junta d'avaluació s'aprova en publicar les notes: abans no es pot aprovar a mà (tret de l'administrador, a qui s'avisa del que comporta).

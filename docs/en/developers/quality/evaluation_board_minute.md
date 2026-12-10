@@ -320,3 +320,7 @@ incoming enrollments index included.
 
 `minute_board_changes.py` keeps `board_draft_snapshot` (Json) when the minute is submitted: the round's grades of its students in any group's sessions, what the board wrote on each student, and a fingerprint of the statistics, difficulties, sections, agreements and pending topics. `_ems_changes_since_draft()` compares it with the present, and the approved minute's email (`ems.minute_approved_email`) lists the differences: grades and decisions with the old and new value, comments and the other blocks only as modified. A minute with no snapshot, or with no changes, is sent as before.
 
+## Approval
+
+A board minute is approved by publishing its grades (`_ems_board_approve`). While its evaluation is not published, `can_approve` is false and `action_approve` refuses for everybody but the academic administrator (`_ems_user_may_approve_now`, issue #958). Once published, if it could not be approved by itself, its approver and their chain approve it by hand.
+

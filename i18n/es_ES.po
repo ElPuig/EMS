@@ -60784,3 +60784,14 @@ msgstr "Hay que revisar:"
 #: code:addons/ems/models/quality/minute_evaluation.py:0
 msgid "Changes made after the draft was sent:"
 msgstr "Cambios hechos después de enviar el borrador:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "An evaluation board's minute is approved when its grades are published."
+msgstr "El acta de una junta de evaluación se aprueba cuando se publican sus notas."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "The grades are not published yet. The minute would be sent now, would not follow later corrections of the grades and nothing would be sent when they are published. Approve it anyway?"
+msgstr "Las notas aún no están publicadas. El acta se enviaría ahora, no recogería las correcciones posteriores de las notas y al publicarlas no se enviaría nada. ¿La apruebo igualmente?"

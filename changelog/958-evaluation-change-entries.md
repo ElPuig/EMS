@@ -36,6 +36,9 @@
 
 # Fixes
 
+## The board minute is no longer approved before the grades are published:
+- Whoever could approve it (the group's tutor and their chain) could do it while grades were still being corrected, sending an early minute. Now only the administrator can, with a warning.
+
 ## Grading screen layout:
 - The session form uses the whole width and the comments column takes the free space.
 - The evaluation list columns line up and show the state colours again.

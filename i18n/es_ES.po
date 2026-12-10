@@ -5116,7 +5116,7 @@ msgid "Grade outcome line: a student's score for a single learning outcome withi
 msgstr "Línea de calificación por RA: la nota de un alumno para un único resultado de aprendizaje dentro de una sesión de evaluación."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__session_id
+#: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__grade_subject_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__grade_subject_id model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__grade_subject_id model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
 msgid "Grade session"
 msgstr "Sesión de evaluación"
@@ -57772,7 +57772,7 @@ msgid "Ungraded subjects"
 msgstr "Módulos sin notas"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__session_state
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__evaluation_state
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_sessions_state
 msgid "Evaluation state"
 msgstr "Estado de la evaluación"
@@ -58142,7 +58142,7 @@ msgid "EMS: Grade claim answered"
 msgstr "EMS: Reclamación de nota respondida"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__session_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__grade_subject_id
 msgid "Evaluation session"
 msgstr "Sesión de evaluación"
 

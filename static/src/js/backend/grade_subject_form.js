@@ -54,6 +54,16 @@ export class GradeSubjectFormController extends FormController {
         return super.onWillSaveRecord(record, changes);
     }
 
+    // An action of the form (the spreadsheet's download and upload, issue #961) works on what is saved:
+    // the grid's pending grades are written first, as when leaving the screen.
+    async beforeExecuteActionButton(clickParams) {
+        const check = this.gradeMatrixLeaveGuard.check;
+        if (check && (await check()) === false) {
+            return false;
+        }
+        return super.beforeExecuteActionButton(clickParams);
+    }
+
     async onPagerUpdate(params) {
         const check = this.gradeMatrixLeaveGuard.check;
         if (check && (await check()) === false) {

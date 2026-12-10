@@ -22,9 +22,10 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 10. [Notas orientativas](#notas-orientativas)
 11. [Guardar las notas](#guardar-las-notas)
 12. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
-13. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
-14. [Estados de la evaluación](#estados-de-la-evaluación)
-15. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
+13. [Trabajar con una hoja de cálculo](#trabajar-con-una-hoja-de-cálculo)
+14. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
+15. [Estados de la evaluación](#estados-de-la-evaluación)
+16. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
 ---
 
@@ -209,6 +210,41 @@ Mientras falte alguna parte, un **aviso rojo** sobre la cuadrícula dice cuánta
 Lo escribes tú hasta que el grupo pasa a la junta. **En la junta solo lo escribe el tutor**: si no lo has terminado, envíale los textos; en tu resumen diario tendrás la tarea **Enviar al tutor el análisis de la evaluación** hasta que esté completo. Mientras la evaluación está lista para publicar no se puede escribir, y una vez publicada puedes volver a completarlo hasta que se finalice.
 
 Sin él el grupo no pasa a la junta (salvo que la jefatura de estudios lo fuerce), el tutor no puede enviar el acta a aprobar y la evaluación no se puede finalizar.
+
+---
+
+## Trabajar con una hoja de cálculo
+
+Puedes poner las notas, los comentarios y el análisis de la evaluación en una hoja de cálculo (Excel o LibreOffice) y subirla después a EMS. Lo encuentras en el desplegable **Acciones** de la sesión de evaluación, mientras puedes poner notas:
+
+![El desplegable Acciones con Descargar plantilla y Subir notas](../../assets/teachers/teachers-12-full-de-calcul-accions.png)
+
+### Descargar la plantilla
+
+**Acciones → Descargar plantilla** descarga un archivo `.xlsx` con lo que hay ahora en EMS:
+
+- Una fila por alumno con **IDALU**, **Apellidos**, **Nombre** y **Correo electrónico**.
+- Una columna por RA, en el mismo orden que la cuadrícula; **Empresa**, si la programación le da peso; y **Comentarios**.
+- Las celdas grises son RA aprobados en una evaluación anterior: no se pueden cambiar y al subir el archivo se ignoran.
+- Bajo el alumnado, el **Análisis de la evaluación (obligatorio)**: una fila por apartado, con el texto a la derecha. Si en este estado de la evaluación no lo puedes escribir, las celdas salen grises.
+
+### Rellenarla
+
+- En cada celda de RA o de Empresa escribe un número del 0 al 10; los decimales se redondean como en la cuadrícula (6,49 es un 6 y 6,5 un 7). Para la pérdida del derecho a evaluación continua escribe **P** (no en la segunda convocatoria ni en Empresa).
+- Que una nota sea orientativa se marca en la cuadrícula, en la columna del RA: en la hoja no se escribe (**6\*** no es una nota válida).
+- Una celda vacía no cambia nada.
+- Puedes ordenar las filas y añadir filas y columnas propias (por ejemplo, una lista en la que también está el alumnado que repite el módulo). Solo se leen el alumnado y las columnas de esta sesión de evaluación; el resto se ignora.
+- Cada alumno se busca por el **IDALU** o, si está vacío o no coincide con nadie de la sesión, por el **Correo electrónico**. Las columnas del nombre son solo de referencia. Las cabeceras IDALU y Correo electrónico tienen una nota que lo recuerda.
+
+### Subirla
+
+1. **Acciones → Subir notas**, elige el archivo y haz clic en **Continuar**.
+2. Revisa el resumen: cuántas notas, comentarios y apartados del análisis cambiarán, cuántas celdas y filas se ignoran, y la lista de las que no se importan y por qué.
+3. Haz clic en **Importar**. La cuadrícula muestra las notas nuevas.
+
+![La confirmación de la importación, con el resumen y las celdas que no se importan](../../assets/teachers/teachers-13-full-de-calcul-confirmacio.png)
+
+**Importar** solo aparece si el archivo cambia algo. Un archivo descargado de otra sesión de evaluación no se acepta: descarga la plantilla de la sesión en la que lo quieres subir.
 
 ---
 

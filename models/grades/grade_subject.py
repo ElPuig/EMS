@@ -483,6 +483,16 @@ class EmsGradeSubject(models.Model):
     def reload_students(self):
         self.fill_students()
 
+    def action_download_grade_template(self):
+        """The session's grades and comments as an .xlsx to fill in (issue #961)."""
+        self.ensure_one()
+        return self.env["ems.grade_spreadsheet_wizard"].action_download_template(self)
+
+    def action_upload_grades(self):
+        """Read back a filled-in template (issue #961)."""
+        self.ensure_one()
+        return self.env["ems.grade_spreadsheet_wizard"].action_open_upload(self)
+
     @api.model
     def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None, loaded=None):
         # Batch-write the buffered edits from the grade views in a single request. Each line carries its

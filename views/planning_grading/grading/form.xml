@@ -22,6 +22,10 @@
                     <!-- The evaluation screen's bar already shows the state (issue #973). -->
                     <header invisible="context.get('ems_in_evaluation')">
                         <field name="state" widget="statusbar" readonly="1"/>
+                        <div name="ems_actions" string="Actions">
+                            <button name="action_download_grade_template" type="object" string="Download template" invisible="not id or not can_edit"/>
+                            <button name="action_upload_grades" type="object" string="Upload grades" invisible="not id or not can_edit"/>
+                        </div>
                     </header>
 
                     <!-- Always in sight while grading (issue #917). -->

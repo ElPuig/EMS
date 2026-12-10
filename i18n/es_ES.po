@@ -2514,6 +2514,7 @@ msgstr "Puede editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_answer_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -2775,6 +2776,7 @@ msgstr "Comentario"
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 #: code:addons/ems/models/quality/minute_board_changes.py:0
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Comments"
 msgstr "Comentarios"
 
@@ -2867,6 +2869,7 @@ msgstr "Confirmar matrícula"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_working_schedules_import_wizard
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_change_notice_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
 msgid "Continue"
 msgstr "Continuar"
 
@@ -3260,6 +3263,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3453,6 +3457,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -3977,6 +3982,7 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -4268,11 +4274,13 @@ msgid "Educational Management System"
 msgstr "Sistema de gestión educativa"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__email model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__email model:ir.model.fields,field_description:ems.field_ems_notice_line__email model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__recipient_email model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__col_email model:ir.model.fields,field_description:ems.field_res_partner_relation_all__other_partner_email model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly model_terms:ir.ui.view,arch_db:ems.view_portal_access_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.portal_contact_data_family_fields
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form_student_emails
 #: model:ir.model.fields,field_description:ems.field_ems_minute_guest__email
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__email
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Email"
 msgstr "Correo electrónico"
 
@@ -4727,6 +4735,7 @@ msgstr "Campo para almacenar el color que se utilizará en la vista de calendari
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document_link_import__file_data
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_file_removal_wizard__attachment_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file
 #, python-format
 msgid "File"
 msgstr "Archivo"
@@ -4796,6 +4805,7 @@ msgstr "Primer pago"
 #: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__student_firstname
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__student_firstname
 #: model:ir.model.fields,field_description:ems.field_ems_minute_guest__name
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "First name"
 msgstr "Nombre"
 
@@ -5121,6 +5131,7 @@ msgstr "Línea de calificación por RA: la nota de un alumno para un único resu
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__grade_subject_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__grade_subject_id model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__grade_subject_id model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__grade_subject_id
 msgid "Grade session"
 msgstr "Sesión de evaluación"
 
@@ -5140,6 +5151,7 @@ msgstr "Línea de asignatura: la nota de asignatura de un alumno dentro de una s
 #: model:ir.ui.menu,name:ems.menu_grades model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Grades"
 msgstr "Calificaciones"
 
@@ -5641,6 +5653,7 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -5907,6 +5920,7 @@ msgstr "Derechos de imagen"
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0 model_terms:ir.ui.view,arch_db:ems.report_enrollment model_terms:ir.ui.view,arch_db:ems.view_working_schedules_import_wizard
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard_line__to_import
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
 msgid "Import"
 msgstr "Importar"
 
@@ -6437,6 +6451,7 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -6630,6 +6645,7 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -6641,6 +6657,7 @@ msgstr "Última actualización:"
 #: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__student_lastname
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__student_lastname
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__student_lastname
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Last name"
 msgstr "Apellidos"
 
@@ -10051,6 +10068,7 @@ msgstr "Nota de la asignatura sugerida aplicando las ponderaciones de la planifi
 #: code:addons/ems/models/erasmus/export.py:0
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__summary
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__summary
 msgid "Summary"
 msgstr "Resumen"
 
@@ -10909,6 +10927,7 @@ msgstr "Actualizar alumnos desde CSV"
 #. odoo-python
 #: code:addons/ems/models/communications/limesurvey.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_spreadsheet_wizard__state__upload
 msgid "Upload"
 msgstr "Subir"
 
@@ -11539,6 +11558,7 @@ msgstr "Mismo docente, aula diferente"
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_wizard_form
 #, python-format
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_answer_wizard_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_spreadsheet_wizard__state__confirm
 msgid "Confirm"
 msgstr "Confirmar"
 
@@ -12341,6 +12361,7 @@ msgstr "Centro"
 #: code:addons/ems/models/grades/grade_subject.py:0
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0 code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 #: code:addons/ems/models/quality/minute_board_changes.py:0
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "External"
 msgstr "Empresa"
 
@@ -23003,6 +23024,7 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document_link_import__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file_name
 msgid "File name"
 msgstr "Nombre del fichero"
 
@@ -26081,6 +26103,7 @@ msgstr "Cada alumno del fichero se busca en EMS con su expediente."
 #. odoo-python
 #: code:addons/ems/models/grades/title_import_wizard.py:0
 #: code:addons/ems/models/enrollment/enrollment_close_wizard.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__issues_html
 msgid "Issues"
 msgstr "Incidencias"
 
@@ -34810,6 +34833,7 @@ msgstr "Firmado por el participante"
 #: model_terms:ir.ui.view,arch_db:ems.report_ex_officio_withdrawal_document
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__step_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__state
 msgid "Step"
 msgstr "Paso"
 
@@ -59600,7 +59624,9 @@ msgid "Evaluation analysis"
 msgstr "Análisis de la evaluación"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "Evaluation analysis (mandatory)"
 msgstr "Análisis de la evaluación (obligatorio)"
 
@@ -60994,3 +61020,272 @@ msgstr "No admitidas:"
 #: code:addons/ems/models/erasmus/application.py:0
 msgid "Not pending review, left as they were: %s."
 msgstr "No estaban pendientes de revisión y no han cambiado: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"%(locked)s cell(s) will be ignored because the learning outcome was already "
+"passed in an earlier evaluation."
+msgstr ""
+"Se ignorarán %(locked)s celda(s) porque el resultado de aprendizaje ya "
+"estaba superado en una evaluación anterior."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"%(others)s row(s) are ignored because neither their IDALU nor their email "
+"matches a student of this evaluation session."
+msgstr ""
+"Se ignoran %(others)s fila(s) porque ni el IDALU ni el correo electrónico "
+"coinciden con ningún alumno de esta sesión de evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"%(section)s: the evaluation analysis cannot be written by you in this state "
+"of the evaluation."
+msgstr ""
+"%(section)s: en este estado de la evaluación no puede escribir el análisis "
+"de la evaluación."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+msgid "<strong>These cells and rows are not imported:</strong>"
+msgstr "<strong>Estas celdas y filas no se importan:</strong>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Choose the file to upload."
+msgstr "Elija el archivo que quiere subir."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+msgid ""
+"Choose the template downloaded from this evaluation session (\"Actions\", \"Download template\"),\n"
+"                            filled in with the grades, the comments and the evaluation analysis. Empty cells change nothing."
+msgstr ""
+"Elija la plantilla descargada de esta sesión de evaluación («Acciones», "
+"«Descargar plantilla»), rellenada con las notas, los comentarios y el "
+"análisis de la evaluación. Las celdas vacías no cambian nada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Column %(column)s is repeated: only the first one is read."
+msgstr "La columna %(column)s está repetida: solo se lee la primera."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Columns that are not part of this evaluation session are ignored: "
+"%(columns)s."
+msgstr ""
+"Se ignoran las columnas que no son de esta sesión de evaluación: "
+"%(columns)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Confirm the import"
+msgstr "Confirmar la importación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
+msgid "Download template"
+msgstr "Descargar plantilla"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+msgid ""
+"Each row's student is found by the <strong>IDALU</strong> column or, when it is empty or\n"
+"                            matches no one of this evaluation session, by the <strong>Email</strong> column; the name\n"
+"                            columns are for reference only. Rows of students who are not in this evaluation session\n"
+"                            are ignored."
+msgstr ""
+"El alumno de cada fila se busca por la columna <strong>IDALU</strong> o, si "
+"está vacía o no coincide con nadie de esta sesión de evaluación, por la "
+"columna <strong>Correo electrónico</strong>; las columnas del nombre son "
+"solo de referencia. Las filas de alumnos que no son de esta sesión de "
+"evaluación se ignoran."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Every grade, comment and analysis text that is not empty in the file will "
+"replace the current one. %(grades)s grade(s), %(comments)s comment(s) and "
+"%(sections)s section(s) of the evaluation analysis will change."
+msgstr ""
+"Todas las notas, los comentarios y los textos del análisis no vacíos del "
+"archivo sustituirán a los valores actuales. Se modificarán %(grades)s "
+"nota(s), %(comments)s comentario(s) y %(sections)s apartado(s) del análisis "
+"de la evaluación."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_spreadsheet_wizard
+msgid "Grade session spreadsheet (download and upload grades and comments)"
+msgstr ""
+"Hoja de cálculo de la sesión de evaluación (descargar y subir notas y "
+"comentarios)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__has_changes
+msgid "Has changes"
+msgstr "Tiene cambios"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Imported: %(grades)s grade(s), %(comments)s comment(s) and %(sections)s "
+"section(s) of the evaluation analysis."
+msgstr ""
+"Se han importado %(grades)s nota(s), %(comments)s comentario(s) y "
+"%(sections)s apartado(s) del análisis de la evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Not a grade"
+msgstr "No es una nota"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "P (loss of the right to continuous assessment) is not possible here."
+msgstr "Aquí no se puede poner P (pérdida del derecho a evaluación continua)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Row %(row)s has neither an IDALU nor an email: it is ignored."
+msgstr "La fila %(row)s no tiene IDALU ni correo electrónico: se ignora."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Row %(row)s, %(column)s: %(reason)s"
+msgstr "Fila %(row)s, %(column)s: %(reason)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Row %(row)s: %(student)s is already in an earlier row; this one is ignored."
+msgstr ""
+"Fila %(row)s: %(student)s ya está en una fila anterior; esta se ignora."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "The file cannot be read as an .xlsx spreadsheet: %(error)s"
+msgstr "El archivo no se puede leer como hoja de cálculo .xlsx: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"The file changes nothing: every grade, comment and analysis text in it is "
+"already in EMS."
+msgstr ""
+"El archivo no cambia nada: todas las notas, los comentarios y los textos del"
+" análisis que contiene ya están en EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "The file has no IDALU nor Email column, which tell the students apart."
+msgstr ""
+"El archivo no tiene ninguna columna IDALU ni Correo electrónico, que son las"
+" que identifican al alumnado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"The file has no column of this evaluation session's grades: it must be the "
+"template downloaded from it."
+msgstr ""
+"El archivo no tiene ninguna columna de notas de esta sesión de evaluación: "
+"debe ser la plantilla descargada de ella."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"The file has no rows: it must be the template downloaded from this "
+"evaluation session."
+msgstr ""
+"El archivo no tiene ninguna fila: debe ser la plantilla descargada de esta "
+"sesión de evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"This column identifies the student: by IDALU or, when it is empty or matches"
+" no one of this evaluation session, by email. The other columns of the "
+"student are for reference only, and rows of students who are not in this "
+"evaluation session are ignored."
+msgstr ""
+"Esta columna identifica al alumno: por el IDALU o, si está vacío o no "
+"coincide con nadie de esta sesión de evaluación, por el correo electrónico. "
+"Las otras columnas del alumno son solo de referencia, y las filas de alumnos"
+" que no son de esta sesión de evaluación se ignoran."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"This file was downloaded from another evaluation session (%(title)s): "
+"download the template of this one."
+msgstr ""
+"Este archivo se descargó de otra sesión de evaluación (%(title)s): descargue"
+" la plantilla de esta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"Type a number from 0 to 10 (decimals are rounded), or P for the loss of the "
+"right to continuous assessment."
+msgstr ""
+"Escriba un número del 0 al 10 (los decimales se redondean), o P para la "
+"pérdida del derecho a evaluación continua."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "Type a number from 0 to 10 (decimals are rounded)."
+msgstr "Escriba un número del 0 al 10 (los decimales se redondean)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
+msgid "Upload grades"
+msgstr "Subir notas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid ""
+"a loss of the right to continuous assessment from an earlier evaluation can "
+"only be removed by the Head of Studies while the evaluation is ready to "
+"publish."
+msgstr ""
+"una pérdida del derecho a evaluación continua de una evaluación anterior "
+"solo la puede quitar el jefe de estudios mientras la evaluación está lista "
+"para publicar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "«%(value)s» is not a valid grade (a number from 0 to 10)."
+msgstr "«%(value)s» no es una nota válida (un número del 0 al 10)."

@@ -45,6 +45,15 @@ class TestGradeEvaluationTour(HttpCase):
     def test_open_evaluation_shows_the_teachers_subjects_only(self):
         self.start_tour("/odoo", "ems_grade_evaluation_open_subjects", login="tour_teacher_grade_evaluation")
 
+    def test_open_evaluation_back_from_the_board_for_the_tutor(self):
+        """Issue #973: the minute stays when the evaluation is reopened; its steps do not."""
+        tutor_user = create_role_user(self, 'teacher', 'tour_tutor_grade_evaluation_open', name='Grade Evaluation Tour Open Tutor')
+        self.group.tutor_id = create_role_employee(self, tutor_user, name='Grade Evaluation Tour Open Tutor')
+        self.sessions.write({'state': 'board'})
+        self.assertTrue(self.sessions._ems_board_minutes())
+        self.sessions.write({'state': 'open'})
+        self.start_tour("/odoo", "ems_grade_evaluation_reopened_tutor", login="tour_tutor_grade_evaluation_open")
+
     def test_board_evaluation_is_read_only_for_a_teacher(self):
         self.sessions.write({'state': 'board'})
         self.start_tour("/odoo", "ems_grade_evaluation_board_read_only", login="tour_teacher_grade_evaluation")

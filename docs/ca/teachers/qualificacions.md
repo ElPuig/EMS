@@ -40,7 +40,7 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 
 Fes clic a la línia del teu grup. La pantalla depèn de l'**estat** de l'avaluació (vegeu [Estats de l'avaluació](#estats-de-lavaluació)):
 
-- **Oberta:** els teus mòduls d'aquell grup, **un per un**, amb les fletxes **◀ ▶** o la llista de dalt.
+- **Oberta:** els teus mòduls d'aquell grup, **un per un**, amb les fletxes **◀ ▶** o la llista de dalt. El tutor del grup (i qui és per sobre seu) hi té tots els mòduls i, a més, la pestanya **Per estudiant**, només per consultar.
 - **Junta i següents:** l'**alumnat del grup un per un**, amb tots els seus mòduls, com el veu el tutor, en **només lectura** (tret que el teu rol pugui editar en aquell estat).
 
 A la barra de dalt hi ha sempre **← Avaluacions**, el grup, en quin estat és l'avaluació i, a partir de la junta, **Obre l'acta**. Cada avaluació té la seva adreça: pots recarregar la pàgina o desar-la als preferits.
@@ -232,7 +232,7 @@ Cada sessió d'avaluació té un **estat** que determina qui la pot editar:
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot editar l'**administració**. |
 | **Finalitzada** | Només l'**administració**. |
 
-El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest alumne en una sessió d'un altre grup (per exemple, un mòdul de 1r d'un alumne de 2n) mentre està oberta o en junta.
+El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest alumne en una sessió d'un altre grup (per exemple, un mòdul de 1r d'un alumne de 2n) mentre està en junta.
 
 L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió, veuràs les notes, però no les podràs modificar.
 

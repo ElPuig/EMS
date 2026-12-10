@@ -19,7 +19,8 @@
                         No planning found for this group's study and subject, so the subject grade cannot be computed from the ponderations. You can still inform the outcome scores and set the final grade manually.
                     </div>
 
-                    <header>
+                    <!-- The evaluation screen's bar already shows the state (issue #973). -->
+                    <header invisible="context.get('ems_in_evaluation')">
                         <field name="state" widget="statusbar" readonly="1"/>
                     </header>
 

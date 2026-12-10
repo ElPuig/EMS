@@ -11,9 +11,9 @@ import { BoardStepper } from "./board_stepper";
 import { GradeTutorMatrix } from "./grade_tutor_matrix";
 
 // What opens when an evaluation (group and round) is chosen (issue #958), by its state and the user:
-// - open: the user's subjects one by one, in the session form (the tutor goes on seeing their students);
+// - open: the user's subjects one by one, in the session form; the tutor also has the students' view,
+//   one click away and read only (issue #973);
 // - from the board on: the students one by one, the tutors' view, read only for whoever cannot edit.
-// Where the students' view is the default, the subject form (statistics, analysis) stays one click away.
 // The evaluation is the one in the address (active_id); the view and the student on screen are
 // remembered in the tab, so that reloading it comes back to them.
 export class GradeEvaluation extends Component {
@@ -59,7 +59,7 @@ export class GradeEvaluation extends Component {
 
     // What was on screen before the tab was reloaded.
     async restore({ tab, idx, mode, minuteId }) {
-        if (tab === "subjects" && this.state.view.sessions.length) {
+        if (tab === "students" && this.hasTabs) {
             this.state.tab = tab;
         }
         if (idx > 0 && idx < this.state.view.sessions.length) {
@@ -95,15 +95,21 @@ export class GradeEvaluation extends Component {
             this._formProps = {
                 type: "form", resModel: "ems.grade_subject", resId: this.current.id, display: { controlPanel: false },
                 leaveGuard: this.leaveGuard,
+                // The screen's bar already shows the evaluation's state.
+                context: { ems_in_evaluation: true },
             };
         }
         return this._formProps;
     }
 
-    // While it is open, whoever sees the students' view (the tutor) also grades their subjects. From the
-    // board on there is only the students' view, whose own bar carries the way back.
     get hasTabs() {
-        return !!this.state.view && this.state.view.mode === "students" && this.state.view.state === "open" && this.sessions.length > 0;
+        return !!this.state.view?.tabs;
+    }
+
+    // Whether what is on screen can be changed, so that it has a save state to show.
+    get isReadonly() {
+        const { readonly, students_readonly } = this.state.view;
+        return this.state.tab === "students" ? students_readonly : readonly;
     }
 
     // The board's steps, once the evaluation has a minute, over the students and the whole group.

@@ -40,7 +40,7 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 
 Haz clic en la línea de tu grupo. La pantalla depende del **estado** de la evaluación (véase [Estados de la evaluación](#estados-de-la-evaluación)):
 
-- **Abierta:** tus módulos de ese grupo, **uno a uno**, con las flechas **◀ ▶** o la lista de arriba.
+- **Abierta:** tus módulos de ese grupo, **uno a uno**, con las flechas **◀ ▶** o la lista de arriba. El tutor del grupo (y quien está por encima de él) tiene todos los módulos y, además, la pestaña **Por estudiante**, solo para consultar.
 - **Junta y posteriores:** el **alumnado del grupo uno a uno**, con todos sus módulos, como lo ve el tutor, en **solo lectura** (salvo que tu rol pueda editar en ese estado).
 
 En la barra de arriba están siempre **← Evaluaciones**, el grupo, en qué estado está la evaluación y, a partir de la junta, **Abrir el acta**. Cada evaluación tiene su dirección: puedes recargar la página o guardarla en favoritos.
@@ -232,7 +232,7 @@ Cada sesión de evaluación tiene un **estado** que determina quién la puede ed
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede editar la **administración**. |
 | **Finalizada** | Solo la **administración**. |
 
-El tutor que sigue a un alumno también puede editar las notas de ese alumno en una sesión de otro grupo (por ejemplo, un módulo de 1.º de un alumno de 2.º) mientras está abierta o en junta.
+El tutor que sigue a un alumno también puede editar las notas de ese alumno en una sesión de otro grupo (por ejemplo, un módulo de 1.º de un alumno de 2.º) mientras está en junta.
 
 El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la sesión, verás las notas, pero no las podrás modificar.
 

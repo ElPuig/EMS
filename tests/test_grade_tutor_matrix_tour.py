@@ -76,7 +76,14 @@ class TestGradeTutorMatrixTour(HttpCase):
             cls, cls.tutor_user, name='Grade Tutor Matrix Tour Tutor')
         cls.group.tutor_id = cls.tutor_employee
 
+    def _to_board(self, sessions=None):
+        """The students' view is only edited from the board on (issue #973)."""
+        sessions = sessions or self.grade_subject
+        write_grade_analysis(sessions)
+        sessions.sudo().write({'state': 'board'})
+
     def test_grade_tutor_matrix_entry_tour(self):
+        self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_entry", login="test_tutor_grade_tutor_matrix_tour")
 
         line = self.env['ems.grade_outcome_line'].search([
@@ -107,6 +114,7 @@ class TestGradeTutorMatrixTour(HttpCase):
             'group_id': group_b.id, 'subject_id': self.subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id,
         })
         session_b.fill_students()
+        self._to_board(self.grade_subject | session_b)
         self.start_tour("/odoo", "ems_grade_tutor_matrix_group_switch", login="test_tutor_grade_tutor_matrix_tour")
         line = self.env['ems.grade_outcome_line'].search([
             ('grade_subject_id', '=', self.grade_subject.id), ('student_id', '=', self.student_first.id),
@@ -114,6 +122,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.assertEqual((line.is_scored, line.score), (True, 7))
 
     def test_grade_tutor_matrix_keyboard_tour(self):
+        self._to_board()
         # Issue #960: the grade is kept on a click on another cell and with Shift+Tab.
         self.start_tour("/odoo", "ems_grade_tutor_matrix_keyboard", login="test_tutor_grade_tutor_matrix_tour")
         lines = self.grade_subject.grade_outcome_line_ids.filtered(
@@ -122,6 +131,7 @@ class TestGradeTutorMatrixTour(HttpCase):
 
     def test_grade_tutor_matrix_orientative_tour(self):
         self.grade_subject.sudo().allow_provisional = True
+        self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_orientative", login="test_tutor_grade_tutor_matrix_tour")
         self.assertEqual(self.grade_subject.provisional_outcome_ids, self.outcome)
         line = self.grade_subject.grade_outcome_line_ids.filtered(
@@ -129,17 +139,18 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.assertEqual((line.score, line.is_provisional), (7, True))
 
     def test_grade_tutor_matrix_typed_while_saving_tour(self):
+        self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_typed_while_saving", login="test_tutor_grade_tutor_matrix_tour")
         lines = self.grade_subject.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student_first and line.is_scored)
         self.assertEqual(sorted(lines.mapped('score')), [6, 8])
 
     def test_grade_tutor_matrix_minute_breadcrumb_tour(self):
-        write_grade_analysis(self.grade_subject)
-        self.grade_subject.sudo().write({'state': 'board'})
+        self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_minute_breadcrumb", login="test_tutor_grade_tutor_matrix_tour")
 
     def test_grade_tutor_matrix_reload_tour(self):
+        self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_reload", login="test_tutor_grade_tutor_matrix_tour")
 
     def test_grade_tutor_matrix_closed_elsewhere_tour(self):
@@ -153,6 +164,7 @@ class TestGradeTutorMatrixTour(HttpCase):
             'group_id': group_b.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         closed.fill_students()
         closed.sudo().state = 'ready'
+        self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_closed_elsewhere", login="test_tutor_grade_tutor_matrix_tour")
 
     def test_grade_tutor_matrix_board_comments_tour(self):
@@ -182,8 +194,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         self._board_session("test_chief_grade_tutor_matrix_tour")
 
     def _board_session(self, login):
-        write_grade_analysis(self.grade_subject)
-        self.grade_subject.sudo().write({'state': 'board'})
+        self._to_board()
         minute = self.grade_subject._ems_board_minutes()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_board_session", login=login)
         self.assertEqual((self.grade_subject.state, minute.state), ('ready', 'to_approve'))

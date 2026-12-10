@@ -185,6 +185,7 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
         workbook.set_properties({"title": session.display_name, "comments": f"{SESSION_TAG}{session.id}"})
         formats = {
             "header": workbook.add_format({"bold": True, "bg_color": "#F1EDEE", "border": 1, "locked": True, "valign": "top"}),
+            "label": workbook.add_format({"bold": True, "bg_color": "#F1EDEE", "border": 1, "valign": "top", "text_wrap": True}),
             "fixed": workbook.add_format({"locked": True}),
             "editable": workbook.add_format({"locked": False, "align": "center"}),
             "locked": workbook.add_format({"locked": True, "align": "center", "bg_color": "#D9D9D9", "font_color": "#595959"}),
@@ -235,7 +236,8 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
                 if isinstance(key, int) or key == "external":
                     self._ems_validate_grades(sheet, col, len(subject_lines), allow_pdac and key != "external")
         self._ems_write_analysis(sheet, len(subject_lines) + 2, len(columns) - 1, formats)
-        sheet.freeze_panes(1, 4)
+        # Only the header row: a frozen column would split the analysis texts merged across the columns.
+        sheet.freeze_panes(1, 0)
 
     @api.model
     def _ems_student_key_note(self):
@@ -252,7 +254,7 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
         text = formats["text" if session.can_edit_analysis else "locked_text"]
         sheet.write_string(first_row, 0, self._ems_analysis_title(), formats["header"])
         for row, (name, label) in enumerate(self._ems_sections(), start=first_row + 1):
-            sheet.write_string(row, 0, label, formats["header"])
+            sheet.write_string(row, 0, label, formats["label"])
             sheet.merge_range(row, 1, row, max(last_col, 1), session[name] or "", text)
             sheet.set_row(row, 75)
 

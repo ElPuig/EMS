@@ -135,7 +135,7 @@
             <field name="arch" type="xml">
                 <form string="Schedule interviews">
                     <p class="text-muted">
-                        EMS gives each applicant, in the order of the list (drag the rows to change it), the next slot from the first interview on, in the same place, and assigns them the evaluators.
+                        EMS gives each applicant, in the order of the list, the next slot from the first interview on, in the same place, and assigns them the evaluators.
                     </p>
                     <group>
                         <group>

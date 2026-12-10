@@ -45,6 +45,8 @@ Tots els criteris comencen buits. **Un criteri buit no és mai un zero:** la sol
 
 **Moltes alhora:** a la convocatòria, fes clic a **Accions > Programa les entrevistes**. Tria la modalitat (o cap, per a totes), la **Primera entrevista**, els **Minuts per entrevista**, el **Lloc** i les **Persones avaluadores**. L'EMS proposa les persones admeses que encara no tenen data d'entrevista, per modalitat i nom: treu qui no calgui, afegeix una fila amb **Afegir una línia** i arrossega les files per la nansa per posar-les en l'ordre de les franges. **Programa les entrevistes** dona a cadascuna, en l'ordre de la llista, la franja següent, li assigna les persones avaluadores i, amb **Envia les convocatòries d'entrevista** marcat, envia per correu a cada persona la data i el lloc (com a mínim 24 hores abans). Cada persona avaluadora rep una tasca per entrevista, que queda feta quan n'envia la puntuació, i tota la llista (dia i hora, lloc i candidat) al seu pròxim resum diari, no un correu per entrevista.
 
+![La programació d'entrevistes: arrossega les files per la nansa per fixar l'ordre de les franges](../../assets/erasmus/programar-entrevistes.png)
+
 **Diverses parelles d'avaluadors o diversos dies:** fes servir **Programa les entrevistes** un cop per bloc (el mateix dia, lloc i parella d'avaluadors, amb les franges una darrere l'altra), amb només les persones d'aquell bloc a la llista.
 
 **Una per una**, a la pestanya **Entrevista** de cada sol·licitud admesa:

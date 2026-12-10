@@ -42023,8 +42023,8 @@ msgstr "Destinos y plazas de la modalidad (elegirás uno por turnos, según tu p
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_schedule_form
-msgid "EMS gives each applicant, in the order of the list (drag the rows to change it), the next slot from the first interview on, in the same place, and assigns them the evaluators."
-msgstr "EMS da a cada persona, en el orden de la lista (arrastra las filas para cambiarlo), la franja siguiente a partir de la primera entrevista, en el mismo lugar, y le asigna las personas evaluadoras."
+msgid "EMS gives each applicant, in the order of the list, the next slot from the first interview on, in the same place, and assigns them the evaluators."
+msgstr "EMS da a cada persona, en el orden de la lista, la franja siguiente a partir de la primera entrevista, en el mismo lugar, y le asigna las personas evaluadoras."
 
 #. module: ems
 #. odoo-python

@@ -42002,8 +42002,8 @@ msgstr "Destinacions i places de la modalitat (en triaràs una per torns, segons
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_schedule_form
-msgid "EMS gives each applicant, in the order of the list (drag the rows to change it), the next slot from the first interview on, in the same place, and assigns them the evaluators."
-msgstr "L'EMS dona a cada persona, en l'ordre de la llista (arrossega les files per canviar-lo), la franja següent a partir de la primera entrevista, al mateix lloc, i li assigna les persones avaluadores."
+msgid "EMS gives each applicant, in the order of the list, the next slot from the first interview on, in the same place, and assigns them the evaluators."
+msgstr "L'EMS dona a cada persona, en l'ordre de la llista, la franja següent a partir de la primera entrevista, al mateix lloc, i li assigna les persones avaluadores."
 
 #. module: ems
 #. odoo-python

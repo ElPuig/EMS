@@ -117,3 +117,5 @@ Escríbelo antes de que la evaluación pase a **Lista para publicar**: desde ent
 ---
 
 [← Volver al índice de tutores](index.md)
+
+> Si se ha cambiado algo después de enviar el borrador (notas, decisiones, comentarios...), el correo del acta aprobada lista esos cambios.

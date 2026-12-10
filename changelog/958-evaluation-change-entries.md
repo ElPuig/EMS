@@ -14,6 +14,9 @@
 ## Pending grades are applied on leaving the evaluation:
 - Leaving the students' view (the list, another tab or another menu) saves what is pending instead of asking.
 
+## The approved board minute says what changed after its draft:
+- Grades, decisions and comments changed once the draft was sent are listed in the approved minute's email.
+
 ## Repeaters are discussed at their own group's board:
 - Their tutor keeps seeing, read only, the modules already closed in the group they take them with.
 - The board's "students seen" count includes students who only take another group's modules.

@@ -117,3 +117,5 @@ Escriu-lo abans que l'avaluació passi a **A punt per publicar**: des d'aleshore
 ---
 
 [← Tornar a l'índex de tutors](index.md)
+
+> Si s'ha canviat alguna cosa després d'enviar l'esborrany (notes, decisions, comentaris...), el correu de l'acta aprovada llista aquests canvis.

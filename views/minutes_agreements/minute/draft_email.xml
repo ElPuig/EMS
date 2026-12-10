@@ -39,6 +39,12 @@
                 <t t-call="ems.minute_mail_facts">
                     <t t-set="facts" t-value="[fact for fact in [(date_title, date_label), (approver_title, approver_name), (approval_title, approval_label)] if fact[1]]"/>
                 </t>
+                <t t-if="changes">
+                    <p style="margin:0 0 8px 0;font-size:14px;line-height:22px;color:#596679;"><strong>Changes made after the draft was sent:</strong></p>
+                    <ul style="margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;">
+                        <li t-foreach="changes" t-as="change" t-out="change"/>
+                    </ul>
+                </t>
                 <t t-if="pdf_url" t-call="ems.minute_mail_button">
                     <t t-set="url" t-value="pdf_url"/>
                     <t t-set="label">Read the approved minute (PDF)</t>

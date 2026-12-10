@@ -2774,6 +2774,7 @@ msgstr "Comentario"
 #: model_terms:ir.ui.view,arch_db:ems.attendance_report_group model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__notes code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0 model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__notes
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+#: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "Comments"
 msgstr "Comentarios"
 
@@ -4734,7 +4735,9 @@ msgstr "Enlace al archivo"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 model:ir.model.fields.selection,name:ems.selection__ems_grade_session__state__final model:ir.model.fields.selection,name:ems.selection__ems_grade_session_state_wizard__target_state__final model_terms:ir.ui.view,arch_db:ems.view_grade_session_search model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__final_display
+#: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "Final"
 msgstr "Final"
 
@@ -12303,6 +12306,7 @@ msgstr "Centro"
 #. odoo-python
 #: code:addons/ems/models/grades/grade_session.py:0
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0 code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "External"
 msgstr "Empresa"
 
@@ -13370,6 +13374,7 @@ msgstr "El archivo csv está vacío."
 #: model_terms:ir.ui.view,arch_db:ems.report_student_walkout_document
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__ems_ampa_member__yes
 #: code:addons/ems/models/certificates/certificate.py:0
+#: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "Yes"
 msgstr "Sí"
 
@@ -26052,6 +26057,7 @@ msgstr "Incidencias"
 #: model_terms:ir.ui.view,arch_db:ems.report_student_walkout_document
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__ems_ampa_member__no
 #: code:addons/ems/models/certificates/certificate.py:0
+#: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "No"
 msgstr "No"
 
@@ -27004,12 +27010,14 @@ msgid "Agenda item of a minute."
 msgstr "Punto del orden del día de un acta."
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_minute_agreement
 #: model:ir.model.fields,field_description:ems.field_ems_minute__agreement_ids
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_section__kind__agreements
 #: model:ir.ui.menu,name:ems.menu_minutes_agreements
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "Agreements"
 msgstr "Acuerdos"
 
@@ -27309,10 +27317,12 @@ msgid "Pending topic of a minute, carried over until somebody deals with it."
 msgstr "Tema pendiente de un acta, que se arrastra hasta que alguien lo trata."
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_minute__pending_topic_ids
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_section__kind__pending_topics
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "Pending topics"
 msgstr "Temas pendientes"
 
@@ -58377,7 +58387,9 @@ msgid "Difficulty"
 msgstr "Dificultad"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_difficulty_ids model_terms:ir.ui.view,arch_db:ems.report_minute model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "Group difficulties"
 msgstr "Dificultades del grupo"
 
@@ -58446,7 +58458,9 @@ msgid "Shown to the student and the family in the portal and the grades' PDF onc
 msgstr "Se muestra al alumno y a la familia en el portal y en el PDF de notas cuando se publican las notas de la evaluación."
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.report_minute model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "Statistics"
 msgstr "Datos estadísticos"
 
@@ -60585,3 +60599,25 @@ msgstr "Evaluaciones"
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 msgid "%s - already closed in its group: read only"
 msgstr "%s - ya cerrada en su grupo: solo lectura"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_changes.py:0
+msgid "Sections of the minute"
+msgstr "Apartados del acta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_changes.py:0
+msgid "%s: modified"
+msgstr "%s: modificado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.minute_approved_email
+msgid "<strong>Changes made after the draft was sent:</strong>"
+msgstr "<strong>Cambios hechos después de enviar el borrador:</strong>"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_draft_snapshot
+msgid "Board draft snapshot"
+msgstr "Foto del borrador de la junta"

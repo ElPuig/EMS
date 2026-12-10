@@ -1,6 +1,7 @@
 from odoo import Command
 import re
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
@@ -209,6 +210,40 @@ class TestMinuteBoard(TransactionCase):
         self.env.invalidate_all()
         line.with_user(self.tutor_user).family_comment = 'After going back'
         self.assertEqual(line.family_comment, 'After going back')
+
+    def test_nothing_changed_after_the_draft(self):
+        minute = self._to_board()
+        for state in ('ready', 'published'):
+            self.grade_session.with_user(self.head_of_studies).write({'state': state})
+        self.assertTrue(minute.board_draft_snapshot)
+        self.assertEqual(minute._ems_changes_since_draft(), [])
+
+    def test_changes_after_the_draft_are_told_in_the_approved_minute_email(self):
+        """Issue #958: what is changed once the draft is out is listed in the approved minute's email."""
+        minute = self._to_board()
+        self.grade_session.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.line2.with_user(self.head_of_studies).write({'score': 6, 'is_scored': True})
+        self._student_line(minute).sudo().write({'works': True, 'family_comment': 'Added later'})
+        minute.board_difficulty_ids[0].sudo().tests = 'Added later'
+        changes = minute._ems_changes_since_draft()
+        text = '\n'.join(changes)
+        self.assertIn('Claim Student - TGCS: Test Claim Subject, RA2: - \u2192 6', text)
+        # The grade, the final it changes, the two data of the student and the difficulties' block.
+        self.assertEqual(len(changes), 5, text)
+        self.assertNotIn('Added later', text)
+        body = str(self.env['ir.qweb']._render('ems.minute_approved_email', {
+            'minute': minute, 'changes': changes, 'pdf_url': False, 'date_label': '', 'approver_name': '',
+            'approval_label': ''}))
+        self.assertIn('RA2: - \u2192 6', body)
+        # The sending itself, without the PDF engine nor real recipients.
+        minute.sudo().write({
+            'approver_employee_id': self.tutor.id, 'approval_date': self.today,
+            'pdf_attachment_id': self.env['ir.attachment'].create({'name': 'minute.pdf', 'raw': b'%PDF'}).id})
+        Minute = type(self.env['ems.minute'])
+        with patch.object(Minute, '_ems_draft_recipients', return_value=(self.tutor, [])), \
+                patch.object(Minute, '_ems_mail_people', return_value=1) as send:
+            minute.sudo()._ems_send_approved()
+        self.assertEqual(len(send.call_args.args[2]['changes']), 5)
 
     def test_board_lines_follow_the_minute(self):
         minute = self._to_board()

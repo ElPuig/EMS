@@ -117,3 +117,5 @@ Write it before the evaluation moves to **Ready to publish**: from then on only 
 ---
 
 [← Back to the tutors index](index.md)
+
+> If anything was changed after the draft was sent (grades, decisions, comments...), the email of the approved minute lists those changes.

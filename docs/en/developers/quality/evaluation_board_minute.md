@@ -315,3 +315,8 @@ failed modules of its 14 students, 17.3 ms; setting a decision on every line, re
 modules included, 18.3 ms; the options of the 14 lines, 15.7 ms; the final decisions of 14 students,
 5.6 ms (one search); the transition's mismatch check over a study scope of 1,153 students, 29.9 ms,
 incoming enrollments index included.
+
+## Changes after the draft (issue #958)
+
+`minute_board_changes.py` keeps `board_draft_snapshot` (Json) when the minute is submitted: the round's grades of its students in any group's sessions, what the board wrote on each student, and a fingerprint of the statistics, difficulties, sections, agreements and pending topics. `_ems_changes_since_draft()` compares it with the present, and the approved minute's email (`ems.minute_approved_email`) lists the differences: grades and decisions with the old and new value, comments and the other blocks only as modified. A minute with no snapshot, or with no changes, is sent as before.
+

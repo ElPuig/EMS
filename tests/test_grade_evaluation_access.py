@@ -1,7 +1,7 @@
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_user, write_grade_analysis
+from .common import create_role_employee, create_role_user, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
 
 

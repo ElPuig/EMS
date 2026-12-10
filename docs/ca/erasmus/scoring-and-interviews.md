@@ -17,15 +17,17 @@ Quan s'acabi el termini de sol·licitud, fes clic a **Accions > Tanca les sol·l
 - **A. Mitjana de l'expedient:** tots els mòduls del cicle que cursa l'alumne, de tots els seus cursos. Els cursos anteriors compten amb la nota final; els mòduls d'aquest curs, amb la nota provisional dels resultats d'aprenentatge avaluats fins al moment. Un mòdul repetit compta una sola vegada, amb la nota més recent. Els mòduls convalidats i els que encara no tenen res avaluat queden fora. La mitjana es pondera per les hores de cada mòdul.
 - **F. Amonestacions:** els avisos de l'alumne en aquest cicle fins a la data de tancament. L'EMS només té els avisos registrats des que es fa servir.
 
-Els canvis posteriors de notes o d'avisos no modifiquen aquests valors. Els veuràs a la pestanya **Baremació** de cada sol·licitud, amb la llista de mòduls utilitzats.
+Els avisos posteriors no modifiquen la F. La mitjana, en canvi, la pots tornar a calcular quan vulguis (per exemple, després de la 1a avaluació): fes clic a **Accions > Recalcula la mitjana de l'expedient** a la convocatòria. L'EMS la torna a calcular per a totes les sol·licituds presentades amb les notes que té en aquell moment, i a l'historial de la convocatòria apunta quines mitjanes han canviat, de quant a quant. Ho pots fer tantes vegades com calgui, fins que es publica la resolució provisional.
+
+Aquests valors els veuràs a la pestanya **Baremació** de cada sol·licitud, amb la llista de mòduls utilitzats.
 
 Cada criteri mostra els punts sobre el màxim (*36 / 40*), i la data és a **Puntuació fixada el**.
 
 ![Els punts de cada criteri sobre el màxim](../../assets/erasmus/puntuacio-sobre-maxim.png)
 
-> **Consell:** tanca la convocatòria just després de la data de tancament, perquè les dades siguin les que tenia l'EMS aquell dia.
+> **Consell:** tanca la convocatòria just després de la data de tancament. Si vols que la mitjana compti notes posteriors, recalcula-la abans de la resolució provisional.
 
-Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aquest curs: la seva mitjana és la nota provisional dels resultats d'aprenentatge que ja tenen nota. Si un alumne no té cap resultat d'aprenentatge amb nota, la mitjana queda *pendent* i la sol·licitud no té la puntuació completa.
+Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aquest curs: la seva mitjana és la nota provisional dels resultats d'aprenentatge que ja tenen nota. Si un alumne no té cap resultat d'aprenentatge amb nota, la mitjana queda *pendent* i la sol·licitud no té la puntuació completa. Llavors escriu a **Mitjana del certificat** (pestanya **Baremació**) la mitjana del certificat acadèmic dels estudis anteriors que aporti (article 12 de la convocatòria): compta com a criteri A, i l'EMS registra qui l'ha posada i quan. Si més endavant l'EMS troba una mitjana en recalcular-la, preval la de l'EMS.
 
 ## 2. Omplir els criteris que comprova l'equip
 

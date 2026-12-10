@@ -8,6 +8,7 @@ from pytz import UTC
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import formatLang
 from odoo.tools.safe_eval import safe_eval
 from odoo.tools.sql import column_exists
 
@@ -710,6 +711,35 @@ class EmsErasmusCall(models.Model):
         drafts._ems_set_state('not_submitted')
         self.filtered(lambda call: call.audience == 'student').application_ids.filtered(
             lambda application: application.state in SUBMITTED_STATES)._ems_freeze_scoring_data()
+
+    def action_recompute_grade_average(self):
+        """Issue #945: the record average (criterion A) again, from the grades EMS has now (e.g. once
+        the 1st assessment is in), as many times as the team likes until the provisional resolution
+        makes the scores public. The conduct warnings stay the ones frozen at closing. Each run is
+        logged in the call's chatter with the averages that changed."""
+        self._ems_check_manager()
+        for call in self:
+            if call.audience != 'student' or call.state != 'closed':
+                raise UserError(_("Only a closed students' call recomputes the record average."))
+            if call.has_provisional_resolution:
+                raise UserError(_("The provisional resolution is published: the record average can no longer change."))
+            changes = call.application_ids.filtered(
+                lambda application: application.state in SUBMITTED_STATES)._ems_freeze_grade_average()
+            pending = _("pending")
+            # In the reader's number format (8,00 in Catalan), like the averages on the forms.
+            average = lambda value: pending if value is None else formatLang(self.env, value, digits=2)
+            lines = [f"{application.partner_id.name}: {average(old)} → {average(new)}"
+                     for application, (old, new) in sorted(changes.items(), key=lambda item: item[0].partner_id.name)
+                     if old != new]
+            call.sudo().chatter(Markup("{}{}").format(
+                _("Record average recomputed with the grades in EMS now (1 application).") if len(changes) == 1
+                else _("Record average recomputed with the grades in EMS now (%(count)s applications).",
+                       count=len(changes)),
+                call.build_html_list(lines) if lines else Markup("<p>{}</p>").format(
+                    _("No average changed."))))
+        return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+            'type': 'success', 'message': _("Record average recomputed: the changes are in the call's history."),
+            'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}}}
 
     def action_send_to_panel(self):
         """Issue #686: one rating per admitted application and panel member, for those still

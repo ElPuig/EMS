@@ -52,6 +52,21 @@ registry.category("web_tour.tours").add("ems_erasmus_scoring", {
             run: "click",
         },
         {
+            // Issue #945: no average in EMS, so the certificate's is offered, empty (not "0.00").
+            trigger: ".o_form_view .o_field_widget[name='grade_average_certificate'] input",
+            content: "The certificate average is empty while not entered",
+            run() {
+                if (this.anchor.value !== "") {
+                    throw new Error(`The certificate average shows "${this.anchor.value}" instead of nothing`);
+                }
+            },
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='grade_average_certificate'] input",
+            content: "Enter the certificate average",
+            run: "edit 7.5",
+        },
+        {
             // Selection values are JSON-encoded in the <select>, hence the quotes.
             trigger: ".o_form_view .o_field_widget[name='language_level'] select",
             content: "B2 certificate",
@@ -117,6 +132,57 @@ registry.category("web_tour.tours").add("ems_erasmus_ranking_interviews", {
         {
             trigger: ".o_form_view .o_field_widget[name='motivation']",
             content: "Its rubric is shown",
+        },
+    ],
+});
+
+// Issue #945: the Erasmus team recomputes the record average of a closed call from its Actions.
+registry.category("web_tour.tours").add("ems_erasmus_recompute_average", {
+    test: true,
+    steps: () => [
+        ...clickAction("action_recompute_grade_average", "Recompute the record average"),
+        {
+            trigger: ".modal-footer .btn-primary",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: ".o-mail-Message-body li:contains('Erasmus Test Student')",
+            content: "The history lists the average that changed",
+        },
+    ],
+});
+
+// A students' call's applications show each student's study and shift, and can be grouped by them.
+registry.category("web_tour.tours").add("ems_erasmus_application_study_shift", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .oe_stat_button[name='action_view_applications']",
+            content: "Open the call's applications",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view thead th[data-name='study_id'] ~ th[data-name='shift']",
+            content: "The Study and Shift columns are shown",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:has(td[name='study_id']:contains('Test TERA Study')) td[name='shift']:not(:empty)",
+            content: "The student's study and shift come from their main group",
+        },
+        {
+            trigger: ".o_searchview_dropdown_toggler",
+            content: "Open the search options",
+            run: "click",
+        },
+        {
+            trigger: ".o_group_by_menu .o-dropdown-item:contains('Study')",
+            content: "Group by study",
+            run: "click",
+        },
+        {
+            trigger: ".o_searchview_facet:contains('Study')",
+            content: "Grouped by study",
         },
     ],
 });

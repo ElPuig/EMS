@@ -9325,6 +9325,8 @@ msgstr "Compartir amb la família"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_group__shift model:ir.model.fields,field_description:ems.field_sale_order__shift model_terms:ir.ui.view,arch_db:ems.view_sales_order_filter_inherit_ems_enrollment model:ir.model.fields,field_description:ems.field_ems_student_year_record__shift model_terms:ir.ui.view,arch_db:ems.view_applicant_search model:ir.model.fields,field_description:ems.field_res_partner__shift
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__shift
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__shift
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 msgid "Shift"
 msgstr "Torn"
 
@@ -9877,6 +9879,8 @@ msgstr "Estudis per a matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__study_id
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__study_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__study_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
 #: code:addons/ems/models/certificates/certificate_type.py:0
 msgid "Study"
@@ -60276,6 +60280,108 @@ msgid "Only the teachers of a session can change its roll-call."
 msgstr "Només els professors d'una sessió poden canviar-ne la llista."
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__grade_average_certificate
+msgid "Certificate average"
+msgstr "Mitjana del certificat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__grade_average_certificate_user_id
+msgid "Certificate average entered by"
+msgstr "Mitjana del certificat introduïda per"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__grade_average_certificate_date
+msgid "Certificate average entered on"
+msgstr "Mitjana del certificat introduïda el"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid ""
+"Computes the record average (criterion A) again with the grades in EMS now. "
+"Possible until the provisional resolution."
+msgstr ""
+"Torna a calcular la mitjana de l'expedient (criteri A) amb les notes que hi "
+"ha ara a l'EMS. Es pot fer fins a la resolució provisional."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid ""
+"EMS will compute every applicant's record average again with the grades it "
+"has now. Continue?"
+msgstr ""
+"L'EMS tornarà a calcular la mitjana de l'expedient de cada sol·licitant amb "
+"les notes que té ara. Vols continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "No average changed."
+msgstr "No ha canviat cap mitjana."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Only a closed students' call recomputes the record average."
+msgstr ""
+"Només es pot recalcular la mitjana de l'expedient en una convocatòria "
+"d'alumnat tancada."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__grade_average_certificate
+msgid ""
+"Only when EMS has no average for the applicant: the average of the academic "
+"certificate of their previous studies (0 to 10). An average found in EMS "
+"prevails."
+msgstr ""
+"Només quan l'EMS no té cap mitjana del sol·licitant: la mitjana del "
+"certificat acadèmic dels seus estudis anteriors (del 0 al 10). Si l'EMS en "
+"troba una, preval la de l'EMS."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Recompute the record average"
+msgstr "Recalcula la mitjana de l'expedient"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid ""
+"Record average recomputed with the grades in EMS now (%(count)s "
+"applications)."
+msgstr ""
+"Mitjana de l'expedient recalculada amb les notes que hi ha ara a l'EMS "
+"(%(count)s sol·licituds)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Record average recomputed: the changes are in the call's history."
+msgstr ""
+"Mitjana de l'expedient recalculada: els canvis són a l'historial de la "
+"convocatòria."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_erasmus_application_grade_average_certificate_range
+msgid "The certificate average goes from 0 to 10."
+msgstr "La mitjana del certificat va del 0 al 10."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid ""
+"The provisional resolution is published: the record average can no longer "
+"change."
+msgstr ""
+"La resolució provisional ja és publicada: la mitjana de l'expedient ja no "
+"pot canviar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "pending"
+msgstr "pendent"
+
+#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__can_edit_line
 msgid "Can edit the student's line"
 msgstr "Pot editar la línia de l'alumne"
@@ -60501,3 +60607,16 @@ msgstr "Alumnes vistos:"
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 msgid "The grades of the whole group are read again and the decisions proposed again, replacing the ones chosen. Continue?"
 msgstr "Es tornen a llegir les notes de tot el grup i es tornen a proposar les decisions, substituint les triades. Voleu continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Record average recomputed with the grades in EMS now (1 application)."
+msgstr ""
+"Mitjana de l'expedient recalculada amb les notes que hi ha ara a l'EMS (1 "
+"sol·licitud)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Not entered"
+msgstr "Sense introduir"

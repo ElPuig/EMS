@@ -46,12 +46,8 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_application", 
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view .oe_title + .o_group .o_field_widget[name='requirements_check']",
-            content: "The requirements on top",
-        },
-        {
             trigger: ".o_form_view .o_group .o_field_widget[name='rank']",
-            content: "And the rank",
+            content: "The rank on top",
         },
         {
             trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='answers']))",

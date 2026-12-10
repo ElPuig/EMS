@@ -85,7 +85,6 @@ class ErasmusStaffCase(TransactionCase):
 
     def _admitted(self, index):
         application = self._apply(index)
-        application.requirements_check = 'met'
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         application.action_admit()
         return application
@@ -487,14 +486,12 @@ class TestErasmusStaffResolution(ErasmusStaffCase):
         Secretary fills it in."""
         self.staff_employees[0].identification_id = False
         application = self._apply(0)
-        application.requirements_check = 'met'
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         result = application.action_admit()
         self.assertEqual(application.state, 'admitted')
         self.assertEqual(result['params']['type'], 'warning')
         self.assertIn('Erasmus Staff 1', result['params']['message'])
         second = self._apply(1)
-        second.requirements_check = 'met'
         second.document_ids.filtered('attachment_ids').action_mark_valid()
         self.assertIsNone(second.action_admit(), "With a DNI, no warning.")
 

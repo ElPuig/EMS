@@ -18,7 +18,6 @@
                     <field name="modality_id" column_invisible="context.get('ems_staff_call')"/>
                     <field name="project_id" optional="show" column_invisible="not context.get('ems_staff_call')"/>
                     <field name="submit_date" options="{'show_time': False}"/>
-                    <field name="requirements_check" optional="show"/>
                     <field name="documents_to_review" string="To review" optional="show" invisible="not documents_to_review"/>
                     <field name="course_strike_count" optional="hide"/>
                     <field name="score_total" string="Score" optional="show"
@@ -120,7 +119,6 @@
                             </group>
                             <!-- Issue #784 (3.4): what decides the application, on top instead of in the tabs. -->
                             <group>
-                                <field name="requirements_check" readonly="1"/>
                                 <field name="scoring_frozen_date" invisible="1" options="{'show_time': False}"/>
                                 <field name="scores_hidden" invisible="1"/>
                                 <field name="score_total" widget="ems_score_out_of" options="{'max': 100}"
@@ -181,12 +179,6 @@
                             </page>
                             <page string="Admission" name="admission">
                                 <group>
-                                    <group string="Requirements">
-                                        <field name="requirements_check" readonly="not can_manage or state not in ('submitted', 'subsanation')"/>
-                                        <field name="requirements_check_note" readonly="not can_manage"/>
-                                        <field name="requirements_check_user_id"/>
-                                        <field name="requirements_check_date" options="{'show_time': False}"/>
-                                    </group>
                                     <!-- Students' call art. 6, from EMS's own conduct warnings. -->
                                     <group string="Conduct this course" invisible="audience != 'student'">
                                         <field name="course_strike_count"/>
@@ -473,6 +465,20 @@
             <field name="state">code</field>
             <field name="code">
 action = records.action_export_participants()
+            </field>
+        </record>
+
+        <!-- "Admit" for many applications at once: the form has it in its Actions dropdown, so it
+             is list-only here. It admits the ready ones and says why not the rest. -->
+        <record id="action_erasmus_application_admit_bulk" model="ir.actions.server">
+            <field name="name">Admit</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_application"/>
+            <field name="binding_model_id" ref="ems.model_ems_erasmus_application"/>
+            <field name="binding_view_types">list</field>
+            <field name="groups_id" eval="[(4, ref('ems.group_erasmus')), (4, ref('ems.group_academic_admin'))]"/>
+            <field name="state">code</field>
+            <field name="code">
+action = records.action_admit_bulk()
             </field>
         </record>
 

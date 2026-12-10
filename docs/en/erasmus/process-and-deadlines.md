@@ -69,7 +69,7 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day). The
 2. **Review the documents** of each application: ✓ *Valid* or ✗ *Needs changes*, with a comment. The *To review* filter shows the pending ones.
 3. **Request corrections** (Actions) from whoever needs to correct something. The student gets an email with the list and the corrections deadline.
 4. When the student submits the application again, you get a task: review the new files.
-5. **Admit** or **Exclude** each application. To admit it, the requirements must be met and every required document must be valid. Once the corrections deadline has passed, **exclude** (writing the reason) whoever didn't correct: they are in *Corrections requested*.
+5. **Admit** or **Exclude** each application. To admit it, every required document must be valid (EMS checks the requirements itself). Once the corrections deadline has passed, **exclude** (writing the reason) whoever didn't correct: they are in *Corrections requested*.
 6. **Admission list:** when every application is admitted or excluded, prepare it and publish it (**Resolutions** tab).
 7. **The team's criteria:** in the **Scoring** tab of each admitted application, fill in **Language certificate**, **Fewer opportunities accredited** and **First mobility**. An empty criterion leaves the application out of the ranking.
 8. **Interviews:** schedule them and send the interview calls (at least 24 hours ahead). See [Organising the interviews with two people](#organising-the-interviews-with-two-people).

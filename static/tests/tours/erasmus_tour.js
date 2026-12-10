@@ -84,27 +84,8 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            // Selection values are JSON-encoded in the <select>, hence the quotes.
-            trigger: ".o_form_view .o_field_widget[name='requirements_check'] select",
-            content: "Record that the requirements are met",
-            run: 'select "met"',
-        },
-        {
             trigger: ".o_form_view .o_field_widget[name='course_strike_count']",
             content: "The conduct warnings of this course come from EMS",
-        },
-        {
-            trigger: ".o_form_view .o_form_button_save",
-            content: "Save",
-            run: "click",
-        },
-        {
-            trigger: ".o_form_view .o_form_saved",
-            content: "Saved",
-        },
-        {
-            trigger: ".o_form_view .o_field_widget[name='requirements_check_user_id']:contains('Test Erasmus User')",
-            content: "The check records who made it",
         },
         // Issue #859: sending a document back to correct leaves no Valid button next to the comment.
         {
@@ -184,7 +165,7 @@ registry.category("web_tour.tours").add("ems_erasmus_head_of_studies_reads", {
             content: "The conduct warnings of this course are shown",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='requirements_check'] span",
+            trigger: ".o_form_view .o_field_widget[name='modality_id'] a.o_form_uri",
             content: "Everything is read-only for the Head of Studies",
         },
     ],
@@ -213,6 +194,33 @@ registry.category("web_tour.tours").add("ems_erasmus_call_announce", {
         {
             trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='announce_count']:contains('2')",
             content: "The call shows how many people got it",
+        },
+    ],
+});
+
+// Issue #974: the list's "Admit" admits the selected applications that are ready, with no
+// requirements to tick by hand, and says how many it admitted.
+registry.category("web_tour.tours").add("ems_erasmus_admit_bulk", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_list_view .o_data_row .o_list_record_selector input",
+            content: "Select the application",
+            run: "click",
+        },
+        {
+            trigger: ".o_cp_action_menus button:has(.fa-cog)",
+            content: "Open the list's action menu",
+            run: "click",
+        },
+        {
+            trigger: ".o-dropdown--menu .dropdown-item:contains('Admit')",
+            content: "Admit the selection",
+            run: "click",
+        },
+        {
+            trigger: ".o_notification:contains('Applications admitted: 1')",
+            content: "EMS says how many it admitted",
         },
     ],
 });

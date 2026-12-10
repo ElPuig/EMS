@@ -56,7 +56,7 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_board_read_only", 
             content: "From the board on: the students' view, as the tutor sees it",
         },
         {
-            trigger: ".o_grade_matrix_toolbar:not(:has(button))",
+            trigger: ".o_grade_matrix_toolbar:not(:has(.o_grade_autosave))",
             content: "Read only: nothing to apply",
         },
         {

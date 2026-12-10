@@ -2,12 +2,6 @@
 <templates xml:space="preserve">
     <t t-name="ems.GradeTutorMatrix">
         <div class="o_grade_matrix o_grade_tutor" t-ref="root" tabindex="0" t-on-keydown="onRootKeydown">
-            <div t-if="applying.value" class="o_grade_matrix_overlay">
-                <div class="o_grade_matrix_overlay_box">
-                    <i class="fa fa-circle-o-notch fa-spin fa-2x me-2"/>
-                    <span>Applying changes…</span>
-                </div>
-            </div>
 
             <!-- Outside the loading switch: applying reloads the data while one of its steps waits. -->
             <BoardStepper t-if="data.minute and !state.empty" minute="data.minute" mode="'student'" context="stepContext"
@@ -34,11 +28,7 @@
             <t t-else="">
                 <!-- Toolbar: apply changes -->
                 <div class="o_grade_matrix_toolbar">
-                    <button t-if="!readOnly" type="button" class="btn btn-sm btn-primary" t-att-disabled="!dirty.value"
-                            t-on-click="() => this.applyChanges()">
-                        <i class="fa fa-check me-1"/>Apply changes
-                    </button>
-                    <span t-if="dirty.value" class="o_grade_matrix_hint ms-2">Pending changes — the grades will be recalculated on apply.</span>
+                    <t t-if="!readOnly" t-call="ems.GradeAutosaveStatus"/>
                     <span class="o_grade_tutor_scope ms-auto">
                         <span class="fw-bold" t-esc="props.groupName"/>
                         <span class="ms-2">· <t t-esc="roundLabel()"/></span>

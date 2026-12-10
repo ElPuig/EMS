@@ -399,6 +399,21 @@
     cursor: help;
 }
 
+/* The automatic save's state (issue #958), where the apply button used to be. */
+.o_grade_autosave {
+    font-size: 0.85em;
+    color: #6c757d;
+    white-space: nowrap;
+}
+
+.o_grade_autosave[data-state="saved"] {
+    color: #198754;
+}
+
+.o_grade_autosave[data-state="failed"] {
+    color: #dc3545;
+}
+
 /* The teachers' comments take the rest of the row's width; the text wraps inside the row's height and
    shrinks (fitNotes() in grade_tutor_matrix.js) instead of making the row taller. */
 .o_grade_tutor table {

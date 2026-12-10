@@ -3,7 +3,7 @@
 import { registry } from "@web/core/registry";
 import {
     clickGradeMatrixCell, editGradeMatrixCell, pressInGradeMatrixCell, typeInGradeMatrixCell,
-    openEvaluation,
+    openEvaluation, typedWhileSavingSteps,
 } from "@ems/../tests/tours/grade_matrix_helpers";
 
 // The students' view of an evaluation ("Planning and Grading > Grades > Evaluation") is a
@@ -34,7 +34,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
         },
         editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            trigger: ".o_grade_autosave:not([data-state='idle'])",
             content: "Apply changes is enabled now that the buffer is dirty",
         },
         {
@@ -47,7 +47,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             content: "Second student is now shown - pagination renders correctly too",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:disabled",
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Issue #954: switching student applied the first one's grade, nothing is pending",
         },
         {
@@ -82,7 +82,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_entry", {
             content: "With the grade applied when leaving them",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:disabled",
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "And the second student's PDAC applied too: nothing pending",
         },
     ],
@@ -97,7 +97,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_group_switch", {
         { trigger: ".o_grade_evaluations_row:contains('TGTM1A')", content: "The first group", run: "click" },
         { trigger: ".o_grade_tutor_name:contains('Alpha')", content: "Its first student" },
         editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
-        { trigger: ".o_grade_matrix_toolbar button:not(:disabled)", content: "A grade is pending" },
+        { trigger: ".o_grade_autosave:not([data-state='idle'])", content: "A grade is pending" },
         { trigger: ".o_grade_evaluation_back", content: "Back to the list without applying", run: "click" },
         { trigger: "body:not(:has(.modal)) .o_grade_evaluations_row:contains('TGTM1B')", content: "No dialog: open the other group", run: "click" },
         { trigger: ".o_grade_tutor_name:contains('Gamma')", content: "The other group's student" },
@@ -114,9 +114,20 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_orientative", {
         { trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_provisional", content: "The subject's menu", run: "click" },
         { trigger: ".o_grade_tutor_provisional_menu input[data-outcome='RA1']", content: "RA1 is orientative", run: "click" },
         { trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7*')", content: "Shown at once" },
-        { trigger: ".o_grade_matrix_toolbar button:not(:disabled)", content: "Apply", run: "click" },
-        { trigger: ".o_grade_matrix_toolbar button:disabled", content: "Applied" },
+        { trigger: ".o_grade_autosave[data-state='saved']", content: "Saved on its own" },
+        { trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']", content: "Applied" },
         { trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell span:contains('7*')", content: "And kept after reloading" },
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_typed_while_saving", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluations",
+    steps: () => [
+        openEvaluation(),
+        ...typedWhileSavingSteps(
+            ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell:nth-child(2)",
+            ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell:nth-child(3)"),
     ],
 });
 
@@ -139,7 +150,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_closed_elsewhere
             },
         },
         editGradeMatrixCell(".o_grade_tutor tbody tr:not(.o_grade_tutor_row_closed) td.o_grade_matrix_cell", "7"),
-        { trigger: ".o_grade_matrix_toolbar button:not(:disabled)", content: "The open module is still editable" },
+        { trigger: ".o_grade_autosave:not([data-state='idle'])", content: "The open module is still editable" },
     ],
 });
 
@@ -194,12 +205,11 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments",
             run: "edit Family comment from the tour",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            trigger: ".o_grade_autosave[data-state='saved']",
             content: "Apply the changes",
-            run: "click",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:disabled",
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Applied and reloaded",
         },
         {
@@ -276,7 +286,7 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_decision_round",
         { trigger: ".o_grade_tutor_refresh", content: "Read the grades again", run: "click" },
         { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },
         { trigger: "body:not(:has(.modal)) .o_grade_tutor_refresh", content: "Read" },
-        { trigger: ".o_grade_matrix_toolbar button:disabled", content: "Nothing pending" },
+        { trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']", content: "Nothing pending" },
     ],
 });
 
@@ -313,12 +323,11 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_keyboard", {
             content: "Shift+Tab went to the left",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:not(:disabled)",
+            trigger: ".o_grade_autosave[data-state='saved']",
             content: "Apply both grades",
-            run: "click",
         },
         {
-            trigger: ".o_grade_matrix_toolbar button:disabled",
+            trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Applied",
         },
     ],

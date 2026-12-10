@@ -75,6 +75,13 @@ class TestGradeMatrixTour(HttpCase):
         self.assertTrue(line.is_scored)
         self.assertEqual(line.score, 8)
 
+    def test_grade_matrix_typed_while_saving_tour(self):
+        self.grade_session.fill_students()
+        self.start_tour("/odoo", "ems_grade_matrix_typed_while_saving", login="admin")
+        lines = self.grade_session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student_first and line.is_scored)
+        self.assertEqual(sorted(lines.mapped('score')), [6, 8])
+
     def test_grade_matrix_pager_tour(self):
         # Issue #878: the grid follows the pager to another session without reloading the page.
         subject = self.env['ems.subject'].create({
@@ -93,7 +100,8 @@ class TestGradeMatrixTour(HttpCase):
         other.grade_outcome_line_ids.write({'score': 9, 'is_scored': True})
         self.grade_session.grade_outcome_line_ids.write({'score': 3, 'is_scored': True})
         self.start_tour("/odoo", "ems_grade_matrix_pager", login="admin")
-        # The change discarded at the pager's warning was not saved.
+        # The change pending at the pager was saved, on its own session only.
+        self.assertEqual(sorted(other.grade_outcome_line_ids.mapped('score')), [5, 9])
         self.assertEqual(set(self.grade_session.grade_outcome_line_ids.mapped('score')), {3})
 
     def test_grade_matrix_keyboard_tour(self):

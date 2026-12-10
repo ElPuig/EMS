@@ -128,6 +128,12 @@ class TestGradeTutorMatrixTour(HttpCase):
             lambda line: line.student_id == self.student_first and line.outcome_id == self.outcome)
         self.assertEqual((line.score, line.is_provisional), (7, True))
 
+    def test_grade_tutor_matrix_typed_while_saving_tour(self):
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_typed_while_saving", login="test_tutor_grade_tutor_matrix_tour")
+        lines = self.grade_session.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student_first and line.is_scored)
+        self.assertEqual(sorted(lines.mapped('score')), [6, 8])
+
     def test_grade_tutor_matrix_closed_elsewhere_tour(self):
         """Issue #958: a module another group has already closed is shown, read only."""
         group_b = self.env['ems.group'].create({'course': 2, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})

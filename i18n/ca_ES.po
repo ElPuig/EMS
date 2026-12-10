@@ -6637,6 +6637,7 @@ msgstr "Resultat d'aprenentatge: allò que l'estudiant ha d'aprendre."
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: code:addons/ems/static/src/js/backend/grade_autosave.js:0
 msgid "Leave and discard"
 msgstr "Surt i descarta"
 
@@ -9652,6 +9653,7 @@ msgstr "Estats"
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: code:addons/ems/static/src/js/backend/grade_autosave.js:0
 msgid "Stay"
 msgstr "Queda't"
 
@@ -10838,6 +10840,7 @@ msgstr "No es poden actualitzar alguns participants"
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: code:addons/ems/static/src/js/backend/grade_autosave.js:0
 msgid "Unapplied grade changes"
 msgstr "Canvis de notes sense aplicar"
 
@@ -11677,6 +11680,7 @@ msgstr "Sí, eliminar permanentment"
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: code:addons/ems/static/src/js/backend/grade_autosave.js:0
 msgid "You have grade changes that have not been applied. If you leave now they will be lost."
 msgstr "Tens canvis de notes que no s'han aplicat. Si surts ara es perdran."
 
@@ -60598,3 +60602,39 @@ msgstr "Per a tot el grup"
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
 msgid "Another group's student: discussed at its board."
 msgstr "Alumnat d'un altre grup: es tracta a la seva junta."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
+msgid "Saving…"
+msgstr "Desant…"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
+msgid "Pending changes…"
+msgstr "Canvis pendents…"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
+msgid "Saved"
+msgstr "Desat"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
+msgid "Not saved"
+msgstr "No desat"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
+msgid "Retry"
+msgstr "Torna-ho a provar"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
+msgid "Changes are saved automatically"
+msgstr "Els canvis es desen sols"

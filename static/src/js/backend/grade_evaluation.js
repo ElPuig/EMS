@@ -4,6 +4,7 @@ import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { View } from "@web/views/view";
+import { useSetupAction } from "@web/search/action_hook";
 import { backToEvaluations } from "./board_stepper";
 import { GradeTutorMatrix } from "./grade_tutor_matrix";
 
@@ -27,6 +28,9 @@ export class GradeEvaluation extends Component {
         this.state = useState({ view: null, idx: 0, tab: null });
         // The subject form's leave check for unapplied changes (grade_session_form.js).
         this.leaveGuard = useState({ check: null, dirty: false, save: null });
+        // The embedded subject form does not hear the screen being left: this does, so what is pending
+        // is saved however the user leaves (the way back, a menu).
+        useSetupAction({ beforeLeave: () => this.leaveGuard.check?.() });
         onWillStart(async () => {
             this.state.view = await this.orm.call("ems.grade_session", "get_evaluation_view", [this.groupId, this.round]);
             this.state.tab = this.state.view ? this.state.view.mode : null;

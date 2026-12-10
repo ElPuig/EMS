@@ -2,18 +2,8 @@
 <templates xml:space="preserve">
     <t t-name="ems.GradeMatrixField">
         <div class="o_grade_matrix" t-ref="root" tabindex="0" t-on-keydown="onRootKeydown">
-            <div t-if="applying.value" class="o_grade_matrix_overlay">
-                <div class="o_grade_matrix_overlay_box">
-                    <i class="fa fa-circle-o-notch fa-spin fa-2x me-2"/>
-                    <span>Applying changes…</span>
-                </div>
-            </div>
             <div class="o_grade_matrix_toolbar">
-                <button type="button" class="btn btn-sm btn-primary" t-att-disabled="!dirty.value"
-                        t-on-click="() => this.applyChanges()">
-                    <i class="fa fa-check me-1"/>Apply changes
-                </button>
-                <span t-if="dirty.value" class="o_grade_matrix_hint ms-2">Pending changes — the computed grades will be recalculated on apply.</span>
+                <t t-if="!props.readonly" t-call="ems.GradeAutosaveStatus"/>
                 <span t-if="showProvisional" class="o_grade_matrix_hint ms-2">
                     <i class="fa fa-info-circle me-1"/>To mark an outcome's grades as orientative, tick "Orientative" on its column.
                 </span>

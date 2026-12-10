@@ -5,7 +5,6 @@ import { editGradeMatrixCell, openEvaluationSubject } from "@ems/../tests/tours/
 
 // Issue #917. Structural selectors only.
 const FIRST_CELL = ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell";
-const APPLY = ".o_grade_matrix_toolbar button:not(:disabled)";
 const NOTICE = ".o_form_view .o_ems_analysis_notice";
 
 // The teacher grades while somebody else grades the same cell, is warned before overwriting, is
@@ -36,20 +35,23 @@ registry.category("web_tour.tours").add("ems_grade_analysis_teacher", {
             },
         },
         editGradeMatrixCell(FIRST_CELL, "5"),
-        { trigger: APPLY, content: "Apply", run: "click" },
         {
             trigger: ".modal .modal-footer button:not(.btn-primary)",
             content: "Warned: cancel",
             run: "click",
         },
         { trigger: `body:not(:has(.modal)) ${FIRST_CELL} span:contains('5')`, content: "What was typed stays on screen" },
-        { trigger: APPLY, content: "Apply again", run: "click" },
+        { trigger: ".o_grade_autosave[data-state='failed'] button", content: "Not saved: retry", run: "click" },
         { trigger: ".modal .modal-footer button.btn-primary", content: "Overwrite", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_grade_autosave[data-state='saved']", content: "Saved" },
+        { trigger: ".o_grade_evaluation_back", content: "Leave the subject", run: "click" },
         {
             trigger: ".modal .o_field_widget[name='analysis_results'] textarea",
-            content: "The analysis is asked for after saving the grades",
+            content: "The analysis is asked for on leaving, once grades have been saved",
         },
         { trigger: ".modal footer button.btn-secondary", content: "Later", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_grade_evaluations", content: "Left" },
+        ...openEvaluationSubject("", "", null),
         { trigger: `body:not(:has(.modal)) ${NOTICE} button`, content: "Write it now", run: "click" },
         {
             trigger: "div[name='ems_analysis'] [name='analysis_results'] textarea",

@@ -123,3 +123,36 @@ export function openEvaluation(group = "") {
         run: "click",
     };
 }
+
+// Issue #958: what is typed while a save is running is neither lost nor overwritten by its reload.
+// The save is held back for a moment so that the second grade is typed in the middle of it.
+export function typedWhileSavingSteps(firstCell, secondCell) {
+    return [
+        {
+            trigger: firstCell,
+            content: "Make the next save slow",
+            run() {
+                const { open, send } = XMLHttpRequest.prototype;
+                XMLHttpRequest.prototype.open = function (method, url, ...args) {
+                    this._slow = String(url).includes("apply_grade_changes");
+                    return open.call(this, method, url, ...args);
+                };
+                XMLHttpRequest.prototype.send = function (body) {
+                    if (this._slow) {
+                        XMLHttpRequest.prototype.open = open;
+                        XMLHttpRequest.prototype.send = send;
+                        setTimeout(() => send.call(this, body), 2500);
+                        return;
+                    }
+                    return send.call(this, body);
+                };
+            },
+        },
+        editGradeMatrixCell(firstCell, "6"),
+        { trigger: ".o_grade_autosave[data-state='saving']", content: "The first grade is being saved" },
+        editGradeMatrixCell(secondCell, "8"),
+        { trigger: `.o_grade_autosave[data-state='saved']`, content: "Both end up saved", timeout: 15000 },
+        { trigger: `${firstCell} span:contains('6')`, content: "The first one" },
+        { trigger: `${secondCell} span:contains('8')`, content: "And the one typed meanwhile" },
+    ];
+}

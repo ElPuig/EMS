@@ -13,6 +13,7 @@ import {
     NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
+import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
 import { editKeyMove } from "./grade_matrix_edit";
 import { backToEvaluations, BoardStepper } from "./board_stepper";
 
@@ -66,6 +67,9 @@ export class GradeTutorMatrix extends Component {
         this._subRaw = {};
         this._boardRaw = {};
 
+        this.autosave = useGradeAutosave({
+            dirty: this.dirty, save: () => this.applyChanges(), isTyping: () => this.edit.active,
+        });
         useSetupAction({
             beforeLeave: () => this._beforeLeave(),
             beforeUnload: (ev) => this._beforeUnload(ev),
@@ -162,7 +166,7 @@ export class GradeTutorMatrix extends Component {
                 }
             }
         }
-        this.dirty.value = true;
+        this.autosave.touch();
     }
 
     subjectTitle(row) {
@@ -198,8 +202,11 @@ export class GradeTutorMatrix extends Component {
         return !!this.props.readonly;
     }
 
-    async _load() {
-        this.state.loading = true;
+    // `silent`: the reload after saving, which must not move the user (no spinner, same cell).
+    async _load({ silent = false } = {}) {
+        if (!silent) {
+            this.state.loading = true;
+        }
         const subjectFields = [
             "grade_session_id", "round", "tutorship_group_id", "session_state",
             "subject_id", "subject_name", "student_id", "student_firstname", "student_lastname",
@@ -269,7 +276,6 @@ export class GradeTutorMatrix extends Component {
         for (const session of sessions) {
             ticks[session.id] = [...session.provisional_outcome_ids].sort((a, b) => a - b);
         }
-        this.buffer.provisional = ticks;
         this._provisionalRaw = Object.fromEntries(Object.entries(ticks).map(([id, ids]) => [id, [...ids]]));
         // The outcomes of each session, for its menu.
         const sessionOutcomes = new Map();
@@ -396,15 +402,19 @@ export class GradeTutorMatrix extends Component {
 
         this.data.students = students;
         this._fitSubjectColumn(students);
-        this.buffer.outcomes = outBuf;
-        this.buffer.subjects = subBuf;
-        this.buffer.board = boardBuf;
+        const fresh = { outcomes: outBuf, subjects: subBuf, board: boardBuf, provisional: ticks };
+        const typed = !!this._sent && keepTypedSince(this._sent, this.buffer, fresh);
+        this._sent = null;
+        Object.assign(this.buffer, fresh);
         this._outRaw = outRaw;
         this._subRaw = subRaw;
         this._boardRaw = boardRaw;
         // Without any line the board has not been held yet: the view says where the comments will be.
         this.data.hasBoard = boardLines.length > 0;
         this.dirty.value = false;
+        if (typed) {
+            this.autosave.touch();
+        }
         if (this._openStudentId) {
             this.state.studentIdx = Math.max(0, students.findIndex((st) => st.id === this._openStudentId));
             this._openStudentId = null;
@@ -412,7 +422,9 @@ export class GradeTutorMatrix extends Component {
         if (this.state.studentIdx >= students.length) {
             this.state.studentIdx = 0;
         }
-        this._resetSel();
+        if (!silent) {
+            this._resetSel();
+        }
         this.state.empty = false;
         this.state.loading = false;
         this._markSeen();
@@ -472,7 +484,7 @@ export class GradeTutorMatrix extends Component {
 
     // Before leaving the step: apply what is pending; a conflict left unresolved keeps the user here.
     async saveForStep() {
-        await this.applyChanges();
+        await this.autosave.flush();
         return !this.dirty.value;
     }
 
@@ -593,7 +605,7 @@ export class GradeTutorMatrix extends Component {
             if (b && !is_pdac) {
                 b.external_score = score;
                 b.external_is_scored = is_scored;
-                this.dirty.value = true;
+                this.autosave.touch();
             }
             return;
         }
@@ -609,7 +621,7 @@ export class GradeTutorMatrix extends Component {
             b.is_pdac = is_pdac;
             const ticks = this.buffer.provisional[row.sessionId];
             b.is_provisional = is_scored && !is_pdac && (ticks ? ticks.includes(ol.outcome_id[0]) : b.is_provisional);
-            this.dirty.value = true;
+            this.autosave.touch();
         }
     }
 
@@ -833,7 +845,7 @@ export class GradeTutorMatrix extends Component {
         const b = this.buffer.subjects[row.subjectLineId];
         if (b) {
             b.is_overridden = ev.target.checked;
-            this.dirty.value = true;
+            this.autosave.touch();
         }
     }
 
@@ -848,7 +860,7 @@ export class GradeTutorMatrix extends Component {
         const value = this._parseScore(ev.target.value);
         if (value !== null) {
             b.internal_score = value;
-            this.dirty.value = true;
+            this.autosave.touch();
         }
     }
 
@@ -856,7 +868,7 @@ export class GradeTutorMatrix extends Component {
         const b = this.buffer.subjects[row.subjectLineId];
         if (b) {
             b.notes = ev.target.value;
-            this.dirty.value = true;
+            this.autosave.touch();
         }
     }
 
@@ -865,7 +877,7 @@ export class GradeTutorMatrix extends Component {
         const b = board && this.buffer.board[board.id];
         if (b) {
             b[field] = ev.target.type === "checkbox" ? ev.target.checked : ev.target.value || (field === "decision" ? false : "");
-            this.dirty.value = true;
+            this.autosave.touch();
         }
     }
 
@@ -1105,7 +1117,7 @@ export class GradeTutorMatrix extends Component {
     // Leaving the evaluation (the list, the subjects' tab, any menu) is how a group is switched
     // (issue #958): it applies what is pending, as switching student does (issue #954).
     _beforeLeave() {
-        return this.dirty.value ? this.saveForStep() : undefined;
+        return this.dirty.value ? saveBeforeLeaving(this.autosave, this.dirty, this.dialog) : undefined;
     }
 
     _beforeUnload(ev) {
@@ -1198,13 +1210,15 @@ export class GradeTutorMatrix extends Component {
                 loaded.provisional[sessionId] = raw;
             }
         }
+        this._sent = JSON.parse(JSON.stringify(this.buffer));
         if ([outcomeVals, subjectVals, boardVals, provisional].some((vals) => Object.keys(vals).length)) {
             const args = [outcomeVals, subjectVals, provisional];
             if (!(await applyGradeChanges(this.orm, this.dialog, args, loaded, { board_vals: boardVals }))) {
+                this._sent = null;
                 return;
             }
         }
-        await this._load();
+        await this._load({ silent: true });
     }
 }
 

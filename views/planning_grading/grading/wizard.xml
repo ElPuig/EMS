@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data>
-        <record model="ir.ui.view" id="view_grade_session_wizard_form">
-            <field name="name">ems.grade_session_wizard.form</field>
-            <field name="model">ems.grade_session_wizard</field>
+        <record model="ir.ui.view" id="view_grade_evaluation_wizard_form">
+            <field name="name">ems.grade_evaluation_wizard.form</field>
+            <field name="model">ems.grade_evaluation_wizard</field>
             <field name="arch" type="xml">
-                <form string="Create grade sessions" js_class="ems_grade_session_wizard_form">
+                <form string="Create grade sessions" js_class="ems_grade_evaluation_wizard_form">
                     <group>
                         <field name="mode" widget="radio" options="{'horizontal': true}"/>
                         <field name="level_ids" widget="many2many_tags" invisible="mode != 'level'" required="mode == 'level'"/>
@@ -34,20 +34,20 @@
             </field>
         </record>
 
-        <record model="ir.actions.act_window" id="action_grade_session_wizard">
+        <record model="ir.actions.act_window" id="action_grade_evaluation_wizard">
             <field name="name">Create grade sessions</field>
-            <field name="res_model">ems.grade_session_wizard</field>
+            <field name="res_model">ems.grade_evaluation_wizard</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
         </record>
 
-        <menuitem name="Create grade sessions" sequence="1" id="menu_grade_session_wizard" parent="menu_grade_management" action="action_grade_session_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
+        <menuitem name="Create grade sessions" sequence="1" id="menu_grade_evaluation_wizard" parent="menu_grade_management" action="action_grade_evaluation_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
 
-        <record model="ir.ui.view" id="view_grade_session_state_wizard_form">
-            <field name="name">ems.grade_session_state_wizard.form</field>
-            <field name="model">ems.grade_session_state_wizard</field>
+        <record model="ir.ui.view" id="view_grade_evaluation_state_wizard_form">
+            <field name="name">ems.grade_evaluation_state_wizard.form</field>
+            <field name="model">ems.grade_evaluation_state_wizard</field>
             <field name="arch" type="xml">
-                <form string="Modify evaluation" js_class="ems_grade_session_state_wizard_form">
+                <form string="Modify evaluation" js_class="ems_grade_evaluation_state_wizard_form">
                     <!-- Always whole groups (issue #916): there is no way to change one subject's state. -->
                     <group>
                         <field name="mode" widget="radio" options="{'horizontal': true}"/>
@@ -117,13 +117,13 @@
             </field>
         </record>
 
-        <record model="ir.actions.act_window" id="action_grade_session_state_wizard">
+        <record model="ir.actions.act_window" id="action_grade_evaluation_state_wizard">
             <field name="name">Modify evaluation</field>
-            <field name="res_model">ems.grade_session_state_wizard</field>
+            <field name="res_model">ems.grade_evaluation_state_wizard</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
         </record>
 
-        <menuitem name="Modify evaluation" sequence="2" id="menu_grade_session_state_wizard" parent="menu_grade_management" action="action_grade_session_state_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
+        <menuitem name="Modify evaluation" sequence="2" id="menu_grade_evaluation_state_wizard" parent="menu_grade_management" action="action_grade_evaluation_state_wizard" groups="ems.group_head_of_studies,ems.group_academic_admin"/>
     </data>
 </odoo>

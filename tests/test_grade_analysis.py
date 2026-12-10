@@ -16,7 +16,7 @@ class TestGradeAnalysis(TransactionCase):
         build_claim_fixture(cls)
         cls.hos_user = cls.tutor.parent_id.parent_id.user_id
         cls.env['ems.teaching'].create({'teacher_id': cls.teacher.id, 'group_id': cls.group.id, 'subject_id': cls.subject.id})
-        cls.session = cls.grade_session
+        cls.session = cls.grade_subject
 
     def _as(self, user, record=None):
         return (record or self.session).with_user(user)
@@ -62,10 +62,10 @@ class TestGradeAnalysis(TransactionCase):
         self.assertFalse(self.session.analysis_pending)
 
     def test_search_pending(self):
-        pending = self.env['ems.grade_session'].search([('analysis_pending', '=', True)])
+        pending = self.env['ems.grade_subject'].search([('analysis_pending', '=', True)])
         self.assertIn(self.session, pending)
         self.session.write(TEXTS)
-        self.assertNotIn(self.session, self.env['ems.grade_session'].search([('analysis_pending', '=', True)]))
+        self.assertNotIn(self.session, self.env['ems.grade_subject'].search([('analysis_pending', '=', True)]))
 
     def test_who_writes_it_and_until_when(self):
         for user in (self.teacher_user, self.tutor_user):
@@ -81,7 +81,7 @@ class TestGradeAnalysis(TransactionCase):
 
     def test_task_from_the_first_grade_until_complete(self):
         self.assertFalse(self._tasks())
-        self.env['ems.grade_session'].with_user(self.teacher_user).apply_grade_changes(
+        self.env['ems.grade_subject'].with_user(self.teacher_user).apply_grade_changes(
             {str(self.line2.id): {'score': 6, 'is_scored': True}}, {})
         self.assertEqual(self._tasks().user_id, self.teacher_user)
         self._as(self.teacher_user).write(TEXTS)
@@ -102,7 +102,7 @@ class TestGradeAnalysis(TransactionCase):
         self._as(self.hos_user).write({'state': 'final'})
 
     def test_state_wizard_warns_and_lets_move_on(self):
-        wizard = self.env['ems.grade_session_state_wizard'].with_user(self.hos_user).create({
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self.hos_user).create({
             'mode': 'group', 'group_ids': [(6, 0, self.group.ids)]})
         wizard.target_state = 'board'
         self.assertIn('Results analysis', wizard.analysis_warning)
@@ -140,7 +140,7 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         super().setUpClass()
         build_claim_fixture(cls)
         cls.hos_user = cls.tutor.parent_id.parent_id.user_id
-        cls.session = cls.grade_session
+        cls.session = cls.grade_subject
         cls.session.state = 'board'
         cls.minute = cls.env['ems.minute'].search([('group_id', '=', cls.group.id), ('grade_round', '=', '1')])
 
@@ -171,8 +171,8 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         self.assertTrue(line.with_user(self.tutor_user).can_edit)
         self.assertFalse(line.with_user(self.other_teacher_user).can_edit)
         action = line.with_user(self.tutor_user).action_open_analysis()
-        self.assertEqual((action['res_model'], action['res_id']), ('ems.grade_session', self.session.id))
-        self.assertEqual(action['views'], [(self.env.ref('ems.view_grade_session_analysis_form').id, 'form')])
+        self.assertEqual((action['res_model'], action['res_id']), ('ems.grade_subject', self.session.id))
+        self.assertEqual(action['views'], [(self.env.ref('ems.view_grade_subject_analysis_form').id, 'form')])
         self.session.with_user(self.tutor_user).write(TEXTS)
         self.assertEqual((line.analysis_results, line.status), ('Half passed', False))
         self.minute.state = 'to_approve'

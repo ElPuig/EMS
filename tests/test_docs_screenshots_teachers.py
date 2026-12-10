@@ -1431,7 +1431,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'student_id': student.id, 'group_id': group.id, 'subject_id': subject.id,
         } for student in students])
 
-        Session = self.env['ems.grade_session']
+        Session = self.env['ems.grade_subject']
         def session(grade_group, grade_round):
             new = Session.create({'group_id': grade_group.id, 'subject_id': subject.id,
                                   'round': grade_round, 'teacher_id': self.teacher_employee.id})
@@ -1461,7 +1461,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         """A throwaway window action over the sessions, to open a session's form directly (the
         evaluation screen reaches it through the list; a screenshot needs a plain URL)."""
         action = self.env['ir.actions.act_window'].create({
-            'name': 'Grade sessions', 'res_model': 'ems.grade_session', 'view_mode': 'list,form',
+            'name': 'Grade sessions', 'res_model': 'ems.grade_subject', 'view_mode': 'list,form',
             'domain': str([('id', 'in', sessions.ids)]),
         })
         return '/odoo/action-%d/%%d' % action.id
@@ -1522,7 +1522,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture(url % second_round.id, '.o_grade_matrix', 'teachers-10-pdac.png',
                       login='doc_shot_teacher', wait_for=grid)
         sessions.write({'state': 'final'})
-        second_sitting = self.env['ems.grade_session'].create({
+        second_sitting = self.env['ems.grade_subject'].create({
             'group_id': second_round.group_id.id, 'subject_id': second_round.subject_id.id, 'round': '4',
             'teacher_id': self.teacher_employee.id,
         })
@@ -1570,16 +1570,16 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                 'student_id': self._student(enrolled_group, 'Exemple Alumne %s' % enrolled_group.acronym).id,
                 'group_id': enrolled_group.id, 'subject_id': subject.id})
         create_action = Action.create({
-            'name': "Crea sessions d'avaluació", 'res_model': 'ems.grade_session_wizard',
+            'name': "Crea sessions d'avaluació", 'res_model': 'ems.grade_evaluation_wizard',
             'view_mode': 'form', 'target': 'new',
-            'view_id': self.env.ref('ems.view_grade_session_wizard_form').id,
+            'view_id': self.env.ref('ems.view_grade_evaluation_wizard_form').id,
             'context': str({'default_study_ids': [fixture['study'].id]}),
         })
         self._capture('/odoo/action-%d' % create_action.id, '.modal-content', 'evaluation-sessions-01-crear.png',
                       login='doc_shot_hos_grades', wait_for=".modal .o_field_widget[name='line_ids'] .o_data_row")
 
         # The evaluation in progress of two groups in the board stage, about to be published.
-        board = second_round | self.env['ems.grade_session'].create({
+        board = second_round | self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '2',
             'teacher_id': self.teacher_employee.id, 'claim_date_from': today + timedelta(days=30),
             'claim_date_to': today + timedelta(days=34)})
@@ -1590,9 +1590,9 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # Publishing starts from "ready to publish" (issue #921).
         board.write({'state': 'ready'})
         state_action = Action.create({
-            'name': "Modificar l'avaluació", 'res_model': 'ems.grade_session_state_wizard',
+            'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
             'view_mode': 'form', 'target': 'new',
-            'view_id': self.env.ref('ems.view_grade_session_state_wizard_form').id,
+            'view_id': self.env.ref('ems.view_grade_evaluation_state_wizard_form').id,
             'context': str({'default_mode': 'group', 'default_group_ids': board.group_id.ids,
                             'default_target_state': 'published', 'default_announce': True}),
         })
@@ -1622,7 +1622,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             lambda line: line.student_id == student and line.outcome_id.acronym == 'RA2')
         Claim = self.env['ems.grade_claim'].sudo()
         Claim.create({
-            'session_id': first_round.id, 'student_id': student.id, 'kind': 'outcome', 'outcome_line_id': earlier.id,
+            'grade_subject_id': first_round.id, 'student_id': student.id, 'kind': 'outcome', 'outcome_line_id': earlier.id,
             'subject_line_id': first_round.grade_subject_line_ids.filtered(lambda line: line.student_id == student).id,
             'claimed_score': earlier.score, 'reason': "La pràctica 2 no hi és comptada.", 'filed_by_id': student.id,
             'state': 'teacher_denied', 'teacher_reason_id': self.env.ref('ems.grade_claim_denial_matches').id,

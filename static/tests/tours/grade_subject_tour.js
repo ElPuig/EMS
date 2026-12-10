@@ -5,7 +5,7 @@ import { registry } from "@web/core/registry";
 // The Head of Studies creates the sessions of one group (issue #916): the proposal comes from what
 // already exists, can be changed per group, and a group with an unfinished evaluation is left out.
 // The full creation logic is covered by the backend TransactionCase tests.
-registry.category("web_tour.tours").add("ems_grade_session_ui", {
+registry.category("web_tour.tours").add("ems_grade_subject_ui", {
     test: true,
     url: "/odoo/action-ems.action_grade_evaluations",
     steps: () => [
@@ -16,7 +16,7 @@ registry.category("web_tour.tours").add("ems_grade_session_ui", {
             run: "click",
         },
         {
-            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_wizard']",
+            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_evaluation_wizard']",
             content: "Open the wizard from its menu",
             run: "click",
         },

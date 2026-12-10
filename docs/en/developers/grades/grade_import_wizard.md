@@ -144,9 +144,9 @@ sessions of the student's group: exactly one optional subject being graded this 
 the one, and two or more means nothing is created.
 
 `ems.enrollment.create()` already syncs the grade sessions on its own
-(`_ems_sync_grade_session_add`), which is what creates the student's lines — but **only for
+(`_ems_sync_grade_subject_add`), which is what creates the student's lines — but **only for
 sessions in the `open` state**. Since an administrator can import into a `board` or `final`
-session, the wizard calls `grade_session._ems_add_students_lines()` explicitly; it is idempotent
+session, the wizard calls `grade_subject._ems_add_students_lines()` explicitly; it is idempotent
 and leaves every other student's lines untouched. This happens **before** the line indexes are
 built, so the lines created here are picked up by the same import.
 
@@ -161,7 +161,7 @@ Each created enrollment is counted in the result and logged in the CSV with `ENR
 
 - **Create grade sessions.** A module with no session at all in the group is reported as an
   error; creating one means deriving a teacher and a planning, which is what
-  `ems.grade_session_wizard` ("Create grade sessions") is for.
+  `ems.grade_evaluation_wizard` ("Create grade sessions") is for.
 - **Import a group whose sessions do not exist yet.** The sessions must be created first.
 
 ## Access

@@ -68,7 +68,7 @@ class TestEnrollment(TransactionCase):
         return template
 
     def _create_session(self, group=None, round_no="1"):
-        return self.env['ems.grade_session'].create({
+        return self.env['ems.grade_subject'].create({
             'group_id': (group or self.group).id,
             'subject_id': self.subject.id,
             'round': round_no,
@@ -113,7 +113,7 @@ class TestEnrollment(TransactionCase):
 
         self.assertIn(self.student, template.attendance_schedule_ids.student_ids)
 
-    # -- grade_session sync --
+    # -- grade_subject sync --
 
     def test_create_enrollment_adds_student_lines_to_open_session(self):
         session = self._create_session()
@@ -188,11 +188,11 @@ class TestEnrollment(TransactionCase):
         lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student)
         self.assertTrue(lines)
 
-    def test_sync_grade_session_remove_keeps_lines_if_still_enrolled(self):
-        # _ems_sync_grade_session_remove() is keyed by (student_id, group_id, subject_id),
+    def test_sync_grade_subject_remove_keeps_lines_if_still_enrolled(self):
+        # _ems_sync_grade_subject_remove() is keyed by (student_id, group_id, subject_id),
         # not by the deleted row's own id - unlike its sibling
         # _ems_sync_attendance_template_remove(), it used to have no guard against a
-        # still-enrolled student (see plans/grade_session_remove_missing_still_enrolled_guard.md).
+        # still-enrolled student (see plans/grade_subject_remove_missing_still_enrolled_guard.md).
         # The unique(student_id, group_id, subject_id) constraint on ems.enrollment now makes
         # the real trigger (a duplicate row for the exact same triple) unreachable via the
         # ORM, so this calls the sync method directly rather than through unlink() - a
@@ -203,7 +203,7 @@ class TestEnrollment(TransactionCase):
         lines_before = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student)
         self.assertTrue(lines_before)
 
-        self.env['ems.enrollment']._ems_sync_grade_session_remove(
+        self.env['ems.enrollment']._ems_sync_grade_subject_remove(
             self.student.id, self.group.id, self.subject.id)
 
         lines_after = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student)
@@ -409,7 +409,7 @@ class TestEnrollment(TransactionCase):
 
         self.assertIn(self.student, shared_template.attendance_schedule_ids.student_ids)
 
-    def test_move_group_migrates_open_grade_session_lines(self):
+    def test_move_group_migrates_open_grade_subject_lines(self):
         session_old = self._create_session(group=self.group)
         session_new = self._create_session(group=self.other_group)
         self._create_enrollment(group=self.group)
@@ -532,8 +532,8 @@ class TestEnrollmentSyncAsRestrictedUser(TransactionCase):
         for line in template.attendance_schedule_ids:
             self.assertNotIn(self.student, line.student_ids, f"still on line {line.weekday}")
 
-    def test_secretary_teacher_create_adds_open_grade_session_lines(self):
-        session = self.env['ems.grade_session'].create({
+    def test_secretary_teacher_create_adds_open_grade_subject_lines(self):
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id,
             'round': '1', 'teacher_id': self.other_teacher.id,
         })

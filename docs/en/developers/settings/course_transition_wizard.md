@@ -44,7 +44,7 @@ Step 5 resets every study back to `active` when the flip happens, so the next co
 | Blocker | Rule |
 |---------|------|
 | Target course | It exists and is different from `source_course_id` |
-| Evaluation not closed | Every `ems.grade_session` of the **last round** (max existing `round` per group·subject) of the groups in scope is in state `final`, linking the offenders to `ems.action_grade_session_state_wizard` |
+| Evaluation not closed | Every `ems.grade_subject` of the **last round** (max existing `round` per group·subject) of the groups in scope is in state `final`, linking the offenders to `ems.action_grade_evaluation_state_wizard` |
 | Confirmed enrollment with no group | No `sale.order` of `_incoming_orders()` lacks `ems_group_id` (D13) |
 | Student with no enrollment | No `missing` line whose `study_id.uses_enrollment_flow` is true (D17) |
 | Origin study still evaluating | No study this run pulls a student **out of** — outside the scope and not yet `transitioned` — has an unfinalised last round (D11) |

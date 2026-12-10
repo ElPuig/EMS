@@ -22,7 +22,7 @@ export class GradeEvaluations extends Component {
         this.action = useService("action");
         this.state = useState({ rounds: [], collapsed: {}, search: "" });
         onWillStart(async () => {
-            const rows = await this.orm.call("ems.grade_session", "get_evaluations", []);
+            const rows = await this.orm.call("ems.grade_subject", "get_evaluations", []);
             const byRound = new Map();
             for (const row of rows) {
                 if (!byRound.has(row.round)) {

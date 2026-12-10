@@ -1,10 +1,10 @@
 <odoo>
     <data>
-        <record model="ir.ui.view" id="view_grade_session_form">
-            <field name="name">ems.grade_session.form</field>
-            <field name="model">ems.grade_session</field>
+        <record model="ir.ui.view" id="view_grade_subject_form">
+            <field name="name">ems.grade_subject.form</field>
+            <field name="model">ems.grade_subject</field>
             <field name="arch" type="xml">
-                <form string="Grade session" duplicate="0" create="0" js_class="ems_grade_session_form" class="o_ems_grade_session_form">
+                <form string="Grade session" duplicate="0" create="0" js_class="ems_grade_subject_form" class="o_ems_grade_subject_form">
                     <field name="has_planning" invisible="1"/>
                     <field name="allowed_subject_ids" invisible="1"/>
                     <field name="can_edit" invisible="1"/>
@@ -118,12 +118,12 @@
         </record>
 
         <!-- The analysis alone, offered after saving grades while it is missing (issue #917). -->
-        <record model="ir.ui.view" id="view_grade_session_analysis_form">
-            <field name="name">ems.grade_session.analysis.form</field>
-            <field name="model">ems.grade_session</field>
+        <record model="ir.ui.view" id="view_grade_subject_analysis_form">
+            <field name="name">ems.grade_subject.analysis.form</field>
+            <field name="model">ems.grade_subject</field>
             <field name="priority" eval="50"/>
             <field name="arch" type="xml">
-                <form string="Evaluation analysis" create="0" duplicate="0" delete="0" js_class="ems_grade_session_form">
+                <form string="Evaluation analysis" create="0" duplicate="0" delete="0" js_class="ems_grade_subject_form">
                     <div class="alert alert-danger" role="alert" invisible="not analysis_notice">
                         <field name="analysis_notice"/>
                     </div>

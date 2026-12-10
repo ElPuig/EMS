@@ -205,7 +205,7 @@ No record-level rules exist for this model. No portal access — subjects aren't
 | Employees | `resource.calendar` (working schedule) | `subject_id` | Weekly schedule slot |
 | Attendance | `ems.attendance_template`, `ems.attendance_session_header/_line` | `subject_id` | Scheduling and roll-call |
 | Planning | `ems.planning` | `subject_id` (required) | Planning scoped to a subject |
-| Grades | `ems.grade_session`, `ems.grade_subject_line`, `ems.grade_outcome_line`, `ems.student.year_record`, `ems.em_grading_wizard` | `subject_id` | Grading flows |
+| Grades | `ems.grade_subject`, `ems.grade_subject_line`, `ems.grade_outcome_line`, `ems.student.year_record`, `ems.em_grading_wizard` | `subject_id` | Grading flows |
 | Communications | `ems.limesurvey_recipient` | `subject_id` | Survey targeting by subject |
 
 ---

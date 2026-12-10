@@ -27,7 +27,7 @@ class TestGradeEvaluationTour(HttpCase):
             'name': 'Tgev Student', 'firstname': 'Tgev', 'lastname': 'Student', 'contact_type': 'student',
             'student_id': next_student_id(), 'main_group_id': cls.group.id,
         })
-        cls.sessions = cls.env['ems.grade_session']
+        cls.sessions = cls.env['ems.grade_subject']
         # Two subjects the teacher gives, a third one another teacher does.
         for index, (name, teacher) in enumerate([('Alpha', cls.teacher), ('Beta', cls.teacher), ('Gamma', other)], 1):
             subject = cls.env['ems.subject'].create({
@@ -37,7 +37,7 @@ class TestGradeEvaluationTour(HttpCase):
                 'code': f'TGEV00{index}_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
             cls.env['ems.enrollment'].create({'student_id': student.id, 'group_id': cls.group.id, 'subject_id': subject.id})
             cls.env['ems.teaching'].create({'teacher_id': teacher.id, 'group_id': cls.group.id, 'subject_id': subject.id})
-            session = cls.env['ems.grade_session'].create({
+            session = cls.env['ems.grade_subject'].create({
                 'group_id': cls.group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': teacher.id})
             session.fill_students()
             cls.sessions |= session

@@ -32,13 +32,13 @@ export class GradeEvaluation extends Component {
         this.saveStatus = useState({ value: "idle" });
         this.students = { save: null, reload: null };
         this.autosave = { status: this.saveStatus, flush: () => this.students.save?.() };
-        // The subject form's leave check for unapplied changes (grade_session_form.js).
+        // The subject form's leave check for unapplied changes (grade_subject_form.js).
         this.leaveGuard = useState({ check: null, dirty: false, save: null, reload: null });
         // The embedded subject form does not hear the screen being left: this does, so what is pending
         // is saved however the user leaves (the way back, a menu).
         useSetupAction({ beforeLeave: () => this.leaveGuard.check?.() });
         onWillStart(async () => {
-            this.state.view = await this.orm.call("ems.grade_session", "get_evaluation_view", [this.groupId, this.round]);
+            this.state.view = await this.orm.call("ems.grade_subject", "get_evaluation_view", [this.groupId, this.round]);
             this.state.tab = this.state.view ? this.state.view.mode : null;
         });
     }
@@ -55,7 +55,7 @@ export class GradeEvaluation extends Component {
     get formProps() {
         if (!this._formProps || this._formProps.resId !== this.current.id) {
             this._formProps = {
-                type: "form", resModel: "ems.grade_session", resId: this.current.id, display: { controlPanel: false },
+                type: "form", resModel: "ems.grade_subject", resId: this.current.id, display: { controlPanel: false },
                 leaveGuard: this.leaveGuard,
             };
         }

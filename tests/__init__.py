@@ -102,7 +102,7 @@ from . import test_attendance_correction_tour
 from . import test_attendance_reports
 from . import test_attendance_reports_tour
 from . import test_attendance_issue_tour
-from . import test_grade_session
+from . import test_grade_subject
 from . import test_grade_claim
 from . import test_grade_co_teaching
 from . import test_grade_analysis
@@ -127,10 +127,10 @@ from . import test_portal_payment_status
 from . import test_data_custom_import_prefix
 from . import test_data_main_cat_prefix
 from . import test_security_group_references
-from . import test_grade_session_tour
+from . import test_grade_subject_tour
 from . import test_grade_claim_tour
 from . import test_minute_board_tour
-from . import test_grade_session_state_wizard_tour
+from . import test_grade_evaluation_state_wizard_tour
 from . import test_grade_import_wizard_tour
 from . import test_employee_google_workspace
 from . import test_employee_google_groups

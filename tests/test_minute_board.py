@@ -17,12 +17,12 @@ class TestMinuteBoard(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
-        write_grade_analysis(cls.grade_session)
+        write_grade_analysis(cls.grade_subject)
         cls.Minute = cls.env['ems.minute']
         cls.board_type = cls.env.ref('__import__.minute_type_board')
 
     def _to_board(self):
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
         return self.Minute.search([('type_id', '=', self.board_type.id), ('group_id', '=', self.group.id),
                                    ('grade_round', '=', '1')])
 
@@ -35,7 +35,7 @@ class TestMinuteBoard(TransactionCase):
         # RA1 graded 4 (failed), RA2 not graded.
         self.assertEqual((line.passed_count, line.evaluated_count), (0, 1))
         self.assertEqual(minute.activity_ids.user_id, self.tutor_user)
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'open'})
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'open'})
         self.assertEqual(self._to_board(), minute)
 
     def test_pdf_prints_everything_recorded_at_the_board(self):
@@ -77,7 +77,7 @@ class TestMinuteBoard(TransactionCase):
         minute = self._to_board()
         teacher_user = create_role_user(self, 'teacher', 'board_group_teacher', name='Board Group Teacher')
         teacher = create_role_employee(self, teacher_user)
-        self.env['ems.teaching'].create({'teacher_id': teacher.id, 'group_id': self.group.id, 'subject_id': self.grade_session.subject_id.id})
+        self.env['ems.teaching'].create({'teacher_id': teacher.id, 'group_id': self.group.id, 'subject_id': self.grade_subject.subject_id.id})
         stranger_user = create_role_user(self, 'teacher', 'board_stranger_teacher', name='Board Stranger Teacher')
         create_role_employee(self, stranger_user)
         self.assertTrue(self.Minute.with_user(teacher_user).search([('id', '=', minute.id)]))
@@ -190,7 +190,7 @@ class TestMinuteBoard(TransactionCase):
         minute.board_student_ids.filtered(lambda line: line.student_id == self.student).family_comment = 'Keep working on RA2.'
         self.assertEqual(self.student._ems_portal_grade_rounds(), [])
         for state in ('ready', 'published'):
-            self.grade_session.with_user(self.head_of_studies).write({'state': state})
+            self.grade_subject.with_user(self.head_of_studies).write({'state': state})
         self.assertEqual(self.student._ems_portal_grade_rounds()[0]['tutor_comment'], 'Keep working on RA2.')
 
     def test_family_comment_frozen_while_ready_to_publish(self):
@@ -199,14 +199,14 @@ class TestMinuteBoard(TransactionCase):
         minute = self._to_board()
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
         line.with_user(self.tutor_user).family_comment = 'Before'
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'ready'})
         self.env.invalidate_all()  # a later request: the compute is not stored
         self.assertTrue(minute.with_user(self.tutor_user).board_family_comment_frozen)
         with self.assertRaises(UserError):
             line.with_user(self.tutor_user).write({'family_comment': 'Late'})
         # The rest of the minute is still the tutor's to finish.
         line.with_user(self.tutor_user).write({'comments': 'Team comment'})
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'board'})
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
         self.env.invalidate_all()
         line.with_user(self.tutor_user).family_comment = 'After going back'
         self.assertEqual(line.family_comment, 'After going back')
@@ -214,14 +214,14 @@ class TestMinuteBoard(TransactionCase):
     def test_nothing_changed_after_the_draft(self):
         minute = self._to_board()
         for state in ('ready', 'published'):
-            self.grade_session.with_user(self.head_of_studies).write({'state': state})
+            self.grade_subject.with_user(self.head_of_studies).write({'state': state})
         self.assertTrue(minute.board_draft_snapshot)
         self.assertEqual(minute._ems_changes_since_draft(), [])
 
     def test_changes_after_the_draft_are_told_in_the_approved_minute_email(self):
         """Issue #958: what is changed once the draft is out is listed in the approved minute's email."""
         minute = self._to_board()
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'ready'})
         self.line2.with_user(self.head_of_studies).write({'score': 6, 'is_scored': True})
         self._student_line(minute).sudo().write({'works': True, 'family_comment': 'Added later'})
         minute.board_difficulty_ids[0].sudo().tests = 'Added later'
@@ -257,7 +257,7 @@ class TestMinuteBoard(TransactionCase):
         return minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
 
     def _apply(self, user, board_vals, loaded=None, outcome_vals=None):
-        return self.env['ems.grade_session'].with_user(user).apply_grade_changes(
+        return self.env['ems.grade_subject'].with_user(user).apply_grade_changes(
             outcome_vals or {}, {}, {}, loaded, board_vals=board_vals)
 
     def test_tutor_view_writes_the_board_comments_with_the_grades(self):
@@ -336,7 +336,7 @@ class TestMinuteBoard(TransactionCase):
         with self.assertRaises(AccessError):
             self._apply(self.other_teacher_user, {str(line.id): {'comments': 'Not mine to write'}})
 
-        self.grade_session.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'ready'})
         self.env.invalidate_all()
         tutor = line.with_user(self.tutor_user)
         self.assertEqual((tutor.can_edit_line, tutor.can_edit_family_comment), (True, False))
@@ -359,14 +359,14 @@ class TestMinuteBoardDecisions(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
-        write_grade_analysis(cls.grade_session)
+        write_grade_analysis(cls.grade_subject)
         cls.board_type = cls.env.ref('__import__.minute_type_board')
         cls.course = cls.env.company.current_course_id
         cls.final_session = cls._session('4')
 
     @classmethod
     def _session(cls, grade_round):
-        session = cls.env['ems.grade_session'].create({
+        session = cls.env['ems.grade_subject'].create({
             'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': grade_round, 'teacher_id': cls.teacher.id})
         session.fill_students()
         write_grade_analysis(session)
@@ -388,7 +388,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         (self.line1 | self.line2).write({'score': 7, 'is_scored': True})
 
     def test_decisions_offered_per_round_and_course(self):
-        self.assertFalse(self._board_line(self.grade_session).allowed_decisions)
+        self.assertFalse(self._board_line(self.grade_subject).allowed_decisions)
         self.assertEqual(self._board_line(self._session('2')).allowed_decisions, 'repeat_risk,graduate_expected')
         third = self._board_line(self._session('3'))
         final = self._board_line(self.final_session)
@@ -403,7 +403,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         afterwards update the outcome counts but never replace the tutor's decision."""
         session = self._session('3')
         line = self._board_line(session)
-        Session = self.env['ems.grade_session'].with_user(self.tutor_user)
+        Session = self.env['ems.grade_subject'].with_user(self.tutor_user)
         Session.apply_grade_changes({}, {}, {}, None, board_vals={str(line.id): {'decision': 'repeat', 'dropout': True}})
         self.assertEqual((line.decision, line.dropout), ('repeat', True))
         outcome = session.grade_outcome_line_ids.filtered(lambda grade: grade.student_id == self.student)[:1]
@@ -421,7 +421,7 @@ class TestMinuteBoardDecisions(TransactionCase):
 
     def test_a_decision_of_another_round_is_refused(self):
         with self.assertRaises(ValidationError):
-            self._board_line(self.grade_session).decision = 'repeat'
+            self._board_line(self.grade_subject).decision = 'repeat'
         with self.assertRaises(ValidationError):
             self._board_line(self.final_session).decision = 'repeat_risk'
 
@@ -429,7 +429,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         third = self._session('3')
         # RA1 failed: the student goes to the second sitting, nothing is proposed yet.
         self.assertFalse(self._board_line(third).decision)
-        self.env['ems.grade_outcome_line'].sudo().search([('grade_session_id', '=', third.id)]).write(
+        self.env['ems.grade_outcome_line'].sudo().search([('grade_subject_id', '=', third.id)]).write(
             {'score': 7, 'is_scored': True})
         third.with_user(self.head_of_studies).write({'state': 'open'})
         line = self._board_line(third)
@@ -445,7 +445,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.assertFalse(self.final_session.grade_outcome_line_ids.filtered('is_scored'))
         self._pass_everything()
         self.final_session.unlink()
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4', 'teacher_id': self.teacher.id,
             'claim_date_from': date.today(), 'claim_date_to': date.today()})
         session.fill_students()
@@ -458,7 +458,7 @@ class TestMinuteBoardDecisions(TransactionCase):
     def test_a_provisional_pass_still_sits_the_second_sitting(self):
         # Issue #917: only a definitive pass leaves a student out (and locks the grade).
         self._pass_everything()
-        self.line2.grade_session_id.provisional_outcome_ids = self.line2.outcome_id
+        self.line2.grade_subject_id.provisional_outcome_ids = self.line2.outcome_id
         self.final_session.unlink()
         session = self._session('4')
         lines = session.grade_outcome_line_ids
@@ -468,7 +468,7 @@ class TestMinuteBoardDecisions(TransactionCase):
 
     def test_only_the_latest_grade_says_whether_it_is_provisional(self):
         self._pass_everything()
-        self.line2.grade_session_id.provisional_outcome_ids = self.line2.outcome_id
+        self.line2.grade_subject_id.provisional_outcome_ids = self.line2.outcome_id
         third = self._session('3')
         third.provisional_outcome_ids = [Command.clear()]
         self.final_session.unlink()
@@ -476,8 +476,8 @@ class TestMinuteBoardDecisions(TransactionCase):
 
     def test_a_convalidated_module_is_not_sat_whatever_was_provisional(self):
         self._pass_everything()
-        self.line2.grade_session_id.provisional_outcome_ids = self.line2.outcome_id
-        self.grade_session.grade_subject_line_ids.is_convalidated = True
+        self.line2.grade_subject_id.provisional_outcome_ids = self.line2.outcome_id
+        self.grade_subject.grade_subject_line_ids.is_convalidated = True
         self.final_session.unlink()
         self.assertFalse(self._session('4').grade_subject_line_ids)
 
@@ -486,14 +486,14 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.final_session.unlink()
         # The previous evaluations finalised, or the next one cannot be opened at all (issue #916).
         self._session('3')
-        self.env['ems.grade_session'].search([('group_id', '=', self.group.id)]).state = 'final'
-        wizard = self.env['ems.grade_session_wizard'].with_user(self.head_of_studies).create({
+        self.env['ems.grade_subject'].search([('group_id', '=', self.group.id)]).state = 'final'
+        wizard = self.env['ems.grade_evaluation_wizard'].with_user(self.head_of_studies).create({
             'mode': 'study', 'study_ids': [(6, 0, self.study.ids)]})
         wizard.line_ids.action = '4'
         # The only module was passed by its only student: no session, nothing created.
         with self.assertRaises(UserError):
             wizard.action_create_sessions()
-        self.assertFalse(self.env['ems.grade_session'].search([('group_id', '=', self.group.id), ('round', '=', '4')]))
+        self.assertFalse(self.env['ems.grade_subject'].search([('group_id', '=', self.group.id), ('round', '=', '4')]))
 
     def test_a_module_not_sat_counts_nothing_but_still_fails(self):
         # The student did not sit the second sitting (no outcome graded in it): the board counts

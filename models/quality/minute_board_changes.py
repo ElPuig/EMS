@@ -34,8 +34,8 @@ class EmsMinute(models.Model):
         self.ensure_one()
         minute = self.sudo()
         domain = [("student_id", "in", minute.board_student_ids.student_id.ids),
-                  ("grade_session_id.round", "=", minute.grade_round)]
-        cell = self.env["ems.grade_session"]._ems_cell_text
+                  ("grade_subject_id.round", "=", minute.grade_round)]
+        cell = self.env["ems.grade_subject"]._ems_cell_text
         snapshot = {}
         for line in self.env["ems.grade_outcome_line"].sudo().search(domain):
             snapshot[f"outcome:{line.id}"] = cell("score", {

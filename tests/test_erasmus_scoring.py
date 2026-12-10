@@ -66,11 +66,11 @@ class ErasmusScoringCase(TransactionCase):
     def _current_grade(self, partner, subject, grade, group=None, **vals):
         """A live grade line of this course for `partner`: an overridden internal grade."""
         values = {'group_id': (group or self.group).id, 'subject_id': subject.id, 'round': '1'}
-        session = self.env['ems.grade_session'].search([(key, '=', value) for key, value in values.items()]) \
-            or self.env['ems.grade_session'].create(values)
+        session = self.env['ems.grade_subject'].search([(key, '=', value) for key, value in values.items()]) \
+            or self.env['ems.grade_subject'].create(values)
         line = session.grade_subject_line_ids.filtered(lambda subject_line: subject_line.student_id == partner)
         line = line or self.env['ems.grade_subject_line'].create({
-            'grade_session_id': session.id, 'student_id': partner.id})
+            'grade_subject_id': session.id, 'student_id': partner.id})
         line.write({'is_overridden': True, 'internal_score': grade, **vals})
         return line
 
@@ -126,10 +126,10 @@ class TestErasmusRecordAverage(ErasmusScoringCase):
 
     def test_module_with_nothing_evaluated_is_left_out(self):
         self._current_grade(self.student, self.subject_a, 8)
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject_b.id, 'round': '1'})
         if not session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student):
-            self.env['ems.grade_subject_line'].create({'grade_session_id': session.id, 'student_id': self.student.id})
+            self.env['ems.grade_subject_line'].create({'grade_subject_id': session.id, 'student_id': self.student.id})
         application = self._admitted()
         self.call.action_close()
         self.assertEqual(application.grade_line_ids.subject_id, self.subject_a)

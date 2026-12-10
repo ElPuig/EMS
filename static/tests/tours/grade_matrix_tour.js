@@ -26,8 +26,8 @@ function editGradeMatrixCellRefused(selector) {
 const openSeededSession = openEvaluationSubject("TGMX1A", "Test Subject (Grade Matrix Tour)");
 const openSeededSessionOfRound = (round) => openEvaluationSubject("TGMX1A", "Test Subject (Grade Matrix Tour)", round);
 
-// ems.grade_session's form is create="0"/duplicate="0" (sessions are only created through the
-// grade_session_wizard, already covered by grade_session_tour.js) - this tour opens a
+// ems.grade_subject's form is create="0"/duplicate="0" (sessions are only created through the
+// grade_evaluation_wizard, already covered by grade_subject_tour.js) - this tour opens a
 // pre-seeded session from the evaluation list instead.
 // A grade typed and applied in the grid of a session's form.
 const gridEntrySteps = () => [

@@ -26,7 +26,7 @@ class EmsBoardSettingsWizard(models.TransientModel):
 
     def action_save(self):
         self.ensure_one()
-        if not self.env["ems.grade_session"]._ems_user_manages_sessions():
+        if not self.env["ems.grade_subject"]._ems_user_manages_sessions():
             raise AccessError(_("Only the Head of Studies or an administrator can change the evaluation board settings."))
         self.env.company.sudo().ems_board_promotion_rate = self.promotion_rate
         return {"type": "ir.actions.act_window_close"}

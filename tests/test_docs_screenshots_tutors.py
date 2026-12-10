@@ -482,9 +482,9 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         notes = {'BD': "Ha de repetir la pràctica de consultes SQL del RA2; la resta de lliuraments són correctes "
                        "i la participació a classe és bona. Cal que s'apunti a la recuperació de gener.",
                  'PRG': "Bona evolució."}
-        sessions = self.env['ems.grade_session']
+        sessions = self.env['ems.grade_subject']
         for subject in subjects:
-            session = self.env['ems.grade_session'].create({
+            session = self.env['ems.grade_subject'].create({
                 'group_id': self.group.id, 'subject_id': subject.id, 'round': '1',
                 'teacher_id': self.teacher.id,
             })

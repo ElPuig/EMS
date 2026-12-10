@@ -41,12 +41,12 @@ class EmsGradeClaim(models.Model):
         ("grade_claim_unique", "UNIQUE(claim_key)", "This grade has already been claimed."),
     ]
 
-    session_id = fields.Many2one(string="Evaluation session", comodel_name="ems.grade_session", required=True,
+    grade_subject_id = fields.Many2one(string="Evaluation session", comodel_name="ems.grade_subject", required=True,
                                  ondelete="cascade", index=True)
     student_id = fields.Many2one(string="Student", comodel_name="res.partner", required=True, index=True)
-    group_id = fields.Many2one(string="Group", related="session_id.group_id", store=True)
-    subject_id = fields.Many2one(string="Subject", related="session_id.subject_id", store=True)
-    round = fields.Selection(string="Round", related="session_id.round", store=True)
+    group_id = fields.Many2one(string="Group", related="grade_subject_id.group_id", store=True)
+    subject_id = fields.Many2one(string="Subject", related="grade_subject_id.subject_id", store=True)
+    round = fields.Selection(string="Round", related="grade_subject_id.round", store=True)
     kind = fields.Selection(string="What is claimed", selection=[("outcome", "Learning outcome"), ("final", "Final grade")],
                             required=True)
     outcome_line_id = fields.Many2one(string="Learning outcome grade", comodel_name="ems.grade_outcome_line",
@@ -87,15 +87,15 @@ class EmsGradeClaim(models.Model):
     escalation_deadline = fields.Date(string="Can be taken to the tutor until", compute="_compute_escalation_deadline")
     can_answer = fields.Boolean(string="Can answer", compute="_compute_can_answer")
 
-    @api.depends("session_id", "student_id", "kind", "outcome_line_id")
+    @api.depends("grade_subject_id", "student_id", "kind", "outcome_line_id")
     def _compute_claim_key(self):
         # One claim per grade and round (each one can still go to the tutor once): an outcome's
         # line, or the subject's final grade.
         for claim in self:
             target = claim.outcome_line_id.outcome_id.id if claim.kind == "outcome" else "final"
-            claim.claim_key = f"{claim.session_id.id}-{claim.student_id.id}-{target}"
+            claim.claim_key = f"{claim.grade_subject_id.id}-{claim.student_id.id}-{target}"
 
-    @api.depends("teacher_answer_date", "session_id.claim_date_to")
+    @api.depends("teacher_answer_date", "grade_subject_id.claim_date_to")
     def _compute_escalation_deadline(self):
         # The end of the claims period, or two school days after the teacher's denial when that is
         # later: a denial on the last day still leaves time to go to the tutor.
@@ -104,13 +104,13 @@ class EmsGradeClaim(models.Model):
         after_denial = dict(zip(answered.ids, self.env["resource.calendar.leaves"]._ems_nth_school_days(
             answered.mapped("teacher_answer_date"), ESCALATION_SCHOOL_DAYS))) if answered else {}
         for claim in self:
-            deadline = claim.session_id.claim_date_to
+            deadline = claim.grade_subject_id.claim_date_to
             if claim.id in after_denial:
                 deadline = max(deadline, after_denial[claim.id]) if deadline else after_denial[claim.id]
             claim.escalation_deadline = deadline
 
     @api.depends_context("uid")
-    @api.depends("state", "session_id.teaching_user_ids", "student_id.tutor_id")
+    @api.depends("state", "grade_subject_id.teaching_user_ids", "student_id.tutor_id")
     def _compute_can_answer(self):
         for claim in self:
             claim.can_answer = claim.state in PENDING_STATES and claim._ems_user_answers()
@@ -142,7 +142,7 @@ class EmsGradeClaim(models.Model):
         if self._ems_user_mediates():
             return True
         if self.state == "teacher":
-            return self.env.user in self.session_id.sudo().teaching_user_ids
+            return self.env.user in self.grade_subject_id.sudo().teaching_user_ids
         if self.state == "tutor":
             return base.EmsBase.user_acts_as_tutor(self, self.student_id.tutor_id)
         return False
@@ -151,7 +151,7 @@ class EmsGradeClaim(models.Model):
         for claim in self:
             if claim.state not in PENDING_STATES:
                 raise UserError(_("This claim has already been answered."))
-            if claim.session_id.state != "published":
+            if claim.grade_subject_id.state != "published":
                 raise UserError(_("Claims can only be answered while the grades are published."))
             if not claim._ems_user_answers():
                 raise AccessError(_("You cannot answer this claim."))
@@ -174,35 +174,35 @@ class EmsGradeClaim(models.Model):
         today = self.env["ems.datetime_utils"].get_local_today()
         subject_lines = self.env["ems.grade_subject_line"].sudo().search([
             ("student_id", "=", student.id),
-            ("grade_session_id.round", "=", student._ems_portal_current_round()),
-            ("session_state", "=", "published"),
-            ("grade_session_id.claim_date_from", "<=", today),
-            ("grade_session_id.claim_date_to", ">=", today),
+            ("grade_subject_id.round", "=", student._ems_portal_current_round()),
+            ("evaluation_state", "=", "published"),
+            ("grade_subject_id.claim_date_from", "<=", today),
+            ("grade_subject_id.claim_date_to", ">=", today),
             ("is_convalidated", "=", False),
         ])
         if not subject_lines:
             return []
-        sessions = subject_lines.grade_session_id
-        claimed = set(self.sudo().search([("student_id", "=", student.id), ("session_id", "in", sessions.ids)]).mapped("claim_key"))
+        sessions = subject_lines.grade_subject_id
+        claimed = set(self.sudo().search([("student_id", "=", student.id), ("grade_subject_id", "in", sessions.ids)]).mapped("claim_key"))
         # A grade carried over unchanged from an earlier evaluation was claimable there, not again
         # (developer, 2026-11-30); one the teacher grades again with another score is a new grade.
         outcome_lines = self.env["ems.grade_outcome_line"].sudo().search([
-            ("student_id", "=", student.id), ("grade_session_id", "in", sessions.ids), ("is_scored", "=", True),
+            ("student_id", "=", student.id), ("grade_subject_id", "in", sessions.ids), ("is_scored", "=", True),
         ], order="outcome_id")
         unchanged = outcome_lines._ems_unchanged_from_earlier_round()
         outcome_lines_by_session = defaultdict(list)
         for line in outcome_lines - unchanged:
-            outcome_lines_by_session[line.grade_session_id.id].append(line)
+            outcome_lines_by_session[line.grade_subject_id.id].append(line)
         # The module's final grade, the same way: the latest earlier one, if any.
         earlier_finals = {}
         for line in self.env["ems.grade_subject_line"].sudo().search([
-            ("student_id", "=", student.id), ("grade_session_id.subject_id", "in", sessions.subject_id.ids),
-            ("grade_session_id.round", "<", sessions[:1].round), ("has_final", "=", True),
-        ]).sorted(lambda line: line.grade_session_id.round):
+            ("student_id", "=", student.id), ("grade_subject_id.subject_id", "in", sessions.subject_id.ids),
+            ("grade_subject_id.round", "<", sessions[:1].round), ("has_final", "=", True),
+        ]).sorted(lambda line: line.grade_subject_id.round):
             earlier_finals[line.subject_id.id] = line.final_score
         items = []
         for subject_line in subject_lines.sorted(lambda line: (line.subject_id.code or "", line.id)):
-            session = subject_line.grade_session_id
+            session = subject_line.grade_subject_id
             for line in outcome_lines_by_session[session.id]:
                 if f"{session.id}-{student.id}-{line.outcome_id.id}" not in claimed:
                     items.append((session, "outcome", line, line.score))
@@ -222,9 +222,9 @@ class EmsGradeClaim(models.Model):
             if f"{kind}-{line.id}" != item_key:
                 continue
             subject_line = line if kind == "final" else self.env["ems.grade_subject_line"].sudo().search([
-                ("grade_session_id", "=", session.id), ("student_id", "=", student.id)], limit=1)
+                ("grade_subject_id", "=", session.id), ("student_id", "=", student.id)], limit=1)
             claim = self.sudo().create({
-                "session_id": session.id,
+                "grade_subject_id": session.id,
                 "student_id": student.id,
                 "kind": kind,
                 "outcome_line_id": line.id if kind == "outcome" else False,
@@ -245,7 +245,7 @@ class EmsGradeClaim(models.Model):
         if not partner._ems_can_file_requests_for(claim.student_id):
             raise AccessError(_("You cannot take this claim to the tutor."))
         today = self.env["ems.datetime_utils"].get_local_today()
-        if claim.state != "teacher_denied" or claim.session_id.state != "published" or today > claim.escalation_deadline \
+        if claim.state != "teacher_denied" or claim.grade_subject_id.state != "published" or today > claim.escalation_deadline \
                 or claim.round != claim.student_id._ems_portal_current_round():
             raise UserError(_("This claim can no longer be taken to the tutor."))
         if not reason:
@@ -261,7 +261,7 @@ class EmsGradeClaim(models.Model):
         tutor in the second. Mediators find it in the claims' list."""
         self.ensure_one()
         if self.state == "teacher":
-            return self.session_id.sudo().teaching_user_ids
+            return self.grade_subject_id.sudo().teaching_user_ids
         if self.state == "tutor":
             return self.student_id.tutor_id.sudo().user_id
         return self.env["res.users"]

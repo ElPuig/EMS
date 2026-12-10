@@ -49,7 +49,7 @@ export class GradeMatrixField extends Component {
             beforeUnload: (ev) => this._beforeUnload(ev),
         });
         // The session form's pager asks the same question before moving to another session
-        // (static/src/js/backend/grade_session_form.js).
+        // (static/src/js/backend/grade_subject_form.js).
         if (this.env.gradeMatrixLeaveGuard) {
             this.env.gradeMatrixLeaveGuard.check = () => this._beforeLeave();
             onWillUnmount(() => {
@@ -1138,7 +1138,7 @@ export class GradeMatrixField extends Component {
             return;
         }
         this._gradesSaved = false;
-        const action = await this.orm.call("ems.grade_session", "action_open_analysis", [[resId]]);
+        const action = await this.orm.call("ems.grade_subject", "action_open_analysis", [[resId]]);
         await new Promise((resolve) => {
             this.env.services.action.doAction(action, {
                 onClose: async () => {

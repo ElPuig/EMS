@@ -1121,8 +1121,8 @@ def previous_course(env, course):
         or env['ems.course'].create({'start': course.start - 1, 'end': course.start})
 
 
-def grade_session_form_url(env, session):
+def grade_subject_form_url(env, session):
     """The URL of a grade session's own form: past the open state the evaluation screen only shows the
     students (issue #958), and the form is reached by the pending analysis task, or like this."""
-    action = env['ir.actions.act_window'].create({'name': 'Grade session', 'res_model': 'ems.grade_session', 'view_mode': 'form'})
+    action = env['ir.actions.act_window'].create({'name': 'Grade session', 'res_model': 'ems.grade_subject', 'view_mode': 'form'})
     return f'/odoo/action-{action.id}/{session.id}'

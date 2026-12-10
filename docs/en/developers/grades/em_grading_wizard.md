@@ -9,8 +9,8 @@ modules at once.
 This wizard is the tool for that. It is reached from **Planning and Grading → Grades → Work
 placement evaluation (EM)**, next to the other grading screens.
 
-The core grading models it writes into (`ems.grade_session`, `ems.grade_subject_line`,
-`ems.grade_outcome_line`) have their own reference at [`grade_session.md`](grade_session.md);
+The core grading models it writes into (`ems.grade_subject`, `ems.grade_subject_line`,
+`ems.grade_outcome_line`) have their own reference at [`grade_subject.md`](grade_subject.md);
 the official-grade bulk import from Esfera is documented separately at
 [`grade_import_wizard.md`](grade_import_wizard.md).
 
@@ -70,7 +70,7 @@ With a failed centre part and the placement still pending, the final grade is al
 is precisely the case that guard would block.
 
 `sudo()` alone does **not** lift that guard: it is a plain Python check on
-`grade_session_id.can_edit`, a compute that reads `has_group('ems.group_academic_admin')` for
+`grade_subject_id.can_edit`, a compute that reads `has_group('ems.group_academic_admin')` for
 the current uid — and the superuser is not in that group, so a sudo write on a finalised
 session still raises. The wizard therefore writes with `sudo()` (for the ACLs: the secretary
 only reads grade lines) **plus** the `ems_em_grading` context key, which `write()` honours only

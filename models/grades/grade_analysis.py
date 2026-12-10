@@ -10,7 +10,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
 
 from ..shared import base
-from .grade_session import grade_round_selection
+from .grade_subject import grade_round_selection
 
 ANALYSIS_FIELDS = ("analysis_results", "analysis_improvements", "analysis_planning", "analysis_harmonization")
 # Only required when other groups of the study have the subject with a different team of teachers.
@@ -21,8 +21,8 @@ SKIP_ANALYSIS = "ems_skip_analysis_check"
 ANALYSIS_TASK = "ems.mail_activity_grade_analysis"
 
 
-class EmsGradeSession(models.Model):
-    _inherit = "ems.grade_session"
+class EmsGradeSubject(models.Model):
+    _inherit = "ems.grade_subject"
 
     analysis_results = fields.Text(string="Results analysis")
     analysis_improvements = fields.Text(string="Improvement proposals")
@@ -54,11 +54,11 @@ class EmsGradeSession(models.Model):
         """{session id: the analysis fields it must have}. Only a session with some student who is
         not convalidated asks for one. Two queries for every session."""
         evaluated = {session.id for session, in self.env["ems.grade_subject_line"].sudo()._read_group(
-            [("grade_session_id", "in", self._origin.ids), ("is_convalidated", "=", False)], ["grade_session_id"])}
+            [("grade_subject_id", "in", self._origin.ids), ("is_convalidated", "=", False)], ["grade_subject_id"])}
         harmonized = self._ems_harmonization_sessions()
         return {
-            session_id: tuple(name for name in ANALYSIS_FIELDS if name != HARMONIZATION_FIELD or session_id in harmonized)
-            for session_id in evaluated
+            grade_subject_id: tuple(name for name in ANALYSIS_FIELDS if name != HARMONIZATION_FIELD or grade_subject_id in harmonized)
+            for grade_subject_id in evaluated
         }
 
     def _ems_missing_analysis(self, required=None):
@@ -66,7 +66,7 @@ class EmsGradeSession(models.Model):
         required = self._ems_required_analysis() if required is None else required
         missing = {session._origin.id: [name for name in required.get(session._origin.id, ()) if not (session[name] or "").strip()]
                    for session in self}
-        return {session_id: names for session_id, names in missing.items() if names}
+        return {grade_subject_id: names for grade_subject_id, names in missing.items() if names}
 
     def _ems_analysis_labels(self, names):
         return ", ".join(self._fields[name]._description_string(self.env) for name in names)
@@ -144,7 +144,7 @@ class EmsGradeSession(models.Model):
             "res_model": self._name,
             "res_id": self.id,
             "view_mode": "form",
-            "views": [(self.env.ref("ems.view_grade_session_analysis_form").id, "form")],
+            "views": [(self.env.ref("ems.view_grade_subject_analysis_form").id, "form")],
             "target": "new",
         }
 
@@ -175,8 +175,8 @@ class EmsGradeSession(models.Model):
         result = super().apply_grade_changes(outcome_vals, subject_vals, provisional_outcomes, loaded, **kwargs)
         if result is True:
             # The task exists from the first grade saved, not only once the board comes.
-            sessions = self.env["ems.grade_outcome_line"].browse([int(key) for key in outcome_vals]).grade_session_id
-            sessions |= self.env["ems.grade_subject_line"].browse([int(key) for key in subject_vals]).grade_session_id
+            sessions = self.env["ems.grade_outcome_line"].browse([int(key) for key in outcome_vals]).grade_subject_id
+            sessions |= self.env["ems.grade_subject_line"].browse([int(key) for key in subject_vals]).grade_subject_id
             sessions._ems_sync_analysis_task()
         return result
 

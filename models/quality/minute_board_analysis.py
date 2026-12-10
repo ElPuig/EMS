@@ -22,7 +22,7 @@ class EmsMinuteBoardAnalysis(models.Model):
     _order = "minute_id, subject_id"
 
     minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete="cascade", index=True)
-    session_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_session", ondelete="set null", index=True)
+    grade_subject_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_subject", ondelete="set null", index=True)
     subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", required=True)
     teacher_names = fields.Char(string="Teachers")
     # The names of the fields still empty: stored, and told to each reader in their language.
@@ -38,22 +38,22 @@ class EmsMinuteBoardAnalysis(models.Model):
     @api.depends_context("lang")
     def _compute_status(self):
         for line in self:
-            line.status = self.env["ems.grade_session"]._ems_analysis_labels(
+            line.status = self.env["ems.grade_subject"]._ems_analysis_labels(
                 line.missing_fields.split(",")) if line.missing_fields else False
 
     @api.depends_context("uid")
-    @api.depends("minute_id.state", "session_id")
+    @api.depends("minute_id.state", "grade_subject_id")
     def _compute_can_edit(self):
         # Whoever may write the session's analysis, while the minute still follows it (issue #959).
         for line in self:
-            line.can_edit = line.minute_id.state in WRITING_STATES and line.session_id.sudo().can_edit_analysis
+            line.can_edit = line.minute_id.state in WRITING_STATES and line.grade_subject_id.sudo().can_edit_analysis
 
     def action_open_analysis(self):
         """The subject's analysis in a dialog, written on its grade session: the line is a copy that
         follows it while the minute is being written (issue #959). The session's own write checks
         who may save it."""
         self.ensure_one()
-        return self.session_id.action_open_analysis(
+        return self.grade_subject_id.action_open_analysis(
             name=_("Evaluation analysis - %(subject)s", subject=self.subject_id.display_name))
 
 
@@ -69,7 +69,7 @@ class EmsMinute(models.Model):
         """The grade sessions the minute is about: none for an earlier course's minute, whose
         sessions the course transition deleted (issue #947)."""
         self.ensure_one()
-        Session = self.env["ems.grade_session"].sudo()
+        Session = self.env["ems.grade_subject"].sudo()
         if not self.board_is_current:
             return Session
         return Session.search([("group_id", "=", self.group_id.id), ("round", "=", self.grade_round)])
@@ -99,7 +99,7 @@ class EmsMinute(models.Model):
             sessions = minute._ems_board_sessions()
             required = sessions._ems_required_analysis()
             missing = sessions._ems_missing_analysis(required)
-            lines = {line.session_id.id: line for line in minute.board_analysis_ids if line.session_id}
+            lines = {line.grade_subject_id.id: line for line in minute.board_analysis_ids if line.grade_subject_id}
             for session in sessions:
                 if session.id not in required and not any(session[name] for name in ANALYSIS_FIELDS):
                     continue
@@ -112,7 +112,7 @@ class EmsMinute(models.Model):
                 if session.id in lines:
                     lines[session.id].write(vals)
                 else:
-                    self.env["ems.minute.board.analysis"].sudo().create(dict(vals, minute_id=minute.id, session_id=session.id))
+                    self.env["ems.minute.board.analysis"].sudo().create(dict(vals, minute_id=minute.id, grade_subject_id=session.id))
 
     def _ems_board_prefill(self):
         super()._ems_board_prefill()
@@ -152,8 +152,8 @@ class EmsMinute(models.Model):
         return self.sudo().with_context(**{SKIP_ANALYSIS: True}).action_submit()
 
 
-class EmsGradeSession(models.Model):
-    _inherit = "ems.grade_session"
+class EmsGradeSubject(models.Model):
+    _inherit = "ems.grade_subject"
 
     def write(self, vals):
         result = super().write(vals)

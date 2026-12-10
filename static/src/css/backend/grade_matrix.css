@@ -284,9 +284,9 @@
 }
 
 /* The session form (issue #958): as wide as the screen, the comments column taking what is left. */
-.o_form_view.o_ems_grade_session_form .o_form_renderer,
-.o_form_view.o_ems_grade_session_form .o_form_sheet_bg,
-.o_form_view.o_ems_grade_session_form .o_form_sheet_bg > .o_form_sheet {
+.o_form_view.o_ems_grade_subject_form .o_form_renderer,
+.o_form_view.o_ems_grade_subject_form .o_form_sheet_bg,
+.o_form_view.o_ems_grade_subject_form .o_form_sheet_bg > .o_form_sheet {
     max-width: none;
 }
 

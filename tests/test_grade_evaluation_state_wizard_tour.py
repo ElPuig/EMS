@@ -6,7 +6,7 @@ from .common import create_level_study_group, create_role_user, next_student_id
 
 
 @tagged('post_install', '-at_install')
-class TestGradeSessionStateWizardTour(HttpCase):
+class TestGradeEvaluationStateWizardTour(HttpCase):
 
     @classmethod
     def setUpClass(cls):
@@ -23,43 +23,43 @@ class TestGradeSessionStateWizardTour(HttpCase):
         cls.teacher_employee = cls.env['hr.employee'].create({
             'name': 'Test Teacher (Grade Session State Wizard Tour)', 'employee_type': 'teacher',
         })
-        cls.grade_session = cls.env['ems.grade_session'].create({
+        cls.grade_subject = cls.env['ems.grade_subject'].create({
             'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': '1',
             'teacher_id': cls.teacher_employee.id,
         })
         # The Head of Studies changes the states (issue #878), the least-privileged role allowed.
         cls.hos_user = create_role_user(cls, 'head_of_studies', 'tour_hos_state_wizard')
 
-    def test_grade_session_state_wizard_apply_tour(self):
-        self.assertEqual(self.grade_session.state, 'open')
+    def test_grade_evaluation_state_wizard_apply_tour(self):
+        self.assertEqual(self.grade_subject.state, 'open')
 
-        self.start_tour("/odoo/action-ems.action_grade_evaluations", "ems_grade_session_state_wizard_apply", login="tour_hos_state_wizard")
+        self.start_tour("/odoo/action-ems.action_grade_evaluations", "ems_grade_evaluation_state_wizard_apply", login="tour_hos_state_wizard")
 
-        self.assertEqual(self.grade_session.state, 'board')
+        self.assertEqual(self.grade_subject.state, 'board')
 
-    def test_grade_session_state_publish_tour(self):
-        self.grade_session.state = 'ready'
+    def test_grade_subject_state_publish_tour(self):
+        self.grade_subject.state = 'ready'
         self.start_tour("/odoo/action-ems.action_grade_evaluations",
-                        "ems_grade_session_state_publish", login="tour_hos_state_wizard")
-        self.assertEqual(self.grade_session.state, 'published')
-        self.assertEqual(self.grade_session.claim_date_to, date(2099, 1, 15))
+                        "ems_grade_subject_state_publish", login="tour_hos_state_wizard")
+        self.assertEqual(self.grade_subject.state, 'published')
+        self.assertEqual(self.grade_subject.claim_date_to, date(2099, 1, 15))
 
-    def test_grade_session_forbid_provisional_tour(self):
+    def test_grade_subject_forbid_provisional_tour(self):
         student = self.env['res.partner'].create({
             'name': 'TGSSW Student', 'contact_type': 'student', 'student_id': next_student_id()})
         outcome = self.env['ems.outcome'].create({
             'code': 'TGSSW001_01RA', 'acronym': 'RA1', 'name': 'Outcome (State Wizard Tour)', 'subject_id': self.subject.id})
         self.env['ems.enrollment'].create({
             'student_id': student.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
-        self.grade_session.fill_students()
-        line = self.grade_session.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == outcome)
+        self.grade_subject.fill_students()
+        line = self.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == outcome)
         line.write({'score': 6, 'is_scored': True})
-        self.grade_session.provisional_outcome_ids = outcome
+        self.grade_subject.provisional_outcome_ids = outcome
         self.start_tour("/odoo/action-ems.action_grade_evaluations",
-                        "ems_grade_session_forbid_provisional", login="tour_hos_state_wizard")
-        self.assertFalse(self.grade_session.allow_provisional or line.is_provisional)
+                        "ems_grade_subject_forbid_provisional", login="tour_hos_state_wizard")
+        self.assertFalse(self.grade_subject.allow_provisional or line.is_provisional)
 
-    def test_grade_session_delete_unused_tour(self):
+    def test_grade_subject_delete_unused_tour(self):
         self.start_tour("/odoo/action-ems.action_grade_evaluations",
-                        "ems_grade_session_delete_unused", login="tour_hos_state_wizard")
-        self.assertFalse(self.grade_session.exists())
+                        "ems_grade_subject_delete_unused", login="tour_hos_state_wizard")
+        self.assertFalse(self.grade_subject.exists())

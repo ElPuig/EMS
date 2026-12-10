@@ -373,7 +373,7 @@ class TestEnrollmentSlot(EnrollmentSlotCase):
 
     def test_grading_stays_with_the_enrollment_group(self):
         teacher = self.line_d_wed.attendance_template_id.teacher_ids
-        session_d = self.env['ems.grade_session'].create({
+        session_d = self.env['ems.grade_subject'].create({
             'group_id': self.group_d.id, 'subject_id': self.subject.id, 'round': '1', 'teacher_id': teacher.id,
         })
 

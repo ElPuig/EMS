@@ -15,7 +15,7 @@ STUDENT_DATA_MODELS = (
     'res.partner',
     'ems.enrollment',
     'ems.authorization',
-    'ems.grade_session',
+    'ems.grade_subject',
     'ems.grade_subject_line',
     'ems.grade_outcome_line',
     'ems.student.year_record',
@@ -44,7 +44,7 @@ FINANCIAL_MODELS = ('account.move', 'account.payment')
 STUDENT_DATA_MENU_XMLIDS = (
     'ems.menu_ems_academic_management',
     'ems.menu_students_tutor',
-    'ems.menu_grade_sessions',
+    'ems.menu_grade_evaluations',
     'ems.menu_year_record',
 )
 
@@ -152,7 +152,7 @@ class TestStudentDataReader(TransactionCase):
         cls.subject = cls.env['ems.subject'].create({
             'code': 'TSDR-SUB-01', 'acronym': 'TSDRS', 'name': 'Test Subject (Reader)',
         })
-        cls.grade_session = cls.env['ems.grade_session'].create({
+        cls.grade_subject = cls.env['ems.grade_subject'].create({
             'group_id': cls.group_record.id, 'subject_id': cls.subject.id, 'round': '1',
             'teacher_id': cls.tutor_employee.id,
         })
@@ -274,13 +274,13 @@ class TestStudentDataReader(TransactionCase):
     # ------------------------------------------------- real records, not just the wiring
 
     def test_orientation_reads_grades_of_a_group_it_does_not_tutor(self):
-        session = self.grade_session.with_user(self.orientation_user)
+        session = self.grade_subject.with_user(self.orientation_user)
         self.assertEqual(session.subject_id, self.subject)
 
     def test_plain_teacher_still_cannot_read_those_grades(self):
         """Control case: without this feature the record really is out of reach."""
         with self.assertRaises(AccessError):
-            self.grade_session.with_user(self.plain_teacher_user).read(['subject_id'])
+            self.grade_subject.with_user(self.plain_teacher_user).read(['subject_id'])
 
     def test_every_teacher_reads_any_students_academic_history(self):
         """Issue #393, widened scope: the centre considers a student's academic history necessary
@@ -393,7 +393,7 @@ class TestStudentDataReader(TransactionCase):
                     f"{model} is still row-filtered for group_head_of_studies")
 
     def test_head_of_studies_reads_grades_of_a_group_it_does_not_tutor(self):
-        session = self.grade_session.with_user(self.hos_user)
+        session = self.grade_subject.with_user(self.hos_user)
         self.assertEqual(session.subject_id, self.subject)
 
     def test_head_of_studies_read_only_user_is_false(self):

@@ -842,9 +842,9 @@ class EmsErasmusApplication(models.Model):
             return []
         found = {}  # module -> its values, None when it is left out
         lines = self.env['ems.grade_subject_line'].sudo().search([
-            ('student_id', '=', partner.id), ('grade_session_id.subject_id.study_ids', 'in', study.ids)])
-        for subject, subject_lines in lines.grouped(lambda line: line.grade_session_id.subject_id).items():
-            last = max(subject_lines, key=lambda line: line.grade_session_id.round)
+            ('student_id', '=', partner.id), ('grade_subject_id.subject_id.study_ids', 'in', study.ids)])
+        for subject, subject_lines in lines.grouped(lambda line: line.grade_subject_id.subject_id).items():
+            last = max(subject_lines, key=lambda line: line.grade_subject_id.round)
             if last.is_convalidated:
                 found[('subject', subject.id)] = None
             elif last.computed_is_scored or last.internal_is_scored:

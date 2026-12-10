@@ -18,7 +18,7 @@ const ANALYSIS_FIELDS = ["analysis_results", "analysis_improvements", "analysis_
  * screen. Embedded in the evaluation screen (issue #958), whose own pager asks it the same way: it
  * passes the guard object in as the prop `leaveGuard`.
  */
-export class GradeSessionFormController extends FormController {
+export class GradeSubjectFormController extends FormController {
     static props = { ...FormController.props, leaveGuard: { type: Object, optional: true } };
 
     setup() {
@@ -44,7 +44,7 @@ export class GradeSessionFormController extends FormController {
         const names = ANALYSIS_FIELDS.filter((name) => name in changes);
         if (record.resId && names.length) {
             const pick = (source) => Object.fromEntries(names.map((name) => [name, source[name] || ""]));
-            const conflict = await this.analysisOrm.call("ems.grade_session", "ems_analysis_conflict",
+            const conflict = await this.analysisOrm.call("ems.grade_subject", "ems_analysis_conflict",
                 [[record.resId], pick(record._values), pick(changes)]);
             if (conflict) {
                 this.analysisDialog.add(AlertDialog, { title: _t("Evaluation analysis not saved"), body: conflict });
@@ -63,7 +63,7 @@ export class GradeSessionFormController extends FormController {
     }
 }
 
-registry.category("views").add("ems_grade_session_form", {
+registry.category("views").add("ems_grade_subject_form", {
     ...formView,
-    Controller: GradeSessionFormController,
+    Controller: GradeSubjectFormController,
 });

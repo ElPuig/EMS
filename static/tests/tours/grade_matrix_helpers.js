@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 // Shared by every tour driving one of the bespoke "grade matrix" grids
-// (widget="grade_matrix" on ems.grade_session's form, and the ems.grade_tutor_matrix client
+// (widget="grade_matrix" on ems.grade_subject's form, and the ems.grade_tutor_matrix client
 // action) - both render cells as plain <td>s (not standard field widgets), edited via a
 // dblclick that renders a floating <input class="o_grade_matrix_input"> only while that one
 // cell is active (removed again when the cell is left). The tour engine's generic "click"/"edit"

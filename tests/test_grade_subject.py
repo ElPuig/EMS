@@ -2,7 +2,7 @@ from datetime import date, timedelta
 from unittest.mock import patch
 
 from odoo import Command
-from odoo.addons.ems.models.grades.grade_session_wizard import _usage_lines
+from odoo.addons.ems.models.grades.grade_evaluation_wizard import _usage_lines
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
 
@@ -12,7 +12,7 @@ from .common import create_head_of_studies_branch, create_level_study, create_ro
 CLAIMS = {'claim_date_from': date.today() + timedelta(days=30), 'claim_date_to': date.today() + timedelta(days=35)}
 
 
-class TestGradeSession(TransactionCase):
+class TestGradeSubject(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
@@ -87,7 +87,7 @@ class TestGradeSession(TransactionCase):
         return user, employee
 
     def _new_session(self, grade_round="1", user=None, teacher=None, subject=None):
-        model = self.env['ems.grade_session']
+        model = self.env['ems.grade_subject']
         if user:
             model = model.with_user(user)
         return model.create({
@@ -105,7 +105,7 @@ class TestGradeSession(TransactionCase):
 
     def test_required_fields(self):
         with self.assertRaises(Exception):
-            self.env['ems.grade_session'].create({'subject_id': self.subject.id, 'teacher_id': self.teacher_employee.id})
+            self.env['ems.grade_subject'].create({'subject_id': self.subject.id, 'teacher_id': self.teacher_employee.id})
 
     def test_display_name(self):
         session = self._new_session()
@@ -170,7 +170,7 @@ class TestGradeSession(TransactionCase):
         line1 = lines.filtered(lambda line: line.outcome_id == self.outcome1)
         line2 = lines.filtered(lambda line: line.outcome_id == self.outcome2)
         subject_line = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1)
-        self.env['ems.grade_session'].apply_grade_changes(
+        self.env['ems.grade_subject'].apply_grade_changes(
             {str(line1.id): {'score': 8, 'is_scored': True}, str(line2.id): {'score': 6, 'is_scored': True}},
             {str(subject_line.id): {'external_score': 7, 'external_is_scored': True}},
         )
@@ -196,7 +196,7 @@ class TestGradeSession(TransactionCase):
             return original(records, vals)
 
         with patch.object(type(lines), 'write', spy):
-            self.env['ems.grade_session'].apply_grade_changes(
+            self.env['ems.grade_subject'].apply_grade_changes(
                 {str(line_id): {'score': score, 'is_scored': True} for line_id, score in scores.items()}, {})
         self.assertEqual({line.id: line.score for line in lines}, scores)
         self.assertEqual(sorted(writes), sorted([len(lines.filtered(lambda line: line.outcome_id == outcome))
@@ -215,7 +215,7 @@ class TestGradeSession(TransactionCase):
         )
         # The batch method still goes through the line write(), so a locked outcome is rejected.
         with self.assertRaises(UserError):
-            self.env['ems.grade_session'].apply_grade_changes(
+            self.env['ems.grade_subject'].apply_grade_changes(
                 {str(locked.id): {'score': 3, 'is_scored': True}}, {},
             )
 
@@ -389,7 +389,7 @@ class TestGradeSession(TransactionCase):
         self.env['ems.enrollment'].create({
             'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': other_subject.id,
         })
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': other_subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id,
         })
         self.assertFalse(session.has_planning)
@@ -534,19 +534,19 @@ class TestGradeSession(TransactionCase):
         other_user, other_employee = self._make_teacher('test_eval_other', 'Teacher Other')
         mine = self._new_session()
         theirs = self._second_subject_session(other_employee)
-        admin_rows = self.env['ems.grade_session'].get_evaluations()
+        admin_rows = self.env['ems.grade_subject'].get_evaluations()
         row = [row for row in admin_rows if row['group_id'] == self.group.id and row['round'] == '1']
         self.assertEqual(len(row), 1)
-        self.assertEqual(set(row[0]['session_ids']), {mine.id, theirs.id})
+        self.assertEqual(set(row[0]['grade_subject_ids']), {mine.id, theirs.id})
 
     def test_evaluations_open_shows_a_teacher_only_their_sessions(self):
         other_user, other_employee = self._make_teacher('test_eval_open', 'Teacher Open')
         mine = self._new_session()
         self._second_subject_session(other_employee)
-        rows = self.env['ems.grade_session'].with_user(self.teacher_user).get_evaluations()
+        rows = self.env['ems.grade_subject'].with_user(self.teacher_user).get_evaluations()
         row = [row for row in rows if row['group_id'] == self.group.id]
         self.assertEqual(len(row), 1)
-        self.assertEqual(row[0]['session_ids'], [mine.id])
+        self.assertEqual(row[0]['grade_subject_ids'], [mine.id])
 
     def test_teacher_reads_the_whole_board_but_cannot_write_it(self):
         other_user, other_employee = self._make_teacher('test_eval_board', 'Teacher Board')
@@ -565,7 +565,7 @@ class TestGradeSession(TransactionCase):
         other_user, other_employee = self._make_teacher('test_view_other', 'Teacher View')
         mine = self._new_session()
         theirs = self._second_subject_session(other_employee)
-        View = self.env['ems.grade_session'].with_user(self.teacher_user)
+        View = self.env['ems.grade_subject'].with_user(self.teacher_user)
         view = View.get_evaluation_view(self.group.id, '1')
         self.assertEqual((view['mode'], view['readonly'], [s['id'] for s in view['sessions']]), ('subjects', False, [mine.id]))
         (mine | theirs).write({'state': 'board'})
@@ -575,11 +575,11 @@ class TestGradeSession(TransactionCase):
         self.assertEqual({s['id'] for s in view['sessions']}, {mine.id, theirs.id})
         tutor_user, tutor_employee = self._make_teacher('test_view_tutor', 'Tutor View')
         self.group.tutor_id = tutor_employee
-        view = self.env['ems.grade_session'].with_user(tutor_user).get_evaluation_view(self.group.id, '1')
+        view = self.env['ems.grade_subject'].with_user(tutor_user).get_evaluation_view(self.group.id, '1')
         self.assertEqual((view['mode'], view['readonly']), ('students', False))
 
     def _view_lines(self, user, grade_round="1"):
-        view = self.env['ems.grade_session'].with_user(user).get_evaluation_view(self.group.id, grade_round)
+        view = self.env['ems.grade_subject'].with_user(user).get_evaluation_view(self.group.id, grade_round)
         return view, self.env['ems.grade_subject_line'].with_user(user).search(view['lines_domain'])
 
     def test_evaluation_view_lines_of_whoever_is_above_the_tutor(self):
@@ -607,7 +607,7 @@ class TestGradeSession(TransactionCase):
         for session, grade_round in ((first, "1"), (second, "2")):
             view, lines = self._view_lines(tutor_user, grade_round)
             self.assertFalse(view['readonly'])
-            self.assertEqual(lines.grade_session_id, session)
+            self.assertEqual(lines.grade_subject_id, session)
 
     def _second_group(self):
         return self.env['ems.group'].create({'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
@@ -636,7 +636,7 @@ class TestGradeSession(TransactionCase):
         self.student2.main_group_id = other_group
         session = self._new_session()
         session.fill_students()
-        Session = self.env['ems.grade_session']
+        Session = self.env['ems.grade_subject']
         row = [row for row in Session.with_user(tutor_user).get_evaluations() if row['group_id'] == other_group.id]
         self.assertEqual([(r['round'], r['state']) for r in row], [('1', 'open')])
         view = Session.with_user(tutor_user).get_evaluation_view(other_group.id, '1')
@@ -669,12 +669,12 @@ class TestGradeSession(TransactionCase):
             'code': 'TGSUB958', 'acronym': 'TG958', 'name': 'Second year subject', 'study_ids': [(4, self.study.id)]})
         self.env['ems.outcome'].create({'code': 'TGSUB958_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
         self.env['ems.enrollment'].create({'student_id': self.student1.id, 'group_id': other_group.id, 'subject_id': subject.id})
-        own = self.env['ems.grade_session'].create({
+        own = self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         own.fill_students()
         own.state = 'board'
         first_year.state = 'ready'
-        view = self.env['ems.grade_session'].with_user(tutor_user).get_evaluation_view(other_group.id, '1')
+        view = self.env['ems.grade_subject'].with_user(tutor_user).get_evaluation_view(other_group.id, '1')
         self.assertEqual((view['readonly'], view['editable_states']), (False, ['open', 'board']))
         lines = self.env['ems.grade_subject_line'].with_user(tutor_user).search(view['lines_domain'])
         self.assertEqual(lines, first_year.grade_subject_line_ids | own.grade_subject_line_ids)
@@ -693,11 +693,11 @@ class TestGradeSession(TransactionCase):
         subject = self.env['ems.subject'].create({
             'code': 'TGSUB959', 'acronym': 'TG959', 'name': 'Second year subject', 'study_ids': [(4, self.study.id)]})
         self.env['ems.enrollment'].create({'student_id': self.student2.id, 'group_id': other_group.id, 'subject_id': subject.id})
-        self.env['ems.grade_session'].create({
+        self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id,
         }).fill_students()
         first_year.state = 'ready'
-        view = self.env['ems.grade_session'].with_user(head_user).get_evaluation_view(other_group.id, '1')
+        view = self.env['ems.grade_subject'].with_user(head_user).get_evaluation_view(other_group.id, '1')
         self.assertEqual((view['state'], view['readonly'], view['editable_states']), ('open', False, ['ready']))
 
     def test_teacher_of_another_group_does_not_read_the_board(self):
@@ -705,7 +705,7 @@ class TestGradeSession(TransactionCase):
         session = self._new_session()
         session.fill_students()
         session.write({'state': 'board'})
-        self.assertFalse(session.grade_outcome_line_ids.with_user(stranger_user).search([('grade_session_id', '=', session.id)]))
+        self.assertFalse(session.grade_outcome_line_ids.with_user(stranger_user).search([('grade_subject_id', '=', session.id)]))
 
     def test_tutor_can_edit_in_board(self):
         tutor_user, tutor_employee = self._make_teacher('test_tutor_board', 'Tutor Board')
@@ -751,7 +751,7 @@ class TestGradeSession(TransactionCase):
 
     def test_state_wizard_bulk_transition(self):
         session = self._new_session(grade_round='1')
-        wizard = self.env['ems.grade_session_state_wizard'].create({
+        wizard = self.env['ems.grade_evaluation_state_wizard'].create({
             'mode': 'study', 'study_ids': [(6, 0, [self.study.id])], 'target_state': 'board',
         })
         wizard.action_apply_state()
@@ -762,7 +762,7 @@ class TestGradeSession(TransactionCase):
         wizard = self._study_wizard(self._head_of_studies())
         self.assertEqual(wizard.line_ids.mapped('action'), ['1'])
         wizard.action_create_sessions()
-        session = self.env['ems.grade_session'].search([
+        session = self.env['ems.grade_subject'].search([
             ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id), ('round', '=', '1'),
         ])
         self.assertEqual(len(session), 1)
@@ -778,11 +778,11 @@ class TestGradeSession(TransactionCase):
         self.env['ems.enrollment'].create({
             'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': tutorship.id,
         })
-        wizard = self.env['ems.grade_session_wizard'].create({
+        wizard = self.env['ems.grade_evaluation_wizard'].create({
             'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         wizard.action_create_sessions()
-        self.assertFalse(self.env['ems.grade_session'].search([
+        self.assertFalse(self.env['ems.grade_subject'].search([
             ('group_id', '=', self.group.id), ('subject_id', '=', tutorship.id),
         ]))
 
@@ -790,11 +790,11 @@ class TestGradeSession(TransactionCase):
         self.env['ems.teaching'].create({
             'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id,
         })
-        wizard = self.env['ems.grade_session_wizard'].create({
+        wizard = self.env['ems.grade_evaluation_wizard'].create({
             'mode': 'study', 'study_ids': [(6, 0, [self.study.id])],
         })
         wizard.action_create_sessions()
-        session = self.env['ems.grade_session'].search([
+        session = self.env['ems.grade_subject'].search([
             ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id),
         ])
         self.assertEqual(session.teacher_id, self.teacher_employee)
@@ -844,7 +844,7 @@ class TestGradeSession(TransactionCase):
         return group
 
     def _creation_wizard(self, user, **vals):
-        return self.env['ems.grade_session_wizard'].with_user(user).create(vals)
+        return self.env['ems.grade_evaluation_wizard'].with_user(user).create(vals)
 
     def _study_wizard(self, user):
         return self._creation_wizard(user, mode='study', study_ids=[Command.set(self.study.ids)])
@@ -853,7 +853,7 @@ class TestGradeSession(TransactionCase):
         return wizard.line_ids.filtered(lambda line: line.group_id == group)
 
     def _sessions_of(self, group):
-        return self.env['ems.grade_session'].with_context(active_test=False).search([('group_id', '=', group.id)])
+        return self.env['ems.grade_subject'].with_context(active_test=False).search([('group_id', '=', group.id)])
 
     def test_wizard_creates_sessions_by_group(self):
         other = self._second_group()
@@ -893,7 +893,7 @@ class TestGradeSession(TransactionCase):
         wizard.action_create_sessions()
         self.assertEqual([self._sessions_of(group).round for group in (self.group, other, later)], ['1', '1', '1'])
         # Once finalised, the 2nd evaluation of a mixed batch is detected the same way.
-        self.env['ems.grade_session'].search([('group_id', 'in', (self.group | other).ids)]).state = 'final'
+        self.env['ems.grade_subject'].search([('group_id', 'in', (self.group | other).ids)]).state = 'final'
         wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set((self.group | other).ids)])
         self.assertEqual(wizard.line_ids.mapped('action'), ['2', '2'])
 
@@ -1054,7 +1054,7 @@ class TestGradeSession(TransactionCase):
         session.fill_students()
         lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
         line = lines.filtered(lambda line: line.outcome_id == self.outcome1)
-        self.env['ems.grade_session'].with_user(self.teacher_user).apply_grade_changes(
+        self.env['ems.grade_subject'].with_user(self.teacher_user).apply_grade_changes(
             {str(line.id): {'score': 9, 'is_scored': True, 'is_pdac': True}}, {})
         return session, line
 
@@ -1166,7 +1166,7 @@ class TestGradeSession(TransactionCase):
             line.with_user(self.teacher_user).with_context(lang='en_US').write({'is_pdac': True})
         with self.assertRaisesRegex(UserError, 'second sitting'):
             self.env['ems.grade_outcome_line'].with_context(lang='en_US').create({
-                'grade_session_id': session.id, 'student_id': self.student1.id,
+                'grade_subject_id': session.id, 'student_id': self.student1.id,
                 'outcome_id': self.outcome1.id, 'is_pdac': True})
 
     def test_pdac_over_an_earlier_one_is_a_new_grade(self):
@@ -1214,7 +1214,7 @@ class TestGradeSession(TransactionCase):
     def test_wizard_proposal_on_an_unsaved_form(self):
         # The proposal is computed in the open form (onchange), where records are not saved yet.
         self._new_session(grade_round='1').state = 'final'
-        with Form(self.env['ems.grade_session_wizard'].with_user(self._head_of_studies())) as form:
+        with Form(self.env['ems.grade_evaluation_wizard'].with_user(self._head_of_studies())) as form:
             form.mode = 'group'
             form.group_ids.add(self.group)
             with form.line_ids.edit(0) as line:
@@ -1225,10 +1225,10 @@ class TestGradeSession(TransactionCase):
     def test_state_wizard_by_group(self):
         other = self._second_group()
         session = self._new_session()
-        other_session = self.env['ems.grade_session'].create({
+        other_session = self.env['ems.grade_subject'].create({
             'group_id': other.id, 'subject_id': self.subject.id, 'round': '1',
         })
-        wizard = self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).create({
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self._head_of_studies()).create({
             'mode': 'group', 'group_ids': [Command.set(other.ids)], 'target_state': 'board',
         })
         wizard.action_apply_state()
@@ -1238,11 +1238,11 @@ class TestGradeSession(TransactionCase):
         """Another subject's session of the same group, in the same round unless told otherwise."""
         subject = self.env['ems.subject'].create({
             'code': 'TGSIB', 'acronym': 'TGSI', 'name': 'Sibling Subject', 'study_ids': [(4, self.study.id)]})
-        return self.env['ems.grade_session'].create({
+        return self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': subject.id, 'round': '1', **vals})
 
     def _state_wizard(self, **vals):
-        return self.env['ems.grade_session_state_wizard'].with_user(self._head_of_studies()).create({
+        return self.env['ems.grade_evaluation_state_wizard'].with_user(self._head_of_studies()).create({
             'mode': 'group', 'group_ids': [Command.set(self.group.ids)], **vals})
 
     def test_wizard_sets_provisional_grades_for_the_whole_evaluation(self):
@@ -1388,9 +1388,9 @@ class TestGradeSession(TransactionCase):
         self.assertEqual((session.state, sibling.state), ('open', 'open'))
 
     def test_state_is_not_changed_from_a_session_or_a_selection(self):
-        self.assertFalse(self.env.ref('ems.action_grade_session_state_wizard_selection', raise_if_not_found=False))
-        self.assertNotIn('ems_actions', self.env['ems.grade_session'].get_view(
-            self.env.ref('ems.view_grade_session_form').id, 'form')['arch'])
+        self.assertFalse(self.env.ref('ems.action_grade_evaluation_state_wizard_selection', raise_if_not_found=False))
+        self.assertNotIn('ems_actions', self.env['ems.grade_subject'].get_view(
+            self.env.ref('ems.view_grade_subject_form').id, 'form')['arch'])
 
     def test_state_wizard_finds_the_evaluation_in_progress(self):
         # Issue #916: it is not asked. The earliest not finalised, else the latest, per group.
@@ -1398,7 +1398,7 @@ class TestGradeSession(TransactionCase):
         first.write(dict(CLAIMS, state='final'))
         second = self._new_session(grade_round='2')
         other = self._second_group()
-        other_first = self.env['ems.grade_session'].create({'group_id': other.id, 'subject_id': self.subject.id, 'round': '1'})
+        other_first = self.env['ems.grade_subject'].create({'group_id': other.id, 'subject_id': self.subject.id, 'round': '1'})
         wizard = self._state_wizard(group_ids=[Command.set((self.group | other).ids)])
         # Nothing moves unless asked (issue #917).
         self.assertEqual(wizard.target_state, 'keep')
@@ -1535,7 +1535,7 @@ class TestGradeSession(TransactionCase):
 
     def test_state_wizard_needs_a_scope_with_sessions(self):
         hos = self._head_of_studies()
-        wizard = self.env['ems.grade_session_state_wizard'].with_user(hos).create({'mode': 'group'})
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(hos).create({'mode': 'group'})
         with self.assertRaisesRegex(UserError, 'at least one'):
             wizard.action_apply_state()
         with self.assertRaisesRegex(UserError, 'No grade sessions were found'):
@@ -1576,7 +1576,7 @@ class TestGradeSession(TransactionCase):
         session = self._new_session()
         session.fill_students()
         line = session.grade_outcome_line_ids[0]
-        self.env['ems.grade_session'].with_user(self.teacher_user).apply_grade_changes(
+        self.env['ems.grade_subject'].with_user(self.teacher_user).apply_grade_changes(
             {line.id: {'score': 6, 'is_scored': True, 'is_provisional': False}}, {},
             {session.id: [line.outcome_id.id]})
         self.assertEqual(session.provisional_outcome_ids, line.outcome_id)
@@ -1644,7 +1644,7 @@ class TestGradeSession(TransactionCase):
         sessions = self._new_session()
         for student in (self.student1, self.student2):
             self.env['ems.enrollment'].create({'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject2.id})
-        sessions |= self.env['ems.grade_session'].create({
+        sessions |= self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': subject2.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         sessions.fill_students()
         sessions.write(dict(CLAIMS, state='ready'))
@@ -1689,7 +1689,7 @@ class TestGradeSession(TransactionCase):
             other_line.with_user(tutor_user).write({'score': 7, 'is_scored': True})
         # The tutors' view reads the student's lines by their tutor, with the group they follow.
         subject_lines = self.env['ems.grade_subject_line'].with_user(tutor_user).search_read(
-            [('student_id.tutor_id.user_id', '=', tutor_user.id), ('session_state', 'in', ['open', 'board'])],
+            [('student_id.tutor_id.user_id', '=', tutor_user.id), ('evaluation_state', 'in', ['open', 'board'])],
             ['student_id', 'tutorship_group_id'])
         self.assertEqual([line['student_id'][0] for line in subject_lines], [repeater.id])
         self.assertEqual(subject_lines[0]['tutorship_group_id'][0], group2.id)

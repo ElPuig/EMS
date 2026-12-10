@@ -159,10 +159,10 @@ class TestConvalidation(TransactionCase):
         student = student or self.student
         self.env['ems.enrollment'].create({
             'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
-        session = self.env['ems.grade_session'].search([
+        session = self.env['ems.grade_subject'].search([
             ('group_id', '=', self.group.id), ('subject_id', '=', subject.id)], limit=1)
         if not session:
-            session = self.env['ems.grade_session'].create({
+            session = self.env['ems.grade_subject'].create({
                 'group_id': self.group.id, 'subject_id': subject.id})
             session.fill_students()
         if state != 'open':
@@ -1002,7 +1002,7 @@ class TestConvalidation(TransactionCase):
     def test_completion_withdraws_the_student_from_the_subject(self):
         """Even with grades already written: the convalidation replaces them."""
         grade_line = self._enroll_and_grade()
-        session = grade_line.grade_session_id
+        session = grade_line.grade_subject_id
         session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student).write(
             {'score': 6, 'is_scored': True})
         self._completed()

@@ -8,7 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..grades.grade_analysis import SKIP_ANALYSIS
-from ..grades.grade_session import grade_state_selection
+from ..grades.grade_subject import grade_state_selection
 
 STATE_ORDER = [state for state, _label in grade_state_selection]
 # The evaluation states in which the board has not finished yet.
@@ -30,7 +30,7 @@ class EmsMinute(models.Model):
         states = {}
         boards = self.filtered("grade_round")
         if boards:
-            for group, grade_round, state in self.env["ems.grade_session"].sudo()._read_group(
+            for group, grade_round, state in self.env["ems.grade_subject"].sudo()._read_group(
                     [("group_id", "in", boards.group_id.ids), ("round", "in", boards.mapped("grade_round"))],
                     groupby=["group_id", "round", "state"]):
                 key = (group.id, grade_round)
@@ -45,7 +45,7 @@ class EmsMinute(models.Model):
     def ems_board_session_data(self, group_id, grade_round):
         """What the tutors' view needs to offer the board's steps: the evaluation's minute, or False
         while it has none or the user cannot read it."""
-        sessions = self.env["ems.grade_session"].sudo().search([("group_id", "=", group_id), ("round", "=", grade_round)])
+        sessions = self.env["ems.grade_subject"].sudo().search([("group_id", "=", group_id), ("round", "=", grade_round)])
         minute = self.search([("id", "in", sessions._ems_board_minutes().ids)], limit=1, order="id desc")
         return minute._ems_board_step_data() if minute else False
 
@@ -91,7 +91,7 @@ class EmsMinute(models.Model):
 
     def action_board_finish_session(self, force=False):
         """The board is over: its evaluation moves to ready to publish, which sends the minute
-        (EmsGradeSession.write). Whoever writes the minute (the group's tutor and the chain of
+        (EmsGradeSubject.write). Whoever writes the minute (the group's tutor and the chain of
         command above them) may finish it although they cannot change an evaluation's state, so the
         rules of that change are checked here and the sessions written with sudo. A student not seen
         yet or a missing analysis stops it, unless the Head of Studies or an administrator forces
@@ -176,8 +176,8 @@ class EmsMinute(models.Model):
         return self.env["res.users"] if self.grade_round else super()._ems_approver_users()
 
 
-class EmsGradeSession(models.Model):
-    _inherit = "ems.grade_session"
+class EmsGradeSubject(models.Model):
+    _inherit = "ems.grade_subject"
 
     def write(self, vals):
         before = {session.id: session.state for session in self} if "state" in vals else {}

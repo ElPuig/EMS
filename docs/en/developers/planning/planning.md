@@ -9,7 +9,7 @@ internal 100% further across that subject's own learning outcomes. Despite the m
 ("Teaching planning"), it is not yet the broader
 curriculum-planning feature that name implies — the code's own `TODO` comments say so
 explicitly (a redactor-teacher field, a review/approval workflow) — it exists today solely to
-feed [`ems.grade_session`](../grades/grade_session.md)'s `_final_from_parts()` formula and the
+feed [`ems.grade_subject`](../grades/grade_subject.md)'s `_final_from_parts()` formula and the
 [grade review wizard](../grades/year_record.md#grade-reviews-post-closure-corrections)'s "add a missing subject" flow.
 
 A planning belongs to one specific academic year (`course_id`, issue #503) — ponderations can

@@ -10,8 +10,8 @@ class EmsGradeOutcomeLine(models.Model):
     _description = "Grade outcome line: a student's score for a single learning outcome within a grade session."
     _order = "student_id asc, outcome_id asc"
 
-    grade_session_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_session", required=True, ondelete="cascade")
-    subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", related="grade_session_id.subject_id", store=False)
+    grade_subject_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_subject", required=True, ondelete="cascade")
+    subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", related="grade_subject_id.subject_id", store=False)
     student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]")
     student_firstname = fields.Char(string="First name", related="student_id.firstname", store=False)
     student_lastname = fields.Char(string="Last name", related="student_id.lastname", store=False)
@@ -34,28 +34,28 @@ class EmsGradeOutcomeLine(models.Model):
                                      help="The loss of continuous assessment comes from the previous evaluation.")
 
     # Used only for access-rule filtering.
-    teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
+    teacher_id = fields.Many2one(string="Teacher", related="grade_subject_id.teacher_id", store=False)
 
-    @api.depends("student_id.tutorship_group_id", "grade_session_id.group_id")
+    @api.depends("student_id.tutorship_group_id", "grade_subject_id.group_id")
     def _compute_board_group_name(self):
         for line in self:
             group = line.student_id.sudo().tutorship_group_id
-            line.board_group_name = group.display_name if group != line.grade_session_id.group_id else False
+            line.board_group_name = group.display_name if group != line.grade_subject_id.group_id else False
 
-    @api.depends("grade_session_id.planning_id", "outcome_id")
+    @api.depends("grade_subject_id.planning_id", "outcome_id")
     def _compute_ponderation(self):
         for line in self:
-            planning_outcome = line.grade_session_id.planning_id.planning_outcome_ids.filtered(lambda po: po.outcome_id == line.outcome_id)
+            planning_outcome = line.grade_subject_id.planning_id.planning_outcome_ids.filtered(lambda po: po.outcome_id == line.outcome_id)
             line.ponderation = planning_outcome[:1].ponderation
 
-    @api.depends("student_id", "outcome_id", "grade_session_id.group_id", "grade_session_id.subject_id",
-                 "grade_session_id.round", "is_lock_released", "is_pdac")
+    @api.depends("student_id", "outcome_id", "grade_subject_id.group_id", "grade_subject_id.subject_id",
+                 "grade_subject_id.round", "is_lock_released", "is_pdac")
     def _compute_earlier_grade_flags(self):
         # What the grades of earlier rounds (same student, outcome, group and subject) say of each line:
         # - locked: a passed outcome (5 or more, not provisional) is final and not re-evaluated;
         # - PDAC carried over: the grade this one started from, the latest earlier one, is a PDAC too.
         # This crosses grade sessions, so both are recomputed on read (store=False), like
-        # grade_session.can_edit. One search for the locks of the whole batch (a search_count per line
+        # grade_subject.can_edit. One search for the locks of the whole batch (a search_count per line
         # took 12 s to open a tutor's view of 1,400 lines, issue #878), and one more only for the few
         # lines holding a PDAC.
         passed = self.filtered(lambda line: not line.is_lock_released)._ems_earlier_grades(
@@ -70,12 +70,12 @@ class EmsGradeOutcomeLine(models.Model):
         group and subject) matching `domain`}. One search. sudo: what reads it are safety locks, so it
         counts every earlier grade, not only those the reader may see."""
         def key(line):
-            session = line.grade_session_id
+            session = line.grade_subject_id
             return (line.student_id.id, line.outcome_id.id, session.group_id.id, session.subject_id.id)
 
         keys, last_round = {}, ""
         for line in self:
-            session = line.grade_session_id
+            session = line.grade_subject_id
             line_key, session_round = key(line), session.round
             if all(line_key) and session_round:
                 keys[line] = (line_key, session_round)
@@ -86,13 +86,13 @@ class EmsGradeOutcomeLine(models.Model):
             for earlier in self.sudo().search([
                 ("student_id", "in", list({line_key[0] for line_key, _round in keys.values()})),
                 ("outcome_id", "in", list({line_key[1] for line_key, _round in keys.values()})),
-                ("grade_session_id.group_id", "in", list({line_key[2] for line_key, _round in keys.values()})),
-                ("grade_session_id.subject_id", "in", list({line_key[3] for line_key, _round in keys.values()})),
-                ("grade_session_id.round", "<", last_round),
+                ("grade_subject_id.group_id", "in", list({line_key[2] for line_key, _round in keys.values()})),
+                ("grade_subject_id.subject_id", "in", list({line_key[3] for line_key, _round in keys.values()})),
+                ("grade_subject_id.round", "<", last_round),
                 ("is_scored", "=", True),
                 *domain,
             ]):
-                grades[key(earlier)].append((earlier.grade_session_id.round, earlier.is_pdac))
+                grades[key(earlier)].append((earlier.grade_subject_id.round, earlier.is_pdac))
         # round is a single-digit selection, so a string comparison orders it.
         return {line: [grade for grade in grades.get(line_key, ()) if grade[0] < session_round]
                 for line, (line_key, session_round) in keys.items()}
@@ -108,18 +108,18 @@ class EmsGradeOutcomeLine(models.Model):
             # An accepted grade claim writes its one grade in a published session (issue #879), in
             # sudo after checking who answers it: a context flag alone, which any RPC can send, is not enough.
             if not (self.env.su and self.env.context.get("ems_grade_claim_apply")):
-                line.grade_session_id._ems_check_can_edit(line.student_id)
+                line.grade_subject_id._ems_check_can_edit(line.student_id)
             # A passed outcome from an earlier round cannot be re-evaluated (no exception, not even for admins).
             if scoring and line.is_locked and not bypass_lock:
                 raise UserError(_("This learning outcome was already passed in an earlier round; its grade cannot be modified."))
             # Any other grade written over a PDAC takes it back: free in the evaluation it was set in, not
             # once carried over. can_override is asked as the user, also in sudo (an accepted claim).
             if scoring and line.is_pdac_carried and not marking and not bypass_lock \
-                    and not line.grade_session_id.with_user(self.env.user).can_override:
+                    and not line.grade_subject_id.with_user(self.env.user).can_override:
                 raise UserError(_("A loss of the right to continuous assessment carried over from an earlier evaluation "
                                   "can only be removed by the Head of Studies while the evaluation is ready to publish."))
         if marking:
-            self.grade_session_id._ems_check_pdac_allowed()
+            self.grade_subject_id._ems_check_pdac_allowed()
         if scoring:
             vals = self._ems_pdac_vals({**vals, "is_pdac": bool(marking)})
         # The mark is the column's, never one grade's (issue #931): whatever is sent is dropped.
@@ -136,8 +136,8 @@ class EmsGradeOutcomeLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        self.env["ems.grade_session"].browse(
-            [vals["grade_session_id"] for vals in vals_list if vals.get("is_pdac")])._ems_check_pdac_allowed()
+        self.env["ems.grade_subject"].browse(
+            [vals["grade_subject_id"] for vals in vals_list if vals.get("is_pdac")])._ems_check_pdac_allowed()
         lines = super().create([self._ems_pdac_vals(vals) for vals in vals_list])
         lines._ems_apply_column_mark()
         return lines
@@ -160,8 +160,8 @@ class EmsGradeOutcomeLine(models.Model):
         the caller has checked who may. sudo: the student's tutor may grade a session of another
         group they cannot read."""
         lines = self.sudo()
-        marked = lines.filtered(lambda line: line.is_scored and line.grade_session_id.allow_provisional
-                                and line.outcome_id in line.grade_session_id.provisional_outcome_ids
+        marked = lines.filtered(lambda line: line.is_scored and line.grade_subject_id.allow_provisional
+                                and line.outcome_id in line.grade_subject_id.provisional_outcome_ids
                                 and not line.is_locked and not line.is_pdac)
         for provisional, changed in ((True, marked.filtered(lambda line: not line.is_provisional)),
                                      (False, (lines - marked).filtered("is_provisional"))):
@@ -184,15 +184,15 @@ class EmsGradeOutcomeLine(models.Model):
         a subject being passed and a grade "carried over unchanged" both read."""
         lines = defaultdict(dict)
         for line in self.filtered("is_scored"):
-            key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
-            lines[key][line.grade_session_id.round] = line
+            key = (line.student_id.id, line.grade_subject_id.subject_id.id, line.outcome_id.id)
+            lines[key][line.grade_subject_id.round] = line
         return lines
 
     def _ems_latest_grades(self):
         """{(student id, subject id, outcome id): the scored line of the latest round} over these
         lines: what a new round starts from, and what says whether a grade is still provisional."""
-        return {(line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id): line
-                for line in self.filtered("is_scored").sorted(lambda line: line.grade_session_id.round)}
+        return {(line.student_id.id, line.grade_subject_id.subject_id.id, line.outcome_id.id): line
+                for line in self.filtered("is_scored").sorted(lambda line: line.grade_subject_id.round)}
 
     def _ems_subjects_passed(self, placement=True):
         """{(student id, subject id): passed} over these lines: a subject is passed when every one
@@ -203,7 +203,7 @@ class EmsGradeOutcomeLine(models.Model):
         lines_by_round = self._ems_lines_by_round()
         passed = {}
         for line in self:
-            key = (line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id)
+            key = (line.student_id.id, line.grade_subject_id.subject_id.id, line.outcome_id.id)
             by_round = lines_by_round.get(key)
             # round is a single-digit selection, so max() on the string is the latest scored round.
             outcome_passed = bool(by_round) and by_round[max(by_round)].score >= 5
@@ -219,10 +219,10 @@ class EmsGradeOutcomeLine(models.Model):
         lines' sessions, is failed. One search. sudo: callers scope the lines."""
         latest = {}
         for line in self.env["ems.grade_subject_line"].sudo().search([
-                ("grade_session_id", "in", self.grade_session_id.ids), ("student_id", "in", self.student_id.ids),
+                ("grade_subject_id", "in", self.grade_subject_id.ids), ("student_id", "in", self.student_id.ids),
                 ("external_is_scored", "=", True), ("external_ponderation", ">", 0),
-        ]).sorted(lambda line: line.grade_session_id.round):
-            latest[(line.student_id.id, line.grade_session_id.subject_id.id)] = line.external_score
+        ]).sorted(lambda line: line.grade_subject_id.round):
+            latest[(line.student_id.id, line.grade_subject_id.subject_id.id)] = line.external_score
         return {key for key, score in latest.items() if score < 5}
 
     @api.model
@@ -230,11 +230,11 @@ class EmsGradeOutcomeLine(models.Model):
         """{(student id, subject id): passed} over the outcome lines of `domain`
         (_ems_subjects_passed), a subject convalidated in any of its subject lines of `domain`
         counting as passed. `domain` only uses fields both line models have (student_id,
-        grade_session_id...). What the evaluation board and the second sitting's sessions read
+        grade_subject_id...). What the evaluation board and the second sitting's sessions read
         (issue #881). Two searches. sudo: callers scope the domain to their students."""
         passed = self.sudo().search(domain)._ems_subjects_passed(placement)
         for line in self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)]):
-            passed[(line.student_id.id, line.grade_session_id.subject_id.id)] = True
+            passed[(line.student_id.id, line.grade_subject_id.subject_id.id)] = True
         return passed
 
     def _ems_unchanged_from_earlier_round(self):
@@ -249,15 +249,15 @@ class EmsGradeOutcomeLine(models.Model):
             return self.browse()
         earlier = self.sudo().search([
             ("student_id", "in", scored.student_id.ids),
-            ("grade_session_id.subject_id", "in", scored.grade_session_id.subject_id.ids),
-            ("grade_session_id.round", "<", max(scored.grade_session_id.mapped("round"))),
+            ("grade_subject_id.subject_id", "in", scored.grade_subject_id.subject_id.ids),
+            ("grade_subject_id.round", "<", max(scored.grade_subject_id.mapped("round"))),
             ("is_scored", "=", True),
         ])
         lines_by_round = earlier._ems_lines_by_round()
         unchanged = self.browse()
         for line in scored:
-            by_round = lines_by_round.get((line.student_id.id, line.grade_session_id.subject_id.id, line.outcome_id.id), {})
-            previous = [session_round for session_round in by_round if session_round < line.grade_session_id.round]
+            by_round = lines_by_round.get((line.student_id.id, line.grade_subject_id.subject_id.id, line.outcome_id.id), {})
+            previous = [session_round for session_round in by_round if session_round < line.grade_subject_id.round]
             if previous:
                 before = by_round[max(previous)]
                 if (before.score, before.is_pdac) == (line.score, line.is_pdac):

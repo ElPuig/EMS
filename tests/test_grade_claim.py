@@ -41,12 +41,12 @@ def build_claim_fixture(cls):
         'name': 'Claim Student', 'contact_type': 'student', 'student_id': next_student_id(),
         'birth_date': '2000-01-01', 'main_group_id': cls.group.id, 'email': 'claim.student@example.com'})
     cls.env['ems.enrollment'].create({'student_id': cls.student.id, 'group_id': cls.group.id, 'subject_id': cls.subject.id})
-    cls.grade_session = cls.env['ems.grade_session'].create({
+    cls.grade_subject = cls.env['ems.grade_subject'].create({
         'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': '1', 'teacher_id': cls.teacher.id,
         'claim_date_from': cls.today - timedelta(days=1), 'claim_date_to': cls.today + timedelta(days=3)})
-    cls.grade_session.fill_students()
-    cls.line1 = cls.grade_session.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == cls.outcome1)
-    cls.line2 = cls.grade_session.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == cls.outcome2)
+    cls.grade_subject.fill_students()
+    cls.line1 = cls.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == cls.outcome1)
+    cls.line2 = cls.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == cls.outcome2)
     cls.line1.write({'score': 4, 'is_scored': True})
 
 
@@ -60,7 +60,7 @@ class TestGradeClaim(TransactionCase):
         cls.Claim = cls.env['ems.grade_claim']
 
     def _publish(self):
-        self.grade_session.state = 'published'
+        self.grade_subject.state = 'published'
 
     def _file(self, item=None, reason='RA1 left out my second project'):
         return self.Claim.ems_file_from_portal(self.student, self.student, item or f'outcome-{self.line1.id}', reason)
@@ -71,7 +71,7 @@ class TestGradeClaim(TransactionCase):
         items = self.Claim._ems_claimable_items(self.student, self.student)
         # RA1 graded; RA2 not graded, and no final grade until every outcome is evaluated.
         self.assertEqual([(kind, line) for __, kind, line, __ in items], [('outcome', self.line1)])
-        self.grade_session.claim_date_to = self.today - timedelta(days=1)
+        self.grade_subject.claim_date_to = self.today - timedelta(days=1)
         self.assertEqual(self.Claim._ems_claimable_items(self.student, self.student), [])
 
     def test_final_grade_claimable_once_every_outcome_is_evaluated(self):
@@ -118,8 +118,8 @@ class TestGradeClaim(TransactionCase):
         self._file().with_user(self.teacher_user).ems_accept(6)
         self.assertEqual((self.line1.score, self.line1.is_pdac), (6, False))
         self.line1.write({'is_pdac': True})
-        self.grade_session.state = 'final'
-        second = self.env['ems.grade_session'].create({
+        self.grade_subject.state = 'final'
+        second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
             'claim_date_from': self.today - timedelta(days=1), 'claim_date_to': self.today + timedelta(days=3)})
         second.fill_students()
@@ -149,7 +149,7 @@ class TestGradeClaim(TransactionCase):
         self._publish()
         claim = self._file()
         claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_matches'), '')
-        second = self.env['ems.grade_session'].create({
+        second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
             'claim_date_from': self.today, 'claim_date_to': self.today})
         second.fill_students()
@@ -179,7 +179,7 @@ class TestGradeClaim(TransactionCase):
         """Juan, 2026-11-30: every evaluation on its own page, with the claims of that evaluation."""
         self._publish()
         self._file(reason='RA1 left out my second project')
-        second = self.env['ems.grade_session'].create({
+        second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
         second.fill_students()
         second.state = 'published'
@@ -194,9 +194,9 @@ class TestGradeClaim(TransactionCase):
     def test_escalation_deadline_two_school_days_after_a_late_denial(self):
         self._publish()
         claim = self._file()
-        self.assertEqual(claim.escalation_deadline, self.grade_session.claim_date_to)
+        self.assertEqual(claim.escalation_deadline, self.grade_subject.claim_date_to)
         claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_matches'), '')
-        self.grade_session.claim_date_to = self.today
+        self.grade_subject.claim_date_to = self.today
         claim.invalidate_recordset(['escalation_deadline'])
         expected = self.env['resource.calendar.leaves']._ems_nth_school_day(self.today, 2)
         self.assertEqual(claim.escalation_deadline, expected)
@@ -222,7 +222,7 @@ class TestGradeClaim(TransactionCase):
     def test_final_grade_claim_overrides_the_internal_grade(self):
         self.line2.write({'score': 6, 'is_scored': True})
         self._publish()
-        subject_line = self.grade_session.grade_subject_line_ids
+        subject_line = self.grade_subject.grade_subject_line_ids
         claim = self._file(item=f'final-{subject_line.id}')
         claim.with_user(self.teacher_user).ems_accept(7)
         self.assertTrue(subject_line.is_overridden)
@@ -233,11 +233,11 @@ class TestGradeClaim(TransactionCase):
         claim = self._file()
         head = self.head_of_studies
         with self.assertRaises(UserError):
-            self.grade_session.with_user(head).write({'state': 'final'})
+            self.grade_subject.with_user(head).write({'state': 'final'})
         claim.with_user(self.teacher_user).ems_accept(5)
-        write_grade_analysis(self.grade_session)
-        self.grade_session.with_user(head).write({'state': 'final'})
-        self.assertEqual(self.grade_session.state, 'final')
+        write_grade_analysis(self.grade_subject)
+        self.grade_subject.with_user(head).write({'state': 'final'})
+        self.assertEqual(self.grade_subject.state, 'final')
 
     def test_the_apply_flag_alone_does_not_open_a_published_grade(self):
         # Only the accepted claim (in sudo, after checking who answers) writes a published grade.

@@ -51,7 +51,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
     def _round(self, grade_round, scores):
         """Sessions of a round, graded from `scores` ({student index: [9 scores, 3 per module]}), moved to
         the board by the Head of Studies: EMS creates its minute."""
-        sessions = self.env['ems.grade_session']
+        sessions = self.env['ems.grade_subject']
         for subject in self.subjects:
             session = sessions.create({'group_id': self.group.id, 'subject_id': subject.id, 'round': grade_round,
                                        'teacher_id': self.tutor.id})
@@ -59,7 +59,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
             sessions |= session
         for index, student in enumerate(self.students):
             for line in sessions.grade_outcome_line_ids.filtered(lambda line: line.student_id == student):
-                position = self.subjects.ids.index(line.grade_session_id.subject_id.id) * 3 + int(line.outcome_id.acronym[2]) - 1
+                position = self.subjects.ids.index(line.grade_subject_id.subject_id.id) * 3 + int(line.outcome_id.acronym[2]) - 1
                 if not line.is_locked:
                     line.write({'score': scores[index][position], 'is_scored': True})
         write_grade_analysis(sessions)
@@ -110,7 +110,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                       viewport_width=1440, beyond_viewport=False)
         # Issue #917: the subjects' analyses in the minute, one of them still missing.
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '3')])
-        sessions = self.env['ems.grade_session'].search([('group_id', '=', self.group.id), ('round', '=', '3')])
+        sessions = self.env['ems.grade_subject'].search([('group_id', '=', self.group.id), ('round', '=', '3')])
         texts = {'analysis_results': 'Bons resultats en conjunt.', 'analysis_improvements': 'Més pràctiques guiades.',
                  'analysis_planning': "S'han fet tots els RA previstos.", 'analysis_harmonization': False}
         sessions.write(texts)

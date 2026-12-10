@@ -84,7 +84,7 @@ registry.category("web_tour.tours").add("ems_grade_analysis_state_wizard", {
             run: "click",
         },
         {
-            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_session_state_wizard']",
+            trigger: ".o-dropdown--menu [data-menu-xmlid='ems.menu_grade_evaluation_state_wizard']",
             content: "Open the wizard from its menu",
             run: "click",
         },

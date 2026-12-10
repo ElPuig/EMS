@@ -37,3 +37,8 @@
 - The session form uses the whole width and the comments column takes the free space.
 - The evaluation list columns line up and show the state colours again.
 
+# Internal changes
+
+## Evaluation data model:
+- `ems.grade_session` is renamed to `ems.grade_subject` (a subject's part of a group's evaluation) and its wizards to `ems.grade_evaluation_*`, with a migration that keeps every grade, message and task.
+

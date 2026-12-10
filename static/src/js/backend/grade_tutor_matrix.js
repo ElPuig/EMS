@@ -210,7 +210,7 @@ export class GradeTutorMatrix extends Component {
             this.state.loading = true;
         }
         const subjectFields = [
-            "grade_session_id", "round", "tutorship_group_id", "session_state",
+            "grade_subject_id", "round", "tutorship_group_id", "evaluation_state",
             "subject_id", "subject_name", "student_id", "student_firstname", "student_lastname",
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
             "internal_is_complete", "internal_is_provisional", "external_score", "external_is_scored", "computed_score",
@@ -239,11 +239,11 @@ export class GradeTutorMatrix extends Component {
             this.orm.searchRead(
                 "ems.grade_outcome_line",
                 [
-                    ["grade_session_id", "in", [...new Set(subjectLines.map((sl) => sl.grade_session_id[0]))]],
+                    ["grade_subject_id", "in", [...new Set(subjectLines.map((sl) => sl.grade_subject_id[0]))]],
                     ["student_id", "in", studentIds],
                 ],
                 [
-                    "grade_session_id", "subject_id", "student_id", "outcome_id",
+                    "grade_subject_id", "subject_id", "student_id", "outcome_id",
                     "outcome_acronym", "ponderation", "score", "is_scored", "is_provisional", "is_locked",
                     "is_pdac", "is_pdac_carried",
                 ]
@@ -268,7 +268,7 @@ export class GradeTutorMatrix extends Component {
             this.orm.call("ems.minute", "ems_board_session_data", [this.props.groupId, this.props.round]),
             // Only the sessions the user reaches: the orientative ticks are the whole group's.
             this.orm.searchRead(
-                "ems.grade_session", [["id", "in", [...new Set(subjectLines.map((sl) => sl.grade_session_id[0]))]]],
+                "ems.grade_subject", [["id", "in", [...new Set(subjectLines.map((sl) => sl.grade_subject_id[0]))]]],
                 ["allow_provisional", "provisional_outcome_ids", "can_edit"]
             ),
         ]);
@@ -280,9 +280,9 @@ export class GradeTutorMatrix extends Component {
         // The outcomes of each session, for its menu.
         const sessionOutcomes = new Map();
         for (const ol of outcomeLines) {
-            const outcomes = sessionOutcomes.get(ol.grade_session_id[0]) || new Map();
+            const outcomes = sessionOutcomes.get(ol.grade_subject_id[0]) || new Map();
             outcomes.set(ol.outcome_id[0], ol.outcome_acronym || "");
-            sessionOutcomes.set(ol.grade_session_id[0], outcomes);
+            sessionOutcomes.set(ol.grade_subject_id[0], outcomes);
         }
         const provisionalMenu = (sessionId) => {
             const session = sessionsById.get(sessionId);
@@ -367,10 +367,10 @@ export class GradeTutorMatrix extends Component {
                 outcomes,
                 canOverride: sl.can_override,
                 // A module further on than this evaluation (taken with another group) is only read.
-                readOnly: this.readOnly || !this.props.editableStates.includes(sl.session_state),
-                sessionId: sl.grade_session_id[0],
-                provisional: this.readOnly || !this.props.editableStates.includes(sl.session_state)
-                    ? null : provisionalMenu(sl.grade_session_id[0]),
+                readOnly: this.readOnly || !this.props.editableStates.includes(sl.evaluation_state),
+                sessionId: sl.grade_subject_id[0],
+                provisional: this.readOnly || !this.props.editableStates.includes(sl.evaluation_state)
+                    ? null : provisionalMenu(sl.grade_subject_id[0]),
                 // Model-computed values (shown greyed while there are pending edits).
                 model: {
                     internal_score: sl.internal_score,

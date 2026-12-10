@@ -144,7 +144,7 @@ class TestCourseTransition(TransactionCase):
         return order
 
     def _session(self, group, subject, grade_round="1", state='final'):
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': group.id, 'subject_id': subject.id, 'round': grade_round})
         session.state = state
         return session
@@ -1400,12 +1400,12 @@ class TestCourseTransition(TransactionCase):
 
         self.assertFalse(self.group1.tutor_id)
 
-    def test_apply_deletes_the_grade_sessions_of_the_scope(self):
+    def test_apply_deletes_the_grade_subjects_of_the_scope(self):
         session = self._session(self.group1, self.subject_int)
         self._applied()
         self.assertFalse(session.exists())
 
-    def test_apply_keeps_the_grade_sessions_out_of_scope(self):
+    def test_apply_keeps_the_grade_subjects_out_of_scope(self):
         session = self._session(self.group_other, self.subject_int)
         self._applied()
         self.assertTrue(session.exists())

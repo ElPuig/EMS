@@ -123,8 +123,8 @@ class TestEnrollmentStudyChange(TransactionCase):
     def test_graded_old_enrollment_is_kept(self):
         order = self._confirmed_order()
         graded = self.old_subjects[0]
-        GradeSession = type(self.env['ems.grade_session'])
-        with patch.object(GradeSession, '_ems_has_scored_grades',
+        GradeSubject = type(self.env['ems.grade_subject'])
+        with patch.object(GradeSubject, '_ems_has_scored_grades',
                           lambda self, student_id, group_id, subject_id: subject_id == graded.id):
             self._wizard(order).action_apply()
         kept = self.env['ems.enrollment'].sudo().search([

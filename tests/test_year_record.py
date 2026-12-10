@@ -119,7 +119,7 @@ class TestYearRecord(TransactionCase):
             'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
 
     def _session(self, subject, grade_round="1"):
-        return self.env['ems.grade_session'].create({
+        return self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': subject.id, 'round': grade_round})
 
     def _score(self, session, student, scores):
@@ -210,7 +210,7 @@ class TestYearRecord(TransactionCase):
         subject_rec = record.subject_record_ids.filtered(lambda s: s.subject_id == self.subject2)
         self.assertEqual(subject_rec.internal_grade, 7)
         # The teacher rectifies the grade; regeneration picks up the new value.
-        session = self.env['ems.grade_session'].search([
+        session = self.env['ems.grade_subject'].search([
             ('group_id', '=', self.group.id), ('subject_id', '=', self.subject2.id)])
         self._score(session, student, {self.outcome3: 9})
         record = self._generate(student)
@@ -241,7 +241,7 @@ class TestYearRecord(TransactionCase):
         })
         self.env['ems.enrollment'].create({
             'student_id': student.id, 'group_id': optative_group.id, 'subject_id': self.subject2.id})
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': optative_group.id, 'subject_id': self.subject2.id, 'round': '1'})
         session.fill_students()
         self._score(session, student, {self.outcome3: 7})
@@ -316,9 +316,9 @@ class TestYearRecord(TransactionCase):
         student = self._student('Attendance Student')
         # A graded subject, so the record gets a subject line to carry the per-subject rate.
         self._enroll(student, self.subject1)
-        grade_session = self._session(self.subject1, grade_round="1")
-        grade_session.fill_students()
-        self._score(grade_session, student, {self.outcome1: 6, self.outcome2: 6})
+        grade_subject = self._session(self.subject1, grade_round="1")
+        grade_subject.fill_students()
+        self._score(grade_subject, student, {self.outcome1: 6, self.outcome2: 6})
         space_type = self.env['ems.space_type'].create({'name': 'Year Record Space Type'})
         work_location = self.env['hr.work.location'].create({
             'name': 'Year Record Work Location', 'address_id': self.env.company.partner_id.id})

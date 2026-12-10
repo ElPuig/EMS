@@ -78,7 +78,7 @@ class TestGradeImportWizard(TransactionCase):
             })
 
     def _session(self, subject, round="1"):
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': subject.id, 'round': round,
             'teacher_id': self.teacher_employee.id,
         })
@@ -400,7 +400,7 @@ class TestGradeImportWizard(TransactionCase):
         self.env['ems.enrollment'].create({
             'student_id': self.student.id, 'group_id': other.id, 'subject_id': subject.id,
         })
-        session = self.env['ems.grade_session'].create({
+        session = self.env['ems.grade_subject'].create({
             'group_id': other.id, 'subject_id': subject.id, 'round': round,
             'teacher_id': self.teacher_employee.id,
         })

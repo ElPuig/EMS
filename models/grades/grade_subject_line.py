@@ -5,7 +5,7 @@ from collections import defaultdict
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
-from .grade_session import SECOND_SITTING
+from .grade_subject import SECOND_SITTING
 
 
 class EmsGradeSubjectLine(models.Model):
@@ -13,8 +13,8 @@ class EmsGradeSubjectLine(models.Model):
     _description = "Grade subject line: a student's subject grade within a grade session (computed from outcomes, teacher can override)."
     _order = "student_id asc"
 
-    grade_session_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_session", required=True, ondelete="cascade")
-    subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", related="grade_session_id.subject_id", store=False)
+    grade_subject_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_subject", required=True, ondelete="cascade")
+    subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", related="grade_subject_id.subject_id", store=False)
     subject_name = fields.Char(string="Subject name", related="subject_id.display_name", store=False)
     student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]")
     student_firstname = fields.Char(string="First name", related="student_id.firstname", store=False)
@@ -22,7 +22,7 @@ class EmsGradeSubjectLine(models.Model):
     image_1920 = fields.Binary(string="Image", related="student_id.image_1920")
 
     # Copied from the planning, not related: a published or finalised evaluation keeps the weights
-    # it was published with (issue #926, ems.grade_session._ems_refresh_weights).
+    # it was published with (issue #926, ems.grade_subject._ems_refresh_weights).
     internal_ponderation = fields.Float(string="Internal ponderation (%)", compute="_compute_main_ponderations", store=True)
     external_ponderation = fields.Float(string="External ponderation (%)", compute="_compute_main_ponderations", store=True)
     is_overridden = fields.Boolean(string="Overridden", default=False, help="When set, the internal grade typed by hand is kept; otherwise it is computed from the outcomes.")
@@ -51,24 +51,24 @@ class EmsGradeSubjectLine(models.Model):
                                               "Only meaningful while 'Convalidated' is set.")
 
     # Read by the tutors' view, whose rows belong to several sessions.
-    can_override = fields.Boolean(string="Can override the centre grade", related="grade_session_id.can_override")
+    can_override = fields.Boolean(string="Can override the centre grade", related="grade_subject_id.can_override")
 
     # Used only for access-rule filtering.
-    teacher_id = fields.Many2one(string="Teacher", related="grade_session_id.teacher_id", store=False)
+    teacher_id = fields.Many2one(string="Teacher", related="grade_subject_id.teacher_id", store=False)
     # Read by the tutors' view (issue #878), which groups the students by the group whose tutor
     # follows them and may show subjects of several groups' sessions.
     tutorship_group_id = fields.Many2one(string="Tutorship group", related="student_id.tutorship_group_id")
-    # Both stored so the tutors' view can filter by them: a search through grade_session_id applies
+    # Both stored so the tutors' view can filter by them: a search through grade_subject_id applies
     # the session's record rules, which hide the sessions of other groups from the tutor.
-    round = fields.Selection(string="Round", related="grade_session_id.round", store=True)
-    session_state = fields.Selection(string="Evaluation state", related="grade_session_id.state", store=True)
+    round = fields.Selection(string="Round", related="grade_subject_id.round", store=True)
+    evaluation_state = fields.Selection(string="Evaluation state", related="grade_subject_id.state", store=True)
 
     @api.depends(
         "is_overridden",
-        "grade_session_id.grade_outcome_line_ids.score",
-        "grade_session_id.grade_outcome_line_ids.is_scored",
-        "grade_session_id.grade_outcome_line_ids.ponderation",
-        "grade_session_id.round",
+        "grade_subject_id.grade_outcome_line_ids.score",
+        "grade_subject_id.grade_outcome_line_ids.is_scored",
+        "grade_subject_id.grade_outcome_line_ids.ponderation",
+        "grade_subject_id.round",
     )
     def _compute_internal_score(self):
         # Computed-but-writable: computed from the outcomes unless the teacher overrides it, in which case
@@ -81,7 +81,7 @@ class EmsGradeSubjectLine(models.Model):
             scored = lines.filtered("is_scored")
             internal = self._internal_from_outcomes([(line.score, line.ponderation) for line in scored])
             # An outcome not sat in the second sitting fails the module (issue #934).
-            if subject_line.grade_session_id.round == SECOND_SITTING and lines - scored:
+            if subject_line.grade_subject_id.round == SECOND_SITTING and lines - scored:
                 internal = min(internal, 4)
             subject_line.internal_score = internal
 
@@ -105,28 +105,28 @@ class EmsGradeSubjectLine(models.Model):
             internal = 4
         return internal
 
-    @api.depends("grade_session_id.planning_id")
+    @api.depends("grade_subject_id.planning_id")
     def _compute_main_ponderations(self):
         for subject_line in self:
-            planning = subject_line.grade_session_id.planning_id
+            planning = subject_line.grade_subject_id.planning_id
             subject_line.internal_ponderation = planning.internal_ponderation
             subject_line.external_ponderation = planning.external_ponderation
 
     def _ems_outcome_key(self):
-        return (self.grade_session_id.id, self.student_id.id)
+        return (self.grade_subject_id.id, self.student_id.id)
 
     def _ems_outcome_lines_by_student(self):
         """{(session id, student id): outcome lines} for every session of these subject lines,
         built once per batch: filtering the session's outcome lines for each student made the
         computes quadratic in the session's size (issue #878: 52 sessions took 28 s to create)."""
         by_student = defaultdict(lambda: self.env["ems.grade_outcome_line"])
-        for line in self.grade_session_id.grade_outcome_line_ids:
-            by_student[(line.grade_session_id.id, line.student_id.id)] |= line
+        for line in self.grade_subject_id.grade_outcome_line_ids:
+            by_student[(line.grade_subject_id.id, line.student_id.id)] |= line
         return by_student
 
     @api.depends(
         "is_overridden",
-        "grade_session_id.grade_outcome_line_ids.is_scored",
+        "grade_subject_id.grade_outcome_line_ids.is_scored",
     )
     def _compute_internal_is_scored(self):
         # Kept apart from _compute_internal_score: writing the (computed-writable) internal_score would
@@ -141,8 +141,8 @@ class EmsGradeSubjectLine(models.Model):
     @api.depends(
         "is_overridden",
         "is_convalidated",
-        "grade_session_id.grade_outcome_line_ids.is_scored",
-        "grade_session_id.round",
+        "grade_subject_id.grade_outcome_line_ids.is_scored",
+        "grade_subject_id.round",
     )
     def _compute_internal_is_complete(self):
         # Kept apart from _compute_internal_score for the same reason as _compute_internal_is_scored: the
@@ -155,14 +155,14 @@ class EmsGradeSubjectLine(models.Model):
             lines = outcomes[subject_line._ems_outcome_key()]
             # In the second sitting a blank outcome is one not sat, nothing left to evaluate (#934).
             subject_line.internal_is_complete = bool(lines) and (
-                subject_line.grade_session_id.round == SECOND_SITTING or all(line.is_scored for line in lines))
+                subject_line.grade_subject_id.round == SECOND_SITTING or all(line.is_scored for line in lines))
 
     @api.depends(
         "is_overridden",
         "is_convalidated",
         "internal_is_scored",
         "internal_is_complete",
-        "grade_session_id.grade_outcome_line_ids.is_provisional",
+        "grade_subject_id.grade_outcome_line_ids.is_provisional",
     )
     def _compute_internal_is_provisional(self):
         outcomes = self._ems_outcome_lines_by_student()
@@ -217,7 +217,7 @@ class EmsGradeSubjectLine(models.Model):
                 subject_line.computed_score = subject_line.final_score = subject_line.convalidation_grade
                 subject_line.computed_is_scored = True
                 continue
-            planned = subject_line.grade_session_id.planning_id
+            planned = subject_line.grade_subject_id.planning_id
             internal_ponderation = subject_line.internal_ponderation if planned else 100.0
             external_ponderation = subject_line.external_ponderation if planned else 0.0
             subject_line.computed_score, subject_line.computed_is_scored = self._final_from_parts(
@@ -230,14 +230,14 @@ class EmsGradeSubjectLine(models.Model):
             # by the dependency is suppressed while the field is protected).
             subject_line.final_score = subject_line.computed_score
 
-    @api.depends("is_overridden", "is_convalidated", "grade_session_id.round",
-                 "grade_session_id.grade_outcome_line_ids.is_scored",
-                 "grade_session_id.grade_outcome_line_ids.is_lock_released")
+    @api.depends("is_overridden", "is_convalidated", "grade_subject_id.round",
+                 "grade_subject_id.grade_outcome_line_ids.is_scored",
+                 "grade_subject_id.grade_outcome_line_ids.is_lock_released")
     def _compute_is_not_sat(self):
         # Sat: some grade in an outcome that did not come already passed (locked) from before.
-        second = self.filtered(lambda line: line.grade_session_id.round == SECOND_SITTING
+        second = self.filtered(lambda line: line.grade_subject_id.round == SECOND_SITTING
                                and not (line.is_overridden or line.is_convalidated))
-        second.grade_session_id.grade_outcome_line_ids.mapped("is_locked")  # one search for all of them
+        second.grade_subject_id.grade_outcome_line_ids.mapped("is_locked")  # one search for all of them
         outcomes = second._ems_outcome_lines_by_student()
         for subject_line in self:
             subject_line.is_not_sat = subject_line in second and not any(
@@ -262,7 +262,7 @@ class EmsGradeSubjectLine(models.Model):
         # for the external fields, so every other grade stays protected whatever the context says.
         if self.env.context.get('ems_em_grading') and set(vals) <= {'external_score', 'external_is_scored'}:
             # Except while ready to publish (issue #921): only who manages the evaluation then.
-            sessions = self.grade_session_id
+            sessions = self.grade_subject_id
             if not sessions._ems_user_manages_sessions() and any(session.state == 'ready' for session in sessions):
                 raise sessions._ems_ready_error()
             return super().write(vals)
@@ -275,11 +275,11 @@ class EmsGradeSubjectLine(models.Model):
             # An accepted grade claim writes its one grade in a published session (issue #879), in
             # sudo after checking who answers it: a context flag alone, which any RPC can send, is not enough.
             if not (self.env.su and self.env.context.get("ems_grade_claim_apply")):
-                subject_line.grade_session_id._ems_check_can_edit(subject_line.student_id)
+                subject_line.grade_subject_id._ems_check_can_edit(subject_line.student_id)
         # Overriding is not grading (issue #928). The official import runs as an administrator and an
         # accepted claim in sudo.
         if {"is_overridden", "internal_score"} & set(vals) and not self.env.su \
-                and not all(self.grade_session_id.mapped("can_override")):
+                and not all(self.grade_subject_id.mapped("can_override")):
             raise UserError(_("Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."))
         return super().write(vals)
 

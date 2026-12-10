@@ -7013,7 +7013,6 @@ msgid "Message Delivery error"
 msgstr "Error de lliurament del missatge"
 
 #. module: ems
-#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_justification__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__message_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__message_ids model:ir.model.fields,field_description:ems.field_ems_base__message_ids model:ir.model.fields,field_description:ems.field_ems_enrollment__message_ids model:ir.model.fields,field_description:ems.field_ems_grade_subject__message_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__message_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__message_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__message_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__message_ids model:ir.model.fields,field_description:ems.field_ems_notice__message_ids model:ir.model.fields,field_description:ems.field_ems_notice_line__message_ids model:ir.model.fields,field_description:ems.field_ems_student_document__message_ids model:ir.model.fields,field_description:ems.field_ems_teaching__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_planning__message_ids
@@ -7047,7 +7046,6 @@ msgstr "Error de lliurament del missatge"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_ids
-#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_ids
 msgid "Messages"
 msgstr "Missatges"
@@ -8991,6 +8989,7 @@ msgstr "Dissabte"
 #: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+#: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
 msgid "Save"
 msgstr "Desar"
 

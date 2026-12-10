@@ -28,7 +28,7 @@
 - The board's whole group step opens inside the same screen, under the same bar.
 
 ## A conversation per evaluation:
-- A "Messages" button on the evaluation screen opens its chatter, where the group's teaching team can write; only mentioned people are emailed.
+- The evaluation screen has a chatter where the group's teaching team can write; only mentioned people are emailed.
 
 ## Repeaters are discussed at their own group's board:
 - Their tutor keeps seeing, read only, the modules already closed in the group they take them with.

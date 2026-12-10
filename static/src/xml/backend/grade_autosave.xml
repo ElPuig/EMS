@@ -3,7 +3,10 @@
     <t t-name="ems.GradeAutosaveStatus">
         <span class="o_grade_autosave" t-att-data-state="autosave.status.value" aria-live="polite">
             <t t-if="autosave.status.value === 'saving'"><i class="fa fa-circle-o-notch fa-spin me-1"/>Saving…</t>
-            <t t-elif="autosave.status.value === 'pending'"><i class="fa fa-pencil me-1"/>Pending changes…</t>
+            <t t-elif="autosave.status.value === 'pending'">
+                <i class="fa fa-pencil me-1"/>Pending changes…
+                <button t-if="autosave.manual" type="button" class="btn btn-link btn-sm o_form_button_save" t-on-click="() => this.autosave.flush()">Save</button>
+            </t>
             <t t-elif="autosave.status.value === 'saved'"><i class="fa fa-check me-1"/>Saved</t>
             <t t-elif="autosave.status.value === 'failed'">
                 <i class="fa fa-exclamation-triangle me-1"/>Not saved

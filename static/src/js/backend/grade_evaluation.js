@@ -26,13 +26,12 @@ export class GradeEvaluation extends Component {
         this.groupId = context.ems_board_group;
         this.round = context.ems_board_round;
         this.studentId = context.ems_board_student;
-        this.state = useState({ view: null, idx: 0, tab: null, mode: "student", groupViewId: null, chat: false, messages: 0 });
+        this.state = useState({ view: null, idx: 0, tab: null, mode: "student", groupViewId: null });
         // Shared with the students' view: the board's data (and the student on screen) and the state
         // of its automatic save.
         this.board = useState({ minute: false, studentId: this.studentId });
         this.saveStatus = useState({ value: "idle" });
         this.students = { save: null, reload: null };
-        this.autosave = { status: this.saveStatus, flush: () => this.students.save?.() };
         // The subject form's leave check for unapplied changes (grade_subject_form.js).
         this.leaveGuard = useState({ check: null, dirty: false, save: null, reload: null });
         // The embedded subject form does not hear the screen being left: this does, so what is pending
@@ -41,7 +40,6 @@ export class GradeEvaluation extends Component {
         onWillStart(async () => {
             this.state.view = await this.orm.call("ems.grade_evaluation", "get_evaluation_view", [this.groupId, this.round]);
             this.state.tab = this.state.view ? this.state.view.mode : null;
-            await this.countMessages();
         });
     }
 
@@ -160,19 +158,14 @@ export class GradeEvaluation extends Component {
             : this.action.doAction("ems.action_grade_evaluation_list", { clearBreadcrumbs: true });
     }
 
-    // What people wrote in the evaluation's conversation (the automatic notes aside).
-    async countMessages() {
-        const id = this.state.view?.evaluation_id;
-        this.state.messages = id ? await this.orm.searchCount("mail.message", [
-            ["model", "=", "ems.grade_evaluation"], ["res_id", "=", id], ["message_type", "=", "comment"],
-        ]) : 0;
-    }
-
-    async toggleChat() {
-        this.state.chat = !this.state.chat;
-        if (!this.state.chat) {
-            await this.countMessages();
+    // The same save indicator for every view. The students' view saves on its own; the two forms
+    // (a subject's analysis, the group's minute) on leaving, or from the indicator.
+    get autosave() {
+        const form = this.state.tab === "subjects" || this.showsGroup;
+        if (form) {
+            return { manual: true, status: { value: this.leaveGuard.dirty ? "pending" : "idle" }, flush: () => this.leaveGuard.save?.() };
         }
+        return { status: this.saveStatus, flush: () => this.students.save?.() };
     }
 
     onSelect(ev) {

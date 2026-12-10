@@ -39,5 +39,5 @@ Read only for everybody but the academic administrator. The record rules mirror 
 
 ## Conversation
 
-The evaluation is a `mail.thread` (`_mail_post_access = "read"`): its chatter opens beside the evaluation screen from the **Messages** button of the bar, whatever the view. Nobody follows it, so a message emails only whoever is mentioned. Its state changes are tracked, and what changed after the board's draft is noted when the approved minute is sent. It lasts as long as the evaluation: the course change removes both.
+The evaluation is a `mail.thread` (`_mail_post_access = "read"`): its chatter is always on the evaluation screen, whatever the view: beside it on a wide screen (from 1534 px), below it otherwise. Nobody follows it, so a message emails only whoever is mentioned. Its state changes are tracked, and what changed after the board's draft is noted when the approved minute is sent. It lasts as long as the evaluation: the course change removes both.
 

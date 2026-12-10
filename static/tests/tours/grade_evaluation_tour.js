@@ -75,13 +75,10 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_board_read_only", 
             },
         },
         // The evaluation's conversation: a teacher who only reads the grades writes in it.
-        { trigger: ".o_grade_evaluation_messages", content: "Open the conversation", run: "click" },
         { trigger: ".o_grade_evaluation_chatter .o-mail-Chatter-logNote", content: "A note", run: "click" },
         { trigger: ".o_grade_evaluation_chatter .o-mail-Composer-input", content: "Write it", run: "edit Seen from home" },
         { trigger: ".o_grade_evaluation_chatter .o-mail-Composer-send:not(:disabled)", content: "Send", run: "click" },
         { trigger: ".o_grade_evaluation_chatter .o-mail-Message-body:contains('Seen from home')", content: "Written" },
-        { trigger: ".o_grade_evaluation_messages", content: "Close it", run: "click" },
-        { trigger: ".o_grade_evaluation_messages .badge:contains('1')", content: "Counted on the button" },
         {
             trigger: ".o_grade_evaluation:not(:has(.o_grade_evaluation_tabs)) .o_grade_evaluation_back",
             content: "From the board on there is no subjects' tab, and the way back is on the one bar",

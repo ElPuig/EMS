@@ -18,6 +18,10 @@
                     <attribute name="duplicate">0</attribute>
                 </xpath>
                 <xpath expr="//div[@name='ems_actions']" position="replace"/>
+                <!-- Its progress is shown by the evaluation screen's bar. -->
+                <xpath expr="//header" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
                 <xpath expr="//div[@name='block_board_students']" position="replace"/>
                 <xpath expr="//group[@name='signatures']" position="attributes">
                     <attribute name="invisible">1</attribute>

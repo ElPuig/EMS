@@ -7,7 +7,7 @@ from odoo.tests.common import TransactionCase, tagged
 from .common import create_role_user, mock_outgoing_email, next_student_id
 from .test_erasmus import create_erasmus_fixtures, upload
 
-GENERAL = ('motivation', 'maturity', 'difficulties', 'adaptation')
+GENERAL = ('motivation', 'maturity', 'difficulties', 'money_management')
 ENGLISH = ('comprehension', 'fluency', 'accuracy')
 
 
@@ -256,10 +256,10 @@ class TestErasmusScore(ErasmusScoringCase):
         for evaluator in (self.evaluator_1, self.evaluator_2):
             interview = self.env['ems.erasmus.interview'].create({
                 'application_id': application.id, 'evaluator_id': evaluator.id})
-            score_interview(interview.with_user(evaluator), 4, 3)
+            score_interview(interview.with_user(evaluator), 5, 3)
         self.assertTrue(application.score_complete)
-        # A 28 + interview 16 + 9 + language 5 + fewer opportunities 10 + first mobility 5
-        self.assertAlmostEqual(application.score_total, 73.0)
+        # A 28 + interview 20 + 9 + language 5 + fewer opportunities 10 + first mobility 5
+        self.assertAlmostEqual(application.score_total, 77.0)
         self.assertTrue(application.is_eligible)
 
     def test_manual_criteria_record_author_and_date(self):
@@ -342,12 +342,21 @@ class TestErasmusInterview(ErasmusScoringCase):
 
     def test_submit_needs_every_criterion(self):
         interview = self._interview(self._admitted(), self.evaluator_1).with_user(self.evaluator_1)
-        interview.write({name: '4' for name in GENERAL})
+        interview.write({name: '3' for name in GENERAL})
         with self.assertRaises(UserError):
             interview.action_submit()
-        interview.write({'comprehension': '0', 'fluency': '3', 'accuracy': '2'})
+        interview.write({'comprehension': '0', 'fluency': '3', 'accuracy': '1'})
         interview.action_submit()
-        self.assertEqual((interview.general_score, interview.english_score), (16, 5))
+        self.assertEqual((interview.general_score, interview.english_score), (12, 4))
+
+    def test_rubric_has_three_levels_and_no_answer(self):
+        """Issue #970: 0 (no answer), 1, 3 or 5 per criterion; the maximums stay 20 and 15."""
+        interview = self._interview(self._admitted(), self.evaluator_1).with_user(self.evaluator_1)
+        for value in ('2', '4'):
+            with self.assertRaises(ValueError):
+                interview.write({'motivation': value})
+        score_interview(interview, 5, 5)
+        self.assertEqual((interview.general_score, interview.english_score), (20, 15))
 
     def test_evaluator_only_writes_the_rubric(self):
         interview = self._interview(self._admitted(), self.evaluator_1)
@@ -358,10 +367,10 @@ class TestErasmusInterview(ErasmusScoringCase):
         application = self._admitted()
         score_interview(self._interview(application, self.evaluator_1).with_user(self.evaluator_1), 5, 5)
         self.assertFalse(application.interview_complete)
-        score_interview(self._interview(application, self.evaluator_2).with_user(self.evaluator_2), 4, 4)
+        score_interview(self._interview(application, self.evaluator_2).with_user(self.evaluator_2), 3, 3)
         self.assertTrue(application.interview_complete)
-        self.assertAlmostEqual(application.interview_general, 18.0)
-        self.assertAlmostEqual(application.interview_english, 13.5)
+        self.assertAlmostEqual(application.interview_general, 16.0)
+        self.assertAlmostEqual(application.interview_english, 12.0)
 
     def test_schedule_many_interviews_at_once(self):
         """The issue-#682 review: consecutive slots, the same place and evaluators, and the calls sent."""

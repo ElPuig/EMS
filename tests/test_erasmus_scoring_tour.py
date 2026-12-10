@@ -31,7 +31,7 @@ class TestErasmusScoringTour(HttpCase):
         self.start_tour('/odoo/action-ems.action_erasmus_my_interviews', 'ems_erasmus_my_evaluation',
                         login='test_erasmus_tour_evaluator')
         self.assertEqual(self.interview.state, 'submitted')
-        self.assertEqual((self.interview.general_score, self.interview.english_score), (16, 12))
+        self.assertEqual((self.interview.general_score, self.interview.english_score), (12, 9))
 
     def test_scoring_tour(self):
         self.start_tour('/odoo/action-ems.action_erasmus_application', 'ems_erasmus_scoring',

@@ -32093,82 +32093,6 @@ msgstr ""
 "                    Una parte es en inglés. Hay que llegar 15 minutos antes."
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__accuracy
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: constant errors, hard to understand. 2-3: errors that do not prevent "
-"understanding. 4-5: few errors, varied and professional vocabulary."
-msgstr ""
-"0-1: errores constantes, cuesta mucho entenderle. 2-3: errores que no "
-"impiden entenderle. 4-5: pocos errores, vocabulario variado y profesional."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__comprehension
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: does not understand most questions. 2-3: understands simple questions. "
-"4-5: understands without difficulty, work questions too."
-msgstr ""
-"0-1: no entiende la mayoría de preguntas. 2-3: entiende las preguntas "
-"sencillas. 4-5: lo entiende todo sin dificultad, también las preguntas sobre"
-" el trabajo."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__motivation
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: mainly living abroad or leisure, unrelated to the cycle. 2-3: general "
-"training motivation. 4-5: explains what they want to learn, how it relates "
-"to the cycle and their future, and how they expect to grow."
-msgstr ""
-"0-1: sobre todo vivir fuera o el ocio, sin relación con el ciclo. 2-3: "
-"motivación formativa general. 4-5: explica qué quiere aprender, cómo se "
-"relaciona con el ciclo y su futuro, y cómo espera crecer."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__maturity
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: no idea of living alone abroad or of the expenses. 2-3: a general idea,"
-" with gaps. 4-5: knows how to organise travel, housing, food and the grant."
-msgstr ""
-"0-1: no tiene claro qué implica vivir solo fuera ni los gastos. 2-3: una "
-"idea general, con lagunas. 4-5: sabe organizar el viaje, el alojamiento, la "
-"manutención y la beca."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__fluency
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: single words. 2-3: a simple conversation with pauses and help. 4-5: "
-"fluent, asks and reacts naturally."
-msgstr ""
-"0-1: palabras sueltas. 2-3: una conversación sencilla con pausas y ayuda. "
-"4-5: fluidez, pregunta y reacciona con naturalidad."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__adaptation
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: very short or unclear answers. 2-3: communicates correctly. 4-5: clear "
-"and confident, open to other cultures and ways of working."
-msgstr ""
-"0-1: respuestas muy breves o poco claras. 2-3: se comunica correctamente. "
-"4-5: claro y seguro, abierto a otras culturas y formas de trabajar."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__difficulties
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid ""
-"0-1: would give up or keep quiet. 2-3: aware of difficulties, vague answers."
-" 4-5: would talk to the company and the Erasmus coordination, look for "
-"solutions and not give up."
-msgstr ""
-"0-1: abandonaría o no lo diría. 2-3: reconoce las dificultades, con "
-"respuestas vagas. 4-5: lo hablaría con la empresa y la coordinación Erasmus,"
-" buscaría soluciones y no abandonaría."
-
-#. module: ems
 #: model:mail.template,body_html:ems.email_template_erasmus_interview_call
 msgid ""
 "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
@@ -32235,11 +32159,6 @@ msgstr "A. Nota media del expediente"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__accuracy
 msgid "Accuracy, vocabulary and pronunciation"
 msgstr "Corrección, vocabulario y pronunciación"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__adaptation
-msgid "Adaptation and communication"
-msgstr "Adaptación y comunicación"
 
 #. module: ems
 #: model:ir.model.constraint,message:ems.constraint_ems_erasmus_interview_application_evaluator_unique
@@ -32552,11 +32471,6 @@ msgstr "Idioma comprobado por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__language_level_date
 msgid "Language checked on"
 msgstr "Idioma comprobado el"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__maturity
-msgid "Maturity, autonomy and money management"
-msgstr "Madurez, autonomía y gestión económica"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__min_score
@@ -60974,3 +60888,83 @@ msgstr "Persona solicitante de la programación de entrevistas Erasmus+"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__schedule_id
 msgid "Interview schedule"
 msgstr "Programación de entrevistas"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__motivation
+msgid "1: mainly living abroad or leisure, unrelated to the cycle. 3: general training motivation. 5: explains what they want to learn, how it relates to the cycle and their future, and how they expect to grow."
+msgstr "1: sobre todo vivir fuera o el ocio, sin relación con el ciclo. 3: motivación formativa general. 5: explica qué quiere aprender, cómo se relaciona con el ciclo y su futuro, y cómo espera crecer."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__maturity
+msgid "1: would ignore it or leave. 3: would put up with it or complain, without a plan. 5: would talk to the flatmate calmly, agree on rules and tell the coordination if it does not improve."
+msgstr "1: lo ignoraría o se iría. 3: lo aguantaría o se quejaría, sin ningún plan. 5: lo hablaría con calma con el compañero, pactaría normas y lo comunicaría a la coordinación si no mejora."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__difficulties
+msgid "1: would give up or keep quiet. 3: aware of difficulties, vague answers. 5: would talk to the company and the Erasmus coordination, look for solutions and not give up."
+msgstr "1: abandonaría o no lo diría. 3: reconoce las dificultades, con respuestas vagas. 5: lo hablaría con la empresa y la coordinación Erasmus, buscaría soluciones y no abandonaría."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__money_management
+msgid "1: no idea of costs. 3: a general idea, with gaps. 5: realistic budget for travel, housing and food, knows how and when the grant is paid."
+msgstr "1: no tiene idea de los costes. 3: una idea general, con lagunas. 5: presupuesto realista para el viaje, el alojamiento y la manutención; sabe cómo y cuándo se cobra la beca."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__comprehension
+msgid "1: does not understand most questions. 3: understands simple questions. 5: understands without difficulty, work questions too."
+msgstr "1: no entiende la mayoría de preguntas. 3: entiende las preguntas sencillas. 5: lo entiende todo sin dificultad, también las preguntas sobre el trabajo."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__fluency
+msgid "1: single words. 3: a simple conversation with pauses and help. 5: fluent, asks and reacts naturally."
+msgstr "1: palabras sueltas. 3: una conversación sencilla con pausas y ayuda. 5: fluidez, pregunta y reacciona con naturalidad."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview__accuracy
+msgid "1: constant errors, hard to understand. 3: errors that do not prevent understanding. 5: few errors, varied and professional vocabulary."
+msgstr "1: errores constantes, cuesta mucho entenderle. 3: errores que no impiden entenderle. 5: pocos errores, vocabulario variado y profesional."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__maturity
+msgid "Maturity and autonomy"
+msgstr "Madurez y autonomía"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__money_management
+msgid "Money management"
+msgstr "Gestión económica"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "<strong>Why do you want to do your work placement abroad? What do you want to learn there that you would not learn here?</strong>"
+msgstr "<strong>¿Por qué quieres hacer las prácticas en el extranjero? ¿Qué quieres aprender allí que no aprenderías aquí?</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "<strong>Imagine you share accommodation and there are problems living together: your flatmate is sloppy, does not help... How would you handle it?</strong>"
+msgstr "<strong>Imagina que compartes alojamiento y surgen problemas de convivencia: tu compañero es dejado, no colabora… ¿Cómo lo gestionarías?</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "<strong>Imagine that at the company you do not do the tasks you had in mind, or you do repetitive ones and you do not feel comfortable. How would you handle it?</strong>"
+msgstr "<strong>Imagina que en la empresa no haces las tareas que tenías en mente, o haces tareas repetitivas y no te sientes a gusto. ¿Cómo lo gestionarías?</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "<strong>How will you organise the trip, the accommodation and the money for the month? What budget do you think you will need?</strong>"
+msgstr "<strong>¿Cómo te organizarás el viaje, el alojamiento y el dinero del mes? ¿Qué presupuesto calculas que necesitarás?</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "Tell us about yourself and what you are studying."
+msgstr "Tell us about yourself and what you are studying."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "What tasks would you like to do in a company in your field?"
+msgstr "What tasks would you like to do in a company in your field?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?"
+msgstr "How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?"

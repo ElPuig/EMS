@@ -18,11 +18,32 @@ La lista muestra los totales cuando ya has enviado cada entrevista. Solo ves tus
 
 ## 2. Puntuar la rúbrica
 
-Abre la entrevista y puntúa cada criterio de 0 a 5. Los descriptores de la rúbrica (anexo 4 de la convocatoria) aparecen escritos debajo de cada criterio, para que puedas puntuar durante la entrevista; puedes poner una puntuación intermedia cuando la respuesta queda entre dos niveles.
+Todas las entrevistas hacen las mismas preguntas, para que las puntuaciones de candidatos distintos se puedan comparar. El formulario las muestra en negrita: léelas en voz alta tal como están escritas.
+
+![Formulario de la entrevista con las preguntas y la rúbrica](../../assets/erasmus/entrevista-preguntes.png)
+
+**Parte general.** Una pregunta por criterio, justo encima de sus opciones:
+
+| Criterio | Pregunta |
+|---|---|
+| Motivación | ¿Por qué quieres hacer las prácticas en el extranjero? ¿Qué quieres aprender allí que no aprenderías aquí? |
+| Madurez y autonomía | Imagina que compartes alojamiento y surgen problemas de convivencia: tu compañero es dejado, no colabora… ¿Cómo lo gestionarías? |
+| Gestión de las dificultades | Imagina que en la empresa no haces las tareas que tenías en mente, o haces tareas repetitivas y no te sientes a gusto. ¿Cómo lo gestionarías? |
+| Gestión económica | ¿Cómo te organizarás el viaje, el alojamiento y el dinero del mes? ¿Qué presupuesto calculas que necesitarás? |
+
+**Parte de inglés.** Una sola conversación, en inglés, con estas tres preguntas, que aparecen una sola vez encima de la parte:
+
+1. Tell us about yourself and what you are studying.
+2. What tasks would you like to do in a company in your field?
+3. How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?
+
+Al acabar la conversación, puntúa sus tres criterios sobre el conjunto.
+
+Cada criterio tiene cuatro opciones: **0** (sin respuesta), **1** (bajo), **3** (medio) y **5** (alto). Los descriptores de cada nivel (anexo 4 de la convocatoria) aparecen al pasar el ratón por encima del **?** que hay junto al nombre del criterio.
 
 | Parte | Criterios | Máximo |
 |---|---|---|
-| General | Motivación; madurez, autonomía y gestión económica; gestión de las dificultades; adaptación y comunicación | 20 |
+| General | Motivación; madurez y autonomía; gestión de las dificultades; gestión económica | 20 |
 | Inglés | Comprensión; fluidez e interacción; corrección, vocabulario y pronunciación | 15 |
 
 Puedes escribir tus observaciones en **Notas del evaluador**.

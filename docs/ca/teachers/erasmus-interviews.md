@@ -18,11 +18,32 @@ La llista mostra els totals quan ja has enviat cada entrevista. Només veus les 
 
 ## 2. Puntuar la rúbrica
 
-Obre l'entrevista i puntua cada criteri de 0 a 5. Els descriptors de la rúbrica (annex 4 de la convocatòria) surten escrits a sota de cada criteri, perquè puguis puntuar durant l'entrevista; pots posar una puntuació intermèdia quan la resposta queda entre dos nivells.
+Totes les entrevistes fan les mateixes preguntes, perquè les puntuacions de candidats diferents es puguin comparar. El formulari les mostra en negreta: llegeix-les en veu alta tal com estan escrites.
+
+![Formulari de l'entrevista amb les preguntes i la rúbrica](../../assets/erasmus/entrevista-preguntes.png)
+
+**Part general.** Una pregunta per criteri, just a sobre de les seves opcions:
+
+| Criteri | Pregunta |
+|---|---|
+| Motivació | Per què vols fer les pràctiques a l'estranger? Què hi vols aprendre que no aprendries aquí? |
+| Maduresa i autonomia | Imagina que comparteixes allotjament i sorgeixen problemes de convivència: el teu company és deixat, no col·labora… Com ho gestionaries? |
+| Gestió de les dificultats | Imagina que a l'empresa no fas les tasques que tenies al cap, o en fas de repetitives i no t'hi trobes bé. Com ho gestionaries? |
+| Gestió econòmica | Com t'organitzaràs el viatge, l'allotjament i els diners del mes? Quin pressupost calcules que necessitaràs? |
+
+**Part d'anglès.** Una sola conversa, en anglès, amb aquestes tres preguntes, que surten una sola vegada a sobre de la part:
+
+1. Tell us about yourself and what you are studying.
+2. What tasks would you like to do in a company in your field?
+3. How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?
+
+En acabar la conversa, puntua'n els tres criteris sobre el conjunt.
+
+Cada criteri té quatre opcions: **0** (sense resposta), **1** (baix), **3** (mitjà) i **5** (alt). Els descriptors de cada nivell (annex 4 de la convocatòria) surten quan passes el ratolí per sobre de l'**?** que hi ha al costat del nom del criteri.
 
 | Part | Criteris | Màxim |
 |---|---|---|
-| General | Motivació; maduresa, autonomia i gestió econòmica; gestió de les dificultats; adaptació i comunicació | 20 |
+| General | Motivació; maduresa i autonomia; gestió de les dificultats; gestió econòmica | 20 |
 | Anglès | Comprensió; fluïdesa i interacció; correcció, vocabulari i pronunciació | 15 |
 
 Pots escriure les teves observacions a **Notes de l'avaluador**.

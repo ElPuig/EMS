@@ -609,11 +609,15 @@ The Erasmus team sets the interview's date and place on the application (`interv
 internal user). *Send interview call* emails the applicant the date and place
 (`email_template_erasmus_interview_call`), at least 24 hours ahead (art. 11).
 
-Each evaluator scores annex 4's rubric, 0-5 per criterion, all required to submit:
+Each evaluator scores annex 4's rubric, 0 (no answer), 1, 3 or 5 per criterion (`RUBRIC`, issue #970), all
+required to submit. Every interview asks the same questions so the scores compare: the form shows one
+fixed question above each general criterion and the English conversation's three questions once above
+that part (view text, translated for the general ones, English everywhere for the English ones); the
+level descriptors are each field's `help`, the native "?" tooltip:
 
 | Part | Criteria | Field |
 |---|---|---|
-| General (max 20) | motivation, maturity and autonomy, handling difficulties, adaptation and communication | `general_score` |
+| General (max 20) | motivation, maturity and autonomy, handling difficulties, money management (`money_management`) | `general_score` |
 | English (max 15) | comprehension, fluency and interaction, accuracy, vocabulary and pronunciation | `english_score` |
 
 ```mermaid
@@ -1518,7 +1522,7 @@ flowchart LR
   tasks (one per interview, done on submitting it) are scheduled quietly
   (`mail_activity_quick_update`) and each evaluator gets the whole list as an `ems.info_notice` on the
   call (`_ems_notify_evaluators`), in their next daily summary, not one email per interview. The interview
-  form writes annex 4's descriptors under each criterion; interviews and plan ratings have
+  form shows the fixed questions and keeps annex 4's descriptors in each criterion's "?"; interviews and plan ratings have
   **Submit and next** (`action_submit_next`).
 - **Plan ratings**: `rating_status` (stored) shows an abstention as such.
 - **Direction**: `scores_hidden` (non-stored, `depends_context('uid')`) replaces the zeros of a staff

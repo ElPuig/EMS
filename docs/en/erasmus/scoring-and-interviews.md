@@ -57,7 +57,7 @@ Every criterion starts empty. **An empty criterion is never zero:** the applicat
 2. In the list, add the **two evaluators** (anyone of the staff). Each evaluator gets a task in EMS and sees the interview in **Erasmus+ > My participation > Interviews to score**. They only see their own interview, not the other evaluator's score nor the rest of the application.
 3. Click **Actions > Send interview call**. The student receives an email with the date and place. It must be sent at least 24 hours before the interview.
 
-Each evaluator scores the 7 criteria of the rubric (annex 4) from 0 to 5, with the descriptors written on the form, and submits. The interview score is the average of both evaluators. If only one evaluator could score it for a justified reason, write it in **Reason for a single evaluation**.
+Each evaluator asks the fixed questions the form shows (one per general criterion, three for the English conversation), scores the 7 criteria of the rubric (annex 4) with 0, 1, 3 or 5 (the descriptors show on each criterion's **?**), and submits. The interview score is the average of both evaluators. If only one evaluator could score it for a justified reason, write it in **Reason for a single evaluation**.
 
 In the **Interview** tab's list, an evaluator's general and English parts show empty until they submit their score, and do not count for the mean.
 

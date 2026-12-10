@@ -7,7 +7,8 @@ import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 // tests/test_erasmus_scoring_tour.py and uses structural selectors (field names, values), so the
 // logged-in user's language does not matter.
 
-const RUBRIC = ["motivation", "maturity", "difficulties", "adaptation", "comprehension", "fluency", "accuracy"];
+const GENERAL = ["motivation", "maturity", "difficulties", "money_management"];
+const RUBRIC = [...GENERAL, "comprehension", "fluency", "accuracy"];
 
 // A plain teacher scores the interview assigned to them from Erasmus+ > My evaluations.
 registry.category("web_tour.tours").add("ems_erasmus_my_evaluation", {
@@ -19,13 +20,31 @@ registry.category("web_tour.tours").add("ems_erasmus_my_evaluation", {
             content: "The assigned interview is listed",
             run: "click",
         },
+        // Issue #970: the same questions in every interview, the descriptors only in the "?".
+        ...GENERAL.map((name) => ({
+            trigger: `.o_form_view .o_inner_group div[name='${name}_question'] strong`,
+            content: `The question of ${name} is shown above its options`,
+        })),
+        {
+            trigger: ".o_form_view .o_inner_group div[name='english_questions'] li:nth-child(3)",
+            content: "The three English questions are shown once, above the English part",
+            run() {
+                if (document.querySelector(".o_form_view .o_ems_erasmus_rubric")) {
+                    throw new Error("The rubric descriptors are still written under the criteria");
+                }
+                const options = document.querySelectorAll(".o_form_view .o_field_widget[name='motivation'] input");
+                if (options.length !== 4) {
+                    throw new Error(`Motivation offers ${options.length} options instead of 4`);
+                }
+            },
+        },
         ...RUBRIC.map((name) => ({
-            trigger: `.o_form_view .o_field_widget[name='${name}'] input[data-value='4']`,
+            trigger: `.o_form_view .o_field_widget[name='${name}'] input[data-value='3']`,
             content: `Score ${name}`,
             run: "click",
         })),
         {
-            trigger: ".o_form_view .o_field_widget[name='english_score']:contains('12')",
+            trigger: ".o_form_view .o_field_widget[name='english_score']:contains('9')",
             content: "The English part adds up",
         },
         ...clickAction("action_submit", "Submit the interview"),

@@ -3,12 +3,11 @@
 import { registry } from "@web/core/registry";
 import { rpc } from "@web/core/network/rpc";
 import { inputFiles } from "@web/../tests/utils";
-import { checkActions, clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 import { openEvaluationSubject } from "@ems/../tests/tours/grade_matrix_helpers";
 
 // Issue #961, driven by tests/test_grade_spreadsheet_tour.py: a teacher uploads a filled-in template
 // (prepared by the test as an attachment of the session: Ada's RA1 to 6 and a comment for Bea) from
-// the session's "Actions", confirms it, and the grid shows the grade.
+// the evaluation screen's "Actions", confirms it, and the grid shows the grade.
 const FILE_NAME = "ems_grade_spreadsheet_tour.xlsx";
 
 async function preparedFile() {
@@ -29,9 +28,20 @@ registry.category("web_tour.tours").add("ems_grade_spreadsheet_upload", {
             trigger: ".o_grade_matrix table tbody tr",
             content: "The session's grid is on screen",
         },
-        ...checkActions({ offered: ["action_download_grade_template", "action_upload_grades"] },
-            "A teacher of the session is offered the template and the upload"),
-        ...clickAction("action_upload_grades", "Upload grades"),
+        {
+            trigger: ".o_grade_evaluation_content:not(:has(.o_ems_actions_toggle))",
+            content: "The form has no actions of its own here",
+        },
+        {
+            trigger: ".o_grade_evaluation_bar .o_ems_actions_toggle",
+            content: "Open the screen's Actions",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_actions_menu:has([name='action_download_grade_template']) [name='action_upload_grades']",
+            content: "A teacher of the session is offered the template and the upload",
+            run: "click",
+        },
         {
             trigger: ".o_dialog .o_field_widget[name='file']",
             content: "Attach the filled-in template",

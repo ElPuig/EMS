@@ -215,7 +215,7 @@ Sin él el grupo no pasa a la junta (salvo que la jefatura de estudios lo fuerce
 
 ## Trabajar con una hoja de cálculo
 
-Puedes poner las notas, los comentarios y el análisis de la evaluación en una hoja de cálculo (Excel o LibreOffice) y subirla después a EMS. Lo encuentras en el desplegable **Acciones** de la sesión de evaluación, mientras puedes poner notas:
+Puedes poner las notas, los comentarios y el análisis de la evaluación en una hoja de cálculo (Excel o LibreOffice) y subirla después a EMS. Lo encuentras en el desplegable **Acciones** de la barra superior de la pantalla de evaluación, para el módulo que tienes a la vista, mientras puedes poner notas:
 
 ![El desplegable Acciones con Descargar plantilla y Subir notas](../../assets/teachers/teachers-12-full-de-calcul-accions.png)
 

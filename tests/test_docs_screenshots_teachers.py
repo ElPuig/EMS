@@ -1513,14 +1513,19 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         import openpyxl
         fixture = self._grading_fixture()
         second_round = fixture['second_round']
-        form_url = self._session_form_url(fixture['sessions']) % second_round.id
-        toggle = '.o_form_view .o_form_statusbar .o_ems_actions_toggle'
+        # The evaluation screen, opened from its list as a teacher does.
+        url = '/odoo/action-ems.action_grade_evaluation_list'
+        # The group with students, in its open evaluation (the fixture's other group has none).
+        open_row = ("[...document.querySelectorAll('.o_data_row')].find((row) => row.textContent.includes('Oberta')"
+                    " && row.querySelector('td[name=group_id]').textContent.trim() === %s)"
+                    ".querySelector('td[name=group_id]').click();" % json.dumps(second_round.group_id.display_name))
+        toggle = '.o_grade_evaluation_bar .o_ems_actions_toggle'
+        open_menu = "document.querySelector(%s).click();" % json.dumps(toggle)
         self._capture(
-            form_url, '#ems-clip', 'teachers-12-full-de-calcul-accions.png', login='doc_shot_teacher',
-            wait_for='.o_grade_matrix tbody tr',
-            run=["document.querySelector(%s).click();" % json.dumps(toggle),
-                 self._union_clip_js(['.o_form_statusbar', '.o_ems_actions_menu'])],
-            wait_after=['.o_ems_actions_menu', '#ems-clip'], beyond_viewport=False)
+            url, '#ems-clip', 'teachers-12-full-de-calcul-accions.png', login='doc_shot_teacher',
+            wait_for='.o_data_row td[name=group_id]',
+            run=[open_row, open_menu, self._union_clip_js(['.o_grade_evaluation_bar', '.o_ems_actions_menu'])],
+            wait_after=['.o_grade_matrix tbody tr', '.o_ems_actions_menu', '#ems-clip'], beyond_viewport=False)
         # A filled-in file: RA3 and RA4 graded (one with decimals, one out of range), a comment,
         # and a student of another list, so the summary shows every kind of line.
         session = second_round.with_user(self.teacher_user)
@@ -1546,13 +1551,13 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                   " input.files = transfer.files; input.dispatchEvent(new Event('change', {bubbles: true})); })();"
                   % json.dumps(base64.b64encode(buffer.getvalue()).decode()))
         self._capture(
-            form_url, '.modal-content', 'teachers-13-full-de-calcul-confirmacio.png', login='doc_shot_teacher',
-            wait_for='.o_grade_matrix tbody tr',
-            run=["document.querySelector(%s).click();" % json.dumps(toggle),
-                 "document.querySelector(\".o_ems_actions_menu button[name='action_upload_grades']\").click();",
+            url, '.modal-content', 'teachers-13-full-de-calcul-confirmacio.png', login='doc_shot_teacher',
+            wait_for='.o_data_row td[name=group_id]',
+            run=[open_row, open_menu,
+                 "document.querySelector(\".o_ems_actions_menu [name='action_upload_grades']\").click();",
                  upload,
                  "document.querySelector(\".modal footer button[name='action_check']\").click();"],
-            wait_after=['.o_ems_actions_menu', ".modal .o_field_widget[name='file']",
+            wait_after=['.o_grade_matrix tbody tr', '.o_ems_actions_menu', ".modal .o_field_widget[name='file']",
                         ".modal .o_field_widget[name='file'] input.o_input",
                         ".modal .o_field_widget[name='summary']"])
 

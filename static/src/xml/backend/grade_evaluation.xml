@@ -21,6 +21,19 @@
                            t-on-click="() => this.setTab('students')">By student</a>
                     </li>
                 </ul>
+                <!-- The actions on the subject on screen (issue #961: its spreadsheet), here instead of
+                     in the embedded form's own header. -->
+                <Dropdown t-if="hasSessionActions" menuClass="'o_ems_actions_menu'">
+                    <button type="button" class="btn btn-secondary o_ems_actions_toggle">
+                        Actions<i class="fa fa-caret-down ms-1"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <DropdownItem attrs="{ name: 'action_download_grade_template' }"
+                                      onSelected="() => this.runSessionAction('action_download_grade_template')">Download template</DropdownItem>
+                        <DropdownItem attrs="{ name: 'action_upload_grades' }"
+                                      onSelected="() => this.runSessionAction('action_upload_grades')">Upload grades</DropdownItem>
+                    </t>
+                </Dropdown>
                 <BoardStepper t-if="hasSteps" minute="board.minute" mode="state.mode" save="() => this.saveBoard()"
                               reload="() => this.reloadBoard()" onMode="(mode) => this.setMode(mode)"/>
                 <!-- With the two tabs (a tutor while it is open) the pager goes under the bar, which stays

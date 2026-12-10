@@ -16,10 +16,12 @@ flowchart LR
     F --> G["dialog closes,<br/>form (and grid) reloaded"]
 ```
 
-- **Entry points:** two buttons of the session form's "Actions" dropdown (`views/planning_grading/grading/form.xml`),
-  `action_download_grade_template` and `action_upload_grades` on `ems.grade_subject`, both visible only with
-  `can_edit` and both re-checking it server-side (`_ems_check_can_edit()`). The form is also the one embedded in
-  the evaluation screen, so the actions are there too.
+- **Entry points:** `action_download_grade_template` and `action_upload_grades` on `ems.grade_subject`, offered
+  only with `can_edit` and both re-checking it server-side (`_ems_check_can_edit()`), in two places: the "Actions"
+  dropdown of the evaluation screen's bar (`static/src/xml/backend/grade_evaluation.xml`, for the subject on
+  screen) and the session form's own "Actions" (`views/planning_grading/grading/form.xml`) when the form is opened
+  outside that screen, where its header is hidden. The screen's bar saves the grid's and the analysis' pending
+  changes first and reloads the form when the dialog closes (`runSessionAction`).
 - **Pending grid changes first:** `GradeSubjectFormController.beforeExecuteActionButton`
   (`static/src/js/backend/grade_subject_form.js`) runs the grid's leave check (`gradeMatrixLeaveGuard.check`)
   before any form action: the automatic save is flushed, and only a save that failed asks whether to discard.

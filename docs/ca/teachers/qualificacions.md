@@ -215,7 +215,7 @@ Sense ella el grup no passa a la junta (llevat que el cap d'estudis ho forci), e
 
 ## Treballar amb un full de càlcul
 
-Pots posar les notes, els comentaris i l'anàlisi de l'avaluació en un full de càlcul (Excel o LibreOffice) i pujar-lo després a EMS. Ho trobes al desplegable **Accions** de la sessió d'avaluació, mentre hi pots posar notes:
+Pots posar les notes, els comentaris i l'anàlisi de l'avaluació en un full de càlcul (Excel o LibreOffice) i pujar-lo després a EMS. Ho trobes al desplegable **Accions** de la barra de dalt de la pantalla d'avaluació, per al mòdul que tens a la vista, mentre hi pots posar notes:
 
 ![El desplegable Accions amb Descarregar plantilla i Pujar notes](../../assets/teachers/teachers-12-full-de-calcul-accions.png)
 

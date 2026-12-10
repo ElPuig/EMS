@@ -138,7 +138,7 @@ class EmsGradeEvaluation(models.Model):
             # "readonly" is about the whole screen: the subjects' forms and the students' view.
             "readonly": students_readonly and not any(subjects.mapped("can_edit")),
             "students_readonly": students_readonly, "lines_domain": lines_domain, "editable_states": editable_states,
-            "sessions": [{"id": subject.id, "name": subject.subject_id.display_name}
+            "sessions": [{"id": subject.id, "name": subject.subject_id.display_name, "can_edit": subject.can_edit}
                          for subject in listed.sorted(lambda subject: subject.subject_id.display_name)],
         }
 

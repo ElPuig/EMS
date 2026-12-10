@@ -21974,6 +21974,7 @@ msgstr "No es pot posar un strike amb data futura."
 
 #. module: ems
 #. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 #: code:addons/ems/static/src/xml/backend/list_header_actions.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model_terms:ir.ui.view,arch_db:ems.view_employee_form
@@ -61058,6 +61059,8 @@ msgid "Confirm the import"
 msgstr "Confirmar la importació"
 
 #. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
 msgid "Download template"
 msgstr "Descarregar plantilla"
@@ -61228,7 +61231,9 @@ msgid "Type a number from 0 to 10 (decimals are rounded)."
 msgstr "Escriviu un nombre del 0 al 10 (els decimals s'arrodoneixen)."
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form

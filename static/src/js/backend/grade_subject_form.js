@@ -33,6 +33,8 @@ export class GradeSubjectFormController extends FormController {
         const publish = () => {
             guard.dirty = !!this.model.root && this.model.root.dirty;
             guard.save = () => this.model.root.save();
+            // What a form button does when its dialog closes (the screen's own actions, issue #961).
+            guard.reload = () => this.model.load();
         };
         onMounted(publish);
         onPatched(publish);

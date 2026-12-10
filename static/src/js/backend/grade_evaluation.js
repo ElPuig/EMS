@@ -3,6 +3,8 @@
 import { Chatter } from "@mail/chatter/web_portal/chatter";
 import { Component, onWillStart, useChildSubEnv, useEffect, useState } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
+import { Dropdown } from "@web/core/dropdown/dropdown";
+import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { View } from "@web/views/view";
@@ -18,7 +20,7 @@ import { GradeTutorMatrix } from "./grade_tutor_matrix";
 // remembered in the tab, so that reloading it comes back to them.
 export class GradeEvaluation extends Component {
     static template = "ems.GradeEvaluation";
-    static components = { BoardStepper, Chatter, GradeTutorMatrix, View };
+    static components = { BoardStepper, Chatter, Dropdown, DropdownItem, GradeTutorMatrix, View };
     static props = { "*": true };
 
     setup() {
@@ -110,6 +112,25 @@ export class GradeEvaluation extends Component {
     get isReadonly() {
         const { readonly, students_readonly } = this.state.view;
         return this.state.tab === "students" ? students_readonly : readonly;
+    }
+
+    // Whether the subject on screen offers its actions: only to who can edit its grades.
+    get hasSessionActions() {
+        return this.state.tab === "subjects" && !!this.current?.can_edit;
+    }
+
+    // They work on what is saved: the grid's pending grades and the analysis are written first, and the
+    // form is read again when their dialog closes. The server checks the permission again.
+    async runSessionAction(method) {
+        const { check, save, dirty } = this.leaveGuard;
+        if ((check && (await check()) === false) || (dirty && (await save()) === false)) {
+            return;
+        }
+        // As a form button, so the server completes the action it returns.
+        await this.action.doActionButton({
+            type: "object", name: method, resModel: "ems.grade_subject", resId: this.current.id,
+            onClose: () => this.leaveGuard.reload?.(),
+        });
     }
 
     // The board's steps, once the evaluation has a minute, over the students and the whole group.

@@ -215,7 +215,7 @@ Without it the group does not move to the board (unless the Head of Studies forc
 
 ## Working with a spreadsheet
 
-You can put the grades, the comments and the evaluation analysis in a spreadsheet (Excel or LibreOffice) and upload it to EMS afterwards. You find it in the grade session's **Actions** dropdown, while you can enter grades:
+You can put the grades, the comments and the evaluation analysis in a spreadsheet (Excel or LibreOffice) and upload it to EMS afterwards. You find it in the **Actions** dropdown of the evaluation screen's top bar, for the module on screen, while you can enter grades:
 
 ![The Actions dropdown with Download template and Upload grades](../../assets/teachers/teachers-12-full-de-calcul-accions.png)
 

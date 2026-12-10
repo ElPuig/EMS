@@ -19,10 +19,10 @@
                         No planning found for this group's study and subject, so the subject grade cannot be computed from the ponderations. You can still inform the outcome scores and set the final grade manually.
                     </div>
 
-                    <!-- The evaluation screen's bar already shows the state (issue #973): there only the
-                         actions are left (issue #961), and no header at all for who has none. -->
-                    <header invisible="context.get('ems_in_evaluation') and not can_edit">
-                        <field name="state" widget="statusbar" readonly="1" invisible="context.get('ems_in_evaluation')"/>
+                    <!-- The evaluation screen's bar already shows the state (issue #973) and carries these
+                         same actions (issue #961, grade_evaluation.xml): no header there. -->
+                    <header invisible="context.get('ems_in_evaluation')">
+                        <field name="state" widget="statusbar" readonly="1"/>
                         <div name="ems_actions" string="Actions">
                             <button name="action_download_grade_template" type="object" string="Download template" invisible="not id or not can_edit"/>
                             <button name="action_upload_grades" type="object" string="Upload grades" invisible="not id or not can_edit"/>

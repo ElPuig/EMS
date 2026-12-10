@@ -686,6 +686,7 @@ class TestGradeSubject(TransactionCase):
         view = View.get_evaluation_view(self.group.id, '1')
         self.assertEqual((view['mode'], view['tabs'], view['readonly'], [s['id'] for s in view['sessions']]),
                          ('subjects', False, False, [mine.id]))
+        self.assertTrue(view['sessions'][0]['can_edit'], "The screen offers its actions (issue #961).")
         tutor_user, tutor_employee = self._make_teacher('test_view_tutor', 'Tutor View')
         self.group.tutor_id = tutor_employee
         TutorView = self.env['ems.grade_evaluation'].with_user(tutor_user)

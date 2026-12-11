@@ -442,7 +442,7 @@ class EmsErasmusCall(models.Model):
                               "like to do in your host company? Save it in Google Drive with your school account, "
                               "click Share and, under General access, choose Institut Puig Castellar as Viewer. Copy "
                               "the link and paste it here.")},
-            {'sequence': 3, 'name': _("Official language certificates"), 'requirement': 'optional',
+            {'sequence': 3, 'name': _("Official language certificates"), 'requirement': 'language_declared',
              'single_file': False,
              'description': _("Official certificates of foreign languages, if you have any.")},
             {'sequence': 4, 'name': _("Evidence of fewer opportunities"), 'requirement': 'fewer_opportunities',
@@ -1263,7 +1263,8 @@ class EmsErasmusCallDocument(models.Model):
     requirement = fields.Selection(string="Requirement", required=True, default='required', selection=[
         ('required', "Required"), ('optional', "Optional"), ('minor', "Required for minors"),
         ('curricular', "Required for curricular work placement"), ('short_blended', "Short blended mobilities only"),
-        ('fewer_opportunities', "Required if fewer opportunities are declared")],
+        ('fewer_opportunities', "Required if fewer opportunities are declared"),
+        ('language_declared', "Required if a language level is declared")],
         help="Required for curricular work placement: when the student's stay is a work placement managed in sBID "
              "(the mobility's Placement type); optional for an extracurricular stay or a recent graduate. Short "
              "blended mobilities only: asked for in a KA131-HED stay of 30 days or fewer, and not shown otherwise. "

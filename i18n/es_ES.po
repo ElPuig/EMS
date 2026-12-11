@@ -13433,6 +13433,7 @@ msgstr "El archivo csv está vacío."
 #: code:addons/ems/models/certificates/certificate.py:0
 #: code:addons/ems/models/quality/minute_board_changes.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation__board_readiness__yes
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__first_mobility_ems__yes
 msgid "Yes"
 msgstr "Sí"
 
@@ -26121,6 +26122,7 @@ msgstr "Incidencias"
 #: code:addons/ems/models/certificates/certificate.py:0
 #: code:addons/ems/models/quality/minute_board_changes.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation__board_readiness__no
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__first_mobility_ems__no
 msgid "No"
 msgstr "No"
 
@@ -32183,6 +32185,7 @@ msgstr "B. Entrevista"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__language_level__b1
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__declared_language_level__b1
 msgid "B1"
 msgstr "B1"
 
@@ -32379,11 +32382,8 @@ msgstr "Fluidez e interacción"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility
-msgid ""
-"GM: no previous Erasmus+ mobility. GS: no previous higher-education one."
-msgstr ""
-"GM: ninguna movilidad Erasmus+ anterior. GS: ninguna movilidad de educación "
-"superior anterior."
+msgid "GM: no previous Erasmus+ mobility. GS: no previous higher-education one. Empty: what EMS records say."
+msgstr "GM: ninguna movilidad Erasmus+ anterior. GS: ninguna movilidad de educación superior anterior. Vacío: lo que consta en el EMS."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
@@ -32624,11 +32624,8 @@ msgstr "Primero indica la fecha de la entrevista de %s."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__language_level
-msgid ""
-"The highest official foreign-language certificate the applicant uploaded."
-msgstr ""
-"El certificado oficial de lengua extranjera de nivel más alto que ha "
-"aportado la persona solicitante."
+msgid "The highest official foreign-language certificate the applicant uploaded. Empty: EMS works it out from the declared level once the certificate is valid."
+msgstr "El certificado oficial de lengua extranjera de nivel más alto que ha aportado la persona solicitante. Vacío: lo calcula el EMS con el nivel declarado cuando el certificado es válido."
 
 #. module: ems
 #. odoo-python
@@ -33970,8 +33967,8 @@ msgstr "Plazo de entrevistas/evaluación"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__declared_language_level
-msgid "The highest certificate the staff applicant declares (B2 or higher). It scores criterion 4 unless the Erasmus team records another level after checking the certificate."
-msgstr "El certificado más alto que declara la persona solicitante (B2 o superior). Puntúa el criterio 4, salvo que el equipo Erasmus registre otro nivel después de comprobar el certificado."
+msgid "The highest official certificate the applicant declares. It scores (students: criterion C, once the certificate is valid; staff: criterion 4, from B2) unless the Erasmus team records another level after checking the certificate."
+msgstr "El certificado oficial más alto que declara la persona solicitante. Puntúa (alumnado: criterio C, cuando el certificado es válido; personal: criterio 4, a partir de B2), salvo que el equipo Erasmus registre otro nivel después de comprobar el certificado."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
@@ -61321,3 +61318,48 @@ msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la ev
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
 msgstr "La sesión de la junta no se ha iniciado: hasta entonces la evaluación es de solo lectura. Iníciala desde la pantalla de evaluación."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "B1 2.5 points, B2 5, C1 7.5, C2 10 (criterion C of the call). If you choose a level, attach the certificate: it only counts once the Erasmus team validates it."
+msgstr "B1 2,5 puntos, B2 5, C1 7,5, C2 10 (criterio C de la convocatoria). Si eliges un nivel, adjunta el certificado: solo cuenta cuando el equipo Erasmus lo valida."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__fewer_opportunities_check
+msgid "Empty: EMS works it out (yes once the declared situation's evidence is valid, no when nothing is declared)."
+msgstr "Vacío: lo calcula el EMS (sí cuando la acreditación de la situación declarada es válida, no si no se declara ninguna)."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__first_mobility_ems
+msgid "First mobility in EMS records"
+msgstr "Primera movilidad según el EMS"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Level of your highest official foreign-language certificate"
+msgstr "Nivel de tu certificado oficial de lengua extranjera más alto"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Official language certificate"
+msgstr "Certificado oficial de idiomas"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_document__requirement__language_declared
+msgid "Required if a language level is declared"
+msgstr "Obligatorio si se declara un nivel de idioma"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Required if you choose a level"
+msgstr "Obligatorio si eliges un nivel"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Worked out by EMS"
+msgstr "Calculado por el EMS"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility_ems
+msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then."
+msgstr "Se calcula al cerrar la convocatoria, con las participaciones Erasmus+ que el EMS tiene hasta entonces."

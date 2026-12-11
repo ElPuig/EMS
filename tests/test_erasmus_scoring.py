@@ -548,3 +548,180 @@ class TestErasmusInterview(ErasmusScoringCase):
         application.exclusion_reason = 'Did not attend the interview'
         application.action_exclude()
         self.assertEqual(application.state, 'excluded')
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusAutomaticCriteria(ErasmusScoringCase):
+    """Issue #982: criteria C, D and E from what the applicant declares and the team validates;
+    whatever the team sets by hand prevails."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.certificate.requirement = 'language_declared'
+        cls.evidence.requirement = 'fewer_opportunities'
+
+    def _submitted(self, partner=None, answers=None, files=(), modality=None):
+        """An application of `partner` (the test student by default) with `answers` from the portal,
+        the CV and `files` handed in, every file marked valid and the application admitted."""
+        partner = partner or self.student
+        Application = self.env['ems.erasmus.application']
+        application = Application.create({'call_id': self.call.id, 'partner_id': partner.id,
+                                          'modality_id': modality.id}) if modality \
+            else Application._ems_portal_get_or_create(self.call, partner)
+        application._ems_portal_save(answers or {}, {})
+        for document in (self.cv, *files):
+            upload(application, document)
+        application.action_submit()
+        application.document_ids.filtered('attachment_ids').action_mark_valid()
+        application.action_admit()
+        return application
+
+    def _previous_mobility(self, partner, project, start):
+        """An individual mobility of `partner` in an earlier call of `project`, starting on `start`."""
+        level = self.env.ref('ems.level_cfgs') if project == 'ka131_hed' else self.level
+        call = self.env['ems.erasmus.call'].create({
+            'name': f'Earlier call {project} {start}', 'date_open': fields.Datetime.now() - timedelta(days=400),
+            'date_close': fields.Datetime.now() - timedelta(days=390),
+            'modality_ids': [(0, 0, {'name': 'Earlier', 'level_ids': [(6, 0, level.ids)]})]})
+        application = self.env['ems.erasmus.application'].create({
+            'call_id': call.id, 'partner_id': partner.id, 'modality_id': call.modality_ids.id})
+        return self.env['ems.erasmus.mobility'].create({'application_id': application.id, 'date_start': start})
+
+    def _hed_modality(self):
+        return self.env['ems.erasmus.call.modality'].create({
+            'call_id': self.call.id, 'name': 'TGS', 'level_ids': [(6, 0, self.env.ref('ems.level_cfgs').ids)]})
+
+    def _missing(self, application):
+        """The team fields of C, D and E still keeping the score incomplete."""
+        names = {'language_level': 'C', 'fewer_opportunities_check': 'D', 'first_mobility': 'E'}
+        labels = application.fields_get(list(names), ['string'])
+        missing = application._ems_score_missing()
+        return {criterion for name, criterion in names.items() if labels[name]['string'] in missing}
+
+    # --- D. Fewer opportunities -----------------------------------------------------------------
+
+    def test_validated_evidence_scores_fewer_opportunities(self):
+        application = self._submitted(answers={'fewer_opportunities': True}, files=[self.evidence])
+        self.call.action_close()
+        self.assertEqual(application.score_d, 10.0)
+        self.assertFalse(application.fewer_opportunities_check, "The team's field stays empty")
+        self.assertNotIn('D', self._missing(application))
+
+    def test_evidence_pending_review_leaves_fewer_opportunities_pending(self):
+        application = self._submitted(answers={'fewer_opportunities': True}, files=[self.evidence])
+        application.document_ids.filtered(lambda line: line.call_document_id == self.evidence).review_state = \
+            'pending'
+        self.call.action_close()
+        self.assertEqual(application.score_d, 0.0)
+        self.assertIn('D', self._missing(application))
+
+    def test_nothing_declared_is_zero_and_complete(self):
+        application = self._submitted()
+        self.call.action_close()
+        self.assertEqual(application.score_d, 0.0)
+        self.assertNotIn('D', self._missing(application))
+
+    def test_team_decision_on_fewer_opportunities_prevails(self):
+        application = self._submitted(answers={'fewer_opportunities': True}, files=[self.evidence])
+        undeclared = self._submitted(self.second)
+        self.call.action_close()
+        application.fewer_opportunities_check = 'no'
+        self.assertEqual(application.score_d, 0.0)
+        undeclared.fewer_opportunities_check = 'yes'
+        self.assertEqual(undeclared.score_d, 10.0)
+
+    # --- E. First mobility --------------------------------------------------------------------------
+
+    def test_first_mobility_without_history(self):
+        application = self._submitted()
+        self.assertFalse(application.first_mobility_ems, "Worked out when the call closes")
+        self.call.action_close()
+        self.assertEqual(application.first_mobility_ems, 'yes')
+        self.assertEqual(application.score_e, 5.0)
+        self.assertFalse(application.first_mobility)
+        self.assertNotIn('E', self._missing(application))
+
+    def test_any_earlier_mobility_counts_in_gm(self):
+        self._previous_mobility(self.student, 'ka121_vet', fields.Date.today() - timedelta(days=300))
+        application = self._submitted()
+        self.call.action_close()
+        self.assertEqual(application.first_mobility_ems, 'no')
+        self.assertEqual(application.score_e, 0.0)
+
+    def test_only_higher_education_mobilities_count_in_gs(self):
+        modality = self._hed_modality()
+        self._previous_mobility(self.student, 'ka121_vet', fields.Date.today() - timedelta(days=300))
+        self._previous_mobility(self.second, 'ka131_hed', fields.Date.today() - timedelta(days=300))
+        after_gm = self._submitted(modality=modality)
+        after_gs = self._submitted(self.second, modality=modality)
+        self.call.action_close()
+        self.assertEqual((after_gm.first_mobility_ems, after_gs.first_mobility_ems), ('yes', 'no'))
+
+    def test_a_mobility_starting_after_the_closing_date_does_not_count(self):
+        self._previous_mobility(self.student, 'ka121_vet', fields.Date.today() + timedelta(days=60))
+        application = self._submitted()
+        self.call.action_close()
+        self.assertEqual(application.first_mobility_ems, 'yes')
+
+    def test_team_decision_on_first_mobility_prevails(self):
+        application = self._submitted()
+        self.call.action_close()
+        application.first_mobility = 'no'
+        self.assertEqual(application.score_e, 0.0)
+
+    # --- C. Language certificate ------------------------------------------------------------------
+
+    def test_declared_level_scores_once_the_certificate_is_valid(self):
+        application = self._submitted(answers={'declared_language_level': 'b2'}, files=[self.certificate])
+        self.call.action_close()
+        self.assertEqual(application.score_c, 5.0)
+        self.assertFalse(application.language_level, "The team's field stays empty")
+        self.assertNotIn('C', self._missing(application))
+
+    def test_declared_level_needs_the_certificate_to_submit(self):
+        application = self.env['ems.erasmus.application']._ems_portal_get_or_create(self.call, self.student)
+        application._ems_portal_save({'declared_language_level': 'b1'}, {})
+        upload(application, self.cv)
+        with self.assertRaises(UserError):
+            application.action_submit()
+        upload(application, self.certificate)
+        application.action_submit()
+
+    def test_declared_level_with_the_certificate_pending_is_pending(self):
+        application = self._submitted(answers={'declared_language_level': 'c1'}, files=[self.certificate])
+        application.document_ids.filtered(lambda line: line.call_document_id == self.certificate).review_state = \
+            'needs_change'
+        self.call.action_close()
+        self.assertEqual(application.score_c, 0.0)
+        self.assertIn('C', self._missing(application))
+
+    def test_no_certificate_is_zero_and_complete(self):
+        application = self._submitted(answers={'declared_language_level': 'none'})
+        self.call.action_close()
+        self.assertEqual(application.score_c, 0.0)
+        self.assertNotIn('C', self._missing(application))
+
+    def test_team_correction_of_the_language_level_prevails(self):
+        application = self._submitted(answers={'declared_language_level': 'c2'}, files=[self.certificate])
+        self.call.action_close()
+        application.language_level = 'b1'
+        self.assertEqual(application.score_c, 2.5)
+
+    def test_staff_cannot_declare_b1(self):
+        Application = self.env['ems.erasmus.application']
+        self.assertIn('b1', Application._ems_language_levels('student'))
+        self.assertNotIn('b1', Application._ems_language_levels('staff'))
+        staff = Application.new({'audience': 'staff'})
+        with self.assertRaises(UserError):
+            staff._ems_check_language_level('b1')
+
+    def test_old_calls_without_the_new_requirement_keep_c_pending(self):
+        """Issue #982, D4: a call whose certificate is still optional never scores a declared level
+        by itself, and nothing changes in an application the team already scored by hand."""
+        self.certificate.requirement = 'optional'
+        application = self._submitted(answers={'declared_language_level': 'b2'}, files=[self.certificate])
+        self.call.action_close()
+        self.assertIn('C', self._missing(application))
+        application.write({'fewer_opportunities_check': 'no', 'first_mobility': 'no'})
+        self.assertEqual((application.score_c, application.score_d, application.score_e), (0.0, 0.0, 0.0))

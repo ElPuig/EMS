@@ -329,3 +329,8 @@ header nav.navbar .ems-custom-navbar .nav-link.active {
 .o_ems_erasmus_fewer:has(#fewer_opportunities:not(:checked)) .o_ems_erasmus_fewer_documents {
     display: none;
 }
+
+// Issue #982: the language certificate only once the student chooses a level.
+.o_ems_erasmus_language:has(#declared_language_level option[value="none"]:checked) .o_ems_erasmus_language_documents {
+    display: none;
+}

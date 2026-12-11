@@ -29,19 +29,29 @@ Each criterion shows its points over its maximum (*36 / 40*), and the date is un
 
 A student who joined the centre this year only has this year's modules: their average is the provisional grade of the learning outcomes already graded. If a student has no learning outcome graded at all, the average stays *pending* and the application has no complete score; while pending, **Record average** shows empty. Then enter in **Certificate average** (**Scoring** tab) the average of the academic certificate of their previous studies they bring (article 12 of the call): it counts as criterion A, and EMS records who entered it and when. If EMS later finds an average when it is recomputed, the one in EMS prevails.
 
-## 2. Fill in the criteria checked by the team
+## 2. Check criteria C, D and E
 
-On the **Scoring** tab of each admitted application:
+EMS works out criteria C, D and E from what the student declares and the documents you validate. You only fill in a **Correction** when what EMS works out doesn't hold. On the **Scoring** tab of each admitted application, the **Checked by the Erasmus team** block shows what EMS has and, under each one, its **Correction**:
 
-| Criterion | Field | Points |
+| Criterion | What EMS uses | Points |
 |---|---|---|
-| C. Languages | **Language certificate**: the highest level the student uploaded | B1 2.5, B2 5, C1 7.5, C2 10 |
-| D. Fewer opportunities | **Fewer opportunities accredited** (only the Erasmus team sees it) | 10 or 0 |
-| E. First mobility | **First mobility** | 5 or 0 |
+| C. Languages | **Declared language certificate**: the level the student chose in the form. It counts once you mark the **Official language certificates** document *Valid*. *None* counts 0. | B1 2.5, B2 5, C1 7.5, C2 10 |
+| D. Fewer opportunities | **Declares fewer opportunities** (only the Erasmus team sees it). If the student declares nothing, 0. If they declare it, 10 once you mark the evidence *Valid*. | 10 or 0 |
+| E. First mobility | **First mobility in EMS records**, worked out when the call closes from the student's **Erasmus+ participations in EMS**: in a GM modality any earlier Erasmus+ mobility as a student counts; in a GS modality only an earlier higher-education one (those of GM don't count). | 5 or 0 |
 
-The student is not asked about **First mobility**: you mark it. Under the criteria, the application lists the student's **Erasmus+ participations in EMS**, if any. It only knows the mobilities managed with EMS, from the 2026-2027 call on: for earlier years, check your own records.
+![Criteria C, D and E as EMS works them out, each with its correction](../../assets/erasmus/barem-comprovat-equip.png)
 
-Every criterion starts empty. **An empty criterion is never zero:** the application stays without a complete score and out of the ranking until it is filled in. EMS records who filled in each one and when.
+Fill in a **Correction** only for the exceptions, for example:
+
+- The certificate is of another level than the one declared: choose the right level.
+- The student declared fewer opportunities but the evidence hasn't arrived in time (for example, a grant still being processed): decide **Yes** or **No**.
+- The student took part in an Erasmus+ mobility before EMS: EMS only knows the mobilities managed with it, from the 2026-2027 call on. Choose **No**.
+
+Whatever you fill in always prevails over what EMS works out, and EMS records who filled it in and when. Leave it empty and EMS works it out.
+
+A criterion EMS can't work out yet (a level declared whose certificate isn't valid yet, fewer opportunities declared without valid evidence) stays pending. **A pending criterion is never zero:** the application stays without a complete score and out of the ranking until it is resolved.
+
+> In calls created before version 18.0.0.55.11, the students didn't declare their language level: criterion C stays pending until you fill in its correction.
 
 ## 3. Organise the interviews
 

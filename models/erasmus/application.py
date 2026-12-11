@@ -21,6 +21,8 @@ TEAM = 'ems.group_erasmus,ems.group_academic_admin'
 YES_NO = [('yes', "Yes"), ('no', "No")]
 # Criterion C (art. 12): the highest language certificate.
 LANGUAGE_SCORES = {'none': 0.0, 'b1': 2.5, 'b2': 5.0, 'c1': 7.5, 'c2': 10.0}
+# Issue #982: levels only a student declares (the staff call scores from B2).
+STUDENT_ONLY_LEVELS = ('b1',)
 # Values set by hand that keep who set them and when (<field>_user_id, <field>_date).
 STAMPED_FIELDS = ('language_level', 'fewer_opportunities_check', 'first_mobility', 'last_staff_mobility',
                   'seniority', 'merits_checked', 'grade_average_certificate')
@@ -81,7 +83,7 @@ PARTICIPANT_HEADERS = ('Nombre', 'Apellidos', 'DNI', 'Email', 'Teléfono', 'Dire
 ANSWER_FIELDS = {
     # A student's image consent is their image rights authorisation of the course (res.partner.auth_image,
     # as in the group mobilities): not asked again (the issue-#682 review).
-    'student': ('fewer_opportunities', 'applicant_notes'),
+    'student': ('fewer_opportunities', 'declared_language_level', 'applicant_notes'),
     'staff': ('proposal_a', 'proposal_b', 'declared_never_staff_mobility', 'declared_centre_start_date',
               'centre_projects', 'declared_language_level', 'support_needs', 'image_consent', 'applicant_notes'),
 }
@@ -174,10 +176,12 @@ class EmsErasmusApplication(models.Model):
     declared_seniority = fields.Selection(
         string="Declared seniority", selection=SENIORITY_BANDS, compute='_compute_declared_staff_bands', store=True,
         help="Criterion 5, from the date the applicant declared, at the call's closing date.")
+    # Issue #982: students declare it too, from B1 (criterion C); the staff call starts at B2.
     declared_language_level = fields.Selection(string="Declared language certificate", selection=[
-        ('none', "None"), ('b2', "B2"), ('c1', "C1"), ('c2', "C2")],
-        help="The highest certificate the staff applicant declares (B2 or higher). It scores criterion 4 unless the "
-             "Erasmus team records another level after checking the certificate.")
+        ('none', "None"), ('b1', "B1"), ('b2', "B2"), ('c1', "C1"), ('c2', "C2")],
+        help="The highest official certificate the applicant declares. It scores (students: criterion C, once the "
+             "certificate is valid; staff: criterion 4, from B2) unless the Erasmus team records another level "
+             "after checking the certificate.")
 
     document_ids = fields.One2many(string="Documents", comodel_name='ems.erasmus.application.document',
                                    inverse_name='application_id', domain=[('stage', '=', 'application')])
@@ -219,13 +223,15 @@ class EmsErasmusApplication(models.Model):
                                                      copy=False)
     language_level = fields.Selection(string="Language certificate", tracking=True, copy=False, selection=[
         ('none', "None"), ('b1', "B1"), ('b2', "B2"), ('c1', "C1"), ('c2', "C2")],
-        help="The highest official foreign-language certificate the applicant uploaded.")
+        help="The highest official foreign-language certificate the applicant uploaded. Empty: EMS works it out "
+             "from the declared level once the certificate is valid.")
     language_level_user_id = fields.Many2one(string="Language checked by", comodel_name='res.users',
                                              readonly=True, copy=False)
     language_level_date = fields.Datetime(string="Language checked on", readonly=True, copy=False)
     fewer_opportunities_check = fields.Selection(
         string="Fewer opportunities accredited", selection=YES_NO, tracking=True, copy=False,
-        groups=TEAM)
+        groups=TEAM, help="Empty: EMS works it out (yes once the declared situation's evidence is valid, no when "
+                          "nothing is declared).")
     fewer_opportunities_check_user_id = fields.Many2one(
         string="Fewer opportunities checked by", comodel_name='res.users', readonly=True, copy=False,
         groups=TEAM)
@@ -233,7 +239,15 @@ class EmsErasmusApplication(models.Model):
         string="Fewer opportunities checked on", readonly=True, copy=False,
         groups=TEAM)
     first_mobility = fields.Selection(string="First mobility", selection=YES_NO, tracking=True, copy=False,
-                                      help="GM: no previous Erasmus+ mobility. GS: no previous higher-education one.")
+                                      help="GM: no previous Erasmus+ mobility. GS: no previous higher-education one. "
+                                           "Empty: what EMS records say.")
+    # Issue #982: criterion E from the person's Erasmus+ history (a SQL view, which a stored compute
+    # would never hear of), frozen with A and F when the call closes: art. 12 counts the mobilities
+    # before the closing date.
+    first_mobility_ems = fields.Selection(string="First mobility in EMS records", selection=YES_NO, readonly=True,
+                                          copy=False,
+                                          help="Worked out when the call closes, from the Erasmus+ participations "
+                                               "EMS has until then.")
     first_mobility_user_id = fields.Many2one(string="First mobility checked by", comodel_name='res.users',
                                              readonly=True, copy=False)
     first_mobility_date = fields.Datetime(string="First mobility checked on", readonly=True, copy=False)
@@ -389,7 +403,8 @@ class EmsErasmusApplication(models.Model):
                  'fewer_opportunities_check', 'first_mobility', 'strike_count', 'call_id.min_score', 'audience',
                  'plan_score', 'plan_complete', 'last_staff_mobility', 'seniority', 'merits_checked',
                  'declared_language_level', 'declared_last_staff_mobility', 'declared_seniority',
-                 'merit_ids.kind')
+                 'merit_ids.kind', 'fewer_opportunities', 'first_mobility_ems', 'document_ids.review_state',
+                 'document_ids.call_document_id.requirement')
     def _compute_scores(self):
         """Art. 12: A + B + C + D + E + F, no floor at zero. A pending criterion leaves it incomplete.
         A staff application, criteria 1 to 6 of the staff call instead (`_ems_staff_scores`)."""
@@ -405,13 +420,14 @@ class EmsErasmusApplication(models.Model):
             application.score_a_pending = not (application.scoring_frozen_date and (from_ems or average))
             application.score_a = average * 4
             application.score_b = application.interview_general + application.interview_english
-            application.score_c = LANGUAGE_SCORES.get(application.language_level, 0.0)
-            application.score_d = 10.0 if application.fewer_opportunities_check == 'yes' else 0.0
-            application.score_e = 5.0 if application.first_mobility == 'yes' else 0.0
+            criteria = application._ems_team_criteria()
+            application.score_c = LANGUAGE_SCORES.get(criteria['language_level'], 0.0)
+            application.score_d = 10.0 if criteria['fewer_opportunities_check'] == 'yes' else 0.0
+            application.score_e = 5.0 if criteria['first_mobility'] == 'yes' else 0.0
             application.score_f = -min(3 * application.strike_count, 9)
             application.score_total = sum(application[f'score_{criterion}'] for criterion in 'abcdef')
             application.score_complete = not application.score_a_pending and application.interview_complete and all(
-                application[name] for name in ('language_level', 'fewer_opportunities_check', 'first_mobility'))
+                criteria.values())
             application.is_eligible = application.score_complete and \
                 application.score_total >= application.call_id.min_score
 
@@ -458,11 +474,48 @@ class EmsErasmusApplication(models.Model):
         else:
             missing = ['score_a_pending'] if self.score_a_pending else []
             missing += [] if self.interview_complete else ['interview_complete']
-            missing += [name for name in ('language_level', 'fewer_opportunities_check', 'first_mobility')
-                        if not self[name]]
+            missing += [name for name, value in self._ems_team_criteria().items() if not value]
         missing += ['needs_draw'] if self.needs_draw else []
         labels = self.fields_get(missing, ['string'])
         return [labels[name]['string'] for name in missing]
+
+    def _ems_team_criteria(self):
+        """Issue #982: criteria C, D and E as they count, by the name of the team's field: what the
+        Erasmus team set by hand, else what EMS works out (False while it can't yet)."""
+        self.ensure_one()
+        return {'language_level': self._ems_language_level(),
+                'fewer_opportunities_check': self._ems_fewer_opportunities(),
+                'first_mobility': self.first_mobility or self.first_mobility_ems}
+
+    def _ems_language_level(self):
+        """Criterion C: the team's level; else the declared one, None at once, any other once the
+        certificate asked for it is valid."""
+        declared = self.declared_language_level
+        if self.language_level or declared == 'none':
+            return self.language_level or declared
+        return declared if self._ems_document_valid('language_declared') else False
+
+    def _ems_fewer_opportunities(self):
+        """Criterion D: the team's decision; else no when nothing is declared, yes once the evidence
+        is valid."""
+        if self.fewer_opportunities_check or not self.fewer_opportunities:
+            return self.fewer_opportunities_check or 'no'
+        return 'yes' if self._ems_document_valid('fewer_opportunities') else False
+
+    def _ems_document_valid(self, requirement):
+        """Whether the application's document of `requirement` is valid (the lines already loaded)."""
+        return any(line.review_state == 'valid' for line in self.document_ids
+                   if line.call_document_id.requirement == requirement)
+
+    @api.model
+    def _ems_language_levels(self, audience):
+        """The levels the portal offers `audience`: {key: label}. The staff call starts at B2."""
+        labels = dict(self._fields['declared_language_level']._description_selection(self.env))
+        return {key: label for key, label in labels.items() if audience == 'student' or key not in STUDENT_ONLY_LEVELS}
+
+    def _ems_check_language_level(self, level):
+        if level not in (False, None, *self._ems_language_levels(self.audience)):
+            raise UserError(_("Choose one of the language levels."))
 
     def _ems_staff_last_mobility(self):
         """Criterion 2: the Erasmus team's correction, else what the applicant declared."""
@@ -859,12 +912,33 @@ class EmsErasmusApplication(models.Model):
         selection is based on. The warnings are never recomputed afterwards; the average, only when
         the Erasmus team asks for it (issue #945, `_ems_freeze_grade_average`)."""
         self._ems_freeze_grade_average()
+        self._ems_freeze_first_mobility()
         for application in self.sudo():
             study = application.partner_id.main_group_id.study_id
             strikes = self.env['ems.strike'].sudo().search([
                 ('student_id', '=', application.partner_id.id), ('group_id.study_id', '=', study.id),
                 ('date', '<=', application.call_id.date_close)]) if study else self.env['ems.strike']
             application.write({'strike_ids': [(6, 0, strikes.ids)], 'strike_count': len(strikes)})
+
+    def _ems_freeze_first_mobility(self):
+        """Issue #982, criterion E (art. 12): no earlier Erasmus+ mobility as a student, planned or
+        done, starting before the call closed; for a higher-education modality (GS), no earlier
+        higher-education one (those of GM don't count). One read of the history for every applicant."""
+        applications = self.sudo()
+        utils = self.env['ems.datetime_utils']
+        self.env.flush_all()  # a SQL view over the mobilities: their pending writes first
+        earlier = {}
+        for line in self.env['ems.erasmus.history'].sudo().search_read(
+                [('partner_id', 'in', applications.partner_id.ids), ('role', '=', 'student')],
+                ['partner_id', 'project', 'date_start']):
+            earlier.setdefault(line['partner_id'][0], []).append(line)
+        for application in applications:
+            close = utils.utc_datetime_to_local(application.call_id.date_close.replace(tzinfo=UTC)).date()
+            hed = application.modality_id.project == 'ka131_hed'
+            counted = [line for line in earlier.get(application.partner_id.id, [])
+                       if line['date_start'] and line['date_start'] < close
+                       and (not hed or line['project'] == 'ka131_hed')]
+            application.first_mobility_ems = 'no' if counted else 'yes'
 
     def _ems_freeze_grade_average(self):
         """Copy the record average (A) and its modules as EMS has them now. Returns
@@ -968,9 +1042,7 @@ class EmsErasmusApplication(models.Model):
         document id: url}, the same way, for a document handed in as a link."""
         self.ensure_one()
         answers = {key: value for key, value in answers.items() if key in ANSWER_FIELDS[self.audience]}
-        if answers.get('declared_language_level') not in (
-                False, None, *dict(self._fields['declared_language_level'].selection)):
-            raise UserError(_("Choose one of the language levels."))
+        self._ems_check_language_level(answers.get('declared_language_level'))
         if answers:
             if not self._ems_portal_editable():
                 raise UserError(_("The application can no longer be changed."))
@@ -1355,12 +1427,15 @@ class EmsErasmusApplicationDocument(models.Model):
             line.link_url = current.filtered(lambda attachment: attachment.type == 'url')[-1:].url or False
 
     @api.depends('call_document_id.requirement', 'application_id.is_minor', 'mobility_id.placement_type',
-                 'mobility_id.is_short_blended', 'application_id.fewer_opportunities')
+                 'mobility_id.is_short_blended', 'application_id.fewer_opportunities',
+                 'application_id.declared_language_level')
     def _compute_is_required(self):
         for line in self:
             requirement = line.call_document_id.requirement
             line.is_required = requirement == 'required' or (requirement == 'minor' and line.application_id.is_minor) \
                 or (requirement == 'fewer_opportunities' and line.application_id.fewer_opportunities) \
+                or (requirement == 'language_declared'
+                    and line.application_id.declared_language_level not in (False, 'none')) \
                 or (requirement == 'curricular' and line.mobility_id.placement_type == 'curricular') \
                 or (requirement == 'short_blended' and line.mobility_id.is_short_blended)
 

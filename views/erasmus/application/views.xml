@@ -303,10 +303,16 @@
                                                invisible="grade_average_from_ems" widget="ems_blank_zero_float"
                                                placeholder="Not entered"/>
                                     </group>
+                                    <!-- Issue #982: what the applicant declared or EMS records say, and the team's
+                                         correction only when it doesn't hold (empty: EMS works it out). -->
                                     <group string="Checked by the Erasmus team">
-                                        <field name="language_level" readonly="not can_manage"/>
-                                        <field name="fewer_opportunities_check" readonly="not can_manage"/>
-                                        <field name="first_mobility" readonly="not can_manage"/>
+                                        <field name="declared_language_level"/>
+                                        <field name="language_level" string="Correction" placeholder="Correct, as declared" readonly="not can_manage"
+                                               help="Only when the certificate does not match what the applicant declared: this level counts instead."/>
+                                        <field name="fewer_opportunities"/>
+                                        <field name="fewer_opportunities_check" string="Correction" placeholder="Worked out by EMS" readonly="not can_manage"/>
+                                        <field name="first_mobility_ems"/>
+                                        <field name="first_mobility" string="Correction" placeholder="Worked out by EMS" readonly="not can_manage"/>
                                         <field name="strike_count"/>
                                     </group>
                                 </group>

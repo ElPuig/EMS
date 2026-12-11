@@ -48,6 +48,7 @@ Pestanya **Documents**: una línia per a cada document que demana la convocatòr
 - *Opcional*.
 - *Obligatori per a menors d'edat*: només es demana a l'alumnat menor de 18 anys (per exemple, l'autorització familiar).
 - *Obligatori si es declaren menys oportunitats*: el portal el mostra just a sota de la casella de menys oportunitats, només quan l'alumne la marca, i llavors és obligatori.
+- *Obligatori si es declara un nivell d'idioma*: el portal el mostra just a sota del nivell de llengua que tria l'alumne, només quan en tria un que no sigui *Cap*, i llavors és obligatori. El nivell compta per al criteri C quan marqueu el certificat *Vàlid*. Una convocatòria d'alumnat nova ja porta així els certificats de llengües.
 
 **Es lliura com a**: *Fitxers* (qualsevol), *Només PDF* (el currículum: es rebutgen els altres fitxers) o *Un enllaç* (el vídeo de presentació: l'alumne enganxa l'enllaç de Google Drive en lloc de pujar-lo). Les **Instruccions** i l'**Enllaç de les instruccions** (per exemple, l'editor d'Europass) es mostren a l'alumne amb el document. Una convocatòria d'alumnat nova ja porta el currículum (PDF), el vídeo (enllaç), els certificats de llengües i l'acreditació de menys oportunitats, amb les instruccions. Per sol·licitar no es demana autorització familiar: el justificant de la sol·licitud d'un menor també arriba a la família, i la família accepta la carta de compromís quan s'accepta la plaça, i amb això n'autoritza la participació.
 

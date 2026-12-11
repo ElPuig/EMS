@@ -24,6 +24,32 @@ registry.category("web_tour.tours").add("ems_portal_erasmus_apply", {
             run: "edit Summer",
         },
         {
+            // Issue #982: the certificate is only asked for once a level is chosen.
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language select[name='declared_language_level']",
+            content: "No certificate asked for while the level is None",
+            run() {
+                const documents = document.querySelector(".o_ems_erasmus_language .o_ems_erasmus_language_documents");
+                if (getComputedStyle(documents).display !== "none") {
+                    throw new Error("The language certificate is offered before choosing a level");
+                }
+            },
+        },
+        {
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language select[name='declared_language_level']",
+            content: "Declare a B2 certificate",
+            run: "select b2",
+        },
+        {
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language_documents .o_ems_erasmus_document input[type='file']",
+            content: "Attach the certificate, now asked for",
+            run() {
+                const transfer = new DataTransfer();
+                transfer.items.add(new File(["%PDF-1.4 tour"], "b2.pdf", { type: "application/pdf" }));
+                this.anchor.files = transfer.files;
+                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+            },
+        },
+        {
             trigger: "form.o_ems_erasmus_form .o_ems_erasmus_document.o_ems_erasmus_required input[type='file']",
             content: "Attach the required document",
             run() {

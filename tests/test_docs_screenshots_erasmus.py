@@ -96,6 +96,30 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
                       'puntuacio-sobre-maxim.png', login=self.TECHNICIAN, wait_for=tab, click=[tab],
                       wait_after=['.o_field_widget[name=score_total]'], max_height=320)
 
+    def test_capture_team_checked_criteria(self):
+        """Issue #982: criteria C, D and E as EMS works them out, each with the team's correction."""
+        self.certificate.requirement = 'language_declared'
+        application = self.env['ems.erasmus.application'].create({
+            'call_id': self.call.id, 'partner_id': self.student.id, 'modality_id': self.call.modality_ids.id,
+            'declared_language_level': 'b2', 'fewer_opportunities': True, 'first_mobility_ems': 'yes',
+            'state': 'admitted', 'scoring_frozen_date': fields.Datetime.now()})
+        tab = '.o_notebook a.nav-link[name=scoring]'
+        block = '.o_inner_group:has(.o_field_widget[name=first_mobility_ems])'
+        self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', block,
+                      'barem-comprovat-equip.png', login=self.TECHNICIAN, wait_for=tab, click=[tab],
+                      wait_after=[block])
+
+    def test_capture_portal_language_certificate(self):
+        """Issue #982: the student declares the level of their certificate, which then asks for it."""
+        self.certificate.write({'requirement': 'language_declared', 'name': "Certificats oficials de llengües"})
+        self.student_user.lang = 'ca_ES'
+        card = '.o_ems_erasmus_language'
+        self._capture(f'/my/erasmus/call/{self.call.id}', card, 'portal-certificat-idiomes.png',
+                      login=self.student_user.login, wait_for=card,
+                      run=["const select = document.querySelector('#declared_language_level');"
+                           " select.value = 'b2'; select.dispatchEvent(new Event('change', {bubbles: true}));"],
+                      wait_after=['.o_ems_erasmus_language_documents .o_ems_erasmus_document'])
+
     def test_capture_application_header(self):
         """Issue #784 (3.4, 3.11): what decides an application, on top, and its Application tab."""
         application = self.env['ems.erasmus.application'].create({

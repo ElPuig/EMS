@@ -261,8 +261,10 @@ review and the submit check treat it like a file; the dossier ZIP writes it as a
 `.url`). `help_url` is shown with the instructions (the Europass editor). The requirement
 `fewer_opportunities` makes a line required only when the applicant declares fewer opportunities
 (`is_required`); the portal renders those documents under the fewer opportunities box and hides
-them with CSS until it is ticked (`:has()`, no script). The portal form puts the documents first,
-then fewer opportunities, then the notes; there is no availability question (the dates are in the
+them with CSS until it is ticked (`:has()`, no script). `language_declared` works the same way with
+the declared language level (issue #982): its documents go under the level's drop-down, hidden while
+*None* is chosen. The portal form puts the documents first, then the language level, then fewer
+opportunities, then the notes; there is no availability question (the dates are in the
 rules).
 
 The Head of Studies and the Director read the applications; they write nothing on them.
@@ -511,22 +513,50 @@ Art. 12 of the call: up to 100 points, 50 to be eligible (`ems.erasmus.call.min_
 |---|---|---|---|
 | A | Record average x 4 (max 40) | `grade_average`, `grade_line_ids` | **Computed by EMS at closing**, recomputable until the provisional resolution (below). Typed by hand only from the previous studies' certificate when EMS has no average (`grade_average_certificate`). |
 | B | Interview: general (max 20) + English (max 15) | `interview_general`, `interview_english` | Mean of the submitted interviews (below). |
-| C | Language certificate (B1 2.5, B2 5, C1 7.5, C2 10) | `language_level` | Erasmus team. |
-| D | Fewer opportunities (10 or 0) | `fewer_opportunities_check` | Erasmus team only (confidential). |
-| E | First mobility (5 or 0) | `first_mobility` | Erasmus team. |
+| C | Language certificate (B1 2.5, B2 5, C1 7.5, C2 10) | `declared_language_level`, `language_level` | **Worked out by EMS** from the declared level once the certificate is valid; the team corrects it. |
+| D | Fewer opportunities (10 or 0) | `fewer_opportunities`, `fewer_opportunities_check` | **Worked out by EMS** from the declaration and its evidence; the team corrects it (confidential). |
+| E | First mobility (5 or 0) | `first_mobility_ems`, `first_mobility` | **Worked out by EMS at closing** from the Erasmus+ history; the team corrects it. |
 | F | -3 per conduct warning, max -9 | `strike_ids`, `strike_count` | **Frozen at closing** (below). |
 
-`score_total` = A + B + C + D + E + F, with no floor at zero. Every manual criterion starts empty
-(*pending*) and stores who set it and when (`<field>_user_id`, `<field>_date`, stamped by
-`write()`). **A pending criterion is never zero:** `score_complete` stays false and the
-application is left out of the ranking.
+`score_total` = A + B + C + D + E + F, with no floor at zero. **A pending criterion is never zero:**
+`score_complete` stays false and the application is left out of the ranking.
+
+**C, D and E: EMS proposes, the team corrects the exception (issue #982).** `_ems_team_criteria()`
+returns, by the name of the team's field, what counts: the team's value when it is set (it always
+prevails, and `write()` stamps who set it and when, `<field>_user_id`, `<field>_date`), else what EMS
+works out, else `False` (pending). `_compute_scores`, `score_complete` and `_ems_score_missing` read
+it, never the fields directly.
+
+- **C** (`_ems_language_level`): the student declares in the portal the level of their highest
+  official certificate (`declared_language_level`, shared with the staff call, which offers B2 and up
+  only: `_ems_language_levels(audience)`, `STUDENT_ONLY_LEVELS`). *None* counts 0 at once; any other
+  level counts once the call document with the requirement `language_declared` is *valid*. That
+  requirement makes the certificate required as soon as a level other than *None* is declared
+  (`is_required`), so the application can't be submitted without it; the portal shows the document
+  under the level, hidden with CSS while *None* is chosen. A new students' call brings its
+  certificates with that requirement. A call whose certificate is still *optional* (those before
+  #982) never scores a declared level by itself.
+- **D** (`_ems_fewer_opportunities`): nothing declared is 0 and complete; declared, 10 once the
+  `fewer_opportunities` document is *valid*, pending until then (e.g. a certificate still being
+  processed: the team decides by hand).
+- **E** (`_ems_freeze_first_mobility`, called by `_ems_freeze_scoring_data`): art. 12 E. Any earlier
+  Erasmus+ mobility as a student (individual or group, planned or done) starting before the call's
+  closing date (company-local) means *no*; for a KA131-HED modality (GS) only KA131-HED ones count.
+  It reads `ems.erasmus.history` once for every applicant (`search_read` on their partners,
+  `flush_all()` first since it is a SQL view) and stores `first_mobility_ems`: a stored compute
+  could not depend on a SQL view, and the rule counts mobilities before the closing date anyway.
+  Mobilities before EMS are not in the history: the team corrects them by hand (decided not to add a
+  way to record old participations, 2026-12-11).
+
+On the form, the student's *Checked by the Erasmus team* block shows each declared or worked-out
+value with the team's **Correction** under it, as the staff block does.
 
 ### Frozen at closing
 
 *Close applications* (`ems.erasmus.call.action_close`) freezes, for every application that was
 submitted (states *submitted*, *corrections requested*, *admitted*, *excluded*), the data the
-score is based on (`_ems_freeze_scoring_data`, sets `scoring_frozen_date`). Later changes in
-warnings never change F.
+score is based on (`_ems_freeze_scoring_data`, sets `scoring_frozen_date`): A, E and F. Later
+changes in warnings never change F, nor later changes in the Erasmus+ history E.
 
 **Recomputing A (issue #945).** *Recompute the record average*
 (`ems.erasmus.call.action_recompute_grade_average`, Erasmus team, a closed students' call without a

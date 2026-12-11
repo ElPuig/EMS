@@ -31,7 +31,7 @@
                         <field name="blocked_warning" readonly="1" nolabel="1"/>
                     </div>
                     <footer>
-                        <button name="action_create_sessions" type="object" string="Create sessions" class="btn-primary" context="{'ems_require_board_dates': True}"/>
+                        <button name="action_create_sessions" type="object" string="Create sessions" class="btn-primary"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>
@@ -125,9 +125,9 @@
                         <field name="publish_warning" readonly="1" nolabel="1"/>
                     </div>
                     <footer>
-                        <button name="action_apply_state" type="object" string="Apply" class="btn-primary" context="{'ems_require_board_dates': True}"
+                        <button name="action_apply_state" type="object" string="Apply" class="btn-primary"
                                 invisible="not delete_evaluation and target_state == 'board' and analysis_warning"/>
-                        <button name="action_force_state" type="object" string="Force next step" class="btn-warning" context="{'ems_require_board_dates': True}"
+                        <button name="action_force_state" type="object" string="Force next step" class="btn-warning"
                                 invisible="delete_evaluation or target_state != 'board' or not analysis_warning"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>

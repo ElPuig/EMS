@@ -1,3 +1,4 @@
+from odoo.addons.ems.models.shared.server_flag import SERVER_FLAG
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
@@ -106,7 +107,10 @@ class TestGradeAnalysis(TransactionCase):
     def test_board_needs_it_unless_told_otherwise(self):
         with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
             self._as(self.hos_user).write({'state': 'board'})
-        self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        # A caller sending the flag itself lifts nothing (issue #976).
+        with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
+            self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        self._as(self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         self.assertEqual(self.session.state, 'board')
 
     def test_task_asks_to_send_it_to_the_tutor_in_the_board(self):
@@ -114,20 +118,20 @@ class TestGradeAnalysis(TransactionCase):
         tutor_teaches = {'teacher_id': self.tutor.id, 'group_id': self.group.id, 'subject_id': self.subject.id}
         self.env['ems.teaching'].create(tutor_teaches)
         self.session.invalidate_recordset()
-        self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        self._as(self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         start_board(self.session)
         self.assertEqual(self._send_tasks().user_id, self.teacher_user)
         self.assertEqual(self._tasks().user_id, self.tutor_user, "A tutor who teaches it writes it")
         self._as(self.hos_user).write({'state': 'open'})
         self.assertFalse(self._send_tasks())
         self.assertEqual(self._tasks().user_id, self.teacher_user | self.tutor_user)
-        self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        self._as(self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         self._as(self.tutor_user).write(TEXTS)
         self.assertFalse(self._send_tasks() | self._tasks())
 
     def test_no_task_while_ready_to_publish(self):
         """Nobody asked can write it then; the task comes back with the publication."""
-        self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        self._as(self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         self.session.state = 'ready'
         self.assertFalse(self._send_tasks() | self._tasks())
         self.session.state = 'published'
@@ -147,6 +151,7 @@ class TestGradeAnalysis(TransactionCase):
         self.assertIn('Results analysis', wizard.analysis_warning)
         with self.assertRaises(UserError):
             wizard.action_apply_state()
+        wizard.meeting_ids.start_datetime = '2030-12-20 10:00:00'
         wizard.action_force_state()
         self.assertEqual(self.session.state, 'board')
 
@@ -217,6 +222,12 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         line.invalidate_recordset(['can_edit'])
         self.assertFalse(line.with_user(self.tutor_user).can_edit, "The copy is frozen once sent")
 
+    def _past_the_board(self):
+        """While the board is open the minute is only sent by finishing its session: by hand it is
+        offered once the evaluation has left it, with the minute back in the meeting."""
+        self.session.with_context(ems_skip_analysis_check=True).state = 'ready'
+        self.minute.state = 'meeting'
+
     def _admin(self):
         return create_role_user(self, 'academic_admin', 'analysis_minute_admin', name='Analysis Minute Admin')
 
@@ -224,11 +235,14 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         """Issue #958: the evaluation sends a board's minute; by hand only the administrator, and
         still not without every analysis."""
         self.minute.state = 'meeting'
+        admin = self._minute(self._admin())
+        with self.assertRaisesRegex(UserError, 'finishing its session'):
+            admin.action_submit()
+        self._past_the_board()
         for user in (self.tutor_user, self.hos_user):
             for method in ('action_open_submit_dialog', 'action_submit', 'action_submit_without_analysis'):
                 with self.assertRaisesRegex(UserError, 'advancing the evaluation'):
                     getattr(self._minute(user), method)()
-        admin = self._minute(self._admin())
         for method in ('action_open_submit_dialog', 'action_submit'):
             with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
                 getattr(admin, method)()
@@ -236,7 +250,7 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         admin.action_open_submit_dialog()
 
     def test_the_administrator_can_send_it_anyway(self):
-        self.minute.state = 'meeting'
+        self._past_the_board()
         minute = self._minute(self._admin())
         self.assertTrue(minute.can_force_analysis)
         minute.action_submit_without_analysis()

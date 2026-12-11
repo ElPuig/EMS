@@ -11,5 +11,9 @@
 ## Changing only the room of an evaluation board sends its call again:
 - Giving the same date with another room used to leave the minute and the call unchanged.
 
+## The server refuses what the screens do not offer:
+- A minute's state could be written by calling the server directly, and some guards of the evaluation boards were lifted by a context key any caller can send. The state now only moves through the form's actions, each from the same point as its button, and creating an evaluation from outside the screen asks for the board dates too.
+- Duplicating a minute starts the copy as a draft.
+
 # Related with:
 - Closes #976

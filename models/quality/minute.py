@@ -1232,7 +1232,7 @@ class EmsMinute(models.Model):
         convened = self.attendee_ids | self.absentee_ids
         if not self._ems_thread_subscribe():
             raise UserError(_("There is nobody to open the thread to: none of the people convened has an email address."))
-        self.with_context(ems_leave_sync=True).write({
+        self._ems_state_flow().with_context(ems_leave_sync=True).write({
             'state': 'meeting',
             'start_datetime': fields.Datetime.now(),
             'attendee_ids': [(5, 0, 0)],
@@ -1471,13 +1471,15 @@ class EmsMinute(models.Model):
             if minute.modality == 'email':
                 minute._ems_open_thread()
             else:
-                minute.state = 'meeting'
+                minute._ems_state_flow().state = 'meeting'
 
     def action_back_to_meeting(self):
         for minute in self:
             if minute.state != 'to_approve':
                 raise UserError(_("Only a minute waiting for approval can go back to the meeting."))
-            minute.write({'state': 'meeting', 'submission_date': False, 'submitted_by_id': False})
+            if not self.env.su and minute.type_kind == 'record':
+                raise UserError(_("An evidence record has no meeting to go back to."))
+            minute._ems_state_flow().write({'state': 'meeting', 'submission_date': False, 'submitted_by_id': False})
 
     def action_delete(self):
         """Delete the minute from its own form and go back to the list it was opened from."""
@@ -1491,17 +1493,22 @@ class EmsMinute(models.Model):
             raise UserError(_("Attendance has already been taken at the kiosk: the meeting can no longer go back to being prepared."))
         if any(minute.state == 'meeting' and minute.modality == 'email' for minute in self):
             raise UserError(_("The thread has already been opened to the participants: it can no longer go back to being prepared."))
+        if not self.env.su and any(minute.state == 'to_approve' and minute.type_kind != 'record' for minute in self):
+            raise UserError(_("A meeting's minute goes back to the meeting, not to draft."))
         result = super().action_back_to_draft()
         self.write({'submission_date': False, 'submitted_by_id': False})
         return result
 
     def action_submit(self):
+        # The server's own flows (su) also send a board's minute whose session was never started.
+        if not self.env.su and any(minute.type_kind != 'record' and minute.state != 'meeting' for minute in self):
+            raise UserError(_("Only a meeting being held can be sent for approval."))
         self._ems_check_team()
         self._ems_sync_attendance()
         held = self.filtered(lambda minute: minute.state == 'meeting')
         for minute in held:
             minute._ems_compose_development()
-            minute.state = 'to_approve'
+            minute._ems_state_flow().state = 'to_approve'
         result = super(EmsMinute, self - held).action_submit()
         self.write({'submission_date': fields.Date.context_today(self), 'submitted_by_id': self.env.uid})
         return result
@@ -1537,6 +1544,8 @@ class EmsMinute(models.Model):
             if not minute._ems_user_may_approve():
                 raise UserError(_("Only %s can approve this minute.",
                                   minute.approver_employee_id.name or minute.approver_role_id.name or _("the person who approves it")))
+            if not self.env.su and minute.state in ('draft', 'meeting'):
+                raise UserError(_("Only a minute waiting for approval can be approved."))
             # Who actually approves it, when that is somebody other than the person it was meant for.
             if employee:
                 minute.approver_employee_id = employee

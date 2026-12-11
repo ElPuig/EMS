@@ -9,6 +9,7 @@ from odoo.exceptions import UserError
 
 from ..grades.grade_analysis import SKIP_ANALYSIS
 from ..grades.grade_subject import STATE_ORDER, grade_state_selection
+from ..shared.server_flag import SERVER_FLAG, server_flag
 # The evaluation states in which the board has not finished yet.
 BOARD_OPEN_STATES = ("open", "board")
 PUBLISHED_STATES = ("published", "final")
@@ -88,8 +89,8 @@ class EmsMinute(models.Model):
         if self.state == "draft":
             if self._ems_board_unfilled():
                 raise UserError(_("The evaluation has not reached the board yet."))
-            self.with_context(ems_board_flow=True).start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
-        self.with_context(ems_board_flow=True).action_start_meeting()
+            self.with_context(ems_board_flow=SERVER_FLAG).start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
+        self.with_context(ems_board_flow=SERVER_FLAG).action_start_meeting()
         return True
 
     def action_board_finish_session(self, force=False):
@@ -125,7 +126,7 @@ class EmsMinute(models.Model):
         if self.start_datetime and not self.space_id:
             hours = (fields.Datetime.now() - self.start_datetime).total_seconds() / 3600
             self.duration = max(round(hours * 60), 1) / 60
-        sessions.with_context(**{SKIP_ANALYSIS: True}).write({"state": "ready"})
+        sessions.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).write({"state": "ready"})
         return True
 
     def action_board_open_group_step(self):
@@ -148,7 +149,7 @@ class EmsMinute(models.Model):
         for minute in self.sudo():
             if minute.presence_id.state == "open":
                 minute.presence_id.action_close()
-            minute.with_context(**{SKIP_ANALYSIS: True}).action_submit()
+            minute.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).action_submit()
             minute.with_delay(description=_("Send the draft of the board minute"))._ems_board_send_draft()
 
     def _ems_board_send_draft(self):
@@ -186,7 +187,7 @@ class EmsMinute(models.Model):
 
     def _ems_check_board_flow(self):
         """Refuses doing by hand what the evaluation does (the board's own steps and jobs pass)."""
-        if not self.env.su and not self.env.context.get("ems_board_flow") and any(self.mapped("board_flow_locked")):
+        if not self.env.su and not server_flag(self.env, "ems_board_flow") and any(self.mapped("board_flow_locked")):
             raise UserError(_("This is done by advancing the evaluation: only the administrator can do it by hand."))
 
     def action_send_call(self):
@@ -211,7 +212,13 @@ class EmsMinute(models.Model):
 
     def action_submit(self):
         self._ems_check_board_flow()
+        self._ems_check_board_over()
         return super().action_submit()
+
+    def _ems_check_board_over(self):
+        # As the form: while the board is open the minute is sent by finishing its session.
+        if not self.env.su and any(minute.board_sessions_state in ("open", "board") for minute in self):
+            raise UserError(_("While the board is open the minute is sent by finishing its session."))
 
     def action_send_draft(self):
         self._ems_check_board_flow()
@@ -223,7 +230,7 @@ class EmsMinute(models.Model):
 
     def write(self, vals):
         # The date and the room are part of the call: only "Modify evaluation", which sends it again.
-        if ({"start_datetime", "space_id"} & set(vals) and not self.env.su and not self.env.context.get("ems_board_flow")
+        if ({"start_datetime", "space_id"} & set(vals) and not self.env.su and not server_flag(self.env, "ems_board_flow")
                 and any(self.mapped("board_flow_locked"))):
             raise UserError(_("The date and the room of an evaluation board are changed from \"Modify evaluation\"."))
         return super().write(vals)

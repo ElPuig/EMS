@@ -38,7 +38,7 @@ class TestMinuteBoardSchedule(TransactionCase):
 
     def _create(self, **line_vals):
         line_vals.setdefault('start_datetime', self.when)
-        self._wizard(**line_vals).with_context(ems_require_board_dates=True, queue_job__no_delay=True).action_create_sessions()
+        self._wizard(**line_vals).with_context(queue_job__no_delay=True).action_create_sessions()
         self.sessions = self.env['ems.grade_subject'].search([('group_id', '=', self.group.id), ('round', '=', '2')])
         return self.Minute.search([('group_id', '=', self.group.id), ('grade_round', '=', '2')])
 
@@ -47,7 +47,7 @@ class TestMinuteBoardSchedule(TransactionCase):
             {'mode': 'group', 'group_ids': [Command.set(self.group.ids)], **vals})
 
     def _apply(self, wizard):
-        return wizard.with_context(ems_require_board_dates=True, queue_job__no_delay=True).action_apply_state()
+        return wizard.with_context(queue_job__no_delay=True).action_apply_state()
 
     def _to_board(self):
         write_grade_analysis(self.sessions)
@@ -59,7 +59,7 @@ class TestMinuteBoardSchedule(TransactionCase):
 
     def test_the_date_is_asked_for_every_group_created(self):
         with self.assertRaisesRegex(UserError, 'date and time'):
-            self._wizard().with_context(ems_require_board_dates=True).action_create_sessions()
+            self._wizard().action_create_sessions()
 
     def test_creating_schedules_the_board_and_calls_the_team(self):
         minute = self._create(space_id=self.room.id)

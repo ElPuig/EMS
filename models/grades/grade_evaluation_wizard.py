@@ -2,6 +2,7 @@
 
 from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError
+from ..shared.server_flag import SERVER_FLAG
 from .grade_analysis import SKIP_ANALYSIS
 from .grade_evaluation import DEFER_SYNC
 from .grade_subject import SECOND_SITTING, STATE_ORDER, grade_round_selection, grade_state_selection
@@ -38,9 +39,10 @@ class EmsGradeScopeMixin(models.AbstractModel):
         studies = self._target_studies()
         return [("group_id.study_id", "in", studies.ids)] if studies else []
 
-    def _ems_check_board_dates(self, lines):
-        """Asked of whoever applies from the screen: a row of the list left untouched is not validated."""
-        if self.env.context.get("ems_require_board_dates") and lines.filtered(lambda line: not line.start_datetime):
+    def _ems_check_board_dates(self, group_ids, lines):
+        """Every group among these needs its line dated: the screen's required column does not see a row
+        left untouched, nor one removed by a call from outside it. The server's own code (su) is exempt."""
+        if not self.env.su and set(group_ids) - {line.group_id.id for line in lines if line.start_datetime}:
             raise UserError(_("Set the date and time of each group's evaluation board."))
 
     def _ems_notify_and_reload(self, message, kind="success"):
@@ -161,7 +163,7 @@ class EmsGradeEvaluationWizard(models.TransientModel):
         lines = self.line_ids.filtered(lambda line: line.action != SKIP)
         if self.line_ids and not lines:
             raise UserError(_("Every group is marked as not to be created."))
-        self._ems_check_board_dates(lines)
+        self._ems_check_board_dates(lines.group_id.ids, lines)
 
         # sudo: the Head of Studies manages the sessions but has no rights on the grade lines
         # fill_students() creates (checked just above).
@@ -449,7 +451,7 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
 
     def action_force_state(self):
         """"Force next step" (issue #951): to the board although some analyses are missing."""
-        return self.with_context(**{SKIP_ANALYSIS: True}).action_apply_state()
+        return self.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).action_apply_state()
 
     def action_apply_state(self):
         self.ensure_one()
@@ -464,7 +466,8 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
             return self._ems_delete_evaluation(sessions)
 
         if self.target_state == "board":
-            self._ems_check_board_dates(self.meeting_ids)
+            undated = [group.id for group, dated in self._ems_boards_to_schedule().items() if not dated]
+            self._ems_check_board_dates(undated, self.meeting_ids)
 
         settings = {}
         if self.provisional != KEEP:

@@ -61342,3 +61342,39 @@ msgstr ""
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The date and the room of an evaluation board are changed from \"Modify evaluation\"."
 msgstr "La data i l'aula d'una junta d'avaluació es canvien des de \"Modificar l'avaluació\"."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/signed_record.py:0
+msgid "The state is changed with the buttons of the form."
+msgstr "L'estat es canvia amb els botons del formulari."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "An evidence record has no meeting to go back to."
+msgstr "Un registre d'evidència no té cap reunió on tornar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "A meeting's minute goes back to the meeting, not to draft."
+msgstr "L'acta d'una reunió torna a la reunió, no a l'esborrany."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Only a meeting being held can be sent for approval."
+msgstr "Només es pot enviar a aprovar una reunió que s'està fent."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Only a minute waiting for approval can be approved."
+msgstr "Només es pot aprovar una acta que està per aprovar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "While the board is open the minute is sent by finishing its session."
+msgstr "Mentre la junta està oberta, l'acta s'envia en finalitzar la sessió."

@@ -61381,3 +61381,39 @@ msgstr ""
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The date and the room of an evaluation board are changed from \"Modify evaluation\"."
 msgstr "La fecha y el aula de una junta de evaluación se cambian desde \"Modificar la evaluación\"."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/signed_record.py:0
+msgid "The state is changed with the buttons of the form."
+msgstr "El estado se cambia con los botones del formulario."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "An evidence record has no meeting to go back to."
+msgstr "Un registro de evidencia no tiene ninguna reunión a la que volver."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "A meeting's minute goes back to the meeting, not to draft."
+msgstr "El acta de una reunión vuelve a la reunión, no al borrador."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Only a meeting being held can be sent for approval."
+msgstr "Solo se puede enviar a aprobar una reunión que se está celebrando."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Only a minute waiting for approval can be approved."
+msgstr "Solo se puede aprobar un acta que está por aprobar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "While the board is open the minute is sent by finishing its session."
+msgstr "Mientras la junta está abierta, el acta se envía al finalizar la sesión."

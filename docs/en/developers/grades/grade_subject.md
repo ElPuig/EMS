@@ -464,3 +464,14 @@ the real enrollments: 274 sessions, 4,282 subject lines, 23,802 outcome lines; `
 | Publish the round | 379 ms | 48 |
 | Announcement job (870 emails queued, in the background) | 11.8 s | 2,827 |
 | Student portal grades page data | 31 ms | 19 |
+
+With each board dated at creation (issue #976), measured on the dev database for its 33 groups
+(`odoo shell`, 2026-12-11, cold, rolled back):
+
+| Action | Time | Queries |
+|---|---|---|
+| Create the round, without / with the 33 scheduled boards | 13.2 s / 14.9 s | 9,070 / 10,287 |
+| Move to the board, filling the scheduled minutes | 5.3 s | 4,064 |
+| Move to the board, creating the minutes (round with none) | 5.5 s | 5,106 |
+| Open "Modify evaluation" for every level | 30 ms | 19 |
+| Delete the round, cancelling 33 calls | 2.5 s | 440 |

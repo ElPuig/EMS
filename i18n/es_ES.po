@@ -31636,15 +31636,6 @@ msgstr ""
 "Erasmus+: tienes que subsanar tu solicitud - {{ object.call_id.name }}"
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
-msgid "Every required document of %s must be valid to admit the application."
-msgstr ""
-"Para admitir la solicitud, todos los documentos obligatorios de %s deben ser"
-" válidos."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Exclude"
 msgstr "Excluir"
@@ -61411,3 +61402,25 @@ msgstr "Solo se puede aprobar un acta que está por aprobar."
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "While the board is open the minute is sent by finishing its session."
 msgstr "Mientras la junta está abierta, el acta se envía al finalizar la sesión."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "The application of %(name)s cannot be admitted yet: %(documents)s."
+msgstr "La solicitud de %(name)s aún no se puede admitir: %(documents)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "If the evidence of fewer opportunities does not arrive in time, decide \"%s\" on the application."
+msgstr "Si la acreditación de menos oportunidades no llega a tiempo, decide «%s» en la solicitud."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "This document was sent back to correct. Mark it as valid?"
+msgstr "Este documento se devolvió para corregirlo. ¿Quieres marcarlo como válido?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+msgid "Submitted"
+msgstr "Presentadas"

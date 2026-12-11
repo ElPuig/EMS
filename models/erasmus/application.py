@@ -26,6 +26,8 @@ STAMPED_FIELDS = ('language_level', 'fewer_opportunities_check', 'first_mobility
                   'seniority', 'merits_checked', 'grade_average_certificate')
 # Application states whose data is frozen when the call closes.
 SUBMITTED_STATES = ('submitted', 'subsanation', 'admitted', 'excluded')
+# Never handed in: a draft, or one still a draft when the call closed.
+NOT_APPLIED = ('draft', 'not_submitted')
 # Application states that compete in the ranking (issue #685): admitted, and the results after it.
 RANKED_STATES = ('admitted', 'selected', 'reserve', 'not_selected', 'accepted', 'renounced')
 # The steps the status bar shows for each state (ems_statusbar_path widget, as on a detected absence):
@@ -617,9 +619,20 @@ class EmsErasmusApplication(models.Model):
         if not self._ems_still_eligible():
             return _("%s no longer meets the call's requirements: not a student of one of its levels (a teacher of "
                      "one of its levels or of the Direction, in a staff call).", self.partner_id.name)
-        if self.document_ids.filtered(lambda line: line.is_required and line.review_state != 'valid'):
-            return _("Every required document of %s must be valid to admit the application.", self.partner_id.name)
-        return ''
+        # Issue #978: the evidence of fewer opportunities stops admitting it until it is valid or the
+        # team decides the criterion (e.g. a grant still being processed): No scores D = 0, Yes 10.
+        pending = self.document_ids.filtered(lambda line: line.is_required and line.review_state != 'valid' and not (
+            line.call_document_id.requirement == 'fewer_opportunities' and self.fewer_opportunities_check))
+        if not pending:
+            return ''
+        states = dict(pending._fields['file_state']._description_selection(self.env))
+        reason = self.env['ems.base'].ems_elide(_(
+            "The application of %(name)s cannot be admitted yet: %(documents)s.", name=self.partner_id.name,
+            documents="; ".join(f"{line.name}: {states[line.file_state].lower()}" for line in pending)))
+        if 'fewer_opportunities' in pending.call_document_id.mapped('requirement'):
+            reason += " " + _("If the evidence of fewer opportunities does not arrive in time, decide \"%s\" on the "
+                              "application.", self._fields['fewer_opportunities_check']._description_string(self.env))
+        return reason
 
     def _ems_still_eligible(self):
         """Whether the applicant still meets the call's requirements (students' art. 5, staff's
@@ -735,9 +748,10 @@ class EmsErasmusApplication(models.Model):
 
     @api.depends('state', 'document_ids.review_state', 'document_ids.attachment_ids')
     def _compute_documents_to_review(self):
-        """A draft is not the team's to review yet (the 2026-11-04 usage test)."""
+        """A draft is not the team's to review yet (the 2026-11-04 usage test), nor one never
+        submitted (issue #978)."""
         for application in self:
-            application.documents_to_review = application.state != 'draft' and len(application.document_ids.filtered(
+            application.documents_to_review = application.state not in NOT_APPLIED and len(application.document_ids.filtered(
                 lambda line: line.stage == 'application' and line.file_state == 'to_review'))
 
     def _ems_ranking_result(self):

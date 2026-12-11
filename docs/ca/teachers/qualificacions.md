@@ -262,8 +262,8 @@ Cada avaluació (un grup i una convocatòria) té un **estat** que determina qui
 
 | Estat | Qui pot editar |
 |-------|----------------|
-| **Oberta** | Només el professorat de la matèria introdueix i modifica notes. El tutor les consulta totes, però només edita les de les matèries que imparteix. |
-| **Junta d'avaluació** | Només el **tutor** (i l'administració) pot editar, el tutor a partir que inicia la sessió de la junta; el professorat veu la vista per alumnes, només de lectura. |
+| **Oberta** | El professorat de la matèria introdueix i modifica notes (el cap d'estudis també les pot corregir). El tutor les consulta totes, però només edita les de les matèries que imparteix. |
+| **Junta d'avaluació** | Editen el **tutor**, a partir que inicia la sessió de la junta, el cap d'estudis i l'administració; el professorat veu la vista per alumnes, només de lectura. |
 | **A punt per publicar** | Ni el professorat ni el tutor poden canviar res (notes, comentaris o anàlisi); només el cap d'estudis, la direcció i l'administració corregeixen notes. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot editar l'**administració**. |
 | **Finalitzada** | Només l'**administració**. |

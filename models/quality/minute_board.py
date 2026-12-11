@@ -379,7 +379,8 @@ class EmsMinute(models.Model):
     board_content_locked = fields.Boolean(
         string="Board not started", compute="_compute_board_content_locked",
         help="An evaluation board's session has not been started: its minute and its evaluation are read only. "
-             "The call can still be prepared, and the administrator is never stopped.")
+             "The call can still be prepared, the Head of Studies can still correct grades, and the administrator "
+             "is never stopped.")
 
     @api.depends("state", "grade_round", "course_id")
     @api.depends_context("uid")

@@ -61307,8 +61307,8 @@ msgstr "Junta no iniciada"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute__board_content_locked
-msgid "An evaluation board's session has not been started: its minute and its evaluation are read only. The call can still be prepared, and the administrator is never stopped."
-msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la evaluación son de solo lectura. La convocatoria se puede preparar, y el administrador nunca queda bloqueado."
+msgid "An evaluation board's session has not been started: its minute and its evaluation are read only. The call can still be prepared, the Head of Studies can still correct grades, and the administrator is never stopped."
+msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la evaluación son de solo lectura. La convocatoria se puede preparar, el jefe de estudios puede seguir corrigiendo notas y el administrador nunca queda bloqueado."
 
 #. module: ems
 #. odoo-python

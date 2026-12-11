@@ -86,7 +86,7 @@ La graella funciona com un full de càlcul, igual que la vista de professors:
 
 A la imatge, **(1)** mostra una cel·la seleccionada per editar.
 
-> **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació** i s'ha iniciat la sessió (vegeu [Els passos de la junta](#els-passos-de-la-junta)), **només el tutor** pot modificar les notes (també ho poden fer, si el tutor falta, els seus caps: vegeu [Si el tutor falta](#si-el-tutor-falta), i l'administració); el professorat només consulta. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
+> **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació** i s'ha iniciat la sessió (vegeu [Els passos de la junta](#els-passos-de-la-junta)), **només el tutor** pot modificar les notes (també ho poden fer, si el tutor falta, els seus caps: vegeu [Si el tutor falta](#si-el-tutor-falta), i l'administració); el professorat només consulta. El cap d'estudis i el cap d'estudis adjunt poden corregir notes en qualsevol moment abans de publicar-les. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
 
 En acabar la junta, **Finalitza la sessió** (vegeu [Els passos de la junta](#els-passos-de-la-junta)) passa l'avaluació a **A punt per publicar**: a partir d'aquí ja no pots canviar notes, comentaris ni el comentari per a les famílies. Si cal una correcció, demana-la al cap d'estudis.
 

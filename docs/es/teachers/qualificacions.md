@@ -262,8 +262,8 @@ Cada evaluación (un grupo y una convocatoria) tiene un **estado** que determina
 
 | Estado | Quién puede editar |
 |--------|--------------------|
-| **Abierta** | Solo el profesorado de la materia introduce y modifica notas. El tutor las consulta todas, pero solo edita las de las materias que imparte. |
-| **Junta de evaluación** | Solo el **tutor** (y la administración) puede editar, el tutor a partir de que inicia la sesión de la junta; el profesorado ve la vista por alumnos, solo lectura. |
+| **Abierta** | El profesorado de la materia introduce y modifica notas (el jefe de estudios también puede corregirlas). El tutor las consulta todas, pero solo edita las de las materias que imparte. |
+| **Junta de evaluación** | Editan el **tutor**, a partir de que inicia la sesión de la junta, el jefe de estudios y la administración; el profesorado ve la vista por alumnos, solo lectura. |
 | **Lista para publicar** | Ni el profesorado ni el tutor pueden cambiar nada (notas, comentarios o análisis); solo el jefe de estudios, la dirección y la administración corrigen notas. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede editar la **administración**. |
 | **Finalizada** | Solo la **administración**. |

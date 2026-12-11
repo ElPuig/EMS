@@ -368,21 +368,6 @@ class TestErasmusApplication(TransactionCase):
             self._line(application, self.certificate).review_state = 'valid'
         self.assertEqual(self._line(application, self.authorization).file_state, 'not_applicable')
 
-    def test_corrections_need_a_deadline_still_to_come(self):
-        """The 2026-11-04 usage test: without one the email gave no date and the corrections never
-        closed."""
-        application = self._apply()
-        upload(application, self.cv)
-        application.action_submit()
-        self._line(application, self.cv).action_mark_needs_change()
-        for deadline in (False, fields.Datetime.now() - timedelta(hours=1)):
-            self.call.subsanation_deadline = deadline
-            with self.assertRaises(UserError):
-                application.action_request_subsanation()
-        self.call.subsanation_deadline = fields.Datetime.now() + timedelta(days=5)
-        application.action_request_subsanation()
-        self.assertIn(self.call._ems_local_deadline(), self._mails(application).sorted('id')[-1:].body_html)
-
     def test_a_draft_has_no_documents_for_the_team_to_review(self):
         application = self._apply()
         upload(application, self.cv)
@@ -421,17 +406,19 @@ class TestErasmusApplication(TransactionCase):
         application = self._apply()
         upload(application, self.cv)
         application.action_submit()
+        # Issue #979: the corrections are asked for after closing.
+        self.call.action_close()
         with self.assertRaises(UserError):
             application.action_request_subsanation()
         line = self._line(application, self.cv)
         line.write({'review_comment': 'The photo is missing'})
         line.action_mark_needs_change()
-        self.call.subsanation_deadline = fields.Datetime.now() + timedelta(days=10)
         application.action_request_subsanation()
         self.assertEqual(application.state, 'subsanation')
-        self.assertIn('The photo is missing', self._mails(application)[0].body_html)
+        mail = self._mails(application).sorted('id')[-1:]
+        self.assertIn('The photo is missing', mail.body_html)
+        self.assertIn(self.call._ems_local_deadline(), mail.body_html, "With the call's deadline.")
         # After the closing date the applicant can still upload what was asked for...
-        self.call.action_close()
         with self.assertRaises(UserError):
             application._ems_portal_save({'applicant_notes': 'Changed'}, {})
         upload(application, self.cv, name='fixed.pdf')
@@ -444,7 +431,7 @@ class TestErasmusApplication(TransactionCase):
         upload(application, self.cv)
         application.action_submit()
         self._line(application, self.cv).action_mark_needs_change()
-        self.call.subsanation_deadline = fields.Datetime.now() + timedelta(days=10)
+        self.call.action_close()
         application.action_request_subsanation()
         self.call.subsanation_deadline = fields.Datetime.now() - timedelta(hours=1)
         with self.assertRaises(UserError):
@@ -582,7 +569,7 @@ class TestErasmusApplication(TransactionCase):
         upload(application, self.cv)
         application.action_submit()
         self._line(application, self.cv).action_mark_needs_change()
-        self.call.subsanation_deadline = fields.Datetime.now() + timedelta(days=10)
+        self.call.action_close()
         application.action_request_subsanation()
         self.assertFalse(application.activity_ids)
         upload(application, self.cv)

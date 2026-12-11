@@ -290,6 +290,8 @@ class EmsErasmusApplication(models.Model):
         help="What the ranking gives today: selected within the places of the modality (of the call, for staff), "
              "reserve after them, not selected below the minimum score.")
     documents_to_review = fields.Integer(string="Documents to review", compute='_compute_documents_to_review')
+    can_request_subsanation = fields.Boolean(string="Corrections can be requested",
+                                             compute='_compute_can_request_subsanation')
     scores_hidden = fields.Boolean(string="Scores hidden", compute='_compute_scores_hidden',
                                    help="Outside the Erasmus team, a staff application's points are hidden until the "
                                         "panel has rated every plan of the call.")
@@ -593,20 +595,51 @@ class EmsErasmusApplication(models.Model):
 
     def action_request_subsanation(self):
         """Ask the applicant to correct or complete the documents marked as needing changes or
-        missing, and email them the list and the deadline."""
+        missing, and email them the list and the deadline: the call's, the same for everybody
+        (issue #979, `_ems_subsanation_deadline`)."""
         self._ems_check_manager()
         for application in self:
-            application._ems_check_state(('submitted',))
-            # The 2026-11-04 usage test: without a deadline the email gave none and the corrections
-            # never closed.
-            deadline = application.call_id.subsanation_deadline
-            if not deadline or deadline <= application.call_id._ems_now():
-                raise UserError(_("Set a corrections deadline in the future on the call first: the email tells the "
-                                  "applicant until when they can correct the documents."))
-            to_correct = application._ems_documents_to_correct()
-            if not to_correct:
-                raise UserError(_("Mark which documents need changes before asking for corrections."))
-            to_correct.sudo().correction_requested = True
+            blocker = application._ems_subsanation_blocker()
+            if blocker:
+                raise UserError(blocker)
+        self._ems_request_subsanation()
+
+    def action_request_subsanation_bulk(self):
+        """The list's "Request corrections" (issue #979): it asks those that can and says why not
+        the rest, like the list's "Admit"."""
+        self._ems_check_manager()
+        blockers = {application: application._ems_subsanation_blocker() for application in self}
+        ready = self.filtered(lambda application: not blockers[application])
+        if ready:
+            ready._ems_request_subsanation()
+        not_requested = [blocker for blocker in blockers.values() if blocker]
+        messages = [_("Corrections requested: %s.", len(ready))]
+        if ready:
+            messages.append(_("Deadline: %s.", ", ".join(ready.call_id.mapped(lambda call: call._ems_local_deadline()))))
+        if not_requested:
+            messages += [_("Not requested:"), *not_requested]
+        return self._ems_notification(" ".join(messages), 'warning' if not_requested else 'success')
+
+    def _ems_subsanation_blocker(self):
+        """Why the corrections of this application cannot be asked for now, or an empty string."""
+        self.ensure_one()
+        name = self.partner_id.name
+        if self.state != 'submitted':
+            return _("The application of %s is not pending review.", name)
+        if self.call_id.state != 'closed' or self.call_id.has_admission_list:
+            # Issue #979: while the call is open the applicant corrects from the portal.
+            return _("The corrections of %s are asked for once the call is closed and before the admission list "
+                     "is published.", name)
+        if not self._ems_documents_to_correct():
+            return _("%s has no document marked as needing changes or missing.", name)
+        return ''
+
+    def _ems_request_subsanation(self):
+        """Ask these applications (already checked) for their corrections."""
+        for call in self.call_id:
+            call._ems_subsanation_deadline()
+        for application in self:
+            application._ems_documents_to_correct().sudo().correction_requested = True
         self._ems_activities_done()
         self._ems_set_state('subsanation')
         self._ems_send('ems.email_template_erasmus_application_subsanation')
@@ -642,7 +675,7 @@ class EmsErasmusApplication(models.Model):
             if blocker:
                 raise UserError(blocker)
         warning = self._ems_admit()
-        return self._ems_admit_notification(warning, 'warning') if warning else None
+        return self._ems_notification(warning, 'warning') if warning else None
 
     def action_admit_bulk(self):
         """The list's "Admit" (adriamt, 2026-12-10: a whole call admitted one by one): it admits
@@ -659,7 +692,7 @@ class EmsErasmusApplication(models.Model):
             messages += [_("Not admitted:"), *not_admitted]
         if self - to_review:
             messages.append(_("Not pending review, left as they were: %s.", len(self - to_review)))
-        return self._ems_admit_notification(" ".join(filter(None, messages)),
+        return self._ems_notification(" ".join(filter(None, messages)),
                                             'warning' if warning or not_admitted else 'success')
 
     def _ems_admit(self):
@@ -679,7 +712,7 @@ class EmsErasmusApplication(models.Model):
             application.chatter(message)
         return message
 
-    def _ems_admit_notification(self, message, level):
+    def _ems_notification(self, message, level):
         return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
             'type': level, 'sticky': level != 'success', 'message': message,
             'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}}}
@@ -739,6 +772,14 @@ class EmsErasmusApplication(models.Model):
         for application in self:
             application.documents_to_review = application.state != 'draft' and len(application.document_ids.filtered(
                 lambda line: line.stage == 'application' and line.file_state == 'to_review'))
+
+    @api.depends('state', 'call_id.state', 'call_id.has_admission_list')
+    def _compute_can_request_subsanation(self):
+        """Issue #979: only after closing, before the admission list (while open the applicant
+        corrects from the portal)."""
+        for application in self:
+            application.can_request_subsanation = application.state == 'submitted' and \
+                application.call_id.state == 'closed' and not application.call_id.has_admission_list
 
     def _ems_ranking_result(self):
         """Issue #685: selected within the modality's places, reserve after them, not selected

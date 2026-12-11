@@ -34,32 +34,62 @@ class TestErasmusCallFewerFields(TransactionCase):
 
     # --- deadlines from the closing date ------------------------------------------------------
 
-    def test_the_four_deadlines_follow_the_rule_of_the_issue(self):
-        """The 2026-27 call closes on Friday 20/11 at 23:00: corrections Fri 27/11, score correction
-        Fri 04/12, claims Wed 09/12, acceptance Tue 15/12, all at 14:00."""
+    def test_the_three_deadlines_follow_the_rule_of_the_issue(self):
+        """The 2026-27 call closes on Friday 20/11 at 23:00: score correction Fri 04/12, claims
+        Wed 09/12, acceptance Tue 15/12, all at 14:00. The corrections deadline is not one of them
+        (issue #979): it is set when the corrections are asked for."""
         call = self._call(self._utc(datetime(2026, 11, 20).date(), 23.0))
         self.assertEqual(
-            [call.subsanation_deadline, call.interview_deadline, call.claims_deadline, call.acceptance_deadline],
-            [self._utc(datetime(2026, 11, 27).date(), 14.0), self._utc(datetime(2026, 12, 4).date(), 14.0),
-             self._utc(datetime(2026, 12, 9).date(), 14.0), self._utc(datetime(2026, 12, 15).date(), 14.0)])
+            [call.interview_deadline, call.claims_deadline, call.acceptance_deadline],
+            [self._utc(datetime(2026, 12, 4).date(), 14.0), self._utc(datetime(2026, 12, 9).date(), 14.0),
+             self._utc(datetime(2026, 12, 15).date(), 14.0)])
+        self.assertFalse(call.subsanation_deadline)
+        self.assertNotIn('subsanation_deadline', call._ems_deadlines(call.date_close))
+
+    def test_closing_or_moving_the_closing_date_leaves_the_corrections_deadline_alone(self):
+        """Issue #979: a corrections deadline already set (an older call, or asked for) stays."""
+        modality = lambda: [(0, 0, {'name': 'GM', 'level_ids': [(6, 0, self.env.ref('ems.level_cfgm').ids)]})]
+        call = self._call(self._utc(datetime(2026, 11, 20).date(), 23.0), modality_ids=modality())
+        set_by_hand = self._utc(datetime(2026, 11, 30).date(), 14.0)
+        call.subsanation_deadline = set_by_hand
+        call.date_close = self._utc(datetime(2026, 11, 23).date(), 23.0)
+        self.assertEqual(call.subsanation_deadline, set_by_hand)
+        call.date_close = self._utc(datetime(2026, 11, 20).date(), 23.0)
+        call.with_user(self.technician).action_publish()
+        call.with_user(self.technician).action_close()
+        self.assertEqual(call.subsanation_deadline, set_by_hand)
+        unset = self._call(self._utc(datetime(2026, 11, 20).date(), 23.0), modality_ids=modality())
+        unset.with_user(self.technician).action_publish()
+        unset.with_user(self.technician).action_close()
+        self.assertFalse(unset.subsanation_deadline, "Closing does not fill it in.")
+
+    def test_a_corrections_deadline_after_the_next_ones_is_warned_not_moved(self):
+        """Issue #979: the deadlines after it are not recomputed; the date order warning says it."""
+        call = self._call(self._utc(datetime(2026, 11, 20).date(), 23.0))
+        interview = call.interview_deadline
+        call.subsanation_deadline = self._utc(datetime(2026, 12, 7).date(), 14.0)
+        self.assertEqual(call.interview_deadline, interview)
+        self.assertEqual(call.date_order_warning, "Interview/evaluation deadline is before corrections deadline")
 
     def test_a_deadline_on_a_weekend_or_a_holiday_moves_to_the_next_school_day(self):
         # Closing on Monday 23/11: claims on Saturday 12/12, so Monday 14/12.
         call = self._call(self._utc(datetime(2026, 11, 23).date(), 23.0))
         self.assertEqual(call.claims_deadline, self._utc(datetime(2026, 12, 14).date(), 14.0))
-        # Corrections on Monday 30/11, a holiday of the centre here: Tuesday 01/12.
-        self.env['resource.calendar.leaves'].create({
-            'name': 'Test Erasmus holiday', 'date_from': self._utc(datetime(2026, 11, 30).date(), 0.0),
-            'date_to': self._utc(datetime(2026, 11, 30).date(), 23.99)})
-        self.assertEqual(call._ems_deadlines(call.date_close)['subsanation_deadline'],
-                         self._utc(datetime(2026, 12, 1).date(), 14.0))
+        # Score correction on Monday 07/12, a holiday of the centre here: Wednesday 09/12 (08/12 is
+        # a public holiday too, so it is made one here as well).
+        for day in (7, 8):
+            self.env['resource.calendar.leaves'].create({
+                'name': 'Test Erasmus holiday', 'date_from': self._utc(datetime(2026, 12, day).date(), 0.0),
+                'date_to': self._utc(datetime(2026, 12, day).date(), 23.99)})
+        self.assertEqual(call._ems_deadlines(call.date_close)['interview_deadline'],
+                         self._utc(datetime(2026, 12, 9).date(), 14.0))
 
     def test_the_deadlines_follow_the_closing_date_unless_changed_by_hand(self):
         call = self._call(self._utc(datetime(2026, 11, 20).date(), 23.0))
         moved = call.claims_deadline + timedelta(days=1)
         call.claims_deadline = moved
         call.date_close = self._utc(datetime(2026, 11, 27).date(), 23.0)
-        self.assertEqual(call.subsanation_deadline, self._utc(datetime(2026, 12, 4).date(), 14.0))
+        self.assertEqual(call.interview_deadline, self._utc(datetime(2026, 12, 11).date(), 14.0))
         self.assertEqual(call.acceptance_deadline, self._utc(datetime(2026, 12, 22).date(), 14.0))
         self.assertEqual(call.claims_deadline, moved, "Changed by hand: it stays.")
 
@@ -75,14 +105,15 @@ class TestErasmusCallFewerFields(TransactionCase):
         form.name = 'Fewer fields form call'
         form.date_open = self._utc(datetime(2026, 11, 9).date(), 9.0)
         form.date_close = self._utc(datetime(2026, 11, 20).date(), 23.0)
-        self.assertEqual(form.subsanation_deadline, self._utc(datetime(2026, 11, 27).date(), 14.0))
+        self.assertEqual(form.interview_deadline, self._utc(datetime(2026, 12, 4).date(), 14.0))
         form.date_close = self._utc(datetime(2026, 11, 27).date(), 23.0)
-        self.assertEqual(form.subsanation_deadline, self._utc(datetime(2026, 12, 4).date(), 14.0))
+        self.assertEqual(form.interview_deadline, self._utc(datetime(2026, 12, 11).date(), 14.0))
+        self.assertFalse(form.subsanation_deadline)
         call = form.save()
         self.assertEqual(call.reminder_days, 3, "The reminder is always 3 days before closing.")
         with Form(call.with_user(self.technician)) as saved:
             saved.date_close = self._utc(datetime(2026, 11, 20).date(), 23.0)
-            self.assertEqual(saved.subsanation_deadline, self._utc(datetime(2026, 11, 27).date(), 14.0))
+            self.assertEqual(saved.interview_deadline, self._utc(datetime(2026, 12, 4).date(), 14.0))
 
     def test_a_staff_call_follows_the_same_rule(self):
         call = self._call(self._utc(datetime(2026, 11, 20).date(), 23.0), audience='staff')

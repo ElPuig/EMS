@@ -73,8 +73,8 @@
                             <button name="action_admit" type="object" string="Admit" class="btn-primary"
                                     invisible="state != 'submitted'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                             <button name="action_request_subsanation" type="object" string="Request corrections"
-                                    invisible="state != 'submitted'" groups="ems.group_erasmus,ems.group_academic_admin"
-                                    help="Emails the applicant the documents marked as needing changes, and the corrections deadline of the call."/>
+                                    invisible="not can_request_subsanation" groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Emails the applicant the documents marked as needing changes, and the corrections deadline of the call (set now if it has none still to come)."/>
                             <button name="action_exclude" type="object" string="Exclude"
                                     invisible="state not in ('submitted', 'subsanation', 'admitted')" groups="ems.group_erasmus,ems.group_academic_admin"/>
                             <button name="action_send_interview_call" type="object" string="Send interview call"
@@ -86,6 +86,7 @@
                                     invisible="state not in ('admitted', 'excluded')" groups="ems.group_erasmus,ems.group_academic_admin"/>
                         </div>
                         <field name="state" widget="ems_statusbar_path" options="{'path_field': 'status_path'}"/>
+                        <field name="can_request_subsanation" invisible="1"/>
                     </header>
                     <sheet>
                         <!-- Issue #787 (3.3): the reason on top, not only in the Admission tab. -->
@@ -479,6 +480,20 @@ action = records.action_export_participants()
             <field name="state">code</field>
             <field name="code">
 action = records.action_admit_bulk()
+            </field>
+        </record>
+
+        <!-- Issue #979: "Request corrections" for many applications at once (list-only: the form has
+             it in its Actions dropdown). It asks those that can and says why not the rest. -->
+        <record id="action_erasmus_application_request_subsanation_bulk" model="ir.actions.server">
+            <field name="name">Request corrections</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_application"/>
+            <field name="binding_model_id" ref="ems.model_ems_erasmus_application"/>
+            <field name="binding_view_types">list</field>
+            <field name="groups_id" eval="[(4, ref('ems.group_erasmus')), (4, ref('ems.group_academic_admin'))]"/>
+            <field name="state">code</field>
+            <field name="code">
+action = records.action_request_subsanation_bulk()
             </field>
         </record>
 

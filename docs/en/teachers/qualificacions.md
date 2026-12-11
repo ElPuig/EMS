@@ -112,7 +112,7 @@ Outcomes **failed** (below 5) or with an **orientative** grade in an earlier eva
 - **Whole module:** select the student's outcome cells (by dragging, or with Shift and the arrows) and type **P**: all of them are filled. Outcomes passed with a definitive grade do not change.
 - There is no comment to write: the student and their family read, on the portal and the PDF, for instance "Loss of the right to continuous assessment: RA2, RA3.", or "whole module".
 - It stays in the following evaluations. In the second sitting the cell is blank again and can be graded. There is no PDAC there: a student who does not sit is left blank.
-- In the evaluation you set it in, you can correct it, also by accepting a claim. Once it is **carried over** from the previous one, only the Head of Studies removes it, while the evaluation is **Ready to publish**.
+- In the evaluation you set it in, you can correct it, also by accepting a claim. Once it is **carried over** from the previous one, only the Head of Studies removes it, until the evaluation is published.
 
 ![Grid with a student's PDAC](../../assets/teachers/teachers-10-pdac.png)
 
@@ -262,8 +262,8 @@ Each evaluation (a group and a round) has a **state** that determines who can ed
 
 | State | Who can edit |
 |-------|--------------|
-| **Open** | Only the teachers of the subject enter and modify grades. The tutor looks at all of them but edits only those of the subjects they teach. |
-| **Board** | Only the **tutor** (and the administration) can edit, the tutor from the moment they start the board's session; teachers see the students' view, read only. |
+| **Open** | The teachers of the subject enter and modify grades (the Head of Studies can correct them too). The tutor looks at all of them but edits only those of the subjects they teach. |
+| **Board** | The **tutor** edits from the moment they start the board's session, as can the Head of Studies and the administration; teachers see the students' view, read only. |
 | **Ready to publish** | Neither teachers nor the tutor can change anything (grades, comments or analysis); only the Head of Studies, the Director and the administrator correct grades. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
 | **Finalised** | Only the **administration**. |
@@ -283,7 +283,7 @@ The Head of Studies changes the state. If you do not have permission in the sess
 - **Internal grade:** weighted average of the **evaluated** outcomes according to their weights, on a 0-to-10 scale. If any outcome is still to be evaluated, it is computed only with the evaluated ones and is **orientative** (see [Orientative grades](#orientative-grades)). If any evaluated outcome is failed (below 5), the internal grade is **capped at 4** (the subject cannot be passed with a failed or pending outcome).
 - **Work-placement grade:** informed manually in the **External** column.
 - **Final grade:** combines the internal and external grades according to the [planning](planning.md) percentages. To pass the subject **both parts must be passed**; if one part is failed, the final grade is capped at 4.
-- **The internal grade cannot be typed by hand:** it always comes from the outcomes. In an exceptional case only the Head of Studies (while the evaluation is **Ready to publish**) or the administration can override it.
+- **The internal grade cannot be typed by hand:** it always comes from the outcomes. In an exceptional case only the Head of Studies (until the evaluation is published) or the administration can override it.
 
 ---
 

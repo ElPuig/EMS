@@ -460,7 +460,7 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
             return None
         if line.is_pdac_carried and not grade["is_pdac"] and not can_override:
             return _("a loss of the right to continuous assessment from an earlier evaluation can only be removed "
-                     "by the Head of Studies while the evaluation is ready to publish.")
+                     "by the Head of Studies until the evaluation is published.")
         result["outcome_vals"][line.id] = {"score": grade["score"], "is_scored": True, "is_pdac": grade["is_pdac"]}
         result["counts"]["grades"] += 1
         return None

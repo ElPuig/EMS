@@ -5,7 +5,7 @@ from collections import defaultdict
 from odoo import api, fields, models, _
 
 from ..shared import base
-from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
+from .grade_subject import STATE_ORDER, UNPUBLISHED_STATES, grade_round_selection, grade_state_selection
 
 # Context key for a sudo bulk operation that calls _ems_sync() itself once it is done.
 DEFER_SYNC = "ems_defer_evaluation_sync"
@@ -118,16 +118,16 @@ class EmsGradeEvaluation(models.Model):
         is_admin = self.env.user.has_group("ems.group_academic_admin")
         tutor_edits = (is_tutor and state == "board"
                        and (group_id, grade_round) not in self.env["ems.minute"]._ems_unstarted_boards([group_id], [grade_round]))
-        # Whoever manages evaluations also corrects, from the students' view, what is ready to publish
-        # of a student whose other subjects are elsewhere (a repeater), whatever this group's own state.
-        students_readonly = not (is_admin or tutor_edits
-                                 or (manages and Line.search_count(lines_domain + [("evaluation_state", "=", "ready")], limit=1)))
+        # Whoever manages evaluations also corrects, from the students' view, anything not published of a
+        # student whose other subjects are elsewhere (a repeater), whatever this group's own state.
+        students_readonly = not (is_admin or tutor_edits or (manages and Line.search_count(
+            lines_domain + [("evaluation_state", "in", UNPUBLISHED_STATES)], limit=1)))
         # A student's subject may be further on than the group's evaluation (a repeater's module with
         # another group): it stays in sight, and only these states can be changed there.
         if is_admin:
             editable_states = STATE_ORDER
         else:
-            editable_states = (["open", "board"] if tutor_edits else []) + (["ready"] if manages else [])
+            editable_states = list(UNPUBLISHED_STATES) if manages else ["open", "board"] if tutor_edits else []
         listed = subjects.filtered("can_edit") if is_tutor and not is_admin and state == "open" else subjects
         return {
             "evaluation_id": self.search([("group_id", "=", group_id), ("round", "=", grade_round)]).id,

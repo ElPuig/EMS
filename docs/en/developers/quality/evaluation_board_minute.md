@@ -245,7 +245,8 @@ minute is saved first and read again when the dialog closes, so the copy written
 ## Nothing is written before the session starts
 
 While a current board minute, once filled, is a draft (its session not started), the board and its evaluation are read only for
-everybody but an administrator: the tutor and the chain of command above them included. The call (date, place, room,
+everybody but an administrator: the tutor and the chain of command above them included. The grades are the
+exception for the Head of Studies and the Deputy, who correct any grade not published yet (issue #977). The call (date, place, room,
 convened people, guests, items to discuss) stays editable.
 
 - `ems.minute.board_content_locked` (non-stored, per user) drives the views; `_ems_check_board_started()` refuses on

@@ -10539,8 +10539,8 @@ msgstr "Esta sesión de evaluación está en estado final; solo los administrado
 #. odoo-python
 #: code:addons/ems/models/grades/grade_outcome_line.py:0 code:addons/ems/models/grades/grade_subject_line.py:0
 #: code:addons/ems/models/grades/grade_subject.py:0
-msgid "This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."
-msgstr "Esta sesión de evaluación está en fase de junta; solo el tutor del grupo (o un administrador) puede editar las notas."
+msgid "This evaluation session is in the board stage; only the group's tutor, the Head of Studies or an administrator can edit the grades."
+msgstr "Esta sesión de evaluación está en fase de junta; solo el tutor del grupo, el jefe de estudios o un administrador pueden editar las notas."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_authorizations_block model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process
@@ -60121,8 +60121,8 @@ msgstr "Si el usuario actual puede escribir la nota de centro por encima de la q
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_subject_line.py:0
-msgid "Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."
-msgstr "Solo el jefe de estudios responsable de este profesor (mientras la evaluación está lista para publicar) o un administrador pueden sobrescribir la nota de centro."
+msgid "Only the Head of Studies above this teacher (until the evaluation is published) or an administrator can override the centre grade."
+msgstr "Solo el jefe de estudios responsable de este profesor (mientras la evaluación no se ha publicado) o un administrador pueden sobrescribir la nota de centro."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__internal_is_provisional
@@ -60162,8 +60162,8 @@ msgstr "No presentado"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_outcome_line.py:0
-msgid "A loss of the right to continuous assessment carried over from an earlier evaluation can only be removed by the Head of Studies while the evaluation is ready to publish."
-msgstr "Una pérdida del derecho a evaluación continua arrastrada de una evaluación anterior solo la puede quitar el jefe de estudios mientras la evaluación está lista para publicar."
+msgid "A loss of the right to continuous assessment carried over from an earlier evaluation can only be removed by the Head of Studies until the evaluation is published."
+msgstr "Una pérdida del derecho a evaluación continua arrastrada de una evaluación anterior solo la puede quitar el jefe de estudios mientras la evaluación no se ha publicado."
 
 #. module: ems
 #. odoo-python
@@ -61004,8 +61004,8 @@ msgstr "Estas entrevistas acaban después del plazo de entrevistas/evaluación d
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_subject.py:0
-msgid "While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."
-msgstr "Mientras la evaluación está abierta, solo el profesorado de la asignatura (o un administrador) puede editar las notas."
+msgid "While the evaluation is open, only the teachers of the subject, the Head of Studies or an administrator can edit the grades."
+msgstr "Mientras la evaluación está abierta, solo el profesorado de la asignatura, el jefe de estudios o un administrador pueden editar las notas."
 
 #. module: ems
 #. odoo-python
@@ -61283,14 +61283,8 @@ msgstr "Subir notas"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
-msgid ""
-"a loss of the right to continuous assessment from an earlier evaluation can "
-"only be removed by the Head of Studies while the evaluation is ready to "
-"publish."
-msgstr ""
-"una pérdida del derecho a evaluación continua de una evaluación anterior "
-"solo la puede quitar el jefe de estudios mientras la evaluación está lista "
-"para publicar."
+msgid "a loss of the right to continuous assessment from an earlier evaluation can only be removed by the Head of Studies until the evaluation is published."
+msgstr "una pérdida del derecho a evaluación continua de una evaluación anterior solo la puede quitar el jefe de estudios mientras la evaluación no se ha publicado."
 
 #. module: ems
 #. odoo-python
@@ -61316,8 +61310,8 @@ msgstr "Junta no iniciada"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute__board_content_locked
-msgid "An evaluation board's session has not been started: its minute and its evaluation are read only. The call can still be prepared, and the administrator is never stopped."
-msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la evaluación son de solo lectura. La convocatoria se puede preparar, y el administrador nunca queda bloqueado."
+msgid "An evaluation board's session has not been started: its minute and its evaluation are read only. The call can still be prepared, the Head of Studies can still correct grades, and the administrator is never stopped."
+msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la evaluación son de solo lectura. La convocatoria se puede preparar, el jefe de estudios puede seguir corrigiendo notas y el administrador nunca queda bloqueado."
 
 #. module: ems
 #. odoo-python

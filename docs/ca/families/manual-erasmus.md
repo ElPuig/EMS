@@ -45,7 +45,9 @@ Fins a la data de tancament encara la pots modificar: el formulari mostra quan l
 
 ## 4. Si et demanen esmenes
 
-Si falta un document o cal corregir-lo, rebràs un correu amb la llista i el termini. Obre la teva sol·licitud al portal: el quadre de dalt t'ho indica, amb el termini, i els documents que cal corregir surten marcats en vermell. Adjunta els fitxers nous i fes clic a **Envia l'esmena**. Si no l'esmenes a temps, la sol·licitud quedarà exclosa.
+Mentre les sol·licituds són obertes, l'equip Erasmus et pot enviar un correu amb els documents que has de canviar i els seus comentaris: també surten marcats en vermell a la teva sol·licitud. Canvia'ls al portal abans que es tanqui la convocatòria (adjunta el fitxer nou i torna a enviar la sol·licitud).
+
+Un cop tancada la convocatòria, si falta un document o cal corregir-lo, rebràs un correu amb la llista i el termini. Obre la teva sol·licitud al portal: el quadre de dalt t'ho indica, amb el termini, i els documents que cal corregir surten marcats en vermell. Adjunta els fitxers nous i fes clic a **Envia l'esmena**. Si no l'esmenes a temps, la sol·licitud quedarà exclosa.
 
 ## 5. L'entrevista
 

@@ -49,12 +49,12 @@ Dates **open and close doors** (what students, staff or evaluators can do), but 
 
 ## What happens when each deadline arrives
 
-EMS fills in the deadlines from the closing date (at 14:00 on a school day). They are a suggestion: you can change them (see [When a deadline doesn't suit you](#when-a-deadline-doesnt-suit-you)).
+EMS fills in the deadlines from the closing date (at 14:00 on a school day), except the corrections one, which is set when you ask for the corrections. They are a suggestion: you can change them (see [When a deadline doesn't suit you](#when-a-deadline-doesnt-suit-you)).
 
 | Deadline | Until then | When it arrives |
 |---|---|---|
 | **Applications close** | Applications can be submitted and changed. | Nobody can submit or change anything. You click **Close the applications**. |
-| **Corrections deadline** (7 days) | A student you asked for corrections can upload the marked documents and submit the application again. You can ask for corrections. | They can no longer correct anything, and you can no longer ask for more corrections. EMS **excludes nobody**: whoever didn't correct stays in *Corrections requested* until you exclude them. |
+| **Corrections deadline** (set when you ask for the corrections: 3 school days by default) | A student you asked for corrections can upload the marked documents and submit the application again. Asking someone else uses this same deadline. | They can no longer correct anything. Asking for corrections again sets a new deadline. EMS **excludes nobody**: whoever didn't correct stays in *Corrections requested* until you exclude them (**Fill in the reason** writes the reason for you). |
 | **Interview/evaluation deadline** (14 days; for staff, **the panel's rating deadline**) | Evaluators score and can reopen their score. It is the due date of their tasks. | Evaluators **can no longer score or change anything**, not even an interview they still had pending. Only the Erasmus team can reopen it, with a rectification note. |
 | **Claims deadline** (19 days) | Whoever is on the provisional resolution can claim from the portal. | Claims are no longer possible. You can prepare the definitive resolution once every claim is answered. |
 | **Acceptance deadline** (25 days) | Selected people accept or renounce the place. It must be in the future to publish the definitive resolution. | EMS marks unanswered offers as *No answer*, tells them by email and tells the team about the free places. |
@@ -66,10 +66,10 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day). The
 ## Students' call, step by step
 
 1. **Close the applications** (Actions). The ones never sent are set to *Not submitted* and EMS saves the average and the warnings. You can compute the average again later (for example, after the 1st assessment) with **Recompute the record average**, until the provisional resolution.
-2. **Review the documents** of each application: ✓ *Valid* or ✗ *Needs changes*, with a comment. The *To review* filter shows the pending ones.
-3. **Request corrections** (Actions) from whoever needs to correct something. The student gets an email with the list and the corrections deadline.
+2. **Review the documents** of each application: ✓ *Valid* or ✗ *Needs changes*, with a comment. The *To review* filter shows the pending ones. (While the call is still open, **Notify the changes** tells the student what to change, so they can fix it before closing.)
+3. **Request corrections** from the call (Actions), once you have reviewed everything: every application with documents to correct gets the email, with the same deadline for all. The *With documents to correct* filter shows them.
 4. When the student submits the application again, you get a task: review the new files.
-5. **Admit** or **Exclude** each application. To admit it, every required document must be valid (EMS checks the requirements itself). Once the corrections deadline has passed, **exclude** (writing the reason) whoever didn't correct: they are in *Corrections requested*.
+5. **Admit** or **Exclude** each application. To admit it, every required document must be valid (EMS checks the requirements itself). Once the corrections deadline has passed, **exclude** whoever didn't correct: they are in *Corrections requested*, and **Fill in the reason** writes the reason for you to check.
 6. **Admission list:** when every application is admitted or excluded, prepare it and publish it (**Resolutions** tab).
 7. **The team's criteria:** in the **Scoring** tab of each admitted application, fill in **Language certificate**, **Fewer opportunities accredited** and **First mobility**. An empty criterion leaves the application out of the ranking.
 8. **Interviews:** schedule them and send the interview calls (at least 24 hours ahead). See [Organising the interviews with two people](#organising-the-interviews-with-two-people).
@@ -140,7 +140,7 @@ You can change any deadline in **Deadlines after closing**. Keep in mind:
 - The deadlines follow the closing date, but **not each other**: if you extend the interview deadline, check the claims and acceptance ones too.
 - If the dates end up out of order, the call warns you at the top (it lets you save anyway).
 - If you change the interview or rating deadline, the evaluators' open tasks take the new date on their own.
-- To request corrections, the corrections deadline must be in the future.
+- The corrections deadline is set when you ask for the corrections; if you change it by hand, the corrections asked for later use the new one while it hasn't passed.
 - To publish the definitive resolution, the acceptance deadline must be in the future.
 
 ---

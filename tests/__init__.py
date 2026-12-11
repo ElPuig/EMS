@@ -389,6 +389,7 @@ from . import test_erasmus_polish_other_lists
 from . import test_erasmus_polish_other_lists_tour
 from . import test_erasmus_call_fewer_fields
 from . import test_erasmus_corrections
+from . import test_erasmus_corrections_tour
 from . import test_erasmus_call_fewer_fields_tour
 from . import test_erasmus_polish_default_data
 from . import test_erasmus_polish_default_data_tour

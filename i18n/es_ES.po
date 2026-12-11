@@ -31551,15 +31551,6 @@ msgid "Educational Management System - Erasmus+ calls and mobilities"
 msgstr "Sistema de Gestión Educativa - Convocatorias y movilidades Erasmus+"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid ""
-"Emails the applicant the documents marked as needing changes, and the "
-"corrections deadline of the call."
-msgstr ""
-"Envía al solicitante por correo electrónico los documentos marcados para "
-"corregir y el plazo de subsanación de la convocatoria."
-
-#. module: ems
 #: model:ems.role,name:ems.role_erasmus_technician
 msgid "Erasmus mobility technician"
 msgstr "Técnico/a de movilidad Erasmus"
@@ -31733,13 +31724,6 @@ msgstr "KA131-HED"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
-msgid "Mark which documents need changes before asking for corrections."
-msgstr "Marca qué documentos hay que corregir antes de pedir la subsanación."
-
-#. module: ems
-#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__sanction_check__met
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 msgid "Met"
@@ -31907,6 +31891,8 @@ msgstr "Publicada, y aún no ha pasado la fecha de cierre."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+#: model:ir.actions.server,name:ems.action_erasmus_application_request_subsanation_bulk
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Request corrections"
 msgstr "Pedir la subsanación"
 
@@ -32035,11 +32021,6 @@ msgstr "Ahora mismo no hay ninguna convocatoria Erasmus+ para ti."
 #: code:addons/ems/models/erasmus/application.py:0
 msgid "This call is not accepting applications."
 msgstr "Esta convocatoria no admite solicitudes."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_call__subsanation_deadline
-msgid "Until when applicants can upload the corrections asked for."
-msgstr "Hasta cuándo los solicitantes pueden subir las subsanaciones pedidas."
 
 #. module: ems
 #. odoo-python
@@ -46755,12 +46736,6 @@ msgid "Published without places: add them to the modalities before preparing the
 msgstr "Publicada sin plazas: añádelas a las modalidades antes de preparar las listas de la resolución (%s)."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
-msgid "Set a corrections deadline in the future on the call first: the email tells the applicant until when they can correct the documents."
-msgstr "Primero pon un plazo de subsanación futuro en la convocatoria: el correo le dice al alumno hasta cuándo puede corregir los documentos."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call_document__template_file
 msgid "The applicant downloads it from the portal, fills it in and hands it in."
 msgstr "La persona solicitante lo descarga desde el portal, lo rellena y lo entrega."
@@ -48809,11 +48784,6 @@ msgstr "Ajustes"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__date_order_warning
 msgid "Dates out of order"
 msgstr "Fechas fuera de orden"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
-msgid "Deadlines after closing (filled in from the closing date)"
-msgstr "Plazos después del cierre (rellenados a partir de la fecha de cierre)"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
@@ -61321,3 +61291,323 @@ msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la ev
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
 msgstr "La sesión de la junta no se ha iniciado: hasta entonces la evaluación es de solo lectura. Iníciala desde la pantalla de evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "%s has no document marked as needing changes or missing."
+msgstr ""
+"%s no tiene ningún documento marcado para corregir ni ninguno que falte."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "%s has no document marked as needing changes."
+msgstr "%s no tiene ningún documento marcado para corregir."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__has_admission_list
+msgid "Admission list published"
+msgstr "Lista de admitidos publicada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__can_notify_changes
+msgid "Changes can be notified"
+msgstr "Se pueden avisar los cambios"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Changes notified: %s."
+msgstr "Cambios avisados: %s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__can_request_subsanation
+msgid "Corrections can be requested"
+msgstr "Se puede pedir la subsanación"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__subsanation_expired
+msgid "Corrections deadline passed"
+msgstr "Plazo de subsanación vencido"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__corrections_not_requested
+msgid "Corrections not requested yet"
+msgstr "Subsanación aún no pedida"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Corrections requested: %s."
+msgstr "Subsanaciones pedidas: %s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__subsanation_days
+msgid "Days to correct"
+msgstr "Días para subsanar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Deadline: %s."
+msgstr "Plazo: %s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Deadlines after closing"
+msgstr "Plazos después del cierre"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__documents_to_correct
+msgid "Documents to correct"
+msgstr "Documentos por subsanar"
+
+#. module: ems
+#: model:mail.template,name:ems.email_template_erasmus_document_needs_change
+msgid "EMS: Erasmus+, documents to change"
+msgstr "EMS: Erasmus+, documentos por corregir"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid ""
+"Emails every application with documents to correct the list of them and the "
+"corrections deadline: the one set if it is still to come, otherwise the days"
+" to correct counted in school days from today."
+msgstr ""
+"Envía a cada solicitud con documentos por subsanar la lista de esos "
+"documentos y el plazo de subsanación: el que ya hay, si aún no ha pasado, o "
+"si no, los días para subsanar contados en días lectivos desde hoy."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid ""
+"Emails the applicant every document marked as needing changes, with your "
+"comments: they can correct them from the portal until the call closes."
+msgstr ""
+"Envía al solicitante todos los documentos marcados para corregir, con "
+"vuestros comentarios: puede corregirlos desde el portal hasta que se cierre "
+"la convocatoria."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid ""
+"Emails the applicant the documents marked as needing changes, and the "
+"corrections deadline of the call (set now if it has none still to come)."
+msgstr ""
+"Envía al solicitante los documentos marcados para corregir y el plazo de "
+"subsanación de la convocatoria (se fija ahora si no tiene ninguno que aún no"
+" haya pasado)."
+
+#. module: ems
+#: model:mail.template,subject:ems.email_template_erasmus_document_needs_change
+msgid ""
+"Erasmus+: documents to change in your application - {{ object.call_id.name "
+"}}"
+msgstr ""
+"Erasmus+: documentos por corregir de tu solicitud - {{ object.call_id.name "
+"}}"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Fill in the reason"
+msgstr "Rellena el motivo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Has not corrected %s within the deadline."
+msgstr "No ha subsanado %s dentro del plazo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "No application has documents marked as needing changes or missing."
+msgstr ""
+"Ninguna solicitud tiene documentos marcados para corregir ni documentos que "
+"falten."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Not notified:"
+msgstr "No avisadas:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Not requested:"
+msgstr "No pedidas:"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.action_erasmus_application_notify_changes_bulk
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Notify the changes"
+msgstr "Avisa de los cambios"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__subsanation_days
+msgid ""
+"School days the applicants have to correct their documents, counted from the"
+" day the corrections are asked for (art. 9 of the rules)."
+msgstr ""
+"Días lectivos que tienen los solicitantes para subsanar sus documentos, "
+"contados desde el día en que se pide la subsanación (art. 9 de las bases)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Set when asking for the corrections"
+msgstr "Se fija al pedir la subsanación"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "The application of %s is not pending review."
+msgstr "La solicitud de %s no está pendiente de revisar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid ""
+"The changes of %s are notified while the call is open; after closing, "
+"request the corrections."
+msgstr ""
+"Los cambios de %s se avisan con la convocatoria abierta; después del cierre,"
+" pide la subsanación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid ""
+"The corrections are asked for once the call is closed and before the "
+"admission list is published."
+msgstr ""
+"La subsanación se pide una vez cerrada la convocatoria y antes de publicar "
+"la lista de admitidos."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "The corrections deadline has passed."
+msgstr "El plazo de subsanación ha vencido."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "The corrections deadline of %s has not passed yet."
+msgstr "El plazo de subsanación de %s aún no ha vencido."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid ""
+"The corrections of %s are asked for once the call is closed and before the "
+"admission list is published."
+msgstr ""
+"La subsanación de %s se pide una vez cerrada la convocatoria y antes de "
+"publicar la lista de admitidos."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid ""
+"The corrections will be asked for of every application with documents marked"
+" as needing changes or missing, with the same deadline. Continue?"
+msgstr ""
+"Se pedirá la subsanación a todas las solicitudes con documentos marcados "
+"para corregir o que falten, con el mismo plazo. ¿Quieres continuar?"
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_erasmus_call_subsanation_days_positive
+msgid "The days to correct must be at least one."
+msgstr "Los días para subsanar deben ser al menos uno."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid ""
+"There are documents to change and the corrections have not been requested "
+"yet."
+msgstr "Hay documentos por corregir y la subsanación aún no se ha pedido."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_list
+msgid "To correct"
+msgstr "Por subsanar"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__subsanation_deadline
+msgid ""
+"Until when applicants can upload the corrections asked for. Set when the "
+"corrections are asked for, the same for everybody."
+msgstr ""
+"Hasta cuándo los solicitantes pueden subir las subsanaciones pedidas. Se "
+"fija al pedir la subsanación, el mismo para todos."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+msgid "With documents to correct"
+msgstr "Con documentos por subsanar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Write what to change in %(documents)s of %(name)s first."
+msgstr "Primero escribe qué hay que corregir en %(documents)s de %(name)s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid ""
+"Writes the exclusion reason with the documents not corrected; check it and "
+"exclude the application by hand."
+msgstr ""
+"Escribe el motivo de exclusión con los documentos no subsanados; revísalo y "
+"excluye la solicitud a mano."
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_erasmus_document_needs_change
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            The Erasmus team has reviewed your application to <strong t-out=\"object.call_id.name\"/>.\n"
+"                            These documents need changes:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <t t-foreach=\"object._ems_documents_to_change()\" t-as=\"line\">\n"
+"                                <li><t t-out=\"line.name\"/>: <t t-out=\"line.review_comment\"/></li>\n"
+"                            </t>\n"
+"                        </ul>\n"
+"                        <p>\n"
+"                            You can correct them until <strong t-out=\"object.call_id._ems_local_format(object.call_id.date_close)\"/>,\n"
+"                            when the applications close: upload them again <t t-out=\"object._ems_mail_place()\"/>:\n"
+"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola <t t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            El equipo Erasmus ha revisado tu solicitud a la convocatoria <strong t-out=\"object.call_id.name\"/>.\n"
+"                            Hay que corregir estos documentos:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <t t-foreach=\"object._ems_documents_to_change()\" t-as=\"line\">\n"
+"                                <li><t t-out=\"line.name\"/>: <t t-out=\"line.review_comment\"/></li>\n"
+"                            </t>\n"
+"                        </ul>\n"
+"                        <p>\n"
+"                            Puedes corregirlos hasta el <strong t-out=\"object.call_id._ems_local_format(object.call_id.date_close)\"/>,\n"
+"                            cuando se cierran las solicitudes: vuelve a subirlos <t t-out=\"object._ems_mail_place()\"/>:\n"
+"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Un saludo,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "

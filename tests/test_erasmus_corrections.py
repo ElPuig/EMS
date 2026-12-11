@@ -159,3 +159,125 @@ class TestErasmusCorrections(TransactionCase):
         message = result['params']['message']
         self.assertIn(self.other.name, message, "Says why it was not asked for.")
         self.assertEqual(result['params']['type'], 'warning')
+
+    # --- B1: "Notify the changes" while the call is open --------------------------------------
+
+    def _mails(self, application):
+        return self.env['mail.mail'].search([('model', '=', application._name), ('res_id', '=', application.id)])
+
+    def _two_to_change(self, partner):
+        """A submitted application with its CV and its certificate marked as needing changes."""
+        application = self.env['ems.erasmus.application']._ems_portal_get_or_create(self.call, partner)
+        upload(application, self.cv)
+        upload(application, self.certificate, name='certificate.pdf')
+        application.action_submit()
+        self._needs_change(application, 'The photo is missing')
+        line = self._line(application, self.certificate)
+        line.write({'review_comment': 'Not signed'})
+        line.action_mark_needs_change()
+        return application
+
+    def test_marking_a_document_sends_nothing(self):
+        application = self._submitted(self.student)
+        before = self._mails(application)
+        self._needs_change(application)
+        self.assertEqual(self._mails(application), before)
+
+    def test_notify_the_changes_sends_one_email_with_every_document_and_comment(self):
+        application = self._two_to_change(self.student)
+        before = self._mails(application)
+        application.with_user(self.erasmus_user).action_notify_changes()
+        mail = self._mails(application) - before
+        self.assertEqual(len(mail), 1, "One email for the application, whatever the number of documents.")
+        for text in (self.cv.name, 'The photo is missing', self.certificate.name, 'Not signed',
+                     self.call._ems_local_format(self.call.date_close)):
+            self.assertIn(text, mail.body_html)
+        self.assertEqual(application.state, 'submitted', "No formal corrections while the call is open.")
+        self.assertFalse(application.document_ids.filtered('correction_requested'))
+
+    def test_notify_the_changes_needs_every_comment(self):
+        application = self._two_to_change(self.student)
+        self._line(application, self.certificate).review_comment = False
+        before = self._mails(application)
+        with self.assertRaises(UserError):
+            application.action_notify_changes()
+        self.assertEqual(self._mails(application), before)
+
+    def test_notify_the_changes_only_while_the_call_is_open(self):
+        application = self._two_to_change(self.student)
+        self.call.action_close()
+        with self.assertRaises(UserError):
+            application.action_notify_changes()
+
+    def test_the_list_notifies_those_it_can_and_says_why_not_the_rest(self):
+        ready, uncommented = self._two_to_change(self.student), self._two_to_change(self.other)
+        self._line(uncommented, self.cv).review_comment = ' '
+        before = self._mails(ready) | self._mails(uncommented)
+        result = (ready | uncommented).with_user(self.erasmus_user).action_notify_changes_bulk()
+        self.assertEqual(len(self._mails(ready) - before), 1)
+        self.assertFalse(self._mails(uncommented) - before)
+        self.assertIn(self.other.name, result['params']['message'])
+        self.assertEqual(result['params']['type'], 'warning')
+
+    # --- B4: it cannot be overlooked ----------------------------------------------------------
+
+    def test_documents_to_correct_is_counted_stored_and_filtered(self):
+        application = self._submitted(self.student)
+        self.assertEqual(application.documents_to_correct, 0)
+        self._needs_change(application)
+        self.assertEqual(application.documents_to_correct, 1)
+        Application = self.env['ems.erasmus.application']
+        self.assertEqual(Application.search([('id', '=', application.id), ('documents_to_correct', '>', 0)]),
+                         application, "Filtered in SQL: stored.")
+        self.assertTrue(Application._fields['documents_to_correct'].store)
+        self._line(application, self.cv).review_state = 'pending'
+        self.assertEqual(application.documents_to_correct, 0)
+
+    def test_a_draft_has_nothing_to_correct(self):
+        application = self.env['ems.erasmus.application']._ems_portal_get_or_create(self.call, self.student)
+        self.assertEqual(application.documents_to_correct, 0, "The required CV is missing, but not submitted.")
+
+    def test_the_form_warns_of_documents_to_change_without_corrections_requested(self):
+        application = self._submitted(self.student)
+        self._needs_change(application)
+        self.assertFalse(application.corrections_not_requested, "While open, the applicant corrects from the portal.")
+        self.call.action_close()
+        self.assertTrue(application.corrections_not_requested)
+        application.action_request_subsanation()
+        self.assertFalse(application.corrections_not_requested)
+
+    # --- B5: corrections deadline passed --------------------------------------------------------
+
+    def _expired(self):
+        application = self._two_to_change(self.student)
+        self.call.action_close()
+        application.action_request_subsanation()
+        self.call.subsanation_deadline = fields.Datetime.now() - timedelta(hours=1)
+        return application
+
+    def test_corrections_deadline_passed_is_flagged(self):
+        application = self._two_to_change(self.student)
+        self.call.action_close()
+        application.action_request_subsanation()
+        self.assertFalse(application.subsanation_expired, "Still within the deadline.")
+        self.call.subsanation_deadline = fields.Datetime.now() - timedelta(hours=1)
+        self.assertTrue(application.subsanation_expired)
+
+    def test_fill_the_exclusion_reason_names_the_documents_and_stays_editable(self):
+        application = self._expired()
+        application.with_user(self.erasmus_user).action_fill_exclusion_reason()
+        reason = application.exclusion_reason
+        self.assertIn(self.cv.name, reason)
+        self.assertIn(self.certificate.name, reason)
+        self.assertEqual(application.state, 'subsanation', "Excluding is still by hand.")
+        application.exclusion_reason = reason + ' Edited.'
+        application.action_exclude()
+        self.assertEqual((application.state, application.exclusion_reason), ('excluded', reason + ' Edited.'))
+
+    def test_the_reason_is_only_filled_once_the_deadline_has_passed(self):
+        application = self._two_to_change(self.student)
+        self.call.action_close()
+        application.action_request_subsanation()
+        with self.assertRaises(UserError):
+            application.action_fill_exclusion_reason()
+        self.assertFalse(application.exclusion_reason)

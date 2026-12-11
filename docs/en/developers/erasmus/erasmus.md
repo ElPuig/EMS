@@ -36,7 +36,7 @@ erDiagram
 
 | Model | Purpose |
 |---|---|
-| `ems.erasmus.call` | One call: who applies (`audience`: students or staff), course, dates (`date_open`, `date_close`, optional `subsanation_deadline`), the published call PDF, the text shown on the portal, state. |
+| `ems.erasmus.call` | One call: who applies (`audience`: students or staff), course, dates (`date_open`, `date_close`, `subsanation_deadline` set when the corrections are asked for, `subsanation_days`), the published call PDF, the text shown on the portal, state. |
 | `ems.erasmus.call.modality` | A selection list with its own places (GM, GS): places, the **levels** whose students compete in it, and the project kind (KA121-VET / KA131-HED), computed from the levels (issue #767: CFGS and EFPS on KA131-HED, any other level on KA121-VET; stored). Students' calls only (issue #772). The real destinations are `ems.erasmus.destination` lines. |
 | `ems.erasmus.call.project` | Issue #772: a staff call's places paid by one project (`project_id`, `places`, unique per call; `assigned_count`: the call's non-cancelled mobilities on it, one `_read_group`). Field `project_place_ids` of the call, `groups` Erasmus team and admin, ACL for those two only: the rest read the total through `_ems_places()` (sudo). Not copied with the call (each year has its projects). |
 | `ems.erasmus.call.document` | A document the call asks for: required, optional or required for minors; confidential (only the Erasmus team sees it). |
@@ -76,18 +76,25 @@ when none does: the students may still be choosing their destination, so it does
 
 ### Deadlines from the closing date (issue #767)
 
-The four deadlines after closing are filled in by EMS from `date_close` (`_ems_deadlines()`, the
+Three deadlines after closing are filled in by EMS from `date_close` (`_ems_deadlines()`, the
 same for students' and staff calls): that many days after the closing day (`DEADLINE_DAYS`:
-corrections 7, interview/evaluation 14, claims 19, acceptance 25), at 14:00 in the centre
-(`DEADLINE_HOUR`), moved to the next school day when that day is a weekend, a public holiday or a
-school break (`resource.calendar.leaves._ems_nth_school_days()`, shared with the ex officio
-withdrawal circuit, which reads the holidays once for the four deadlines). `create()` fills the ones not given; `write()` and the onchange of
-`date_close` move the ones still empty or equal to what the old closing date gave
-(`_ems_following_deadlines()`), so a deadline changed by hand stays. A new, unsaved call has no
-earlier closing date to compare with: in the form, all four follow every closing date set.
+interview/evaluation 14, claims 19, acceptance 25), at 14:00 in the centre (`DEADLINE_HOUR`,
+`_ems_at_deadline_hour()`), moved to the next school day when that day is a weekend, a public
+holiday or a school break (`resource.calendar.leaves._ems_nth_school_days()`, shared with the ex
+officio withdrawal circuit, which reads the holidays once for the three deadlines). `create()` fills
+the ones not given; `write()` and the onchange of `date_close` move the ones still empty or equal to
+what the old closing date gave (`_ems_following_deadlines()`), so a deadline changed by hand stays.
+A new, unsaved call has no earlier closing date to compare with: in the form, all three follow every
+closing date set.
+
+The corrections deadline is not one of them (issue #979): it is set when the corrections are asked
+for (see *Corrections* below), so it stays empty until then (the form says "Set when asking for the
+corrections") and closing or moving the closing date never touches it. Setting it moves none of
+the later deadlines.
 
 `date_order_warning` (non-stored) lists the dates out of the process order (`PROCESS_DATES`:
-open, close, then the four deadlines), each against the first earlier step that comes after it.
+open, close, corrections, then the three deadlines), each against the first earlier step that comes
+after it: it is also what tells the team when a corrections deadline ends after the interview one.
 The form shows it as a warning above the settings; saving is not refused, since a deadline is
 sometimes moved on purpose (e.g. the claims one brought forward once every claim is answered).
 
@@ -159,10 +166,10 @@ stateDiagram-v2
   that count (`ems.erasmus.application.document._ems_current_files()`): every file, or only the
   newest of a call document with `single_file` (the default; unticked for the language
   certificates), and a link by its address (`ir.attachment._ems_erasmus_labels()`).
-- **Request corrections** needs at least one document marked *Needs changes* or a required
-  document missing, and a `subsanation_deadline` still to come (without one the email gave no date
-  and `_ems_subsanation_open()` never closed); it emails the list and the call's `subsanation_deadline`
-  (`email_template_erasmus_application_subsanation`). Those lines get `correction_requested`;
+- **Request corrections** (see *Corrections* below) needs a closed call without the admission list
+  and at least one document marked *Needs changes* or a required document missing; it emails the
+  list and the call's `subsanation_deadline` (`email_template_erasmus_application_subsanation`).
+  Those lines get `correction_requested`;
   until the deadline the applicant can upload to them only (not change the answers, nor other
   documents) and submit again, which clears the flags. Submitting a correction schedules a to-do
   for every member of the Erasmus team (`_ems_ask_review`, `call._ems_erasmus_team()`: the
@@ -197,6 +204,45 @@ stateDiagram-v2
   Erasmus+ mailbox, `res.company.erasmus_contact_email` (Settings > Center Data > Erasmus+, the same
   for every call; it defaults to the centre's address, like `google_ws_domain`, so an upgrading
   installation gets it too), for the receipts and reminders sent with nobody of the team behind them.
+
+## Corrections (issue #979)
+
+Two phases, as art. 9 of the rules says:
+
+- **While the call is open** there are no formal corrections: a submitted application stays
+  editable (`_ems_portal_editable()`), the portal shows each line marked *Needs changes* in red with
+  its comment, and a new upload puts it back to *Pending review*. Marking a line sends nothing.
+  **Notify the changes** (`action_notify_changes`, in the form's Actions; `action_notify_changes_bulk`,
+  a server action bound to the list) sends one email per application
+  (`email_template_erasmus_document_needs_change`) with every line marked *Needs changes*
+  (`_ems_documents_to_change()`), its comment and the closing date. It needs an open call, a
+  submitted application and a comment on every one of those lines; otherwise the form refuses and
+  the list skips that application and says why (`_ems_notify_changes_blocker()`).
+- **After closing**, one request for everybody with one deadline. **Request corrections** is on the
+  call (`ems.erasmus.call.action_request_subsanation`, closed and no admission list published,
+  `has_admission_list`), on the list (`action_request_subsanation_bulk`) and on the form; the three
+  ask the applications in *submitted* with documents to correct (`_ems_subsanation_blocker()`, the
+  list skips the rest and says why). The deadline is the call's `_ems_subsanation_deadline()`: the
+  `subsanation_deadline` set, if still to come; otherwise `subsanation_days` school days from today
+  (3 by default, a field so that the rules can change it without a release; at least 1), at
+  `DEADLINE_HOUR`, written on the call (tracked). Nobody gets a deadline of their own, whatever the
+  button or the moment. While the call is open, the form hides the button (`can_request_subsanation`)
+  and the list explains it.
+
+The list notifications share `_ems_split_ready()` (the applications with no blocker, and the
+reasons of the rest) and `_ems_bulk_notification()`.
+
+What keeps it from being overlooked:
+
+- `documents_to_correct` (stored, recomputed only when the application's own lines change):
+  how many lines `_ems_documents_to_correct()` gives in *submitted* or *corrections requested*;
+  the list's *To correct* column and the *With documents to correct* filter (in SQL).
+- `corrections_not_requested` (non-stored): after closing, a submitted application with lines
+  marked *Needs changes* without `correction_requested`; the form shows a warning on top.
+- `subsanation_expired` (non-stored): corrections requested and the deadline passed
+  (`not _ems_subsanation_open()`); the form shows a warning with **Fill in the reason**
+  (`action_fill_exclusion_reason`), which writes "Has not corrected [documents] within the
+  deadline." in the exclusion reason, still editable. Excluding stays by hand.
 
 ## Documents
 

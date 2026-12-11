@@ -49,12 +49,12 @@ Las fechas **abren y cierran puertas** (qué puede hacer el alumnado, el persona
 
 ## Qué pasa cuando llega cada plazo
 
-EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día lectivo). Son orientativos: los puedes cambiar (ver [Cuando un plazo no te va bien](#cuando-un-plazo-no-te-va-bien)).
+EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día lectivo), excepto el de subsanación, que se fija cuando pides la subsanación. Son orientativos: los puedes cambiar (ver [Cuando un plazo no te va bien](#cuando-un-plazo-no-te-va-bien)).
 
 | Plazo | Hasta ese momento | Cuando llega |
 |---|---|---|
 | **Cierre de solicitudes** | Se puede presentar y modificar la solicitud. | Nadie puede presentar ni cambiar nada. Tú haces clic en **Cerrar las solicitudes**. |
-| **Plazo de subsanación** (7 días) | El alumno al que has pedido la subsanación puede subir los documentos marcados y volver a enviar la solicitud. Tú puedes pedir subsanaciones. | Ya no puede corregir nada, y tú ya no puedes pedir más subsanaciones. EMS **no excluye a nadie**: quien no ha corregido se queda en *Subsanación requerida* hasta que lo excluyas tú. |
+| **Plazo de subsanación** (se fija cuando pides la subsanación: 3 días lectivos por defecto) | El alumno al que has pedido la subsanación puede subir los documentos marcados y volver a enviar la solicitud. Si se la pides a otra persona, tiene este mismo plazo. | Ya no puede corregir nada. Si vuelves a pedir la subsanación, se fija un plazo nuevo. EMS **no excluye a nadie**: quien no ha corregido se queda en *Subsanación requerida* hasta que lo excluyas tú (**Rellena el motivo** te escribe el motivo). |
 | **Plazo de entrevistas/evaluación** (14 días; en el personal, **de valoración de la comisión**) | Las personas evaluadoras puntúan y pueden reabrir su puntuación. Es el vencimiento de sus tareas. | Las personas evaluadoras **ya no pueden puntuar ni cambiar nada**, tampoco una entrevista que tenían pendiente. Solo el equipo Erasmus puede reabrirla, con una nota de rectificación. |
 | **Plazo de reclamaciones** (19 días) | Quien sale en la resolución provisional puede reclamar desde el portal. | Ya no se puede reclamar. Puedes preparar la resolución definitiva cuando todas las reclamaciones estén resueltas. |
 | **Plazo de aceptación** (25 días) | Las personas seleccionadas aceptan o renuncian a la plaza. Tiene que ser futuro para publicar la resolución definitiva. | EMS marca *Sin respuesta* las ofertas no contestadas, lo comunica por correo y avisa al equipo de las plazas libres. |
@@ -66,10 +66,10 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 ## Convocatoria de alumnado, paso a paso
 
 1. **Cerrar las solicitudes** (Acciones). Las no enviadas quedan como *No presentada* y EMS guarda la nota media y las amonestaciones. La media la puedes volver a calcular más adelante (por ejemplo, después de la 1.ª evaluación) con **Recalcular la media del expediente**, hasta la resolución provisional.
-2. **Revisa los documentos** de cada solicitud: ✓ *Válido* o ✗ *Hay que corregir*, con un comentario. El filtro *Por revisar* te muestra las pendientes.
-3. **Pedir la subsanación** (Acciones) a quien tiene que corregir algo. El alumno recibe un correo con la lista y el plazo de subsanación.
+2. **Revisa los documentos** de cada solicitud: ✓ *Válido* o ✗ *Hay que corregir*, con un comentario. El filtro *Por revisar* te muestra las pendientes. (Mientras la convocatoria está abierta, **Avisa de los cambios** dice al alumno qué tiene que cambiar, para que lo arregle antes del cierre.)
+3. **Pedir la subsanación** desde la convocatoria (Acciones), cuando lo hayas revisado todo: todas las solicitudes con documentos por subsanar reciben el correo, con el mismo plazo para todos. El filtro *Con documentos por subsanar* te las muestra.
 4. Cuando el alumno vuelve a enviar la solicitud, recibes una tarea: revisa los ficheros nuevos.
-5. **Admitir** o **Excluir** cada solicitud. Para admitirla, todos los documentos obligatorios tienen que ser válidos (los requisitos los comprueba EMS). Al pasar el plazo de subsanación, **excluye** (escribiendo el motivo) a quien no ha corregido: está en *Subsanación requerida*.
+5. **Admitir** o **Excluir** cada solicitud. Para admitirla, todos los documentos obligatorios tienen que ser válidos (los requisitos los comprueba EMS). Al pasar el plazo de subsanación, **excluye** a quien no ha corregido: está en *Subsanación requerida*, y **Rellena el motivo** te escribe el motivo para que lo revises.
 6. **Lista de admitidos:** cuando todas están admitidas o excluidas, prepárala y publícala (pestaña **Resoluciones**).
 7. **Criterios del equipo:** en la pestaña **Baremación** de cada admitida, rellena **Certificado de idioma**, **Menos oportunidades acreditadas** y **Primera movilidad**. Un criterio vacío deja la solicitud fuera de la clasificación.
 8. **Entrevistas:** prográmalas y envía las convocatorias (como mínimo 24 horas antes). Ver [Organizar las entrevistas con dos personas](#organizar-las-entrevistas-con-dos-personas).
@@ -140,7 +140,7 @@ Puedes cambiar cualquier plazo en **Plazos después del cierre**. Ten en cuenta:
 - Los plazos siguen la fecha de cierre, pero **no se siguen entre ellos**: si alargas el de entrevistas, revisa también el de reclamaciones y el de aceptación.
 - Si las fechas quedan desordenadas, la convocatoria te avisa arriba (te deja guardar igualmente).
 - Si cambias el plazo de entrevistas o de valoración, las tareas abiertas de las personas evaluadoras cogen la nueva fecha solas.
-- Para pedir una subsanación, el plazo de subsanación tiene que ser futuro.
+- El plazo de subsanación se fija cuando pides la subsanación; si lo cambias a mano, las subsanaciones que pidas después usan el nuevo mientras no haya pasado.
 - Para publicar la resolución definitiva, el plazo de aceptación tiene que ser futuro.
 
 ---

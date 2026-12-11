@@ -23,11 +23,11 @@ Ves a **Erasmus+ > Convocatòries > Convocatòries** i fes clic a **Nou**:
 | Convocatòria publicada | El PDF de la convocatòria, que l'alumnat obre al portal (en una pestanya nova, sense descarregar-lo); a la convocatòria, **Veure les bases de la convocatòria** l'obre igual |
 | Obertura / Tancament de sol·licituds | Quan pot sol·licitar l'alumnat. Després de la data de tancament ningú no pot modificar la seva sol·licitud |
 
-La part de dalt de la convocatòria té dos blocs: **Ajustos** (per a qui és, el curs, la puntuació mínima i el PDF de la convocatòria) i **Calendari** (les dates, en l'ordre del procés). L'EMS omple els quatre terminis posteriors al tancament a partir de la data de tancament, a les 14:00, i els mostra plegats a **Terminis després del tancament**: fes-hi clic per veure'ls o canviar-los.
+La part de dalt de la convocatòria té dos blocs: **Ajustos** (per a qui és, el curs, la puntuació mínima i el PDF de la convocatòria) i **Calendari** (les dates, en l'ordre del procés). L'EMS omple tres terminis posteriors al tancament a partir de la data de tancament, a les 14:00, i els mostra plegats a **Terminis després del tancament**: fes-hi clic per veure'ls o canviar-los. El **Termini d'esmena** queda buit fins que demanes l'esmena (vegeu l'[apartat 4](#4-demanar-esmenes)); **Dies per esmenar** (3 dies lectius per defecte) diu quant durarà.
 
 | Termini | Quan el posa l'EMS | Convocatòria 2026-27 (tanca el divendres 20/11) |
 |---|---|---|
-| Termini d'esmena | 7 dies després del tancament | Divendres 27/11, 14:00 |
+| Termini d'esmena | Quan demanes l'esmena: els dies per esmenar, en dies lectius | - |
 | Termini d'entrevistes/avaluació | 14 dies després del tancament | Divendres 04/12, 14:00 |
 | Termini de reclamacions | 19 dies després del tancament | Dimecres 09/12, 14:00 |
 | Termini d'acceptació | 25 dies després del tancament | Dimarts 15/12, 14:00 |
@@ -85,7 +85,7 @@ El pots enviar abans que s'obri la convocatòria; si el tornes a enviar (per exe
 
 ## 3. Revisar les sol·licituds
 
-Ves a **Erasmus+ > Convocatòries > Sol·licituds**, agrupades per convocatòria, amb la puntuació i la posició de cada sol·licitud quan ja n'hi ha (o al botó **Sol·licituds** de la convocatòria, que les agrupa per modalitat). Filtres: *Per revisar*, *Esmena requerida*, *Admesa*, *Exclosa*. **Documents per revisar** compta els fitxers que esperen la vostra comprovació (un esborrany encara no enviat no compta).
+Ves a **Erasmus+ > Convocatòries > Sol·licituds**, agrupades per convocatòria, amb la puntuació i la posició de cada sol·licitud quan ja n'hi ha (o al botó **Sol·licituds** de la convocatòria, que les agrupa per modalitat). Filtres: *Per revisar*, *Esmena requerida*, *Amb documents per esmenar*, *Admesa*, *Exclosa*. **Per revisar** compta els fitxers que esperen la vostra comprovació, i **Per esmenar**, els documents marcats per corregir o que falten (un esborrany encara no enviat no compta en cap dels dos).
 
 Obre una sol·licitud. A dalt hi ha el que la decideix: la **Puntuació total** i la **Posició** (quan ja n'hi ha); el botó **Fitxa de personal** obre la fitxa del docent en una sol·licitud de personal.
 
@@ -99,13 +99,21 @@ Obre una sol·licitud. A dalt hi ha el que la decideix: la **Puntuació total** 
 
 ## 4. Demanar esmenes
 
-Quan un document s'ha de corregir o en falta un d'obligatori, marca'l i fes clic a **Accions > Demana l'esmena**. La convocatòria ha de tenir un **Termini d'esmena** encara per arribar: sense aquest termini, EMS no et deixa demanar-la. L'alumne rep un correu amb la llista i aquest termini, i només pot pujar aquests documents. Quan torna a enviar la sol·licitud, aquesta torna a *Enviada*, els fitxers nous queden pendents de revisió i cada membre de l'equip Erasmus rep una tasca per revisar-la (també al seu resum diari de tasques pendents). La tasca es tanca sola en admetre-la, excloure-la o demanar una altra esmena.
+Marcar un document com a **Cal corregir** no envia res a l'alumne. El que fas després depèn de si les sol·licituds encara són obertes.
+
+**Amb la convocatòria oberta**, no hi ha esmena formal: l'alumne encara pot canviar la sol·licitud des del portal, on veu en vermell els documents marcats amb el vostre comentari. Per avisar-lo, fes clic a **Accions > Avisa dels canvis** a la sol·licitud (o selecciona'n diverses a la llista i fes servir **Acció > Avisa dels canvis**). Cada alumne rep un sol correu amb tots els documents per corregir, els vostres comentaris i la data de tancament. Cada document marcat ha de tenir el seu comentari: si en falta algun, l'EMS no envia aquell correu i et diu quin és. Quan l'alumne puja el fitxer nou, el document torna a *Pendent de revisió*.
+
+**Un cop tancada la convocatòria**, demana l'esmena de tothom de cop: a la convocatòria, fes clic a **Accions > Demana l'esmena**. L'EMS envia el correu a totes les sol·licituds enviades amb documents marcats per corregir o que falten, i fixa el **Termini d'esmena** a la convocatòria: els **Dies per esmenar** (3 per defecte) comptats en dies lectius des d'avui, a les 14:00. Tothom té el mateix termini. Si més endavant la demanes a algú altre (des de la convocatòria, des de la llista amb **Acció > Demana l'esmena** o des de la sol·licitud), l'EMS fa servir el mateix termini mentre no hagi passat. Els altres terminis no es mouen: si el termini d'esmena acaba després del de les entrevistes, la convocatòria t'avisa a dalt, i tu decideixes si els canvies.
+
+Si una sol·licitud té documents per corregir després del tancament i encara no s'ha demanat l'esmena, la seva fitxa t'avisa a dalt.
+
+L'alumne rep un correu amb la llista i el termini, i només pot pujar aquests documents. Quan torna a enviar la sol·licitud, aquesta torna a *Enviada*, els fitxers nous queden pendents de revisió i cada membre de l'equip Erasmus rep una tasca per revisar-la (també al seu resum diari de tasques pendents). La tasca es tanca sola en admetre-la, excloure-la o demanar una altra esmena.
 
 ## 5. Admetre o excloure
 
 - **Admet**: tots els documents obligatoris han de ser *Vàlid*. No cal que comproveu els requisits: EMS només deixa sol·licitar l'alumnat de la convocatòria (matriculat en un dels seus nivells) i, en admetre, comprova que encara ho és. Si algú ha deixat el centre o ha canviat a un grup d'un altre nivell, EMS no l'admet i us diu per què. Haver fet ja un Erasmus+ no exclou ningú: només compta per a la puntuació (primera mobilitat).
 - **Admetre'n moltes de cop:** a la llista de sol·licituds, selecciona-les i fes clic a **Acció > Admet**. L'EMS admet les que estan a punt i deixa les altres tal com estaven. En un avís et diu quantes ha admès i, per a cada sol·licitud no admesa, què li falta.
-- **Exclou**: primer escriu el motiu d'exclusió. També funciona amb una sol·licitud admesa, per exemple quan l'alumne no es presenta a l'entrevista.
+- **Exclou**: primer escriu el motiu d'exclusió. També funciona amb una sol·licitud admesa, per exemple quan l'alumne no es presenta a l'entrevista. Si el termini d'esmena ha vençut i l'alumne no ha corregit, la fitxa t'ho diu a dalt: **Omple el motiu** escriu «No ha esmenat [documents] dins del termini.» al motiu d'exclusió. Revisa'l, canvia'l si cal i fes clic a **Exclou**: l'EMS no exclou mai ningú pel seu compte.
 - **Torna a revisió** desfà qualsevol de les dues decisions.
 
 ## 6. Tancar la convocatòria

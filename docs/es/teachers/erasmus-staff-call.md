@@ -30,7 +30,7 @@ La **difusión** no forma parte del plan: es la misma para todos. Cuando vuelvas
 
 Haz clic en **Guardar** para seguir más adelante, o en **Guarda y envía** cuando lo tengas todo listo. Recibirás un justificante por correo electrónico. Hasta la fecha de cierre todavía puedes modificarla.
 
-Los documentos que pide la convocatoria están en la pestaña **Documentos** de tu solicitud: haz clic en **Entrega** en cada uno y adjunta el archivo (un PDF o una foto; puedes adjuntar varios). La columna **Entregado** muestra lo que has entregado y **Por hacer**, lo que todavía falta (*Por entregar* mientras no hayas adjuntado nada). Si el equipo Erasmus te pide subsanaciones, entrega allí lo que te pide y vuelve a enviar la solicitud con **Enviar**.
+Los documentos que pide la convocatoria están en la pestaña **Documentos** de tu solicitud: haz clic en **Entrega** en cada uno y adjunta el archivo (un PDF o una foto; puedes adjuntar varios). La columna **Entregado** muestra lo que has entregado y **Por hacer**, lo que todavía falta (*Por entregar* mientras no hayas adjuntado nada). Mientras la convocatoria está abierta, el equipo Erasmus te puede enviar por correo los documentos que tienes que cambiar, con sus comentarios: cámbialos allí antes del cierre. Después del cierre, si el equipo Erasmus te pide subsanaciones, entrega allí lo que te pide y vuelve a enviar la solicitud con **Enviar**, dentro del plazo del correo.
 
 ## 3. Síguela
 

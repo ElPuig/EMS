@@ -45,7 +45,9 @@ Until the closing date you can still change it: the form shows when you submitte
 
 ## 4. If you are asked for corrections
 
-If a document is missing or needs changes, you will receive an email with the list and the deadline. Open your application on the portal: the box at the top says so, with the deadline, and the documents to correct are marked in red. Attach the new files and click **Send the corrections**. If you don't correct it in time, the application will be excluded.
+While the applications are still open, the Erasmus team may send you an email with the documents to change and its comments: they are also marked in red on your application. Change them on the portal before the call closes (attach the new file and submit the application again).
+
+Once the call is closed, if a document is missing or needs changes, you will receive an email with the list and the deadline. Open your application on the portal: the box at the top says so, with the deadline, and the documents to correct are marked in red. Attach the new files and click **Send the corrections**. If you don't correct it in time, the application will be excluded.
 
 ## 5. The interview
 

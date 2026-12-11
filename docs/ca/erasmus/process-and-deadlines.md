@@ -49,12 +49,12 @@ Les dates **obren i tanquen portes** (què pot fer l'alumnat, el personal o les 
 
 ## Què passa quan arriba cada termini
 
-L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia lectiu). Són orientatius: els pots canviar (vegeu [Quan un termini no et va bé](#quan-un-termini-no-et-va-bé)).
+L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia lectiu), excepte el d'esmena, que es fixa quan demanes l'esmena. Són orientatius: els pots canviar (vegeu [Quan un termini no et va bé](#quan-un-termini-no-et-va-bé)).
 
 | Termini | Fins aquest moment | Quan arriba |
 |---|---|---|
 | **Tancament de sol·licituds** | Es pot presentar i modificar la sol·licitud. | Ningú no pot presentar ni canviar res. Tu fas clic a **Tanca les sol·licituds**. |
-| **Termini d'esmena** (7 dies) | L'alumne a qui has demanat l'esmena pot pujar els documents marcats i tornar a enviar la sol·licitud. Tu pots demanar esmenes. | Ja no pot corregir res, i tu ja no pots demanar més esmenes. L'EMS **no exclou ningú**: qui no ha corregit es queda a *Esmena requerida* fins que l'excloguis tu. |
+| **Termini d'esmena** (es fixa quan demanes l'esmena: 3 dies lectius per defecte) | L'alumne a qui has demanat l'esmena pot pujar els documents marcats i tornar a enviar la sol·licitud. Si la demanes a algú altre, té aquest mateix termini. | Ja no pot corregir res. Si tornes a demanar l'esmena, es fixa un termini nou. L'EMS **no exclou ningú**: qui no ha corregit es queda a *Esmena requerida* fins que l'excloguis tu (**Omple el motiu** t'escriu el motiu). |
 | **Termini d'entrevistes/avaluació** (14 dies; al personal, **de valoració de la comissió**) | Les persones avaluadores puntuen i poden reobrir la seva puntuació. És el venciment de les seves tasques. | Les persones avaluadores **ja no poden puntuar ni canviar res**, tampoc una entrevista que tenien pendent. Només l'equip Erasmus la pot reobrir, amb una nota de rectificació. |
 | **Termini de reclamacions** (19 dies) | Qui surt a la resolució provisional pot reclamar des del portal. | Ja no es pot reclamar. Pots preparar la resolució definitiva quan totes les reclamacions estiguin resoltes. |
 | **Termini d'acceptació** (25 dies) | Les persones seleccionades accepten o renuncien a la plaça. Ha de ser futur per publicar la resolució definitiva. | L'EMS marca *Sense resposta* les ofertes no contestades, ho comunica per correu i avisa l'equip de les places lliures. |
@@ -66,10 +66,10 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 ## Convocatòria d'alumnat, pas a pas
 
 1. **Tanca les sol·licituds** (Accions). Les no enviades queden com a *No presentada* i l'EMS desa la mitjana i les amonestacions. La mitjana la pots tornar a calcular més endavant (per exemple, després de la 1a avaluació) amb **Recalcula la mitjana de l'expedient**, fins a la resolució provisional.
-2. **Revisa els documents** de cada sol·licitud: ✓ *Vàlid* o ✗ *Cal corregir*, amb un comentari. El filtre *Per revisar* et mostra les pendents.
-3. **Demana l'esmena** (Accions) a qui ha de corregir alguna cosa. L'alumne rep un correu amb la llista i el termini d'esmena.
+2. **Revisa els documents** de cada sol·licitud: ✓ *Vàlid* o ✗ *Cal corregir*, amb un comentari. El filtre *Per revisar* et mostra les pendents. (Mentre la convocatòria és oberta, **Avisa dels canvis** diu a l'alumne què ha de canviar, perquè ho arregli abans del tancament.)
+3. **Demana l'esmena** des de la convocatòria (Accions), quan ho hagis revisat tot: totes les sol·licituds amb documents per esmenar reben el correu, amb el mateix termini per a tothom. El filtre *Amb documents per esmenar* te les mostra.
 4. Quan l'alumne torna a enviar la sol·licitud, reps una tasca: revisa els fitxers nous.
-5. **Admet** o **Exclou** cada sol·licitud. Per admetre-la, tots els documents obligatoris han de ser vàlids (els requisits, els comprova EMS). En passar el termini d'esmena, **exclou** (escrivint-ne el motiu) qui no ha corregit: és a *Esmena requerida*.
+5. **Admet** o **Exclou** cada sol·licitud. Per admetre-la, tots els documents obligatoris han de ser vàlids (els requisits, els comprova EMS). En passar el termini d'esmena, **exclou** qui no ha corregit: és a *Esmena requerida*, i **Omple el motiu** t'escriu el motiu perquè el revisis.
 6. **Llista d'admesos:** quan totes estan admeses o excloses, prepara-la i publica-la (pestanya **Resolucions**).
 7. **Criteris de l'equip:** a la pestanya **Baremació** de cada admesa, omple **Certificat de llengua**, **Menys oportunitats acreditades** i **Primera mobilitat**. Un criteri buit deixa la sol·licitud fora de la classificació.
 8. **Entrevistes:** programa-les i envia les convocatòries (com a mínim 24 hores abans). Vegeu [Organitzar les entrevistes amb dues persones](#organitzar-les-entrevistes-amb-dues-persones).
@@ -140,7 +140,7 @@ Pots canviar qualsevol termini a **Terminis després del tancament**. Tingues en
 - Els terminis segueixen la data de tancament, però **no se segueixen entre ells**: si allargues el d'entrevistes, revisa també el de reclamacions i el d'acceptació.
 - Si les dates queden desordenades, la convocatòria t'avisa a dalt (et deixa desar igualment).
 - Si canvies el termini d'entrevistes o de valoració, les tasques obertes de les persones avaluadores agafen la nova data soles.
-- Per demanar una esmena, el termini d'esmena ha de ser futur.
+- El termini d'esmena es fixa quan demanes l'esmena; si el canvies a mà, les esmenes que demanis després fan servir el nou mentre no hagi passat.
 - Per publicar la resolució definitiva, el termini d'acceptació ha de ser futur.
 
 ---

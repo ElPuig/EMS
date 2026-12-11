@@ -8,6 +8,7 @@ from odoo.exceptions import AccessError, UserError
 
 from ..grades.grade_analysis import ANALYSIS_FIELDS, SKIP_ANALYSIS
 from ..shared import base
+from ..shared.server_flag import SERVER_FLAG, server_flag
 
 # The states in which the minute is still being written: its copies follow the sessions.
 WRITING_STATES = ("draft", "meeting")
@@ -95,7 +96,8 @@ class EmsMinute(models.Model):
     def _ems_sync_board_analysis(self):
         """Copy the sessions' analyses into the minutes still being written. A line whose session is
         gone stays as it was."""
-        for minute in self.sudo().filtered(lambda minute: minute.grade_round and minute.state in WRITING_STATES):
+        for minute in self.sudo().filtered(lambda minute: minute.grade_round and minute.state in WRITING_STATES
+                                           and minute.board_period_from):
             sessions = minute._ems_board_sessions()
             required = sessions._ems_required_analysis()
             missing = sessions._ems_missing_analysis(required)
@@ -125,7 +127,7 @@ class EmsMinute(models.Model):
         return result
 
     def _ems_check_board_analysis(self):
-        if self.env.context.get(SKIP_ANALYSIS):
+        if server_flag(self.env, SKIP_ANALYSIS):
             return
         for minute in self.filtered("grade_round"):
             lines = minute._ems_board_sessions()._ems_pending_analysis_lines()
@@ -149,9 +151,10 @@ class EmsMinute(models.Model):
         its evaluation, so there only the administrator does it by hand (issue #958)."""
         self.ensure_one()
         self._ems_check_board_flow()
+        self._ems_check_board_over()
         if not self.can_force_analysis:
             raise AccessError(_("Only the Head of Studies or an administrator can send the minute without every analysis."))
-        return self.sudo().with_context(**{SKIP_ANALYSIS: True}).action_submit()
+        return self.sudo().with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).action_submit()
 
 
 class EmsGradeSubject(models.Model):

@@ -34,7 +34,7 @@
 
     <!-- Issue #878: the Head of Studies manages the evaluation calendar of the whole centre (states,
          claims period, provisional grades), so every session. The grades themselves stay with the
-         teacher and tutor rules on the lines (except while ready to publish, issue #921); write() lets the Head of Studies change only the
+         teacher, tutor and Head of Studies rules on the lines; write() lets the Head of Studies change only the
          managed fields (MANAGED_FIELDS). -->
     <record id="rule_grade_subject_head_of_studies" model="ir.rule">
         <field name="name">Grade session: Head of Studies (every session)</field>
@@ -149,13 +149,13 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
-    <!-- Issue #921: the Head of Studies corrects any grade while the evaluation is ready to publish.
+    <!-- Issue #921: the Head of Studies corrects any grade until the evaluation is published.
          They already read every line (student data reader). -->
     <record id="rule_grade_outcome_line_head_of_studies" model="ir.rule">
-        <field name="name">Grade outcome line: Head of Studies (ready to publish)</field>
+        <field name="name">Grade outcome line: Head of Studies (not published)</field>
         <field name="model_id" ref="ems.model_ems_grade_outcome_line"/>
         <field name="groups" eval="[(4, ref('ems.group_head_of_studies'))]"/>
-        <field name="domain_force">[('grade_subject_id.state', '=', 'ready')]</field>
+        <field name="domain_force">[('grade_subject_id.state', 'not in', ('published', 'final'))]</field>
         <field name="perm_read" eval="False"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>
@@ -197,13 +197,13 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
-    <!-- Issue #921: the Head of Studies corrects any grade while the evaluation is ready to publish.
+    <!-- Issue #921: the Head of Studies corrects any grade until the evaluation is published.
          They already read every line (student data reader). -->
     <record id="rule_grade_subject_line_head_of_studies" model="ir.rule">
-        <field name="name">Grade subject line: Head of Studies (ready to publish)</field>
+        <field name="name">Grade subject line: Head of Studies (not published)</field>
         <field name="model_id" ref="ems.model_ems_grade_subject_line"/>
         <field name="groups" eval="[(4, ref('ems.group_head_of_studies'))]"/>
-        <field name="domain_force">[('grade_subject_id.state', '=', 'ready')]</field>
+        <field name="domain_force">[('grade_subject_id.state', 'not in', ('published', 'final'))]</field>
         <field name="perm_read" eval="False"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>

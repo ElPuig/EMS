@@ -1,8 +1,8 @@
-from datetime import date
+from datetime import date, datetime
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_level_study_group, create_role_user, next_student_id
+from .common import create_level_study_group, create_role_user, mock_outgoing_email, next_student_id
 
 
 @tagged('post_install', '-at_install')
@@ -11,6 +11,7 @@ class TestGradeEvaluationStateWizardTour(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        mock_outgoing_email(cls)
         cls.level, cls.study, cls.group = create_level_study_group(
             cls, 'TGSSW',
             level={'name': 'Test Level (Grade Session State Wizard Tour)'},
@@ -58,6 +59,14 @@ class TestGradeEvaluationStateWizardTour(HttpCase):
         self.start_tour("/odoo/action-ems.action_grade_evaluation_list",
                         "ems_grade_subject_forbid_provisional", login="tour_hos_state_wizard")
         self.assertFalse(self.grade_subject.allow_provisional or line.is_provisional)
+
+    def test_grade_subject_reschedule_board_tour(self):
+        self.env['ems.minute']._ems_book_boards(
+            self.grade_subject, {self.group.id: (datetime(2030, 12, 20, 9, 0), self.env['ems.space'])})
+        self.start_tour("/odoo/action-ems.action_grade_evaluation_list",
+                        "ems_grade_subject_reschedule_board", login="tour_hos_state_wizard")
+        minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
+        self.assertEqual(minute.date, date(2030, 12, 22))
 
     def test_grade_subject_delete_unused_tour(self):
         self.start_tour("/odoo/action-ems.action_grade_evaluation_list",

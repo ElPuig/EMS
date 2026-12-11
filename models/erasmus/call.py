@@ -14,7 +14,7 @@ from odoo.tools.sql import column_exists
 
 from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 
-from .application import RANKED_STATES, SUBMITTED_STATES
+from .application import NOT_APPLIED, RANKED_STATES, SUBMITTED_STATES
 from .default_data import translate_default_lines, translate_default_value
 from .offer import HOLDING_STATES
 from .records import LEGACY_FOLDER_SQL, PARTICIPANT_CATEGORIES
@@ -955,7 +955,7 @@ class EmsErasmusCall(models.Model):
         """Who applied to this call (submitted at least once): they never rate in it."""
         self.ensure_one()
         return self.sudo().application_ids.filtered(
-            lambda application: application.state not in ('draft', 'not_submitted')).partner_id
+            lambda application: application.state not in NOT_APPLIED).partner_id
 
     def _ems_holding_applications(self, modality=None):
         """The applications holding a place (offer waiting or accepted), of `modality` for a
@@ -1036,7 +1036,9 @@ class EmsErasmusCall(models.Model):
 
     def action_view_applications(self):
         action = self._ems_call_action('ems.action_erasmus_application')
+        # Issue #978: on the submitted ones; the drafts and the ones never submitted, removing the filter.
         action['context'] = {'default_call_id': self.id, 'ems_staff_call': self.audience == 'staff',
+                             'search_default_submitted_only': 1,
                              'group_by': ['modality_id'] if self.audience == 'student' else []}
         return action
 

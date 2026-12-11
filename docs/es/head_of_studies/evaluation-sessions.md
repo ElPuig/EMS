@@ -13,12 +13,13 @@ Esta guía explica cómo el jefe de estudios (y el jefe de estudios adjunto) ges
 1. [Acceso](#acceso)
 2. [Crear las sesiones de una evaluación](#crear-las-sesiones-de-una-evaluación)
 3. [Modificar una evaluación](#modificar-una-evaluación)
-4. [Borrar una evaluación creada por error](#borrar-una-evaluación-creada-por-error)
-5. [Los estados de una sesión](#los-estados-de-una-sesión)
-6. [El acta de la junta sigue a la evaluación](#el-acta-de-la-junta-sigue-a-la-evaluación)
-7. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
-8. [Publicar las notas](#publicar-las-notas)
-9. [Reclamaciones de notas](#reclamaciones-de-notas)
+4. [Cambiar la fecha o la sala de una junta](#cambiar-la-fecha-o-la-sala-de-una-junta)
+5. [Borrar una evaluación creada por error](#borrar-una-evaluación-creada-por-error)
+6. [Los estados de una sesión](#los-estados-de-una-sesión)
+7. [El acta de la junta sigue a la evaluación](#el-acta-de-la-junta-sigue-a-la-evaluación)
+8. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
+9. [Publicar las notas](#publicar-las-notas)
+10. [Reclamaciones de notas](#reclamaciones-de-notas)
 
 ---
 
@@ -39,7 +40,8 @@ Las evaluaciones están en **Planificación y calificación → Evaluaciones →
 2. Elige el **Modo** y selecciona qué quieres abrir: **Por estudio**, **Por nivel** (todos los estudios de un nivel) o **Por grupo** (uno o más grupos, aunque sean de estudios o niveles distintos).
 3. Deja marcada **Notas orientativas permitidas** si el profesorado puede marcar como orientativa la nota de un resultado de aprendizaje en esta evaluación.
 4. Revisa la **Propuesta**: una línea por grupo, con las evaluaciones **Ya creadas** y, en **Evaluación**, la que se creará. Si un grupo no debe crearla ahora, elige **No crear**.
-5. Pulsa **Crear sesiones**. Hasta entonces no se crea nada.
+5. Escribe en **Fecha y hora** cuándo se celebra la junta de evaluación de cada grupo que se crea (es obligatorio) y, si quieres, la **Sala**.
+6. Pulsa **Crear sesiones**. Hasta entonces no se crea nada ni se envía ningún correo.
 
 ![La propuesta antes de crear las sesiones](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
 
@@ -50,6 +52,8 @@ Cómo se hace la propuesta:
 - Un grupo tiene una evaluación o no la tiene: no se completa después con más materias.
 
 EMS crea una sesión por cada materia del grupo (sin las tutorías): las que tienen alumnos matriculados y las de su estudio que se imparten en él, aunque no tenga a nadie matriculado. Los grupos sin ningún alumno matriculado no salen en la propuesta. La cuarta evaluación es la **segunda convocatoria**: sus sesiones solo incluyen, para cada módulo, a los alumnos que no lo han aprobado en la evaluación continua (la 1.ª, la 2.ª y la 3.ª evaluación) con notas definitivas (quien tiene alguna nota orientativa también va), y un módulo que no tiene pendiente nadie no tiene sesión. Quien tiene todos los RA aprobados y solo las prácticas suspendidas no va: tiene que repetir las prácticas, no volver a evaluarse.
+
+Al crearlas, cada equipo docente recibe la **convocatoria** de su junta con esos datos y, si has indicado sala, queda reservada. Si la sala está ocupada, no se crea nada y el mensaje dice de qué grupo es. El [acta de la junta](../tutors/board-minute.md) ya aparece en **Reuniones**, todavía vacía: las notas se ponen como siempre. Un grupo que no tiene a nadie que evaluar en la segunda convocatoria no tiene junta.
 
 Al terminar, un mensaje dice cuántos grupos se han creado y cuántos se han dejado fuera, y vuelves a la pantalla donde estabas, con tus filtros.
 
@@ -74,9 +78,17 @@ Solo la jefatura de estudios y la administración pueden hacerlo.
 
 ---
 
+## Cambiar la fecha o la sala de una junta
+
+En **Modificar la evaluación**, con el estado de destino en **No cambiar**, aparece la lista de **Juntas de evaluación** de los grupos que todavía no han empezado la junta, con la fecha y la sala que tienen. Cambia lo necesario y pulsa **Aplicar**: el equipo docente recibe la **convocatoria actualizada**. Se puede hacer hasta que se inicia la sesión de la junta. Es la única forma de cambiarlas: en el acta son de solo lectura (salvo para el administrador). Un grupo que todavía no tiene fecha (una evaluación creada antes de este cambio) se convoca igual.
+
+![La fecha y la sala de la junta en Modificar la evaluación](../../assets/head_of_studies/evaluation-sessions-05-junta.png)
+
+---
+
 ## Borrar una evaluación creada por error
 
-Si la evaluación en curso **todavía no se ha usado**, el recuadro ofrece **Borrar esta evaluación**: se borran sus sesiones y la anterior vuelve a ser la que está en curso, de modo que puedes hacerla retroceder. Sirve, por ejemplo, si has avanzado el grupo equivocado.
+Si la evaluación en curso **todavía no se ha usado**, el recuadro ofrece **Borrar esta evaluación**: se borran sus sesiones y la anterior vuelve a ser la que está en curso, de modo que puedes hacerla retroceder. Sirve, por ejemplo, si has avanzado el grupo equivocado. La junta ya convocada se anula: los convocados reciben un correo y la sala queda libre.
 
 Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por grupo: que ya ha pasado de **Abierta**, que hay notas o comentarios nuevos, análisis escritos, reclamaciones o un acta de junta.
 
@@ -87,10 +99,12 @@ Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por
 | Estado | Qué significa |
 |--------|---------------|
 | **Abierta** | El profesorado de cada materia pone las notas. El tutor solo consulta las que no imparte. |
-| **Junta de evaluación** | Solo el tutor, sus jefes ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)) y la administración pueden modificar las notas. Pasar las sesiones de un grupo crea el [acta de la junta de evaluación](../tutors/board-minute.md) para su tutor. |
+| **Junta de evaluación** | Las notas las modifican el tutor, sus jefes ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)), el jefe de estudios y la administración. Al pasar las sesiones de un grupo, el [acta de la junta de evaluación](../tutors/board-minute.md) se rellena y queda a cargo de su tutor. |
 | **Lista para publicar** | El profesorado y el tutor ya no pueden cambiar nada: ni notas, ni comentarios, ni el análisis, ni el comentario del tutor para las familias. El jefe de estudios, la dirección y la administración pueden corregir las notas antes de publicar. El alumnado todavía no las ve. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |
 | **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta o algún análisis pendiente. |
+
+El jefe de estudios, el jefe de estudios adjunto y la dirección pueden corregir cualquier nota que todavía no se haya publicado: **Abierta**, **Junta de evaluación** o **Lista para publicar**, también la de un módulo que el alumno cursa con otro grupo.
 
 Una evaluación avanza **de uno en uno**, hacia delante o hacia atrás, y siempre **para todo el grupo a la vez**. El grupo solo puede crear la evaluación siguiente cuando la anterior está **Finalizada**.
 
@@ -126,7 +140,7 @@ Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se
 
 ## Publicar las notas
 
-Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges alumno por alumno (**Evaluación**, línea del grupo). Las notas de un alumno de otro grupo se corrigen en la línea de su grupo. En este estado, y solo para los profesores que dependen de ti, está además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
+Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges alumno por alumno (**Evaluación**, línea del grupo). Las notas de un alumno de otro grupo se corrigen en la línea de su grupo. Hasta que no se publica, y solo para los profesores que dependen de ti, está además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
 
 Cuando el estado destino es **Publicada**:
 
@@ -154,8 +168,8 @@ En **Gestión de evaluaciones → Ajustes de la junta de evaluación** está el 
 
 [← Volver al índice del jefe de estudios](index.md)
 
-**Pérdida del derecho a evaluación continua (PDAC):** el profesorado la pone escribiendo **P** y puede corregirla en la misma evaluación. Cuando viene arrastrada de una evaluación anterior, con la evaluación **Lista para publicar**, podéis quitarla escribiendo la nota correcta en la casilla.
+**Pérdida del derecho a evaluación continua (PDAC):** el profesorado la pone escribiendo **P** y puede corregirla en la misma evaluación. Cuando viene arrastrada de una evaluación anterior, mientras la evaluación no se haya publicado, podéis quitarla escribiendo la nota correcta en la casilla.
 
 ## La convocatoria de cada junta
 
-Al pasar grupos a **Junta de evaluación** con **Modificar la evaluación**, indica la fecha y la hora de la junta de cada grupo (y el aula, si quieres): la convocatoria se envía al equipo docente con esos datos. La convocatoria, la reunión y la aprobación del acta de una junta siguen la evaluación, así que no se pueden hacer a mano (salvo el administrador).
+La fecha de cada junta se pone al crear la evaluación y la convocatoria se envía entonces ([cómo cambiarla](#cambiar-la-fecha-o-la-sala-de-una-junta)). Solo si algún grupo llega a la **Junta de evaluación** sin fecha, **Modificar la evaluación** la pide al pasarlo. La convocatoria, la reunión y la aprobación del acta de una junta siguen la evaluación, así que no se pueden hacer a mano (salvo el administrador).

@@ -43,6 +43,9 @@
                 <search>
                     <field name="partner_id"/>
                     <field name="call_id"/>
+                    <!-- Issue #978: the call's list opens on it (action_view_applications). -->
+                    <filter name="submitted_only" string="Submitted" domain="[('state', 'not in', ('draft', 'not_submitted'))]"/>
+                    <separator/>
                     <filter name="to_review" string="To review" domain="[('state', '=', 'submitted')]"/>
                     <filter name="subsanation" string="Corrections requested" domain="[('state', '=', 'subsanation')]"/>
                     <filter name="admitted" string="Admitted" domain="[('state', '=', 'admitted')]"/>
@@ -166,6 +169,12 @@
                                              was clicked by mistake (issue #859). -->
                                         <button name="action_mark_valid" type="object" icon="fa-check" title="Valid"
                                                 invisible="file_state != 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                        <!-- Issue #978: a document sent back to correct can be valid again, but it asks first, since
+                                             it sits next to the comment (issue #859). -->
+                                        <button name="action_mark_valid" type="object" icon="fa-check" title="Valid"
+                                                invisible="review_state != 'needs_change' or not attachment_ids"
+                                                confirm="This document was sent back to correct. Mark it as valid?"
+                                                groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <button name="action_mark_needs_change" type="object" icon="fa-times" title="Needs changes"
                                                 invisible="review_state == 'needs_change'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <field name="signers" column_invisible="1"/>

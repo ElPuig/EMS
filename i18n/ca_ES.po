@@ -3594,6 +3594,7 @@ msgstr "Dades descarregades"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__date
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__value_date
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate_type_field__field_type__date
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
 msgid "Date"
 msgstr "Data"
 
@@ -3602,6 +3603,8 @@ msgstr "Data"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__start_datetime
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__start_datetime
 msgid "Date and time"
 msgstr "Data i hora"
 
@@ -5212,6 +5215,7 @@ msgstr "Atorgar accés"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__group_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__group_id
 msgid "Group"
 msgstr "Grup"
 
@@ -10535,8 +10539,8 @@ msgstr "Aquesta sessió d'avaluació està en estat final; només els administra
 #. odoo-python
 #: code:addons/ems/models/grades/grade_outcome_line.py:0 code:addons/ems/models/grades/grade_subject_line.py:0
 #: code:addons/ems/models/grades/grade_subject.py:0
-msgid "This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."
-msgstr "Aquesta sessió d'avaluació està en fase de junta; només el tutor del grup (o un administrador) pot editar les notes."
+msgid "This evaluation session is in the board stage; only the group's tutor, the Head of Studies or an administrator can edit the grades."
+msgstr "Aquesta sessió d'avaluació està en fase de junta; només el tutor del grup, el cap d'estudis o un administrador poden editar les notes."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_authorizations_block model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process
@@ -20599,6 +20603,8 @@ msgstr "Registrat, però no és a la llista de convocats"
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__space_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute__space_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__space_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__space_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__space_id
 msgid "Room"
 msgstr "Sala"
 
@@ -20646,6 +20652,7 @@ msgstr "Aquesta persona ja és a la llista."
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_list
 #: model_terms:ir.ui.view,arch_db:ems.minute_call_email
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
 msgid "Time"
 msgstr "Hora"
 
@@ -27392,6 +27399,7 @@ msgstr "Temes pendents"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__place
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
 msgid "Place"
 msgstr "Lloc"
 
@@ -31619,15 +31627,6 @@ msgstr "Erasmus+: sol·licitud rebuda - {{ object.call_id.name }}"
 msgid ""
 "Erasmus+: your application needs corrections - {{ object.call_id.name }}"
 msgstr "Erasmus+: cal esmenar la teva sol·licitud - {{ object.call_id.name }}"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
-msgid "Every required document of %s must be valid to admit the application."
-msgstr ""
-"Per admetre la sol·licitud, tots els documents obligatoris de %s han de ser "
-"vàlids."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
@@ -59810,11 +59809,6 @@ msgstr "No ho canviïs"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
-msgid "These evaluations and their sessions will be deleted. The previous evaluation will be the one in progress again."
-msgstr "Se suprimiran aquestes avaluacions i les seves sessions. L'avaluació anterior tornarà a ser la que està en curs."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
 msgid "The evaluation goes back one step."
 msgstr "L'avaluació retrocedeix un pas."
 
@@ -60082,8 +60076,8 @@ msgstr "Si l'usuari actual pot escriure la nota de centre per sobre de la que do
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_subject_line.py:0
-msgid "Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."
-msgstr "Només el cap d'estudis responsable d'aquest professor (mentre l'avaluació està a punt per publicar) o un administrador poden sobreescriure la nota de centre."
+msgid "Only the Head of Studies above this teacher (until the evaluation is published) or an administrator can override the centre grade."
+msgstr "Només el cap d'estudis responsable d'aquest professor (mentre l'avaluació no s'ha publicat) o un administrador poden sobreescriure la nota de centre."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__internal_is_provisional
@@ -60123,8 +60117,8 @@ msgstr "No presentat"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_outcome_line.py:0
-msgid "A loss of the right to continuous assessment carried over from an earlier evaluation can only be removed by the Head of Studies while the evaluation is ready to publish."
-msgstr "Una pèrdua del dret a l'avaluació contínua arrossegada d'una avaluació anterior només la pot treure el cap d'estudis mentre l'avaluació està a punt per publicar."
+msgid "A loss of the right to continuous assessment carried over from an earlier evaluation can only be removed by the Head of Studies until the evaluation is published."
+msgstr "Una pèrdua del dret a l'avaluació contínua arrossegada d'una avaluació anterior només la pot treure el cap d'estudis mentre l'avaluació no s'ha publicat."
 
 #. module: ems
 #. odoo-python
@@ -60778,7 +60772,7 @@ msgstr "Això es fa avançant l'avaluació: només l'administrador ho pot fer a 
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+#: code:addons/ems/models/quality/minute_board.py:0
 msgid "Send the call of the evaluation board"
 msgstr "Envia la convocatòria de la junta d'avaluació"
 
@@ -60965,8 +60959,8 @@ msgstr "Aquestes entrevistes acaben després del termini d'entrevistes/avaluaci�
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_subject.py:0
-msgid "While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."
-msgstr "Mentre l'avaluació és oberta, només el professorat de l'assignatura (o un administrador) pot editar les notes."
+msgid "While the evaluation is open, only the teachers of the subject, the Head of Studies or an administrator can edit the grades."
+msgstr "Mentre l'avaluació és oberta, només el professorat de l'assignatura, el cap d'estudis o un administrador poden editar les notes."
 
 #. module: ems
 #. odoo-python
@@ -61243,13 +61237,8 @@ msgstr "Pujar notes"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
-msgid ""
-"a loss of the right to continuous assessment from an earlier evaluation can "
-"only be removed by the Head of Studies while the evaluation is ready to "
-"publish."
-msgstr ""
-"una pèrdua del dret a l'avaluació contínua d'una avaluació anterior només la"
-" pot treure el cap d'estudis mentre l'avaluació està a punt per publicar."
+msgid "a loss of the right to continuous assessment from an earlier evaluation can only be removed by the Head of Studies until the evaluation is published."
+msgstr "una pèrdua del dret a l'avaluació contínua d'una avaluació anterior només la pot treure el cap d'estudis mentre l'avaluació no s'ha publicat."
 
 #. module: ems
 #. odoo-python
@@ -61275,11 +61264,125 @@ msgstr "Junta no iniciada"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_minute__board_content_locked
-msgid "An evaluation board's session has not been started: its minute and its evaluation are read only. The call can still be prepared, and the administrator is never stopped."
-msgstr "La sessió de la junta d'avaluació no s'ha iniciat: l'acta i l'avaluació són de només lectura. La convocatòria es pot preparar, i l'administrador no queda mai bloquejat."
+msgid "An evaluation board's session has not been started: its minute and its evaluation are read only. The call can still be prepared, the Head of Studies can still correct grades, and the administrator is never stopped."
+msgstr "La sessió de la junta d'avaluació no s'ha iniciat: l'acta i l'avaluació són de només lectura. La convocatòria es pot preparar, el cap d'estudis pot continuar corregint notes i l'administrador no queda mai bloquejat."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
 msgstr "La sessió de la junta no s'ha iniciat: fins llavors l'avaluació és de només lectura. Inicia-la des de la pantalla d'avaluació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "The evaluation has not reached the board yet."
+msgstr "L'avaluació encara no ha arribat a la junta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Cancelled: %s"
+msgstr "Anul·lada: %s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_wizard_form
+msgid "Evaluation boards: the call is sent to each teaching team on creation"
+msgstr ""
+"Juntes d'avaluació: en crear-les s'envia la convocatòria a cada equip docent"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+msgid ""
+"These evaluations and their sessions will be deleted. The previous "
+"evaluation will be the one in progress again. The evaluation boards already "
+"called are cancelled by email."
+msgstr ""
+"Se suprimiran aquestes avaluacions i les seves sessions. L'avaluació "
+"anterior tornarà a ser la que està en curs. Les juntes d'avaluació ja "
+"convocades s'anul·len per correu."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
+msgid "Meeting cancelled"
+msgstr "Reunió anul·lada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
+msgid ""
+"This meeting is not held: the evaluation it belonged to has been deleted. If"
+" you added it to your calendar, remove it."
+msgstr ""
+"Aquesta reunió no es fa: l'avaluació a la qual pertanyia s'ha suprimit. Si "
+"l'havies afegit al calendari, treu-la."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_board_line_mixin
+msgid "Grade wizard line: when and where a group's evaluation board is held."
+msgstr ""
+"Línia de l'assistent de qualificacions: quan i on es fa la junta d'avaluació"
+" d'un grup."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "The date and the room of an evaluation board are changed from \"Modify evaluation\"."
+msgstr "La data i l'aula d'una junta d'avaluació es canvien des de \"Modificar l'avaluació\"."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/signed_record.py:0
+msgid "The state is changed with the buttons of the form."
+msgstr "L'estat es canvia amb els botons del formulari."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "An evidence record has no meeting to go back to."
+msgstr "Un registre d'evidència no té cap reunió on tornar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "A meeting's minute goes back to the meeting, not to draft."
+msgstr "L'acta d'una reunió torna a la reunió, no a l'esborrany."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Only a meeting being held can be sent for approval."
+msgstr "Només es pot enviar a aprovar una reunió que s'està fent."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Only a minute waiting for approval can be approved."
+msgstr "Només es pot aprovar una acta que està per aprovar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "While the board is open the minute is sent by finishing its session."
+msgstr "Mentre la junta està oberta, l'acta s'envia en finalitzar la sessió."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "The application of %(name)s cannot be admitted yet: %(documents)s."
+msgstr "La sol·licitud de %(name)s encara no es pot admetre: %(documents)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "If the evidence of fewer opportunities does not arrive in time, decide \"%s\" on the application."
+msgstr "Si l'acreditació de menys oportunitats no arriba a temps, decideix «%s» a la sol·licitud."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "This document was sent back to correct. Mark it as valid?"
+msgstr "Aquest document s'havia retornat per corregir. Vols marcar-lo com a vàlid?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+msgid "Submitted"
+msgstr "Presentades"

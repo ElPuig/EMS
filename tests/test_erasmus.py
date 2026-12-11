@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from lxml import etree
+
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form
@@ -383,12 +385,30 @@ class TestErasmusApplication(TransactionCase):
         application.action_request_subsanation()
         self.assertIn(self.call._ems_local_deadline(), self._mails(application).sorted('id')[-1:].body_html)
 
+    def test_the_calls_applications_open_on_the_submitted_ones(self):
+        """Issue #978: the call's list mixed the drafts and the ones never submitted with the rest;
+        it opens filtered on the submitted ones, and removing the filter shows them all."""
+        action = self.call.with_user(self.erasmus_user).action_view_applications()
+        self.assertEqual(action['context'].get('search_default_submitted_only'), 1)
+        search = self.env['ems.erasmus.application'].get_views([(False, 'search')])['views']['search']['arch']
+        self.assertIn('name="submitted_only"', search)
+        self.assertIn("('state', 'not in', ('draft', 'not_submitted'))", search)
+
     def test_a_draft_has_no_documents_for_the_team_to_review(self):
         application = self._apply()
         upload(application, self.cv)
         self.assertEqual(application.documents_to_review, 0)
         application.action_submit()
         self.assertEqual(application.documents_to_review, 1)
+
+    def test_one_never_submitted_has_no_documents_for_the_team_to_review(self):
+        """Issue #978: closing the call leaves a draft as not submitted; its files are not the team's
+        to review either."""
+        application = self._apply()
+        upload(application, self.cv)
+        self.call.action_close()
+        self.assertEqual(application.state, 'not_submitted')
+        self.assertEqual(application.documents_to_review, 0)
 
     def test_the_family_of_a_minor_follows_the_application_and_downloads_the_model(self):
         """The 2026-11-04 usage test: the family saw nothing of Erasmus+ until the commitment
@@ -495,6 +515,70 @@ class TestErasmusApplication(TransactionCase):
             self.assertIn(partner.name, message)
         self.assertNotIn(fourth.name, message)
         self.assertIn(': 1.', message)
+
+    def test_the_team_lets_the_fewer_opportunities_evidence_through(self):
+        """Issue #978: declared fewer opportunities with the evidence still to come (a grant being
+        processed) block the admission until the team decides the criterion: No admits it with
+        D = 0, Yes with D = 10. Submitting still needs the file."""
+        self.evidence.requirement = 'fewer_opportunities'
+        second = self.env['res.partner'].create({
+            'name': 'Erasmus Test Second', 'contact_type': 'student', 'student_id': next_student_id(),
+            'main_group_id': self.group.id, 'birth_date': '2000-01-01'})
+        for partner, decision, score in ((self.student, 'no', 0.0), (second, 'yes', 10.0)):
+            application = self._apply(partner)
+            upload(application, self.cv)
+            application.action_submit()
+            # Declared after submitting, while the call is still open: no file yet.
+            application._ems_portal_save({'fewer_opportunities': True}, {})
+            self._line(application, self.cv).action_mark_valid()
+            with self.assertRaises(UserError, msg="The evidence is still required."):
+                application.action_admit()
+            application.fewer_opportunities_check = decision
+            application.action_admit()
+            self.assertEqual(application.state, 'admitted')
+            self.assertEqual(application.score_d, score)
+
+    def test_not_admitted_says_which_documents_and_their_state(self):
+        """Issue #978: "every required document must be valid" did not say which one; the reason
+        names each document with its state, and how to let the fewer opportunities evidence
+        through."""
+        self.evidence.requirement = 'fewer_opportunities'
+        video = self.env['ems.erasmus.call.document'].create({
+            'call_id': self.call.id, 'name': 'Video', 'requirement': 'required', 'sequence': 5})
+        application = self._apply()
+        upload(application, self.cv)
+        upload(application, video)
+        application.action_submit()
+        application._ems_portal_save({'fewer_opportunities': True}, {})
+        self._line(application, self.cv).action_mark_needs_change()
+        reason = application._ems_admit_blocker()
+        self.assertIn(self.student.name, reason)
+        self.assertIn('Europass CV: needs changes', reason)
+        self.assertIn('Video: pending review', reason)
+        self.assertIn('Fewer opportunities evidence: to hand in', reason)
+        self.assertIn('Fewer opportunities accredited', reason)
+        self.assertNotIn('Language certificate', reason, "Optional, not a reason")
+        application.fewer_opportunities_check = 'no'
+        self.assertNotIn('Fewer opportunities', application._ems_admit_blocker(),
+                         "Decided by the team: neither the evidence nor the hint")
+
+    def test_a_document_sent_back_to_correct_can_be_valid_again(self):
+        """Issue #978: a document marked as needing changes had no Valid button any more (hidden in
+        issue #859, clicked by mistake next to the comment); with a file it is there again, asking
+        first. The one of a file pending review still does not ask."""
+        application = self._apply()
+        upload(application, self.cv)
+        application.action_submit()
+        line = self._line(application, self.cv)
+        line.action_mark_needs_change()
+        line.with_user(self.erasmus_user).action_mark_valid()
+        self.assertEqual(line.review_state, 'valid')
+        arch = self.env['ems.erasmus.application'].get_views([(False, 'form')])['views']['form']['arch']
+        buttons = etree.fromstring(arch).xpath("//field[@name='document_ids']//button[@name='action_mark_valid']")
+        self.assertEqual(sorted((bool(button.get('confirm')), button.get('invisible')) for button in buttons), [
+            (False, "file_state != 'to_review'"),
+            (True, "review_state != 'needs_change' or not attachment_ids"),
+        ])
 
     def test_exclude_needs_a_reason(self):
         application = self._apply()

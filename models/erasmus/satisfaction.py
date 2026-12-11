@@ -9,6 +9,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_round
 
+from .application import NOT_APPLIED
+
 # The two indicators of the Erasmus+ quality system (ISO 9001) and the Mobilitat FP network.
 SATISFACTION_TARGET = 8.5
 STUDENT_INTEREST_TARGET = 5.0
@@ -29,8 +31,6 @@ PARTICIPANT_TYPES = [
 LEVEL_TYPES = {'CFGM': 'student_gm', 'CFGS': 'student_gs', 'EFPS': 'student_specialisation'}
 # Who sees each participant's name: the coordinator alone (and the administrator, above everyone).
 NAMES_GROUPS = 'ems.group_erasmus,ems.group_academic_admin'
-# An application counts as an applicant once submitted: a draft never sent does not.
-NOT_APPLIED = ('draft', 'not_submitted')
 ADMITTED = ('admitted', 'selected', 'reserve', 'not_selected', 'accepted', 'renounced')
 SELECTED = ('selected', 'accepted', 'renounced')
 

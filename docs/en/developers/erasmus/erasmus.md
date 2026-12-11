@@ -169,13 +169,16 @@ stateDiagram-v2
   `ems.group_erasmus` internal users), so it shows in their daily pending-tasks digest; admitting,
   excluding or asking for corrections again marks it done.
 - **Admit** needs an applicant who still meets the call's requirements (`_ems_still_eligible()`,
-  below), every required document *Valid* and, in a students' call, no conduct block (below). A line is never *Valid* without a file (`_ems_has_files()`: one of the
+  below), every required document *Valid* (except the evidence of fewer opportunities once the team
+  has decided `fewer_opportunities_check`, Yes or No, issue #978: a grant still being processed;
+  the field is in `STAMPED_FIELDS`, so who and when is kept) and, in a students' call, no conduct block (below). A line is never *Valid* without a file (`_ems_has_files()`: one of the
   participant's, or of the team for a document the team provides), from the button or from the
   list's own field (`write()` in `document_review.py`). Admitting a staff application whose employee
   file has no DNI/NIE nor passport (`_ems_identity_document()`) still admits it, but warns the team
   (sticky notification and a chatter note): only the Secretary fills it in, and the resolution lists
   cannot be prepared without it. The list's **Admit** (`action_admit_bulk`, a server action bound
-  to the list only, since the form has the button) runs the same checks (`_ems_admit_blocker()`) on
+  to the list only, since the form has the button) runs the same checks (`_ems_admit_blocker()`, whose reason names each pending
+  document with its `file_state` label, plus how to let the fewer opportunities evidence through) on
   every selected application in *submitted*: it admits the ready ones and returns one notification
   with how many were admitted and each blocker of the rest, instead of failing on the first one;
   applications in any other state are only counted. Preparing a resolution with an incomplete score names, per person,
@@ -1521,7 +1524,10 @@ flowchart LR
   closed. The modalities list shows the project only on a staff call.
 - **Ranking**: `ranking_result` (non-stored) gives the cut of the places; the menu's ranking is
   ordered by call, with its column. The application list counts `documents_to_review` (never on a
-  draft). The application's Documents tab shows each line's `file_state` as a badge (greyed out when
+  draft nor on one never submitted, `NOT_APPLIED`); the call's **Applications** opens it on the
+  `submitted_only` filter (`search_default_submitted_only`), the general menu does not. A line
+  marked *Needs changes* that has a file shows a second ✓ with `confirm=` (issue #978; the plain one,
+  only on a file pending review, issue #859). The application's Documents tab shows each line's `file_state` as a badge (greyed out when
   optional or not applicable), the files that count (`current_attachment_ids`), the `link_url` of a
   link and, optional, `attachment_ids` (*Every version*).
 - **Interviews**: `ems.erasmus.interview.schedule` (wizard, Actions of the call) gives the admitted

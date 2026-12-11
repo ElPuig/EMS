@@ -96,9 +96,10 @@ registry.category("web_tour.tours").add("ems_grade_analysis_state_wizard", {
         { trigger: ".o_field_widget[name='group_ids'] input", content: "Search the group", run: "edit TGC" },
         { trigger: ".o-autocomplete--dropdown-item:contains('TGC1A')", content: "Pick it", run: "click" },
         { trigger: ".modal .o_field_widget[name='target_state'] select", content: "To the board", run: "selectByLabel Board" },
+        // Listed once the new target state is applied, which also rebuilds the board lines.
+        { trigger: "div[name='analysis_warning']", content: "What is missing is listed" },
         { trigger: ".modal [name='board_meetings'] .o_data_row td[name='start_datetime']", content: "The board's date", run: "click" },
         { trigger: ".modal [name='board_meetings'] .o_selected_row [name='start_datetime'] input", content: "Type it", run: "edit 12/20/2030 10:00:00 && press Tab" },
-        { trigger: "div[name='analysis_warning']", content: "What is missing is listed" },
         {
             trigger: ".modal footer:not(:has(button[name='action_apply_state'])) button[name='action_force_state']",
             content: "Apply gives way to Force next step",

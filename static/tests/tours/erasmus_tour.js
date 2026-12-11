@@ -57,7 +57,7 @@ registry.category("web_tour.tours").add("ems_portal_erasmus_apply", {
 
 // The Erasmus team reviews a submitted application from Erasmus+ > Applications: marks the
 // document valid, records the requirements check and saves, then sends the document back to
-// correct with a comment. Then opens the calls.
+// correct with a comment, and finally takes it back to valid (issue #978), which asks first.
 const CV_ROW = ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Europass CV')";
 
 registry.category("web_tour.tours").add("ems_erasmus_review", {
@@ -87,7 +87,8 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             trigger: ".o_form_view .o_field_widget[name='course_strike_count']",
             content: "The conduct warnings of this course come from EMS",
         },
-        // Issue #859: sending a document back to correct leaves no Valid button next to the comment.
+        // Issue #859: a Valid button next to the comment was clicked by mistake; since issue #978 it
+        // is there again, to take the document back to valid, but it asks first.
         {
             trigger: ".o_form_view .o_notebook a[name='documents']",
             content: "Back to the documents",
@@ -99,8 +100,8 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: `${CV_ROW}:has(td[name='file_state'] .text-bg-warning):not(:has(button[name='action_mark_valid'])) td[name='review_comment']`,
-            content: "Needs changes, and no Valid button next to the comment: write it",
+            trigger: `${CV_ROW}:has(td[name='file_state'] .text-bg-warning) td[name='review_comment']`,
+            content: "Needs changes: write the comment",
             run: "click",
         },
         {
@@ -116,6 +117,34 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
         {
             trigger: ".o_form_view .o_form_saved",
             content: "Saved",
+        },
+        {
+            trigger: `${CV_ROW} button[name='action_mark_valid']`,
+            content: "Valid again, by mistake",
+            run: "click",
+        },
+        {
+            trigger: ".modal .modal-footer .btn-secondary",
+            content: "It asks first: cancel",
+            run: "click",
+        },
+        {
+            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='file_state'] .text-bg-warning`,
+            content: "Still needs changes",
+        },
+        {
+            trigger: `${CV_ROW} button[name='action_mark_valid']`,
+            content: "Valid again, on purpose",
+            run: "click",
+        },
+        {
+            trigger: ".modal .modal-footer .btn-primary",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='file_state'] .text-bg-success`,
+            content: "The document is valid again",
         },
     ],
 });

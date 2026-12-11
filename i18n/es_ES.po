@@ -31628,15 +31628,6 @@ msgstr ""
 "Erasmus+: tienes que subsanar tu solicitud - {{ object.call_id.name }}"
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
-msgid "Every required document of %s must be valid to admit the application."
-msgstr ""
-"Para admitir la solicitud, todos los documentos obligatorios de %s deben ser"
-" válidos."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Exclude"
 msgstr "Excluir"
@@ -48586,6 +48577,7 @@ msgstr "Vacío o 0: sin dato."
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__submitted
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__state__submitted
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__submitted
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__submitted
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_search
@@ -61321,3 +61313,20 @@ msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la ev
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
 msgstr "La sesión de la junta no se ha iniciado: hasta entonces la evaluación es de solo lectura. Iníciala desde la pantalla de evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "The application of %(name)s cannot be admitted yet: %(documents)s."
+msgstr "La solicitud de %(name)s aún no se puede admitir: %(documents)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "If the evidence of fewer opportunities does not arrive in time, decide \"%s\" on the application."
+msgstr "Si la acreditación de menos oportunidades no llega a tiempo, decide «%s» en la solicitud."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "This document was sent back to correct. Mark it as valid?"
+msgstr "Este documento se devolvió para corregirlo. ¿Quieres marcarlo como válido?"

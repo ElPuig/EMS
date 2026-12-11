@@ -208,6 +208,13 @@ stateDiagram-v2
     approved --> [*]
 ```
 
+**The state is only moved by those methods** (`ems.signed.record`): `write()` and `create()` refuse a
+state other than the current one (or, creating, other than draft) unless it comes from them
+(`_ems_state_flow()`, an unforgeable context value, see `models/shared/server_flag.py`) or from `env.su`.
+Each method also checks, for everybody but the server's own flows, that it is called from where the
+form has its button: an RPC call does nothing the screen does not offer. The state is not copied, so a
+duplicate starts as a draft.
+
 | Change | Method | Who | What else happens |
 |---|---|---|---|
 | (before sending for approval) Send the call | `action_send_call` | whoever can write it | emails the convened; no change of state |

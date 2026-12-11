@@ -8,6 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..shared.google_workspace_mixin import HttpError, MediaIoBaseUpload
+from ..shared.server_flag import SERVER_FLAG, server_flag
 
 _logger = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ class EmsSignedRecord(models.AbstractModel):
         selection=[('draft', "Draft"), ('to_approve', "To approve"), ('approved', "Approved")],
         required=True,
         default='draft',
+        copy=False,
         tracking=True,
     )
     # Which controlled template this was written against.
@@ -45,13 +47,26 @@ class EmsSignedRecord(models.AbstractModel):
     # record is created or changes state, and sent to the bin when the record is deleted. In the
     # background (queue_job): Google may be slow or down, and nobody should wait for it.
 
+    # The state is only moved by the actions below and their overrides, which check who may and from
+    # where: no screen edits the field, so neither does an RPC call.
+    def _ems_state_flow(self):
+        return self.with_context(ems_state_flow=SERVER_FLAG)
+
+    def _ems_check_state_flow(self, moved):
+        if moved and not self.env.su and not server_flag(self.env, 'ems_state_flow'):
+            raise UserError(_("The state is changed with the buttons of the form."))
+
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
+        # After creating: a state may also come from a default in the context.
+        records._ems_check_state_flow(any(record.state != 'draft' for record in records))
         records._ems_queue_drive_upload()
         return records
 
     def write(self, vals):
+        if 'state' in vals:
+            self._ems_check_state_flow(any(record.state != vals['state'] for record in self))
         result = super().write(vals)
         if 'state' in vals:
             self._ems_queue_drive_upload()
@@ -92,13 +107,13 @@ class EmsSignedRecord(models.AbstractModel):
         for record in self:
             if record.state != 'draft':
                 raise UserError(_("Only a draft can be sent for approval."))
-            record.state = 'to_approve'
+            record._ems_state_flow().state = 'to_approve'
 
     def action_back_to_draft(self):
         for record in self:
             if record.state == 'approved':
                 raise UserError(_("An approved record cannot go back to draft: correct it with a new version instead."))
-            record.state = 'draft'
+            record._ems_state_flow().state = 'draft'
 
     def action_approve(self):
         """Approve and render the PDF.
@@ -109,7 +124,7 @@ class EmsSignedRecord(models.AbstractModel):
             if record.state == 'approved':
                 raise UserError(_("This record is already approved."))
             record._ems_check_can_approve()
-            record.state = 'approved'
+            record._ems_state_flow().state = 'approved'
             # With sudo: the approval has been checked, and an approved record can no longer be
             # written by whoever approved it - which attaching its PDF to it requires.
             record.sudo()._ems_render_pdf()

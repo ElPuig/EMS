@@ -40,5 +40,26 @@
                 <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;">Called by <span t-out="convener_name or minute.env.user.name"/>.</p>
             </div>
         </template>
+
+        <!-- A meeting already called that is not held: its minute is deleted with the evaluation it
+             belonged to (issue #976). -->
+        <template id="minute_call_cancelled_email" name="Minute: meeting cancelled">
+            <div>
+                <t t-call="ems.minute_mail_heading">
+                    <t t-set="warning" t-value="True"/>
+                    <t t-set="tag">Meeting cancelled</t>
+                </t>
+                <t t-call="ems.minute_mail_note">
+                    <t t-set="note">This meeting is not held: the evaluation it belonged to has been deleted. If you added it to your calendar, remove it.</t>
+                </t>
+                <t t-set="date_title">Date</t>
+                <t t-set="time_title">Time</t>
+                <t t-set="place_title">Place</t>
+                <t t-call="ems.minute_mail_facts">
+                    <t t-set="facts" t-value="[fact for fact in [(date_title, date_label), (time_title, minute.time),
+                        (place_title, minute.place_name)] if fact[1]]"/>
+                </t>
+            </div>
+        </template>
     </data>
 </odoo>

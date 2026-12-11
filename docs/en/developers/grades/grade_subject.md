@@ -174,7 +174,8 @@ its column ticked in the new evaluation (if it allows provisional grades), and s
 
 **Deleting an evaluation** is how one created by mistake is reverted: the previous one is then the one
 in progress and can be taken back. Only while unused (`_ems_is_unused`): every session open; no
-analysis, comment, work placement grade, overridden grade, provisional column, claim or board minute;
+analysis, comment, work placement grade, overridden grade, provisional column, claim or filled board minute
+(one only scheduled is cancelled with the evaluation, see [the board minute](../quality/evaluation_board_minute.md#creation-scheduled-then-filled-issue-976));
 and every outcome grade the one carried over (`_ems_carried_grades`, what `fill_students` uses; one search for all the sessions).
 Otherwise the wizard says why, group by group (`_ems_uses`).
 
@@ -440,7 +441,7 @@ stateDiagram-v2
 | Students' view of an evaluation | The group's own students (`tutorship_group_id` and the round of the subject line), with every subject they take, whatever group it is. Rows are filtered and locked on the stored `evaluation_state` of the subject line: a search through `grade_subject_id.state` would apply the session's rules and drop the other groups' sessions. |
 | Grade matrix and the pager | The matrix keeps edits in a buffer of its own until they are saved, reloaded when the form shows another session (`onWillUpdateProps`). The session form (`ems_grade_subject_form`, `static/src/js/backend/grade_subject_form.js`) asks the matrix before the pager moves on, so what is typed is saved first, with the same warning as leaving the screen if the save is refused. |
 | Leaving an edited cell (#960) | In both grids (teacher's and tutors') a grade typed in a cell's edit box goes to the buffer however the cell is left: a click on another cell (`onCellMouseDown` commits before moving the selection), Enter/Shift+Enter, the up/down arrows, Tab/Shift+Tab, the left/right arrows at the edge of the text, or the box losing focus. Escape discards it, and a click inside the box only places the cursor. The key-to-move mapping is shared (`editKeyMove()`, `static/src/js/backend/grade_matrix_edit.js`). |
-| Board minute (#880) | Moving sessions to `board` creates the group's [evaluation board minute](../quality/evaluation_board_minute.md) for that round, once. |
+| Board minute (#880) | The group's [evaluation board minute](../quality/evaluation_board_minute.md) of the round is scheduled when the evaluation is created and filled, once, when its sessions move to `board`. |
 | Performance | Lines are created per session in one write, and the subject line computes index the outcome lines by student once per batch: 52 sessions of a study went from 27.9 s to 5.8 s. `is_locked` is computed with one query per batch: a tutor's view went from 12.3 s to 0.2 s cold. |
 | Portal (#271) | `/my/calificaciones` (`controllers/portal_grades.py`): the student's published and final sessions, newest round first, from `res.partner._ems_portal_grade_rounds()` (`models/grades/grade_portal.py`, two searches through `sudo()` scoped to the student `get_portal_student()` resolves, so no student id travels in the URL). Per subject: the final grade, or, while an outcome is still pending, the internal grade marked provisional (as the grids show it), or pending; per outcome: its score, provisional mark, or "passed in an earlier round". One table per round laid out as the tutors' view: one column per outcome (natural order), as many as the subject with the most, greyed where a subject has fewer, and the teacher's comment (`notes`) last. Families see their child's, view-only included. Open and board sessions never show. |
 | PDF (#271) | `/my/calificaciones/pdf`: `ems.report_student_grades`, rendered on request and never stored, titled as non-official. Portal page and PDF share the tables (`ems.student_grades_tables`). |
@@ -463,3 +464,14 @@ the real enrollments: 274 sessions, 4,282 subject lines, 23,802 outcome lines; `
 | Publish the round | 379 ms | 48 |
 | Announcement job (870 emails queued, in the background) | 11.8 s | 2,827 |
 | Student portal grades page data | 31 ms | 19 |
+
+With each board dated at creation (issue #976), measured on the dev database for its 33 groups
+(`odoo shell`, 2026-12-11, cold, rolled back):
+
+| Action | Time | Queries |
+|---|---|---|
+| Create the round, without / with the 33 scheduled boards | 13.2 s / 14.9 s | 9,070 / 10,287 |
+| Move to the board, filling the scheduled minutes | 5.3 s | 4,064 |
+| Move to the board, creating the minutes (round with none) | 5.5 s | 5,106 |
+| Open "Modify evaluation" for every level | 30 ms | 19 |
+| Delete the round, cancelling 33 calls | 2.5 s | 440 |

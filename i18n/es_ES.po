@@ -60817,7 +60817,7 @@ msgstr "Esto se hace avanzando la evaluación: solo el administrador puede hacer
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+#: code:addons/ems/models/quality/minute_board.py:0
 msgid "Send the call of the evaluation board"
 msgstr "Enviar la convocatoria de la junta de evaluación"
 

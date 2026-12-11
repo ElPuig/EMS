@@ -60781,7 +60781,7 @@ msgstr "Això es fa avançant l'avaluació: només l'administrador ho pot fer a 
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+#: code:addons/ems/models/quality/minute_board.py:0
 msgid "Send the call of the evaluation board"
 msgstr "Envia la convocatòria de la junta d'avaluació"
 

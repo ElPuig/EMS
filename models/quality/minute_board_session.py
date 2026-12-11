@@ -85,9 +85,9 @@ class EmsMinute(models.Model):
         days earlier."""
         self.ensure_one()
         self.check_access("write")
-        if self.state == "draft" and self._ems_board_unfilled():
-            raise UserError(_("The evaluation has not reached the board yet."))
         if self.state == "draft":
+            if self._ems_board_unfilled():
+                raise UserError(_("The evaluation has not reached the board yet."))
             self.start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
         self.with_context(ems_board_flow=True).action_start_meeting()
         return True

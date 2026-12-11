@@ -73,12 +73,21 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_state_wizard_apply
             content: "Group tag added",
         },
         {
+            // The new target state rebuilds the board lines (issue #976): mark the current one so the
+            // next steps don't click a row about to be replaced.
+            trigger: ".modal [name='board_meetings'] .o_data_row",
+            content: "The board is already listed",
+            run() {
+                this.anchor.classList.add("ems_before_target");
+            },
+        },
+        {
             // Nothing moves unless asked (issue #917).
             trigger: ".modal .o_field_widget[name='target_state'] select",
             content: "To the board",
             run: "selectByLabel Board",
         },
-        { trigger: ".modal [name='board_meetings'] .o_data_row td[name='start_datetime']", content: "The board's date", run: "click" },
+        { trigger: ".modal [name='board_meetings'] .o_data_row:not(.ems_before_target) td[name='start_datetime']", content: "The board's date", run: "click" },
         { trigger: ".modal [name='board_meetings'] .o_selected_row [name='start_datetime'] input", content: "Type it", run: "edit 12/20/2030 10:00:00 && press Tab" },
         {
             trigger: ".modal footer button[name='action_apply_state']",

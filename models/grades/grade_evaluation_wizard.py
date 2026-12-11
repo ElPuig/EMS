@@ -97,9 +97,14 @@ class EmsGradeBoardLineMixin(models.AbstractModel):
     start_datetime = fields.Datetime(string="Date and time")
     space_id = fields.Many2one(string="Room", comodel_name="ems.space", domain="[('reservable', '=', True)]")
 
+    def _ems_typed_boards(self):
+        """{group id: (start, room)} of the lines with something typed, kept while the list is rebuilt."""
+        return {line.group_id.id: (line.start_datetime, line.space_id)
+                for line in self if line.start_datetime or line.space_id}
+
     def _ems_board_schedule(self):
         """{group id: (start, room)} of the lines with a date."""
-        return {line.group_id.id: (line.start_datetime, line.space_id) for line in self.filtered("start_datetime")}
+        return {group_id: board for group_id, board in self._ems_typed_boards().items() if board[0]}
 
 
 class EmsGradeEvaluationWizard(models.TransientModel):
@@ -127,8 +132,8 @@ class EmsGradeEvaluationWizard(models.TransientModel):
             pending = any(group_data["last"] < highest for group_data in data.values())
             batch = highest if highest and pending else min(highest + 1, last_round)
             # The boards already typed are kept while the scope changes.
-            typed = {line.group_id.id: {"start_datetime": line.start_datetime, "space_id": line.space_id.id}
-                     for line in wizard.line_ids}
+            typed = {group_id: {"start_datetime": start, "space_id": space.id}
+                     for group_id, (start, space) in wizard.line_ids._ems_typed_boards().items()}
             commands = [Command.clear()]
             for group, group_data in sorted(data.items(), key=lambda item: item[0].name or ""):
                 # A group has an evaluation or it does not: it only gets its next one, never
@@ -294,8 +299,7 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_meeting_ids(self):
         for wizard in self:
-            typed = {line.group_id.id: (line.start_datetime, line.space_id)
-                     for line in wizard.meeting_ids if line.start_datetime or line.space_id}
+            typed = wizard.meeting_ids._ems_typed_boards()
             commands = [Command.clear()]
             for group, dated in wizard._ems_boards_to_schedule().items():
                 start, space = typed.get(group.id, (dated.start_datetime, dated.space_id))

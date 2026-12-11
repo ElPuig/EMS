@@ -112,7 +112,7 @@ Los RA que en una evaluación anterior quedaron **suspensos** (nota inferior a 5
 - **Módulo entero:** selecciona las casillas de RA del alumno (arrastrando o con Mayús y las flechas) y escribe **P**: se rellenan todas. Los RA aprobados con nota definitiva no cambian.
 - No hace falta escribir ningún comentario: el alumno y la familia ven en el portal y en el PDF, por ejemplo, «Pérdida del derecho a evaluación continua: RA2, RA3.», o «módulo entero».
 - Se mantiene en las evaluaciones siguientes. En la segunda convocatoria la casilla vuelve a estar vacía y se puede evaluar. Allí no se puede poner PDAC: quien no se presenta se deja en blanco.
-- En la evaluación en la que la pones puedes corregirla, también al aceptar una reclamación. Cuando ya viene **arrastrada** de la anterior, solo la quita el jefe de estudios con la evaluación **Lista para publicar**.
+- En la evaluación en la que la pones puedes corregirla, también al aceptar una reclamación. Cuando ya viene **arrastrada** de la anterior, solo la quita el jefe de estudios, mientras la evaluación no se haya publicado.
 
 ![Rejilla con la PDAC de un alumno](../../assets/teachers/teachers-10-pdac.png)
 
@@ -283,7 +283,7 @@ El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la
 - **Nota del centro:** media ponderada de los RA **evaluados** según sus pesos, en escala del 0 al 10. Si falta algún RA por evaluar, se calcula solo con los evaluados y es **orientativa** (véase [Notas orientativas](#notas-orientativas)). Si algún RA evaluado está suspenso (inferior a 5), la nota del centro queda **limitada a 4** (no se puede aprobar el módulo con un RA suspenso o pendiente).
 - **Nota de prácticas en empresa:** se informa manualmente en la columna **Empresa**.
 - **Nota final:** combina la nota del centro y la de empresa según los porcentajes de la [programación](planning.md). Para aprobar el módulo hay que **aprobar ambas partes**; si una parte está suspensa, la nota final queda limitada a 4.
-- **La nota del centro no se puede escribir a mano:** sale siempre de los RA. En un caso excepcional, solo la puede sobrescribir el jefe de estudios (mientras la evaluación está **Lista para publicar**) o la administración.
+- **La nota del centro no se puede escribir a mano:** sale siempre de los RA. En un caso excepcional, solo la puede sobrescribir el jefe de estudios (mientras la evaluación no se haya publicado) o la administración.
 
 ---
 

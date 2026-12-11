@@ -843,9 +843,15 @@ class TestGradeSubject(TransactionCase):
         self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id,
         }).fill_students()
-        first_year.state = 'ready'
-        view = self.env['ems.grade_evaluation'].with_user(head_user).get_evaluation_view(other_group.id, '1')
-        self.assertEqual((view['state'], view['readonly'], view['editable_states']), ('open', False, ['ready']))
+        line = first_year.grade_outcome_line_ids.filtered(lambda item: item.student_id == self.student2)[0]
+        # Issue: the module of the other group is graded from here whatever its state until published.
+        for state, score in (('open', 5), ('board', 6), ('ready', 7)):
+            first_year.state = state
+            view = self.env['ems.grade_evaluation'].with_user(head_user).get_evaluation_view(other_group.id, '1')
+            self.assertEqual((view['state'], view['readonly'], view['students_readonly'], view['editable_states']),
+                             ('open', False, False, ['open', 'board', 'ready']))
+            line.with_user(head_user).write({'score': score, 'is_scored': True})
+            self.assertEqual(line.score, score)
 
     def test_only_admin_edits_in_final(self):
         tutor_user, tutor_employee = self._make_teacher('test_tutor_final', 'Tutor Final')
@@ -1215,7 +1221,7 @@ class TestGradeSubject(TransactionCase):
         line.with_user(self.teacher_user).write({'score': 7, 'is_scored': True, 'is_pdac': False})
         self.assertEqual((line.score, line.is_pdac), (7, False))
 
-    def test_pdac_carried_over_is_only_removed_by_the_head_of_studies_while_ready(self):
+    def test_pdac_carried_over_is_only_removed_by_the_head_of_studies(self):
         create_head_of_studies_branch(self, 'TGS934', self.teacher_employee)
         first, first_line = self._pdac_session()
         first.state = 'final'
@@ -1229,9 +1235,6 @@ class TestGradeSubject(TransactionCase):
         for vals in removals:
             with self.assertRaises(UserError):
                 line.with_user(self.teacher_user).write(vals)
-        with self.assertRaises(UserError):
-            line.with_user(self.head_of_studies).write(removals[0])
-        session.write(dict(CLAIMS, state='ready'))
         line.with_user(self.head_of_studies).write(removals[0])
         self.assertEqual((line.score, line.is_pdac), (7, False))
 
@@ -1882,11 +1885,16 @@ class TestGradeSubject(TransactionCase):
                 {str(line.id): {'score': score, 'is_scored': True}}, {str(subject_line.id): {'notes': 'Checked'}})
             self.assertEqual((line.score, subject_line.notes), (score, 'Checked'))
 
-    def test_head_of_studies_only_corrects_grades_while_ready(self):
+    def test_head_of_studies_corrects_any_grade_not_published(self):
         session, _tutor_user = self._ready_session()
         line = session.grade_outcome_line_ids[0]
         hos = self._head_of_studies()
-        for state in ('open', 'board', 'published', 'final'):
+        for state, score in (('open', 5), ('board', 6), ('ready', 7)):
+            session.state = state
+            self.assertTrue(session.with_user(hos).can_edit, state)
+            line.with_user(hos).write({'score': score, 'is_scored': True})
+            self.assertEqual(line.score, score)
+        for state in ('published', 'final'):
             session.state = state
             self.assertFalse(session.with_user(hos).can_edit)
             with self.assertRaises(Exception):
@@ -1898,17 +1906,21 @@ class TestGradeSubject(TransactionCase):
 
     def test_only_the_head_of_studies_of_the_branch_overrides_the_centre_grade(self):
         """Issue #928: neither teachers nor tutors, and a Head of Studies only over their own branch
-        and while ready to publish; the administrator always."""
+        and until the grades are published; the administrator always."""
         create_head_of_studies_branch(self, 'TGS928', self.teacher_employee)
         own_head, other_head = self.head_of_studies, self.other_head_of_studies
         session = self._new_session()
         session.fill_students()
         line = session.grade_subject_line_ids[0]
         vals = {'is_overridden': True, 'internal_score': 9}
-        for user in (self.teacher_user, own_head):
-            self.assertFalse(session.with_user(user).can_override)
-            with self.assertRaises(UserError):
-                line.with_user(user).write(vals)
+        self.assertTrue(session.with_user(own_head).can_override)
+        self.assertFalse(session.with_user(self.teacher_user).can_override)
+        with self.assertRaises(UserError):
+            line.with_user(self.teacher_user).write(vals)
+        session.state = 'published'
+        self.assertFalse(session.with_user(own_head).can_override)
+        with self.assertRaises(UserError):
+            line.with_user(own_head).write(vals)
         session.state = 'ready'
         self.assertFalse(session.with_user(other_head).can_override)
         with self.assertRaises(UserError):

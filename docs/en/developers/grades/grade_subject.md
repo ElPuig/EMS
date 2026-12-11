@@ -44,6 +44,8 @@ flowchart TD
     A -. can_edit .-> D["the subject's teachers"]
     B -. can_edit .-> E["the group's tutor scope,\nor an admin"]
     R -. can_edit .-> H["the Head of Studies (Deputy, Director)\nor an admin"]
+    A -. can_edit .-> H
+    B -. can_edit .-> H
     P -. can_edit .-> F["only an admin"]
     C -. can_edit .-> F
 ```
@@ -284,13 +286,13 @@ The weights are copied into the lines (`ems.grade_outcome_line.ponderation`, `em
 
 ### Ready to publish (issue #921)
 
-`ready` sits between the board and the publication: teachers and tutors change nothing, and the Head of Studies corrects what is left.
+`ready` sits between the board and the publication: teachers and tutors change nothing, and the Head of Studies corrects what is left. The Head of Studies and the Deputy (any of them) also change grades while the evaluation is `open` or in the board, started or not: every state in `UNPUBLISHED_STATES` (issue #977), so a module a student takes with another group is corrected from their own group's evaluation whatever its state.
 
 | What | Where |
 |------|-------|
-| Grades, comments, provisional outcome ticks | `can_edit` (only `_ems_user_manages_sessions()`), plus the line record rules `rule_grade_{outcome,subject}_line_head_of_studies` (write, only on `ready` sessions, centre-wide like the session's own rule; reading comes from the student data reader rules). |
+| Grades, comments, provisional outcome ticks | `can_edit` (`_ems_user_manages_sessions()` on `UNPUBLISHED_STATES`), plus the line record rules `rule_grade_{outcome,subject}_line_head_of_studies` (write, on sessions not published, centre-wide like the session's own rule; reading comes from the student data reader rules). |
 | Work placement (EM) grade | The `ems_em_grading` exception of `ems.grade_subject_line.write()` is refused too, for everyone but who manages the evaluation. |
-| Overriding the centre grade (issue #928) | `can_override`: the administrator always; otherwise a Head of Studies, Deputy or the Director above one of the session's teachers (`_ems_heads_of_studies()`, the group's tutor when it has none), only while ready to publish. `ems.grade_subject_line.write()` refuses `is_overridden`/`internal_score` without it (accepted claims write in sudo), and both grids hide the column. |
+| Overriding the centre grade (issue #928) | `can_override`: the administrator always; otherwise a Head of Studies, Deputy or the Director above one of the session's teachers (`_ems_heads_of_studies()`, the group's tutor when it has none), until the evaluation is published. `ems.grade_subject_line.write()` refuses `is_overridden`/`internal_score` without it (accepted claims write in sudo), and both grids hide the column. |
 | Evaluation analysis | `can_edit_analysis` is false for everyone but the administrator. |
 | Tutor's comment for the family (board minute) | `ems.minute.board.student.write()` refuses it while `ems.minute.board_family_comment_frozen`; the rest of the minute stays editable. |
 | Students and families | Nothing is shown yet: `PORTAL_GRADE_STATES` is `published` and `final`. |

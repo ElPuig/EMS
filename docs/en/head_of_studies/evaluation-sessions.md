@@ -92,6 +92,8 @@ Once it has been used the tick box is not there and the box says why, group by g
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
 | **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered or an analysis is pending. |
 
+The Head of Studies, the Deputy Head of Studies and the Director can correct any grade not published yet: **Open**, **Evaluation board** or **Ready to publish**, also in a module the student takes with another group.
+
 An evaluation moves **one step at a time**, forward or back, and always **for the whole group at once**. A group can only create the next evaluation once the previous one is **Finalised**.
 
 ---
@@ -126,7 +128,7 @@ The analyses of past evaluations are kept at the end of the course, under **Eval
 
 ## Publishing the grades
 
-Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them student by student (**Evaluation**, the group's line). The grades of a student of another group are corrected on their own group's line. In this state, and only for the teachers below you, there is also the **Override Internal** column, to set the internal grade by hand in an exceptional case.
+Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them student by student (**Evaluation**, the group's line). The grades of a student of another group are corrected on their own group's line. Until it is published, and only for the teachers below you, there is also the **Override Internal** column, to set the internal grade by hand in an exceptional case.
 
 When the target state is **Published**:
 
@@ -154,7 +156,7 @@ The texts every new evaluation board minute starts with in **Group difficulties*
 
 [← Back to the Head of Studies index](index.md)
 
-**Loss of the right to continuous assessment (PDAC):** teachers set it by typing **P** and can correct it in that same evaluation. Once carried over from an earlier one, while the evaluation is **Ready to publish**, you can remove it by typing the right grade in the cell.
+**Loss of the right to continuous assessment (PDAC):** teachers set it by typing **P** and can correct it in that same evaluation. Once carried over from an earlier one, until the evaluation is published, you can remove it by typing the right grade in the cell.
 
 ## The call of each board
 

@@ -92,6 +92,8 @@ Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |
 | **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta o algún análisis pendiente. |
 
+El jefe de estudios, el jefe de estudios adjunto y la dirección pueden corregir cualquier nota que todavía no se haya publicado: **Abierta**, **Junta de evaluación** o **Lista para publicar**, también la de un módulo que el alumno cursa con otro grupo.
+
 Una evaluación avanza **de uno en uno**, hacia delante o hacia atrás, y siempre **para todo el grupo a la vez**. El grupo solo puede crear la evaluación siguiente cuando la anterior está **Finalizada**.
 
 ---
@@ -126,7 +128,7 @@ Los análisis de las evaluaciones pasadas se conservan al terminar el curso y se
 
 ## Publicar las notas
 
-Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges alumno por alumno (**Evaluación**, línea del grupo). Las notas de un alumno de otro grupo se corrigen en la línea de su grupo. En este estado, y solo para los profesores que dependen de ti, está además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
+Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista para publicar**. Ahí repasas las notas y, si hace falta, las corriges alumno por alumno (**Evaluación**, línea del grupo). Las notas de un alumno de otro grupo se corrigen en la línea de su grupo. Hasta que no se publica, y solo para los profesores que dependen de ti, está además la columna **Sobrescribir centro**, para fijar a mano la nota del centro en un caso excepcional.
 
 Cuando el estado destino es **Publicada**:
 
@@ -154,7 +156,7 @@ En **Gestión de evaluaciones → Ajustes de la junta de evaluación** está el 
 
 [← Volver al índice del jefe de estudios](index.md)
 
-**Pérdida del derecho a evaluación continua (PDAC):** el profesorado la pone escribiendo **P** y puede corregirla en la misma evaluación. Cuando viene arrastrada de una evaluación anterior, con la evaluación **Lista para publicar**, podéis quitarla escribiendo la nota correcta en la casilla.
+**Pérdida del derecho a evaluación continua (PDAC):** el profesorado la pone escribiendo **P** y puede corregirla en la misma evaluación. Cuando viene arrastrada de una evaluación anterior, mientras la evaluación no se haya publicado, podéis quitarla escribiendo la nota correcta en la casilla.
 
 ## La convocatoria de cada junta
 

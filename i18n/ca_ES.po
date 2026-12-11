@@ -48555,7 +48555,6 @@ msgstr "Buit o 0: sense dada."
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__submitted
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__state__submitted
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__submitted
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__submitted
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_search
@@ -61292,3 +61291,8 @@ msgstr "Si l'acreditació de menys oportunitats no arriba a temps, decideix «%s
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "This document was sent back to correct. Mark it as valid?"
 msgstr "Aquest document s'havia retornat per corregir. Vols marcar-lo com a vàlid?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+msgid "Submitted"
+msgstr "Presentades"

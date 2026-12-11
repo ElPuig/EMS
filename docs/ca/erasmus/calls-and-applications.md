@@ -85,7 +85,7 @@ El pots enviar abans que s'obri la convocatòria; si el tornes a enviar (per exe
 
 ## 3. Revisar les sol·licituds
 
-Ves a **Erasmus+ > Convocatòries > Sol·licituds**, agrupades per convocatòria, amb la puntuació i la posició de cada sol·licitud quan ja n'hi ha (o al botó **Sol·licituds** de la convocatòria, que les agrupa per modalitat i s'obre amb el filtre *Enviada*: treu-lo per veure també els esborranys i les que no s'han presentat). Filtres: *Enviada*, *Per revisar*, *Esmena requerida*, *Admesa*, *Exclosa*. **Documents per revisar** compta els fitxers que esperen la vostra comprovació (no hi compten ni un esborrany encara no enviat ni una sol·licitud que no s'ha presentat).
+Ves a **Erasmus+ > Convocatòries > Sol·licituds**, agrupades per convocatòria, amb la puntuació i la posició de cada sol·licitud quan ja n'hi ha (o al botó **Sol·licituds** de la convocatòria, que les agrupa per modalitat i s'obre amb el filtre *Presentades*: treu-lo per veure també els esborranys i les que no s'han presentat). Filtres: *Presentades*, *Per revisar*, *Esmena requerida*, *Admesa*, *Exclosa*. **Documents per revisar** compta els fitxers que esperen la vostra comprovació (no hi compten ni un esborrany encara no enviat ni una sol·licitud que no s'ha presentat).
 
 Obre una sol·licitud. A dalt hi ha el que la decideix: la **Puntuació total** i la **Posició** (quan ja n'hi ha); el botó **Fitxa de personal** obre la fitxa del docent en una sol·licitud de personal.
 

@@ -85,7 +85,7 @@ Puedes enviarlo antes de que se abra la convocatoria; si lo vuelves a enviar (po
 
 ## 3. Revisar las solicitudes
 
-Ve a **Erasmus+ > Convocatorias > Solicitudes**, agrupadas por convocatoria, con la puntuación y la posición de cada solicitud cuando ya las hay (o al botón **Solicitudes** de la convocatoria, que las agrupa por modalidad y se abre con el filtro *Enviada*: quítalo para ver también los borradores y las que no se han presentado). Filtros: *Enviada*, *Por revisar*, *Subsanación requerida*, *Admitida*, *Excluida*. **Documentos por revisar** cuenta los archivos que esperan vuestra comprobación (no cuentan ni un borrador aún no enviado ni una solicitud que no se ha presentado).
+Ve a **Erasmus+ > Convocatorias > Solicitudes**, agrupadas por convocatoria, con la puntuación y la posición de cada solicitud cuando ya las hay (o al botón **Solicitudes** de la convocatoria, que las agrupa por modalidad y se abre con el filtro *Presentadas*: quítalo para ver también los borradores y las que no se han presentado). Filtros: *Presentadas*, *Por revisar*, *Subsanación requerida*, *Admitida*, *Excluida*. **Documentos por revisar** cuenta los archivos que esperan vuestra comprobación (no cuentan ni un borrador aún no enviado ni una solicitud que no se ha presentado).
 
 Abre una solicitud. Arriba está lo que la decide: la **Puntuación total** y la **Posición** (cuando ya las hay); el botón **Ficha de personal** abre la ficha del docente en una solicitud de personal.
 

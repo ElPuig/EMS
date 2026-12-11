@@ -85,6 +85,8 @@ class EmsMinute(models.Model):
         days earlier."""
         self.ensure_one()
         self.check_access("write")
+        if self.state == "draft" and self._ems_board_unfilled():
+            raise UserError(_("The evaluation has not reached the board yet."))
         if self.state == "draft":
             self.start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
         self.with_context(ems_board_flow=True).action_start_meeting()
@@ -224,11 +226,18 @@ class EmsMinute(models.Model):
         return super().unlink()
 
     def _ems_board_send_call(self):
-        """Job: the call of a board whose date was given when its evaluation moved to it."""
-        for minute in self.sudo():
-            if minute.state in ("draft", "meeting") and (minute.attendee_ids.filtered("work_email")
-                                                         or minute.guest_ids.filtered(lambda guest: guest.send_call and guest.email)):
+        """Job: the call of a board just dated. Nothing if its evaluation was deleted meanwhile."""
+        for minute in self.sudo().exists():
+            if minute.state in ("draft", "meeting") and any(minute._ems_call_recipients()):
                 minute.action_send_call()
+
+    def _ems_board_cancel(self):
+        """Delete the boards of an evaluation being deleted (issue #976): whoever was already called
+        is emailed that it is not held, and the room is freed with the minute."""
+        minutes = self.sudo()
+        for minute in minutes.filtered("call_sent_datetime"):
+            minute._ems_send_call_cancelled()
+        minutes.unlink()
 
     def _ems_user_may_approve_now(self):
         """A board minute is approved by publishing its grades (_ems_board_approve): until then only

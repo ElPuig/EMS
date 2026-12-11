@@ -932,10 +932,11 @@ class EmsMinute(models.Model):
             'convener_name': self._ems_convener().name,
         }
 
-    def _ems_meeting_mail(self, template, subject, values, email_to, pdf=None, staff=True):
+    def _ems_meeting_mail(self, template, subject, values, email_to, pdf=None, staff=True, linked=True):
         """A message about the meeting from whoever sends it (the call, the draft), rendered from
         `template` inside the meetings card layout, with a button to the minute for the `staff`
-        (a guest from outside EMS cannot open it); `pdf`, the minute's PDF to attach for a guest."""
+        (a guest from outside EMS cannot open it); `pdf`, the minute's PDF to attach for a guest. Not
+        `linked` for a minute about to be deleted: no button, and the message outlives it."""
         qweb = self.env['ir.qweb']
         body = qweb._render(template, values, minimal_qcontext=True)
         vals = {
@@ -944,13 +945,13 @@ class EmsMinute(models.Model):
                 'body': body,
                 'record': self,
                 'company': self.env.company,
-                'minute_url': staff and f"{self.get_base_url()}/odoo/action-ems.action_minute/{self.id}",
+                'minute_url': staff and linked and f"{self.get_base_url()}/odoo/action-ems.action_minute/{self.id}",
             }, minimal_qcontext=True),
             'email_from': self.env.user.email_formatted or self.env.company.email_formatted,
             'reply_to': self.env.user.email_formatted or self.env.company.email_formatted,
             'email_to': email_to,
-            'model': self._name,
-            'res_id': self.id,
+            'model': linked and self._name,
+            'res_id': linked and self.id,
             'auto_delete': False,
         }
         if pdf:
@@ -960,19 +961,22 @@ class EmsMinute(models.Model):
             })]
         return self.env['mail.mail'].sudo().create(vals)
 
-    def _ems_mail_people(self, template, subject, values, staff, guests, guest_values=None, guest_pdf=None):
+    def _ems_mail_people(self, template, subject, values, staff, guests, guest_values=None, guest_pdf=None, linked=True):
         """Email a message about the meeting (the call, the draft, the approved minute): one message
         to the `staff`, with every address in it, and one to each of the `guests` from outside EMS,
         with `guest_values` over `values` (leaving out what they cannot open) and the PDF that
-        `guest_pdf` gives attached, rendered only if there is a guest. Returns how many people."""
+        `guest_pdf` gives attached, rendered only if there is a guest. Not `linked`, they are left in
+        the mail queue and outlive the minute. Returns how many people."""
         mails = self.env['mail.mail'].sudo()
         if staff:
-            mails |= self._ems_meeting_mail(template, subject, values, ", ".join(staff.mapped('work_email')))
+            mails |= self._ems_meeting_mail(template, subject, values, ", ".join(staff.mapped('work_email')), linked=linked)
         pdf = guest_pdf() if guests and guest_pdf else None
         for guest in guests:
             mails |= self._ems_meeting_mail(template, subject, {**values, **(guest_values or {})},
-                                            formataddr((f"{guest.name} {guest.surname}", guest.email)), pdf, staff=False)
-        mails.send()
+                                            formataddr((f"{guest.name} {guest.surname}", guest.email)), pdf,
+                                            staff=False, linked=linked)
+        if linked:
+            mails.send()
         return len(staff) + len(guests)
 
     def _ems_convener(self):
@@ -1097,6 +1101,20 @@ class EmsMinute(models.Model):
             'params': {'type': 'success', 'message': message, 'next': {'type': 'ir.actions.act_window_close'}},
         }
 
+    def _ems_call_recipients(self):
+        """Who is called: the staff convened with an email address and the guests to call."""
+        self.ensure_one()
+        return (self.attendee_ids.filtered('work_email'),
+                self.guest_ids.filtered(lambda guest: guest.send_call and guest.email))
+
+    def _ems_send_call_cancelled(self):
+        """Tell those called that the meeting is not held, for a minute about to be deleted."""
+        self = self.with_env(self.env['res.company']._ems_centre_env())
+        staff, guests = self._ems_call_recipients()
+        values = self._ems_call_values()
+        subject = f"{_('Cancelled: %s', self.name)} ({values['date_label']}, {self.time})"
+        self._ems_mail_people('ems.minute_call_cancelled_email', subject, values, staff, guests, linked=False)
+
     def action_send_call(self):
         """Email the call to everybody convened: the meeting's date, time and place, its agenda and
         a link to the previous minute, so it can be read before it is approved. It can be sent
@@ -1108,8 +1126,7 @@ class EmsMinute(models.Model):
             raise UserError(_("A call can only be sent for a meeting whose minute has not been sent for approval yet."))
         if not self.start_datetime:
             raise UserError(_("Set the date and time of the meeting before sending its call."))
-        recipients = self.attendee_ids.filtered('work_email')
-        guests = self.guest_ids.filtered(lambda guest: guest.send_call and guest.email)
+        recipients, guests = self._ems_call_recipients()
         if not recipients and not guests:
             raise UserError(_("There is nobody to send the call to: none of the people convened has an email address."))
         values = self._ems_call_values()

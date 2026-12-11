@@ -198,6 +198,18 @@ registry.category("web_tour.tours").add("ems_grade_subject_forbid_provisional", 
     ],
 });
 
+// Issue #976: a board not started yet is moved to another day.
+registry.category("web_tour.tours").add("ems_grade_subject_reschedule_board", {
+    test: true,
+    steps: () => [
+        ...openForGroup(),
+        { trigger: ".modal [name='board_meetings'] .o_data_row td[name='start_datetime']:contains('2030')", content: "The date it has", run: "click" },
+        { trigger: ".modal [name='board_meetings'] .o_selected_row [name='start_datetime'] input", content: "Another day", run: "edit 12/22/2030 11:00:00 && press Tab" },
+        { trigger: APPLY, content: "Apply", run: "click" },
+        { trigger: DONE, content: "Applied" },
+    ],
+});
+
 registry.category("web_tour.tours").add("ems_grade_subject_delete_unused", {
     test: true,
     steps: () => [

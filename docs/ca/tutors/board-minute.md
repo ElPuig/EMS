@@ -4,7 +4,7 @@
 
 # Acta de la junta d'avaluació
 
-Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'avaluació**, EMS et crea l'acta d'aquella junta, ja omplerta amb el que pot llegir d'EMS. La completes durant la junta, normalment des d'[Avaluació](junta-avaluacio.md#els-passos-de-la-junta), i després l'acta segueix l'avaluació tota sola: en finalitzar la sessió queda **per aprovar** i, quan es publiquen les notes, **aprovada**.
+Quan el cap d'estudis crea l'avaluació del teu grup, EMS ja crea l'acta de la seva junta, amb la data, la sala i els convocats. Quan la passa a **Junta d'avaluació**, l'omple amb el que pot llegir d'EMS i te l'encarrega. La completes durant la junta, normalment des d'[Avaluació](junta-avaluacio.md#els-passos-de-la-junta), i després l'acta segueix l'avaluació tota sola: en finalitzar la sessió queda **per aprovar** i, quan es publiquen les notes, **aprovada**.
 
 ---
 
@@ -21,7 +21,7 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 
 ## On la trobes
 
-**Reunions → Actes i registres**: l'**Acta de junta d'avaluació** del teu grup, amb l'avaluació de què tracta. També és una tasca del teu resum diari fins que queda per aprovar.
+**Reunions → Actes i registres**: l'**Acta de junta d'avaluació** del teu grup, amb l'avaluació de què tracta. Des que l'avaluació arriba a la junta, és també una tasca del teu resum diari fins que queda per aprovar.
 
 ---
 
@@ -29,7 +29,7 @@ Quan el cap d'estudis passa les sessions d'avaluació del teu grup a **Junta d'a
 
 - **Assistència**: l'equip docent del grup, com en una acta d'equip docent.
 - **Dificultats del grup**: les quatre àrees (A. Coneixements previs i competències bàsiques, B. Expectatives i interessos, C. Tècniques i hàbits d'estudi, D. Comportament), amb les **Proves** i els **Objectius de l'equip docent** habituals del centre ja escrits, perquè els adaptis al grup i completis la resta.
-- **Dades estadístiques**, calculades sobre el trimestre (des de la junta anterior, o des de l'inici de curs): l'alumnat donat de baixa, amb el motiu registrat; quants alumnes falten més del 25% de les seves hores, i quants tenen faltes injustificades per sobre del 5% de les seves hores. Es calculen un cop, en crear l'acta: corregeix-les si cal.
+- **Dades estadístiques**, calculades sobre el trimestre (des de la junta anterior, o des de l'inici de curs): l'alumnat donat de baixa, amb el motiu registrat; quants alumnes falten més del 25% de les seves hores, i quants tenen faltes injustificades per sobre del 5% de les seves hores. Es calculen un cop, quan l'avaluació arriba a la junta: corregeix-les si cal.
 - **Alumnes**: tots els alumnes que tuteles (a la segona convocatòria, només els que s'hi presenten, és a dir, els que tenen algun mòdul pendent), amb els **RA aprovats** i els **RA avaluats** en aquesta avaluació, a partir de les notes. A la segona convocatòria només compta allò a què l'alumne s'ha presentat: un mòdul al qual no s'ha presentat no hi suma res. Al peu de la taula hi ha el total del grup, i a **Dades estadístiques**, els **RA aprovats**, els **RA avaluats** i el **% de RA aprovats** de tot el grup, que segueixen sempre la taula.
 
 ---
@@ -49,7 +49,7 @@ Primer **inicia la sessió** des d'[Avaluació](junta-avaluacio.md#els-passos-de
 3. Si les notes han canviat durant la junta, prem **Actualitza els RA a partir de les notes**.
 4. Afegeix-hi els acords i el seguiment dels anteriors, com en qualsevol acta, i **finalitza la sessió** des d'[Avaluació](junta-avaluacio.md#els-passos-de-la-junta).
 
-No cal convocar, enviar ni aprovar l'acta a mà: la **convocatòria** surt quan el cap d'estudis passa el grup a la junta; l'acta queda **per aprovar** quan l'avaluació passa a **A punt per publicar** (l'esborrany s'envia als convocats) i **aprovada**, a nom de qui publica, quan es publiquen les notes. Si s'ha canviat alguna cosa després de l'esborrany (notes, decisions, comentaris...), el correu de l'acta aprovada ho llista. Si l'avaluació torna enrere, l'acta també, sense cap correu. Aquestes accions no es poden fer a mà (tret de l'administrador).
+No cal convocar, enviar ni aprovar l'acta a mà: la **convocatòria** surt quan el cap d'estudis crea l'avaluació (i de nou si canvia la data o la sala); l'acta queda **per aprovar** quan l'avaluació passa a **A punt per publicar** (l'esborrany s'envia als convocats) i **aprovada**, a nom de qui publica, quan es publiquen les notes. Si s'ha canviat alguna cosa després de l'esborrany (notes, decisions, comentaris...), el correu de l'acta aprovada ho llista. Si l'avaluació torna enrere, l'acta també, sense cap correu. Aquestes accions no es poden fer a mà (tret de l'administrador).
 
 El PDF de l'acta inclou tot el que s'ha registrat de cada alumne: els RA, **Té feina**, els dos comentaris i, a partir de la 2a avaluació, la decisió de la junta i **Abandona**.
 

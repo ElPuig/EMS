@@ -95,7 +95,8 @@ class EmsMinute(models.Model):
     def _ems_sync_board_analysis(self):
         """Copy the sessions' analyses into the minutes still being written. A line whose session is
         gone stays as it was."""
-        for minute in self.sudo().filtered(lambda minute: minute.grade_round and minute.state in WRITING_STATES):
+        for minute in self.sudo().filtered(lambda minute: minute.grade_round and minute.state in WRITING_STATES
+                                           and minute.board_period_from):
             sessions = minute._ems_board_sessions()
             required = sessions._ems_required_analysis()
             missing = sessions._ems_missing_analysis(required)

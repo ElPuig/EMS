@@ -13,12 +13,13 @@ This guide explains how the Head of Studies (and the Deputy Head of Studies) man
 1. [Access](#access)
 2. [Creating the sessions of a round](#creating-the-sessions-of-a-round)
 3. [Modifying an evaluation](#modifying-an-evaluation)
-4. [Deleting an evaluation created by mistake](#deleting-an-evaluation-created-by-mistake)
-5. [The states of a session](#the-states-of-a-session)
-6. [The board minute follows the evaluation](#the-board-minute-follows-the-evaluation)
-7. [The evaluation analysis](#the-evaluation-analysis)
-8. [Publishing the grades](#publishing-the-grades)
-9. [Grade claims](#grade-claims)
+4. [Changing the date or room of a board](#changing-the-date-or-room-of-a-board)
+5. [Deleting an evaluation created by mistake](#deleting-an-evaluation-created-by-mistake)
+6. [The states of a session](#the-states-of-a-session)
+7. [The board minute follows the evaluation](#the-board-minute-follows-the-evaluation)
+8. [The evaluation analysis](#the-evaluation-analysis)
+9. [Publishing the grades](#publishing-the-grades)
+10. [Grade claims](#grade-claims)
 
 ---
 
@@ -39,7 +40,8 @@ Evaluations are under **Planning and Grading → Evaluations → Evaluation list
 2. Choose the **Mode** and select what to open: **By study**, **By level** (every study of a level) or **By group** (one or more groups, even of different studies or levels).
 3. Leave **Orientative grades allowed** ticked if teachers may mark a learning outcome's grade as orientative in this evaluation.
 4. Review the **Proposal**: one line per group, with the evaluations **Already created** and, under **Evaluation**, the one that will be created. If a group must not create it now, choose **Don't create**.
-5. Press **Create sessions**. Nothing is created until then.
+5. Type under **Date and time** when the evaluation board of each group being created is held (required) and, if you want, the **Room**.
+6. Press **Create sessions**. Nothing is created, and no email sent, until then.
 
 ![The proposal before creating the sessions](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
 
@@ -50,6 +52,8 @@ How the proposal is made:
 - A group has an evaluation or it does not: it is not completed later with more subjects.
 
 EMS creates one session per subject of the group (tutorships aside): those with enrolled students and those of its study taught to it, even with nobody enrolled. Groups with no enrolled student are not in the proposal. The fourth evaluation is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations) with definitive grades (anyone with an orientative grade sits it too), and a module nobody has pending gets no session. A student with every outcome passed and only the work placement failed does not sit it: what they repeat is the placement.
+
+On creation, each teaching team receives the **call** of its board with these details and, if you gave a room, it is booked. If the room is taken, nothing is created and the message says which group it is. The [board minute](../tutors/board-minute.md) already shows under **Meetings**, still empty: grades are entered as always. A group with nobody to evaluate in the second sitting has no board.
 
 When it ends, a message says how many groups were created and how many were left out, and you are back on the screen you were on, with your filters.
 
@@ -74,9 +78,17 @@ Only the Head of Studies and the administrator can do it.
 
 ---
 
+## Changing the date or room of a board
+
+In **Modify evaluation**, with the target state left at **Don't change**, the **Evaluation boards** list shows the groups whose board has not started yet, with their date and room. Change what you need and press **Apply**: the teaching team receives the **updated call**. This can be done until the board's session is started. A group with no date yet (an evaluation created before this change) is called the same way.
+
+![The board's date and room in Modify evaluation](../../assets/head_of_studies/evaluation-sessions-05-junta.png)
+
+---
+
 ## Deleting an evaluation created by mistake
 
-While the evaluation in progress **has not been used**, the box offers **Delete this evaluation**: its sessions are deleted and the previous evaluation is the one in progress again, so you can take it back. Useful, for instance, if you moved the wrong group forward.
+While the evaluation in progress **has not been used**, the box offers **Delete this evaluation**: its sessions are deleted and the previous evaluation is the one in progress again, so you can take it back. Useful, for instance, if you moved the wrong group forward. A board already called is cancelled: those called get an email and the room is freed.
 
 Once it has been used the tick box is not there and the box says why, group by group: it has gone past **Open**, or there are new grades or comments, written analyses, claims or a board minute.
 
@@ -87,7 +99,7 @@ Once it has been used the tick box is not there and the box says why, group by g
 | State | Meaning |
 |-------|---------|
 | **Open** | The teachers of each subject grade. The tutor only looks at the subjects they do not teach. |
-| **Evaluation board** | Only the tutor, their chiefs ([if the tutor is away](../tutors/junta-avaluacio.md#if-the-tutor-is-away)) and the administrator can change grades. Moving a group's sessions there creates the [evaluation board minute](../tutors/board-minute.md) for its tutor. |
+| **Evaluation board** | Only the tutor, their chiefs ([if the tutor is away](../tutors/junta-avaluacio.md#if-the-tutor-is-away)) and the administrator can change grades. Moving a group's sessions there fills in the [evaluation board minute](../tutors/board-minute.md), which is then the tutor's to write. |
 | **Ready to publish** | Teachers and the tutor can no longer change anything: grades, comments, the analysis or the tutor's comment for the family. The Head of Studies, the Director and the administrator can correct grades before publishing. Students do not see them yet. |
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
 | **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered or an analysis is pending. |
@@ -158,4 +170,4 @@ The texts every new evaluation board minute starts with in **Group difficulties*
 
 ## The call of each board
 
-When you move groups to **Evaluation board** with **Modify evaluation**, give the date and time of each group's board (and the room, if you want): the call is sent to its teaching team with them. The call, the meeting and the approval of a board minute follow the evaluation, so they cannot be done by hand (the administrator aside).
+Each board is dated when the evaluation is created, and its call sent then ([how to change it](#changing-the-date-or-room-of-a-board)). Only when a group reaches the **Evaluation board** with no date does **Modify evaluation** ask for it. The call, the meeting and the approval of a board minute follow the evaluation, so they cannot be done by hand (the administrator aside).

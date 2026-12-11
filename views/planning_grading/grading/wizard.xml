@@ -14,12 +14,16 @@
                         <field name="allow_provisional"/>
                     </group>
                     <!-- The proposal, shown before anything is created (issue #916). -->
+                    <div class="fw-bold" invisible="not line_ids">Evaluation boards: the call is sent to each teaching team on creation</div>
                     <field name="line_ids" nolabel="1" invisible="not line_ids">
                         <list editable="bottom" create="0" delete="0" decoration-muted="action == 'skip'">
                             <field name="group_id" readonly="1" force_save="1"/>
                             <field name="existing"/>
                             <field name="action" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_actions'}"/>
                             <field name="allowed_actions" column_invisible="1"/>
+                            <!-- Issue #976. -->
+                            <field name="start_datetime" required="action != 'skip'" readonly="action == 'skip'"/>
+                            <field name="space_id" options="{'no_create': True}" readonly="action == 'skip'"/>
                         </list>
                     </field>
                     <div class="alert alert-warning" role="alert" invisible="not blocked_warning">
@@ -27,7 +31,7 @@
                         <field name="blocked_warning" readonly="1" nolabel="1"/>
                     </div>
                     <footer>
-                        <button name="action_create_sessions" type="object" string="Create sessions" class="btn-primary"/>
+                        <button name="action_create_sessions" type="object" string="Create sessions" class="btn-primary" context="{'ems_require_board_dates': True}"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>
@@ -69,8 +73,9 @@
                                invisible="delete_evaluation or (target_state != 'published' and (target_state != 'keep' or not has_published))"/>
                         <field name="announce" invisible="delete_evaluation or target_state != 'published'"/>
                     </group>
-                    <!-- Issue #958: moving to the board, each group's date: its call is sent with it. -->
-                    <div name="board_meetings" invisible="delete_evaluation or target_state != 'board' or not meeting_ids">
+                    <!-- Issues #958, #976: each group's board, while it has not started. A new date or room sends
+                         its call again. -->
+                    <div name="board_meetings" invisible="delete_evaluation or not meeting_ids">
                         <div class="fw-bold">Evaluation boards (the call is sent to the teaching team)</div>
                         <field name="meeting_ids">
                             <list editable="bottom" create="0" delete="0">
@@ -89,7 +94,7 @@
                         <field name="delete_blockers" readonly="1" nolabel="1"/>
                     </div>
                     <div class="alert alert-danger" role="alert" name="delete_warning" invisible="not delete_evaluation">
-                        These evaluations and their sessions will be deleted. The previous evaluation will be the one in progress again.
+                        These evaluations and their sessions will be deleted. The previous evaluation will be the one in progress again. The evaluation boards already called are cancelled by email.
                     </div>
                     <div class="alert alert-warning" role="alert" name="going_back" invisible="delete_evaluation or not going_back">
                         The evaluation goes back one step.

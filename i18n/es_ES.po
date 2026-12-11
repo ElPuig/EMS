@@ -3594,6 +3594,7 @@ msgstr "Datos descargados"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__date
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__value_date
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate_type_field__field_type__date
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
 msgid "Date"
 msgstr "Fecha"
 
@@ -3602,6 +3603,8 @@ msgstr "Fecha"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__start_datetime
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__start_datetime
 msgid "Date and time"
 msgstr "Fecha y hora"
 
@@ -5212,6 +5215,7 @@ msgstr "Otorgar acceso"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__group_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__group_id
 msgid "Group"
 msgstr "Grupo"
 
@@ -20600,6 +20604,8 @@ msgstr "Registrado, pero no está en la lista de convocados"
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__space_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute__space_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__space_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__space_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__space_id
 msgid "Room"
 msgstr "Sala"
 
@@ -20647,6 +20653,7 @@ msgstr "Esta persona ya está en la lista."
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_list
 #: model_terms:ir.ui.view,arch_db:ems.minute_call_email
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
 msgid "Time"
 msgstr "Hora"
 
@@ -27396,6 +27403,7 @@ msgstr "Temas pendientes"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__place
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
 msgid "Place"
 msgstr "Lugar"
 
@@ -59845,11 +59853,6 @@ msgstr "No cambiar"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
-msgid "These evaluations and their sessions will be deleted. The previous evaluation will be the one in progress again."
-msgstr "Se borrarán estas evaluaciones y sus sesiones. La evaluación anterior volverá a ser la que está en curso."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
 msgid "The evaluation goes back one step."
 msgstr "La evaluación retrocede un paso."
 
@@ -61321,3 +61324,54 @@ msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la ev
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
 msgstr "La sesión de la junta no se ha iniciado: hasta entonces la evaluación es de solo lectura. Iníciala desde la pantalla de evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "The evaluation has not reached the board yet."
+msgstr "La evaluación todavía no ha llegado a la junta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute.py:0
+msgid "Cancelled: %s"
+msgstr "Anulada: %s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_wizard_form
+msgid "Evaluation boards: the call is sent to each teaching team on creation"
+msgstr ""
+"Juntas de evaluación: al crearlas se envía la convocatoria a cada equipo "
+"docente"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+msgid ""
+"These evaluations and their sessions will be deleted. The previous "
+"evaluation will be the one in progress again. The evaluation boards already "
+"called are cancelled by email."
+msgstr ""
+"Se borrarán estas evaluaciones y sus sesiones. La evaluación anterior "
+"volverá a ser la que está en curso. Las juntas de evaluación ya convocadas "
+"se anulan por correo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
+msgid "Meeting cancelled"
+msgstr "Reunión anulada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
+msgid ""
+"This meeting is not held: the evaluation it belonged to has been deleted. If"
+" you added it to your calendar, remove it."
+msgstr ""
+"Esta reunión no se celebra: la evaluación a la que pertenecía se ha borrado."
+" Si la habías añadido a tu calendario, quítala."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_board_line_mixin
+msgid "Grade wizard line: when and where a group's evaluation board is held."
+msgstr ""
+"Línea del asistente de calificaciones: cuándo y dónde se celebra la junta de"
+" evaluación de un grupo."

@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from unittest.mock import patch
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.addons.ems.models.grades.grade_evaluation_wizard import _usage_lines
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
@@ -1361,6 +1361,7 @@ class TestGradeSubject(TransactionCase):
             form.group_ids.add(self.group)
             with form.line_ids.edit(0) as line:
                 self.assertEqual((line.action, line.existing), ('2', '1a (Finalised)'))
+                line.start_datetime = fields.Datetime.now() + timedelta(days=30)
         form.record.action_create_sessions()
         self.assertEqual(sorted(self._sessions_of(self.group).mapped('round')), ['1', '2'])
 

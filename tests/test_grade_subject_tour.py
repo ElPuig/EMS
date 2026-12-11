@@ -1,7 +1,9 @@
+from datetime import date
+
 from odoo import Command
 from odoo.tests import tagged, HttpCase
 
-from .common import create_level_study_group, create_role_user, next_student_id
+from .common import create_level_study_group, create_role_user, mock_outgoing_email, next_student_id
 
 
 @tagged('post_install', '-at_install')
@@ -10,6 +12,7 @@ class TestGradeSubjectTour(HttpCase):
     def test_grade_subject_ui_tour(self):
         # To observe this tour in a real browser during development:
         #   self.start_tour("/odoo", "ems_grade_subject_ui", login="admin", watch=True)
+        mock_outgoing_email(self)
         # Two groups of two modules: the first one already has its 1st evaluation, not finalised.
         _level, study, group = create_level_study_group(
             self, 'TGSUI', study={'code': 'TGSUI001', 'name': 'Test Study (Grade Session Tour)'})
@@ -33,3 +36,5 @@ class TestGradeSubjectTour(HttpCase):
         Session = self.env['ems.grade_subject']
         self.assertEqual(Session.search_count([('group_id', '=', group.id)]), 1)
         self.assertEqual(Session.search([('group_id', '=', other.id)]).mapped('round'), ['1', '1'])
+        minute = self.env['ems.minute'].search([('group_id', '=', other.id), ('grade_round', '=', '1')])
+        self.assertEqual(minute.date, date(2030, 12, 20))

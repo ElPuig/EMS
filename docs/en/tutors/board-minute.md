@@ -4,7 +4,7 @@
 
 # Evaluation board minute
 
-When the Head of Studies moves your group's evaluation sessions to **Board**, EMS creates the minute of that evaluation board for you, already filled in with what it can read from EMS. You complete it during the board, usually from [Evaluation](junta-avaluacio.md#the-steps-of-the-board), and from then on the minute follows the evaluation by itself: finishing the session leaves it **awaiting approval** and publishing the grades **approves** it.
+When the Head of Studies creates your group's evaluation, EMS already creates the minute of its board, with the date, the room and the people convened. When they move it to **Board**, it is filled in with what EMS can read and becomes yours to write. You complete it during the board, usually from [Evaluation](junta-avaluacio.md#the-steps-of-the-board), and from then on the minute follows the evaluation by itself: finishing the session leaves it **awaiting approval** and publishing the grades **approves** it.
 
 ---
 
@@ -21,7 +21,7 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 
 ## Where you find it
 
-**Meetings → Minutes and records**: the minute **Acta de junta d'avaluació** of your group, with the evaluation it is about. It is also a task in your daily summary until it is awaiting approval.
+**Meetings → Minutes and records**: the minute **Acta de junta d'avaluació** of your group, with the evaluation it is about. Once the evaluation reaches the board, it is also a task in your daily summary until it is awaiting approval.
 
 ---
 
@@ -29,7 +29,7 @@ When the Head of Studies moves your group's evaluation sessions to **Board**, EM
 
 - **Attendance**: the group's teaching team, as in a teaching team minute.
 - **Group difficulties**: the four areas (A. Prior knowledge and basic competences, B. Expectations and interests, C. Study techniques and habits, D. Behaviour), with the centre's usual **Tests** and **Teaching team's objectives** already written, for you to adapt to the group and complete the rest.
-- **Statistics**, calculated over the term (from the previous board, or from the start of the course): the students who withdrew, with the reason registered; how many students missed more than 25% of their hours; and how many have unjustified absences above 5% of their hours. They are calculated once, when the minute is created: correct them if needed.
+- **Statistics**, calculated over the term (from the previous board, or from the start of the course): the students who withdrew, with the reason registered; how many students missed more than 25% of their hours; and how many have unjustified absences above 5% of their hours. They are calculated once, when the evaluation reaches the board: correct them if needed.
 - **Students**: every student you tutor (in the second sitting, only those who sit it, that is, who have some module pending), with the **Outcomes passed** and **Outcomes evaluated** in this evaluation, from the grades. In the second sitting only what the student sat counts: a module they did not sit adds nothing. The table's footer shows the group's total, and **Statistics** shows the group's **Outcomes passed**, **Outcomes evaluated** and **Outcomes passed (%)**, always in step with the table.
 
 ---
@@ -49,7 +49,7 @@ First **start the session** from [Evaluation](junta-avaluacio.md): until then th
 3. If grades changed during the board, press **Update the outcomes from the grades**.
 4. Add the agreements and the follow-up of earlier ones, as in any minute, and **finish the session** from [Evaluation](junta-avaluacio.md#the-steps-of-the-board).
 
-There is no need to send or approve the minute by hand: it waits for approval when the evaluation moves to **Ready to publish** (and its draft is emailed to everybody convened) and is **approved**, by whoever publishes, when the grades are published (and the approved minute is emailed). If the evaluation goes back, so does the minute, with no email. You get no task to approve it.
+There is no need to call, send or approve the minute by hand: the **call** goes out when the Head of Studies creates the evaluation (and again if the date or room changes); the minute waits for approval when the evaluation moves to **Ready to publish** (and its draft is emailed to everybody convened) and is **approved**, by whoever publishes, when the grades are published (and the approved minute is emailed). If the evaluation goes back, so does the minute, with no email. You get no task to approve it.
 
 The minute's PDF includes everything recorded for each student: outcomes, **Has a job**, both comments and, from the 2nd evaluation on, the board's decision and **Drops out**.
 

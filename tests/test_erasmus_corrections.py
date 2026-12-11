@@ -71,9 +71,6 @@ class TestErasmusCorrections(TransactionCase):
 
     # --- B2: one request for the whole call ---------------------------------------------------
 
-    def test_a_new_call_gives_three_school_days_by_default(self):
-        self.assertEqual(self.call.subsanation_days, 3)
-
     def test_the_call_asks_for_the_corrections_of_every_application_with_documents_to_correct(self):
         """`subsanation_days` school days from today, a holiday skipped; only the applications with
         documents to correct get the email, and the deadline is kept on the call."""
@@ -81,6 +78,7 @@ class TestErasmusCorrections(TransactionCase):
         self._needs_change(to_correct)
         self._line(fine, self.cv).action_mark_valid()
         self.call.action_close()
+        self.assertEqual(self.call.subsanation_days, 3, "Three school days by default.")
         holiday = self._next_weekday()
         self._holiday(holiday)
         self.call.with_user(self.erasmus_user).action_request_subsanation()

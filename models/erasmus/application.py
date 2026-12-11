@@ -631,7 +631,7 @@ class EmsErasmusApplication(models.Model):
             if blocker:
                 raise UserError(blocker)
         self._ems_send('ems.email_template_erasmus_document_needs_change')
-        return self._ems_bulk_notification([_("Changes notified: %s.", len(self))], '', [])
+        return self._ems_notification(_("Changes notified: %s.", len(self)), 'success')
 
     def action_notify_changes_bulk(self):
         """The list's "Notify the changes": those that can, and why not the rest."""
@@ -660,7 +660,8 @@ class EmsErasmusApplication(models.Model):
         self._ems_check_manager()
         for application in self:
             if not application.subsanation_expired:
-                raise UserError(_("The corrections deadline of %s has not passed yet.", application.partner_id.name))
+                raise UserError(self.env['ems.base'].ems_elide(_(
+                    "The corrections deadline of %s has not passed yet.", application.partner_id.name)))
             application.exclusion_reason = _(
                 "Has not corrected %s within the deadline.",
                 ", ".join(application.document_ids.filtered('correction_requested').mapped('name')))
@@ -670,15 +671,16 @@ class EmsErasmusApplication(models.Model):
         self.ensure_one()
         name = self.partner_id.name
         if self.state != 'submitted' or not self.call_id.is_accepting:
-            return _("The changes of %s are notified while the call is open; after closing, request the "
-                     "corrections.", name)
+            return self.env['ems.base'].ems_elide(_(
+                "The changes of %s are notified while the call is open; after closing, request the corrections.",
+                name))
         to_change = self._ems_documents_to_change()
         if not to_change:
             return _("%s has no document marked as needing changes.", name)
         uncommented = to_change.filtered(lambda line: not (line.review_comment or '').strip())
         if uncommented:
-            return _("Write what to change in %(documents)s of %(name)s first.",
-                     documents=", ".join(uncommented.mapped('name')), name=name)
+            return self.env['ems.base'].ems_elide(_("Write what to change in %(documents)s of %(name)s first.",
+                                                    documents=", ".join(uncommented.mapped('name')), name=name))
         return ''
 
     def _ems_documents_to_change(self):
@@ -691,11 +693,12 @@ class EmsErasmusApplication(models.Model):
         self.ensure_one()
         name = self.partner_id.name
         if self.state != 'submitted':
-            return _("The application of %s is not pending review.", name)
+            return self.env['ems.base'].ems_elide(_("The application of %s is not pending review.", name))
         if not self.can_request_subsanation:
             # Issue #979: while the call is open the applicant corrects from the portal.
-            return _("The corrections of %s are asked for once the call is closed and before the admission list "
-                     "is published.", name)
+            return self.env['ems.base'].ems_elide(_(
+                "The corrections of %s are asked for once the call is closed and before the admission list is "
+                "published.", name))
         if not self._ems_documents_to_correct():
             return _("%s has no document marked as needing changes or missing.", name)
         return ''
@@ -747,19 +750,16 @@ class EmsErasmusApplication(models.Model):
         """The list's "Admit" (adriamt, 2026-12-10: a whole call admitted one by one): it admits
         every selected application that is ready and leaves the rest as they are, saying why each
         one was not admitted, instead of failing the whole selection on the first one."""
-        self._ems_check_manager()
         to_review = self.filtered(lambda application: application.state == 'submitted')
-        blockers = {application: application._ems_admit_blocker() for application in to_review}
-        ready = to_review.filtered(lambda application: not blockers[application])
+        ready, not_admitted = to_review._ems_split_ready(lambda application: application._ems_admit_blocker())
         warning = ready._ems_admit() if ready else ''
-        not_admitted = [blocker for blocker in blockers.values() if blocker]
         messages = [_("Applications admitted: %s.", len(ready)), warning]
         if not_admitted:
             messages += [_("Not admitted:"), *not_admitted]
         if self - to_review:
             messages.append(_("Not pending review, left as they were: %s.", len(self - to_review)))
         return self._ems_notification(" ".join(filter(None, messages)),
-                                            'warning' if warning or not_admitted else 'success')
+                                      'warning' if warning or not_admitted else 'success')
 
     def _ems_admit(self):
         """Admit these applications (already checked); returns the warning for the team, if any."""

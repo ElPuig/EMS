@@ -229,8 +229,8 @@ Two phases, as art. 9 of the rules says:
   button or the moment. While the call is open, the form hides the button (`can_request_subsanation`)
   and the list explains it.
 
-The list notifications share `_ems_split_ready()` (the applications with no blocker, and the
-reasons of the rest) and `_ems_bulk_notification()`.
+The list actions share `_ems_split_ready()` (the applications with no blocker, and the reasons of
+the rest; the list's **Admit** too) and `_ems_bulk_notification()`.
 
 What keeps it from being overlooked:
 

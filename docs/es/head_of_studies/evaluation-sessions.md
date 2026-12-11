@@ -80,7 +80,7 @@ Solo la jefatura de estudios y la administración pueden hacerlo.
 
 ## Cambiar la fecha o la sala de una junta
 
-En **Modificar la evaluación**, con el estado de destino en **No cambiar**, aparece la lista de **Juntas de evaluación** de los grupos que todavía no han empezado la junta, con la fecha y la sala que tienen. Cambia lo necesario y pulsa **Aplicar**: el equipo docente recibe la **convocatoria actualizada**. Se puede hacer hasta que se inicia la sesión de la junta. Un grupo que todavía no tiene fecha (una evaluación creada antes de este cambio) se convoca igual.
+En **Modificar la evaluación**, con el estado de destino en **No cambiar**, aparece la lista de **Juntas de evaluación** de los grupos que todavía no han empezado la junta, con la fecha y la sala que tienen. Cambia lo necesario y pulsa **Aplicar**: el equipo docente recibe la **convocatoria actualizada**. Se puede hacer hasta que se inicia la sesión de la junta. Es la única forma de cambiarlas: en el acta son de solo lectura (salvo para el administrador). Un grupo que todavía no tiene fecha (una evaluación creada antes de este cambio) se convoca igual.
 
 ![La fecha y la sala de la junta en Modificar la evaluación](../../assets/head_of_studies/evaluation-sessions-05-junta.png)
 

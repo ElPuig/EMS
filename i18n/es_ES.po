@@ -61375,3 +61375,9 @@ msgid "Grade wizard line: when and where a group's evaluation board is held."
 msgstr ""
 "Línea del asistente de calificaciones: cuándo y dónde se celebra la junta de"
 " evaluación de un grupo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "The date and the room of an evaluation board are changed from \"Modify evaluation\"."
+msgstr "La fecha y el aula de una junta de evaluación se cambian desde \"Modificar la evaluación\"."

@@ -80,7 +80,7 @@ Només el cap d'estudis i l'administració ho poden fer.
 
 ## Canviar la data o la sala d'una junta
 
-A **Modificar l'avaluació**, amb l'estat destí a **No ho canviïs**, surt la llista de **Juntes d'avaluació** dels grups que encara no han començat la junta, amb la data i la sala que tenen. Canvia el que calgui i prem **Aplica**: l'equip docent rep la **convocatòria actualitzada**. Es pot fer fins que s'inicia la sessió de la junta. Un grup que encara no té data (una avaluació creada abans d'aquest canvi) s'hi convoca igual.
+A **Modificar l'avaluació**, amb l'estat destí a **No ho canviïs**, surt la llista de **Juntes d'avaluació** dels grups que encara no han començat la junta, amb la data i la sala que tenen. Canvia el que calgui i prem **Aplica**: l'equip docent rep la **convocatòria actualitzada**. Es pot fer fins que s'inicia la sessió de la junta. És l'única manera de canviar-les: a l'acta són de només lectura (tret de per a l'administrador). Un grup que encara no té data (una avaluació creada abans d'aquest canvi) s'hi convoca igual.
 
 ![La data i la sala de la junta a Modificar l'avaluació](../../assets/head_of_studies/evaluation-sessions-05-junta.png)
 

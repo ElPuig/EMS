@@ -49,7 +49,7 @@ First **start the session** from [Evaluation](junta-avaluacio.md): until then th
 3. If grades changed during the board, press **Update the outcomes from the grades**.
 4. Add the agreements and the follow-up of earlier ones, as in any minute, and **finish the session** from [Evaluation](junta-avaluacio.md#the-steps-of-the-board).
 
-There is no need to call, send or approve the minute by hand: the **call** goes out when the Head of Studies creates the evaluation (and again if the date or room changes); the minute waits for approval when the evaluation moves to **Ready to publish** (and its draft is emailed to everybody convened) and is **approved**, by whoever publishes, when the grades are published (and the approved minute is emailed). If the evaluation goes back, so does the minute, with no email. You get no task to approve it.
+There is no need to call, send or approve the minute by hand: the **call** goes out when the Head of Studies creates the evaluation (and again if the date or room changes); the minute waits for approval when the evaluation moves to **Ready to publish** (and its draft is emailed to everybody convened) and is **approved**, by whoever publishes, when the grades are published (and the approved minute is emailed). If the evaluation goes back, so does the minute, with no email. You get no task to approve it. The minute's **date and room** are not editable either: the Head of Studies changes them from **Modify evaluation**, and starting the session records the time it begins by itself.
 
 The minute's PDF includes everything recorded for each student: outcomes, **Has a job**, both comments and, from the 2nd evaluation on, the board's decision and **Drops out**.
 

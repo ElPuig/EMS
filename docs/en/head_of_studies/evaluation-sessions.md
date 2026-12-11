@@ -80,7 +80,7 @@ Only the Head of Studies and the administrator can do it.
 
 ## Changing the date or room of a board
 
-In **Modify evaluation**, with the target state left at **Don't change**, the **Evaluation boards** list shows the groups whose board has not started yet, with their date and room. Change what you need and press **Apply**: the teaching team receives the **updated call**. This can be done until the board's session is started. A group with no date yet (an evaluation created before this change) is called the same way.
+In **Modify evaluation**, with the target state left at **Don't change**, the **Evaluation boards** list shows the groups whose board has not started yet, with their date and room. Change what you need and press **Apply**: the teaching team receives the **updated call**. This can be done until the board's session is started. This is the only way to change them: in the minute they are read only (except for the administrator). A group with no date yet (an evaluation created before this change) is called the same way.
 
 ![The board's date and room in Modify evaluation](../../assets/head_of_studies/evaluation-sessions-05-junta.png)
 

@@ -88,7 +88,7 @@ class EmsMinute(models.Model):
         if self.state == "draft":
             if self._ems_board_unfilled():
                 raise UserError(_("The evaluation has not reached the board yet."))
-            self.start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
+            self.with_context(ems_board_flow=True).start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
         self.with_context(ems_board_flow=True).action_start_meeting()
         return True
 
@@ -220,6 +220,13 @@ class EmsMinute(models.Model):
     def action_reopen(self):
         self._ems_check_board_flow()
         return super().action_reopen()
+
+    def write(self, vals):
+        # The date and the room are part of the call: only "Modify evaluation", which sends it again.
+        if ({"start_datetime", "space_id"} & set(vals) and not self.env.su and not self.env.context.get("ems_board_flow")
+                and any(self.mapped("board_flow_locked"))):
+            raise UserError(_("The date and the room of an evaluation board are changed from \"Modify evaluation\"."))
+        return super().write(vals)
 
     def unlink(self):
         self._ems_check_board_flow()

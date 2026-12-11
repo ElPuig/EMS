@@ -105,6 +105,24 @@ class TestMinuteBoardSchedule(TransactionCase):
         with self.assertRaises(UserError):
             minute.with_user(self.tutor_user).action_board_start_session()
 
+    def test_only_modify_evaluation_and_the_administrator_change_date_and_room(self):
+        minute = self._create()
+        by_tutor = minute.with_user(self.tutor_user)
+        self.assertTrue(by_tutor.board_flow_locked)
+        changes = ({'start_datetime': self.when + timedelta(days=1)}, {'space_id': self.other_room.id})
+        for vals in changes:
+            with self.subTest(vals), self.assertRaisesRegex(UserError, 'Modify evaluation'):
+                by_tutor.write(vals)
+        # Starting the session stamps the time itself, and they stay locked afterwards.
+        self._to_board()
+        by_tutor.action_board_start_session()
+        for vals in changes:
+            with self.subTest(vals), self.assertRaisesRegex(UserError, 'Modify evaluation'):
+                by_tutor.write(vals)
+        by_admin = minute.with_user(self.env.ref('base.user_admin'))
+        by_admin.write({'start_datetime': self.when, 'space_id': self.other_room.id})
+        self.assertEqual((minute.start_datetime, minute.space_id), (self.when, self.other_room))
+
     def test_a_dated_group_is_not_asked_again_at_the_board(self):
         self._create()
         self.assertFalse(self._modify(target_state='board').meeting_ids)

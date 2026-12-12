@@ -138,6 +138,37 @@ class TestStudentDocument(TransactionCase):
         self.assertFalse(old.exists())
         self.assertEqual(new.status, 'approved')
 
+    # --- identity document number (issue #338) ----------------------------------
+
+    def test_action_approve_copies_identity_number_to_profile(self):
+        for doc_type, number, field in [('dni', '12345678Z', 'document_id'),
+                                        ('passport', 'XDB123456', 'passport_id'),
+                                        ('medical', 'ABCD 1234567890', 'medical_id')]:
+            with self.subTest(doc_type=doc_type):
+                self._create(doc_type=doc_type, doc_number=number).action_approve()
+                self.assertEqual(self.student[field], number)
+
+    def test_action_approve_stores_dni_without_spaces_or_hyphens(self):
+        self._create(doc_type='dni', doc_number=' x-1234567-l ').action_approve()
+        self.assertEqual(self.student.document_id, 'X1234567L')
+
+    def test_action_approve_without_number_keeps_profile_number(self):
+        """A document submitted before the number was asked for leaves the profile alone."""
+        self.student.document_id = '12345678Z'
+        self._create(doc_type='dni').action_approve()
+        self.assertEqual(self.student.document_id, '12345678Z')
+
+    def test_invalid_dni_number_is_refused(self):
+        with self.assertRaises(ValidationError):
+            self._create(doc_type='dni', doc_number='12345678A')
+        document = self._create(doc_type='dni', doc_number='12345678Z')
+        with self.assertRaises(ValidationError):
+            document.doc_number = '1234'
+
+    def test_passport_and_medical_numbers_are_not_format_checked(self):
+        self._create(doc_type='passport', doc_number='A1')
+        self._create(doc_type='medical', doc_number='ABCD')
+
     # --- migration: backfill IBAN trust (18.0.0.22.0) ---------------------------
 
     @classmethod
@@ -377,6 +408,11 @@ class TestStudentDocumentSecretaryUpload(TransactionCase):
         old = self._upload(doc_type='dni', doc_file=base64.b64encode(b'old'), doc_file_name='old.pdf')
         self._upload(doc_type='dni', doc_file=base64.b64encode(b'new'), doc_file_name='new.pdf')
         self.assertFalse(old.exists())
+
+    def test_upload_identity_document_copies_number_to_profile(self):
+        self._upload(doc_type='passport', doc_number='XDB123456',
+                     doc_file=base64.b64encode(b'passport'), doc_file_name='passport.pdf')
+        self.assertEqual(self.student.passport_id, 'XDB123456')
 
     def test_upload_iban_trusts_bank_account(self):
         self._upload(doc_type='iban', doc_value='ES9121000418450200051332', doc_value2='Family Holder')

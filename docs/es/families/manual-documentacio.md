@@ -26,7 +26,7 @@ Desde el panel principal del portal, abre **Documentación**. Si gestionas más 
 
 ## Subir un DNI, pasaporte o tarjeta sanitaria
 
-Junto al documento, haz clic en **Subir archivo**, adjunta el archivo (basta con una foto o escaneo claros) y envíalo. Aparecerá inmediatamente con el estado **Pendiente de revisión**. Puedes cancelar tú mismo una tramitación mientras siga pendiente, por si elegiste el archivo equivocado — una vez revisada, solo el centro puede reabrirla.
+Junto al documento, haz clic en **Subir archivo**, escribe el **Número del documento** (viene rellenado con el que consta en el centro, si hay alguno: compruébalo), adjunta el archivo (basta con una foto o escaneo claros) y envíalo. El número de un DNI/NIE se comprueba antes de enviarlo: si la letra no corresponde a los dígitos, la página te lo indica. Cuando el centro aprueba el documento, el número queda guardado en la ficha del alumno. Aparecerá inmediatamente con el estado **Pendiente de revisión**. Puedes cancelar tú mismo una tramitación mientras siga pendiente, por si elegiste el archivo equivocado — una vez revisada, solo el centro puede reabrirla.
 
 ![Tabla de documentos oficiales, uno de ellos pendiente de revisión](../../assets/families/documentacio-02-documents-oficials.png)
 

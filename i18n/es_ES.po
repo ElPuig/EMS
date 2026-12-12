@@ -19411,6 +19411,7 @@ msgstr "Falta: %s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact_data_request.py:0
+#: code:addons/ems/models/contacts/student_document.py:0
 msgid "%s is not a valid DNI/NIE."
 msgstr "%s no es un DNI/NIE válido."
 
@@ -61321,3 +61322,19 @@ msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la ev
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
 msgstr "La sesión de la junta no se ha iniciado: hasta entonces la evaluación es de solo lectura. Iníciala desde la pantalla de evaluación."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_document__doc_number
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+msgid "Document number"
+msgstr "Número del documento"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+msgid "<i class=\"fa fa-exclamation-triangle me-1\"/> Please enter the document number before submitting."
+msgstr "<i class=\"fa fa-exclamation-triangle me-1\"/> Por favor, introduce el número del documento antes de enviar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+msgid "<i class=\"fa fa-exclamation-triangle me-1\"/> The DNI/NIE number is not valid: check its digits and letter."
+msgstr "<i class=\"fa fa-exclamation-triangle me-1\"/> El número del DNI/NIE no es válido: revisa los dígitos y la letra."

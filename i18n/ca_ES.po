@@ -19410,6 +19410,7 @@ msgstr "Falta: %s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact_data_request.py:0
+#: code:addons/ems/models/contacts/student_document.py:0
 msgid "%s is not a valid DNI/NIE."
 msgstr "%s no és un DNI/NIE vàlid."
 
@@ -61283,3 +61284,19 @@ msgstr "La sessió de la junta d'avaluació no s'ha iniciat: l'acta i l'avaluaci
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
 msgstr "La sessió de la junta no s'ha iniciat: fins llavors l'avaluació és de només lectura. Inicia-la des de la pantalla d'avaluació."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_document__doc_number
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+msgid "Document number"
+msgstr "Número del document"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+msgid "<i class=\"fa fa-exclamation-triangle me-1\"/> Please enter the document number before submitting."
+msgstr "<i class=\"fa fa-exclamation-triangle me-1\"/> Si us plau, introdueix el número del document abans d'enviar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+msgid "<i class=\"fa fa-exclamation-triangle me-1\"/> The DNI/NIE number is not valid: check its digits and letter."
+msgstr "<i class=\"fa fa-exclamation-triangle me-1\"/> El número del DNI/NIE no és vàlid: revisa els dígits i la lletra."

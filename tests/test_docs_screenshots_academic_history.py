@@ -304,11 +304,12 @@ class TestDocsScreenshotsTitles(DocsScreenshotMixin, HttpCase):
             '/odoo/action-ems.action_title_import_wizard', '.modal-content', 'titols-01-importar.png',
             login='doc_shot_titles_secretary', tour='ems_doc_shot_title_import', padding=0,
         )
-        student_url = f'/odoo/action-ems.action_student_kanban/{self.arnau.id}'
+        # Register title lives on the record of the course (issue #983).
+        record_url = f'/odoo/action-ems.action_year_record_list/{self.arnau.year_record_ids[:1].id}'
         # The form's Actions dropdown is an overlay outside the form, hence the body;
         # beyond_viewport=False because the dropdown closes when Chrome resizes the page.
         self._capture(
-            student_url, 'body', 'titols-02-accions.png',
+            record_url, 'body', 'titols-02-accions.png',
             login='doc_shot_titles_secretary',
             wait_for='.o_form_statusbar .o_ems_actions_toggle',
             click='.o_form_statusbar .o_ems_actions_toggle',
@@ -316,7 +317,7 @@ class TestDocsScreenshotsTitles(DocsScreenshotMixin, HttpCase):
             max_height=420, beyond_viewport=False,
         )
         self._capture(
-            student_url, '.modal-content', 'titols-03-registrar.png',
+            record_url, '.modal-content', 'titols-03-registrar.png',
             login='doc_shot_titles_secretary',
             wait_for='.o_form_statusbar .o_ems_actions_toggle',
             click=['.o_form_statusbar .o_ems_actions_toggle',

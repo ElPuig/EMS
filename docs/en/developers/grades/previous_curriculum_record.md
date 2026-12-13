@@ -108,8 +108,8 @@ sequenceDiagram
     participant P as Student form
     participant W as Import wizard
     participant R as Previous curriculum record
-    S->>P: Actions > Add a previous curriculum record
-    P->>W: open (default_student_id)
+    S->>P: Actions > Add a previous record, kind "Previous curriculum", Continue
+    P->>W: open (default_student_id), through ems.external_record_wizard (issue #983)
     S->>W: upload the Historial acadèmic or Certificat de qualificacions PDF
     W->>W: read it: header + review grid (modules and units)
     W->>W: propose Title obtained if every module listed is passed (not on a certificate)

@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { clickActionButton } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // The grade review wizard (issue #493): the only write path into an academic file already closed.
 // Driven as the secretariat, the least-privileged role that must reach the screen - the whole
@@ -40,11 +41,7 @@ registry.category("web_tour.tours").add("ems_grade_review", {
             trigger: ".o_form_view .o_data_cell:contains('Grade Review Tour Subject')",
             content: "The Subjects tab rendered with the failed subject",
         },
-        {
-            trigger: ".o_form_view button.o_ems_grade_review",
-            content: "Open the grade review wizard",
-            run: "click",
-        },
+        ...clickActionButton("button.o_ems_grade_review", "Open the grade review wizard"),
         { trigger: ".modal .o_form_view", content: "The wizard dialog opened" },
         {
             trigger: ".modal div[name='subject_record_id'] input",

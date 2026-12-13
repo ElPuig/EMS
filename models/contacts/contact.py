@@ -807,13 +807,6 @@ class ResPartner(models.Model):
         action['context'] = {'dialog_size': 'extra-large', 'default_student_id': self.id}
         return action
 
-    def action_title_register_wizard(self):
-        """Register a title obtained by the student in its academic history (issue #635)."""
-        self.ensure_one()
-        action = self.env['ir.actions.act_window']._for_xml_id('ems.action_title_register_wizard')
-        action['context'] = {'default_student_id': self.id}
-        return action
-
     def action_suggest_destination_group(self):
         """Fill the destination group on the selected students' next-course
         enrollments that still have none. Students without an enrollment are

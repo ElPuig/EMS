@@ -11,10 +11,16 @@
                                  Restricted to the roles that sign a grade review; everything else on
                                  this form stays read-only. -->
                             <button name="%(action_grade_review_wizard)d" type="action"
-                                    string="Grade review" class="btn-primary o_ems_grade_review"
+                                    string="Grade review" class="o_ems_grade_review"
                                     context="{'default_record_id': id}"
                                     invisible="is_provisional or is_document_only"
                                     groups="ems.group_academic_admin,ems.group_secretary,ems.group_head_of_studies"/>
+                            <!-- Issue #635, moved here from the student form (issue #983): the wizard
+                                 tells what the title does to the student before applying it. -->
+                            <button name="action_title_register_wizard" type="object"
+                                    string="Register title"
+                                    invisible="title_obtained or is_provisional or is_document_only"
+                                    groups="ems.group_academic_admin,ems.group_secretary"/>
                             <!-- Issue #984: a record added by hand by mistake; one EMS generated from the
                                  grades is corrected with the grade review instead. -->
                             <button name="action_open_delete_wizard" type="object" string="Delete"
@@ -52,7 +58,9 @@
                             <group>
                                 <field name="academic_result" invisible="is_document_only"/>
                                 <field name="board_decision" readonly="1" invisible="not board_decision"/>
-                                <field name="title_obtained"/>
+                                <!-- Ticked only through Register title (above), which warns about its effects; a
+                                     record without modules has none. Unticking undoes nothing. -->
+                                <field name="title_obtained" readonly="not title_obtained and not is_document_only"/>
                                 <field name="title_date" invisible="not is_document_only or not title_obtained"/>
                                 <field name="average_grade" invisible="not is_document_only"/>
                             </group>

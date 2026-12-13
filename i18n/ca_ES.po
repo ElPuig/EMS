@@ -2871,6 +2871,7 @@ msgstr "Confirmar matrícula"
 #: model_terms:ir.ui.view,arch_db:ems.view_working_schedules_import_wizard
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_change_notice_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_external_record_wizard_form
 msgid "Continue"
 msgstr "Continuar"
 
@@ -23348,7 +23349,6 @@ msgstr "Aplica i afegeix un altre mòdul"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__available_course_ids
-#: model:ir.model.fields,field_description:ems.field_ems_title_register_wizard__available_course_ids
 msgid "Available courses"
 msgstr "Cursos disponibles"
 
@@ -25990,14 +25990,9 @@ msgid "Not found in EMS"
 msgstr "No és a EMS"
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_title_register_wizard
-msgid "Register a title obtained by one student"
-msgstr "Registrar el títol obtingut per un alumne"
-
-#. module: ems
 #: model:ir.actions.act_window,name:ems.action_title_register_wizard
-#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model_terms:ir.ui.view,arch_db:ems.view_title_register_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
 msgid "Register title"
 msgstr "Registrar títol"
 
@@ -26057,16 +26052,6 @@ msgid ""
 msgstr ""
 "Es registraran els títols i l'alumnat sense grup sortirà del centre com a "
 "titulat. Voleu continuar?"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/title_import_wizard.py:0
-msgid ""
-"This student has no course in the academic history without a title "
-"registered."
-msgstr ""
-"Aquest alumne no té cap curs a l'historial acadèmic sense el títol "
-"registrat."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_title_import_wizard_line__outcome__already
@@ -29062,7 +29047,6 @@ msgstr "Des de l'any"
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_previous_curriculum_wizard
 #: model_terms:ir.ui.view,arch_db:ems.view_previous_curriculum_wizard_form
-#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 msgid "Add a previous curriculum record"
 msgstr "Afegeix un expedient de currículum anterior"
 
@@ -29214,6 +29198,7 @@ msgstr ""
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_history_line__is_previous_curriculum
+#: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard__record_kind__previous_curriculum
 msgid "Previous curriculum"
 msgstr "Currículum anterior"
 
@@ -61536,3 +61521,30 @@ msgstr ""
 #: code:addons/ems/models/grades/history_record_delete_wizard.py:0
 msgid "Years: %(start)s-%(end)s"
 msgstr "Anys: %(start)s-%(end)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_external_record_wizard_form
+msgid ""
+"Imports the academic history of a cycle of a previous curriculum (LOE,\n"
+"                            organised in units), as printed on its academic history or its grades\n"
+"                            certificate. Click Continue to upload it."
+msgstr "Importa l'historial acadèmic d'un cicle d'un currículum anterior (LOE, organitzat en unitats formatives), tal com consta al seu historial acadèmic o al seu certificat de qualificacions. Feu clic a Continuar per pujar-lo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/external_record_wizard.py:0
+msgid "Pick the study."
+msgstr "Trieu l'estudi."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_title_register_wizard
+msgid "Register the title obtained in a course of the academic history"
+msgstr "Registra el títol obtingut en un curs de l'historial acadèmic"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/title_import_wizard.py:0
+msgid ""
+"The title of this course cannot be registered: it is already registered, the"
+" course is still running or the record has no modules."
+msgstr "No es pot registrar el títol d'aquest curs: ja està registrat, el curs encara està en marxa o l'expedient no té mòduls."

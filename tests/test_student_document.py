@@ -64,11 +64,22 @@ class TestStudentDocument(TransactionCase):
         document = self._create(doc_type='benefit', benefit_type='disability')
         self.assertIn('Disability (>33%)', document.name)
 
-    # --- _compute_doc_file_link -----------------------------------------------
+    # --- _compute_doc_file_info -----------------------------------------------
 
     def test_doc_file_link_empty_without_file(self):
         document = self._create()
         self.assertEqual(document.doc_file_link, '')
+        self.assertFalse(document.doc_preview_type)
+
+    def test_doc_preview_type_follows_file_content(self):
+        """The review form shows a PDF or an image in place; anything else is only downloadable."""
+        png = b'\x89PNG\r\n\x1a\n' + b'\x00' * 32
+        for content, file_name, expected in [(b'%PDF-1.4 scan', 'scan.pdf', 'pdf'),
+                                             (png, 'photo.png', 'image'),
+                                             (b'plain text', 'notes.txt', False)]:
+            with self.subTest(file_name=file_name):
+                document = self._create(doc_file=base64.b64encode(content), doc_file_name=file_name)
+                self.assertEqual(document.doc_preview_type, expected)
 
     def test_doc_file_link_with_file(self):
         document = self._create(

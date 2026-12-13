@@ -3,8 +3,8 @@ import base64
 from odoo.tests import tagged, HttpCase
 
 from .common import (
-    create_head_of_studies_branch, create_level_study_group, create_role_employee, create_role_user, force_user_language_to_english,
-    next_student_id,
+    create_head_of_studies_branch, create_level_study_group, create_role_employee, create_role_user, fake_id_card_scan,
+    force_user_language_to_english, next_student_id,
 )
 
 
@@ -19,9 +19,14 @@ class TestStudentDocumentTour(HttpCase):
         student = self.env['res.partner'].create({
             'name': '0000 Tour Doc Student', 'contact_type': 'student', 'student_id': next_student_id(),
         })
-        for doc_type, number in [('dni', '12345678Z'), ('passport', 'XDB123456'), ('medical', 'TYPO 1234567890')]:
+        # The medical card is a PDF and the passport a photo: the review form shows both in place.
+        for doc_type, number, scan, file_name in [
+                ('dni', '12345678Z', False, False),
+                ('passport', 'XDB123456', fake_id_card_scan('XDB123456', 'Tour Doc Student', as_image=True), 'passport.png'),
+                ('medical', 'TYPO 1234567890', fake_id_card_scan('TYPO 1234567890', 'Tour Doc Student'), 'tis.pdf')]:
             self.env['ems.student.document'].create({
                 'partner_id': student.id, 'doc_type': doc_type, 'doc_number': number,
+                'doc_file': scan, 'doc_file_name': file_name,
             })
         # To observe these tours in a real browser during development:
         #   self.start_tour("/odoo", "ems_student_document_review", login="admin", watch=True)

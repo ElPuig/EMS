@@ -79,9 +79,14 @@ Independently of the two side effects above, approving a document also deletes a
 
 ---
 
-## `_compute_doc_file_link`
+## `_compute_doc_file_info`: download link and preview
 
-A non-stored `Html` field building a download link (`/web/content/<attachment_id>?download=false`) from the `doc_file` attachment, used in the read-only embed on the student's own form (list columns can't render a `Binary` field as a clickable link directly). Looks up the `ir.attachment` by `(res_model, res_field, res_id)` rather than reading `doc_file`'s own implicit attachment id, since the field itself only exposes the base64 content, not the attachment record.
+One non-stored compute for two fields, both built from the `doc_file` attachment, found with a single `ir.attachment` search for the whole recordset (by `res_model`, `res_field`, `res_id`, since the field itself only exposes the base64 content, not the attachment record). It never reads `doc_file` itself: whether there is a file comes from the attachment and `doc_file_name`, since reading the field loads the file's content (measured on 1,877 documents, cold: 3.5 s before, 59 ms after):
+
+- `doc_file_link` (`Html`): a download link (`/web/content/<attachment_id>?download=false`), used in the read-only embed on the student's own form (list columns can't render a `Binary` field as a clickable link directly).
+- `doc_preview_type` (`Selection`: `pdf`, `image` or empty), from the attachment's `mimetype` (Odoo guesses it from the content, not the file name). The review form uses it to show the file in place, so the reviewer checks the scan, and its number, without downloading it (issue #338): `doc_file` appears twice more in the form, read only, once with Odoo's `pdf_viewer` widget (pdf.js) and once with `image`, each shown only for its type. Any other file has no preview and keeps the download link. The PDF viewer is made taller than Odoo's default 450 px (`static/src/scss/backend/student_document.scss`), so a whole page reads at once.
+
+**Odoo way:** both widgets are standard Odoo field widgets. Mail's attachment preview (`o_attachment_preview`, the side panel of vendor bills) was ruled out: it shows the record's main chatter attachment, while `doc_file` is a field attachment (`res_field` set), invisible to the chatter, and it only appears on very wide screens.
 
 ---
 
@@ -183,7 +188,7 @@ The upload modal of an identity document (DNI/NIE, passport, TIS) asks for its n
 
 | View | File | Notes |
 |------|------|-------|
-| List/Form/Search | `views/community/contact/student_document.xml` | `view_student_document_list/_form/_search` (the list has an optional *Document number* column) — the **only** place Approve/Reject/Cancel/Reset are reachable: the list's ✓/✗ icons and the form's **Actions** dropdown (see [actions_dropdown.md](../shared/actions_dropdown.md)), all hidden on an unsaved document |
+| List/Form/Search | `views/community/contact/student_document.xml` | `view_student_document_list/_form/_search` (the list has an optional *Document number* column; the form shows a PDF or image file in a *Document preview* section) — the **only** place Approve/Reject/Cancel/Reset are reachable: the list's ✓/✗ icons and the form's **Actions** dropdown (see [actions_dropdown.md](../shared/actions_dropdown.md)), all hidden on an unsaved document |
 | Action | same file | `action_student_document`, `context: {'search_default_pending': 1}` |
 | Menu | `views/academic_management/enrollment_configuration/menu.xml` | `menu_student_documents`, under *Academic Management* (not under the Educational Community / Students menu tree — easy to miss when looking for it there) |
 | Embed | `views/community/contact/form.xml`, "Documentation" section of the Secretary tab | `document_ids` one2many, `delete="0"`, no review buttons. "Add a line" opens the document form in a dialog for the secretary's office and the academic administration; for everyone else the field is read only (`readonly="not can_add_documents"`, `res.partner.can_add_documents` = create access on `ems.student.document`), since Odoo doesn't drop an embedded list's "Add a line" by access rights |

@@ -23,7 +23,7 @@ Aquesta guia explica com revisar els documents que envien alumnes i famílies �
 
 ## On es revisen els documents
 
-Ves a **Gestió acadèmica > Documents d'alumnes**. La llista s'obre mostrant només les tramitacions **Pendents** per defecte (treu el filtre per veure-les totes). Aquesta és l'única pantalla on es revisen els documents. La llista de la fitxa de l'alumne (secció **Documentació** de la pestanya **Secretaria**) mostra els seus documents i serveix per afegir-ne de nous (vegeu la secció següent).
+Ves a **Gestió acadèmica > Documents d'alumnes**. La llista s'obre mostrant només les tramitacions **Pendents** per defecte (treu el filtre per veure-les totes). Aquesta és l'única pantalla on es revisen els documents. En obrir un document, el seu fitxer es veu sota les dades quan és un PDF o una imatge, de manera que el podeu revisar sense descarregar-lo. La llista de la fitxa de l'alumne (secció **Documentació** de la pestanya **Secretaria**) mostra els seus documents i serveix per afegir-ne de nous (vegeu la secció següent).
 
 ![Llista de documents de l'alumnat filtrada per Pendent, amb les icones d'aprovar (✓) i rebutjar (✗) a cada fila](../../assets/secretary/documents-01-pendents.png)
 
@@ -65,9 +65,9 @@ Aprovar un document de bonificació/exempció crea l'entrada corresponent als be
 
 ## Què fa aprovar un DNI, passaport o targeta sanitària
 
-La família escriu el número del document quan puja l'escaneig. Abans d'aprovar-lo, comproveu que coincideix amb la còpia: mentre el document està pendent, podeu corregir el camp **Número del document** al formulari. En aprovar-lo, el número es copia a la fitxa de l'alumne (DNI/NIE, passaport o targeta sanitària) i substitueix el que hi havia. Un DNI/NIE amb la lletra de control incorrecta no s'accepta, ni al portal ni aquí.
+La família escriu el número del document quan puja l'escaneig. Abans d'aprovar-lo, comproveu que coincideix amb la còpia, que el formulari mostra sota les dades (**Previsualització del document**) quan és un PDF o una imatge, sense haver de descarregar-la: mentre el document està pendent, podeu corregir el camp **Número del document** al formulari. En aprovar-lo, el número es copia a la fitxa de l'alumne (DNI/NIE, passaport o targeta sanitària) i substitueix el que hi havia. Un DNI/NIE amb la lletra de control incorrecta no s'accepta, ni al portal ni aquí.
 
-![Un DNI pendent amb el número que ha escrit la família, que podeu corregir abans d'aprovar-lo](../../assets/secretary/documents-04-numero.png)
+![Un DNI pendent amb el número que ha escrit la família, que podeu corregir abans d'aprovar-lo, i l'escaneig a sota](../../assets/secretary/documents-04-numero.png)
 
 ## Notificacions
 

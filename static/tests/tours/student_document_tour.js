@@ -46,6 +46,10 @@ registry.category("web_tour.tours").add("ems_student_document_review", {
             run: "click",
         },
         {
+            trigger: ".o_form_view .o_field_pdf_viewer iframe.o_pdfview_iframe",
+            content: "The PDF scan is shown in the form, no download needed",
+        },
+        {
             // Issue #338: the reviewer checks the number against the scan and corrects it.
             trigger: ".o_form_view .o_field_widget[name='doc_number'] input",
             content: "Correct the number the family typed",
@@ -65,6 +69,10 @@ registry.category("web_tour.tours").add("ems_student_document_review", {
             trigger: ".o_list_view .o_data_row td:contains('Passport')",
             content: "Open the seeded pending Passport document",
             run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_image img",
+            content: "The photo of the passport is shown in the form",
         },
         {
             // action_reject() has no confirmation step of its own — a single click

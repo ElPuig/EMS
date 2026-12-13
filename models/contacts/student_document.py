@@ -46,7 +46,10 @@ class EmsStudentDocument(models.Model):
     # File data — for physical document scans
     doc_file      = fields.Binary(string='File', attachment=True)
     doc_file_name = fields.Char()
-    doc_file_link = fields.Html(string='File link', compute='_compute_doc_file_link', sanitize=False)
+    doc_file_link = fields.Html(string='File link', compute='_compute_doc_file_info', sanitize=False)
+    # Which widget shows the file in the review form, so it is checked without downloading it.
+    doc_preview_type = fields.Selection([('pdf', 'PDF'), ('image', 'Image')], string='Preview type',
+                                        compute='_compute_doc_file_info')
 
     status = fields.Selection([
         ('pending',   'Pending review'),
@@ -84,18 +87,24 @@ class EmsStudentDocument(models.Model):
                               document=doc_label, student=student)
 
     @api.depends('doc_file', 'doc_file_name')
-    def _compute_doc_file_link(self):
+    def _compute_doc_file_info(self):
         Attachment = self.env['ir.attachment'].sudo()
+        # One search for the whole set (the student form lists every document of the student).
+        document_ids = [document_id for document_id in self._origin.ids if document_id]
+        attachments = Attachment.search([
+            ('res_model', '=', self._name), ('res_field', '=', 'doc_file'), ('res_id', 'in', document_ids),
+        ]) if document_ids else Attachment
+        attachment_by_document = {attachment.res_id: attachment for attachment in attachments}
         for document in self:
-            if not document.doc_file or not document.doc_file_name:
+            attachment = attachment_by_document.get(document._origin.id)
+            mimetype = attachment.mimetype or '' if attachment else ''
+            document.doc_preview_type = (
+                'pdf' if mimetype == 'application/pdf' else 'image' if mimetype.startswith('image/') else False)
+            # The attachment and the file name tell whether there is a file: reading doc_file
+            # itself would load every file's content just to test it.
+            if not document.doc_file_name:
                 document.doc_file_link = ''
-                continue
-            attachment = Attachment.search([
-                ('res_model', '=', self._name),
-                ('res_field', '=', 'doc_file'),
-                ('res_id', '=', document.id),
-            ], limit=1)
-            if attachment:
+            elif attachment:
                 url = f'/web/content/{attachment.id}?download=false'
                 document.doc_file_link = Markup(f'<a href="{url}" target="_blank">{escape(document.doc_file_name)}</a>')
             else:

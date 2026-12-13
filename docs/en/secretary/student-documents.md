@@ -23,7 +23,7 @@ This guide explains how to review the documents students and families submit —
 
 ## Where to review documents
 
-Go to **Academic Management > Student Documents**. The list opens showing only **Pending** submissions by default (remove the filter to see everything). This is the only screen where documents are reviewed. The list on the student's own record (**Documentation** section of the **Secretary** tab) shows their documents and is where you add new ones (see the next section).
+Go to **Academic Management > Student Documents**. The list opens showing only **Pending** submissions by default (remove the filter to see everything). This is the only screen where documents are reviewed. Opening a document shows its file below the data when it is a PDF or an image, so you can check it without downloading it. The list on the student's own record (**Documentation** section of the **Secretary** tab) shows their documents and is where you add new ones (see the next section).
 
 ![Student documents list filtered to Pending, with the approve (✓) and reject (✗) icons on each row](../../assets/secretary/documents-01-pendents.png)
 
@@ -65,9 +65,9 @@ Approving a benefit/exemption document creates the corresponding entry in the st
 
 ## What approving an ID card, passport or medical card does
 
-The family types the document number when they upload the scan. Before approving, check that it matches the copy: while the document is pending you can correct the **Document number** field in the form. When you approve it, the number is copied to the student's record (DNI/NIE, passport or medical card), replacing the one on file. A DNI/NIE with a wrong check letter is not accepted, neither in the portal nor here.
+The family types the document number when they upload the scan. Before approving, check that it matches the copy, which the form shows below the data (**Document preview**) when it is a PDF or an image, with no need to download it: while the document is pending you can correct the **Document number** field in the form. When you approve it, the number is copied to the student's record (DNI/NIE, passport or medical card), replacing the one on file. A DNI/NIE with a wrong check letter is not accepted, neither in the portal nor here.
 
-![A pending DNI with the number the family typed, which you can correct before approving](../../assets/secretary/documents-04-numero.png)
+![A pending DNI with the number the family typed, which you can correct before approving, and the scan shown below](../../assets/secretary/documents-04-numero.png)
 
 ## Notifications
 

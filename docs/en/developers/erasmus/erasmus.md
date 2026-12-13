@@ -1547,8 +1547,9 @@ flowchart LR
   it was created again.
 - **Staff proposal**: the country is taken from the application's "city and country" text
   (`_ems_country_in`, in every installed language).
-- **Emails**: every Erasmus+ template uses `ems.mail_notification_erasmus`, Odoo's light layout
-  headed "Erasmus+" instead of "Your <model>" ("El vostre Sol·licitud Erasmus+").
+- **Emails**: every Erasmus+ template uses `ems.mail_layout_erasmus`, the Erasmus+ family of EMS's
+  card layout (see [EMS email layout](../shared/mail_layout.md)), headed "EMS / Erasmus+" instead of
+  Odoo's "Your <model>" ("El vostre Sol·licitud Erasmus+").
 - **Team**: the administrator is not in `group_erasmus`/`group_erasmus_coordinator` (they got every
   team to-do); they keep every right through `group_academic_admin`.
 

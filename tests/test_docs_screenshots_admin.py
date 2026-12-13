@@ -16,6 +16,7 @@ docs/assets/admin/ by hand afterwards. See test_docs_screenshots.py's own module
 the full rationale (rolled-back transaction, made-up people, one element per shot).
 """
 import base64
+import json
 from datetime import date
 from unittest.mock import patch
 
@@ -131,6 +132,35 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
                  "document.querySelector('#ems_full_day_hours').scrollIntoView({block: 'start'})"],
             wait_after=['#ems_absence_document_escalation_days', '#ems_full_day_hours'],
             beyond_viewport=False,
+        )
+
+    def test_capture_email_layout(self):
+        """Issue #775: where the colours of EMS's emails are chosen (Odoo's "Email Templates"
+        setting, on the general settings tab) and what an email looks like with them: a contact
+        data request to an invented student, sent through its template as EMS sends it."""
+        self._capture(
+            '/odoo/action-base_setup.action_general_configuration', '#mail_templates_setting',
+            'correus-01-colors.png', login='doc_shot_admin', wait_for='#mail_templates_setting',
+            run="document.querySelector('#mail_templates_setting').scrollIntoView({block: 'center'})",
+            wait_after='#mail_templates_setting', beyond_viewport=False,
+        )
+        # The body signs with the centre's email and phone: invented ones, never this box's.
+        self.env.company.write({'email': 'secretaria@example.com', 'phone': False})
+        student = self.env['res.partner'].create({
+            'name': 'Laia Exemple Puig', 'contact_type': 'student', 'student_id': next_student_id(),
+            'email': 'laia.exemple@example.com', 'lang': 'ca_ES',
+        })
+        template = self.env.ref('ems.email_template_contact_data_request').with_context(lang='ca_ES')
+        mail = self.env['mail.mail'].browse(template.send_mail(student.id, email_values={'email_to': student.email}))
+        page = (
+            '<div id="ems-mail" style="background:#f2f4f7;max-width:720px;">'
+            '<div style="font-family:Arial,sans-serif;font-size:16px;font-weight:bold;background:#fff;'
+            'padding:12px 16px;border-bottom:1px solid #dadce0;">%s</div>%s</div>'
+        ) % (mail.subject, mail.body_html)
+        self._capture(
+            '/odoo', '#ems-mail', 'correus-02-exemple.png',
+            login='doc_shot_admin', wait_for='.o_main_navbar',
+            run='document.body.innerHTML = %s;' % json.dumps(page), wait_after='#ems-mail',
         )
 
     # ------------------------------------------------------------------------------------------

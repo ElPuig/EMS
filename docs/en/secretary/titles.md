@@ -65,17 +65,18 @@ Only the first three results are registered.
 
 ## Registering the title of one student
 
-1. Open the student's form.
-2. Click **Actions → Register title**.
+The title is registered on the student's academic history record of the course it was obtained in.
 
-![Student form: Actions dropdown with the Register title entry](../../assets/secretary/titols-02-accions.png)
+1. Open that record: on the student's form, **Studies** tab, click its line of the **Academic history**; or from **Planning and Grading → Evaluations → Academic history**.
+2. Click **Actions → Register title**. It is offered on a closed course record without a title.
 
-3. Choose the **Course** of the academic history the title was obtained in (the latest course without a title comes selected).
-4. Check the **Effect on the student** and click **Register title**.
+![Academic history record: Actions dropdown with the Register title entry](../../assets/secretary/titols-02-accions.png)
+
+3. Check the **Effect on the student** and click **Register title**.
 
 ![Register title wizard: the course and its effect on a student with no group](../../assets/secretary/titols-03-registrar.png)
 
-You can also tick **Title obtained** directly on a record of the academic history (**Planning and Grading → Evaluations → Academic history**): it has the same effects.
+The **Title obtained** box of a record is only ticked this way. The exception is a previous record without modules (see the [academic history manual](academic-history.md#without-modules-document-only)): its title has no effect on the student and is ticked on the record itself.
 
 ---
 

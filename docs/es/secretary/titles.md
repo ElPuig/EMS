@@ -65,17 +65,18 @@ Solo se registran los tres primeros resultados.
 
 ## Registrar el título de un alumno
 
-1. Abrid la ficha del alumno.
-2. Haced clic en **Acciones → Registrar título**.
+El título se registra en el expediente del histórico académico del alumno del curso en que lo obtuvo.
 
-![Ficha del alumno: desplegable Acciones con la entrada Registrar título](../../assets/secretary/titols-02-accions.png)
+1. Abrid ese expediente: en la ficha del alumno, pestaña **Estudios**, haced clic en su línea del **Histórico académico**; o desde **Planificación y calificación → Evaluaciones → Histórico académico**.
+2. Haced clic en **Acciones → Registrar título**. Aparece en el expediente de un curso cerrado sin título.
 
-3. Elegid el **Curso** del histórico académico en que obtuvo el título (aparece seleccionado el último curso sin título).
-4. Comprobad el **Efecto sobre el alumno** y haced clic en **Registrar título**.
+![Expediente del histórico académico: desplegable Acciones con la entrada Registrar título](../../assets/secretary/titols-02-accions.png)
+
+3. Comprobad el **Efecto sobre el alumno** y haced clic en **Registrar título**.
 
 ![Asistente Registrar título: el curso y su efecto sobre un alumno sin grupo](../../assets/secretary/titols-03-registrar.png)
 
-También podéis marcar **Título obtenido** directamente en un expediente del histórico académico (**Planificación y calificación → Evaluaciones → Histórico académico**): tiene los mismos efectos.
+La casilla **Título obtenido** de un expediente solo se marca de esta manera. La excepción es un expediente anterior sin módulos (ved el [manual del histórico académico](academic-history.md#sin-módulos-solo-documento)): su título no tiene ningún efecto sobre el alumno y se marca en el propio expediente.
 
 ---
 

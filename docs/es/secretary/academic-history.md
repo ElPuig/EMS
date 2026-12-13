@@ -91,9 +91,13 @@ El módulo conserva la fecha, el autor/a y el texto de la última revisión que 
 
 ## Añadir un expediente anterior
 
-Cuando un alumno/a tiene cursos hechos antes de que el histórico se llevara en EMS, ya sea en otro centro (p. ej. viene a hacer segundo después de haber hecho primero en otro instituto) o en este mismo (un antiguo alumno/a de antes de EMS), esos cursos se añaden al histórico a partir del certificado académico. Pueden hacerlo secretaría, administración, jefatura de estudios y dirección, de momento solo en estudios de FP.
+Cuando un alumno/a tiene cursos hechos antes de que el histórico se llevara en EMS, ya sea en otro centro (p. ej. viene a hacer segundo después de haber hecho primero en otro instituto) o en este mismo (un antiguo alumno/a de antes de EMS), esos cursos se añaden al histórico. Pueden hacerlo secretaría, administración, jefatura de estudios y dirección.
 
-Abrid la ficha del alumno/a y, en el desplegable **Acciones**, haced clic en **Añadir un expediente anterior**.
+Abrid la ficha del alumno/a y, en el desplegable **Acciones**, haced clic en **Añadir un expediente anterior** (también en la ficha de un exalumno/a o de una baja). Elegid el **Tipo de expediente**:
+
+- **Con módulos y notas por resultado de aprendizaje:** un curso de FP del currículo actual, a partir del expediente académico de Esfera o de cualquier otro certificado (los dos apartados siguientes).
+- **Sin módulos (solo documento):** estudios de cualquier nivel y año, guardados con el documento que les da validez legal (ved [Sin módulos (solo documento)](#sin-módulos-solo-documento)).
+- **Plan de estudios anterior:** un ciclo de FP de un plan de estudios anterior, organizado en unidades formativas (ved [Añadir un expediente de un plan de estudios anterior](#añadir-un-expediente-de-un-plan-de-estudios-anterior)).
 
 ### Con el expediente académico de Esfera (PDF)
 
@@ -124,11 +128,30 @@ Si el certificado todavía no tiene la nota de la estancia (EM) de un módulo, e
 
 El registro se muestra con la cinta **Expediente anterior**, el centro de procedencia y el certificado. El filtro **Expedientes anteriores** de la lista del histórico los muestra todos. Para corregirlo más adelante, usad la revisión de calificaciones como en cualquier otro registro.
 
+### Sin módulos (solo documento)
+
+Para estudios que no se guardan módulo a módulo: estudios extranjeros homologados a la ESO o al bachillerato por el Ministerio, un certificado de otro nivel, un título antiguo. El expediente guarda el documento y sus datos, para consultarlos.
+
+1. En **Tipo de expediente**, elegid **Sin módulos (solo documento)**.
+2. Rellenad el **Año de la titulación acreditada**: el año en que terminaron los estudios que acredita el documento. 2022 es el curso 2021-2022, que se muestra en **Nombre del curso**. Debe ser un curso anterior al actual que el alumno/a todavía no tenga en el histórico; si el curso no existe en EMS, se crea.
+3. En **Estudio**, elegid el estudio equivalente (de cualquier nivel). Si no existe, la administración académica tiene que crearlo antes en el currículo.
+4. En **Estudios según el documento**, escribid los estudios tal como los nombra el documento (p. ej. el título extranjero).
+5. Rellenad el **Centro de procedencia**, el **País de procedencia** o ambos.
+6. Elegid el **Tipo de documento** (*Certificado académico*, *Homologación*, *Convalidación* u *Otro*) y subid el documento en **Certificado académico**.
+7. Si el documento acredita un título, marcad **Título obtenido** y rellenad la **Fecha del título**. También podéis escribir la **Nota media** (de 0 a 10).
+8. Haced clic en **Crear el expediente**.
+
+![Asistente de expediente anterior sin módulos: estudios extranjeros homologados a la ESO, con el documento, el país de procedencia, el título y la nota media](../../assets/secretary/academic-history-previous-record-document-wizard.png)
+
+El expediente aparece en el **Histórico académico** del alumno/a con la cinta **Expediente anterior**, el tipo de documento y el documento, y sin módulos. Solo es de consulta: su título no cambia la situación del alumno/a (no sale del centro como titulado) y no cuenta como título obtenido en el centro en las solicitudes de convalidación. Secretaría y administración pueden corregir los datos del documento en el propio expediente.
+
+![Expediente anterior sin módulos en el histórico, con el tipo de documento, el país de procedencia y el documento](../../assets/secretary/academic-history-previous-record-document.png)
+
 ## Añadir un expediente de un plan de estudios anterior
 
 Un ciclo que el alumno/a cursó con un **plan de estudios anterior** (los ciclos LOE organizados en unidades formativas, UF, que gestionaba SAGA) no encaja en el histórico por cursos: se guarda aparte, tal como figura en el historial académico o en el certificado de calificaciones, para poder consultarlo, por ejemplo para resolver una solicitud de convalidación. Lo pueden añadir secretaría, administración, jefatura de estudios y dirección.
 
-1. Abrid la ficha del alumno/a y, en el desplegable **Acciones**, haced clic en **Añadir un expediente de un plan de estudios anterior**.
+1. Abrid la ficha del alumno/a, haced clic en **Acciones → Añadir un expediente anterior**, elegid **Plan de estudios anterior** en **Tipo de expediente** y haced clic en **Continuar**.
 2. En **Documento académico**, subid el PDF del historial académico (*Historial acadèmic*) o del certificado de calificaciones (*Certificat de qualificacions de mòduls i unitats formatives*).
 3. Se rellenan el plan de estudios, el centro, los años (el certificado no los indica) y una tabla con todos los módulos y, debajo de cada uno, sus unidades formativas, con las horas, la nota y la convocatoria. Corregid cualquier nota o convocatoria que no se haya leído bien.
 4. **Título obtenido** queda marcado cuando todos los módulos de la lista están superados, porque el documento no dice si el alumno/a se tituló. Con un certificado de calificaciones no se marca nunca, porque puede recoger solo una parte de los módulos. Confirmadlo o corregidlo y, si la sabéis, rellenad la **Fecha del título**.

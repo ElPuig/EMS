@@ -64,11 +64,11 @@ class TestPortalActions(HttpCase):
     def _authenticate(self):
         self.authenticate(self.portal_user.login, self.portal_user.login)
 
-    def _post(self, url, data=None):
+    def _post(self, url, data=None, files=None):
         self._authenticate()
         payload = {'csrf_token': Request.csrf_token(self)}
         payload.update(data or {})
-        return self.url_open(url=url, data=payload)
+        return self.url_open(url=url, data=payload, files=files)
 
     def test_select_student(self):
         response = self._post('/my/select-student/%d' % self.student.id)
@@ -163,6 +163,38 @@ class TestPortalActions(HttpCase):
             ('partner_id', '=', self.student.id), ('doc_type', '=', 'iban'),
         ])
         self.assertEqual(len(document), 1)
+
+    def _submit_identity(self, doc_type, number):
+        response = self._post('/my/documentacion/submit', {'doc_type': doc_type, 'doc_number': number},
+                              files={'doc_file': ('scan.pdf', base64.b64decode(FAKE_PDF), 'application/pdf')})
+        documents = self.env['ems.student.document'].search([
+            ('partner_id', '=', self.student.id), ('doc_type', '=', doc_type),
+        ])
+        return response, documents
+
+    def test_documentation_submit_identity_document_with_number(self):
+        """Issue #338: the number goes with the scan, pending until the secretary approves it."""
+        response, document = self._submit_identity('dni', '12345678Z')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(document.doc_number, '12345678Z')
+        self.assertEqual(document.status, 'pending')
+        self.assertFalse(self.student.document_id)
+
+    def test_documentation_submit_identity_document_requires_number(self):
+        response, document = self._submit_identity('passport', ' ')
+        self.assertIn('error=missing_number', response.url)
+        self.assertFalse(document)
+
+    def test_documentation_submit_refuses_invalid_dni(self):
+        response, document = self._submit_identity('dni', '12345678A')
+        self.assertIn('error=invalid_dni', response.url)
+        self.assertFalse(document)
+
+    def test_documentation_upload_prefills_profile_number(self):
+        self.student.passport_id = 'XDB123456'
+        self._authenticate()
+        response = self.url_open(url='/my/documentacion')
+        self.assertIn('value="XDB123456"', response.text)
 
     def test_documentation_cancel(self):
         document = self.env['ems.student.document'].create({

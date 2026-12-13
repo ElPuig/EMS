@@ -41,9 +41,38 @@ registry.category("web_tour.tours").add("ems_student_document_review", {
             content: "Approved document no longer shown under the default Pending filter",
         },
         {
+            trigger: ".o_list_view .o_data_row td:contains('Medical card')",
+            content: "Open the seeded pending medical card",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_pdf_viewer iframe.o_pdfview_iframe",
+            content: "The PDF scan is shown in the form, no download needed",
+        },
+        {
+            // Issue #338: the reviewer checks the number against the scan and corrects it.
+            trigger: ".o_form_view .o_field_widget[name='doc_number'] input",
+            content: "Correct the number the family typed",
+            run: "edit CORR 7654321098",
+        },
+        ...clickAction("action_approve", "Approve it from the form's Actions dropdown"),
+        {
+            trigger: ".o_form_view .o_form_statusbar button[name='action_reset_to_pending']",
+            content: "Approved: only Reset to pending is left",
+        },
+        {
+            trigger: ".o_breadcrumb .o_back_button a, .o_breadcrumb li.breadcrumb-item:first-child a",
+            content: "Back to the list",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view .o_data_row td:contains('Passport')",
             content: "Open the seeded pending Passport document",
             run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_image img",
+            content: "The photo of the passport is shown in the form",
         },
         {
             // action_reject() has no confirmation step of its own — a single click

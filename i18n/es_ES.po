@@ -5920,6 +5920,7 @@ msgstr "Si, en cambio, tienes alguna consulta, marca la casilla a la derecha de 
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__image_1920 model:ir.model.fields,field_description:ems.field_ems_enrollment_view__image_1920 model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__image_1920 model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__image_1920
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_document__doc_preview_type__image
 msgid "Image"
 msgstr "Imagen"
 
@@ -14121,6 +14122,7 @@ msgstr "Asignatura → Docente(s)"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__pdf_attachment_id model:ir.model.fields,field_description:ems.field_ems_signed_record__pdf_attachment_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_form
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_document__doc_preview_type__pdf
 msgid "PDF"
 msgstr "PDF"
 
@@ -19437,6 +19439,7 @@ msgstr "Falta: %s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact_data_request.py:0
+#: code:addons/ems/models/contacts/student_document.py:0
 msgid "%s is not a valid DNI/NIE."
 msgstr "%s no es un DNI/NIE válido."
 
@@ -61591,3 +61594,29 @@ msgstr "No se puede registrar el título de este curso: ya está registrado, el 
 #: code:addons/ems/models/grades/history_record_delete_wizard.py:0
 msgid "Origin country: %s"
 msgstr "País de procedencia: %s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_document__doc_number
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+msgid "Document number"
+msgstr "Número del documento"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+msgid "<i class=\"fa fa-exclamation-triangle me-1\"/> Please enter the document number before submitting."
+msgstr "<i class=\"fa fa-exclamation-triangle me-1\"/> Por favor, introduce el número del documento antes de enviar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+msgid "<i class=\"fa fa-exclamation-triangle me-1\"/> The DNI/NIE number is not valid: check its digits and letter."
+msgstr "<i class=\"fa fa-exclamation-triangle me-1\"/> El número del DNI/NIE no es válido: revisa los dígitos y la letra."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_document__doc_preview_type
+msgid "Preview type"
+msgstr "Tipo de previsualización"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_student_document_form
+msgid "Document preview"
+msgstr "Previsualización del documento"

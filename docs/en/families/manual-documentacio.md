@@ -26,7 +26,7 @@ From the portal's main dashboard, open **Documentation**. If you manage more tha
 
 ## Uploading an ID, passport or medical card
 
-Next to the document, click **Upload scan**, attach the file (a clear photo or scan is enough) and submit. It will show up immediately with status **Pending review**. You can cancel a submission yourself while it is still pending, in case you picked the wrong file — once it has been reviewed, only the school can reopen it.
+Next to the document, click **Upload scan**, type the **Document number** (it comes filled in with the one the school has on file, if any: check it), attach the file (a clear photo or scan is enough) and submit. A DNI/NIE number is checked before sending: if its letter doesn't match the digits, the page tells you so. Once the school approves the document, the number is saved on the student's record. It will show up immediately with status **Pending review**. You can cancel a submission yourself while it is still pending, in case you picked the wrong file — once it has been reviewed, only the school can reopen it.
 
 ![Official documents table, one with a pending review](../../assets/families/documentacio-02-documents-oficials.png)
 

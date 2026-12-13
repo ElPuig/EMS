@@ -31,7 +31,7 @@ class TestDocsScreenshotsFamilies(DocsScreenshotMixin, HttpCase):
         mock_outgoing_email(cls)
         # Two children, so the header shows the student selector the manual talks about.
         cls.student = cls._student('Pau Exemple Soler', document_id='12345678Z',
-                                   medical_id='EXSO 0000000000')
+                                   medical_id='EXSO 0000000000', passport_id='PAA123456')
         cls.sibling = cls._student('Laia Exemple Soler')
         cls.family = cls.env['res.partner'].create({
             'name': 'Marc Exemple Vidal', 'contact_type': 'family',
@@ -80,14 +80,15 @@ class TestDocsScreenshotsFamilies(DocsScreenshotMixin, HttpCase):
         self._document('iban', 380, doc_value='ES9121000418450200051332',
                        doc_value2='Marc Exemple Vidal',
                        expiry_date=date.today() + relativedelta(months=8)).action_approve()
-        self._document('medical', 360, 'targeta_sanitaria.pdf',
+        self._document('medical', 360, 'targeta_sanitaria.pdf', doc_number='EXSO 0000000000',
                        expiry_date=date.today() + relativedelta(years=3)).action_approve()
         self._document('benefit', 350, 'titol_familia_nombrosa.pdf',
                        benefit_type='large_family_gen').action_approve()
-        passport = self._document('passport', 20, 'passaport.jpg',
+        passport = self._document('passport', 20, 'passaport.jpg', doc_number='PAA123456',
                                   rejection_reason="La imatge no es llegeix bé, torneu-la a pujar.")
         passport.action_reject()
-        self._document('dni', 3, 'dni_pau.pdf', expiry_date=date.today() + relativedelta(years=5))
+        self._document('dni', 3, 'dni_pau.pdf', doc_number='12345678Z',
+                       expiry_date=date.today() + relativedelta(years=5))
         self._document('benefit', 2, 'beca_ministeri.pdf', benefit_type='scholarship')
 
         url = '/my/documentacion'

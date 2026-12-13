@@ -2,6 +2,8 @@
 
 from odoo import api, fields, models, tools
 
+from .year_record import DOCUMENT_TYPES
+
 # A student's whole academic history in one list (issue #672): one line per course of the per-course
 # history (ems.student.year_record) and one per previous curriculum record
 # (ems.student.previous_curriculum_record). A read-only SQL view: the two models keep their own data
@@ -39,6 +41,8 @@ class EmsStudentHistoryLine(models.Model):
         ('withdrawn', 'Withdrawn'),
     ])
     title_obtained = fields.Boolean(string="Title obtained", readonly=True)
+    # What a previous record without modules (issue #983) was kept with.
+    document_type = fields.Selection(string="Document type", selection=DOCUMENT_TYPES, readonly=True)
     subject_count = fields.Integer(string="Subjects taken", readonly=True)
     attendance_rate = fields.Float(string="Attendance (%)", readonly=True)
 
@@ -62,6 +66,7 @@ class EmsStudentHistoryLine(models.Model):
                        record.tutor_name,
                        record.academic_result,
                        record.title_obtained,
+                       record.document_type,
                        (SELECT count(*) FROM ems_student_year_record_subject subject
                          WHERE subject.record_id = record.id) AS subject_count,
                        record.attendance_rate
@@ -84,6 +89,7 @@ class EmsStudentHistoryLine(models.Model):
                        NULL,
                        NULL,
                        previous.title_obtained,
+                       NULL,
                        (SELECT count(*) FROM ems_student_previous_curriculum_record_line line
                          WHERE line.record_id = previous.id AND line.kind = 'module'),
                        NULL

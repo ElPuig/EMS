@@ -281,6 +281,132 @@ class TestExternalRecord(TransactionCase):
         convalidation = self.env['ems.convalidation'].new({'student_id': self.student.id})
         self.assertFalse(convalidation.has_centre_title)
 
+    # --- a record without modules, kept with its document (issue #983) -----------
+
+    def _document_form(self, user=None, start_year=2071, study=None):
+        """What the secretariat fills in from, e.g., a homologation of foreign studies."""
+        form = self._form(user)
+        form.record_kind = 'document'
+        form.start_year = start_year
+        form.study_id = study or self.study_no_plan
+        form.document_type = 'homologation'
+        form.document_studies_name = 'Educación Secundaria (Marruecos)'
+        form.origin_country_id = self.env.ref('base.ma')
+        form.certificate_file = base64.b64encode(b'%PDF-1.4 homologation')
+        form.title_obtained = True
+        form.title_date = date(2072, 7, 1)
+        form.average_grade = 7.5
+        return form
+
+    def _create_document(self, user=None, **kwargs):
+        action = self._document_form(user, **kwargs).save().action_create()
+        record = self.env['ems.student.year_record'].search([('student_id', '=', self.student.id)])
+        return record, action
+
+    def test_a_document_record_keeps_the_document_without_modules(self):
+        record, action = self._create_document(user=self.secretary)
+        self.assertEqual(action, {'type': 'ir.actions.act_window_close'})
+        self.assertEqual(len(record), 1)
+        self.assertTrue(record.is_external)
+        self.assertTrue(record.is_document_only)
+        self.assertEqual(record.course_id.name, '2071-2072')
+        self.assertEqual(record.study_id, self.study_no_plan)
+        self.assertEqual(record.level_id, self.level_no_plan)
+        self.assertEqual(record.document_type, 'homologation')
+        self.assertEqual(record.document_studies_name, 'Educación Secundaria (Marruecos)')
+        self.assertEqual(record.origin_country_id, self.env.ref('base.ma'))
+        self.assertTrue(record.certificate_file)
+        self.assertTrue(record.title_obtained)
+        self.assertEqual(record.title_date, date(2072, 7, 1))
+        self.assertEqual(record.average_grade, 7.5)
+        self.assertFalse(record.subject_record_ids)
+        self.assertIn('2071-2072', self.student.message_ids[0].body)
+
+    def test_a_document_record_creates_its_course_once(self):
+        Course = self.env['ems.course']
+        self.assertFalse(Course.search([('start', '=', 2071)]))
+        self._create_document(user=self.secretary)
+        course = Course.search([('start', '=', 2071)])
+        self.assertEqual((len(course), course.end), (1, 2072))
+        other = self.env['res.partner'].create({
+            'name': 'Second Document Student', 'contact_type': 'student',
+            'student_id': next_student_id()})
+        self.student = other
+        record, _action = self._create_document()
+        self.assertEqual(record.course_id, course)
+        self.assertEqual(len(Course.search([('start', '=', 2071)])), 1)
+
+    def test_a_document_record_reuses_an_existing_course(self):
+        record, _action = self._create_document(start_year=2080)
+        self.assertEqual(record.course_id, self.past_course)
+
+    def test_a_document_record_takes_any_study(self):
+        # No teaching plan is needed: every study is offered.
+        wizard = self.env['ems.external_record_wizard'].new(
+            {'student_id': self.student.id, 'record_kind': 'document'})
+        self.assertIn(self.study_no_plan, wizard.available_study_ids._origin)
+        self.assertIn(self.study, wizard.available_study_ids._origin)
+
+    def test_a_document_record_only_of_a_course_already_over(self):
+        for start_year in (2082, 2090):
+            with self.subTest(start_year=start_year), self.assertRaises(UserError):
+                self._create_document(start_year=start_year)
+
+    def test_a_document_record_of_a_course_already_in_the_history_is_rejected(self):
+        self._create()
+        with self.assertRaises(UserError):
+            self._create_document(start_year=2080)
+
+    def test_a_document_record_needs_its_document(self):
+        # Required in the view too: checked again on the server.
+        wizard = self.env['ems.external_record_wizard'].create({
+            'student_id': self.student.id, 'record_kind': 'document', 'start_year': 2071,
+            'study_id': self.study_no_plan.id, 'document_type': 'homologation',
+            'origin_centre_name': 'Lycée Inventé'})
+        with self.assertRaises(UserError):
+            wizard.action_create()
+
+    def test_a_document_record_needs_a_centre_or_a_country(self):
+        form = self._document_form()
+        form.origin_country_id = self.env['res.country']
+        wizard = form.save()
+        with self.assertRaises(UserError):
+            wizard.action_create()
+        wizard.origin_centre_name = 'Lycée Inventé'
+        wizard.action_create()
+        self.assertEqual(self.student.year_record_ids.origin_centre_name, 'Lycée Inventé')
+
+    def test_a_document_is_never_read_as_an_esfera_certificate(self):
+        form = self._document_form()
+        form.certificate_file = base64.b64encode(self._certificate())
+        wizard = form.save()
+        self.assertFalse(wizard.line_ids)
+        self.assertFalse(wizard.certificate_message)
+
+    def test_a_document_records_title_has_no_effect_on_the_student(self):
+        # Kept for consultation only: no graduation, and never a title of this centre, even when
+        # this centre's code is typed.
+        group = create_level_study_group(self, 'EXRD')[2]
+        self.student.main_group_id = group
+        record, _action = self._create_document()
+        record.write({'origin_centre_code': self.env.company.center_code, 'title_obtained': True})
+        self.assertFalse(self.student.has_graduated)
+        self.assertEqual(self.student.main_group_id, group)
+        convalidation = self.env['ems.convalidation'].new({'student_id': self.student.id})
+        self.assertFalse(convalidation.has_centre_title)
+
+    def test_a_document_records_average_grade_is_out_of_ten(self):
+        form = self._document_form()
+        form.average_grade = 11
+        wizard = form.save()
+        with self.assertRaises(Exception):
+            wizard.action_create()
+
+    def test_a_teacher_may_not_add_a_document_record(self):
+        wizard = self._document_form().save()
+        with self.assertRaises(UserError):
+            wizard.with_user(self.teacher).action_create()
+
     # --- reading the Esfera academic record PDF ----------------------------------
 
     def _certificate(self, identifier=None, rows=None, own_centre_block=False):

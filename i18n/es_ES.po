@@ -4063,6 +4063,9 @@ msgstr "Archivo del documento"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_document__doc_type
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__document_type
+#: model:ir.model.fields,field_description:ems.field_ems_student_history_line__document_type
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__document_type
 msgid "Document type"
 msgstr "Tipo de documento"
 
@@ -7924,6 +7927,9 @@ msgstr "Ruta de la unidad organizativa donde se crean los estudiantes menores de
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_provision__concept__other
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_diffusion__channel__other
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project_income__kind__other
+#: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard__document_type__other
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_history_line__document_type__other
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__document_type__other
 msgid "Other"
 msgstr "Otro"
 
@@ -14440,11 +14446,14 @@ msgid "Subjects taken"
 msgstr "Asignaturas cursadas"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record__title_obtained model_terms:ir.ui.view,arch_db:ems.view_year_record_search
 #: model:ir.model.fields,field_description:ems.field_ems_previous_curriculum_wizard__title_obtained
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record__title_obtained
 #: model_terms:ir.ui.view,arch_db:ems.view_previous_curriculum_record_search
 #: model:ir.model.fields,field_description:ems.field_ems_student_history_line__title_obtained
+#: code:addons/ems/models/grades/external_record_wizard.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__title_obtained
 msgid "Title obtained"
 msgstr "Título obtenido"
 
@@ -17795,6 +17804,9 @@ msgstr "Convalidado"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard__document_type__convalidation
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_history_line__document_type__convalidation
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__document_type__convalidation
 msgid "Convalidation"
 msgstr "Convalidación"
 
@@ -23305,6 +23317,9 @@ msgstr "%s es una plaza pendiente de identificar. Pásela a docente nominal, con
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__certificate_file
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record__certificate_file
+#: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard__document_type__certificate
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_history_line__document_type__certificate
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__document_type__certificate
 msgid "Academic certificate"
 msgstr "Certificado académico"
 
@@ -29150,6 +29165,8 @@ msgstr "¡El alumno/a ya tiene un expediente de este plan de estudios!"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_previous_curriculum_wizard__title_date
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record__title_date
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__title_date
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__title_date
 msgid "Title date"
 msgstr "Fecha del título"
 
@@ -61321,3 +61338,133 @@ msgstr "La sesión de la junta de evaluación no se ha iniciado: el acta y la ev
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "The board's session has not been started: until then its evaluation is read only. Start it from the evaluation screen."
 msgstr "La sesión de la junta no se ha iniciado: hasta entonces la evaluación es de solo lectura. Iníciala desde la pantalla de evaluación."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_student_year_record__is_document_only
+msgid ""
+"A previous record kept for consultation only: the document that gives the "
+"studies their legal validity, without modules or grades."
+msgstr ""
+"Expediente anterior solo de consulta: el documento que da validez legal a "
+"los estudios, sin módulos ni calificaciones."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/external_record_wizard.py:0
+msgid "Attach the document that gives the studies their legal validity."
+msgstr "Adjuntad el documento que da validez legal a los estudios."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__average_grade
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__average_grade
+msgid "Average grade"
+msgstr "Nota media"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__document_course_name
+msgid "Course name"
+msgstr "Nombre del curso"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__start_year
+msgid "Course start year"
+msgstr "Año de inicio del curso"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__is_document_only
+msgid "Document only"
+msgstr "Solo documento"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/external_record_wizard.py:0
+msgid "Document: %s"
+msgstr "Documento: %s"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard__document_type__homologation
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_history_line__document_type__homologation
+#: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__document_type__homologation
+msgid "Homologation"
+msgstr "Homologación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_external_record_wizard_form
+msgid ""
+"Keeps in the academic history, for consultation only, studies of any\n"
+"                            level and year (e.g. foreign studies homologated to ESO), with the\n"
+"                            document that gives them legal validity. The record has no modules or\n"
+"                            grades, and its title has no effect on the student."
+msgstr ""
+"Guarda en el histórico académico, solo para consultarlos, estudios de "
+"cualquier nivel y año (p. ej. estudios extranjeros homologados a la ESO), "
+"con el documento que les da validez legal. El expediente no tiene módulos ni"
+" calificaciones, y su título no tiene ningún efecto sobre el alumno."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__origin_country_id
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__origin_country_id
+msgid "Origin country"
+msgstr "País de procedencia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/external_record_wizard.py:0
+msgid "Pick the type of document."
+msgstr "Elegid el tipo de documento."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__record_kind
+msgid "Record type"
+msgstr "Tipo de expediente"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__document_studies_name
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__document_studies_name
+msgid "Studies on the document"
+msgstr "Estudios según el documento"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/external_record_wizard.py:0
+msgid "Studies on the document: %s"
+msgstr "Estudios según el documento: %s"
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_student_year_record_average_grade_range
+msgid "The average grade goes from 0 to 10."
+msgstr "La nota media va de 0 a 10."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_student_year_record__document_studies_name
+msgid "The studies as the document names them, e.g. a foreign title."
+msgstr ""
+"Los estudios tal como los nombra el documento, p. ej. un título extranjero."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/external_record_wizard.py:0
+msgid "Type the origin centre or pick the origin country."
+msgstr "Escribid el centro de procedencia o elegid el país de procedencia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/external_record_wizard.py:0
+msgid "Type the origin centre."
+msgstr "Escribid el centro de procedencia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/external_record_wizard.py:0
+msgid "Type the year the course started, which must be before %s."
+msgstr "Escribid el año en que empezó el curso, que debe ser anterior a %s."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard__record_kind__modules
+msgid "With modules and grades by learning outcome"
+msgstr "Con módulos y notas por resultado de aprendizaje"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard__record_kind__document
+msgid "Without modules (document only)"
+msgstr "Sin módulos (solo documento)"

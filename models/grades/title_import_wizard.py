@@ -192,7 +192,8 @@ class EmsTitleImportWizard(models.TransientModel):
             return dict(vals, outcome='not_found')
         vals.update(student_id=student.id, name=student.name)
         record = self.env['ems.student.year_record'].search(
-            [('student_id', '=', student.id), ('course_id', '=', self.course_id.id)], limit=1)
+            [('student_id', '=', student.id), ('course_id', '=', self.course_id.id),
+             ('is_document_only', '=', False)], limit=1)
         if not record:
             return dict(vals, outcome='no_record')
         vals['record_id'] = record.id
@@ -318,10 +319,11 @@ class EmsTitleRegisterWizard(models.TransientModel):
                               compute='_compute_effect')
 
     def _pending_records(self, student):
-        """The student's closed records without a title."""
+        """The student's closed records without a title (a record without modules, issue #983, is
+        for consultation only and takes no title from here)."""
         return self.env['ems.student.year_record'].search([
             ('student_id', '=', student.id), ('title_obtained', '=', False),
-            ('is_provisional', '=', False)])
+            ('is_provisional', '=', False), ('is_document_only', '=', False)])
 
     @api.model
     def default_get(self, fields_list):

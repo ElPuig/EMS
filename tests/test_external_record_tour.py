@@ -40,6 +40,10 @@ class TestExternalRecordTour(HttpCase):
                                          for outcome in outcomes],
             })
         cls.env['ems.planning'].create(plannings)
+        # A study with no teaching plan, as a homologated ESO is (issue #983).
+        cls.level_document, cls.study_document = create_level_study(
+            cls, 'EXRTD', level={'name': 'External Record Tour Document Level'},
+            study={'code': 'EXRTD_STUDY', 'acronym': 'EXRTD', 'name': 'External Record Tour Document Study'})
         cls.student = cls.env['res.partner'].create({
             'name': 'External Record Tour Student', 'contact_type': 'student',
             'student_id': next_student_id()})
@@ -88,3 +92,26 @@ class TestExternalRecordTour(HttpCase):
         # The tour corrected outcome two from 6 to 9 in the review grid.
         self.assertEqual(subject_a.outcome_record_ids.mapped('final_score'), [7, 9])
         self.assertTrue(subject_a.final_pending)
+
+    def test_external_record_document_tour(self):
+        """A record without modules (issue #983): studies of any level, of a course EMS does not
+        have yet, kept with the document that gives them legal validity. The tour fetches the
+        document through its xmlid to upload it."""
+        attachment = self.env['ir.attachment'].create({
+            'name': 'homologation.pdf', 'datas': base64.b64encode(b'%PDF-1.4 homologation'),
+            'public': True, 'mimetype': 'application/pdf'})
+        self.env['ir.model.data'].create({
+            'module': 'ems', 'name': 'tour_external_record_document',
+            'model': 'ir.attachment', 'res_id': attachment.id})
+        self.start_tour(f"/odoo/action-ems.action_student_kanban/{self.student.id}",
+                        "ems_external_record_document", login=self.secretary.login)
+        record = self.student.year_record_ids
+        self.assertTrue(record.is_document_only)
+        self.assertEqual(record.course_id.name, '2070-2071')
+        self.assertEqual(record.study_id, self.study_document)
+        self.assertEqual(record.document_type, 'homologation')
+        self.assertEqual(record.document_studies_name, 'Educación Secundaria Tour')
+        self.assertEqual(record.origin_centre_name, 'Lycée Inventé Tour')
+        self.assertTrue(record.certificate_file)
+        self.assertTrue(record.title_obtained)
+        self.assertFalse(record.subject_record_ids)

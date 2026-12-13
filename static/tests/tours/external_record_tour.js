@@ -176,3 +176,84 @@ registry.category("web_tour.tours").add("ems_external_record_certificate", {
         },
     ],
 });
+
+// A record without modules (issue #983): studies of any level and year - here of a course EMS
+// does not have yet and of a study without a teaching plan - kept with the document that gives
+// them legal validity, for consultation only. The document is not read as an Esfera certificate.
+registry.category("web_tour.tours").add("ems_external_record_document", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_field_widget[name='name']:contains('External Record Tour Student'), .o_form_view .o_field_widget[name='name'] input",
+            content: "The student form is loaded",
+        },
+        ...clickAction("action_external_record_wizard", "Add a previous record"),
+        {
+            trigger: ".modal div[name='record_kind'] input[data-value='document']",
+            content: "Choose a record without modules",
+            run: "click",
+        },
+        {
+            trigger: ".modal div[name='start_year'] input",
+            content: "Type the year the course started",
+            run: "edit 2070",
+        },
+        {
+            trigger: ".modal div[name='document_studies_name'] input",
+            content: "Type the studies as the document names them",
+            run: "edit Educación Secundaria Tour",
+        },
+        {
+            trigger: ".modal div[name='document_course_name']:contains('2070-2071')",
+            content: "The year is committed and the course named from it",
+        },
+        {
+            trigger: ".modal div[name='study_id'] input",
+            content: "Pick the equivalent study",
+            run: "edit External Record Tour Document Study",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-item:contains('External Record Tour Document Study')",
+            content: "Select it",
+            run: "click",
+        },
+        {
+            trigger: ".modal div[name='document_type'] select",
+            content: "The document is a homologation",
+            run: "selectByLabel Homologation",
+        },
+        {
+            trigger: ".modal div[name='origin_centre_name'] input",
+            content: "Type the origin centre",
+            run: "edit Lycée Inventé Tour",
+        },
+        uploadCertificate("ems.tour_external_record_document"),
+        {
+            trigger: ".modal div[name='certificate_file'] .o_clear_file_button",
+            content: "The document is attached",
+        },
+        {
+            trigger: ".modal div[name='title_obtained'] input",
+            content: "The title was obtained",
+            run: "click",
+        },
+        {
+            trigger: ".modal footer button[name='action_create']",
+            content: "Create the record",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal))",
+            content: "The dialog is closed",
+        },
+        {
+            trigger: ".o_form_view .o_notebook a[name='studies']",
+            content: "Open the Studies tab",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view div[name='history_line_ids'] .o_data_row:contains('2070-2071'):contains('External Record Tour Document Study')",
+            content: "The record shows in the student's Academic history",
+        },
+    ],
+});

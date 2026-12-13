@@ -183,7 +183,7 @@ is already right, only the weighted average disagrees with Esfera).
 
 ## Previous records (issue #585)
 
-A course a student took before the history was kept in EMS - at another centre (typically the first year of a study whose second year they come here to take) or at this one (a former student from before EMS) - is typed in from the academic certificate, per learning outcome (RA), instead of generated from this centre's grade sessions. Such a record is marked `is_external`, with `origin_centre_name`, `origin_centre_code` and an optional `certificate_file`. It has no group, tutor or attendance. There are two ways in: reading the Esfera academic record PDF, or typing any other certificate in module by module.
+A course a student took before the history was kept in EMS - at another centre (typically the first year of a study whose second year they come here to take) or at this one (a former student from before EMS) - is typed in from the academic certificate, per learning outcome (RA), instead of generated from this centre's grade sessions. Such a record is marked `is_external`, with `origin_centre_name`, `origin_centre_code` and an optional `certificate_file`. It has no group, tutor or attendance. There are two ways in with modules: reading the Esfera academic record PDF, or typing any other certificate in module by module. A third one, without modules (issue #983), keeps studies of any level and year with the document that gives them legal validity, for consultation only (see below). The wizard's `record_kind` (`modules` / `document`) chooses between them.
 
 A cycle studied under a **previous curriculum** (LOE by units, from SAGA) is not a year record: it is kept as printed in its own model, see [`previous_curriculum_record.md`](previous_curriculum_record.md).
 
@@ -229,9 +229,30 @@ flowchart LR
 - **Optional modules of the issuing centre** (type `MP_OP_CEN`, or, from another centre, any module coded `OPT...`, which a printed record types `MP`; read as `is_optional` with their hours) are never imported as such. Per course, the passed ones are summed into one `optional` line that passes this study's own optional module (its only subject coded `OPT...`, the Esfera grade import's rule): importable only when their hours cover its `total_hours`, graded with their hours-weighted average. It is created like a convalidated subject, without being one: no outcomes, internal = final grade, `is_recognized` set and the source modules in `notes`. `_recompute_from_outcomes()` skips it and the grade review refuses to correct it, since it has no outcomes to correct.
 - **Creation**: refused when the certificate's student identifier is not the student's IDALU, and also when it cannot be checked: no identifier read from the certificate, or a student with no IDALU (`_certificate_student_problem()`, also shown as a warning on upload). Per course, the record is created as in the manual flow; per ticked module, the subject record is built from the planning's outcomes graded as the grid says, then `_recompute_from_outcomes()`, `apply_external_grade()` when the EM is graded, and `_force_internal_grade()` (shared with the grade review, issue #503) when the certificate's module grade differs but agrees on passed / not passed. The academic result is `grade_based_result()`.
 
-### Rules for both ways
+### Without modules: the document only (issue #983)
 
-- **Choices are limited to what can be typed per RA:** `course_id` offers courses before the company's current one that the student has no record for yet (the record is a course already taken elsewhere, and a current-course record would block the generator); `study_id` offers studies with an `ems.planning` with outcomes that course, which today means VET only; on an external record, the review's `available_subject_ids` keeps only the modules with a teaching plan that course.
+Studies of any level and any year - e.g. foreign studies homologated to ESO by the Ministry, or a Batxillerat taken years ago - are kept in the history with the document that gives them legal validity, for consultation only: no modules, no grades by RA, no effect on the student.
+
+```mermaid
+sequenceDiagram
+    actor S as Secretariat / admin / HoS / Director
+    participant X as ems.external_record_wizard (record_kind = document)
+    participant C as ems.course
+    participant YR as ems.student.year_record
+    S->>X: start year, study, document type + file, centre or country, title, average grade
+    X->>C: search(start = start_year) or create(start, start + 1) via sudo
+    X->>YR: create(is_external, is_document_only) via sudo
+    X->>YR: student._message_log (document, studies, title)
+```
+
+- **Course by its start year:** `start_year` must be before the current course (`_document_course()`); the course is looked up by `start` and created when EMS does not have it yet. `ems.course` stores the two years as numbers and computes its unique `name` from them, so the same year can never be written two ways. It is created with `sudo`: the roles that keep the history cannot create courses. The usual rule still applies: one record per student and course (`_free_courses()`, shared with the course picker of the other ways).
+- **Any study:** `available_study_ids` offers every study, of any level, since nothing is graded. A study EMS lacks (a university degree, an earlier plan) is created by the academic administrator in the curriculum, so levels and studies stay a closed list; the name printed on the document goes in `document_studies_name`, informative only.
+- **What the record keeps:** `is_document_only`, `document_type` (`DOCUMENT_TYPES`: academic certificate, homologation, convalidation, other), the document in `certificate_file` (required), `origin_centre_name` and/or `origin_country_id` (at least one), `title_obtained` + `title_date`, and an optional `average_grade` (0 to 10, SQL check). The PDF is never read as an Esfera certificate.
+- **For consultation only:** `_ems_register_title()` skips these records (no graduation, no exit), `ems.convalidation._compute_has_centre_title` never counts them, the title wizards (`ems.title_register_wizard._pending_records()`, `ems.title_import_wizard`) leave them out, and the record form hides the grade review button, the subjects tab and the group/tutor/attendance/exit fields. The history list (`ems.student.history_line`) shows its `document_type`.
+
+### Rules for every way
+
+- **With modules, choices are limited to what can be typed per RA:** `course_id` offers courses before the company's current one that the student has no record for yet (the record is a course already taken elsewhere, and a current-course record would block the generator); `study_id` offers studies with an `ems.planning` with outcomes that course, which today means VET only; on an external record, the review's `available_subject_ids` keeps only the modules with a teaching plan that course.
 - **A missing work placement grade stays pending:** a module with an external weight whose EM grade is not on the certificate is saved passed with `has_final = False`, so `final_pending` puts it on the work list of the EM grading wizard (`_pending_subject_records()` searches by student), where the tutor of the student's current group completes it.
 - **The rest of EMS leaves it alone:** `_generate_one()` returns an external record untouched, and `ems.convalidation._compute_has_centre_title` only counts it when its origin centre is this one (`res.company.center_code`): a title obtained elsewhere is not a title of this centre, one granted here before EMS is.
 - **Traceability:** the creation is logged in the student's chatter (centre, code, notes, author); every module added is stamped and logged like any grade review.
@@ -253,6 +274,7 @@ flowchart TD
 ```
 
 - **The generator never triggers it:** `_generate_one()` writes through `with_context(ems_skip_title_effects=True)`. The title it writes belongs to a graduation the transition or the withdrawal is already processing, and the student still has its group at that point.
+- **A record without modules never triggers it** (issue #983): `_ems_register_title()` filters `is_document_only` out, since such a record is kept for consultation only.
 - **Unticking undoes nothing:** `has_graduated` is permanent (see [exit_wizards.md](../contacts/exit_wizards.md)).
 - **No history regeneration on the way out:** a student with no group has nothing to regenerate from (`_generate_one()` would return the existing record untouched anyway), so the graduate exit calls `res.partner._ems_leave_centre()` directly, the part of the withdrawal cascade that follows the history freeze.
 - **Two entry points**, both in `models/grades/title_import_wizard.py`, sharing `_register_titles()` (write with the skip context, then one `_ems_register_title()` call whose summary feeds the result):
@@ -264,7 +286,7 @@ flowchart TD
 
 | Operation | Who | How |
 |-----------|-----|-----|
-| Create | Generator (withdrawal wizard, transition wizard); a course taken at another centre through `ems.external_record_wizard` | `generate_for_students()`; `action_create()` |
+| Create | Generator (withdrawal wizard, transition wizard); a course taken at another centre, or a record without modules, through `ems.external_record_wizard` | `generate_for_students()`; `action_create()` |
 | Read | Tab "Academic history" on the contact form (student/alumni/withdrawal); standalone list under Planning and Grading | — |
 | Update | Admin (and the secretariat, pre-existing) directly on the record, and the title through the title wizards (see above); Head of Studies / Director and teachers are read-only. Grade corrections of every role go through the grade review wizard | Idempotent replace of copied children on re-generation |
 | Delete | Record: admin only (a wrongly generated record). Subject line: through the grade review wizard | — |

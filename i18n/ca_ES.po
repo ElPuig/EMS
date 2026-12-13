@@ -61344,9 +61344,16 @@ msgid "Course name"
 msgstr "Nom del curs"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__start_year
-msgid "Course start year"
-msgstr "Any d'inici del curs"
+#: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__accredited_year
+msgid "Year of the accredited qualification"
+msgstr "Any de la titulació acreditada"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_external_record_wizard__accredited_year
+msgid ""
+"The year the studies the document accredits ended: 2022 is the 2021-2022 "
+"course."
+msgstr "L'any en què van acabar els estudis que acredita el document: 2022 és el curs 2021-2022."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record__is_document_only
@@ -61435,9 +61442,8 @@ msgstr "Escriviu el centre de procedència."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/external_record_wizard.py:0
-msgid "Type the year the course started, which must be before %s."
-msgstr ""
-"Escriviu l'any en què va començar el curs, que ha de ser anterior a %s."
+msgid "Type the year of the accredited qualification, %s at the latest."
+msgstr "Escriviu l'any de la titulació acreditada, com a màxim %s."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard__record_kind__modules

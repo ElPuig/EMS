@@ -48,7 +48,7 @@
                                        domain="[('id', 'in', available_course_ids)]"
                                        invisible="line_ids or record_kind == 'document'"
                                        required="not line_ids and record_kind == 'modules'"/>
-                                <field name="start_year" options="{'enable_formatting': false}"
+                                <field name="accredited_year" options="{'enable_formatting': false}"
                                        invisible="record_kind != 'document'"
                                        required="record_kind == 'document'"/>
                                 <field name="document_course_name"

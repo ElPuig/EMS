@@ -38,7 +38,7 @@ class TestTitleRegistrationTour(HttpCase):
 
     def test_title_register_tour(self):
         student, record = self._student('Title Register Tour Student')
-        self.start_tour(f"/odoo/action-ems.action_student_kanban/{student.id}", "ems_title_register",
+        self.start_tour(f"/odoo/action-ems.action_year_record_list/{record.id}", "ems_title_register",
                         login=self.secretary.login)
         self.assertTrue(record.title_obtained)
         self.assertEqual(student.contact_type, 'alumni')

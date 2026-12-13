@@ -28,10 +28,10 @@ export function closeActions() {
     };
 }
 
-/** Open the dropdown, unless `name` is the lone action shown as a plain header button. */
-function openActionsFor(name) {
+/** Open the dropdown, unless `button` (a selector) is the lone action shown as a plain header button. */
+function openActionsFor(button) {
     return {
-        trigger: `${STATUSBAR} :is(.o_ems_actions_toggle:not(.show), button[name='${name}'])`,
+        trigger: `${STATUSBAR} :is(.o_ems_actions_toggle:not(.show), ${button})`,
         content: "Open the form's Actions dropdown (a lone action is a plain header button)",
         run() {
             if (this.anchor.matches(".o_ems_actions_toggle")) {
@@ -54,9 +54,14 @@ function closeActionsIfOpen() {
 
 /** Click one of the form's actions, from the dropdown or as the lone header button. */
 export function clickAction(name, content) {
+    return clickActionButton(`button[name='${name}']`, content);
+}
+
+/** The same, for an action told by another selector (e.g. a type="action" button's class). */
+export function clickActionButton(button, content) {
     return [
-        openActionsFor(name),
-        { trigger: `:is(${ACTIONS_MENU}, ${STATUSBAR}) button[name='${name}']`, content, run: "click" },
+        openActionsFor(button),
+        { trigger: `:is(${ACTIONS_MENU}, ${STATUSBAR}) ${button}`, content, run: "click" },
     ];
 }
 
@@ -69,7 +74,7 @@ export function checkActions({ offered, notOffered = [] }, content) {
     const has = offered.map((name) => `:has(button[name='${name}'])`).join("");
     const hasNot = notOffered.map((name) => `:not(:has(button[name='${name}']))`).join("");
     return [
-        openActionsFor(offered[0]),
+        openActionsFor(`button[name='${offered[0]}']`),
         { trigger: `:is(${ACTIONS_MENU}, ${STATUSBAR})${has}${hasNot}`, content },
         closeActionsIfOpen(),
     ];

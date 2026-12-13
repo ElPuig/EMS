@@ -377,6 +377,26 @@ class TestExternalRecord(TransactionCase):
         wizard.action_create()
         self.assertEqual(self.student.year_record_ids.origin_centre_name, 'Lycée Inventé')
 
+    # --- one entry for every previous record (issue #983) ------------------------
+
+    def test_a_previous_curriculum_goes_on_to_its_own_import(self):
+        form = self._form(user=self.secretary)
+        form.record_kind = 'previous_curriculum'
+        action = form.save().action_create()
+        self.assertEqual(action['res_model'], 'ems.previous_curriculum_wizard')
+        self.assertEqual(action['context']['default_student_id'], self.student.id)
+        self.assertFalse(self.student.year_record_ids)
+
+    def test_a_record_with_or_without_modules_needs_its_study(self):
+        # Required in the view only, so that a previous curriculum can go on without one.
+        for kind in ('modules', 'document'):
+            wizard = self.env['ems.external_record_wizard'].create({
+                'student_id': self.student.id, 'record_kind': kind, 'course_id': self.past_course.id,
+                'accredited_year': 2072, 'document_type': 'homologation',
+                'origin_centre_name': 'Lycée Inventé', 'certificate_file': base64.b64encode(b'%PDF')})
+            with self.subTest(kind=kind), self.assertRaises(UserError):
+                wizard.action_create()
+
     def test_a_document_is_never_read_as_an_esfera_certificate(self):
         form = self._document_form()
         form.certificate_file = base64.b64encode(self._certificate())

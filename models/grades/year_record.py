@@ -147,6 +147,14 @@ class EmsStudentYearRecord(models.Model):
 
     # --- titles (issue #635) ---
 
+    def action_title_register_wizard(self):
+        """Register the title obtained this course, once the wizard has told what it does to the
+        student: the only way to tick it on a record with modules (issue #983)."""
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('ems.action_title_register_wizard')
+        action['context'] = {'default_record_id': self.id}
+        return action
+
     def _ems_title_effect(self):
         """What registering this record's title does to the student (see TITLE_EFFECTS)."""
         self.ensure_one()

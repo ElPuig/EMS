@@ -47,14 +47,18 @@ class EmsExternalRecordWizard(models.TransientModel):
     record_kind = fields.Selection(string="Record type", required=True, default='modules', selection=[
         ('modules', "With modules and grades by learning outcome"),
         ('document', "Without modules (document only)"),
+        # One entry for every previous record (issue #983): this one goes on to the previous
+        # curriculum import (issue #672), a model of its own.
+        ('previous_curriculum', "Previous curriculum"),
     ])
     course_id = fields.Many2one(string="Course", comodel_name='ems.course', ondelete='cascade')
     # Courses already over (the record is a course taken elsewhere) for which the student has no
     # record yet: what course_id may pick from.
     available_course_ids = fields.Many2many(string="Available courses", comodel_name='ems.course',
                                             compute='_compute_available_course_ids')
-    study_id = fields.Many2one(string="Study", comodel_name='ems.study', required=True,
-                               ondelete='cascade')
+    # Required in the view and checked in action_create(): a previous curriculum goes on to its own
+    # import without one.
+    study_id = fields.Many2one(string="Study", comodel_name='ems.study', ondelete='cascade')
     # Studies with a teaching plan of learning outcomes for that course: the certificate's grades
     # are typed per RA, so a study without one (ESO and BTX today) has nothing to type them into.
     available_study_ids = fields.Many2many(string="Available studies", comodel_name='ems.study',
@@ -313,6 +317,10 @@ class EmsExternalRecordWizard(models.TransientModel):
         if not self.env['ems.base'].get_user_can_edit_history():
             raise UserError(_("Only the secretariat, the academic administration, the Head of "
                               "Studies and the Director may add a previous record."))
+        if self.record_kind == 'previous_curriculum':
+            return self.student_id.action_previous_curriculum_wizard()
+        if not self.study_id:
+            raise UserError(_("Pick the study."))
         if self.record_kind == 'document':
             return self._create_document_record()
         if self.line_ids:

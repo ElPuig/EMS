@@ -172,23 +172,14 @@
                                     invisible="not can_print_student_card"
                                     groups="ems.group_academic_admin,ems.group_secretary,ems.group_head_of_studies,ems.group_tutor"
                                     confirm="The QR of every card printed so far for this student will show 'not valid'. Continue?"/>
-                            <!-- Issue #585: the roles that sign grade reviews, the only other
-                                 write path into the academic history. -->
+                            <!-- Issues #585, #672 and #983: the roles that sign grade reviews, the
+                                 only other write path into the academic history. One entry for every
+                                 kind of previous record, a previous curriculum included. A title is
+                                 registered from the record of its course. -->
                             <button name="action_external_record_wizard" type="object"
                                     string="Add a previous record"
-                                    invisible="contact_type != 'student'"
-                                    groups="ems.group_academic_admin,ems.group_secretary,ems.group_head_of_studies"/>
-                            <!-- Issue #672: same roles as the previous record above. -->
-                            <button name="action_previous_curriculum_wizard" type="object"
-                                    string="Add a previous curriculum record"
                                     invisible="contact_type not in ('student', 'alumni', 'withdrawal')"
                                     groups="ems.group_academic_admin,ems.group_secretary,ems.group_head_of_studies"/>
-                            <!-- Issue #635: the roles that may edit the academic history. A
-                                 withdrawal with a title becomes alumni. -->
-                            <button name="action_title_register_wizard" type="object"
-                                    string="Register title"
-                                    invisible="contact_type not in ('student', 'withdrawal')"
-                                    groups="ems.group_academic_admin,ems.group_secretary"/>
                         </div>
                     </header>
                     <!-- Same groups as the buttons above: the teacher role has read

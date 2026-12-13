@@ -7,7 +7,7 @@
             <field name="arch" type="xml">
                 <form string="Add a previous record" class="o_ems_wrap_list_headers">
                     <sheet>
-                        <div class="alert alert-info" role="alert" invisible="line_ids or record_kind == 'document'">
+                        <div class="alert alert-info" role="alert" invisible="line_ids or record_kind != 'modules'">
                             Adds to the academic history a course the student took before it was
                             kept in EMS, at this centre or at another one. Upload the Esfera
                             academic record (PDF) to fill everything in from it; with any other
@@ -19,6 +19,11 @@
                             level and year (e.g. foreign studies homologated to ESO), with the
                             document that gives them legal validity. The record has no modules or
                             grades, and its title has no effect on the student.
+                        </div>
+                        <div class="alert alert-info" role="alert" invisible="record_kind != 'previous_curriculum'">
+                            Imports the academic history of a cycle of a previous curriculum (LOE,
+                            organised in units), as printed on its academic history or its grades
+                            certificate. Click Continue to upload it.
                         </div>
                         <div class="alert alert-info" role="alert" invisible="not line_ids">
                             Check the grades read from the certificate before creating the record:
@@ -32,7 +37,7 @@
                         <field name="available_study_ids" invisible="1"/>
                         <field name="record_kind" widget="radio" options="{'horizontal': true}"
                                invisible="line_ids"/>
-                        <group>
+                        <group invisible="record_kind == 'previous_curriculum'">
                             <group>
                                 <field name="student_id" readonly="1"/>
                                 <field name="certificate_file" filename="certificate_filename"
@@ -55,7 +60,8 @@
                                        invisible="record_kind != 'document' or not document_course_name"/>
                                 <field name="study_id" options="{'no_create': True, 'no_open': True}"
                                        domain="[('id', 'in', available_study_ids)]"
-                                       readonly="record_kind == 'modules' and not course_id and not line_ids"/>
+                                       readonly="record_kind == 'modules' and not course_id and not line_ids"
+                                       required="record_kind != 'previous_curriculum'"/>
                                 <field name="origin_centre_name" required="record_kind == 'modules'"/>
                                 <field name="origin_centre_code"/>
                                 <field name="origin_country_id" options="{'no_create': True, 'no_open': True}"
@@ -105,17 +111,20 @@
                                 <field name="warning"/>
                             </list>
                         </field>
-                        <group string="Notes">
+                        <group string="Notes" invisible="record_kind == 'previous_curriculum'">
                             <field name="notes" nolabel="1"/>
                         </group>
                     </sheet>
                     <footer>
                         <button name="action_create" type="object" string="Create record"
                                 class="btn-primary" data-hotkey="q"
-                                invisible="not line_ids and record_kind == 'modules'"/>
+                                invisible="not line_ids and record_kind == 'modules' or record_kind == 'previous_curriculum'"/>
                         <button name="action_create" type="object" string="Create and add modules"
                                 class="btn-primary" data-hotkey="q"
-                                invisible="line_ids or record_kind == 'document'"/>
+                                invisible="line_ids or record_kind != 'modules'"/>
+                        <button name="action_create" type="object" string="Continue"
+                                class="btn-primary" data-hotkey="q"
+                                invisible="record_kind != 'previous_curriculum'"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"
                                 data-hotkey="x"/>
                     </footer>

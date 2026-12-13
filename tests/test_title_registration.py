@@ -192,24 +192,30 @@ class TestTitleRegistration(TransactionCase):
         with self.assertRaises(UserError):
             self._wizard(b"Nom;Curs\nSomeone;2090-2091\n")
 
-    # --- from the student form -----------------------------------------------
+    # --- from the record of the course (issue #983) -----------------------------
 
-    def test_register_title_from_student_form(self):
-        student, record = self._student('Form Graduate')
-        action = student.with_user(self.secretary).action_title_register_wizard()
-        wizard = self.env['ems.title_register_wizard'].with_user(self.secretary).with_context(
+    def _register_wizard(self, record, user=None):
+        action = record.with_user(user or self.secretary).action_title_register_wizard()
+        return self.env['ems.title_register_wizard'].with_user(user or self.secretary).with_context(
             action['context']).create({})
-        self.assertEqual(wizard.course_id, self.title_course)
-        self.assertEqual(wizard.record_id, record)
+
+    def test_register_title_from_the_record(self):
+        student, record = self._student('Form Graduate')
+        wizard = self._register_wizard(record)
+        self.assertEqual((wizard.student_id, wizard.course_id), (student, self.title_course))
         self.assertEqual(wizard.effect, 'graduate')
         wizard.action_apply()
         self.assertTrue(record.title_obtained)
         self.assertEqual(student.contact_type, 'alumni')
         self.assertFalse(student.active)
 
-    def test_register_title_without_pending_course(self):
-        student, record = self._student('Form Titled', with_group=True)
-        record.write({'title_obtained': True})
-        with self.assertRaises(UserError):
-            self.env['ems.title_register_wizard'].with_context(
-                default_student_id=student.id).create({})
+    def test_register_title_only_on_a_closed_record_without_it(self):
+        _student, titled = self._student('Form Titled')
+        titled.write({'title_obtained': True})
+        _student, running = self._student('Form Running')
+        running.write({'is_provisional': True})
+        _student, document = self._student('Form Document')
+        document.write({'is_external': True, 'is_document_only': True})
+        for record in (titled, running, document):
+            with self.subTest(record=record.student_id.name), self.assertRaises(UserError):
+                self._register_wizard(record).action_apply()

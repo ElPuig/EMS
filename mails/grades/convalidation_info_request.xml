@@ -16,7 +16,7 @@
             <!-- Answered to whoever sent it (issue #607); the company's address when nobody did. -->
             <field name="reply_to">{{ user.partner_id._ems_reply_to() }}</field>
             <field name="auto_delete" eval="True"/>
-            <field name="email_layout_xmlid">mail.mail_notification_light</field>
+            <field name="email_layout_xmlid">ems.mail_layout_convalidations</field>
             <field name="body_html">
                 <![CDATA[
                     <div style="font-family: Arial, sans-serif; font-size: 14px;">

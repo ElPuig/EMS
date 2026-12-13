@@ -17,7 +17,8 @@ Aquesta guia explica l'**històric acadèmic**: un resum permanent per curs de c
 5. [Aplicar una revisió de qualificacions](#aplicar-una-revisió-de-qualificacions)
 6. [Afegir un expedient anterior](#afegir-un-expedient-anterior)
 7. [Afegir un expedient de currículum anterior](#afegir-un-expedient-de-currículum-anterior)
-8. [Estades pendents](#estades-pendents)
+8. [Eliminar un expedient afegit per error](#eliminar-un-expedient-afegit-per-error)
+9. [Estades pendents](#estades-pendents)
 
 ---
 
@@ -163,6 +164,21 @@ Un cicle que l'alumne/a va cursar amb un **currículum anterior** (els cicles LO
 ![Expedient de currículum anterior amb els mòduls i les unitats formatives, el títol i el document adjunt](../../assets/secretary/academic-history-previous-curriculum.png)
 
 L'expedient apareix com una línia més de l'**Històric acadèmic** de l'alumne/a (pestanya **Estudis**), amb els anys a la columna **Curs** i **Currículum anterior** marcat, i a la pestanya **Històric acadèmic** de les sol·licituds de convalidació de l'alumne/a. Feu clic a la línia per obrir-lo. **Planificació i avaluació → Notes → Currículums anteriors** els mostra tots. Un títol obtingut en aquest centre també fa sortir l'avís **Té una titulació obtinguda al centre** a la sol·licitud de convalidació. Per corregir més endavant una nota, el títol o les observacions, obriu l'expedient i modifiqueu-lo.
+
+## Eliminar un expedient afegit per error
+
+Un expedient anterior o un expedient de currículum anterior afegit per error (a un altre alumne/a, dues vegades) es pot eliminar. Ho poden fer secretaria, administració, cap d'estudis i direcció.
+
+1. Obriu l'expedient: a la fitxa de l'alumne/a, pestanya **Estudis**, feu clic a la seva línia de l'**Històric acadèmic**; o des de **Planificació i avaluació → Notes → Històric acadèmic** o **Currículums anteriors**.
+2. Feu clic a **Accions → Suprimeix**. Quan és l'única acció de l'expedient, **Suprimeix** és un botó sol.
+3. Comproveu què s'eliminarà: l'alumne/a, el curs o els anys, els estudis, el document, el centre o el país de procedència i el nombre de mòduls.
+4. Feu clic a **Suprimeix**.
+
+![Confirmació abans d'eliminar de l'històric acadèmic un expedient anterior sense mòduls](../../assets/secretary/academic-history-delete.png)
+
+L'expedient s'elimina amb els seus mòduls i el seu document, i la fitxa de l'alumne/a en conserva una nota amb què s'ha eliminat, qui ho ha fet i quan. No es pot desfer: per recuperar-lo, torneu-lo a afegir.
+
+Els registres que EMS crea a partir de les notes (en una baixa o a la transició de curs) no es poden eliminar: es corregeixen amb la [revisió de qualificacions](#aplicar-una-revisió-de-qualificacions).
 
 ## Estades pendents
 

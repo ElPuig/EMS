@@ -17,7 +17,8 @@ This guide explains the **academic history**: a permanent, per-course summary of
 5. [Applying a grade review](#applying-a-grade-review)
 6. [Adding a previous record](#adding-a-previous-record)
 7. [Adding a previous curriculum record](#adding-a-previous-curriculum-record)
-8. [Pending placements](#pending-placements)
+8. [Deleting a record added by mistake](#deleting-a-record-added-by-mistake)
+9. [Pending placements](#pending-placements)
 
 ---
 
@@ -163,6 +164,21 @@ A cycle the student studied under a **previous curriculum** (the LOE cycles orga
 ![Previous curriculum record with its modules and units, the title and the attached document](../../assets/secretary/academic-history-previous-curriculum.png)
 
 The record shows as one more line of the student's **Academic history** (**Studies** tab), with its years in the **Course** column and **Previous curriculum** ticked, and in the **Academic history** tab of the student's convalidation requests. Click the line to open it. **Planning and Grading → Evaluations → Previous curricula** lists all of them. A title obtained at this centre also shows the **Holds a title obtained at this centre** notice on the convalidation request. To correct a grade, the title or the notes later, open the record and edit it.
+
+## Deleting a record added by mistake
+
+A previous record or a previous curriculum record added by mistake (to the wrong student, twice) can be deleted. Secretariat, administration, Head of Studies and Director can do it.
+
+1. Open the record: on the student's form, **Studies** tab, click its line of the **Academic history**; or from **Planning and Grading → Evaluations → Academic history** or **Previous curricula**.
+2. Click **Actions → Delete**. When it is the record's only action, **Delete** is a button on its own.
+3. Check what is going to be deleted: the student, the course or the years, the studies, the document, the origin centre or country and the number of modules.
+4. Click **Delete**.
+
+![Confirmation before deleting a previous record without modules from the academic history](../../assets/secretary/academic-history-delete.png)
+
+The record is deleted with its modules and its document, and the student's form keeps a note of what was deleted, by whom and when. It cannot be undone: to get it back, add it again.
+
+The records EMS creates from the grades (at a withdrawal or at the course transition) cannot be deleted: they are corrected with the [grade review](#applying-a-grade-review).
 
 ## Pending placements
 

@@ -238,6 +238,15 @@ class TestDocsScreenshotsPreviousRecord(DocsScreenshotMixin, HttpCase):
             f'/odoo/action-ems.action_year_record_list/{record.id}', '.o_form_sheet',
             'academic-history-previous-record-document.png', login='doc_shot_previous_secretary',
         )
+        # Issue #984: deleting it asks for confirmation first. Its only action, so a plain header
+        # button rather than the Actions dropdown.
+        delete_button = ".o_form_statusbar button[name='action_open_delete_wizard']"
+        self._capture(
+            f'/odoo/action-ems.action_year_record_list/{record.id}', '.modal-content',
+            'academic-history-delete.png', login='doc_shot_previous_secretary',
+            wait_for=delete_button, click=delete_button,
+            wait_after=".modal-content div[name='summary'] li", padding=0,
+        )
 
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')

@@ -17,7 +17,8 @@ Esta guía explica el **histórico académico**: un resumen permanente por curso
 5. [Aplicar una revisión de calificaciones](#aplicar-una-revisión-de-calificaciones)
 6. [Añadir un expediente anterior](#añadir-un-expediente-anterior)
 7. [Añadir un expediente de un plan de estudios anterior](#añadir-un-expediente-de-un-plan-de-estudios-anterior)
-8. [Prácticas pendientes](#prácticas-pendientes)
+8. [Eliminar un expediente añadido por error](#eliminar-un-expediente-añadido-por-error)
+9. [Prácticas pendientes](#prácticas-pendientes)
 
 ---
 
@@ -163,6 +164,21 @@ Un ciclo que el alumno/a cursó con un **plan de estudios anterior** (los ciclos
 ![Expediente de plan de estudios anterior con los módulos y las unidades formativas, el título y el documento adjunto](../../assets/secretary/academic-history-previous-curriculum.png)
 
 El expediente aparece como una línea más del **Histórico académico** del alumno/a (pestaña **Estudios**), con los años en la columna **Curso** y **Plan de estudios anterior** marcado, y en la pestaña **Histórico académico** de las solicitudes de convalidación del alumno/a. Haced clic en la línea para abrirlo. **Planificación y evaluación → Notas → Planes de estudios anteriores** los muestra todos. Un título obtenido en este centro también hace aparecer el aviso **Tiene una titulación obtenida en el centro** en la solicitud de convalidación. Para corregir más adelante una nota, el título o las observaciones, abrid el expediente y modificadlo.
+
+## Eliminar un expediente añadido por error
+
+Un expediente anterior o un expediente de un plan de estudios anterior añadido por error (a otro alumno/a, dos veces) se puede eliminar. Pueden hacerlo secretaría, administración, jefatura de estudios y dirección.
+
+1. Abrid el expediente: en la ficha del alumno/a, pestaña **Estudios**, haced clic en su línea del **Histórico académico**; o desde **Planificación y evaluación → Notas → Histórico académico** o **Planes de estudios anteriores**.
+2. Haced clic en **Acciones → Borrar**. Cuando es la única acción del expediente, **Borrar** es un botón suelto.
+3. Comprobad qué se eliminará: el alumno/a, el curso o los años, los estudios, el documento, el centro o el país de procedencia y el número de módulos.
+4. Haced clic en **Borrar**.
+
+![Confirmación antes de eliminar del histórico académico un expediente anterior sin módulos](../../assets/secretary/academic-history-delete.png)
+
+El expediente se elimina con sus módulos y su documento, y la ficha del alumno/a conserva una nota con lo que se ha eliminado, quién lo ha hecho y cuándo. No se puede deshacer: para recuperarlo, volved a añadirlo.
+
+Los registros que EMS crea a partir de las notas (en una baja o en la transición de curso) no se pueden eliminar: se corrigen con la [revisión de calificaciones](#aplicar-una-revisión-de-calificaciones).
 
 ## Prácticas pendientes
 

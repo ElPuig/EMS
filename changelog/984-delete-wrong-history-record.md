@@ -3,7 +3,7 @@
 ## Delete a record added to the academic history by mistake (with confirmation):
 
 - The secretariat, the academic administration, the Head of Studies and the Director can now delete a previous record or a previous curriculum record added by mistake (e.g. imported onto the wrong student, or twice), from the record form's Actions dropdown. Until now only the administrator could.
-- A confirmation always says exactly what is deleted (student, course or years, studies, origin centre, number of modules, document type); the deletion takes the modules, outcomes and the attached document with it, and leaves a note with that same summary and its author on the student's form.
+- A confirmation always says exactly what is deleted (student, course or years, studies, document type, origin centre or country, number of modules; a record without modules has none to count); the deletion takes the modules, outcomes and the attached document with it, and leaves a note with that same summary and its author on the student's form.
 - Records EMS generated from the grades cannot be deleted this way: a wrong grade there is corrected with the grade review.
 - Afterwards, a record opened from the student's (or a convalidation's) academic history reloads that form without it; one opened from its own menu goes back to its list.
 

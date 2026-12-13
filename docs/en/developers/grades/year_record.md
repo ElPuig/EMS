@@ -294,7 +294,7 @@ sequenceDiagram
     participant P as res.partner (student)
     S->>F: Delete
     F->>W: action_open(record): role + is_external checked
-    W-->>S: summary: student, course or years, studies, centre, modules, document
+    W-->>S: summary: student, course or years, studies, document, centre or country, modules
     S->>W: action_delete()
     W->>P: _message_log(same summary)
     W->>F: record.sudo().unlink() (modules, RAs, lines and document go with it)

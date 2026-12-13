@@ -75,19 +75,23 @@ class EmsHistoryRecordDeleteWizard(models.TransientModel):
         lines = [_("Student: %s", record.student_id.display_name)]
         if record._name == 'ems.student.year_record':
             lines += [_("Course: %s", record.course_id.name), _("Studies: %s", record.study_name or '')]
-            centre, modules = record.origin_centre_name, record.subject_count
+            centre, country, modules = record.origin_centre_name, record.origin_country_id, record.subject_count
             if record.is_document_only:
                 document = dict(record._fields['document_type']._description_selection(self.env)).get(
                     record.document_type)
                 lines.append(_("Document: %s", document or ''))
+                modules = None  # a record without modules (issue #983)
         else:
             if record.start_year:
                 lines.append(_("Years: %(start)s-%(end)s", start=record.start_year, end=record.end_year))
             lines.append(_("Studies: %s", record.curriculum_name))
-            centre, modules = record.centre_name, record.module_count
+            centre, country, modules = record.centre_name, False, record.module_count
         if centre:
             lines.append(_("Origin centre: %s", centre))
-        lines.append(_("Modules: %s", modules))
+        if country:
+            lines.append(_("Origin country: %s", country.name))
+        if modules is not None:
+            lines.append(_("Modules: %s", modules))
         return lines
 
     def action_delete(self):

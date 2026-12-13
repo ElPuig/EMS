@@ -61548,3 +61548,9 @@ msgid ""
 "The title of this course cannot be registered: it is already registered, the"
 " course is still running or the record has no modules."
 msgstr "No es pot registrar el títol d'aquest curs: ja està registrat, el curs encara està en marxa o l'expedient no té mòduls."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+msgid "Origin country: %s"
+msgstr "País de procedència: %s"

@@ -61,6 +61,15 @@ class TestHistoryRecordDelete(TransactionCase):
                      'Institut Antic', 'Modules: 1'):
             self.assertIn(text, summary)
 
+    def test_the_confirmation_of_a_record_without_modules_names_its_document(self):
+        self.external.write({'is_document_only': True, 'document_type': 'homologation',
+                             'origin_centre_name': False, 'origin_country_id': self.env.ref('base.ma').id,
+                             'subject_record_ids': [(5, 0, 0)]})
+        summary = self._wizard(self.external).summary
+        for text in ('History Delete Student', '2084-2085', 'Document: Homologation', 'Origin country: Morocco'):
+            self.assertIn(text, summary)
+        self.assertNotIn('Modules', summary)
+
     def test_the_secretariat_deletes_a_previous_record_with_its_modules(self):
         subject_records = self.external.subject_record_ids
         action = self._wizard(self.external, user=self.secretary).action_delete()

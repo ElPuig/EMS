@@ -283,11 +283,11 @@ class TestExternalRecord(TransactionCase):
 
     # --- a record without modules, kept with its document (issue #983) -----------
 
-    def _document_form(self, user=None, start_year=2071, study=None):
+    def _document_form(self, user=None, accredited_year=2072, study=None):
         """What the secretariat fills in from, e.g., a homologation of foreign studies."""
         form = self._form(user)
         form.record_kind = 'document'
-        form.start_year = start_year
+        form.accredited_year = accredited_year
         form.study_id = study or self.study_no_plan
         form.document_type = 'homologation'
         form.document_studies_name = 'Educación Secundaria (Marruecos)'
@@ -337,7 +337,7 @@ class TestExternalRecord(TransactionCase):
         self.assertEqual(len(Course.search([('start', '=', 2071)])), 1)
 
     def test_a_document_record_reuses_an_existing_course(self):
-        record, _action = self._create_document(start_year=2080)
+        record, _action = self._create_document(accredited_year=2081)
         self.assertEqual(record.course_id, self.past_course)
 
     def test_a_document_record_takes_any_study(self):
@@ -348,19 +348,20 @@ class TestExternalRecord(TransactionCase):
         self.assertIn(self.study, wizard.available_study_ids._origin)
 
     def test_a_document_record_only_of_a_course_already_over(self):
-        for start_year in (2082, 2090):
-            with self.subTest(start_year=start_year), self.assertRaises(UserError):
-                self._create_document(start_year=start_year)
+        # 2083 is the current course (2082-2083); 2082 would be the course just before it.
+        for accredited_year in (2083, 2090):
+            with self.subTest(accredited_year=accredited_year), self.assertRaises(UserError):
+                self._create_document(accredited_year=accredited_year)
 
     def test_a_document_record_of_a_course_already_in_the_history_is_rejected(self):
         self._create()
         with self.assertRaises(UserError):
-            self._create_document(start_year=2080)
+            self._create_document(accredited_year=2081)
 
     def test_a_document_record_needs_its_document(self):
         # Required in the view too: checked again on the server.
         wizard = self.env['ems.external_record_wizard'].create({
-            'student_id': self.student.id, 'record_kind': 'document', 'start_year': 2071,
+            'student_id': self.student.id, 'record_kind': 'document', 'accredited_year': 2072,
             'study_id': self.study_no_plan.id, 'document_type': 'homologation',
             'origin_centre_name': 'Lycée Inventé'})
         with self.assertRaises(UserError):

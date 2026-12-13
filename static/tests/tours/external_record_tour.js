@@ -194,9 +194,9 @@ registry.category("web_tour.tours").add("ems_external_record_document", {
             run: "click",
         },
         {
-            trigger: ".modal div[name='start_year'] input",
-            content: "Type the year the course started",
-            run: "edit 2070",
+            trigger: ".modal div[name='accredited_year'] input",
+            content: "Type the year of the accredited qualification",
+            run: "edit 2071",
         },
         {
             trigger: ".modal div[name='document_studies_name'] input",

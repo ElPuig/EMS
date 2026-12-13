@@ -31,8 +31,9 @@ from .year_record import DOCUMENT_TYPES
 #
 # A third way, without modules (issue #983): studies of any level and any year (e.g. foreign studies
 # homologated to ESO) kept with the document that gives them legal validity, for consultation only.
-# Its course is named by its start year and created when EMS does not have it yet: ems.course stores
-# the two years as numbers and names itself from them, so the same year can never be written twice.
+# Its course is typed as the year of the accredited qualification (2022 is 2021-2022) and created when EMS
+# does not have it yet: ems.course stores the two years as numbers and names itself from them, so the
+# same year can never be written twice.
 
 _PLAN_OUTCOME_NUMBER_RE = re.compile(r"_(\d{2})RA$")
 
@@ -71,7 +72,9 @@ class EmsExternalRecordWizard(models.TransientModel):
                                inverse_name='wizard_id')
     notes = fields.Text(string="Notes")
     # A record without modules (issue #983).
-    start_year = fields.Integer(string="Course start year")
+    accredited_year = fields.Integer(
+        string="Year of the accredited qualification",
+        help="The year the studies the document accredits ended: 2022 is the 2021-2022 course.")
     document_course_name = fields.Char(string="Course name", compute='_compute_document_course_name')
     document_type = fields.Selection(string="Document type", selection=DOCUMENT_TYPES)
     document_studies_name = fields.Char(string="Studies on the document")
@@ -97,11 +100,11 @@ class EmsExternalRecordWizard(models.TransientModel):
             domain.append(('start', '<', current_course.start))
         return self.env['ems.course'].search(domain)
 
-    @api.depends('start_year')
+    @api.depends('accredited_year')
     def _compute_document_course_name(self):
         for wizard in self:
-            wizard.document_course_name = f"{wizard.start_year}-{wizard.start_year + 1}" \
-                if wizard.start_year > 0 else False
+            wizard.document_course_name = f"{wizard.accredited_year - 1}-{wizard.accredited_year}" \
+                if wizard.accredited_year > 1 else False
 
     @api.depends('record_kind', 'course_id', 'line_ids.course_id')
     def _compute_available_study_ids(self):
@@ -376,15 +379,17 @@ class EmsExternalRecordWizard(models.TransientModel):
         return {'type': 'ir.actions.act_window_close'}
 
     def _document_course(self):
-        """The course that started in start_year: one before the current course, created when EMS
-        does not have it yet. sudo: the roles that keep the history cannot create courses."""
+        """The course that ended in accredited_year (2022 is 2021-2022): one before the current
+        course, created when EMS does not have it yet. sudo: the roles that keep the history cannot
+        create courses."""
         current = self.env.company.current_course_id
         limit = current.start if current else self.env['ems.datetime_utils'].get_local_today().year
-        if not 0 < self.start_year < limit:
-            raise UserError(_("Type the year the course started, which must be before %s.", limit))
+        if not 1 < self.accredited_year <= limit:
+            raise UserError(_("Type the year of the accredited qualification, %s at the latest.", limit))
+        start = self.accredited_year - 1
         Course = self.env['ems.course'].sudo()
-        return Course.search([('start', '=', self.start_year)], limit=1) \
-            or Course.create({'start': self.start_year, 'end': self.start_year + 1})
+        return Course.search([('start', '=', start)], limit=1) \
+            or Course.create({'start': start, 'end': self.accredited_year})
 
     def _create_from_certificate(self):
         problem = self._certificate_student_problem()

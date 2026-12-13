@@ -239,13 +239,13 @@ sequenceDiagram
     participant X as ems.external_record_wizard (record_kind = document)
     participant C as ems.course
     participant YR as ems.student.year_record
-    S->>X: start year, study, document type + file, centre or country, title, average grade
-    X->>C: search(start = start_year) or create(start, start + 1) via sudo
+    S->>X: year of the accredited qualification, study, document type + file, centre or country, title, average grade
+    X->>C: search(start = accredited_year - 1) or create(accredited_year - 1, accredited_year) via sudo
     X->>YR: create(is_external, is_document_only) via sudo
     X->>YR: student._message_log (document, studies, title)
 ```
 
-- **Course by its start year:** `start_year` must be before the current course (`_document_course()`); the course is looked up by `start` and created when EMS does not have it yet. `ems.course` stores the two years as numbers and computes its unique `name` from them, so the same year can never be written two ways. It is created with `sudo`: the roles that keep the history cannot create courses. The usual rule still applies: one record per student and course (`_free_courses()`, shared with the course picker of the other ways).
+- **Course by the year of the accredited qualification:** the secretariat types the year the accredited studies ended, as the document states it (`accredited_year`: 2022 is the 2021-2022 course), up to the current course's start year, so the course is always one before the current course (`_document_course()`); the course is looked up by `start` and created when EMS does not have it yet. `ems.course` stores the two years as numbers and computes its unique `name` from them, so the same year can never be written two ways. It is created with `sudo`: the roles that keep the history cannot create courses. The usual rule still applies: one record per student and course (`_free_courses()`, shared with the course picker of the other ways).
 - **Any study:** `available_study_ids` offers every study, of any level, since nothing is graded. A study EMS lacks (a university degree, an earlier plan) is created by the academic administrator in the curriculum, so levels and studies stay a closed list; the name printed on the document goes in `document_studies_name`, informative only.
 - **What the record keeps:** `is_document_only`, `document_type` (`DOCUMENT_TYPES`: academic certificate, homologation, convalidation, other), the document in `certificate_file` (required), `origin_centre_name` and/or `origin_country_id` (at least one), `title_obtained` + `title_date`, and an optional `average_grade` (0 to 10, SQL check). The PDF is never read as an Esfera certificate.
 - **For consultation only:** `_ems_register_title()` skips these records (no graduation, no exit), `ems.convalidation._compute_has_centre_title` never counts them, the title wizards (`ems.title_register_wizard._pending_records()`, `ems.title_import_wizard`) leave them out, and the record form hides the grade review button, the subjects tab and the group/tutor/attendance/exit fields. The history list (`ems.student.history_line`) shows its `document_type`.

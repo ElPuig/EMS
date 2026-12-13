@@ -4,6 +4,7 @@
         <record model="mail.template" id="mail_strike_escalation">
             <field name="name">Strike escalation: coexistence coordinator</field>
             <field name="model_id" ref="ems.model_ems_strike"/>
+            <field name="email_layout_xmlid">ems.mail_layout_coexistence</field>
             <field name="subject">Coexistence escalation: {{object.student_id.display_name}} ({{object.strike_count}} strikes)</field>
             <field name="auto_delete" eval="True"/>
             <field name="email_from">ems@elpuig.xeill.net</field>

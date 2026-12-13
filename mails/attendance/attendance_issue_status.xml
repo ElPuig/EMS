@@ -4,6 +4,7 @@
         <record model="mail.template" id="mail_attendance_issue_status_family" >
             <field name="name">Email notification for families: student attendance status</field>
             <field name="model_id" ref="ems.model_ems_attendance_issue_status"/>
+            <field name="email_layout_xmlid">ems.mail_layout_attendance</field>
             <field name="subject">Student attendance notification: {{object.attendance_issue_student_id.student_id.display_name}}</field>
             <field name="auto_delete" eval="True"/>             
             <!-- NOTE: there's no BCC field to add a private direction list, so this is being setup within session code (send_mail call within _send_notifications method)  -->
@@ -62,6 +63,7 @@
         <record model="mail.template" id="mail_attendance_issue_status_student" >
             <field name="name">Email notification for students: student attendance status</field>
             <field name="model_id" ref="ems.model_ems_attendance_issue_status"/>
+            <field name="email_layout_xmlid">ems.mail_layout_attendance</field>
             <field name="subject">Student attendance notification: {{object.attendance_issue_student_id.student_id.display_name}}</field>
             <field name="auto_delete" eval="True"/>
             <field name="email_from">ems@elpuig.xeill.net</field>

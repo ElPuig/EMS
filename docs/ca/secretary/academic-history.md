@@ -91,9 +91,13 @@ El mòdul conserva la data, l'autor/a i el text de l'última revisió que s'hi h
 
 ## Afegir un expedient anterior
 
-Quan un alumne/a té cursos fets abans que l'històric es portés a EMS, sigui en un altre centre (p. ex. ve a fer segon després d'haver fet primer en un altre institut) o en aquest mateix (un antic alumne/a d'abans d'EMS), aquests cursos s'afegeixen a l'històric a partir del certificat acadèmic. Ho poden fer secretaria, administració, cap d'estudis i direcció, de moment només en estudis d'FP.
+Quan un alumne/a té cursos fets abans que l'històric es portés a EMS, sigui en un altre centre (p. ex. ve a fer segon després d'haver fet primer en un altre institut) o en aquest mateix (un antic alumne/a d'abans d'EMS), aquests cursos s'afegeixen a l'històric. Ho poden fer secretaria, administració, cap d'estudis i direcció.
 
-Obriu la fitxa de l'alumne/a i, al desplegable **Accions**, feu clic a **Afegeix un expedient anterior**.
+Obriu la fitxa de l'alumne/a i, al desplegable **Accions**, feu clic a **Afegeix un expedient anterior** (també a la fitxa d'un exalumne/a o d'una baixa). Trieu el **Tipus d'expedient**:
+
+- **Amb mòduls i notes per resultat d'aprenentatge:** un curs d'FP del currículum actual, a partir de l'expedient acadèmic d'Esfera o de qualsevol altre certificat (els dos apartats següents).
+- **Sense mòduls (només document):** estudis de qualsevol nivell i any, desats amb el document que els dona validesa legal (vegeu [Sense mòduls (només document)](#sense-mòduls-només-document)).
+- **Currículum anterior:** un cicle d'FP d'un currículum anterior, organitzat en unitats formatives (vegeu [Afegir un expedient de currículum anterior](#afegir-un-expedient-de-currículum-anterior)).
 
 ### Amb l'expedient acadèmic d'Esfera (PDF)
 
@@ -124,11 +128,30 @@ Si el certificat encara no té la nota de l'estada (EM) d'un mòdul, el mòdul q
 
 El registre es mostra amb la cinta **Expedient anterior**, el centre de procedència i el certificat. El filtre **Expedients anteriors** de la llista de l'històric els mostra tots. Per corregir-lo més endavant, feu servir la revisió de qualificacions com en qualsevol altre registre.
 
+### Sense mòduls (només document)
+
+Per a estudis que no es desen mòdul a mòdul: estudis estrangers homologats a l'ESO o al batxillerat pel Ministeri, un certificat d'un altre nivell, un títol antic. L'expedient desa el document i les seves dades, per consultar-los.
+
+1. A **Tipus d'expedient**, trieu **Sense mòduls (només document)**.
+2. Ompliu l'**Any de la titulació acreditada**: l'any en què van acabar els estudis que acredita el document. 2022 és el curs 2021-2022, que es mostra a **Nom del curs**. Ha de ser un curs anterior a l'actual que l'alumne/a encara no tingui a l'històric; si el curs no existeix a EMS, es crea.
+3. A **Estudi**, trieu l'estudi equivalent (de qualsevol nivell). Si no existeix, l'administració acadèmica l'ha de crear abans al currículum.
+4. A **Estudis segons el document**, escriviu els estudis tal com els anomena el document (p. ex. el títol estranger).
+5. Ompliu el **Centre de procedència**, el **País de procedència** o tots dos.
+6. Trieu el **Tipus de document** (*Certificat acadèmic*, *Homologació*, *Convalidació* o *Altre*) i pugeu el document a **Certificat acadèmic**.
+7. Si el document acredita un títol, marqueu **Títol obtingut** i ompliu la **Data del títol**. També podeu escriure la **Nota mitjana** (de 0 a 10).
+8. Feu clic a **Crea l'expedient**.
+
+![Assistent d'expedient anterior sense mòduls: estudis estrangers homologats a l'ESO, amb el document, el país de procedència, el títol i la nota mitjana](../../assets/secretary/academic-history-previous-record-document-wizard.png)
+
+L'expedient apareix a l'**Històric acadèmic** de l'alumne/a amb la cinta **Expedient anterior**, el tipus de document i el document, i sense mòduls. Només és de consulta: el seu títol no canvia la situació de l'alumne/a (no surt del centre com a titulat) i no compta com a títol obtingut al centre a les sol·licituds de convalidació. Secretaria i administració poden corregir les dades del document a l'expedient mateix.
+
+![Expedient anterior sense mòduls a l'històric, amb el tipus de document, el país de procedència i el document](../../assets/secretary/academic-history-previous-record-document.png)
+
 ## Afegir un expedient de currículum anterior
 
 Un cicle que l'alumne/a va cursar amb un **currículum anterior** (els cicles LOE organitzats en unitats formatives, UF, que gestionava SAGA) no encaixa a l'històric per cursos: es guarda a part, tal com figura a l'historial acadèmic o al certificat de qualificacions, per poder-lo consultar, per exemple per resoldre una sol·licitud de convalidació. El poden afegir secretaria, administració, cap d'estudis i direcció.
 
-1. Obriu la fitxa de l'alumne/a i, al desplegable **Accions**, feu clic a **Afegeix un expedient de currículum anterior**.
+1. Obriu la fitxa de l'alumne/a, feu clic a **Accions → Afegeix un expedient anterior**, trieu **Currículum anterior** a **Tipus d'expedient** i feu clic a **Continuar**.
 2. A **Document acadèmic**, pugeu el PDF de l'historial acadèmic o del certificat de qualificacions de mòduls i unitats formatives.
 3. S'emplenen el currículum, el centre, els anys (el certificat no els indica) i una graella amb tots els mòduls i, a sota de cadascun, les seves unitats formatives, amb les hores, la nota i la convocatòria. Corregiu qualsevol nota o convocatòria que no s'hagi llegit bé.
 4. **Títol obtingut** queda marcat quan tots els mòduls de la llista estan superats, perquè el document no diu si l'alumne/a es va titular. Amb un certificat de qualificacions no es marca mai, perquè pot recollir només una part dels mòduls. Confirmeu-ho o corregiu-ho i, si la sabeu, ompliu la **Data del títol**.

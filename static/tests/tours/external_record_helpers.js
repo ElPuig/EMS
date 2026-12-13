@@ -6,13 +6,13 @@ import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 // certificate field, an invented academic record PDF the Python side serves through an xmlid.
 // The file input itself is hidden behind the widget's Upload button, and a tour only triggers on
 // visible elements: the step waits for the field and sets the input's files in run().
-export function uploadCertificate(xmlid) {
+export function uploadCertificate(xmlid, filename = "certificate.pdf") {
     return {
         trigger: ".modal div[name='certificate_file']",
         content: "Upload the academic record PDF",
         async run() {
             const response = await fetch(`/web/content/${xmlid}`);
-            const file = new File([await response.blob()], "certificate.pdf",
+            const file = new File([await response.blob()], filename,
                                   { type: "application/pdf" });
             const transfer = new DataTransfer();
             transfer.items.add(file);

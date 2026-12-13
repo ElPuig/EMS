@@ -160,6 +160,20 @@ class TestDocsScreenshotsPreviousRecord(DocsScreenshotMixin, HttpCase):
         cls.env['ir.model.data'].create({
             'module': 'ems', 'name': 'doc_shot_previous_record_certificate',
             'model': 'ir.attachment', 'res_id': attachment.id})
+        # A record without modules (issue #983): a foreign study homologated to the catalog's ESO.
+        cls.eso = cls.env['ems.study'].search([('acronym', '=', 'ESO')], limit=1) or create_level_study(
+            cls, 'DOCE', level={'name': 'Educació Secundària Obligatòria'},
+            study={'code': 'ESO_DOCE', 'acronym': 'ESO', 'date': '2022-09-01',
+                   'name': 'Educació Secundària Obligatòria'})[1]
+        cls.document_student = cls.env['res.partner'].create({
+            'name': 'Yasmina Alaoui Benali', 'contact_type': 'student',
+            'student_id': next_student_id()})
+        document = cls.env['ir.attachment'].create({
+            'name': 'homologacio.pdf', 'datas': base64.b64encode(b'%PDF-1.4 homologacio'),
+            'public': True, 'mimetype': 'application/pdf'})
+        cls.env['ir.model.data'].create({
+            'module': 'ems', 'name': 'doc_shot_document_record_file',
+            'model': 'ir.attachment', 'res_id': document.id})
 
     @classmethod
     def _module(cls, code, acronym, name, internal_weight, outcomes):
@@ -193,6 +207,36 @@ class TestDocsScreenshotsPreviousRecord(DocsScreenshotMixin, HttpCase):
             f'/odoo/action-ems.action_year_record_list/{record.id}', '.o_form_sheet',
             'academic-history-previous-record.png', login='doc_shot_previous_secretary',
             wait_for=".o_form_sheet div[name='subject_record_ids'] .o_data_row",
+        )
+
+
+    def test_capture_document_record_screenshots(self):
+        # Issue #983: the wizard filled in without modules, and the record it creates.
+        self._capture(
+            f'/odoo/action-ems.action_student_kanban/{self.document_student.id}', '.modal-content',
+            'academic-history-previous-record-document-wizard.png',
+            login='doc_shot_previous_secretary', tour='ems_doc_shot_document_record', padding=0,
+        )
+        form = Form(self.env['ems.external_record_wizard'].with_user(self.secretary)
+                    .with_context(default_student_id=self.document_student.id),
+                    view='ems.view_external_record_wizard_form')
+        form.record_kind = 'document'
+        form.accredited_year = 2022
+        form.study_id = self.eso
+        form.document_type = 'homologation'
+        form.document_studies_name = 'Enseignement secondaire collégial'
+        form.origin_country_id = self.env.ref('base.ma')
+        form.certificate_file = base64.b64encode(b'%PDF-1.4 homologacio')
+        form.title_obtained = True
+        form.title_date = '2022-06-30'
+        form.average_grade = 7.45
+        wizard = form.save()
+        wizard.certificate_filename = 'homologacio.pdf'
+        wizard.action_create()
+        record = self.document_student.year_record_ids
+        self._capture(
+            f'/odoo/action-ems.action_year_record_list/{record.id}', '.o_form_sheet',
+            'academic-history-previous-record-document.png', login='doc_shot_previous_secretary',
         )
 
 

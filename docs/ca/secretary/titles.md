@@ -65,17 +65,18 @@ Només es registren els tres primers resultats.
 
 ## Registrar el títol d'un alumne
 
-1. Obriu la fitxa de l'alumne.
-2. Feu clic a **Accions → Registrar títol**.
+El títol es registra a l'expedient de l'històric acadèmic de l'alumne del curs en què el va obtenir.
 
-![Fitxa de l'alumne: desplegable Accions amb l'entrada Registrar títol](../../assets/secretary/titols-02-accions.png)
+1. Obriu aquest expedient: a la fitxa de l'alumne, pestanya **Estudis**, feu clic a la seva línia de l'**Històric acadèmic**; o des de **Planificació i qualificació → Avaluacions → Històric acadèmic**.
+2. Feu clic a **Accions → Registrar títol**. Surt en l'expedient d'un curs tancat sense títol.
 
-3. Trieu el **Curs** de l'històric acadèmic en què va obtenir el títol (surt seleccionat el darrer curs sense títol).
-4. Comproveu l'**Efecte sobre l'alumne** i feu clic a **Registrar títol**.
+![Expedient de l'històric acadèmic: desplegable Accions amb l'entrada Registrar títol](../../assets/secretary/titols-02-accions.png)
+
+3. Comproveu l'**Efecte sobre l'alumne** i feu clic a **Registrar títol**.
 
 ![Assistent Registrar títol: el curs i el seu efecte sobre un alumne sense grup](../../assets/secretary/titols-03-registrar.png)
 
-També podeu marcar **Títol obtingut** directament en un expedient de l'històric acadèmic (**Planificació i qualificació → Avaluacions → Històric acadèmic**): té els mateixos efectes.
+La casella **Títol obtingut** d'un expedient només es marca d'aquesta manera. L'excepció és un expedient anterior sense mòduls (vegeu el [manual de l'històric acadèmic](academic-history.md#sense-mòduls-només-document)): el seu títol no té cap efecte sobre l'alumne i es marca a l'expedient mateix.
 
 ---
 

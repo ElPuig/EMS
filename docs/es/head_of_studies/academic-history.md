@@ -50,7 +50,7 @@ Abra el registro del alumno/a de ese curso y haga clic en **Revisión de calific
 
 ## Añadir un expediente anterior
 
-Un curso de antes de EMS, hecho en otro centro o en este, se añade al histórico desde la ficha del alumno/a, en el desplegable **Acciones → Añadir un expediente anterior**, a partir del expediente académico de Esfera (PDF) o, con cualquier otro certificado, módulo a módulo. Tenéis el paso a paso completo en el [manual de secretaría](../secretary/academic-history.md#añadir-un-expediente-anterior). Estos registros llevan la cinta **Expediente anterior** y el filtro **Expedientes anteriores** los separa en las consultas.
+Un curso de antes de EMS, hecho en otro centro o en este, se añade al histórico desde la ficha del alumno/a, en el desplegable **Acciones → Añadir un expediente anterior**, a partir del expediente académico de Esfera (PDF) o, con cualquier otro certificado, módulo a módulo. La misma entrada añade estudios de cualquier nivel y año sin módulos, guardados con el documento que les da validez legal (p. ej. estudios extranjeros homologados a la ESO), y un ciclo de un plan de estudios anterior. Tenéis el paso a paso completo en el [manual de secretaría](../secretary/academic-history.md#añadir-un-expediente-anterior). Estos registros llevan la cinta **Expediente anterior** y el filtro **Expedientes anteriores** los separa en las consultas.
 
 ---
 

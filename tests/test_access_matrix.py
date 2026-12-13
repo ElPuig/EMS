@@ -52,6 +52,9 @@ ACCESS_MATRIX = {
     'ems.attendance_status': {'teacher': 'r'},
     'ems.content': {'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
+    # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.
+    'ems.history_record_delete_wizard': {
+        'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_wizard_line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_state_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},

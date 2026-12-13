@@ -282,6 +282,30 @@ flowchart TD
   - `ems.title_register_wizard`, opened from the student form (**Actions → Register title**, `res.partner.action_title_register_wizard()`, shown for `student`/`withdrawal` contacts): picks the course among those of its non-provisional records without a title (the latest by default), resolves the record from it and shows its effect before applying.
 - **Access:** both wizards are granted to `group_academic_admin` and `group_secretary` only, the roles with write access on the record. The effects run as the operator, like the withdrawal wizard: the steps that need more (`_ems_cancel_pending_enrollments`, the portal revoke, the Google suspension) elevate themselves.
 
+## Deleting a record added by mistake (issue #984)
+
+A previous record (`is_external`, any of its three ways) or a previous curriculum record ([`previous_curriculum_record.md`](previous_curriculum_record.md)) typed in or imported by mistake (wrong student, twice) is deleted from its form's **Actions** dropdown, after a confirmation that says what goes. A record EMS generated from the grade sessions is never deleted this way: a wrong grade there is corrected with the grade review.
+
+```mermaid
+sequenceDiagram
+    actor S as Secretariat / admin / HoS / Director
+    participant F as Record form (Actions → Delete)
+    participant W as ems.history_record_delete_wizard
+    participant P as res.partner (student)
+    S->>F: Delete
+    F->>W: action_open(record): role + is_external checked
+    W-->>S: summary: student, course or years, studies, centre, modules, document
+    S->>W: action_delete()
+    W->>P: _message_log(same summary)
+    W->>F: record.sudo().unlink() (modules, RAs, lines and document go with it)
+    W-->>S: soft_reload (opened from a history) or the record's list (opened from its menu)
+```
+
+- **Who:** `ems.base.get_user_can_edit_history()`, the roles that add these records (secretariat, academic administration, Head of Studies and Director), re-checked in `action_delete()`; the button's `groups=` and the wizard's ACL say the same. The deletion runs as `sudo`, since only the administrator may unlink history records otherwise.
+- **What it shows and logs:** `_summary_lines()`, one list used both for the confirmation and for the student's chatter (an automatic log entry, with the author and the date).
+- **Where the user is left:** a record opened from the student's or the convalidation's history (`ems.student.history_line.action_open_record()`, context `ems_history_dialog`) is in a dialog over that form, so the wizard answers `soft_reload`: it closes the dialogs and reloads the form underneath, without the deleted line. Opened from its own menu, it goes back to that list (`LIST_ACTIONS`, `target: main`), like a native deletion.
+- **The record form's Actions dropdown** also holds the grade review button (see [`actions_dropdown.md`](../shared/actions_dropdown.md)): on a generated record it is the only entry, so it stays a plain header button.
+
 ## CRUD flow
 
 | Operation | Who | How |
@@ -289,7 +313,7 @@ flowchart TD
 | Create | Generator (withdrawal wizard, transition wizard); a course taken at another centre, or a record without modules, through `ems.external_record_wizard` | `generate_for_students()`; `action_create()` |
 | Read | Tab "Academic history" on the contact form (student/alumni/withdrawal); standalone list under Planning and Grading | — |
 | Update | Admin (and the secretariat, pre-existing) directly on the record, and the title through the title wizards (see above); Head of Studies / Director and teachers are read-only. Grade corrections of every role go through the grade review wizard | Idempotent replace of copied children on re-generation |
-| Delete | Record: admin only (a wrongly generated record). Subject line: through the grade review wizard | — |
+| Delete | A record added by hand (`is_external`) by mistake: secretariat, admin, Head of Studies / Director through the record form's **Actions → Delete** (`ems.history_record_delete_wizard`, see below). Any record: admin, natively (a wrongly generated record). Subject line: through the grade review wizard | `action_open_delete_wizard()` → `action_delete()` |
 
 ### The grade review wizard is the only door to a closed history
 
@@ -309,4 +333,4 @@ Every caller reaches the generator as `self.env['ems.student.year_record'].sudo(
 | `group_teacher` (every teacher, not only tutors) | ✔ | ✘ | ✘ | ✘ | all students centre-wide (issue #393) |
 | Portal / families | ✘ | ✘ | ✘ | ✘ | — |
 
-The three models share the same matrix (children are always reached through the header), except for `unlink`: only the admin may delete a whole year record, while the subject and outcome lines are deletable by every role that signs a grade review. `ems.grade_review_wizard` and `ems.external_record_wizard` are reachable by those same four roles, and both re-check it in Python behind the view's own `groups=` through `ems.base.get_user_can_edit_history()`.
+The three models share the same matrix (children are always reached through the header), except for `unlink`: only the admin may delete a whole year record natively (the other roles that keep the history delete a record added by hand through `ems.history_record_delete_wizard`, as `sudo`), while the subject and outcome lines are deletable by every role that signs a grade review. `ems.grade_review_wizard` and `ems.external_record_wizard` are reachable by those same four roles, and both re-check it in Python behind the view's own `groups=` through `ems.base.get_user_can_edit_history()`.

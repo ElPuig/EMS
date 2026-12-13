@@ -27,6 +27,13 @@
             <field name="model">ems.student.previous_curriculum_record</field>
             <field name="arch" type="xml">
                 <form create="0">
+                    <header>
+                        <div name="ems_actions" string="Actions">
+                            <!-- Issue #984: a record imported by mistake (wrong student, twice). -->
+                            <button name="action_open_delete_wizard" type="object" string="Delete"
+                                    groups="ems.group_academic_admin,ems.group_secretary,ems.group_head_of_studies"/>
+                        </div>
+                    </header>
                     <sheet>
                         <div class="oe_title">
                             <h2><field name="curriculum_name" readonly="1"/></h2>

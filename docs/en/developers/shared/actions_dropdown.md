@@ -10,7 +10,7 @@ It exists because neither native option covers the three needs at once:
 | Loose header buttons | Yes | Yes | No |
 | **Actions dropdown** | Yes | Yes | Yes |
 
-Used on the contact form (`views/community/contact/form.xml`), the employee form (`views/community/employee/form.xml`), the convalidation request form (`views/academic_management/convalidations/views.xml`), the notice form (`views/communications/notice/form.xml`), the student document form (`views/community/contact/student_document.xml`) the enrollment form (`views/academic_management/enrollment/enrollment_form.xml`, native sale buttons moved in by `view_order_form_ems_native_actions`, priority 130) and the grade session form (`views/planning_grading/grading/form.xml`, the spreadsheet's download and upload, issue #961); nothing in it is specific to any model.
+Used on the contact form (`views/community/contact/form.xml`), the employee form (`views/community/employee/form.xml`), the convalidation request form (`views/academic_management/convalidations/views.xml`), the notice form (`views/communications/notice/form.xml`), the student document form (`views/community/contact/student_document.xml`) the enrollment form (`views/academic_management/enrollment/enrollment_form.xml`, native sale buttons moved in by `view_order_form_ems_native_actions`, priority 130) the grade session form (`views/planning_grading/grading/form.xml`, the spreadsheet's download and upload, issue #961) and the academic history record forms (`views/planning_grading/grading/year_record/form.xml` and `previous_curriculum_record/views.xml`: the grade review and the deletion of a record added by mistake, issue #984); nothing in it is specific to any model.
 
 ## Usage
 

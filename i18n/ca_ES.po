@@ -2515,6 +2515,7 @@ msgstr "Pot editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_history_record_delete_wizard_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -3264,6 +3265,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3458,6 +3460,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3661,6 +3664,9 @@ msgstr "Delegat/da"
 #: code:addons/ems/static/src/xml/backend/attachments_field.xml:0
 #: code:addons/ems/models/communications/limesurvey.py:0 model_terms:ir.ui.view,arch_db:ems.view_employee_public_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: model_terms:ir.ui.view,arch_db:ems.view_history_record_delete_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_previous_curriculum_record_form
+#: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
 msgid "Delete"
 msgstr "Suprimeix"
 
@@ -3983,6 +3989,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -5657,6 +5664,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6455,6 +6463,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6649,6 +6658,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -10075,6 +10085,7 @@ msgstr "Nota de l'assignatura suggerida aplicant les ponderacions de la planific
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__summary
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__summary
+#: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__summary
 msgid "Summary"
 msgstr "Resum"
 
@@ -14484,6 +14495,7 @@ msgstr "Baixa"
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__record_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__record_id
 #: model:ir.model.fields,field_description:ems.field_ems_student_history_line__year_record_id
+#: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__year_record_id
 msgid "Year record"
 msgstr "Registre de curs"
 
@@ -15129,6 +15141,7 @@ msgstr "Incidències: %s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/settings/course_transition_wizard.py:0
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
 msgid "Studies: %s"
 msgstr "Estudis: %s"
 
@@ -22024,6 +22037,8 @@ msgstr "No es pot posar un strike amb data futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
 #: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
+#: model_terms:ir.ui.view,arch_db:ems.view_previous_curriculum_record_form
+#: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
 msgid "Actions"
 msgstr "Accions"
 
@@ -29204,6 +29219,7 @@ msgstr "Currículum anterior"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_history_line__previous_curriculum_record_id
+#: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__previous_curriculum_record_id
 msgid "Previous curriculum record"
 msgstr "Expedient de currículum anterior"
 
@@ -61340,6 +61356,7 @@ msgstr "Només document"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/external_record_wizard.py:0
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
 msgid "Document: %s"
 msgstr "Document: %s"
 
@@ -61431,3 +61448,85 @@ msgstr "Amb mòduls i notes per resultat d'aprenentatge"
 #: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard__record_kind__document
 msgid "Without modules (document only)"
 msgstr "Sense mòduls (només document)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+msgid "Course: %s"
+msgstr "Curs: %s"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_history_record_delete_wizard
+msgid ""
+"Delete a record added to the academic history by mistake, after confirming "
+"what is deleted."
+msgstr ""
+"Elimina un registre afegit per error a l'històric acadèmic, després de "
+"confirmar què s'elimina."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_history_record_delete_wizard_form
+msgid "Delete from the academic history"
+msgstr "Elimina de l'històric acadèmic"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+msgid "Modules: %s"
+msgstr "Mòduls: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+msgid ""
+"Only the records added by hand can be deleted: a record generated from the "
+"grades is corrected with the grade review."
+msgstr ""
+"Només es poden eliminar els registres afegits a mà: un registre generat a "
+"partir de les notes es corregeix amb la revisió de qualificacions."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+msgid ""
+"Only the secretariat, the academic administration, the Head of Studies and "
+"the Director may delete a record of the academic history."
+msgstr ""
+"Només secretaria, l'administració acadèmica, el cap d'estudis i la direcció "
+"poden eliminar un registre de l'històric acadèmic."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+msgid "Origin centre: %s"
+msgstr "Centre de procedència: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+msgid "Record deleted from the academic history by %s:"
+msgstr "Registre eliminat de l'històric acadèmic per %s:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+msgid "Student: %s"
+msgstr "Alumne/a: %s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_history_record_delete_wizard_form
+msgid ""
+"This record will be deleted from the academic history, with its modules and its\n"
+"                            document. It cannot be undone: the student's form keeps a note of it."
+msgstr ""
+"Aquest registre s'eliminarà de l'històric acadèmic, amb els seus mòduls i el"
+" seu document. No es pot desfer: la fitxa de l'alumne/a en conserva una "
+"nota."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/history_record_delete_wizard.py:0
+msgid "Years: %(start)s-%(end)s"
+msgstr "Anys: %(start)s-%(end)s"

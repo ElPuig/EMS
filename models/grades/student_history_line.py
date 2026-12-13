@@ -113,4 +113,6 @@ class EmsStudentHistoryLine(models.Model):
             'view_mode': 'form',
             'views': [(False, 'form')],
             'target': 'new',
+            # Opened over the student or the convalidation: deleting it (issue #984) reloads them.
+            'context': {'ems_history_dialog': True},
         }

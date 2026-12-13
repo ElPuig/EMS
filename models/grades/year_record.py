@@ -537,6 +537,11 @@ class EmsStudentYearRecord(models.Model):
         return 'full' if all(subject_record.state == 'passed'
                              for subject_record in self.subject_record_ids) else 'partial'
 
+    def action_open_delete_wizard(self):
+        """The confirmation to delete this record, added by hand by mistake (issue #984)."""
+        self.ensure_one()
+        return self.env['ems.history_record_delete_wizard'].action_open(self)
+
     def action_grade_review_add(self, resolution=None, review_date=None):
         """The grade review wizard, set to add a module to this record: how a record from another
         centre gets its modules (issue #585), one after another."""

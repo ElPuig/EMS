@@ -157,7 +157,7 @@ sequenceDiagram
 | Create | Only the import wizard (form views have `create="0"`). |
 | Read | Student form, convalidation request, Previous curricula list. |
 | Write | Secretariat and administration correct a grade, the title or the notes on the form. |
-| Delete | Academic administration only. |
+| Delete | A record imported by mistake: secretariat, academic administration, Head of Studies / Director through the form's **Actions → Delete**, after a confirmation that says what is deleted (`ems.history_record_delete_wizard`, issue #984; see [`year_record.md`](year_record.md#deleting-a-record-added-by-mistake-issue-984)). Natively, academic administration only. |
 
 ## Access control
 

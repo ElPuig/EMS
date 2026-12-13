@@ -167,6 +167,7 @@ from . import test_task_assignment
 from . import test_year_record
 from . import test_grade_review
 from . import test_external_record
+from . import test_history_record_delete
 from . import test_previous_curriculum_record
 from . import test_previous_curriculum_record_tour
 from . import test_non_teaching_type
@@ -232,6 +233,7 @@ from . import test_no_destination_tour
 from . import test_year_record_tour
 from . import test_grade_review_tour
 from . import test_external_record_tour
+from . import test_history_record_delete_tour
 from . import test_undo_withdrawal_tour
 from . import test_docs_screenshots_academic_history
 from . import test_planning_tour

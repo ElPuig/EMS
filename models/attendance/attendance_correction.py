@@ -5,6 +5,7 @@ from pytz import UTC
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.ems.models.shared.mail_thread import STAFF_MAIL_LAYOUT
 
 from ..employees.absence_pending import UNRESOLVED_STATES
 
@@ -301,6 +302,7 @@ class ems_attendance_correction(models.Model):
         self.message_post(
             body=_("Your correction request has been accepted."),
             partner_ids=self.create_uid.partner_id.ids,
+            email_layout_xmlid=STAFF_MAIL_LAYOUT,
         )
 
     def action_reject(self):
@@ -317,6 +319,7 @@ class ems_attendance_correction(models.Model):
             correction.message_post(
                 body=_("Your correction request has been rejected."),
                 partner_ids=correction.create_uid.partner_id.ids,
+                email_layout_xmlid=STAFF_MAIL_LAYOUT,
             )
 
     def _undo(self):
@@ -431,4 +434,5 @@ class ems_attendance(models.Model):
             body=attendance.env._(
                 "%(user)s registered your check-in at %(time)s from the guard duty board, because you were "
                 "in the classroom but had not checked in. If it is not right, request a correction.", **values),
+            email_layout_xmlid=STAFF_MAIL_LAYOUT,
         )

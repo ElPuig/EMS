@@ -61620,3 +61620,8 @@ msgstr "Tipo de previsualización"
 #: model_terms:ir.ui.view,arch_db:ems.view_student_document_form
 msgid "Document preview"
 msgstr "Previsualización del documento"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "<strong>All day</strong> |"
+msgstr "<strong>Todo el día</strong> |"

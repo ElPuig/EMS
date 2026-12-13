@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
+from odoo.tools import format_duration
 
 
 class EmsAttendanceIssueTutor(models.Model):
@@ -74,16 +75,100 @@ class EmsAttendanceIssueTutor(models.Model):
     def _tutor_report_days(self, statuses):
         """The issues `statuses` (not reported yet), for the daily summary: one dict per day,
         oldest first, with 'issue' (this model's record of that day) and 'students' (a list of
-        dicts with 'student' and its pending 'statuses')."""
+        dicts with 'student' and how the summary shows its pending issues: 'lines',
+        consecutive classes joined, and 'whole_day', see _tutor_report_student())."""
+        issue_tutors = statuses.attendance_issue_student_id.attendance_issue_tutor_id.sorted('issue_date')
+        # Every roll-call line of the reported students on the reported days, read at once: what
+        # tells two issues apart from two consecutive classes (issue #768).
+        day_lines = {}
+        if statuses:
+            lines = self.env['ems.attendance_session_line'].sudo().with_context(active_test=False).search([
+                ('student_id', 'in', statuses.attendance_issue_student_id.student_id.ids),
+                ('date', 'in', issue_tutors.mapped('issue_date')),
+            ])
+            for line in lines.sorted(lambda line: (line.attendance_session_id.start_time, line.id)):
+                day_lines.setdefault((line.student_id.id, line.date), []).append(line)
         days = []
-        for issue_tutor in statuses.attendance_issue_student_id.attendance_issue_tutor_id.sorted('issue_date'):
-            students = [
-                {'student': issue_student.student_id, 'statuses': issue_student.attendance_issue_status_ids & statuses}
-                for issue_student in issue_tutor.attendance_issue_student_ids
-                if issue_student.attendance_issue_status_ids & statuses
-            ]
+        for issue_tutor in issue_tutors:
+            students = []
+            for issue_student in issue_tutor.attendance_issue_student_ids:
+                pending = issue_student.attendance_issue_status_ids & statuses
+                if pending:
+                    students.append(self._tutor_report_student(
+                        issue_student.student_id, issue_tutor.issue_date, pending,
+                        day_lines.get((issue_student.student_id.id, issue_tutor.issue_date), [])))
             days.append({'issue': issue_tutor, 'students': students})
         return days
+
+    @api.model
+    def _tutor_report_student(self, student, day, statuses, day_lines):
+        """How the summary shows one student's issues of one day (issue #768): 'lines', one per
+        run of consecutive classes of the same subject with the same status (no other class of
+        theirs in between), and 'whole_day', set when every class of their schedule that day has
+        the same status: then the summary only says so, with the subjects."""
+        position = {line.id: index for index, line in enumerate(day_lines)}
+        runs = []
+        for status in statuses.sorted(lambda status: (status.attendance_session_id.start_time, status.id)):
+            index = position.get(status.attendance_session_line_id.id)
+            previous = runs[-1] if runs else None
+            if (previous and index is not None and previous['index'] is not None
+                    and index == previous['index'] + 1 and self._tutor_report_key(status) == previous['key']):
+                previous['statuses'] |= status
+                previous['index'] = index
+            else:
+                runs.append({'key': self._tutor_report_key(status), 'index': index, 'statuses': status})
+        lines = [self._tutor_report_line(run['statuses']) for run in runs]
+        return {
+            'student': student,
+            'lines': lines,
+            'whole_day': self._tutor_report_whole_day(student, day, statuses, day_lines),
+        }
+
+    @api.model
+    def _tutor_report_key(self, status):
+        """What two issues must share to be joined: the class, what happened and whether it was
+        rectified since."""
+        return (status.attendance_session_id.attendance_schedule_id.attendance_template_id.id,
+                status.attendance_status_id.id, status.not_expected_reason, bool(status.rectified_by))
+
+    @api.model
+    def _tutor_report_line(self, statuses):
+        """One line of the summary for a run of consecutive classes: the first one's status says
+        what happened, the times span the whole run and 'hours' adds up its classes."""
+        sessions = statuses.attendance_session_id
+        hours = sum(session.end_time - session.start_time for session in sessions)
+        minutes = round(hours * 60)
+        return {
+            'status': statuses[0],
+            'label': statuses[0].attendance_session_id.attendance_schedule_id.attendance_template_id.display_name,
+            'start': format_duration(min(sessions.mapped('start_time'))),
+            'end': format_duration(max(sessions.mapped('end_time'))),
+            'hours': " ".join(part for part in (
+                f"{minutes // 60} h" if minutes >= 60 else "",
+                f"{minutes % 60} min" if minutes % 60 else "") if part),
+            'notes': "; ".join(dict.fromkeys(note for note in statuses.mapped('notes') if note)),
+        }
+
+    @api.model
+    def _tutor_report_whole_day(self, student, day, statuses, day_lines):
+        """The student's whole day has one same status (e.g. missed every class): a dict with that
+        'status' and the 'subjects' (acronyms, in class order), or None. Every roll-call taken
+        that day must be one of these issues, and every class of the student's schedule that day
+        must have had its roll-call, or a summary sent at noon would call half a day the whole
+        day. Rectified issues, issues with notes and off-the-roll-call ones are listed as usual."""
+        if len(statuses) < 2 or len(statuses.attendance_status_id) != 1 \
+                or statuses.filtered(lambda status: not status.attendance_status_id or status.rectified_by or status.notes) \
+                or {line.id for line in day_lines if line.active} != set(statuses.attendance_session_line_id.ids):
+            return None
+        slots = student.sudo()._ems_teaching_attendances_on(day)
+        sessions = statuses.attendance_session_id
+        if not slots or not all(
+                any(session.start_time < slot.hour_to and slot.hour_from < session.end_time for session in sessions)
+                for slot in slots):
+            return None
+        ordered = statuses.sorted(lambda status: status.attendance_session_id.start_time)
+        subjects = dict.fromkeys(status.attendance_session_id.subject_id.acronym for status in ordered)
+        return {'status': ordered[0], 'subjects': ", ".join(subject for subject in subjects if subject)}
 
     def remove_if_empty(self):
         for issue_student in self.attendance_issue_student_ids:

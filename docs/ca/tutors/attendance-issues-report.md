@@ -28,7 +28,12 @@ Les incidències dels teus alumnes són l'apartat **Incidències d'assistència 
 
 ## Què conté
 
-Cada vegada que un docent registra en un passi de llista una incidència d'assistència d'un dels teus alumnes (una falta, un retard, etc.), l'EMS la guarda per al teu resum. L'apartat les llista **per dia i per alumne**: matèria, hora i estat, i les notes del docent si n'hi ha. Una incidència corregida després (per exemple, una falta que era un retard) apareix ratllada, amb la correcció a continuació.
+Cada vegada que un docent registra en un passi de llista una incidència d'assistència d'un dels teus alumnes (una falta, un retard, etc.), l'EMS la guarda per al teu resum. L'apartat les llista **per dia i per alumne**: matèria, hora, hores i estat, i les notes del docent si n'hi ha. Una incidència corregida després (per exemple, una falta que era un retard) apareix ratllada, amb la correcció a continuació.
+
+- Les classes seguides d'una mateixa matèria amb el mateix estat surten en una sola línia, per exemple: *MP 0484: Bases de dades (DAM1A) | de 15:00 a 17:00 | 2 h | Falta*.
+- Si un alumne té el mateix estat a totes les classes del dia (per exemple, hi ha faltat a totes), en reps una sola línia amb les matèries: *Tot el dia | Falta | MP 0484, MP 0485*. Només surt quan ja s'ha passat llista de totes les classes del dia de l'alumne.
+
+![L'apartat d'incidències d'assistència del resum diari: dues classes seguides en una sola línia i una alumna que ha faltat tot el dia](../../assets/tutors/incidencies-resum-01-correu.png)
 
 **Cada resum inclou totes les incidències registrades des de l'anterior.** No es perd res triïs el moment que triïs: si un docent passa llista tard, quan el teu resum ja ha sortit, aquella incidència arriba al següent.
 

@@ -61692,6 +61692,9 @@ msgstr "Si respons a aquest missatge, escriuràs al tutor o tutora de l'alumne."
 msgid "Open in EMS"
 msgstr "Obre a l'EMS"
 
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
 msgid "%s has no document marked as needing changes."
 msgstr "%s no té cap document marcat per corregir."
 
@@ -62045,3 +62048,16 @@ msgstr "Calculat per l'EMS"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility_ems
 msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then."
 msgstr "Es calcula en tancar la convocatòria, amb les participacions Erasmus+ que l'EMS té fins aleshores."
+
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__is_reinforcement
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__is_reinforcement
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
+msgid "Reinforcement group"
+msgstr "Grup de reforç"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_board_line_mixin__is_reinforcement
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard_meeting__is_reinforcement
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
+msgid "A reinforcement group has no evaluation board: its students' grades go to the board of their main group."
+msgstr "Un grup de reforç no té junta d'avaluació: les notes dels seus alumnes van a la junta del seu grup principal."

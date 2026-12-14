@@ -24,8 +24,9 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 12. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
 13. [Treballar amb un full de càlcul](#treballar-amb-un-full-de-càlcul)
 14. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
-15. [Estats de l'avaluació](#estats-de-lavaluació)
-16. [Com es calcula la nota](#com-es-calcula-la-nota)
+15. [Grups de reforç](#grups-de-reforc)
+16. [Estats de l'avaluació](#estats-de-lavaluació)
+17. [Com es calcula la nota](#com-es-calcula-la-nota)
 
 ---
 
@@ -253,6 +254,10 @@ Pots posar les notes, els comentaris i l'anàlisi de l'avaluació en un full de 
 Tot el professorat que imparteix la matèria al grup comparteix **la mateixa sessió**: hi pot posar notes i comentaris, escriure l'anàlisi (una de sola) i respondre les reclamacions. La columna i el camp **Professors** diuen qui són.
 
 Si una altra persona canvia una nota, un comentari o un text mentre tu el tenies obert, EMS no el sobreescriu sense dir-ho: en les notes, una finestra mostra el seu valor i el teu i pots triar **Sobreescriu amb les meves** o **Cancel·la**; en l'anàlisi, no es desa res i veus el text de l'altra persona, amb el teu encara a la pantalla.
+
+## Grups de reforç
+
+Si fas una matèria en un **grup de reforç**, aquest grup té **la seva pròpia línia** al llistat d'avaluacions i hi poses les notes de la teva matèria mentre l'avaluació és oberta, com en qualsevol altre grup. Un grup de reforç no té junta pròpia: des de la junta, les notes dels seus alumnes apareixen amb les altres matèries a l'avaluació del seu **grup principal**, i en pren el relleu el seu tutor. L'avaluació d'un grup de reforç passa a l'estat següent juntament amb el seu grup principal.
 
 ---
 

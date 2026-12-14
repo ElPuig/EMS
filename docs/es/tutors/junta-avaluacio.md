@@ -45,6 +45,10 @@ La vista muestra **un alumno cada vez** (foto y nombre en la parte superior) con
 
 Si la ventana es pequeña, la vista se desplaza entera hacia abajo.
 
+Si un alumno cursa una materia en un **grupo de refuerzo**, desde la junta aparece entre sus materias, con sus notas: el tutor las revisa y ajusta como el resto. Mientras la evaluación está abierta, el profesorado de refuerzo las pone en la evaluación propia del grupo de refuerzo.
+
+![Un alumno con una materia cursada en un grupo de refuerzo](../../assets/tutors/JuntaAvaluacio-tutors-08.png)
+
 ![Vista de un alumno con todas sus asignaturas](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
 En la imagen:

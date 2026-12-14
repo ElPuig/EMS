@@ -674,6 +674,41 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             click='.o_data_row td[name=group_id]', wait_after='.o_grade_tutor_propose',
         )
 
+    def test_capture_board_reinforcement_subject(self):
+        """Issue #989: from the board on, the subject taken in a reinforcement group is among the student's."""
+        own, reinforced = self.env['ems.subject'].create([{
+            'code': code, 'acronym': acronym, 'name': name, 'study_ids': [(6, 0, [self.study.id])],
+        } for code, acronym, name in (('DOCTUTRF1', 'PRG', 'Programació'), ('DOCTUTRF2', 'MAT', 'Matemàtiques'))])
+        for subject in own | reinforced:
+            outcomes = self.env['ems.outcome'].create([{
+                'code': '%s_0%dRA' % (subject.code, n), 'acronym': 'RA%d' % n,
+                'name': "Resultat d'aprenentatge %d" % n, 'subject_id': subject.id} for n in (1, 2)])
+            self.env['ems.planning'].create({
+                'study_id': self.study.id, 'subject_id': subject.id,
+                'internal_ponderation': 100.0, 'external_ponderation': 0.0,
+                'planning_outcome_ids': [(0, 0, {'outcome_id': outcome.id, 'ponderation': 50.0}) for outcome in outcomes]})
+        reinforcement = self.env['ems.group'].create({
+            'name': 'Reforç de matemàtiques', 'group_type': 'reinforcement', 'acronym': 'RFM',
+            'parent_group_ids': [(4, self.group.id)]})
+        self.student.main_group_id = self.group
+        sessions = self.env['ems.grade_subject']
+        for group, subject, scores in ((self.group, own, (8, 7)), (reinforcement, reinforced, (4, 6))):
+            self.env['ems.enrollment'].create({'student_id': self.student.id, 'group_id': group.id, 'subject_id': subject.id})
+            session = self.env['ems.grade_subject'].create({
+                'group_id': group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher.id})
+            session.fill_students()
+            for line, score in zip(session.grade_outcome_line_ids.sorted('id'), scores):
+                line.write({'score': score, 'is_scored': True})
+            sessions |= session
+        write_grade_analysis(sessions)
+        sessions.sudo().write({'state': 'board'})
+        start_board(sessions)
+        self._capture(
+            '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_tutor_scroll', 'JuntaAvaluacio-tutors-08.png',
+            login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
+            click='.o_data_row td[name=group_id]', wait_after='.o_grade_tutor_scroll tbody tr',
+        )
+
     def test_capture_portal_access(self):
         # Each tutee has a family member with an e-mail, so the dialog has recipients to preview.
         for student, (name, email) in zip(self.student | self.classmate,

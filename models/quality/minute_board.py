@@ -433,6 +433,8 @@ class EmsMinute(models.Model):
         forth loses nothing. sudo: whoever changes the sessions' state (the Head of Studies) need not
         be able to create the tutor's minute."""
         board_type = self.env.ref(BOARD_TYPE_XMLID, raise_if_not_found=False)
+        # A reinforcement group has none: its students' grades go to the board of their main group (issue #989).
+        sessions = sessions.filtered(lambda session: session.group_id.group_type != "reinforcement")
         if not board_type or not sessions:
             return self.browse()
         Minute = self.sudo()

@@ -103,6 +103,7 @@ from . import test_attendance_reports
 from . import test_attendance_reports_tour
 from . import test_attendance_issue_tour
 from . import test_grade_subject
+from . import test_grade_reinforcement
 from . import test_grade_spreadsheet
 from . import test_grade_claim
 from . import test_grade_co_teaching

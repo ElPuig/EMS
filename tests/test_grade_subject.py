@@ -442,6 +442,56 @@ class TestGradeSubject(TransactionCase):
         sessions['published'].state = 'ready'
         self.assertEqual(grades(sessions['published']), ([0.0, 100.0], 6, 8))
 
+    def test_planning_created_after_the_sessions_reaches_them(self):
+        """Issue #995: a planning made after the evaluation was created is picked up by the sessions
+        not yet published, with its weights; a published one keeps the (empty) state it was published in."""
+        subject = self.env['ems.subject'].create({
+            'code': 'TGSUB2', 'acronym': 'TGS2', 'name': 'Late planning subject', 'study_ids': [(4, self.study.id)]})
+        outcomes = self.env['ems.outcome'].create([
+            {'code': f'TGSUB2_0{number}RA', 'acronym': f'RA{number}', 'name': f'Outcome {number}', 'subject_id': subject.id}
+            for number in (1, 2)])
+        for student in (self.student1, self.student2):
+            self.env['ems.enrollment'].create({
+                'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
+        sessions = {state: self._new_session(grade_round=grade_round, subject=subject) for state, grade_round in
+                    (('open', '1'), ('board', '2'), ('published', '3'))}
+        for state, session in reversed(sessions.items()):
+            session.fill_students()
+            session.state = state
+            self.assertFalse(session.has_planning, state)
+            self.assertEqual(set(session.grade_outcome_line_ids.mapped('ponderation')), {0.0}, state)
+
+        # Made by a Head of Studies, who cannot read or write the sessions of every group by right.
+        head_of_studies = create_role_user(self, 'head_of_studies', 'hos_late_planning')
+        planning = self.env['ems.planning'].with_user(head_of_studies).create({
+            'study_id': self.study.id, 'subject_id': subject.id,
+            'internal_ponderation': 100.0, 'external_ponderation': 0.0,
+            'planning_outcome_ids': [
+                (0, 0, {'outcome_id': outcomes[0].id, 'ponderation': 30.0}),
+                (0, 0, {'outcome_id': outcomes[1].id, 'ponderation': 70.0}),
+            ],
+        })
+        for state in ('open', 'board'):
+            session = sessions[state]
+            self.assertEqual(session.planning_id, planning, state)
+            self.assertTrue(session.has_planning, state)
+            self.assertEqual(sorted(set(session.grade_outcome_line_ids.mapped('ponderation'))), [30.0, 70.0], state)
+            self.assertEqual(set(session.grade_subject_line_ids.mapped('internal_ponderation')), {100.0}, state)
+        self.assertFalse(sessions['published'].has_planning)
+        self.assertEqual(set(sessions['published'].grade_outcome_line_ids.mapped('ponderation')), {0.0})
+
+    def test_planning_moved_to_another_course_leaves_its_sessions(self):
+        """Issue #995: a planning no longer matching a session (another course) stops serving it."""
+        session = self._new_session()
+        session.fill_students()
+        self.assertEqual(session.planning_id, self.planning)
+        other_course = self.env['ems.course'].create({'start': 2092, 'end': 2093})
+        self.planning.write({'course_id': other_course.id})
+        self.assertFalse(session.planning_id)
+        self.assertEqual(set(session.grade_outcome_line_ids.mapped('ponderation')), {0.0})
+        self.planning.write({'course_id': self.env.company.current_course_id.id})
+        self.assertEqual(session.planning_id, self.planning)
+
     def test_ondelete_cascade(self):
         session = self._new_session()
         session.fill_students()

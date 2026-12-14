@@ -25,10 +25,14 @@ class TestErasmusTour(HttpCase):
         return application
 
     def test_portal_apply_tour(self):
+        self.certificate.requirement = 'language_declared'
         self.start_tour('/my/erasmus', 'ems_portal_erasmus_apply', login='test_portal_erasmus_student')
         application = self.env['ems.erasmus.application'].search([('partner_id', '=', self.student.id)])
         self.assertEqual(application.state, 'submitted')
         self.assertEqual(application.applicant_notes, 'Summer')
+        self.assertEqual(application.declared_language_level, 'b2')
+        self.assertTrue(application.document_ids.filtered(
+            lambda line: line.call_document_id == self.certificate).attachment_ids)
 
     def test_review_tour(self):
         application = self._submitted_application()

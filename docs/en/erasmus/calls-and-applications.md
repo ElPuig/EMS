@@ -48,6 +48,7 @@ The call's tabs are in two blocks: **Selection** (modalities, documents, informa
 - *Optional*.
 - *Required for minors*: only asked to students under 18 (for example the family authorization).
 - *Required if fewer opportunities are declared*: the portal shows it right below the fewer opportunities box, only once the student ticks it, and then it is required.
+- *Required if a language level is declared*: the portal shows it right below the language level the student chooses, only once they choose one other than *None*, and then it is required. The level counts for criterion C once you mark the certificate *Valid*. A new students' call brings its language certificates like this.
 
 **Handed in as**: *Files* (any), *PDF only* (the CV: other files are refused) or *A link* (the presentation video: the student pastes the Google Drive link instead of uploading it). **Instructions** and **Instructions link** (e.g. the Europass editor) are shown to the student with the document. A new students' call already brings the CV (PDF), the video (link), the language certificates, and the evidence of fewer opportunities, with their instructions. No family authorisation is asked for to apply: the receipt of a minor's application goes to the family too, and the family accepts the commitment letter once the place is accepted, which authorises taking part.
 

@@ -29,19 +29,29 @@ Cada criterio muestra los puntos sobre el máximo (*36 / 40*), y la fecha está 
 
 Un alumno que se ha incorporado al centro este curso solo tiene los módulos de este curso: su media es la nota provisional de los resultados de aprendizaje que ya tienen nota. Si un alumno no tiene ningún resultado de aprendizaje con nota, la media queda *pendiente* y la solicitud no tiene la puntuación completa; mientras está pendiente, **Nota media del expediente** sale vacía. Entonces escribe en **Media del certificado** (pestaña **Baremación**) la media del certificado académico de los estudios anteriores que aporte (artículo 12 de la convocatoria): cuenta como criterio A, y EMS registra quién la ha puesto y cuándo. Si más adelante EMS encuentra una media al recalcularla, prevalece la de EMS.
 
-## 2. Rellenar los criterios que comprueba el equipo
+## 2. Comprobar los criterios C, D y E
 
-En la pestaña **Baremación** de cada solicitud admitida:
+EMS calcula los criterios C, D y E a partir de lo que declara el alumno y de los documentos que validéis. Solo tenéis que rellenar una **Corrección** cuando lo que calcula EMS no es correcto. En la pestaña **Baremación** de cada solicitud admitida, el bloque **Comprobado por el equipo Erasmus** muestra lo que tiene EMS y, debajo de cada criterio, su **Corrección**:
 
-| Criterio | Campo | Puntos |
+| Criterio | Qué usa EMS | Puntos |
 |---|---|---|
-| C. Idiomas | **Certificado de idioma**: el nivel más alto que ha aportado el alumno | B1 2,5; B2 5; C1 7,5; C2 10 |
-| D. Menos oportunidades | **Menos oportunidades acreditadas** (solo lo ve el equipo Erasmus) | 10 o 0 |
-| E. Primera movilidad | **Primera movilidad** | 5 o 0 |
+| C. Idiomas | **Certificado de idioma declarado**: el nivel que el alumno ha elegido en el formulario. Cuenta cuando marcáis *Válido* el documento **Certificados oficiales de idiomas**. *Ninguno* cuenta 0. | B1 2,5; B2 5; C1 7,5; C2 10 |
+| D. Menos oportunidades | **Declara menos oportunidades** (solo lo ve el equipo Erasmus). Si el alumno no declara nada, 0. Si lo declara, 10 cuando marcáis *Válido* la acreditación. | 10 o 0 |
+| E. Primera movilidad | **Primera movilidad según el EMS**, calculada al cerrar la convocatoria con las **Participaciones Erasmus+ en EMS** del alumno: en una modalidad de GM cuenta cualquier movilidad Erasmus+ anterior como alumno; en una de GS, solo una de educación superior (las de GM no cuentan). | 5 o 0 |
 
-Al alumnado no se le pregunta por la **Primera movilidad**: la marcáis vosotros. Bajo los criterios, la solicitud muestra las **Participaciones Erasmus+ en EMS** del alumno, si tiene. Solo conoce las movilidades gestionadas con EMS, a partir de la convocatoria 2026-2027: para los años anteriores, consultad vuestros registros.
+![Los criterios C, D y E tal como los calcula EMS, cada uno con su corrección](../../assets/erasmus/barem-comprovat-equip.png)
 
-Todos los criterios empiezan vacíos. **Un criterio vacío nunca es un cero:** la solicitud queda sin puntuación completa y fuera de la clasificación hasta que se rellena. EMS registra quién ha rellenado cada criterio y cuándo.
+Rellenad una **Corrección** solo para las excepciones. Por ejemplo:
+
+- El certificado es de un nivel distinto del declarado: elegid el nivel correcto.
+- El alumno ha declarado menos oportunidades, pero la acreditación no ha llegado a tiempo (por ejemplo, una beca todavía en trámite): decidid **Sí** o **No**.
+- El alumno participó en una movilidad Erasmus+ antes de EMS: EMS solo conoce las movilidades gestionadas con EMS, a partir de la convocatoria 2026-2027. Elegid **No**.
+
+Lo que rellenáis siempre prevalece sobre lo que calcula EMS, y EMS registra quién lo ha rellenado y cuándo. Si lo dejáis vacío, lo calcula EMS.
+
+Un criterio que EMS todavía no puede calcular (un nivel declarado con el certificado todavía no válido, o menos oportunidades declaradas sin una acreditación válida) queda pendiente. **Un criterio pendiente nunca es un cero:** la solicitud queda sin puntuación completa y fuera de la clasificación hasta que se resuelve.
+
+> En las convocatorias creadas antes de la versión 18.0.0.55.11, el alumnado no declaraba el nivel de idioma: el criterio C queda pendiente hasta que rellenéis su corrección.
 
 ## 3. Organizar las entrevistas
 

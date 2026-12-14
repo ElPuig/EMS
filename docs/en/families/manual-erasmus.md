@@ -27,9 +27,13 @@ Click **Apply** and fill in the form:
 1. **Documents**, first. Each one says what it must contain. The ones marked **Required** are mandatory:
     - **Europass CV in English**, made with the Europass editor (the link is in the form), with a photo: what you study, what you are learning in the cycle, your strong points and a short "About me". It is the CV we will send to the company of your internship, so keep it brief and clear. **PDF only.**
     - **Presentation video in English** (about a minute): save it in Google Drive with your school account, click **Share** and, under **General access**, choose **Institut Puig Castellar** as **Viewer**. Copy the link and paste it in the form.
-    - Your official language certificates, if you have any. If you are a minor, no authorisation is needed to apply: your family will sign the commitment letter later, if you get a place.
-2. **Fewer opportunities**: the form sums up which situations count (annex 2 of the call lists the documents that prove each one). If you can prove one, tick the box: the field to upload the evidence appears right below it, and it becomes required. Only the Erasmus team sees it.
-3. **Anything else** you want the Erasmus team to know, at the end.
+    - If you are a minor, no authorisation is needed to apply: your family will sign the commitment letter later, if you get a place.
+2. **Official language certificate**: choose the level of your highest official foreign-language certificate (*None* if you have none). It gives points: B1 2.5, B2 5, C1 7.5, C2 10 (criterion C of the call). If you choose a level, the field to upload the certificate appears right below it, and it becomes required. It only counts once the Erasmus team validates it.
+
+    ![The language level and, once chosen, its certificate](../../assets/families/portal-certificat-idiomes.png)
+
+3. **Fewer opportunities**: the form sums up which situations count (annex 2 of the call lists the documents that prove each one). If you can prove one, tick the box: the field to upload the evidence appears right below it, and it becomes required. Only the Erasmus team sees it.
+4. **Anything else** you want the Erasmus team to know, at the end.
 
 The use of your image in the project's dissemination follows your image rights authorisation of this course: the form shows it, and you are not asked again.
 

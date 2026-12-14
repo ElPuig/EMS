@@ -186,6 +186,23 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_closed_elsewhere
     ],
 });
 
+// Issue #990: with the evaluation ready to publish, the Head of Studies corrects every module of the
+// student, the one of another group still open too.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_head_corrects_every_module", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation("TGTM1A"),
+        { trigger: ".o_grade_tutor tbody tr:has(.o_grade_tutor_subject:contains('Zzy open elsewhere'))", content: "The module of the other group is shown" },
+        {
+            trigger: ".o_grade_tutor tbody tr:not(.o_grade_tutor_row_closed):has(.o_grade_tutor_subject:contains('Zzy open elsewhere'))",
+            content: "Not closed for the Head of Studies",
+        },
+        editGradeMatrixCell(".o_grade_tutor tbody tr:has(.o_grade_tutor_subject:contains('Zzy open elsewhere')) td.o_grade_matrix_cell", "7"),
+        { trigger: ".o_grade_autosave[data-state='saved']", content: "The grade was saved" },
+    ],
+});
+
 // Issue #898: once the evaluation is in the board, the student's two comments of the board minute are
 // written below the grid and applied with the grades.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_comments", {

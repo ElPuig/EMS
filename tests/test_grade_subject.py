@@ -903,6 +903,48 @@ class TestGradeSubject(TransactionCase):
             line.with_user(head_user).write({'score': score, 'is_scored': True})
             self.assertEqual(line.score, score)
 
+    def _repeater_with_module_elsewhere(self):
+        """Student one is tutored by self.group, whose only session is `first_year`; their module of
+        another group is `other` (issue #990). Returns (first_year, other, the student's outcome line in other)."""
+        other_group = self._second_group()
+        self.student1.main_group_id = self.group
+        first_year = self._new_session()
+        first_year.fill_students()
+        subject = self.env['ems.subject'].create({
+            'code': 'TGSUB990', 'acronym': 'TG990', 'name': 'Module of another group', 'study_ids': [(4, self.study.id)]})
+        self.env['ems.outcome'].create({'code': 'TGSUB990_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+        self.env['ems.enrollment'].create({'student_id': self.student1.id, 'group_id': other_group.id, 'subject_id': subject.id})
+        other = self.env['ems.grade_subject'].create({
+            'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
+        other.fill_students()
+        return first_year, other, other.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
+
+    def test_head_of_studies_corrects_a_module_of_another_group_whatever_its_unpublished_state(self):
+        """Issue #990: the Head of Studies types any grade of a student in a module of another group, from
+        the first states to ready; published and final stay with administrators, and no other role gets in
+        (the permission audit of the issue)."""
+        hos = self._head_of_studies()
+        first_year, other, line = self._repeater_with_module_elsewhere()
+        first_year.state = 'ready'
+        for state in ('open', 'board', 'ready'):
+            other.state = state
+            line.with_user(hos).write({'score': 6, 'is_scored': True})
+            self.assertEqual(line.score, 6, state)
+        for state in ('published', 'final'):
+            other.state = state
+            with self.assertRaises(UserError):
+                line.with_user(hos).write({'score': 7, 'is_scored': True})
+        # The work placement exception (a context key any RPC can send) gives the Head of Studies no more than that.
+        other.state = 'published'
+        subject_line = other.grade_subject_line_ids.filtered(lambda sl: sl.student_id == self.student1)
+        with self.assertRaises(UserError):
+            subject_line.with_user(hos).with_context(ems_em_grading=True).write({'external_score': 5, 'external_is_scored': True})
+        other.state = 'open'
+        for role in ('teacher', 'tutor', 'department_chief', 'secretary', 'orientation', 'coexistence', 'tac', 'quality', 'erasmus'):
+            user = create_role_user(self, role, f'test_grade990_{role}')
+            with self.assertRaises(Exception, msg=role):
+                line.with_user(user).write({'score': 4, 'is_scored': True})
+
     def test_only_admin_edits_in_final(self):
         tutor_user, tutor_employee = self._make_teacher('test_tutor_final', 'Tutor Final')
         self.group.tutor_id = tutor_employee

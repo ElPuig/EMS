@@ -461,7 +461,9 @@ class TestGradeSubject(TransactionCase):
             self.assertFalse(session.has_planning, state)
             self.assertEqual(set(session.grade_outcome_line_ids.mapped('ponderation')), {0.0}, state)
 
-        planning = self.env['ems.planning'].create({
+        # Made by a Head of Studies, who cannot read or write the sessions of every group by right.
+        head_of_studies = create_role_user(self, 'head_of_studies', 'hos_late_planning')
+        planning = self.env['ems.planning'].with_user(head_of_studies).create({
             'study_id': self.study.id, 'subject_id': subject.id,
             'internal_ponderation': 100.0, 'external_ponderation': 0.0,
             'planning_outcome_ids': [

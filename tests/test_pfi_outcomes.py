@@ -1,11 +1,12 @@
 import importlib.util
 import os
 
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, tagged
 
 from .common import create_level_study, next_student_id
 
 
+@tagged('post_install', '-at_install')
 class TestPfiOutcomes(TransactionCase):
     """Issue #995: every module of a PFI profile has the learning outcomes (RA) of its official
     curriculum, so its evaluation session lists the students; and the sessions created before the

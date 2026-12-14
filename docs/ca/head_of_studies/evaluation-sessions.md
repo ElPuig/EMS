@@ -126,7 +126,7 @@ Les anàlisis de les avaluacions passades es conserven en acabar el curs i es co
 
 ## Publicar les notes
 
-Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes alumne per alumne (**Avaluació**, línia del grup). Les notes d'un alumne d'un altre grup es corregeixen a la línia del seu grup. En aquest estat, i només per als professors que depenen de tu, hi ha també la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
+Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes alumne per alumne (**Avaluació**, línia del grup). Les notes d'un alumne d'un altre grup es corregeixen a la línia del seu grup, i allà pots corregir tots els mòduls de l'alumne, també els d'un altre grup que encara són oberts o a la junta; només l'administració canvia els publicats o finals. En aquest estat, i només per als professors que depenen de tu, hi ha també la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
 
 Quan l'estat destí és **Publicada**:
 

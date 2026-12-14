@@ -150,12 +150,15 @@
     </record>
 
     <!-- Issue #921: the Head of Studies corrects any grade while the evaluation is ready to publish.
-         They already read every line (student data reader). -->
+         They already read every line (student data reader). Issue #990: also the lines of a session still
+         open or at its board, of a student whose own evaluation is ready (a module of another group): the
+         rule only keeps published and final out, the exact condition is ems.grade_subject._ems_manager_corrects(),
+         which every write of these lines asks. -->
     <record id="rule_grade_outcome_line_head_of_studies" model="ir.rule">
         <field name="name">Grade outcome line: Head of Studies (ready to publish)</field>
         <field name="model_id" ref="ems.model_ems_grade_outcome_line"/>
         <field name="groups" eval="[(4, ref('ems.group_head_of_studies'))]"/>
-        <field name="domain_force">[('grade_subject_id.state', '=', 'ready')]</field>
+        <field name="domain_force">[('grade_subject_id.state', 'in', ['open', 'board', 'ready'])]</field>
         <field name="perm_read" eval="False"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>
@@ -198,12 +201,15 @@
     </record>
 
     <!-- Issue #921: the Head of Studies corrects any grade while the evaluation is ready to publish.
-         They already read every line (student data reader). -->
+         They already read every line (student data reader). Issue #990: also the lines of a session still
+         open or at its board, of a student whose own evaluation is ready (a module of another group): the
+         rule only keeps published and final out, the exact condition is ems.grade_subject._ems_manager_corrects(),
+         which every write of these lines asks. -->
     <record id="rule_grade_subject_line_head_of_studies" model="ir.rule">
         <field name="name">Grade subject line: Head of Studies (ready to publish)</field>
         <field name="model_id" ref="ems.model_ems_grade_subject_line"/>
         <field name="groups" eval="[(4, ref('ems.group_head_of_studies'))]"/>
-        <field name="domain_force">[('grade_subject_id.state', '=', 'ready')]</field>
+        <field name="domain_force">[('grade_subject_id.state', 'in', ['open', 'board', 'ready'])]</field>
         <field name="perm_read" eval="False"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>

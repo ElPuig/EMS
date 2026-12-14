@@ -126,7 +126,7 @@ The analyses of past evaluations are kept at the end of the course, under **Eval
 
 ## Publishing the grades
 
-Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them student by student (**Evaluation**, the group's line). The grades of a student of another group are corrected on their own group's line. In this state, and only for the teachers below you, there is also the **Override Internal** column, to set the internal grade by hand in an exceptional case.
+Before publishing, the evaluation moves from **Evaluation board** to **Ready to publish**. Review the grades there and, if needed, correct them student by student (**Evaluation**, the group's line). The grades of a student of another group are corrected on their own group's line, and there you can correct every module of the student, also the ones of another group that are still open or in the board; only an administrator changes the published or final ones. In this state, and only for the teachers below you, there is also the **Override Internal** column, to set the internal grade by hand in an exceptional case.
 
 When the target state is **Published**:
 

@@ -847,6 +847,48 @@ class TestGradeSubject(TransactionCase):
         view = self.env['ems.grade_evaluation'].with_user(head_user).get_evaluation_view(other_group.id, '1')
         self.assertEqual((view['state'], view['readonly'], view['editable_states']), ('open', False, ['ready']))
 
+    def _repeater_with_module_elsewhere(self):
+        """Student one is tutored by self.group, whose only session is `first_year`; their module of
+        another group is `other` (issue #990). Returns (first_year, other, the student's outcome line in other)."""
+        other_group = self._second_group()
+        self.student1.main_group_id = self.group
+        first_year = self._new_session()
+        first_year.fill_students()
+        subject = self.env['ems.subject'].create({
+            'code': 'TGSUB990', 'acronym': 'TG990', 'name': 'Module of another group', 'study_ids': [(4, self.study.id)]})
+        self.env['ems.outcome'].create({'code': 'TGSUB990_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+        self.env['ems.enrollment'].create({'student_id': self.student1.id, 'group_id': other_group.id, 'subject_id': subject.id})
+        other = self.env['ems.grade_subject'].create({
+            'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
+        other.fill_students()
+        return first_year, other, other.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
+
+    def test_head_of_studies_corrects_every_grade_while_the_evaluation_is_ready(self):
+        """Issue #990: once the student's evaluation is ready to publish, the Head of Studies types
+        any of their grades, also in a module of another group still open or at its board."""
+        hos = self._head_of_studies()
+        first_year, other, line = self._repeater_with_module_elsewhere()
+        subject_line = other.grade_subject_line_ids.filtered(lambda sl: sl.student_id == self.student1)
+        # The student's evaluation is not ready yet: the module of the other group stays closed to them.
+        with self.assertRaises(UserError):
+            line.with_user(hos).write({'score': 5, 'is_scored': True})
+        self.assertFalse(subject_line.with_user(hos).can_correct)
+        first_year.state = 'ready'
+        for state in ('open', 'board'):
+            other.state = state
+            self.assertTrue(subject_line.with_user(hos).can_correct, state)
+            line.with_user(hos).write({'score': 6, 'is_scored': True})
+            self.assertEqual(line.score, 6)
+        # The Head of Studies is not given more than that: published and final stay for administrators.
+        for state in ('published', 'final'):
+            other.state = state
+            self.assertFalse(subject_line.with_user(hos).can_correct, state)
+            with self.assertRaises(UserError):
+                line.with_user(hos).write({'score': 7, 'is_scored': True})
+        # Whoever does not manage evaluations gets nothing from it.
+        other.state = 'open'
+        self.assertFalse(subject_line.with_user(self.secretary_user).can_correct)
+
     def test_only_admin_edits_in_final(self):
         tutor_user, tutor_employee = self._make_teacher('test_tutor_final', 'Tutor Final')
         self.group.tutor_id = tutor_employee

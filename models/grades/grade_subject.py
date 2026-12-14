@@ -209,6 +209,8 @@ class EmsGradeSubject(models.Model):
                     and base.EmsBase.user_acts_as_tutor(self, student.tutor_id)
                     and session._ems_at_board_for(student)):
                 continue
+            if student and session._ems_manager_corrects(student):
+                continue
             if record.state == "final":
                 raise UserError(_("This evaluation session is final; only administrators can edit the grades."))
             if record.state == "ready":
@@ -223,6 +225,24 @@ class EmsGradeSubject(models.Model):
             if record.state == "open":
                 raise UserError(_("While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."))
             raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))
+
+    def _ems_ready_evaluations(self, groups, rounds):
+        """{(group id, round)} among these groups and rounds whose evaluation is ready to publish. One search."""
+        return {(evaluation.group_id.id, evaluation.round) for evaluation in self.env["ems.grade_evaluation"].sudo().search([
+            ("group_id", "in", groups.ids), ("round", "in", list(rounds)), ("state", "=", "ready")])}
+
+    def _ems_manager_corrects(self, student, ready=None):
+        """Issue #990: whoever manages evaluations (Head of Studies, Deputy, administrator) may also type the
+        grades of a student whose own evaluation is ready to publish in a module of a session still open or at
+        its board (a repeater's module with another group); published and final stay for administrators.
+        `ready`: _ems_ready_evaluations() when the caller has it for many students."""
+        self.ensure_one()
+        record = self.sudo()
+        if record.state not in ("open", "board") or not self._ems_user_manages_sessions():
+            return False
+        if ready is None:
+            ready = self._ems_ready_evaluations(student.sudo().tutorship_group_id, [record.round])
+        return (student.sudo().tutorship_group_id.id, record.round) in ready
 
     def _ems_unstarted(self):
         """{(group id, round)} of these sessions whose board session is not started."""

@@ -463,3 +463,7 @@ the real enrollments: 274 sessions, 4,282 subject lines, 23,802 outcome lines; `
 | Publish the round | 379 ms | 48 |
 | Announcement job (870 emails queued, in the background) | 11.8 s | 2,827 |
 | Student portal grades page data | 31 ms | 19 |
+
+## The Head of Studies corrects every grade while the student's evaluation is ready (issue #990)
+
+Besides the sessions in `ready`, whoever manages evaluations (Head of Studies, Deputy, administrator) may write the lines of a session still `open` or at its `board` when the evaluation of the student's tutorship group, in the same round, is `ready` (a repeater's module with another group). `ems.grade_subject._ems_manager_corrects()` is the one condition: `_ems_check_can_edit()` asks it on every write, and `ems.grade_subject_line.can_correct` (non-stored, one search for the batch, none unless the user manages evaluations) offers it to the students' view, which opens the row when its state is editable or `can_correct` is set. The head's `ir.rule` on both line models keeps only published and final out; the exact condition is the Python one. Published and final stay for administrators and accepted claims (#879). Overriding the centre grade (`can_override`) is unchanged: only in `ready`.

@@ -53,6 +53,9 @@ class EmsGradeSubjectLine(models.Model):
     # Read by the tutors' view, whose rows belong to several sessions.
     can_override = fields.Boolean(string="Can override the centre grade", related="grade_subject_id.can_override")
 
+    # Issue #990: read by the tutors' view to open the module of another group to whoever manages evaluations.
+    can_correct = fields.Boolean(string="Can correct the grades", compute="_compute_can_correct")
+
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_subject_id.teacher_id", store=False)
     # Read by the tutors' view (issue #878), which groups the students by the group whose tutor
@@ -252,6 +255,16 @@ class EmsGradeSubjectLine(models.Model):
             # provisional final; the provisional grade is only shown on the internal ("Centre") column.
             subject_line.has_final = (subject_line.computed_is_scored and subject_line.internal_is_complete
                                       and not subject_line.is_not_sat)
+
+    @api.depends_context("uid")
+    @api.depends("grade_subject_id.state", "student_id.tutorship_group_id")
+    def _compute_can_correct(self):
+        # One search for the whole batch, and none unless the user manages evaluations.
+        Subject = self.env["ems.grade_subject"]
+        ready = Subject._ems_ready_evaluations(self.student_id.sudo().tutorship_group_id, set(self.grade_subject_id.mapped("round"))) \
+            if Subject._ems_user_manages_sessions() else set()
+        for subject_line in self:
+            subject_line.can_correct = subject_line.grade_subject_id._ems_manager_corrects(subject_line.student_id, ready)
 
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.

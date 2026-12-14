@@ -20,6 +20,7 @@ Aquesta secció conté els manuals per a **administradors**.
 - [Idioma del centre](centre-language.md) — L'idioma en què EMS escriu pel seu compte i que reben els usuaris nous.
 - [Carpeta de les actes a Drive](minutes-drive.md) — Guardar una còpia del PDF de cada acta en una carpeta d'una unitat compartida.
 - [Compressió dels fitxers pujats](uploaded-files-compression.md) — Els PDF i les imatges es fan més lleugers automàticament després de pujar-los.
+- [Aparença dels correus de l'EMS](email-appearance.md) — Com són els correus que envia l'EMS i on se'n canvien els colors.
 - [Grups de treball](workgroups.md) — Agrupacions lliures d'empleats (equips de projecte, comissions).
 - [Espais i tipus d'espai](facilities.md) — Aules físiques i els seus tipus, usats en sessions/grups/actes/horaris.
 - [Rols de professorat i nivells de permisos](teacher-roles.md) — Com assignar rols (Tutor, cap de departament, cap d'estudis, director...) per concedir nivells de permisos.

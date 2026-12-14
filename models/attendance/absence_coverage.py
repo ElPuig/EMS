@@ -5,6 +5,7 @@ from markupsafe import Markup
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import format_date, format_list, plaintext2html
+from odoo.addons.ems.models.shared.mail_thread import STAFF_MAIL_LAYOUT
 
 from ..shared.schedule_report_mixin import HOUR_EPSILON
 
@@ -292,7 +293,8 @@ class EmsAbsenceCover(models.Model):
         body = Markup("<p>{}</p>{}").format(intro, self.env['ems.base'].build_html_list(details))
         if message:
             body += plaintext2html(message)
-        self.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body)
+        self.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body,
+                                   email_layout_xmlid=STAFF_MAIL_LAYOUT)
 
     def _notify_support(self, released, message=False):
         """Tells the guard and the teacher they support (issue #725) that the guard is sent to the
@@ -371,7 +373,8 @@ class EmsAbsenceCover(models.Model):
                 own = pack.filtered(lambda other, teacher=teacher: other.guard_employee_id == teacher)[:1]
                 details += cover.env['ems.course']._cover_schedule_changes(own.with_env(cover.env) if own else cover)
             body = Markup("<p>{}</p>{}").format(intro, self.env['ems.base'].build_html_list(details))
-            cover.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body)
+            cover.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body,
+                                        email_layout_xmlid=STAFF_MAIL_LAYOUT)
 
     def _board_records(self, absent_employee_id, group_id, guard_employee_id, duty_id=False):
         """The records a board action names: the absent teacher, what of theirs is covered - a

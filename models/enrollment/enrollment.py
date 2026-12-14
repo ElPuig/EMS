@@ -335,6 +335,11 @@ class SaleOrder(models.Model):
             if reviewer_partner_ids:
                 order.message_unsubscribe(partner_ids=reviewer_partner_ids)
 
+    def message_post(self, **kwargs):
+        """A comment exchanged with the student or the family on their enrolment uses EMS's card
+        layout, like one on their own form (res.partner._ems_contact_mail_layout, issue #775)."""
+        return super().message_post(**self.partner_id[:1]._ems_contact_mail_layout(kwargs))
+
     def _thread_to_store(self, store, /, *, fields=None, request_list=None):
         """In the chatter, show each user only their OWN enrollment-comment
         review activity. We create one per secretary (for the systray), but they

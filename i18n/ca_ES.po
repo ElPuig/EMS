@@ -1974,6 +1974,7 @@ msgstr "Quantitat d'adjunts"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_log__kind__attendance
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal_review__kind__attendance
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_attendance
 msgid "Attendance"
 msgstr "Assistència"
 
@@ -7088,6 +7089,7 @@ msgstr "Error de lliurament del missatge"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_ids
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_contacts
 msgid "Messages"
 msgstr "Missatges"
 
@@ -7592,6 +7594,7 @@ msgstr ""
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_communication_list model:ir.ui.menu,name:ems.menu_communications_list model_terms:ir.ui.view,arch_db:ems.view_notice_list
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_notices
 msgid "Notices"
 msgstr "Comunicats"
 
@@ -9128,6 +9131,7 @@ msgstr "Segon pagament"
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal_step__responsible__secretariat
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate__origin__secretariat
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_secretariat
 msgid "Secretariat"
 msgstr "Secretaria"
 
@@ -13607,6 +13611,7 @@ msgstr "Es mostren les plantilles de tots els estudis. Comprova l'estudi i el gr
 
 #. module: ems
 #: model:ir.module.category,name:ems.category_coexistence model:ir.ui.menu,name:ems.menu_coexistence
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_coexistence
 msgid "Coexistence"
 msgstr "Convivència"
 
@@ -17859,6 +17864,7 @@ msgstr "Sol·licitud de convalidació: un alumne demana convalidar alguns mòdul
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model:ir.ui.menu,name:ems.menu_ems_configuration_convalidations
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_convalidations
 msgid "Convalidations"
 msgstr "Convalidacions"
 
@@ -31610,6 +31616,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form_erasmus_history
 #: code:addons/ems/static/src/js/backend/user_menu_erasmus.js:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_breadcrumbs
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_erasmus
 msgid "Erasmus+"
 msgstr "Erasmus+"
 
@@ -33809,6 +33816,7 @@ msgstr "La veu la comissió"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_search
 #: model:ir.model.fields,field_description:ems.field_ems_staff_walkout_report_line__employee_type
 #: model_terms:ir.ui.view,arch_db:ems.view_staff_walkout_report_line_search
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_staff
 msgid "Staff"
 msgstr "Personal"
 
@@ -44921,6 +44929,7 @@ msgstr "Fet el"
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_form
 #: code:addons/ems/models/contacts/ex_officio_withdrawal.py:0
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_withdrawal
 msgid "Ex officio withdrawal"
 msgstr "Baixa d'ofici"
 
@@ -49321,6 +49330,7 @@ msgstr "Obre el meu correu"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_google
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_certificate
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_secretariat
 msgid "School Secretariat"
 msgstr "Secretaria del centre"
 
@@ -52643,6 +52653,14 @@ msgstr "Remitent desconegut"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_minutes
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_coexistence
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_convalidations
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_erasmus
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_secretariat
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_withdrawal
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_staff
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_notices
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_contacts
 msgid "Answering this message writes to whoever sent it."
 msgstr "Si respons a aquest missatge, escriuràs a qui te l'ha enviat."
 
@@ -61691,3 +61709,14 @@ msgstr "Previsualització del document"
 #: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
 msgid "<strong>All day</strong> |"
 msgstr "<strong>Tot el dia</strong> |"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_attendance
+msgid "Answering this message writes to the student's tutor."
+msgstr "Si respons a aquest missatge, escriuràs al tutor o tutora de l'alumne."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_staff
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_contacts
+msgid "Open in EMS"
+msgstr "Obre a l'EMS"

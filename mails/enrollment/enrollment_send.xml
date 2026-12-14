@@ -16,7 +16,7 @@
             <field name="lang">{{ object.partner_id.lang }}</field>
             <field name="email_from">{{ object.company_id.name }} &lt;{{ object.company_id.email }}&gt;</field>
             <field name="auto_delete" eval="True"/>
-            <field name="email_layout_xmlid">mail.mail_notification_light</field>
+            <field name="email_layout_xmlid">ems.mail_layout_secretariat</field>
             <field name="body_html">
                 <![CDATA[
                     <div style="font-family: Arial, sans-serif; font-size: 14px;">

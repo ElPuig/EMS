@@ -493,7 +493,6 @@
         'mails/certificates/certificate.xml',
         'mails/grades/grades_published.xml',
         'mails/grades/grade_claim_answered.xml',
-        'mails/erasmus/layout.xml',
         'mails/erasmus/application.xml',
         'mails/erasmus/call.xml',
         'mails/erasmus/resolution.xml',

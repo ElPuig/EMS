@@ -5,6 +5,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import format_date
+from odoo.addons.ems.models.shared.mail_thread import STAFF_MAIL_LAYOUT
 
 from ..attendance.absence_coverage import BREAK_CHANGES, CHANGE_SIDES, COMMUNICATED_NOTICE_STATES
 
@@ -112,7 +113,8 @@ class EmsNoticeAbsenceChange(models.Model):
                 subject = notice.env._("Notice sent to %(group)s: %(subject)s", **values)
                 intro = notice.env._("As tutor, here is a copy of the notice sent about group %(group)s:", **values)
             body = Markup("<p>{}</p>{}").format(intro, self.message)
-            notice.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body)
+            notice.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body,
+                                         email_layout_xmlid=STAFF_MAIL_LAYOUT)
 
     def _absence_change_text(self, changes, group, day, rectification):
         """(subject, html message) proposed for the timetable changes `changes` of `group` on

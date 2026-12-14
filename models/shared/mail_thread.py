@@ -2,6 +2,12 @@
 
 from odoo import models
 
+# The card layout's family for the notices EMS sends to its staff (issue #775): every
+# message_notify()/_ems_notify() of EMS passes it, so they look like the rest of EMS's emails.
+STAFF_MAIL_LAYOUT = 'ems.mail_layout_staff'
+# ...and for a conversation with a student or a family on their chatter or their enrolment's.
+CONTACTS_MAIL_LAYOUT = 'ems.mail_layout_contacts'
+
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
@@ -16,6 +22,19 @@ class ResPartner(models.Model):
         if self == self.env.ref('base.partner_root') or not self.sudo().user_ids.filtered(lambda user: not user.share):
             return ''
         return self.email_formatted or ''
+
+    def _ems_contact_mail_layout(self, kwargs):
+        """Gives a message written on the chatter of a student or a family (this partner), a
+        comment to them or a note to colleagues, EMS's card layout, unless the caller chose one
+        (e.g. Odoo's own quotation email, a template sent through the composer). Automatic
+        notifications keep theirs. Issue #775."""
+        if kwargs.get('message_type') == 'comment' and not kwargs.get('email_layout_xmlid') \
+                and self[:1].contact_type in ('student', 'family'):
+            kwargs['email_layout_xmlid'] = CONTACTS_MAIL_LAYOUT
+        return kwargs
+
+    def message_post(self, **kwargs):
+        return super().message_post(**self._ems_contact_mail_layout(kwargs))
 
 
 class MailThread(models.AbstractModel):
@@ -49,7 +68,8 @@ class MailThread(models.AbstractModel):
         the absence requests (hr.leave) and the detected absences (ems.absence_pending)."""
         self.ensure_one()
         if partners:
-            self.message_post(body=message, partner_ids=partners.ids, subtype_xmlid='mail.mt_note')
+            self.message_post(body=message, partner_ids=partners.ids, subtype_xmlid='mail.mt_note',
+                              email_layout_xmlid=STAFF_MAIL_LAYOUT)
 
     def _ems_remind_at_workday_start(self, user, compose, today, now, started, reminder_field, interval):
         """Sends `user` a reminder note when `interval` days have passed since the last one

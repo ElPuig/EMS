@@ -27,7 +27,7 @@ class TestPfiOutcomes(TransactionCase):
                 [f"RA{number}" for number in range(1, self.EXPECTED[subject.code] + 1)], subject.code)
 
     def _post_migrate(self):
-        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.55.12', 'post-migrate.py')
+        path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.55.11', 'post-migrate.py')
         spec = importlib.util.spec_from_file_location('ems_post_migrate_18_0_0_55_12', path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

@@ -59,7 +59,7 @@ Al lado de la pantalla (debajo, en una pantalla estrecha) están los **mensajes 
 Al abrir la sesión se muestra una cuadrícula tipo hoja de cálculo:
 
 - **Filas:** un alumno por fila, con foto, nombre y apellidos.
-- **Columnas de RA:** una columna por cada resultado de aprendizaje del módulo, con su acrónimo y su peso (por ejemplo, **RA1-60%**).
+- **Columnas de RA:** una columna por cada resultado de aprendizaje del módulo, con su acrónimo y su peso (por ejemplo, **RA1-60%**). El peso lo da la [programación](planning.md) del módulo. Todos los módulos de un perfil de PFI, también los de formación general, tienen los resultados de aprendizaje de su currículo oficial, de modo que su cuadrícula lista al alumnado como la de cualquier otro.
 - **Columna Empresa:** la nota de prácticas en empresa (parte externa), cuando el módulo la tiene.
 - **Columnas de nota del módulo:** **Centro**, **Final** y **Comentarios** (véase [Las columnas de nota del módulo](#las-columnas-de-nota-del-módulo)).
 

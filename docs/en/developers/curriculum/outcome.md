@@ -103,5 +103,5 @@ No record-level rules exist for this model.
 
 | File | Purpose |
 |------|---------|
-| `data/cat/ems.outcome.csv` | Production catalog: outcomes for the Catalan VET/Baccalaureate curriculum |
+| `data/cat/ems.outcome.csv` | Production catalog: outcomes for the Catalan VET/Baccalaureate curriculum, and for the PFI AG01 profile modules (professional and general, issue #995), with the official wording; the subjects' hours are in `ems.subject.csv` |
 | `data/custom/ccff/ems.outcome.csv` | Centre-specific outcomes |

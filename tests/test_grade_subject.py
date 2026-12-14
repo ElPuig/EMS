@@ -919,22 +919,14 @@ class TestGradeSubject(TransactionCase):
         other.fill_students()
         return first_year, other, other.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
 
-    def test_head_of_studies_corrects_a_module_of_another_group_whatever_its_unpublished_state(self):
-        """Issue #990: the Head of Studies types any grade of a student in a module of another group, from
-        the first states to ready; published and final stay with administrators, and no other role gets in
-        (the permission audit of the issue)."""
+    def test_the_work_placement_exception_and_the_other_roles_give_no_access_to_a_module_of_another_group(self):
+        """Issue #990 (the Head of Studies' own states are covered by
+        test_head_of_studies_corrects_any_grade_not_published): the work placement exception (a context
+        key any RPC can send) gives the Head of Studies nothing in a published module of another group,
+        and no other role writes there (the permission audit of the issue)."""
         hos = self._head_of_studies()
         first_year, other, line = self._repeater_with_module_elsewhere()
         first_year.state = 'ready'
-        for state in ('open', 'board', 'ready'):
-            other.state = state
-            line.with_user(hos).write({'score': 6, 'is_scored': True})
-            self.assertEqual(line.score, 6, state)
-        for state in ('published', 'final'):
-            other.state = state
-            with self.assertRaises(UserError):
-                line.with_user(hos).write({'score': 7, 'is_scored': True})
-        # The work placement exception (a context key any RPC can send) gives the Head of Studies no more than that.
         other.state = 'published'
         subject_line = other.grade_subject_line_ids.filtered(lambda sl: sl.student_id == self.student1)
         with self.assertRaises(UserError):

@@ -87,10 +87,12 @@ Quan ja s'ha fet servir, la casella no surt i el requadre diu per què, grup per
 | Estat | Què vol dir |
 |-------|-------------|
 | **Oberta** | El professorat de cada matèria posa les notes. El tutor només consulta les que no imparteix. |
-| **Junta d'avaluació** | Només el tutor, els seus caps ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)) i l'administració poden modificar les notes. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
+| **Junta d'avaluació** | Les notes les modifiquen el tutor, els seus caps ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)), el cap d'estudis i l'administració. Passar-hi les sessions d'un grup crea l'[acta de la junta d'avaluació](../tutors/board-minute.md) per al seu tutor. |
 | **A punt per publicar** | El professorat i el tutor ja no poden canviar res: ni notes, ni comentaris, ni l'anàlisi, ni el comentari del tutor per a les famílies. El cap d'estudis, la direcció i l'administració poden corregir les notes abans de publicar. L'alumnat encara no les veu. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
 | **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació sense resposta o alguna anàlisi pendent. |
+
+El cap d'estudis, el cap d'estudis adjunt i la direcció poden corregir qualsevol nota que encara no s'hagi publicat: **Oberta**, **Junta d'avaluació** o **A punt per publicar**, també la d'un mòdul que l'alumne cursa amb un altre grup.
 
 Una avaluació avança **d'un en un**, endavant o enrere, i sempre **per a tot el grup alhora**. El grup només pot crear l'avaluació següent quan l'anterior està **Finalitzada**.
 
@@ -126,7 +128,7 @@ Les anàlisis de les avaluacions passades es conserven en acabar el curs i es co
 
 ## Publicar les notes
 
-Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes alumne per alumne (**Avaluació**, línia del grup). Les notes d'un alumne d'un altre grup es corregeixen a la línia del seu grup, i allà pots corregir tots els mòduls de l'alumne, també els d'un altre grup que encara són oberts o a la junta; només l'administració canvia els publicats o finals. En aquest estat, i només per als professors que depenen de tu, hi ha també la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
+Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per publicar**. Allà repasses les notes i, si cal, les corregeixes alumne per alumne (**Avaluació**, línia del grup). Les notes d'un alumne d'un altre grup es corregeixen a la línia del seu grup. Fins que no es publica, i només per als professors que depenen de tu, hi ha també la columna **Sobreescriure centre**, per fixar a mà la nota del centre en un cas excepcional.
 
 Quan l'estat destí és **Publicada**:
 
@@ -154,7 +156,7 @@ A **Gestió d'avaluacions → Ajustos de la junta d'avaluació** hi ha el percen
 
 [← Tornar a l'índex del cap d'estudis](index.md)
 
-**Pèrdua del dret a l'avaluació contínua (PDAC):** el professorat la posa escrivint **P** i la pot corregir a la mateixa avaluació. Quan ve arrossegada d'una avaluació anterior, amb l'avaluació **A punt per publicar**, la podeu treure escrivint la nota correcta a la casella.
+**Pèrdua del dret a l'avaluació contínua (PDAC):** el professorat la posa escrivint **P** i la pot corregir a la mateixa avaluació. Quan ve arrossegada d'una avaluació anterior, mentre l'avaluació no s'hagi publicat, la podeu treure escrivint la nota correcta a la casella.
 
 ## La convocatòria de cada junta
 

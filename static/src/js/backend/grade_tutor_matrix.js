@@ -200,12 +200,6 @@ export class GradeTutorMatrix extends Component {
         return !!this.props.readonly;
     }
 
-    // Whether this user can type in a subject row: its state is one they edit, or they manage evaluations
-    // and the student's own one is ready to publish (issue #990).
-    _rowEditable(subjectLine) {
-        return this.props.editableStates.includes(subjectLine.evaluation_state) || subjectLine.can_correct;
-    }
-
     // `silent`: the reload after saving, which must not move the user (no spinner, same cell).
     async _load({ silent = false } = {}) {
         if (!silent) {
@@ -216,7 +210,7 @@ export class GradeTutorMatrix extends Component {
             "subject_id", "subject_name", "student_id", "student_firstname", "student_lastname",
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
             "internal_is_complete", "internal_is_provisional", "external_score", "external_is_scored", "computed_score",
-            "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override", "can_correct",
+            "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
             "is_not_sat",
         ];
         const [subjectLines, boardInfo] = await Promise.all([
@@ -369,9 +363,9 @@ export class GradeTutorMatrix extends Component {
                 outcomes,
                 canOverride: sl.can_override,
                 // A module further on than this evaluation (taken with another group) is only read.
-                readOnly: this.readOnly || !this._rowEditable(sl),
+                readOnly: this.readOnly || !this.props.editableStates.includes(sl.evaluation_state),
                 sessionId: sl.grade_subject_id[0],
-                provisional: this.readOnly || !this._rowEditable(sl)
+                provisional: this.readOnly || !this.props.editableStates.includes(sl.evaluation_state)
                     ? null : provisionalMenu(sl.grade_subject_id[0]),
                 // Model-computed values (shown greyed while there are pending edits).
                 model: {

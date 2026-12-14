@@ -68,3 +68,22 @@ class TestGradeEvaluationTour(HttpCase):
         create_role_user(self, 'coexistence', 'tour_coexistence_grade_evaluation', name='Grade Evaluation Tour Coexistence')
         self.sessions.write({'state': 'board'})
         self.start_tour("/odoo", "ems_grade_evaluation_board_support_reader", login="tour_coexistence_grade_evaluation")
+
+    def test_head_of_studies_corrects_a_module_of_another_group_tour(self):
+        """Issue #977: the board of the student's group is ready to publish and one of their modules,
+        taken with another group, is still in its board: it is graded from here."""
+        create_role_user(self, 'head_of_studies', 'tour_hos_grade_evaluation', name='Grade Evaluation Tour HoS')
+        student = self.sessions.grade_subject_line_ids.student_id
+        group = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})
+        subject = self.env['ems.subject'].create({
+            'code': 'TGEV004', 'acronym': 'TGE4', 'name': 'Delta Subject', 'study_ids': [(4, self.study.id)]})
+        self.env['ems.outcome'].create({'code': 'TGEV004_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+        self.env['ems.enrollment'].create({'student_id': student.id, 'group_id': group.id, 'subject_id': subject.id})
+        elsewhere = self.env['ems.grade_subject'].create({
+            'group_id': group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher.id})
+        elsewhere.fill_students()
+        self.sessions.write({'state': 'ready'})
+        elsewhere.write({'state': 'board'})
+        self.start_tour("/odoo", "ems_grade_evaluation_head_of_studies_elsewhere", login="tour_hos_grade_evaluation")
+        self.assertEqual(elsewhere.grade_outcome_line_ids.mapped('score'), [8])

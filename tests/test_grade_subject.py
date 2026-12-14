@@ -843,9 +843,15 @@ class TestGradeSubject(TransactionCase):
         self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id,
         }).fill_students()
-        first_year.state = 'ready'
-        view = self.env['ems.grade_evaluation'].with_user(head_user).get_evaluation_view(other_group.id, '1')
-        self.assertEqual((view['state'], view['readonly'], view['editable_states']), ('open', False, ['ready']))
+        line = first_year.grade_outcome_line_ids.filtered(lambda item: item.student_id == self.student2)[0]
+        # Issue: the module of the other group is graded from here whatever its state until published.
+        for state, score in (('open', 5), ('board', 6), ('ready', 7)):
+            first_year.state = state
+            view = self.env['ems.grade_evaluation'].with_user(head_user).get_evaluation_view(other_group.id, '1')
+            self.assertEqual((view['state'], view['readonly'], view['students_readonly'], view['editable_states']),
+                             ('open', False, False, ['open', 'board', 'ready']))
+            line.with_user(head_user).write({'score': score, 'is_scored': True})
+            self.assertEqual(line.score, score)
 
     def _repeater_with_module_elsewhere(self):
         """Student one is tutored by self.group, whose only session is `first_year`; their module of
@@ -863,36 +869,26 @@ class TestGradeSubject(TransactionCase):
         other.fill_students()
         return first_year, other, other.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)
 
-    def test_head_of_studies_corrects_every_grade_while_the_evaluation_is_ready(self):
-        """Issue #990: once the student's evaluation is ready to publish, the Head of Studies types
-        any of their grades, also in a module of another group still open or at its board."""
+    def test_head_of_studies_corrects_a_module_of_another_group_whatever_its_unpublished_state(self):
+        """Issue #990: the Head of Studies types any grade of a student in a module of another group, from
+        the first states to ready; published and final stay with administrators, and no other role gets in
+        (the permission audit of the issue)."""
         hos = self._head_of_studies()
         first_year, other, line = self._repeater_with_module_elsewhere()
-        subject_line = other.grade_subject_line_ids.filtered(lambda sl: sl.student_id == self.student1)
-        # The student's evaluation is not ready yet: the module of the other group stays closed to them.
-        with self.assertRaises(UserError):
-            line.with_user(hos).write({'score': 5, 'is_scored': True})
-        self.assertFalse(subject_line.with_user(hos).can_correct)
         first_year.state = 'ready'
-        for state in ('open', 'board'):
+        for state in ('open', 'board', 'ready'):
             other.state = state
-            self.assertTrue(subject_line.with_user(hos).can_correct, state)
             line.with_user(hos).write({'score': 6, 'is_scored': True})
-            self.assertEqual(line.score, 6)
-        # The Head of Studies is not given more than that: published and final stay for administrators.
+            self.assertEqual(line.score, 6, state)
         for state in ('published', 'final'):
             other.state = state
-            self.assertFalse(subject_line.with_user(hos).can_correct, state)
             with self.assertRaises(UserError):
                 line.with_user(hos).write({'score': 7, 'is_scored': True})
         # The work placement exception (a context key any RPC can send) gives the Head of Studies no more than that.
-        other.state = 'open'
-        first_year.state = 'open'
+        other.state = 'published'
+        subject_line = other.grade_subject_line_ids.filtered(lambda sl: sl.student_id == self.student1)
         with self.assertRaises(UserError):
             subject_line.with_user(hos).with_context(ems_em_grading=True).write({'external_score': 5, 'external_is_scored': True})
-        first_year.state = 'ready'
-        subject_line.with_user(hos).with_context(ems_em_grading=True).write({'external_score': 5, 'external_is_scored': True})
-        # Whoever does not manage evaluations gets nothing from it (the permission audit of the issue).
         other.state = 'open'
         for role in ('teacher', 'tutor', 'department_chief', 'secretary', 'orientation', 'coexistence', 'tac', 'quality', 'erasmus'):
             user = create_role_user(self, role, f'test_grade990_{role}')
@@ -1267,7 +1263,7 @@ class TestGradeSubject(TransactionCase):
         line.with_user(self.teacher_user).write({'score': 7, 'is_scored': True, 'is_pdac': False})
         self.assertEqual((line.score, line.is_pdac), (7, False))
 
-    def test_pdac_carried_over_is_only_removed_by_the_head_of_studies_while_ready(self):
+    def test_pdac_carried_over_is_only_removed_by_the_head_of_studies(self):
         create_head_of_studies_branch(self, 'TGS934', self.teacher_employee)
         first, first_line = self._pdac_session()
         first.state = 'final'
@@ -1281,9 +1277,6 @@ class TestGradeSubject(TransactionCase):
         for vals in removals:
             with self.assertRaises(UserError):
                 line.with_user(self.teacher_user).write(vals)
-        with self.assertRaises(UserError):
-            line.with_user(self.head_of_studies).write(removals[0])
-        session.write(dict(CLAIMS, state='ready'))
         line.with_user(self.head_of_studies).write(removals[0])
         self.assertEqual((line.score, line.is_pdac), (7, False))
 
@@ -1934,11 +1927,16 @@ class TestGradeSubject(TransactionCase):
                 {str(line.id): {'score': score, 'is_scored': True}}, {str(subject_line.id): {'notes': 'Checked'}})
             self.assertEqual((line.score, subject_line.notes), (score, 'Checked'))
 
-    def test_head_of_studies_only_corrects_grades_while_ready(self):
+    def test_head_of_studies_corrects_any_grade_not_published(self):
         session, _tutor_user = self._ready_session()
         line = session.grade_outcome_line_ids[0]
         hos = self._head_of_studies()
-        for state in ('open', 'board', 'published', 'final'):
+        for state, score in (('open', 5), ('board', 6), ('ready', 7)):
+            session.state = state
+            self.assertTrue(session.with_user(hos).can_edit, state)
+            line.with_user(hos).write({'score': score, 'is_scored': True})
+            self.assertEqual(line.score, score)
+        for state in ('published', 'final'):
             session.state = state
             self.assertFalse(session.with_user(hos).can_edit)
             with self.assertRaises(Exception):
@@ -1950,17 +1948,21 @@ class TestGradeSubject(TransactionCase):
 
     def test_only_the_head_of_studies_of_the_branch_overrides_the_centre_grade(self):
         """Issue #928: neither teachers nor tutors, and a Head of Studies only over their own branch
-        and while ready to publish; the administrator always."""
+        and until the grades are published; the administrator always."""
         create_head_of_studies_branch(self, 'TGS928', self.teacher_employee)
         own_head, other_head = self.head_of_studies, self.other_head_of_studies
         session = self._new_session()
         session.fill_students()
         line = session.grade_subject_line_ids[0]
         vals = {'is_overridden': True, 'internal_score': 9}
-        for user in (self.teacher_user, own_head):
-            self.assertFalse(session.with_user(user).can_override)
-            with self.assertRaises(UserError):
-                line.with_user(user).write(vals)
+        self.assertTrue(session.with_user(own_head).can_override)
+        self.assertFalse(session.with_user(self.teacher_user).can_override)
+        with self.assertRaises(UserError):
+            line.with_user(self.teacher_user).write(vals)
+        session.state = 'published'
+        self.assertFalse(session.with_user(own_head).can_override)
+        with self.assertRaises(UserError):
+            line.with_user(own_head).write(vals)
         session.state = 'ready'
         self.assertFalse(session.with_user(other_head).can_override)
         with self.assertRaises(UserError):

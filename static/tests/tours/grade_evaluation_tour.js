@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { editGradeMatrixCell } from "./grade_matrix_helpers";
 
 // Issue #958: one line per evaluation for a teacher, and what opens inside depends on its state.
 registry.category("web_tour.tours").add("ems_grade_evaluation_open_subjects", {
@@ -135,5 +136,17 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_board_support_read
         { trigger: ".o_grade_evaluation_group .o_form_renderer.o_form_readonly", content: "The minute, read only" },
         { trigger: ".o_grade_evaluation_minute", content: "Open the minute", run: "click" },
         { trigger: ".o_form_view .o_form_renderer.o_form_readonly", content: "Also read only on its own page" },
+    ],
+});
+
+// Issue #977: the Head of Studies grades, from the student's own group, a module taken with another one.
+registry.category("web_tour.tours").add("ems_grade_evaluation_head_of_studies_elsewhere", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        { trigger: ".o_data_row:contains('TGEV1A') td[name='group_id']", content: "The student's own group", run: "click" },
+        { trigger: ".o_grade_tutor tbody tr:contains('Delta Subject'):not(:has(.fa-lock))", content: "The other group's module is not locked" },
+        editGradeMatrixCell(".o_grade_tutor tbody tr:contains('Delta Subject') td.o_grade_matrix_cell", "8"),
+        { trigger: ".o_grade_autosave[data-state='saved']", content: "Saved" },
     ],
 });

@@ -53,9 +53,6 @@ class EmsGradeSubjectLine(models.Model):
     # Read by the tutors' view, whose rows belong to several sessions.
     can_override = fields.Boolean(string="Can override the centre grade", related="grade_subject_id.can_override")
 
-    # Issue #990: read by the tutors' view to open the module of another group to whoever manages evaluations.
-    can_correct = fields.Boolean(string="Can correct the grades", compute="_compute_can_correct")
-
     # Used only for access-rule filtering.
     teacher_id = fields.Many2one(string="Teacher", related="grade_subject_id.teacher_id", store=False)
     # Read by the tutors' view (issue #878), which groups the students by the group whose tutor
@@ -256,18 +253,9 @@ class EmsGradeSubjectLine(models.Model):
             subject_line.has_final = (subject_line.computed_is_scored and subject_line.internal_is_complete
                                       and not subject_line.is_not_sat)
 
-    @api.depends_context("uid")
-    @api.depends("grade_subject_id.state", "student_id.tutorship_group_id")
-    def _compute_can_correct(self):
-        # One search for the whole batch, and none unless the user manages evaluations.
-        Subject = self.env["ems.grade_subject"]
-        ready = Subject._ems_ready_evaluations(self.student_id.sudo().tutorship_group_id, set(self.grade_subject_id.mapped("round"))) \
-            if Subject._ems_user_manages_sessions() else set()
-        for subject_line in self:
-            subject_line.can_correct = subject_line.grade_subject_id._ems_manager_corrects(subject_line.student_id, ready)
-
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.
+        # The Head of Studies: any grade not published.
         # Exception — the work placement (EM) grade: it arrives when each student finishes the
         # internship, i.e. AFTER the rounds are closed, so the state guard would block the normal
         # case. The EM grading wizard (which does its own ownership check: tutor of the group,
@@ -278,11 +266,6 @@ class EmsGradeSubjectLine(models.Model):
             sessions = self.grade_subject_id
             if not sessions._ems_user_manages_sessions() and any(session.state == 'ready' for session in sessions):
                 raise sessions._ems_ready_error()
-            # Issue #990: the Head of Studies' record rule now reaches the open and board sessions, where this
-            # exception (for rounds already closed) gives no right: ask the usual one, the same as any grade.
-            if not self.env.su:
-                for subject_line in self.filtered(lambda line: line.grade_subject_id.state in ('open', 'board')):
-                    subject_line.grade_subject_id._ems_check_can_edit(subject_line.student_id)
             return super().write(vals)
         # Same for a convalidation: resolved by the Head of Studies whenever the Department answers,
         # whatever state the evaluation is in. Only the convalidation flag is let through.
@@ -298,7 +281,7 @@ class EmsGradeSubjectLine(models.Model):
         # accepted claim in sudo.
         if {"is_overridden", "internal_score"} & set(vals) and not self.env.su \
                 and not all(self.grade_subject_id.mapped("can_override")):
-            raise UserError(_("Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."))
+            raise UserError(_("Only the Head of Studies above this teacher (until the evaluation is published) or an administrator can override the centre grade."))
         return super().write(vals)
 
     @api.constrains("internal_score", "external_score", "final_score")

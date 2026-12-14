@@ -288,6 +288,8 @@ The session form lists its students through `grade_outcome_line_ids` (one row pe
 
 `migrations/18.0.0.55.12/post-migrate.py` (`fill_sessions_without_outcome_lines`) rebuilds with `fill_students()` the sessions of those subjects that hold subject lines but no outcome line, unless a teacher already left something in them (`is_overridden`, `internal_is_scored`, `has_final` or `notes`). A clean install needs nothing: the sessions are created after the catalog. Subjects of other studies with no outcomes at all (ESO, BTX, some optional modules) are still empty by design of the catalog: loading them is a separate curriculum task.
 
+A planning created after the sessions, or moved to another study, subject or course, reaches them too (issue #995): the session's `planning_id` is computed from its group's study and its subject only, which nothing recomputes when a planning appears, so `ems.planning.create()`/`write()` call `_ems_link_grade_sessions()`, which marks `planning_id` of the matching sessions that are not published or finalised for recompute (and the dependent weights with it). Published and finalised sessions keep what they were published with.
+
 ### Ready to publish (issue #921)
 
 `ready` sits between the board and the publication: teachers and tutors change nothing, and the Head of Studies corrects what is left.

@@ -73,6 +73,21 @@ class TestAspSchedule(AspScheduleCommon):
         self.assertEqual(self.asp.resource_calendar_id, self.calendar)
         self.assertFalse(self.calendar.has_summer_blocks)
 
+    def test_an_own_calendar_not_flagged_as_staff_takes_summer_hours(self):
+        # A staff member whose own calendar predates the flag (it was made while they were a
+        # teacher, or by another path) must still be able to save summer hours (#993).
+        asp = self.env['hr.employee'].create({'name': 'Test ASP Unflagged Calendar', 'employee_type': 'asp'})
+        own = self.env['resource.calendar'].create({
+            'name': 'Unflagged own calendar', 'employee_id': asp.id, 'attendance_ids': []})
+        asp.resource_calendar_id = own
+        self.assertFalse(own.is_asp_schedule)
+
+        asp.ems_apply_asp_schedule(self._week('winter', 8.0, 15.0) + self._week('summer', 8.0, 14.0))
+
+        self.assertEqual(asp.resource_calendar_id, own)
+        self.assertTrue(own.is_asp_schedule)
+        self.assertTrue(own.has_summer_blocks)
+
     def test_winter_hours_outside_a_summer_period(self):
         self.assertEqual(self._hours(self.asp, WINTER_MONDAY), [(8.0, 15.0)])
 

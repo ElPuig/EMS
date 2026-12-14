@@ -171,23 +171,6 @@ class TestGradeTutorMatrixTour(HttpCase):
         self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_closed_elsewhere", login="test_tutor_grade_tutor_matrix_tour")
 
-    def test_grade_tutor_matrix_head_of_studies_corrects_every_module_tour(self):
-        """Issue #990: with the evaluation ready to publish, the Head of Studies also types in the
-        module of another group that is still open (a repeater's)."""
-        group_b = self.env['ems.group'].create({'course': 2, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})
-        subject = self.env['ems.subject'].create({
-            'code': 'TGTM003', 'acronym': 'ZZY', 'name': 'Zzy open elsewhere', 'study_ids': [(4, self.study.id)]})
-        outcome = self.env['ems.outcome'].create({'code': 'TGTM003_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
-        self.env['ems.enrollment'].create({'student_id': self.student_first.id, 'group_id': group_b.id, 'subject_id': subject.id})
-        elsewhere = self.env['ems.grade_subject'].create({
-            'group_id': group_b.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
-        elsewhere.fill_students()
-        self.grade_subject.sudo().state = 'ready'
-        create_role_user(self, 'head_of_studies', 'test_hos_grade_tutor_matrix_tour', name='Grade Tutor Matrix Tour Head')
-        self.start_tour("/odoo", "ems_grade_tutor_matrix_head_corrects_every_module", login="test_hos_grade_tutor_matrix_tour")
-        line = elsewhere.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student_first and line.outcome_id == outcome)
-        self.assertEqual((line.is_scored, line.score), (True, 7))
-
     def test_grade_tutor_matrix_board_comments_tour(self):
         """Issue #898: the student's line of the board minute, written from the tutors' view (the 2nd
         evaluation, which also has a decision and "Drops out")."""

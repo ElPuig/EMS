@@ -22,8 +22,10 @@
                             <field name="action" widget="ems_selection_allowed" options="{'allowed_field': 'allowed_actions'}"/>
                             <field name="allowed_actions" column_invisible="1"/>
                             <!-- Issue #976. -->
-                            <field name="start_datetime" required="action != 'skip'" readonly="action == 'skip'"/>
-                            <field name="space_id" options="{'no_create': True}" readonly="action == 'skip'"/>
+                            <!-- Issue #989: a reinforcement group has no board. -->
+                            <field name="is_reinforcement" column_invisible="1"/>
+                            <field name="start_datetime" required="action != 'skip' and not is_reinforcement" readonly="action == 'skip' or is_reinforcement"/>
+                            <field name="space_id" options="{'no_create': True}" readonly="action == 'skip' or is_reinforcement"/>
                         </list>
                     </field>
                     <div class="alert alert-warning" role="alert" invisible="not blocked_warning">

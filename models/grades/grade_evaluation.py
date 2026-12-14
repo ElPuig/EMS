@@ -107,7 +107,10 @@ class EmsGradeEvaluation(models.Model):
         group = self.env["ems.group"].browse(group_id)
         # The students' view is the group's own students (the ones it tutors, whose board it is),
         # with every subject they take, in whichever group it is (issues #878, #958).
-        lines_domain = [("tutorship_group_id", "=", group_id), ("round", "=", grade_round)]
+        # A reinforcement group has no students to tutor: its own sessions' lines (issue #989).
+        reinforcement = group.group_type == "reinforcement"
+        lines_domain = ([("grade_subject_id.group_id", "=", group_id)] if reinforcement
+                        else [("tutorship_group_id", "=", group_id)]) + [("round", "=", grade_round)]
         Line = self.env["ems.grade_subject_line"]
         states = subjects.mapped("state") or Line.search(lines_domain).mapped("evaluation_state")
         if not states:
@@ -134,7 +137,7 @@ class EmsGradeEvaluation(models.Model):
             "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
             "round_label": dict(self._fields["round"]._description_selection(self.env))[grade_round],
             "progress": [{"state": step, "label": label} for step, label in self._fields["state"]._description_selection(self.env)],
-            "mode": "subjects" if listed and state == "open" else "students",
+            "mode": "subjects" if listed and (state == "open" or reinforcement) else "students",
             "tabs": bool(listed) and state == "open" and is_tutor,
             # "readonly" is about the whole screen: the subjects' forms and the students' view.
             "readonly": students_readonly and not any(subjects.mapped("can_edit")),

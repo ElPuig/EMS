@@ -321,7 +321,9 @@ be many individual session creates/state writes. Both inherit **`ems.grade_scope
 | group | the chosen groups (main groups only) | `group_id` |
 
 By group (issue #916) is what lets the evaluations be opened in batches, on different days, mixing
-levels and studies. Reinforcement groups are not offered: they have no study.
+levels and studies. Reinforcement groups are not offered as a choice: they have no study.
+
+**Reinforcement groups (issue #989)** follow the main groups of the scope: `_target_groups()` adds those listing them in `parent_group_ids`, and `_session_scope_domain()` matches their sessions through `group_id.parent_group_ids` (by study, through its studies), so "Modify evaluation" moves them together with the main group. Each has its own line and evaluation, but no board: the line needs no date (`is_reinforcement`), and `_ems_create_board_minutes()` and `_ems_boards_to_schedule()` skip them. Their sessions are planned with the study of their main groups (`_compute_planning_id`). Their teachers grade while the evaluation is open; from the board on the students' lines show in the main group's students view (`tutorship_group_id`) and its tutor edits them (`_ems_check_can_edit`). The evaluation screen of the reinforcement group stays on its own sessions (`get_evaluation_view`: `lines_domain` through `grade_subject_id.group_id`, mode `subjects` in every state).
 
 **Nothing is created before the proposal is seen** (issue #916): choosing the scope fills one
 `ems.grade_evaluation_wizard.line` per group with something to grade, in the same window. Each line

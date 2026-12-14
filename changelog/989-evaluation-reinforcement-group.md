@@ -1,0 +1,5 @@
+# Fixes
+
+## Evaluation: the subject of a reinforcement group now appears in the student's main group:
+
+Creating an evaluation now also creates the sessions of the reinforcement groups of the selected main groups, so the subject a student takes in a reinforcement group is graded by its teachers while the evaluation is open and shows with the student's other subjects in their main group from the board on. A reinforcement group has no board of its own and needs no date or room.

@@ -25,24 +25,30 @@ class EmsGradeScopeMixin(models.AbstractModel):
         return self.study_ids
 
     def _target_groups(self):
+        """The main groups of the scope and the reinforcement groups of those (issue #989): they are
+        evaluated together, each with its own evaluation."""
         self.ensure_one()
         if self.mode == "group":
-            return self.group_ids
-        return self.env["ems.group"].search([("study_id", "in", self._target_studies().ids)])
+            main = self.group_ids
+        else:
+            main = self.env["ems.group"].search([("study_id", "in", self._target_studies().ids)])
+        return main | self.env["ems.group"].search([("parent_group_ids", "in", main.ids), ("group_type", "=", "reinforcement")])
 
     def _session_scope_domain(self):
         """Domain of the sessions in scope, empty while nothing is chosen. By level or study it goes
         through the session's study, so the sessions of an archived group are not left out."""
         self.ensure_one()
         if self.mode == "group":
-            return [("group_id", "in", self.group_ids.ids)] if self.group_ids else []
+            return ["|", ("group_id", "in", self.group_ids.ids), ("group_id.parent_group_ids", "in", self.group_ids.ids)] if self.group_ids else []
         studies = self._target_studies()
-        return [("group_id.study_id", "in", studies.ids)] if studies else []
+        return ["|", ("group_id.study_id", "in", studies.ids), ("group_id.parent_group_ids.study_id", "in", studies.ids)] if studies else []
 
     def _ems_check_board_dates(self, group_ids, lines):
         """Every group among these needs its line dated: the screen's required column does not see a row
-        left untouched, nor one removed by a call from outside it. The server's own code (su) is exempt."""
-        if not self.env.su and set(group_ids) - {line.group_id.id for line in lines if line.start_datetime}:
+        left untouched, nor one removed by a call from outside it. The server's own code (su) is exempt,
+        and so is a reinforcement group, which has no board (issue #989)."""
+        needed = set(self.env["ems.group"].browse(group_ids).filtered(lambda group: group.group_type != "reinforcement").ids)
+        if not self.env.su and needed - {line.group_id.id for line in lines if line.start_datetime}:
             raise UserError(_("Set the date and time of each group's evaluation board."))
 
     def _ems_notify_and_reload(self, message, kind="success"):
@@ -96,8 +102,15 @@ class EmsGradeBoardLineMixin(models.AbstractModel):
     _description = "Grade wizard line: when and where a group's evaluation board is held."
 
     group_id = fields.Many2one(string="Group", comodel_name="ems.group", required=True, ondelete="cascade")
+    is_reinforcement = fields.Boolean(string="Reinforcement group", compute="_compute_is_reinforcement",
+                                      help="A reinforcement group has no evaluation board: its students' grades go to the board of their main group.")
     start_datetime = fields.Datetime(string="Date and time")
     space_id = fields.Many2one(string="Room", comodel_name="ems.space", domain="[('reservable', '=', True)]")
+
+    @api.depends("group_id.group_type")
+    def _compute_is_reinforcement(self):
+        for line in self:
+            line.is_reinforcement = line.group_id.group_type == "reinforcement"
 
     def _ems_typed_boards(self):
         """{group id: (start, room)} of the lines with something typed, kept while the list is rebuilt."""
@@ -318,6 +331,8 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
         else:
             sessions = self._sessions_to_move().filtered(
                 lambda session: session.state == "open" and self.target_state == "board")
+        # A reinforcement group has no board (issue #989).
+        sessions = sessions.filtered(lambda session: session.group_id.group_type != "reinforcement")
         minutes = {minute.group_id.id: minute for minute in sessions._ems_board_minutes()}
         none = self.env["ems.minute"].sudo()
         boards = {}

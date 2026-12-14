@@ -61378,3 +61378,17 @@ msgstr "Només es pot aprovar una acta que està per aprovar."
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "While the board is open the minute is sent by finishing its session."
 msgstr "Mentre la junta està oberta, l'acta s'envia en finalitzar la sessió."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__is_reinforcement
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__is_reinforcement
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
+msgid "Reinforcement group"
+msgstr "Grup de reforç"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_board_line_mixin__is_reinforcement
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard_meeting__is_reinforcement
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
+msgid "A reinforcement group has no evaluation board: its students' grades go to the board of their main group."
+msgstr "Un grup de reforç no té junta d'avaluació: les notes dels seus alumnes van a la junta del seu grup principal."

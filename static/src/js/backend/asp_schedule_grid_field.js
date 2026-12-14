@@ -58,6 +58,13 @@ export class AspScheduleGridField extends ScheduleGridField {
         return this.savedEntries.filter((entry) => entry.data.schedule_season === this.season.value);
     }
 
+    // Every block of a staff schedule is a working day, typed or not (issue #992): the teachers'
+    // grid hides a block with no type and no subject as an empty slot, which hid a whole week whose
+    // hours the summary above it still counted.
+    entryIsBlank() {
+        return false;
+    }
+
     // The profile of somebody who can't edit it: they may not be allowed to read the record the
     // PDF is printed from.
     get canPrint() {

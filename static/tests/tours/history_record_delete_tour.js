@@ -95,7 +95,7 @@ registry.category("web_tour.tours").add("ems_previous_curriculum_delete", {
         ...clickAction("action_open_delete_wizard", "Delete the record"),
         ...confirmDeletion("History Delete Tour Curriculum"),
         {
-            trigger: ".o_list_view:has(.o_data_row):not(:has(.o_data_cell:contains('History Delete Tour Curriculum')))",
+            trigger: ".o_list_view:not(:has(.o_data_cell:contains('History Delete Tour Curriculum')))",
             content: "Back on the list, without the deleted record",
         },
     ],

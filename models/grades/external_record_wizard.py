@@ -10,6 +10,7 @@ from odoo.exceptions import UserError
 
 from ..shared import base
 from .academic_record_pdf import AcademicRecordPdfError, parse_academic_record
+from .year_record import DOCUMENT_TYPES
 
 # A course the student took at another centre - typically the first year of a study whose second
 # year they come here to take - typed in from that centre's academic certificate (issue #585).
@@ -27,6 +28,12 @@ from .academic_record_pdf import AcademicRecordPdfError, parse_academic_record
 # other centre weighed its RAs differently (issue #503), and a module whose work placement grade
 # is still missing is left with its final pending, which is what makes the EM grading wizard
 # offer it to the student's current tutor.
+#
+# A third way, without modules (issue #983): studies of any level and any year (e.g. foreign studies
+# homologated to ESO) kept with the document that gives them legal validity, for consultation only.
+# Its course is typed as the year of the accredited qualification (2022 is 2021-2022) and created when EMS
+# does not have it yet: ems.course stores the two years as numbers and names itself from them, so the
+# same year can never be written twice.
 
 _PLAN_OUTCOME_NUMBER_RE = re.compile(r"_(\d{2})RA$")
 
@@ -37,18 +44,27 @@ class EmsExternalRecordWizard(models.TransientModel):
 
     student_id = fields.Many2one(string="Student", comodel_name='res.partner', required=True,
                                  ondelete='cascade')
+    record_kind = fields.Selection(string="Record type", required=True, default='modules', selection=[
+        ('modules', "With modules and grades by learning outcome"),
+        ('document', "Without modules (document only)"),
+        # One entry for every previous record (issue #983): this one goes on to the previous
+        # curriculum import (issue #672), a model of its own.
+        ('previous_curriculum', "Previous curriculum"),
+    ])
     course_id = fields.Many2one(string="Course", comodel_name='ems.course', ondelete='cascade')
     # Courses already over (the record is a course taken elsewhere) for which the student has no
     # record yet: what course_id may pick from.
     available_course_ids = fields.Many2many(string="Available courses", comodel_name='ems.course',
                                             compute='_compute_available_course_ids')
-    study_id = fields.Many2one(string="Study", comodel_name='ems.study', required=True,
-                               ondelete='cascade')
+    # Required in the view and checked in action_create(): a previous curriculum goes on to its own
+    # import without one.
+    study_id = fields.Many2one(string="Study", comodel_name='ems.study', ondelete='cascade')
     # Studies with a teaching plan of learning outcomes for that course: the certificate's grades
     # are typed per RA, so a study without one (ESO and BTX today) has nothing to type them into.
     available_study_ids = fields.Many2many(string="Available studies", comodel_name='ems.study',
                                            compute='_compute_available_study_ids')
-    origin_centre_name = fields.Char(string="Origin centre", required=True)
+    # Required with modules (see the view); without them, the centre or the country is enough.
+    origin_centre_name = fields.Char(string="Origin centre")
     origin_centre_code = fields.Char(string="Origin centre code")
     certificate_file = fields.Binary(string="Academic certificate")
     certificate_filename = fields.Char(string="Certificate file name")
@@ -59,28 +75,55 @@ class EmsExternalRecordWizard(models.TransientModel):
     line_ids = fields.One2many(string="Certificate grades", comodel_name='ems.external_record_wizard.line',
                                inverse_name='wizard_id')
     notes = fields.Text(string="Notes")
+    # A record without modules (issue #983).
+    accredited_year = fields.Integer(
+        string="Year of the accredited qualification",
+        help="The year the studies the document accredits ended: 2022 is the 2021-2022 course.")
+    document_course_name = fields.Char(string="Course name", compute='_compute_document_course_name')
+    document_type = fields.Selection(string="Document type", selection=DOCUMENT_TYPES)
+    document_studies_name = fields.Char(string="Studies on the document")
+    origin_country_id = fields.Many2one(string="Origin country", comodel_name='res.country')
+    title_obtained = fields.Boolean(string="Title obtained")
+    title_date = fields.Date(string="Title date")
+    average_grade = fields.Float(string="Average grade", digits=(4, 2))
 
     @api.depends('student_id')
     def _compute_available_course_ids(self):
-        current_course = self.env.company.current_course_id
         for wizard in self:
-            taken = self.env['ems.student.year_record'].sudo().search(
-                [('student_id', '=', wizard.student_id.id)]).course_id
-            domain = [('id', 'not in', taken.ids)]
-            if current_course:
-                domain.append(('start', '<', current_course.start))
-            wizard.available_course_ids = self.env['ems.course'].search(domain)
+            wizard.available_course_ids = wizard._free_courses()
 
-    @api.depends('course_id', 'line_ids.course_id')
+    def _free_courses(self):
+        """The courses a record may be of: before the current course, and not in the student's
+        history yet."""
+        self.ensure_one()
+        taken = self.env['ems.student.year_record'].sudo().search(
+            [('student_id', '=', self.student_id.id)]).course_id
+        domain = [('id', 'not in', taken.ids)]
+        current_course = self.env.company.current_course_id
+        if current_course:
+            domain.append(('start', '<', current_course.start))
+        return self.env['ems.course'].search(domain)
+
+    @api.depends('accredited_year')
+    def _compute_document_course_name(self):
+        for wizard in self:
+            wizard.document_course_name = f"{wizard.accredited_year - 1}-{wizard.accredited_year}" \
+                if wizard.accredited_year > 1 else False
+
+    @api.depends('record_kind', 'course_id', 'line_ids.course_id')
     def _compute_available_study_ids(self):
         for wizard in self:
+            if wizard.record_kind == 'document':
+                # Any study, of any level: there is nothing to grade.
+                wizard.available_study_ids = self.env['ems.study'].search([])
+                continue
             courses = wizard.line_ids.course_id or wizard.course_id
             # Archived plannings included: a past course's plan may have been archived since.
             plannings = self.env['ems.planning'].sudo().with_context(active_test=False).search([
                 ('course_id', 'in', courses.ids), ('planning_outcome_ids', '!=', False)])
             wizard.available_study_ids = plannings.study_id
 
-    @api.onchange('course_id')
+    @api.onchange('record_kind', 'course_id')
     def _onchange_course_id(self):
         for wizard in self:
             if not wizard.line_ids and wizard.study_id not in wizard.available_study_ids:
@@ -95,7 +138,8 @@ class EmsExternalRecordWizard(models.TransientModel):
         self.certificate_student_identifier = False
         self.certificate_student_name = False
         self.certificate_message = False
-        if not self.certificate_file:
+        # A record without modules keeps its document as it is: it is never read.
+        if not self.certificate_file or self.record_kind == 'document':
             return None
         pdf = base64.b64decode(self.certificate_file)
         if not pdf.startswith(b'%PDF'):
@@ -273,8 +317,16 @@ class EmsExternalRecordWizard(models.TransientModel):
         if not self.env['ems.base'].get_user_can_edit_history():
             raise UserError(_("Only the secretariat, the academic administration, the Head of "
                               "Studies and the Director may add a previous record."))
+        if self.record_kind == 'previous_curriculum':
+            return self.student_id.action_previous_curriculum_wizard()
+        if not self.study_id:
+            raise UserError(_("Pick the study."))
+        if self.record_kind == 'document':
+            return self._create_document_record()
         if self.line_ids:
             return self._create_from_certificate()
+        if not self.origin_centre_name:
+            raise UserError(_("Type the origin centre."))
         if not self.course_id:
             raise UserError(_("Pick the course of the record."))
         record = self._create_record(self.course_id)
@@ -284,14 +336,16 @@ class EmsExternalRecordWizard(models.TransientModel):
     def _resolution(self):
         return _("Academic certificate of %s", self.origin_centre_name)
 
-    def _create_record(self, course, centre_code=None, centre_name=None):
-        if not self._course_available(course):
+    def _create_record(self, course, centre_code=None, centre_name=None, extra_vals=None):
+        # Read again rather than from available_course_ids: a record without modules may have just
+        # created its course.
+        if course not in self._free_courses():
             raise UserError(_("%(student)s already has an academic record for %(course)s, or the "
                               "course is not over yet.",
                               student=self.student_id.display_name, course=course.name))
         # sudo, as the grade review writes the history (see its _history()): the role was checked
         # by the caller, and the Head of Studies has no create right on the history otherwise.
-        return self.env['ems.student.year_record'].sudo().create({
+        return self.env['ems.student.year_record'].sudo().create(dict({
             'student_id': self.student_id.id,
             'course_id': course.id,
             'study_id': self.study_id.id,
@@ -303,7 +357,47 @@ class EmsExternalRecordWizard(models.TransientModel):
             'origin_centre_code': centre_code or self.origin_centre_code,
             'certificate_file': self.certificate_file,
             'certificate_filename': self.certificate_filename,
+        }, **(extra_vals or {})))
+
+    def _create_document_record(self):
+        """A record without modules (issue #983): the studies, the document that gives them legal
+        validity and its title, of a course that is created if EMS does not have it yet."""
+        if not self.certificate_file:
+            raise UserError(_("Attach the document that gives the studies their legal validity."))
+        if not self.document_type:
+            raise UserError(_("Pick the type of document."))
+        if not (self.origin_centre_name or self.origin_country_id):
+            raise UserError(_("Type the origin centre or pick the origin country."))
+        record = self._create_record(self._document_course(), extra_vals={
+            'is_document_only': True,
+            'document_type': self.document_type,
+            'document_studies_name': self.document_studies_name,
+            'origin_country_id': self.origin_country_id.id,
+            'title_obtained': self.title_obtained,
+            'title_date': self.title_obtained and self.title_date,
+            'average_grade': self.average_grade or False,
         })
+        document = dict(self._fields['document_type']._description_selection(self.env))[self.document_type]
+        changes = [_("Document: %s", document)]
+        if self.document_studies_name:
+            changes.append(_("Studies on the document: %s", self.document_studies_name))
+        if self.title_obtained:
+            changes.append(_("Title obtained"))
+        self._log_creation(record, changes)
+        return {'type': 'ir.actions.act_window_close'}
+
+    def _document_course(self):
+        """The course that ended in accredited_year (2022 is 2021-2022): one before the current
+        course, created when EMS does not have it yet. sudo: the roles that keep the history cannot
+        create courses."""
+        current = self.env.company.current_course_id
+        limit = current.start if current else self.env['ems.datetime_utils'].get_local_today().year
+        if not 1 < self.accredited_year <= limit:
+            raise UserError(_("Type the year of the accredited qualification, %s at the latest.", limit))
+        start = self.accredited_year - 1
+        Course = self.env['ems.course'].sudo()
+        return Course.search([('start', '=', start)], limit=1) \
+            or Course.create({'start': start, 'end': self.accredited_year})
 
     def _create_from_certificate(self):
         problem = self._certificate_student_problem()
@@ -403,9 +497,11 @@ class EmsExternalRecordWizard(models.TransientModel):
                  grade=subject_record.final_grade)
 
     def _log_creation(self, record, changes=None):
-        centre = self.origin_centre_name
+        centre = self.origin_centre_name or ''
         if self.origin_centre_code:
             centre = f"{centre} ({self.origin_centre_code})"
+        if self.origin_country_id:
+            centre = f"{centre}, {self.origin_country_id.name}" if centre else self.origin_country_id.name
         body = Markup("<p>{}</p>").format(_(
             "Previous academic record of %(course)s (%(study)s) added by %(user)s: %(centre)s",
             course=record.course_id.name, study=self.study_id.display_name,

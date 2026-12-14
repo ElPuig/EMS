@@ -47,6 +47,7 @@
                            decoration-warning="academic_result in ['partial', 'repeating']"
                            decoration-danger="academic_result == 'withdrawn'"/>
                     <field name="title_obtained"/>
+                    <field name="document_type" optional="show"/>
                     <field name="subject_count"/>
                     <field name="attendance_rate" optional="show" invisible="is_previous_curriculum"/>
                 </list>

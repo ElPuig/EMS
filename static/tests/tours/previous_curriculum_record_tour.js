@@ -1,13 +1,12 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
-import { uploadCertificate } from "@ems/../tests/tours/external_record_helpers";
+import { openPreviousCurriculumImport, uploadCertificate } from "@ems/../tests/tours/external_record_helpers";
 
 // A previous curriculum record (issue #672) imported from its academic history document (an
 // invented one the test serves through an xmlid), driven as the secretariat - the least-privileged
-// role allowed. Covers every rendering the feature adds: the entry in the student form's Actions
-// dropdown, the wizard and its review grid, the record in the student's Studies tab, and the
+// role allowed. Covers every rendering the feature adds: the entry through "Add a previous record"
+// in the student form's Actions dropdown (issue #983), the wizard and its review grid, the record in the student's Studies tab, and the
 // standalone list and form of the records.
 registry.category("web_tour.tours").add("ems_previous_curriculum_record", {
     test: true,
@@ -16,7 +15,7 @@ registry.category("web_tour.tours").add("ems_previous_curriculum_record", {
             trigger: ".o_form_view .o_field_widget[name='name']:contains('Previous Curriculum Tour Student'), .o_form_view .o_field_widget[name='name'] input",
             content: "The student form is loaded",
         },
-        ...clickAction("action_previous_curriculum_wizard", "Add a previous curriculum record"),
+        ...openPreviousCurriculumImport(),
         uploadCertificate("ems.tour_previous_curriculum_document"),
         {
             trigger: ".modal div[name='curriculum_name'] input:value(CFPS Cicle Tour (LOE))",

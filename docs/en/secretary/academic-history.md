@@ -17,7 +17,8 @@ This guide explains the **academic history**: a permanent, per-course summary of
 5. [Applying a grade review](#applying-a-grade-review)
 6. [Adding a previous record](#adding-a-previous-record)
 7. [Adding a previous curriculum record](#adding-a-previous-curriculum-record)
-8. [Pending placements](#pending-placements)
+8. [Deleting a record added by mistake](#deleting-a-record-added-by-mistake)
+9. [Pending placements](#pending-placements)
 
 ---
 
@@ -91,9 +92,13 @@ The subject keeps the date, the author and the text of the last review applied t
 
 ## Adding a previous record
 
-When a student has courses taken before the history was kept in EMS, either at another centre (e.g. they come to take the second year after doing the first one at another school) or at this one (a former student from before EMS), those courses are added to the history from the academic certificate. Secretariat, administration, Head of Studies and Director can do it, for now only on VET studies.
+When a student has courses taken before the history was kept in EMS, either at another centre (e.g. they come to take the second year after doing the first one at another school) or at this one (a former student from before EMS), those courses are added to the history. Secretariat, administration, Head of Studies and Director can do it.
 
-Open the student's form and, in the **Actions** dropdown, click **Add a previous record**.
+Open the student's form and, in the **Actions** dropdown, click **Add a previous record** (also on the form of an alumnus or a withdrawal). Choose the **Record type**:
+
+- **With modules and grades by learning outcome:** a VET course of the current curriculum, from the Esfera academic record or from any other certificate (the two sections below).
+- **Without modules (document only):** studies of any level and year, kept with the document that gives them legal validity (see [Without modules (document only)](#without-modules-document-only)).
+- **Previous curriculum:** a VET cycle of a previous curriculum, organised in units (see [Adding a previous curriculum record](#adding-a-previous-curriculum-record)).
 
 ### From the Esfera academic record (PDF)
 
@@ -124,11 +129,30 @@ If the certificate does not have a module's work placement (EM) grade yet, the m
 
 The record shows with the **Previous record** ribbon, the origin centre and the certificate. The **Previous records** filter of the history list shows all of them. To correct it later, use the grade review as on any other record.
 
+### Without modules (document only)
+
+For studies that are not kept module by module: foreign studies homologated to ESO or Batxillerat by the Ministry, a certificate of another level, an old title. The record keeps the document and its details, for consultation.
+
+1. In **Record type**, choose **Without modules (document only)**.
+2. Fill in **Year of the accredited qualification**: the year the studies the document accredits ended. 2022 is the 2021-2022 course, which **Course name** shows. It must be a course before the current one that the student does not have in the history yet; if EMS does not have that course, it is created.
+3. In **Study**, pick the equivalent study (of any level). If it does not exist, the academic administration has to create it first in the curriculum.
+4. In **Studies on the document**, type the studies as the document names them (e.g. the foreign title).
+5. Fill in the **Origin centre**, the **Origin country**, or both.
+6. Choose the **Document type** (*Academic certificate*, *Homologation*, *Convalidation* or *Other*) and upload the document in **Academic certificate**.
+7. If the document accredits a title, tick **Title obtained** and fill in the **Title date**. You can also type the **Average grade** (0 to 10).
+8. Click **Create record**.
+
+![Previous record wizard without modules: foreign studies homologated to ESO, with the document, the origin country, the title and the average grade](../../assets/secretary/academic-history-previous-record-document-wizard.png)
+
+The record shows in the student's **Academic history** with the **Previous record** ribbon, the document type and the document, and without modules. It is for consultation only: its title does not change the student's situation (they do not leave the centre as a graduate) and it does not count as a title obtained at this centre in convalidation requests. Secretariat and administration can correct the document's details on the record itself.
+
+![Previous record without modules in the history, with the document type, the origin country and the document](../../assets/secretary/academic-history-previous-record-document.png)
+
 ## Adding a previous curriculum record
 
 A cycle the student studied under a **previous curriculum** (the LOE cycles organised in units, UF, which SAGA managed) does not fit the per-course history: it is kept apart, exactly as printed on its academic history or grades certificate, so it can be looked up, for example to decide a convalidation request. Secretariat, administration, Head of Studies and Director can add it.
 
-1. Open the student's form and, in the **Actions** dropdown, click **Add a previous curriculum record**.
+1. Open the student's form, click **Actions → Add a previous record**, choose **Previous curriculum** in **Record type** and click **Continue**.
 2. In **Academic document**, upload the PDF of the academic history (*Historial acadèmic*) or of the grades certificate (*Certificat de qualificacions de mòduls i unitats formatives*).
 3. The curriculum, the centre, the years (the certificate does not give them) and a grid with every module and, under it, its units are filled in, with their hours, grade and sitting. Correct any grade or sitting that was not read right.
 4. **Title obtained** is ticked when every module listed is passed, since the document does not say whether the student graduated. With a grades certificate it is never ticked, as it may list only some of the modules. Confirm or correct it and, if you know it, fill in **Title date**.
@@ -140,6 +164,21 @@ A cycle the student studied under a **previous curriculum** (the LOE cycles orga
 ![Previous curriculum record with its modules and units, the title and the attached document](../../assets/secretary/academic-history-previous-curriculum.png)
 
 The record shows as one more line of the student's **Academic history** (**Studies** tab), with its years in the **Course** column and **Previous curriculum** ticked, and in the **Academic history** tab of the student's convalidation requests. Click the line to open it. **Planning and Grading → Evaluations → Previous curricula** lists all of them. A title obtained at this centre also shows the **Holds a title obtained at this centre** notice on the convalidation request. To correct a grade, the title or the notes later, open the record and edit it.
+
+## Deleting a record added by mistake
+
+A previous record or a previous curriculum record added by mistake (to the wrong student, twice) can be deleted. Secretariat, administration, Head of Studies and Director can do it.
+
+1. Open the record: on the student's form, **Studies** tab, click its line of the **Academic history**; or from **Planning and Grading → Evaluations → Academic history** or **Previous curricula**.
+2. Click **Actions → Delete**. When it is the record's only action, **Delete** is a button on its own.
+3. Check what is going to be deleted: the student, the course or the years, the studies, the document, the origin centre or country and the number of modules.
+4. Click **Delete**.
+
+![Confirmation before deleting a previous record without modules from the academic history](../../assets/secretary/academic-history-delete.png)
+
+The record is deleted with its modules and its document, and the student's form keeps a note of what was deleted, by whom and when. It cannot be undone: to get it back, add it again.
+
+The records EMS creates from the grades (at a withdrawal or at the course transition) cannot be deleted: they are corrected with the [grade review](#applying-a-grade-review).
 
 ## Pending placements
 

@@ -28,7 +28,12 @@ Your students' issues are the **Your students' attendance issues** section of yo
 
 ## What it shows
 
-Every time a teacher records an attendance issue of one of your students in a roll-call (an absence, a delay, etc.), EMS keeps it for your summary. The section lists them **by day and student**: subject, time and status, plus the teacher's notes if any. An issue corrected afterwards (for example, an absence that was really a delay) appears struck through, followed by the correction.
+Every time a teacher records an attendance issue of one of your students in a roll-call (an absence, a delay, etc.), EMS keeps it for your summary. The section lists them **by day and student**: subject, time, hours and status, plus the teacher's notes if any. An issue corrected afterwards (for example, an absence that was really a delay) appears struck through, followed by the correction.
+
+- Consecutive classes of the same subject with the same status are one line, for example: *MP 0484: Bases de dades (DAM1A) | from 15:00 to 17:00 | 2 h | Miss*.
+- If a student has the same status in every class of their day (for example, they missed all of them), you get one line with the subjects: *All day | Miss | MP 0484, MP 0485*. It only appears once the roll-call of every class of the student's day has been taken.
+
+![The attendance issues section of the daily summary: two consecutive classes in one line, and a student who missed the whole day](../../assets/tutors/incidencies-resum-01-correu.png)
 
 **Each summary includes every issue recorded since the previous one.** Nothing is lost whatever moment you choose: if a teacher takes a roll-call late, after your summary went out, that issue arrives in the next one.
 

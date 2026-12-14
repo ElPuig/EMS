@@ -14,6 +14,7 @@ by hand afterwards. The academic-history manual reuses existing captures of the 
 import base64
 import json
 from datetime import date, datetime
+from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 
@@ -93,6 +94,64 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         banner = '.o_form_view .o_ems_shared_email_warning'
         self._capture('/odoo/action-%d/%d' % (action.id, student.id), banner,
                       'correu-compartit-01-avis.png', login='doc_shot_tutor', wait_for=banner)
+
+    def test_capture_attendance_issues_summary(self):
+        """Issue #768: the attendance issues section of the tutor's daily summary, consecutive
+        classes joined and a whole day missed in one line. Two classmates on an invented Tuesday:
+        Nil misses two consecutive classes of Bases de dades and attends Programació; Aina misses
+        every class of her day."""
+        day = date(2026, 12, 1)
+        space = self.env['ems.space'].create({
+            'code': 'DOCTUT-S', 'name': 'Aula Resum',
+            'space_type_id': self.env.ref('ems.space_type_classroom').id,
+            'work_location_id': self.env.ref('ems.work_location_main').id,
+        })
+        sessions = []
+        for code, acronym, name, start, end in (
+                ('DOCTUTBD', 'MP 0484', 'Bases de dades', 15.0, 16.0),
+                (None, None, None, 16.0, 17.0),
+                ('DOCTUTPR', 'MP 0485', 'Programació', 17.0, 18.0)):
+            if code:
+                template = self.env['ems.attendance_template'].create({
+                    'teacher_ids': [(6, 0, self.teacher.ids)], 'study_ids': [(6, 0, [self.study.id])],
+                    'subject_id': self.env['ems.subject'].create({
+                        'code': code, 'acronym': acronym, 'name': name, 'study_ids': [(6, 0, [self.study.id])],
+                    }).id,
+                    'group_ids': [(6, 0, [self.group.id])],
+                    'start_date': date(2020, 1, 1), 'end_date': date(2030, 12, 31),
+                })
+            schedule = self.env['ems.attendance_schedule'].create({
+                'attendance_template_id': template.id, 'weekday': str(day.weekday()),
+                'start_time': start, 'end_time': end, 'space_id': space.id,
+                'student_ids': [(6, 0, (self.student | self.classmate).ids)],
+            })
+            sessions.append(self.env['ems.attendance_session_header'].create({
+                'attendance_schedule_id': schedule.id, 'date': day,
+                'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+            }))
+        miss = self.env.ref('ems.attendance_status_miss')
+        for session in sessions:
+            for line in session.attendance_session_line_ids:
+                if line.student_id == self.classmate or session != sessions[2]:
+                    line.status_id = miss
+        # Their schedule of that day (what tells a whole day from part of it): the three classes.
+        calendar = self.env['resource.calendar'].create({'name': 'Horari resum', 'attendance_ids': []})
+        slots = self.env['resource.calendar.attendance'].create([{
+            'calendar_id': calendar.id, 'name': 'Classe', 'dayofweek': str(day.weekday()),
+            'hour_from': start, 'hour_to': start + 1, 'day_period': 'afternoon',
+        } for start in (15.0, 16.0, 17.0)])
+        with patch.object(type(self.env['res.partner']), '_ems_teaching_attendances_on', lambda partner, on_day: slots):
+            content = self.tutor_user._ems_daily_summary_content()
+        page = (
+            '<div id="ems-digest" style="background:#fff;padding:24px;max-width:760px;">'
+            '<div style="font-family:Arial,sans-serif;font-size:16px;font-weight:bold;'
+            'padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #dadce0;">%s</div>%s</div>'
+        ) % (content['subject'], content['body'])
+        self._capture(
+            '/odoo', '#ems-digest', 'incidencies-resum-01-correu.png',
+            login='doc_shot_tutor', wait_for='.o_main_navbar',
+            run='document.body.innerHTML = %s;' % json.dumps(page), wait_after='#ems-digest',
+        )
 
     def test_capture_attendance_reports(self):
         # The colleague's session, so the tutee's by-student report has a date range to fill in.

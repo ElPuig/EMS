@@ -69,7 +69,7 @@ flowchart TD
     A["Notifiable status recorded\n(create_notification_entries)"] --> B["_schedule_tutor_report():\nthe tutor's summary is due no later than\nthat day's moment (res.users._ems_digest_schedule_for)"]
     B --> C["Daily summary cron, every 15 min:\nems_digest_next <= now?"]
     C -- yes --> D{"Statuses with tutor_notified = False?"}
-    D -- yes --> E["Section grouped by day and student\n(_tutor_report_days); mark them tutor_notified,\nissue_tutor.summary_message_id = the summary"]
+    D -- yes --> E["Section grouped by day and student,\nconsecutive classes joined (_tutor_report_days);\nmark them tutor_notified,\nissue_tutor.summary_message_id = the summary"]
     D -- no --> F["Section left out"]
 ```
 
@@ -80,6 +80,28 @@ flowchart TD
   the earlier of the summary already due and that day's moment. A tutor whose next summary was due
   on Friday (pending tasks) gets Thursday's issues at Thursday's fallback (end of the centre's day),
   as the report did before.
+- **How a student's day is shown (issue #768).** `_tutor_report_days()` reads every roll-call line of
+  the reported students on the reported days in one search, and `_tutor_report_student()` turns each
+  student's issues of a day into:
+  - `lines`: one per **run of consecutive classes** of the same subject with the same status,
+    e.g. *MP 0226: Seguretat informàtica (SMX2D) | from 15:00 to 17:00 | 2 h | Miss*. Two issues are
+    consecutive when no other roll-call line of the student that day lies between them (a class the
+    student attended keeps two misses of the same subject apart; a break does not); they must also
+    share the class (attendance template), the status, the off-the-roll-call reason and whether they
+    were rectified (`_tutor_report_key()`). Times span the run, `hours` adds up its classes
+    (`"2 h"`, `"1 h 30 min"`) and the notes are joined.
+  - `whole_day`: set, and then shown alone as *All day | Miss | MP 0226, MP 1713, ...* (the
+    subjects' acronyms in class order), when the student has the same status in every class of
+    their day: at least two issues, one same attendance status, none rectified or with notes,
+    every active roll-call line of that day among them, and every period of the student's own
+    schedule that day (`res.partner._ems_teaching_attendances_on(day)`, the same periods
+    `hr.employee._ems_students_day_end` reads) overlapped by one of them. The last condition stops a
+    summary sent at noon from calling half a day the whole day.
+
+  Cost, measured on the dev database (`odoo shell`, the 5 tutors with most issues, a week of them
+  each: 107-225 issues, 55-102 student-days): 130-310 ms cold, 65-250 ms warm, 130-290 queries,
+  most of them `_ems_teaching_attendances()`'s searches for the whole-day candidates only. It runs
+  once per tutor per summary.
 - **Tracking on "Daily issues"** (`ems.attendance_issue_tutor`): `status` is computed - *Pending*
   while any status of the day is not reported yet, then *Sent*, or *Failed* when the summary's
   notification failed (`mail.notification` in `exception`/`bounce`, its reason in `exception`);

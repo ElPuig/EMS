@@ -112,8 +112,8 @@ class ems_student_schedule(models.Model):
         """The teaching periods of the student's own schedule (breaks excluded): every period of
         a subject they are enrolled in, in the group they are enrolled through - so a student
         taking a subject in another group (e.g. a 2nd-year one repeating a 1st-year subject)
-        gets that group's period, not their main group's. Also used by the tutor's attendance
-        daily summary to know when their students' day ends (hr.employee._ems_students_day_end). A custom
+        gets that group's period, not their main group's. Also used, day by day, by the tutor's
+        daily summary (_ems_teaching_attendances_on). A custom
         enrollment (issue #534) only contributes its own slots, possibly from other groups -
         'ems.enrollment._ems_attends' decides, the same rule the attendance rosters follow."""
         self.ensure_one()
@@ -128,6 +128,18 @@ class ems_student_schedule(models.Model):
                 for group in block.group_ids
             ))
         return teaching
+
+    def _ems_teaching_attendances_on(self, day):
+        """The student's teaching periods (_ems_teaching_attendances) that take place on 'day':
+        its weekday, and its week when the schedule alternates two weeks. Used by the tutor's
+        daily summary: when their students' day ends (hr.employee._ems_students_day_end) and
+        whether a student missed the whole day (ems.attendance_issue_tutor, issue #768)."""
+        Attendance = self.env['resource.calendar.attendance']
+        weekday = str(day.weekday())
+        week_type = str(Attendance.get_week_type(day))
+        return self._ems_teaching_attendances().filtered(
+            lambda attendance: attendance.dayofweek == weekday and not attendance.display_type
+            and not (attendance.two_weeks_calendar and attendance.week_type != week_type))
 
     def _get_break_entries(self):
         """The student's break/patio period, derived from their MAIN group's level/shift — a

@@ -10,7 +10,7 @@ It exists because neither native option covers the three needs at once:
 | Loose header buttons | Yes | Yes | No |
 | **Actions dropdown** | Yes | Yes | Yes |
 
-Used on the contact form (`views/community/contact/form.xml`), the employee form (`views/community/employee/form.xml`), the convalidation request form (`views/academic_management/convalidations/views.xml`), the notice form (`views/communications/notice/form.xml`), the student document form (`views/community/contact/student_document.xml`) the enrollment form (`views/academic_management/enrollment/enrollment_form.xml`, native sale buttons moved in by `view_order_form_ems_native_actions`, priority 130) and the grade session form (`views/planning_grading/grading/form.xml`, the spreadsheet's download and upload, issue #961); nothing in it is specific to any model.
+Used on the contact form (`views/community/contact/form.xml`), the employee form (`views/community/employee/form.xml`), the convalidation request form (`views/academic_management/convalidations/views.xml`), the notice form (`views/communications/notice/form.xml`), the student document form (`views/community/contact/student_document.xml`) the enrollment form (`views/academic_management/enrollment/enrollment_form.xml`, native sale buttons moved in by `view_order_form_ems_native_actions`, priority 130) the grade session form (`views/planning_grading/grading/form.xml`, the spreadsheet's download and upload, issue #961) and the academic history record forms (`views/planning_grading/grading/year_record/form.xml` and `previous_curriculum_record/views.xml`: the grade review, registering the title, issue #983, and the deletion of a record added by mistake, issue #984); nothing in it is specific to any model.
 
 ## Usage
 
@@ -52,6 +52,7 @@ Rules:
 `static/tests/tours/actions_dropdown_helpers.js` holds the tour steps every tour needs to reach the entries: they only exist while the dropdown is open, and the open menu is rendered in the overlay container, outside `.o_form_view`. So a plain `.o_form_view button[name=...]` trigger never finds an entry, and a `:not(:has(button[name=...]))` check on the form passes whether it is offered or not.
 
 - `clickAction(name, content)` opens the dropdown and clicks one entry, or clicks the lone header button when it is the only action.
+- `clickActionButton(selector, content)` does the same for an entry told by another selector, e.g. a `type="action"` button, whose `name` is a database id (`button.o_ems_grade_review`).
 - `checkActions({offered, notOffered}, content)` opens it, checks which entries it lists and closes it again (or checks the lone header button). `offered` must not be empty: it is what proves the actions have rendered.
 - `loneAction(name, content)`: exactly one action applies, so it is a plain header button and there is no dropdown.
 - `noActions(content)`: nothing applies, so no dropdown is rendered. With nothing else in the header, Odoo also leaves out the whole status bar.

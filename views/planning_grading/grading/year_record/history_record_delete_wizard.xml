@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Issue #984: the confirmation before deleting a record added to the academic history by
+             mistake (a previous record or a previous curriculum), saying what is deleted. -->
+        <record model="ir.ui.view" id="view_history_record_delete_wizard_form">
+            <field name="name">ems.history_record_delete_wizard.form</field>
+            <field name="model">ems.history_record_delete_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Delete from the academic history">
+                    <sheet>
+                        <div class="alert alert-warning" role="alert">
+                            This record will be deleted from the academic history, with its modules and its
+                            document. It cannot be undone: the student's form keeps a note of it.
+                        </div>
+                        <field name="year_record_id" invisible="1"/>
+                        <field name="previous_curriculum_record_id" invisible="1"/>
+                        <field name="summary" nolabel="1"/>
+                    </sheet>
+                    <footer>
+                        <button name="action_delete" type="object" string="Delete"
+                                class="btn-danger" data-hotkey="q"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -82,9 +82,9 @@
                 <form string="Register title">
                     <sheet>
                         <group>
+                            <field name="record_id" invisible="1"/>
                             <field name="student_id" options="{'no_open': True}"/>
-                            <field name="available_course_ids" invisible="1"/>
-                            <field name="course_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="course_id" options="{'no_open': True}"/>
                             <field name="effect"/>
                         </group>
                         <div class="alert alert-warning" role="alert" invisible="effect != 'graduate'">

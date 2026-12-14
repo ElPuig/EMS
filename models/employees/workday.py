@@ -83,15 +83,6 @@ class EmsEmployeeWorkday(models.Model):
         student's own schedule (a subject taken in another group counts), or None. The "when my
         students' classes end" moment of the daily summary (res.users._ems_digest_moment_on)."""
         self.ensure_one()
-        Attendance = self.env['resource.calendar.attendance']
-        weekday = str(day.weekday())
-        week_type = str(Attendance.get_week_type(day))
         students = self.env['res.partner'].sudo().search([('contact_type', '=', 'student'), ('tutor_id', '=', self.id)])
-        hours = [
-            attendance.hour_to
-            for student in students
-            for attendance in student._ems_teaching_attendances()
-            if attendance.dayofweek == weekday and not attendance.display_type
-            and not (attendance.two_weeks_calendar and attendance.week_type != week_type)
-        ]
+        hours = [attendance.hour_to for student in students for attendance in student._ems_teaching_attendances_on(day)]
         return max(hours) if hours else None

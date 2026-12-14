@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo.tests.common import TransactionCase
 
@@ -291,3 +292,93 @@ class TestAttendanceIssue(TransactionCase):
         action = status.open_exception_popup()
         self.assertEqual(action['res_model'], 'ems.attendance_issue_status')
         self.assertEqual(action['res_id'], status.id)
+
+    # --- how the summary shows a student's day (issue #768) -------------------------------
+    # Consecutive classes of a subject with the same status are one line (times and hours of the
+    # whole run); a student with the same status in every class of their day gets one "All day" line.
+
+    def _summary_day(self):
+        """student1's day: TAI 8-9 (self.session), TAI 9-10, TAI2 10-11, TAI 11-12."""
+        subject2 = self.env['ems.subject'].create({
+            'code': 'TAI002', 'acronym': 'TAI2', 'name': 'Test Subject 2 (Attendance Issue)',
+            'study_ids': [(6, 0, [self.study.id])],
+        })
+        template2 = self.env['ems.attendance_template'].create({
+            'teacher_ids': [(6, 0, [self.teacher.id])], 'study_ids': [(6, 0, [self.study.id])],
+            'subject_id': subject2.id, 'group_ids': [(6, 0, [self.group.id])],
+            'start_date': date(2020, 1, 1), 'end_date': date(2030, 12, 31),
+        })
+        return (self.session, self._session_at(self.template, 9.0, 10.0),
+                self._session_at(template2, 10.0, 11.0), self._session_at(self.template, 11.0, 12.0))
+
+    def _session_at(self, template, start, end):
+        schedule = self.env['ems.attendance_schedule'].create({
+            'attendance_template_id': template.id, 'weekday': str(self.today.weekday()),
+            'start_time': start, 'end_time': end, 'space_id': self.space.id,
+            'student_ids': [(6, 0, [self.student1.id])],
+        })
+        return self.env['ems.attendance_session_header'].create({
+            'attendance_schedule_id': schedule.id, 'date': self.today,
+            'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+        })
+
+    def _mark_status(self, session, status='ems.attendance_status_miss'):
+        line = session.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
+        line.status_id = self.env.ref(status)
+
+    def _report_entry(self, slots=()):
+        """student1's entry in the summary, with 'slots' (start, end) as their schedule of the day."""
+        calendar = self.env['resource.calendar'].create({'name': 'Summary lines calendar', 'attendance_ids': []})
+        attendances = self.env['resource.calendar.attendance'].create([{
+            'calendar_id': calendar.id, 'name': 'Slot', 'dayofweek': str(self.today.weekday()),
+            'hour_from': start, 'hour_to': end, 'day_period': 'morning',
+        } for start, end in slots])
+        IssueTutor = self.env['ems.attendance_issue_tutor']
+        with patch.object(type(self.env['res.partner']), '_ems_teaching_attendances_on', lambda partner, day: attendances):
+            days = IssueTutor._tutor_report_days(IssueTutor._tutor_report_pending_statuses(self.tutor_employee.ids))
+        return next(entry for entry in days[0]['students'] if entry['student'] == self.student1)
+
+    def test_summary_joins_consecutive_classes_of_a_subject(self):
+        at_8, at_9, _at_10, _at_11 = self._summary_day()
+        self._mark_status(at_8)
+        self._mark_status(at_9)
+        lines = self._report_entry()['lines']
+        self.assertEqual([(line['start'], line['end'], line['hours']) for line in lines], [('08:00', '10:00', '2 h')])
+        body = self._send_summary().body
+        self.assertIn('10:00', body)
+        self.assertIn('2 h', body)
+        self.assertNotIn('All day', body)
+
+    def test_summary_keeps_apart_classes_with_another_in_between(self):
+        """TAI at 8 and at 11, TAI2 attended in between: two lines."""
+        at_8, _at_9, _at_10, at_11 = self._summary_day()
+        self._mark_status(at_8)
+        self._mark_status(at_11)
+        lines = self._report_entry()['lines']
+        self.assertEqual([(line['start'], line['hours']) for line in lines], [('08:00', '1 h'), ('11:00', '1 h')])
+
+    def test_summary_keeps_apart_different_statuses(self):
+        at_8, at_9, _at_10, _at_11 = self._summary_day()
+        self._mark_status(at_8)
+        self._mark_status(at_9, 'ems.attendance_status_delayed_severe')
+        self.assertEqual(len(self._report_entry()['lines']), 2)
+
+    def test_summary_every_class_missed_is_the_whole_day(self):
+        for session in self._summary_day():
+            self._mark_status(session)
+        entry = self._report_entry(slots=[(8.0, 10.0), (10.0, 11.0), (11.0, 12.0)])
+        self.assertEqual(entry['whole_day']['subjects'], 'TAI, TAI2')
+        self.assertEqual(entry['whole_day']['status'].attendance_status_id, self.env.ref('ems.attendance_status_miss'))
+
+    def test_summary_not_the_whole_day_while_a_class_has_no_roll_call(self):
+        """A summary sent before the last class of the day: that class could still be attended."""
+        for session in self._summary_day():
+            self._mark_status(session)
+        self.assertIsNone(self._report_entry(slots=[(8.0, 12.0), (12.0, 13.0)])['whole_day'])
+
+    def test_summary_not_the_whole_day_when_a_class_was_attended(self):
+        for session in self._summary_day()[:3]:
+            self._mark_status(session)
+        entry = self._report_entry(slots=[(8.0, 12.0)])
+        self.assertIsNone(entry['whole_day'])
+        self.assertEqual(len(entry['lines']), 2)

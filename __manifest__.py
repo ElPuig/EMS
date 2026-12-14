@@ -266,6 +266,7 @@
             'views/planning_grading/grading/em_wizard.xml',
             'views/planning_grading/grading/year_record/grade_review_wizard.xml',
             'views/planning_grading/grading/year_record/external_record_wizard.xml',
+            'views/planning_grading/grading/year_record/history_record_delete_wizard.xml',
             'views/planning_grading/grading/year_record/title_wizards.xml',
             'views/planning_grading/grading/year_record/list.xml',
             'views/planning_grading/grading/year_record/form.xml',

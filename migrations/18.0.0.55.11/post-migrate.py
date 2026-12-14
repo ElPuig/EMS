@@ -11,6 +11,9 @@ groups it opens. An evaluation opened before that has none, so the reinforcement
 grade their subject. This gives each reinforcement group the sessions its main group's open
 evaluation already has, the same way the wizard does. An evaluation already in the board or beyond
 is left alone: the reinforcement's grades are no longer entered there.
+
+Issue #992: the own calendar of a staff (ASP) member made before the staff flag existed is flagged and its
+blocks typed as a working day.
 """
 
 from odoo import SUPERUSER_ID, api
@@ -26,9 +29,6 @@ def _score_applications(env):
         if field.compute == '_compute_scores':
             env.add_to_compute(field, students)
     env.flush_all()
-
-from odoo.addons.ems.models.grades.grade_evaluation import DEFER_SYNC
-
 
 def _open_evaluation(main):
     """(round, allow_provisional) of the main group's evaluation in progress when every one of its
@@ -67,7 +67,25 @@ def _open_reinforcement_sessions(env):
         env["ems.grade_evaluation"]._ems_sync(list(rounds))
 
 
+def _fix_staff_calendars_without_the_staff_flag(env):
+    """Issue #992: the own calendar of a staff (ASP) member made before the staff flag existed was
+    never flagged, so the blocks saved on it had no type and the Schedule tab hid them while its
+    hours summary still counted them. Flags those calendars and types their blocks as a working day."""
+    work = env.ref("ems.non_teaching_work")
+    env.cr.execute("""
+        UPDATE resource_calendar calendar SET is_asp_schedule = TRUE
+          FROM hr_employee employee
+         WHERE calendar.employee_id = employee.id AND employee.resource_calendar_id = calendar.id
+           AND employee.employee_type = 'asp' AND calendar.is_asp_schedule IS NOT TRUE""")
+    env.cr.execute("""
+        UPDATE resource_calendar_attendance attendance SET non_teaching = %s
+          FROM resource_calendar calendar
+         WHERE attendance.calendar_id = calendar.id AND calendar.is_asp_schedule AND calendar.employee_id IS NOT NULL
+           AND attendance.non_teaching IS NULL AND attendance.subject_id IS NULL""", [work.id])
+
+
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     _score_applications(env)
     _open_reinforcement_sessions(env)
+    _fix_staff_calendars_without_the_staff_flag(env)

@@ -261,8 +261,10 @@ class EmsSeasonalAttendance(models.Model):
     def create(self, vals_list):
         # Every staff block is a working day, however it was added (the tab, or the calendar's own
         # list): a block with neither a type nor a subject is a teacher's empty slot, never shown.
+        # A staff member's own calendar counts even if it predates the staff flag (issue #992).
         staff = set(self.env['resource.calendar'].sudo().browse(
-            {vals['calendar_id'] for vals in vals_list if vals.get('calendar_id')}).filtered('is_asp_schedule').ids)
+            {vals['calendar_id'] for vals in vals_list if vals.get('calendar_id')}).filtered(
+                lambda calendar: calendar.is_asp_schedule or calendar.employee_id.employee_type == 'asp').ids)
         work = self.env.ref('ems.non_teaching_work')
         for vals in vals_list:
             if vals.get('calendar_id') not in staff:
@@ -315,7 +317,12 @@ class EmsAspScheduleEmployee(models.AbstractModel):
         if employee.employee_type != 'asp':
             raise ValidationError(_("Only administration and services staff have a staff schedule."))
         calendar = employee.resource_calendar_id
-        if calendar.employee_id != employee:
+        if calendar.employee_id == employee:
+            # An own calendar made before the staff flag existed (issue #992): without it its blocks
+            # would be taken for a teacher's empty slots.
+            if not calendar.is_asp_schedule:
+                calendar.is_asp_schedule = True
+        else:
             calendar = self.env['resource.calendar'].sudo().create({
                 'employee_id': employee.id, 'is_asp_schedule': True, 'attendance_ids': [],
                 'full_time_required_hours': STAFF_FULL_TIME_HOURS,

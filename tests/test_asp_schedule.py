@@ -160,6 +160,31 @@ class TestAspSchedule(AspScheduleCommon):
         added = self.calendar.attendance_ids.filtered(lambda block: block.hour_from == 16.0)
         self.assertEqual(added.non_teaching, self.work)
 
+    def _staff_member_with_unflagged_calendar(self):
+        """A staff member whose own calendar predates the staff flag (issue #992): the production case
+        was one created by the teachers' schedule screen."""
+        staff = self.env['hr.employee'].create({'name': 'Test ASP (Legacy Calendar)', 'employee_type': 'asp'})
+        calendar = self.env['resource.calendar'].create({
+            'name': 'Legacy own calendar', 'employee_id': staff.id, 'attendance_ids': [], 'is_asp_schedule': False})
+        staff.resource_calendar_id = calendar
+        return staff, calendar
+
+    def test_saving_the_week_flags_an_own_calendar_that_was_not_a_staff_one(self):
+        staff, calendar = self._staff_member_with_unflagged_calendar()
+
+        staff.ems_apply_asp_schedule(self._week('winter', 8.0, 15.0))
+
+        self.assertTrue(calendar.is_asp_schedule)
+        self.assertEqual(calendar.attendance_ids.non_teaching, self.work)
+
+    def test_a_block_of_a_staff_members_own_calendar_is_a_working_day_even_if_unflagged(self):
+        staff, calendar = self._staff_member_with_unflagged_calendar()
+
+        calendar.write({'attendance_ids': [(0, 0, {
+            'name': 'Extra', 'dayofweek': '0', 'hour_from': 8.0, 'hour_to': 14.5, 'schedule_season': 'winter'})]})
+
+        self.assertEqual(calendar.attendance_ids.non_teaching, self.work)
+
     def test_staff_flags_of_the_schedule_tab(self):
         new_asp = self.env['hr.employee'].create({'name': 'Test ASP Without Schedule', 'employee_type': 'asp'})
 

@@ -278,6 +278,11 @@ class EmsGradeSubjectLine(models.Model):
             sessions = self.grade_subject_id
             if not sessions._ems_user_manages_sessions() and any(session.state == 'ready' for session in sessions):
                 raise sessions._ems_ready_error()
+            # Issue #990: the Head of Studies' record rule now reaches the open and board sessions, where this
+            # exception (for rounds already closed) gives no right: ask the usual one, the same as any grade.
+            if not self.env.su:
+                for subject_line in self.filtered(lambda line: line.grade_subject_id.state in ('open', 'board')):
+                    subject_line.grade_subject_id._ems_check_can_edit(subject_line.student_id)
             return super().write(vals)
         # Same for a convalidation: resolved by the Head of Studies whenever the Department answers,
         # whatever state the evaluation is in. Only the convalidation flag is let through.

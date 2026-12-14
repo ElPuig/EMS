@@ -885,9 +885,19 @@ class TestGradeSubject(TransactionCase):
             self.assertFalse(subject_line.with_user(hos).can_correct, state)
             with self.assertRaises(UserError):
                 line.with_user(hos).write({'score': 7, 'is_scored': True})
-        # Whoever does not manage evaluations gets nothing from it.
+        # The work placement exception (a context key any RPC can send) gives the Head of Studies no more than that.
         other.state = 'open'
-        self.assertFalse(subject_line.with_user(self.secretary_user).can_correct)
+        first_year.state = 'open'
+        with self.assertRaises(UserError):
+            subject_line.with_user(hos).with_context(ems_em_grading=True).write({'external_score': 5, 'external_is_scored': True})
+        first_year.state = 'ready'
+        subject_line.with_user(hos).with_context(ems_em_grading=True).write({'external_score': 5, 'external_is_scored': True})
+        # Whoever does not manage evaluations gets nothing from it (the permission audit of the issue).
+        other.state = 'open'
+        for role in ('teacher', 'tutor', 'department_chief', 'secretary', 'orientation', 'coexistence', 'tac', 'quality', 'erasmus'):
+            user = create_role_user(self, role, f'test_grade990_{role}')
+            with self.assertRaises(Exception, msg=role):
+                line.with_user(user).write({'score': 4, 'is_scored': True})
 
     def test_only_admin_edits_in_final(self):
         tutor_user, tutor_employee = self._make_teacher('test_tutor_final', 'Tutor Final')

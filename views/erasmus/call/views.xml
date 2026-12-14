@@ -50,6 +50,12 @@
                                     groups="ems.group_erasmus_coordinator,ems.group_academic_admin"
                                     confirm="EMS orders each tied set at random and keeps the draw: it cannot be undone. Continue?"
                                     help="Resolves the ties left in the ranking after every tie-break, as the call says."/>
+                            <!-- Issue #979: one request for every application with documents to correct, one deadline. -->
+                            <button name="action_request_subsanation" type="object" string="Request corrections"
+                                    invisible="state != 'closed' or has_admission_list"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    confirm="The corrections will be asked for of every application with documents marked as needing changes or missing, with the same deadline. Continue?"
+                                    help="Emails every application with documents to correct the list of them and the corrections deadline: the one set if it is still to come, otherwise the days to correct counted in school days from today."/>
                             <!-- Issue #945: the record average again, e.g. once the 1st assessment is in. -->
                             <button name="action_recompute_grade_average" type="object" string="Recompute the record average"
                                     invisible="audience != 'student' or state != 'closed' or has_provisional_resolution"
@@ -121,6 +127,7 @@
                         </div>
                         <field name="has_final_resolution" invisible="1"/>
                         <field name="has_provisional_resolution" invisible="1"/>
+                        <field name="has_admission_list" invisible="1"/>
                         <field name="needs_draw" invisible="1"/>
                         <!-- Where the coordinator sees it on opening the call. -->
                         <div class="alert alert-info" role="alert" invisible="not has_final_resolution or not offers_pending"
@@ -165,9 +172,12 @@
                                 <field name="date_open" options="{'show_time': False, 'show_seconds': False}"/>
                                 <field name="date_close" options="{'show_time': False, 'show_seconds': False}"/>
                                 <details class="o_ems_erasmus_call_deadlines" colspan="2">
-                                    <summary class="text-primary">Deadlines after closing (filled in from the closing date)</summary>
+                                    <summary class="text-primary">Deadlines after closing</summary>
                                     <group>
-                                        <field name="subsanation_deadline" options="{'show_time': False, 'show_seconds': False}"/>
+                                        <!-- Issue #979: set when the corrections are asked for; the others, from the closing date. -->
+                                        <field name="subsanation_deadline" options="{'show_time': False, 'show_seconds': False}"
+                                               placeholder="Set when asking for the corrections"/>
+                                        <field name="subsanation_days"/>
                                         <!-- In a staff call this is the commission's time to rate the plans. -->
                                         <label for="interview_deadline" invisible="audience == 'staff'"/>
                                         <label for="interview_deadline" string="Commission's rating deadline" invisible="audience != 'staff'"/>

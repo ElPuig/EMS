@@ -45,7 +45,9 @@ Hasta la fecha de cierre todavía puedes modificarla: el formulario muestra cuá
 
 ## 4. Si te piden subsanaciones
 
-Si falta un documento o hay que corregirlo, recibirás un correo con la lista y el plazo. Abre tu solicitud en el portal: el recuadro de arriba te lo indica, con el plazo, y los documentos que hay que corregir aparecen marcados en rojo. Adjunta los archivos nuevos y haz clic en **Enviar la subsanación**. Si no la subsanas a tiempo, la solicitud quedará excluida.
+Mientras las solicitudes están abiertas, el equipo Erasmus te puede enviar un correo con los documentos que tienes que cambiar y sus comentarios: también aparecen marcados en rojo en tu solicitud. Cámbialos en el portal antes de que se cierre la convocatoria (adjunta el archivo nuevo y vuelve a enviar la solicitud).
+
+Una vez cerrada la convocatoria, si falta un documento o hay que corregirlo, recibirás un correo con la lista y el plazo. Abre tu solicitud en el portal: el recuadro de arriba te lo indica, con el plazo, y los documentos que hay que corregir aparecen marcados en rojo. Adjunta los archivos nuevos y haz clic en **Enviar la subsanación**. Si no la subsanas a tiempo, la solicitud quedará excluida.
 
 ## 5. La entrevista
 

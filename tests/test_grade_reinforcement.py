@@ -3,10 +3,10 @@ from datetime import timedelta
 from pathlib import Path
 
 from odoo import Command, fields
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
-from .common import create_level_study, create_role_employee, create_role_user, next_student_id, start_board, write_grade_analysis
+from .common import ROLE_GROUP_XMLIDS, create_level_study, create_role_employee, create_role_user, next_student_id, start_board, write_grade_analysis
 
 
 class TestGradeReinforcement(TransactionCase):
@@ -156,3 +156,35 @@ class TestGradeReinforcement(TransactionCase):
         self._move(target_state='board')
         self._run_migration()
         self.assertFalse(self.env['ems.grade_subject'].search([('group_id', '=', self.reinforcement.id)]))
+
+    def test_the_main_group_is_not_ready_for_the_board_while_its_reinforcement_is_not_graded(self):
+        self._create_evaluation()
+        evaluation = self.env['ems.grade_evaluation'].search([('group_id', '=', self.main.id)])
+        self.assertEqual(evaluation.board_readiness, 'no')
+        self.assertIn(f'{self.subject.display_name} [{self.reinforcement.name}] (grades', evaluation.board_missing)
+
+    def test_every_role_has_the_same_rights_on_a_reinforcement_session_as_on_a_main_one(self):
+        """Permission audit: with no link to either group, a role reads and grades the reinforcement
+        session exactly as it does the main group's."""
+        self.env['ems.outcome'].create({
+            'code': 'RFSUB2_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': self.own_subject.id})
+        sessions = self._create_evaluation()
+        main_line = sessions.filtered(lambda session: session.group_id == self.main).grade_outcome_line_ids
+        self.assertTrue(main_line)
+        reinforcement_line = sessions.filtered(lambda session: session.group_id == self.reinforcement).grade_outcome_line_ids
+
+        def rights(user, line, group):
+            try:
+                readable = bool(self.env['ems.grade_evaluation'].with_user(user).search_count([('group_id', '=', group.id)]))
+            except AccessError:
+                readable = False
+            try:
+                line.with_user(user).write({'score': 5, 'is_scored': True})
+                return readable, True
+            except Exception:  # AccessError or UserError: either way it is refused
+                return readable, False
+
+        for role in ROLE_GROUP_XMLIDS:
+            user = create_role_user(self, role, f'test_audit_reinforcement_{role}')
+            with self.subTest(role=role):
+                self.assertEqual(rights(user, reinforcement_line, self.reinforcement), rights(user, main_line, self.main))

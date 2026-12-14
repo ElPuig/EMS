@@ -24,8 +24,9 @@ This guide explains how teachers record and review the grades for their subjects
 12. [The evaluation analysis](#the-evaluation-analysis)
 13. [Working with a spreadsheet](#working-with-a-spreadsheet)
 14. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
-15. [Evaluation states](#evaluation-states)
-16. [How the grade is computed](#how-the-grade-is-computed)
+15. [Reinforcement groups](#reinforcement-groups)
+16. [Evaluation states](#evaluation-states)
+17. [How the grade is computed](#how-the-grade-is-computed)
 
 ---
 
@@ -253,6 +254,10 @@ You can put the grades, the comments and the evaluation analysis in a spreadshee
 Every teacher of the subject in the group shares **the same session**: they can give grades and comments, write the analysis (a single one) and answer claims. The **Teachers** column and field say who they are.
 
 If somebody else changes a grade, a comment or a text while you had it open, EMS never overwrites it silently: for grades, a window shows their value and yours and you can choose **Overwrite with mine** or **Cancel**; for the analysis, nothing is saved and you see their text, with yours still on screen.
+
+## Reinforcement groups
+
+If you teach a subject in a **reinforcement group**, that group has **its own line** in the evaluation list and you grade your subject there while the evaluation is open, as in any other group. A reinforcement group has no board of its own: from the board on, its students' grades appear with their other subjects in the evaluation of their **main group**, and their tutor takes over from there. The evaluation of a reinforcement group moves to the next state together with its main group.
 
 ---
 

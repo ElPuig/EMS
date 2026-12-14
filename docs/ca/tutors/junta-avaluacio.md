@@ -45,6 +45,10 @@ La vista mostra **un alumne cada vegada** (foto i nom a la part superior) amb **
 
 Si la finestra és petita, la vista es desplaça sencera cap avall.
 
+Si un alumne cursa una matèria en un **grup de reforç**, des de la junta apareix entre les seves matèries, amb les notes: el tutor les revisa i les ajusta com la resta. Mentre l'avaluació és oberta, el professorat de reforç les posa a l'avaluació pròpia del grup de reforç.
+
+![Un alumne amb una matèria cursada en un grup de reforç](../../assets/tutors/JuntaAvaluacio-tutors-08.png)
+
 ![Vista d'un alumne amb totes les seves assignatures](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
 A la imatge:

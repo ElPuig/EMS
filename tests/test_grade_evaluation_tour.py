@@ -68,3 +68,49 @@ class TestGradeEvaluationTour(HttpCase):
         create_role_user(self, 'coexistence', 'tour_coexistence_grade_evaluation', name='Grade Evaluation Tour Coexistence')
         self.sessions.write({'state': 'board'})
         self.start_tour("/odoo", "ems_grade_evaluation_board_support_reader", login="tour_coexistence_grade_evaluation")
+
+
+@tagged('post_install', '-at_install')
+class TestGradeEvaluationReinforcementTour(HttpCase):
+    """Issue #989: the evaluation screen with a reinforcement group, for its teacher and for the main group's tutor."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        mock_outgoing_email(cls)
+        cls.level, cls.study, cls.group = create_level_study_group(
+            cls, 'TGRF',
+            level={'name': 'Test Level (Reinforcement Tour)'},
+            study={'code': 'TGRF001', 'name': 'Test Study (Reinforcement Tour)', 'date': date.today()},
+        )
+        cls.reinforcement = cls.env['ems.group'].create({
+            'name': 'Tgrf Reinforcement', 'group_type': 'reinforcement', 'acronym': 'TGR',
+            'parent_group_ids': [(4, cls.group.id)]})
+        cls.teacher_user = create_role_user(cls, 'teacher', 'tour_teacher_reinforcement', name='Reinforcement Tour Teacher')
+        cls.teacher = create_role_employee(cls, cls.teacher_user, name='Reinforcement Tour Teacher')
+        cls.tutor_user = create_role_user(cls, 'teacher', 'tour_tutor_reinforcement', name='Reinforcement Tour Tutor')
+        cls.group.tutor_id = create_role_employee(cls, cls.tutor_user, name='Reinforcement Tour Tutor')
+        student = cls.env['res.partner'].create({
+            'name': 'Tgrf Student', 'firstname': 'Tgrf', 'lastname': 'Student', 'contact_type': 'student',
+            'student_id': next_student_id(), 'main_group_id': cls.group.id,
+        })
+        cls.sessions = cls.env['ems.grade_subject']
+        for index, (name, group, teacher) in enumerate([
+                ('Main', cls.group, cls.group.tutor_id), ('Reinforced', cls.reinforcement, cls.teacher)], 1):
+            subject = cls.env['ems.subject'].create({
+                'code': f'TGRF00{index}', 'acronym': f'TGF{index}', 'name': f'{name} Subject', 'study_ids': [(4, cls.study.id)]})
+            cls.env['ems.outcome'].create({
+                'code': f'TGRF00{index}_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+            cls.env['ems.enrollment'].create({'student_id': student.id, 'group_id': group.id, 'subject_id': subject.id})
+            cls.env['ems.teaching'].create({'teacher_id': teacher.id, 'group_id': group.id, 'subject_id': subject.id})
+            session = cls.env['ems.grade_subject'].create({
+                'group_id': group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': teacher.id})
+            session.fill_students()
+            cls.sessions |= session
+
+    def test_the_reinforcement_teacher_grades_their_own_evaluation(self):
+        self.start_tour("/odoo", "ems_grade_evaluation_reinforcement_teacher", login="tour_teacher_reinforcement")
+
+    def test_the_subject_shows_in_the_main_group_from_the_board(self):
+        self.sessions.write({'state': 'board'})
+        self.start_tour("/odoo", "ems_grade_evaluation_reinforcement_tutor", login="tour_tutor_reinforcement")

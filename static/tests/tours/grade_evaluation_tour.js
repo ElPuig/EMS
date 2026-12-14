@@ -137,3 +137,25 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_board_support_read
         { trigger: ".o_form_view .o_form_renderer.o_form_readonly", content: "Also read only on its own page" },
     ],
 });
+
+// Issue #989: the teacher of a reinforcement group has its own evaluation to grade while it is open.
+registry.category("web_tour.tours").add("ems_grade_evaluation_reinforcement_teacher", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        { trigger: ".o_data_row td[name='group_id']:contains('Tgrf Reinforcement')", content: "The reinforcement group's own evaluation", run: "click" },
+        { trigger: ".o_grade_evaluation .o_field_widget[name='subject_id']:contains('Reinforced Subject')", content: "Their subject, ready to grade" },
+        { trigger: ".o_grade_evaluation:not(:has(.o_ems_board_stepper))", content: "No board for a reinforcement group" },
+    ],
+});
+
+// Issue #989: from the board on, the subject of the reinforcement group is among the student's grades in the main group.
+registry.category("web_tour.tours").add("ems_grade_evaluation_reinforcement_tutor", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        { trigger: ".o_data_row td[name='group_id']:not(:contains('Tgrf Reinforcement'))", content: "The main group's evaluation", run: "click" },
+        { trigger: ".o_grade_tutor tbody tr:contains('Reinforced Subject') td.o_grade_matrix_cell", content: "The reinforcement's subject, with the others" },
+        { trigger: ".o_grade_tutor tbody tr:contains('Main Subject') td.o_grade_matrix_cell", content: "And the main group's own subject" },
+    ],
+});

@@ -24,8 +24,9 @@ Esta guía explica cómo el profesorado introduce y consulta las notas de sus m�
 12. [El análisis de la evaluación](#el-análisis-de-la-evaluación)
 13. [Trabajar con una hoja de cálculo](#trabajar-con-una-hoja-de-cálculo)
 14. [Cuando la materia la imparte más de una persona](#cuando-la-materia-la-imparte-más-de-una-persona)
-15. [Estados de la evaluación](#estados-de-la-evaluación)
-16. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
+15. [Grupos de refuerzo](#grupos-de-refuerzo)
+16. [Estados de la evaluación](#estados-de-la-evaluación)
+17. [Cómo se calcula la nota](#cómo-se-calcula-la-nota)
 
 ---
 
@@ -253,6 +254,10 @@ Puedes poner las notas, los comentarios y el análisis de la evaluación en una 
 Todo el profesorado que imparte la materia en el grupo comparte **la misma sesión**: puede poner notas y comentarios, escribir el análisis (uno solo) y responder las reclamaciones. La columna y el campo **Profesores** dicen quiénes son.
 
 Si otra persona cambia una nota, un comentario o un texto mientras tú lo tenías abierto, EMS no lo sobrescribe sin avisar: en las notas, una ventana muestra su valor y el tuyo y puedes elegir **Sobrescribir con las mías** o **Cancelar**; en el análisis, no se guarda nada y ves el texto de la otra persona, con el tuyo todavía en pantalla.
+
+## Grupos de refuerzo
+
+Si impartes una materia en un **grupo de refuerzo**, ese grupo tiene **su propia línea** en el listado de evaluaciones y pones allí las notas de tu materia mientras la evaluación está abierta, como en cualquier otro grupo. Un grupo de refuerzo no tiene junta propia: desde la junta, las notas de sus alumnos aparecen con sus demás materias en la evaluación de su **grupo principal**, y su tutor toma el relevo. La evaluación de un grupo de refuerzo pasa al estado siguiente junto con su grupo principal.
 
 ---
 

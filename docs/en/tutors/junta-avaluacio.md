@@ -45,6 +45,10 @@ The view shows **one student at a time** (photo and name at the top) with **all 
 
 If the window is small, the whole view scrolls down.
 
+If a student takes a subject in a **reinforcement group**, it appears among their subjects from the board on, with its grades: the tutor reviews and adjusts them like the rest. While the evaluation is open, the reinforcement teachers grade it in the reinforcement group's own evaluation.
+
+![A student with a subject taken in a reinforcement group](../../assets/tutors/JuntaAvaluacio-tutors-08.png)
+
 ![View of one student with all their subjects](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
 In the image:

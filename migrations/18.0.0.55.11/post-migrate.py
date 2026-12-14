@@ -32,9 +32,11 @@ def _open_reinforcement_sessions(env):
     rounds = set()
     for group in reinforcements:
         subjects = data.get(group, {}).get("subjects", set())
+        if not subjects:
+            continue
         for main in group.parent_group_ids:
             evaluation = _open_evaluation(main)
-            if not evaluation or not subjects:
+            if not evaluation:
                 continue
             number, allow_provisional = evaluation
             # Archived sessions keep their place (UNIQUE group, subject, round), so they count too.

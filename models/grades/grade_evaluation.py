@@ -56,19 +56,29 @@ class EmsGradeEvaluation(models.Model):
 
     @api.depends("state", "grade_subject_ids")
     def _compute_board_readiness(self):
-        # The whole group's, whoever looks (sudo). Empty once past open, and without subjects of its own.
-        pending = self.sudo().filtered(lambda evaluation: evaluation.state == "open" and evaluation.grade_subject_ids)
-        graded = pending.grade_subject_ids._ems_with_board_grades()
+        # The whole group's, whoever looks (sudo), reinforcement groups' sessions included: their
+        # grades reach this board (issue #989). Empty once past open, and without subjects of its own.
+        evaluations = self.sudo().filtered(lambda evaluation: evaluation.state == "open" and evaluation.grade_subject_ids)
+        reinforcement = defaultdict(self.env["ems.grade_subject"].browse)
+        for session in self.env["ems.grade_subject"].sudo().search([
+                ("group_id.group_type", "=", "reinforcement"), ("round", "in", evaluations.mapped("round")),
+                ("group_id.parent_group_ids", "in", evaluations.group_id.ids)]):
+            for parent in session.group_id.parent_group_ids:
+                reinforcement[parent.id, session.round] |= session
+        subjects_of = {evaluation: evaluation.grade_subject_ids | reinforcement.get((evaluation.group_id.id, evaluation.round), self.env["ems.grade_subject"])
+                       for evaluation in evaluations}
+        graded = self.env["ems.grade_subject"].sudo().concat(*subjects_of.values())._ems_with_board_grades()
         for evaluation in self:
-            subjects = evaluation.sudo().grade_subject_ids
-            if evaluation.state != "open" or not subjects:
+            subjects = subjects_of.get(evaluation.sudo())
+            if not subjects:
                 evaluation.board_readiness = evaluation.board_missing = False
                 continue
             missing = []
-            for subject in subjects.sorted(lambda subject: subject.subject_id.display_name):
+            for subject in subjects.sorted(lambda subject: (subject.subject_id.display_name, subject.group_id.name)):
                 reasons = ([_("grades")] if subject not in graded else []) + ([_("analysis")] if subject.analysis_pending else [])
                 if reasons:
-                    missing.append(f"{subject.subject_id.display_name} ({', '.join(reasons)})")
+                    group = subject.group_id.name if subject.group_id != evaluation.group_id else ""
+                    missing.append(f"{subject.subject_id.display_name}{f' [{group}]' if group else ''} ({', '.join(reasons)})")
             evaluation.board_readiness = "no" if missing else "yes"
             evaluation.board_missing = "\n".join([_("To check:")] + missing) if missing else False
 

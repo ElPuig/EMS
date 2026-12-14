@@ -5,7 +5,7 @@ from odoo.exceptions import UserError
 from ..shared.server_flag import SERVER_FLAG
 from .grade_analysis import SKIP_ANALYSIS
 from .grade_evaluation import DEFER_SYNC
-from .grade_subject import SECOND_SITTING, STATE_ORDER, grade_round_selection, grade_state_selection
+from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
 
 class EmsGradeScopeMixin(models.AbstractModel):
     _name = "ems.grade_scope_mixin"
@@ -193,20 +193,8 @@ class EmsGradeEvaluationWizard(models.TransientModel):
                                   group=group.name))
             if int(line.action) != group_data["last"] + 1:
                 raise UserError(_("%(group)s can only get its next evaluation.", group=group.name))
-            for subject in sorted(group_data["subjects"], key=lambda subject: subject.id):
-                session = session_model.create({
-                    "group_id": group.id,
-                    "subject_id": subject.id,
-                    "round": line.action,
-                    "teacher_id": session_model._derive_teacher(group, subject).id,
-                    "allow_provisional": self.allow_provisional,
-                })
-                session.fill_students()
-                if line.action == SECOND_SITTING and not session.grade_subject_line_ids:
-                    # Every student passed the module in the continuous evaluation: nobody sits it.
-                    session.unlink()
-                    continue
-                created += session
+            created += session_model._ems_create_group_sessions(
+                group, group_data["subjects"], line.action, self.allow_provisional)
 
         # Issue #976: each board is dated and its team called now. Before the sync, which links them.
         self.env["ems.minute"].with_context(**{DEFER_SYNC: True})._ems_book_boards(created, lines._ems_board_schedule())

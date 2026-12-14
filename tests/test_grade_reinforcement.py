@@ -1,4 +1,6 @@
+import importlib.util
 from datetime import timedelta
+from pathlib import Path
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
@@ -123,3 +125,34 @@ class TestGradeReinforcement(TransactionCase):
         line.with_user(tutor_user).write({'score': 8, 'is_scored': True})
         with self.assertRaises(UserError):
             line.with_user(teacher_user).write({'score': 9, 'is_scored': True})
+
+    def _run_migration(self):
+        path = Path(__file__).parent.parent / 'migrations' / '18.0.0.55.11' / 'post-migrate.py'
+        spec = importlib.util.spec_from_file_location('migration_55_11', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module._open_reinforcement_sessions(self.env)
+
+    def _open_evaluation_without_reinforcement(self):
+        """An evaluation opened before the reinforcement groups had their own sessions."""
+        sessions = self._create_evaluation()
+        sessions.filtered(lambda session: session.group_id == self.reinforcement).unlink()
+        return self.env['ems.grade_subject'].search([('group_id', '=', self.reinforcement.id)])
+
+    def test_migration_gives_an_open_evaluation_its_reinforcement_session(self):
+        self.assertFalse(self._open_evaluation_without_reinforcement())
+        self._run_migration()
+        session = self.env['ems.grade_subject'].search([('group_id', '=', self.reinforcement.id)])
+        self.assertEqual((session.subject_id, session.round, session.state), (self.subject, '1', 'open'))
+        self.assertEqual(session.grade_subject_line_ids.student_id, self.student)
+        self.assertTrue(session.planning_id)
+        self.assertTrue(self.env['ems.grade_evaluation'].search([('group_id', '=', self.reinforcement.id)]))
+        self._run_migration()
+        self.assertEqual(self.env['ems.grade_subject'].search_count([('group_id', '=', self.reinforcement.id)]), 1)
+
+    def test_migration_leaves_an_evaluation_already_in_the_board_alone(self):
+        self._open_evaluation_without_reinforcement()
+        write_grade_analysis(self.env['ems.grade_subject'].search([('group_id', '=', self.main.id)]))
+        self._move(target_state='board')
+        self._run_migration()
+        self.assertFalse(self.env['ems.grade_subject'].search([('group_id', '=', self.reinforcement.id)]))

@@ -321,11 +321,7 @@ class EmsAspScheduleEmployee(models.AbstractModel):
                 'full_time_required_hours': STAFF_FULL_TIME_HOURS,
             })
             employee.resource_calendar_id = calendar
-        elif not calendar.is_asp_schedule:
-            # Their own calendar predates the flag (made while they were a teacher, or by another
-            # path): summer hours are refused on it until it is a staff schedule (#993).
-            calendar.is_asp_schedule = True
-        name =self.env.ref('ems.non_teaching_work').name
+        name = self.env.ref('ems.non_teaching_work').name
         calendar.apply_schedule_changes([{
             'name': name,
             'day_period': 'morning' if cell['hour_from'] < DAY_PERIOD_SPLIT_HOUR else 'afternoon',

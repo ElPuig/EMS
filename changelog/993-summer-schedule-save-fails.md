@@ -1,5 +1,5 @@
-# Fixes
+# Internal changes
 
-## Saving summer hours on a staff member's own calendar no longer fails:
+## Test for saving summer hours on a staff member's own calendar not flagged as a staff schedule:
 
-- A staff member whose own calendar was not marked as a staff schedule (it was made while they were a teacher, or by another path) got a validation error when saving summer hours. Saving now marks that calendar as a staff schedule.
+- The cause of the validation error when saving summer hours (an own calendar predating the staff flag) is fixed by the staff-schedule fix of issue #992. This branch only adds the regression test.

@@ -14,6 +14,9 @@ is left alone: the reinforcement's grades are no longer entered there.
 
 Issue #992: the own calendar of a staff (ASP) member made before the staff flag existed is flagged and its
 blocks typed as a working day.
+
+Issue #995: the evaluation sessions of the PFI modules, created before their learning outcomes (RA) came with
+data/cat, get their lines, as long as nobody has graded or commented anything in them.
 """
 
 from odoo import SUPERUSER_ID, api
@@ -84,8 +87,29 @@ def _fix_staff_calendars_without_the_staff_flag(env):
            AND attendance.non_teaching IS NULL AND attendance.subject_id IS NULL""", [work.id])
 
 
+def fill_sessions_without_outcome_lines(env):
+    """Rebuild the lines (subject and outcome) of the sessions whose subject now has outcomes but
+    that hold no outcome line and no teacher input yet; any other session is left as it is."""
+    Session = env["ems.grade_subject"].with_context(active_test=False)
+    candidates = Session.search([
+        ("subject_id.outcome_ids", "!=", False),
+        ("grade_subject_line_ids", "!=", False),
+        ("grade_outcome_line_ids", "=", False),
+    ])
+    touched = Session.search([
+        ("id", "in", candidates.ids),
+        "|", "|", "|",
+        ("grade_subject_line_ids.is_overridden", "=", True),
+        ("grade_subject_line_ids.internal_is_scored", "=", True),
+        ("grade_subject_line_ids.has_final", "=", True),
+        ("grade_subject_line_ids.notes", "!=", False),
+    ])
+    (candidates - touched).fill_students()
+
+
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     _score_applications(env)
     _open_reinforcement_sessions(env)
     _fix_staff_calendars_without_the_staff_flag(env)
+    fill_sessions_without_outcome_lines(env)

@@ -15,6 +15,7 @@
                     <field name="doc_type"/>
                     <field name="benefit_type" optional="show"/>
                     <field name="doc_value" string="IBAN" optional="show"/>
+                    <field name="doc_number" optional="show"/>
                     <field name="expiry_date" widget="remaining_days" optional="show"/>
                     <field name="upload_date"/>
                     <field name="status"/>
@@ -78,10 +79,20 @@
                             <field name="expiry_date"/>
                         </group>
                         <group string="Document file" invisible="doc_type == 'iban'">
+                            <field name="doc_number" invisible="doc_type not in ('dni', 'passport', 'medical')"
+                                   readonly="status != 'pending'" required="doc_type in ('dni', 'passport', 'medical') and status == 'pending'"/>
                             <field name="doc_file" widget="binary" filename="doc_file_name"
                                    readonly="id" required="not id and doc_type and doc_type != 'iban'"/>
                             <field name="doc_file_name" readonly="1" invisible="not id"/>
                             <field name="expiry_date"/>
+                        </group>
+                        <!-- The file itself, so the reviewer checks it here instead of downloading it. -->
+                        <group string="Document preview" invisible="not doc_preview_type">
+                            <field name="doc_preview_type" invisible="1"/>
+                            <field name="doc_file" widget="pdf_viewer" readonly="1" nolabel="1" colspan="2" class="o_ems_document_preview"
+                                   invisible="doc_preview_type != 'pdf'"/>
+                            <field name="doc_file" widget="image" readonly="1" nolabel="1" colspan="2"
+                                   invisible="doc_preview_type != 'image'" options="{'size': [0, 600]}"/>
                         </group>
                     </sheet>
                     <chatter/>

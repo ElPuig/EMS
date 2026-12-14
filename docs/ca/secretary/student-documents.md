@@ -15,14 +15,15 @@ Aquesta guia explica com revisar els documents que envien alumnes i famílies �
 3. [Aprovar, rebutjar, cancel·lar](#aprovar-rebutjar-cancellar)
 4. [Què fa aprovar un IBAN](#què-fa-aprovar-un-iban)
 5. [Què fa aprovar un document de benefici](#què-fa-aprovar-un-document-de-benefici)
-6. [Notificacions](#notificacions)
-7. [Descarregar les credencials de Google](#descarregar-les-credencials-de-google)
+6. [Què fa aprovar un DNI, passaport o targeta sanitària](#què-fa-aprovar-un-dni-passaport-o-targeta-sanitària)
+7. [Notificacions](#notificacions)
+8. [Descarregar les credencials de Google](#descarregar-les-credencials-de-google)
 
 ---
 
 ## On es revisen els documents
 
-Ves a **Gestió acadèmica > Documents d'alumnes**. La llista s'obre mostrant només les tramitacions **Pendents** per defecte (treu el filtre per veure-les totes). Aquesta és l'única pantalla on es revisen els documents. La llista de la fitxa de l'alumne (secció **Documentació** de la pestanya **Secretaria**) mostra els seus documents i serveix per afegir-ne de nous (vegeu la secció següent).
+Ves a **Gestió acadèmica > Documents d'alumnes**. La llista s'obre mostrant només les tramitacions **Pendents** per defecte (treu el filtre per veure-les totes). Aquesta és l'única pantalla on es revisen els documents. En obrir un document, el seu fitxer es veu sota les dades quan és un PDF o una imatge, de manera que el podeu revisar sense descarregar-lo. La llista de la fitxa de l'alumne (secció **Documentació** de la pestanya **Secretaria**) mostra els seus documents i serveix per afegir-ne de nous (vegeu la secció següent).
 
 ![Llista de documents de l'alumnat filtrada per Pendent, amb les icones d'aprovar (✓) i rebutjar (✗) a cada fila](../../assets/secretary/documents-01-pendents.png)
 
@@ -35,12 +36,13 @@ Quan una família no aconsegueix pujar un document des del portal i us l'envia p
 3. Tria el **Tipus de document** i omple'l:
    - **Compte bancari (IBAN):** l'IBAN, el titular del compte i, si escau, la data de caducitat.
    - **Bonificació / Exempció:** el tipus de bonificació i el fitxer del justificant.
+   - **DNI / NIE, Passaport o Targeta sanitària (TIS):** el número del document, el fitxer i, si escau, la data de caducitat.
    - **Qualsevol altre tipus:** el fitxer (el PDF o la imatge que us han enviat) i, si escau, la data de caducitat.
 4. Clica **Desar i tancar** i desa la fitxa de l'alumne.
 
 ![Finestra per afegir un document des de la fitxa de l'alumne](../../assets/secretary/documents-03-afegir.png)
 
-El document queda **aprovat** directament, perquè ja l'heu revisat vosaltres: no genera cap tasca de revisió ni envia cap correu a la família. Té els mateixos efectes que aprovar-lo (un IBAN passa a ser el compte bancari actiu de l'alumne, una bonificació s'afegeix als seus beneficis) i substitueix el document aprovat anterior del mateix tipus. Un cop desat, el tipus, el fitxer i les dades ja no es poden canviar: si cal corregir-lo, afegiu-ne un de nou.
+El document queda **aprovat** directament, perquè ja l'heu revisat vosaltres: no genera cap tasca de revisió ni envia cap correu a la família. Té els mateixos efectes que aprovar-lo (un IBAN passa a ser el compte bancari actiu de l'alumne, una bonificació s'afegeix als seus beneficis, el número d'un document d'identitat es copia a la fitxa de l'alumne) i substitueix el document aprovat anterior del mateix tipus. Un cop desat, el tipus, el fitxer i les dades ja no es poden canviar: si cal corregir-lo, afegiu-ne un de nou.
 
 ## Aprovar, rebutjar, cancel·lar
 
@@ -60,6 +62,12 @@ Només pots tenir **una tramitació d'IBAN pendent** per alumne alhora — una s
 ## Què fa aprovar un document de benefici
 
 Aprovar un document de bonificació/exempció crea l'entrada corresponent als beneficis de l'alumne (vegeu [Gestió de contactes d'alumnat i família](student-contacts.md#bonificacions-i-exempcions)), substituint qualsevol benefici anterior del **mateix** tipus — un alumne pot tenir diversos beneficis actius de tipus diferents alhora (per exemple, família nombrosa **i** una beca), de manera que aprovar-ne un tipus mai n'elimina un altre no relacionat.
+
+## Què fa aprovar un DNI, passaport o targeta sanitària
+
+La família escriu el número del document quan puja l'escaneig. Abans d'aprovar-lo, comproveu que coincideix amb la còpia, que el formulari mostra sota les dades (**Previsualització del document**) quan és un PDF o una imatge, sense haver de descarregar-la: mentre el document està pendent, podeu corregir el camp **Número del document** al formulari. En aprovar-lo, el número es copia a la fitxa de l'alumne (DNI/NIE, passaport o targeta sanitària) i substitueix el que hi havia. Un DNI/NIE amb la lletra de control incorrecta no s'accepta, ni al portal ni aquí.
+
+![Un DNI pendent amb el número que ha escrit la família, que podeu corregir abans d'aprovar-lo, i l'escaneig a sota](../../assets/secretary/documents-04-numero.png)
 
 ## Notificacions
 

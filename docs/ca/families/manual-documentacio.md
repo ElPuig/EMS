@@ -26,7 +26,7 @@ Des del tauler principal del portal, obre **Documentació**. Si gestiones més d
 
 ## Pujar un DNI, passaport o targeta sanitària
 
-Al costat del document, fes clic a **Pujar arxiu**, adjunta el fitxer (n'hi ha prou amb una foto o escaneig clars) i envia'l. Apareixerà immediatament amb l'estat **Pendent de revisió**. Pots cancel·lar tu mateix una tramitació mentre encara estigui pendent, per si vas triar el fitxer equivocat — un cop revisada, només el centre pot reobrir-la.
+Al costat del document, fes clic a **Pujar arxiu**, escriu el **Número del document** (ve emplenat amb el que consta al centre, si n'hi ha cap: comprova'l), adjunta el fitxer (n'hi ha prou amb una foto o escaneig clars) i envia'l. El número d'un DNI/NIE es comprova abans d'enviar-lo: si la lletra no correspon als dígits, la pàgina t'ho indica. Quan el centre aprova el document, el número queda desat a la fitxa de l'alumne. Apareixerà immediatament amb l'estat **Pendent de revisió**. Pots cancel·lar tu mateix una tramitació mentre encara estigui pendent, per si vas triar el fitxer equivocat — un cop revisada, només el centre pot reobrir-la.
 
 ![Taula de documents oficials, un d'ells pendent de revisió](../../assets/families/documentacio-02-documents-oficials.png)
 

@@ -61415,6 +61415,8 @@ msgstr "Mientras la junta está abierta, el acta se envía al finalizar la sesi�
 msgid "The application of %(name)s cannot be admitted yet: %(documents)s."
 msgstr "La solicitud de %(name)s aún no se puede admitir: %(documents)s."
 
+#. module: ems
+#. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
 msgid "%s has no document marked as needing changes or missing."
 msgstr ""
@@ -61437,6 +61439,7 @@ msgid "Submitted"
 msgstr "Presentadas"
 
 
+#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_student_year_record__is_document_only
 msgid ""
 "A previous record kept for consultation only: the document that gives the "
@@ -62043,6 +62046,7 @@ msgstr ""
 "                \n"
 "            "
 
+#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 msgid "B1 2.5 points, B2 5, C1 7.5, C2 10 (criterion C of the call). If you choose a level, attach the certificate: it only counts once the Erasmus team validates it."
 msgstr "B1 2,5 puntos, B2 5, C1 7,5, C2 10 (criterio C de la convocatoria). Si eliges un nivel, adjunta el certificado: solo cuenta cuando el equipo Erasmus lo valida."
@@ -62087,6 +62091,7 @@ msgstr "Calculado por el EMS"
 msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then."
 msgstr "Se calcula al cerrar la convocatoria, con las participaciones Erasmus+ que el EMS tiene hasta entonces."
 
+#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__is_reinforcement
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__is_reinforcement
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement

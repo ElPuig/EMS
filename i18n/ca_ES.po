@@ -62111,13 +62111,17 @@ msgstr "Horari original i horari nou, amb una fletxa per cada classe que es mou"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/attendance/arrangement_diagram.py:0
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
 msgid "ORIGINAL TIMETABLE"
 msgstr "HORARI ORIGINAL"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/attendance/arrangement_diagram.py:0
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
 msgid "NEW TIMETABLE"
 msgstr "HORARI NOU"
 
@@ -62168,3 +62172,27 @@ msgstr "El grup no té classe a les %s."
 #: code:addons/ems/models/attendance/absence_coverage.py:0
 msgid "Nobody's entry or exit time changes."
 msgstr "No canvia l'hora d'entrada ni de sortida de ningú."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Changes of the day"
+msgstr "Canvis del dia"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Lessons moved or swapped: %(moves)s"
+msgstr "Classes mogudes o intercanviades: %(moves)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Normal class kept instead of a guard teacher: %(hours)s h"
+msgstr "Classe normal mantinguda en lloc d'un docent de guàrdia: %(hours)s h"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Arrangements agreed by hand: %(manual)s"
+msgstr "Arranjaments acordats a mà: %(manual)s"

@@ -102,6 +102,77 @@ class EmsArrangementDiagram(models.AbstractModel):
     def has_moves(self, days):
         return any(arrows for _group, _rows, arrows in days)
 
+    @staticmethod
+    def _colours(days):
+        """One colour per teacher who moves, in the order they first appear."""
+        colours = {}
+        for _group, _rows, arrows in days:
+            for _start, _end, teacher in arrows:
+                colours.setdefault(teacher.id, PALETTE[len(colours) % len(PALETTE)])
+        return colours
+
+    def _cell_labels(self, cell, hour, subjects, absent=False):
+        """`(title, who)` of one hour of the diagram, the same words in the picture of the email
+        and on the guard duty board."""
+        kind = cell.get('kind')
+        who = format_list(self.env, cell['teachers'])
+        if absent:
+            return f"{hour} · {format_list(self.env, subjects) or '-'}", self.env._("%s (absent)", who)
+        if kind == 'none':
+            return hour, self.env._("No class")
+        if kind == 'manual':
+            return hour, cell.get('note') or who
+        return (f"{hour} · {format_list(self.env, subjects) or '-'}",
+                self.env._("Guard: %s", who) if kind == 'guard' else who)
+
+    @api.model
+    def day_memory(self, day):
+        """What the guard duty board's memory of changes shows for `day` (issue #991): the groups
+        with an effective internal arrangement, each as its timetable before and after with an
+        arrow per lesson that moves, and a summary of the day. False when no arrangement is in
+        effect. JSON-safe; only classes of those groups are read."""
+        covers = self.env['ems.absence_cover'].sudo().search([
+            ('date', '=', day), ('state', '=', 'assigned'), ('cover_type', '=', 'arrangement')]).filtered('is_effective')
+        if not covers:
+            return False
+        course = self.env['ems.course']
+        days = self.build_days(covers)
+        colours = self._colours(days)
+        moves = covers.filtered(lambda cover: cover.arrangement_type in ('swap', 'move'))
+        hours = sum(hour_to - hour_from for _group, hour_from, hour_to in {
+            (cover.group_id.id, cover.hour_from, cover.hour_to) for cover in moves})
+        groups = []
+        for group, rows, arrows in days:
+            arrival = {end: colours[teacher.id] for _start, end, teacher in arrows}
+            cells = []
+            for row, data in enumerate(rows):
+                hour = course._format_report_time(data['slot'][0])
+                before, after = data['before'], data['after']
+                subjects = after['subjects'] or before['subjects']
+                cells.append({
+                    'time': hour,
+                    'before': dict(zip(('title', 'who'), self._cell_labels(before, hour, before['subjects'], before.get('absent'))),
+                                   state='absent' if before.get('absent') else ''),
+                    'after': dict(zip(('title', 'who'), self._cell_labels(after, hour, subjects)),
+                                  state=after.get('kind') or '', colour=arrival.get(row, '')),
+                })
+            groups.append({'id': group.id, 'name': group.name, 'rows': cells,
+                           'arrows': [{'from': start, 'to': end, 'colour': colours[teacher.id]} for start, end, teacher in arrows]})
+        return {
+            'groups': groups,
+            'summary': {
+                'moves': len(self._decisions(moves)),
+                'manual': len(covers.filtered(lambda cover: cover.arrangement_type == 'manual')),
+                'hours': f"{hours:g}",
+            },
+        }
+
+    @staticmethod
+    def _decisions(moves):
+        """The distinct moves of `moves`: the covers of one lesson taken to one gap (its co-teachers
+        and its absent teachers) are one."""
+        return {(cover.group_id.id, cover.hour_from, cover.vacated_hour_from) for cover in moves}
+
     @api.model
     def render_png(self, days):
         """The diagram as PNG bytes in the language of the environment, or None when there is no
@@ -110,10 +181,7 @@ class EmsArrangementDiagram(models.AbstractModel):
             return None
         course = self.env['ems.course']
         fonts = self._fonts()
-        colours = {}
-        for _group, _rows, arrows in days:
-            for _start, _end, teacher in arrows:
-                colours.setdefault(teacher.id, PALETTE[len(colours) % len(PALETTE)])
+        colours = self._colours(days)
         heights = [BAND + TOP + len(rows) * ROW_HEIGHT + 6 for _group, rows, _arrows in days]
         image = Image.new('RGB', (IMAGE_WIDTH * SCALE, sum(heights) * SCALE), BACKGROUND)
         draw = ImageDraw.Draw(image)
@@ -183,16 +251,7 @@ class EmsArrangementDiagram(models.AbstractModel):
             outline, fill, width, dashes = '#d4a017', '#fff8d6', 2, (2, 3)
         elif colour:
             outline, width = colour, 3
-        title = f"{hour} · {format_list(self.env, subjects) or '-'}"
-        who = format_list(self.env, cell['teachers'])
-        if absent:
-            who = self.env._("%s (absent)", who)
-        elif kind == 'none':
-            title, who = hour, self.env._("No class")
-        elif kind == 'guard':
-            who = self.env._("Guard: %s", who)
-        elif kind == 'manual':
-            title, who = hour, cell.get('note') or who
+        title, who = self._cell_labels(cell, hour, subjects, absent)
         box = self._box(x, y, CARD_WIDTH, CARD_HEIGHT)
         draw.rounded_rectangle(box, radius=8 * SCALE, fill=fill, outline=None if dashes else outline, width=width * SCALE)
         if dashes:

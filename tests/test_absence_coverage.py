@@ -254,6 +254,28 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
             with self.subTest(user=outsider.name):
                 self.assertFalse(Course.with_user(outsider)._is_absence_manager(secretary))
 
+    def test_someone_with_a_post_organises_their_own_absence(self):
+        """Issue #952: a Department Chief, Seminar Chief, Head of Studies or Director who is away
+        organises their own covers (nobody else may be there to do it); a teacher without a post
+        still can't, nor can anyone organise it by RPC."""
+        Course = self.env['ems.course']
+        director = create_role_user(self, 'director', 'test_director_own_tabc', name='TABC Director')
+        create_role_employee(self, director)
+        seminar_chief = create_role_user(self, 'department_chief', 'test_seminar_own_tabc', name='TABC Seminar Chief')
+        create_role_employee(self, seminar_chief)
+        for user in (self.department_chief, seminar_chief, self.head_of_studies, director):
+            employee = user.employee_ids[:1]
+            self.assertTrue(employee, user.name)
+            with self.subTest(user=user.name):
+                self.assertTrue(Course.with_user(user)._is_absence_manager(employee))
+        for user in (self.teacher_a_user, self.guard_user):
+            with self.subTest(user=user.name):
+                self.assertFalse(Course.with_user(user)._is_absence_manager(user.employee_ids[:1]))
+        # Organising their own absence is not a licence to check themselves in.
+        chief_employee = self.department_chief.employee_ids[:1]
+        self.assertFalse(Course.with_user(self.department_chief)._can_mark_present(
+            self.day, chief_employee, self.group_a, 8, 9))
+
     def test_the_administrator_manages_any_absence(self):
         """Above Direction, although not a teacher and so nowhere in the hierarchy."""
         self._morning()

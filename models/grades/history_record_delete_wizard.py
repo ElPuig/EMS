@@ -8,11 +8,12 @@ from odoo.exceptions import UserError
 from ..shared import base
 
 # Deleting a record added to the academic history by mistake (issue #984): a previous record typed
-# in from a certificate or a document (ems.student.year_record with is_external) or a previous
-# curriculum record (ems.student.previous_curriculum_record), e.g. imported onto the wrong student
-# or twice. Never a record EMS generated from the grade sessions: a wrong grade there is corrected
-# with the grade review. The confirmation says exactly what goes, and the deletion is left on the
-# student's chatter with that same summary.
+# in from a certificate or a document (ems.student.year_record with is_external), a record imported
+# from a file (is_imported, issue #998) or a previous curriculum record
+# (ems.student.previous_curriculum_record), e.g. imported onto the wrong student or twice. Never a
+# record EMS generated from the grade sessions: a wrong grade there is corrected with the grade
+# review. The confirmation says exactly what goes, and the deletion is left on the student's chatter
+# with that same summary.
 
 
 # Where a record opened from its own menu goes back to once deleted.
@@ -59,9 +60,9 @@ class EmsHistoryRecordDeleteWizard(models.TransientModel):
         if not self.env['ems.base'].get_user_can_edit_history():
             raise UserError(_("Only the secretariat, the academic administration, the Head of Studies "
                               "and the Director may delete a record of the academic history."))
-        if record._name == 'ems.student.year_record' and not record.is_external:
-            raise UserError(_("Only the records added by hand can be deleted: a record generated from "
-                              "the grades is corrected with the grade review."))
+        if record._name == 'ems.student.year_record' and not (record.is_external or record.is_imported):
+            raise UserError(_("Only the records added by hand or imported from a file can be deleted: a "
+                              "record generated from the grades is corrected with the grade review."))
 
     def _record(self):
         self.ensure_one()

@@ -61608,12 +61608,8 @@ msgstr "Módulos: %s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/history_record_delete_wizard.py:0
-msgid ""
-"Only the records added by hand can be deleted: a record generated from the "
-"grades is corrected with the grade review."
-msgstr ""
-"Solo se pueden eliminar los registros añadidos a mano: un registro generado "
-"a partir de las notas se corrige con la revisión de calificaciones."
+msgid "Only the records added by hand or imported from a file can be deleted: a record generated from the grades is corrected with the grade review."
+msgstr "Solo se pueden eliminar los registros añadidos a mano o importados de un fichero: un registro generado a partir de las notas se corrige con la revisión de calificaciones."
 
 #. module: ems
 #. odoo-python
@@ -62104,3 +62100,19 @@ msgstr "Grupo de refuerzo"
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
 msgid "A reinforcement group has no evaluation board: its students' grades go to the board of their main group."
 msgstr "Un grupo de refuerzo no tiene junta de evaluación: las notas de sus alumnos van a la junta de su grupo principal."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__is_imported
+msgid "Imported from a file"
+msgstr "Importado de un fichero"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_student_year_record__is_imported
+msgid "Created by importing a file instead of generated from the grade sessions."
+msgstr "Creado al importar un fichero en lugar de generado a partir de las sesiones de evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "Whether a record of the academic history was imported from a file cannot be changed."
+msgstr "No se puede cambiar si un registro del historial académico se importó de un fichero."

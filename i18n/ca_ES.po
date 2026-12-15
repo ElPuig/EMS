@@ -61569,12 +61569,8 @@ msgstr "Mòduls: %s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/history_record_delete_wizard.py:0
-msgid ""
-"Only the records added by hand can be deleted: a record generated from the "
-"grades is corrected with the grade review."
-msgstr ""
-"Només es poden eliminar els registres afegits a mà: un registre generat a "
-"partir de les notes es corregeix amb la revisió de qualificacions."
+msgid "Only the records added by hand or imported from a file can be deleted: a record generated from the grades is corrected with the grade review."
+msgstr "Només es poden eliminar els registres afegits a mà o importats d'un fitxer: un registre generat a partir de les notes es corregeix amb la revisió de qualificacions."
 
 #. module: ems
 #. odoo-python
@@ -62066,3 +62062,19 @@ msgstr "Grup de reforç"
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
 msgid "A reinforcement group has no evaluation board: its students' grades go to the board of their main group."
 msgstr "Un grup de reforç no té junta d'avaluació: les notes dels seus alumnes van a la junta del seu grup principal."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__is_imported
+msgid "Imported from a file"
+msgstr "Importat d'un fitxer"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_student_year_record__is_imported
+msgid "Created by importing a file instead of generated from the grade sessions."
+msgstr "Creat en importar un fitxer en lloc de generat a partir de les sessions d'avaluació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "Whether a record of the academic history was imported from a file cannot be changed."
+msgstr "No es pot canviar si un registre de l'historial acadèmic es va importar d'un fitxer."

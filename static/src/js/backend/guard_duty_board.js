@@ -13,6 +13,7 @@ import { GuardChangeProposalDialog } from "./guard_change_proposal_dialog";
 import { GuardCoverDialog } from "./guard_cover_dialog";
 import { GuardSupportDialog } from "./guard_support_dialog";
 import { GuardUncheckedDialog } from "./guard_unchecked_dialog";
+import { GuardArrangementMemory } from "./guard_arrangement_memory";
 import { GuardArrangementPlan, fullPlanSelection, selectedPlanSteps, toggledPlanSelection } from "./guard_arrangement_plan";
 
 // The reason a struck-out line needs no guard, opened by clicking its info icon - the same text
@@ -123,7 +124,7 @@ function mondayOf(date) {
 // read a prefetched field this way only ever showed real data for whichever weekday loaded first.
 export class GuardDutyBoard extends Component {
     static template = "ems.GuardDutyBoard";
-    static components = { GuardArrangementPlan };
+    static components = { GuardArrangementMemory, GuardArrangementPlan };
     static props = ["*"];
 
     setup() {

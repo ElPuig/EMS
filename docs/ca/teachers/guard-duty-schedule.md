@@ -110,6 +110,38 @@ Aquí només es mostra que la persona falta. El tipus d'absència, el motiu i el
 
 ---
 
+## Canvis del dia
+
+Quan els docents han reorganitzat les classes aquell dia en lloc d'enviar una guàrdia (un intercanvi, una classe moguda a una hora lliure, dos grups junts o una reorganització descrita a mà), el tauler mostra, sota l'horari i la taula, el bloc **Canvis del dia**. Només hi és un dia amb almenys una reorganització en vigor; una que encara espera l'avís a les famílies no compta encara, i un docent de guàrdia enviat a una classe no és una reorganització per si sol.
+
+![Canvis del dia: dos grups, cadascun amb el seu horari com era a l'esquerra i com és ara a la dreta, amb una fletxa per cada classe que es mou](../../assets/teachers/guard-duty-15-memoria-canvis.png)
+
+La línia sota el títol resumeix el dia: quantes classes s'han mogut o intercanviat, quantes hores continuen sent classe normal en lloc de cobrir-les un docent de guàrdia i quantes reorganitzacions s'han acordat a mà. Després ve una caixa per cada grup que han tocat les reorganitzacions, en dues columnes si la pantalla és prou ampla:
+
+- A l'esquerra, **Horari original**; a la dreta, **Horari nou**.
+- Una classe **rosa** és una classe el docent de la qual és absent.
+- Una **fletxa** per cada classe que es mou, de l'hora que tenia a l'hora a la qual va. Cada docent que es mou té el seu color, i la classe on acaba la fletxa té la vora d'aquest color.
+- Una classe **discontínua** amb el text **Guàrdia:** és una classe que cobreix un docent de guàrdia aquell dia.
+- Una hora **grisa discontínua** amb el text **Sense classe** és l'hora que una classe moguda deixa sense ningú.
+- Una hora **groga amb punts** és una reorganització descrita a mà: mostra el que es va escriure, sense fletxa, perquè un text lliure no té una hora d'origen.
+
+És només una memòria per llegir: les reorganitzacions les decideix, i les desfà, qui organitza l'absència (vegeu [Organitzar una absència](#organitzar-una-absencia)).
+
+### El correu sobre una reorganització
+
+Cada docent que una reorganització afecta (el que es mou, el que es queda sense classe a la seva hora habitual o aquell la baixa del qual es resol) rep un avís quan entra en vigor, per correu o a Odoo segons la seva preferència de notificació. El missatge diu, per aquest ordre:
+
+1. **El teu moviment**: què canvia en el teu horari (**Abans** i **Ara**) i les teves hores d'entrada i de sortida si canvien (i si no, que no canvien).
+2. **Tots els moviments**: la mateixa imatge que el tauler, dins del correu, perquè vegis qui més es mou i per què han canviat les hores.
+3. **Què guanya**: les hores que continuen sent classe normal en lloc de cobrir-les un docent de guàrdia.
+4. **Què costa**: cada hora d'entrada o de sortida que canvia, per a tothom, i l'hora que una classe moguda deixa sense classe.
+
+![La imatge del correu: l'horari com era i com és ara, amb una fletxa per cada classe que es mou](../../assets/teachers/guard-duty-16-correu-reorganitzacio.png)
+
+Quan es desfà una reorganització, el missatge només diu que torna l'horari habitual.
+
+---
+
 ## Dies festius
 
 Un dia festiu del calendari del centre (els d'**Absències > Configuració > Festius públics**), l'horari mostra un avís amb el nom del festiu. Aquell dia no s'espera ningú, així que no falta ningú: la **Taula d'absències** no surt, ningú es marca com a **Sense fitxar** i no es pot cobrir ni organitzar res. A la vista d'horari continua sortint l'horari habitual, sota el mateix avís. El PDF d'aquell dia també ho indica.

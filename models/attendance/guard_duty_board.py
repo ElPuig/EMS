@@ -2526,7 +2526,9 @@ class EmsCourseGuardDutyBoard(models.Model):
                 # every line still to be covered, also to whoever cannot cover it.
                 'editable': editable,
                 # The public holiday's name on one (issue #740), for the board to say so.
-                'holiday': data['holiday']}
+                'holiday': data['holiday'],
+                # What the day's arrangements changed, for the board's memory of changes (issue #991).
+                'memory': self.env['ems.arrangement_diagram']._day_memory(fields.Date.to_date(day)) if day else False}
 
     def _arrangement_plan_data(self, plan):
         """JSON-safe version of a detected arrangement plan (see _get_arrangement_plans): its
@@ -2612,10 +2614,18 @@ class EmsCourseGuardDutyBoard(models.Model):
         (issue #645): the group has nobody then."""
         return _("Lesson moved to %s", self._format_report_time(cover.hour_from)) if cover else False
 
-    def _cover_schedule_changes(self, cover):
+    def _cover_schedule_changes(self, cover, reader=None):
         """The entry/exit sentences of an arrangement already applied, for its notifications: in a
         moved lesson, the teacher's whole day with every lesson of theirs moved that day (issue
-        #645: a plan can move several)."""
+        #645: a plan can move several). With a `reader`, only their own, addressed to them
+        ("You come in at...", issue #991)."""
+        shifts = self._cover_schedule_shifts(cover)
+        if reader:
+            shifts = [shift for shift in shifts if shift[0] == reader]
+        return self._schedule_shift_labels(shifts, reader=reader)
+
+    def _cover_schedule_shifts(self, cover):
+        """`[(teacher, kind, old, new)]` of an arrangement already applied (see _arrangement_shifts)."""
         if cover.arrangement_type not in ('swap', 'move'):
             return []
         context = self._arrangement_context(cover.date)
@@ -2627,14 +2637,18 @@ class EmsCourseGuardDutyBoard(models.Model):
             moves = context['covers'].filtered(lambda other: other.arrangement_type == 'move') | cover
             shift = self._moved_lessons_shift(context, cover.guard_employee_id, moves)
             shifts = [(cover.guard_employee_id, *change) for change in shift or ()]
-        return self._schedule_shift_labels(shifts or [])
+        return shifts or []
 
-    def _schedule_shift_labels(self, shifts):
-        """One sentence per entry or exit time an arrangement changes (see _arrangement_shifts)."""
+    def _schedule_shift_labels(self, shifts, reader=None):
+        """One sentence per entry or exit time an arrangement changes (see _arrangement_shifts),
+        addressed to `reader` when it is theirs."""
         labels = []
         for teacher, kind, old, new in shifts:
             values = {'teacher': teacher.name, 'new': self._format_report_time(new), 'old': self._format_report_time(old)}
-            if kind == 'entry':
+            if teacher == reader:
+                labels.append(_("You come in at %(new)s instead of %(old)s.", **values) if kind == 'entry'
+                              else _("You leave at %(new)s instead of %(old)s.", **values))
+            elif kind == 'entry':
                 labels.append(_("%(teacher)s comes in at %(new)s instead of %(old)s.", **values))
             else:
                 labels.append(_("%(teacher)s leaves at %(new)s instead of %(old)s.", **values))

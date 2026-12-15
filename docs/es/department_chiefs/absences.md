@@ -143,6 +143,8 @@ Cuando una reorganización tiene efecto, el **Horario de guardias** muestra qui�
 
 **Otra reorganización (descrita a mano)**, la última opción del diálogo, sirve para todo lo que el cuadrante no puede deducir, para que quede constancia: dos grupos que se juntan para dar la misma materia, un docente de otro grupo... Descríbela y, si hay un docente implicado, elígelo (recibe un mensaje). Esa clase ya no necesita guardia.
 
+**Qué reciben los docentes.** Cuando una reorganización entra en vigor, cada docente al que afecta recibe un mensaje con su propio movimiento, una imagen de todos los movimientos, qué gana y qué cuesta, y el tablero muestra los **Cambios del día** bajo la tabla. Ambas cosas se explican en el [manual del Horario de guardias](../teachers/guard-duty-schedule.md#cambios-del-dia).
+
 Para cambiar de idea, haz clic en la línea y después en **Cambiar o quitar la reorganización**: **Quitar la reorganización** la deshace (se avisa a los docentes), y elegir una guardia u otra reorganización la sustituye. Una clase movida para varios grupos se deshace para todos.
 
 ### Entrada tarde, salida anticipada o sin clases

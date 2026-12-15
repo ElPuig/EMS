@@ -110,6 +110,38 @@ Only the fact that somebody is away is shown here. The type of absence, its reas
 
 ---
 
+## Changes of the day
+
+When the teachers have rearranged their lessons that day instead of sending a guard (a swap, a lesson moved to a free hour, two groups taught together or an arrangement described by hand), the board shows, under the timetable and the table, the block **Changes of the day**. It is only there on a day with at least one arrangement in effect; one still waiting for its notice to the families does not count yet, and a guard teacher sent to a class is not an arrangement by itself.
+
+![Changes of the day: two groups, each with its timetable as it was on the left and as it is now on the right, with an arrow for every lesson that moves](../../assets/teachers/guard-duty-15-memoria-canvis.png)
+
+The line under the title sums the day up: how many lessons moved or swapped, how many hours stay a normal class instead of being covered by a guard teacher, and how many arrangements were agreed by hand. Then comes one box per group the arrangements touched, in two columns when the screen is wide enough:
+
+- On the left, **Original timetable**; on the right, **New timetable**.
+- A **pink** lesson is one whose teacher is away.
+- One **arrow** for every lesson that moves, from the hour it had to the hour it goes to. Each teacher who moves has their own colour, and the lesson at the end of the arrow has a border of that colour.
+- A **dashed** lesson with the words **Guard:** is a class a guard teacher covers that day.
+- A **grey dashed** hour with the words **No class** is the hour a moved lesson leaves with nobody.
+- A **yellow dotted** hour is an arrangement described by hand: it shows what was written, without an arrow, because free text has no hour to start from.
+
+It is only a memory to read: arrangements are decided, and taken back, by whoever organises the absence (see [Organising an absence](#organising-an-absence)).
+
+### The email about an arrangement
+
+Every teacher an arrangement involves (who moves, who is left without a lesson at their usual time, or whose absence it solves) is told when it takes effect, by email or in Odoo as their own notification preference says. The message says, in this order:
+
+1. **Your move**: what changes in your own timetable (**Before** and **Now**) and your entry and exit times if they change (and if not, that they do not).
+2. **All the moves**: the same picture as the board, inside the email, so you see who else moves and why the hours changed.
+3. **What it gains**: the hours that stay a normal class instead of being covered by a guard teacher.
+4. **What it costs**: every entry or exit time that changes, for everybody, and the hour a moved lesson leaves without a class.
+
+![The picture of the email: the timetable as it was and as it is now, with an arrow for every lesson that moves](../../assets/teachers/guard-duty-16-correu-reorganitzacio.png)
+
+When an arrangement is taken back, the message only says that the usual timetable is back.
+
+---
+
 ## Public holidays
 
 On a public holiday of the centre's calendar (the ones in **Absences > Configuration > Public Holidays**), the schedule shows a notice with the holiday's name. Nobody is expected that day, so nobody is missing: the **Absences table** is not shown, nobody is marked **Not checked in**, and nothing can be covered or organised. The schedule view still shows the usual timetable, under the same notice. The PDF for that day says so too.

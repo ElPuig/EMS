@@ -7,6 +7,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import format_date, format_list, plaintext2html
 from odoo.addons.ems.models.shared.mail_thread import STAFF_MAIL_LAYOUT
 
+from ..shared.ir_mail_server import INLINE_IMAGE_PREFIX
 from ..shared.schedule_report_mixin import HOUR_EPSILON
 
 # How a group's day changes because of a teacher's absence (issues #539/#581), as communicated
@@ -344,6 +345,7 @@ class EmsAbsenceCover(models.Model):
         if self.arrangement_type in ('swap', 'move') and absent == self.absent_employee_id:
             teachers |= pack.absent_employee_id
         groups = format_list(self.env, self._with_siblings().group_id.mapped('name'))
+        diagrams = {}  # the picture of this decision, drawn once per language
         for teacher in teachers:
             if notified is not None:
                 key = (teacher.id, self.date, self.arrangement_type, self.vacated_hour_from, self.hour_from,
@@ -368,13 +370,83 @@ class EmsAbsenceCover(models.Model):
                 cover.env._("Group: %s", values['group']),
                 cover.env._("Absent teacher: %s", absent.name),
             ]
-            if not cancelled:
-                # Their own entry/exit times: from their own cover when they move the lesson.
-                own = pack.filtered(lambda other, teacher=teacher: other.guard_employee_id == teacher)[:1]
-                details += cover.env['ems.course']._cover_schedule_changes(own.with_env(cover.env) if own else cover)
-            body = Markup("<p>{}</p>{}").format(intro, self.env['ems.base'].build_html_list(details))
+            own_move = cover._own_move_box(teacher, pack, cancelled)
+            picture = Markup() if cancelled else cover._diagram_html(diagrams)
+            outcome = Markup() if cancelled else cover._arrangement_outcome()
+            body = Markup("<p>{}</p>{}{}{}{}").format(intro, own_move, picture, outcome, self.env['ems.base'].build_html_list(details))
             cover.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body,
                                         email_layout_xmlid=STAFF_MAIL_LAYOUT)
+
+    def _diagram_html(self, diagrams):
+        """The picture of this decision's moves (issue #991) for the message, in this record's
+        language, drawn once per language (`diagrams`). It is an attachment whose image the email
+        carries inside, never a link anybody could open: it shows the centre's timetables (see
+        ir_mail_server.py). Nothing when there is no move to draw: the text says the same."""
+        self.ensure_one()
+        lang = self.env.lang
+        if lang not in diagrams:
+            diagram = self.env['ems.arrangement_diagram']
+            png = diagram._render_png(diagram._build_days(self._with_siblings() | self))
+            url = False
+            if png:
+                attachment = self.env['ir.attachment'].sudo().create({
+                    'name': f"{INLINE_IMAGE_PREFIX}arrangement-{self.id}-{lang}.png", 'raw': png, 'mimetype': 'image/png',
+                    'res_model': self._name, 'res_id': self.id})
+                url = f"/web/image/{attachment.id}?access_token={attachment.generate_access_token()[0]}"
+            diagrams[lang] = url
+        if not diagrams[lang]:
+            return Markup()
+        return Markup('<p><strong>{}</strong></p><p><img src="{}" alt="{}" style="max-width:100%;height:auto"/></p>').format(
+            self.env._("All the moves"), diagrams[lang], self.env._("Original timetable and new timetable, with an arrow for each lesson that moves"))
+
+    def _arrangement_outcome(self):
+        """What the whole decision gains and costs, under its picture (issue #991): the hours the
+        group keeps with a normal class instead of a guard teacher, and what it costs - every
+        entry or exit time it changes, and the hour a moved lesson leaves without class."""
+        self.ensure_one()
+        course = self.env['ems.course']
+        moves = (self._with_siblings() | self).filtered(
+            lambda cover: cover.cover_type == 'arrangement' and cover.arrangement_type in ('swap', 'move'))
+        if not moves:
+            return Markup()
+        hours = sum(hour_to - hour_from for _group, hour_from, hour_to in {
+            (cover.group_id.id, cover.hour_from, cover.hour_to) for cover in moves})
+        costs = [label for cover in moves for label in course._cover_schedule_changes(cover)]
+        costs += [self.env._("The group has no class at %s.", course._format_report_time(cover.vacated_hour_from))
+                  for cover in moves if cover.arrangement_type == 'move' and cover.vacated_hour_to]
+        return Markup('<p><strong>{}</strong> {}</p><p><strong>{}</strong></p>{}').format(
+            self.env._("What it gains:"),
+            self.env._("%s h of normal class instead of a guard teacher.", f"{hours:g}"),
+            self.env._("What it costs:"),
+            self.env['ems.base'].build_html_list(list(dict.fromkeys(costs)) or [self.env._("Nobody's entry or exit time changes.")]))
+
+    def _own_move_box(self, teacher, pack, cancelled):
+        """The box that opens an arrangement's message to `teacher` (issue #991): what changes in
+        their own timetable, before and now, whatever the rest of the arrangement does; nothing
+        when it is cancelled (the usual timetable is simply back) or it is not a move of theirs
+        (a manual arrangement is free text)."""
+        self.ensure_one()
+        if cancelled or self.arrangement_type not in ('swap', 'move'):
+            return Markup()
+        course = self.env['ems.course']
+        groups = format_list(self.env, self._with_siblings().group_id.sorted('name').mapped('name'))
+        usual = f"{course._format_report_time(self.vacated_hour_from)}-{course._format_report_time(self.vacated_hour_to)}"
+        gap = f"{course._format_report_time(self.hour_from)}-{course._format_report_time(self.hour_to)}"
+        if teacher in pack.guard_employee_id:
+            lines = [self.env._("Before: %(time)s with %(groups)s", time=usual, groups=groups),
+                     self.env._("Now: %(time)s with %(groups)s", time=gap, groups=groups)]
+        elif teacher in pack.absent_employee_id:
+            lines = [self.env._("Before: %(time)s with %(groups)s", time=gap, groups=groups),
+                     self.env._("Now: %(time)s with %(groups)s", time=usual, groups=groups)]
+        else:  # a co-teacher left on guard at their lesson's usual time
+            lines = [self.env._("Before: %(time)s with %(groups)s", time=usual, groups=groups),
+                     self.env._("Now: %(time)s on guard duty", time=usual)]
+        own = pack.filtered(lambda other: other.guard_employee_id == teacher)[:1]
+        shifts = course._cover_schedule_changes(own.with_env(self.env) if own else self, reader=teacher)
+        lines += shifts or [self.env._("Your entry and exit times do not change.")]
+        return Markup('<div style="background-color:#fdeedc;border-left-width:4px;border-left-style:solid;border-left-color:#ef902a;'
+                      'padding:8px 12px;margin:8px 0">'
+                      '<strong>{}</strong>{}</div>').format(self.env._("Your move"), self.env['ems.base'].build_html_list(lines))
 
     def _board_records(self, absent_employee_id, group_id, guard_employee_id, duty_id=False):
         """The records a board action names: the absent teacher, what of theirs is covered - a

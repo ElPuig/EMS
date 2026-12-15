@@ -62103,3 +62103,145 @@ msgstr "Grupo de refuerzo"
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
 msgid "A reinforcement group has no evaluation board: its students' grades go to the board of their main group."
 msgstr "Un grupo de refuerzo no tiene junta de evaluación: las notas de sus alumnos van a la junta de su grupo principal."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Your move"
+msgstr "Tu movimiento"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Before: %(time)s with %(groups)s"
+msgstr "Antes: %(time)s con %(groups)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Now: %(time)s with %(groups)s"
+msgstr "Ahora: %(time)s con %(groups)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Now: %(time)s on guard duty"
+msgstr "Ahora: %(time)s de guardia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Your entry and exit times do not change."
+msgstr "Tus horas de entrada y de salida no cambian."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "All the moves"
+msgstr "Todos los movimientos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Original timetable and new timetable, with an arrow for each lesson that moves"
+msgstr "Horario original y horario nuevo, con una flecha por cada clase que se mueve"
+
+#. module: ems
+#. odoo-python
+#. odoo-javascript
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "ORIGINAL TIMETABLE"
+msgstr "HORARIO ORIGINAL"
+
+#. module: ems
+#. odoo-python
+#. odoo-javascript
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "NEW TIMETABLE"
+msgstr "HORARIO NUEVO"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+msgid "%s (absent)"
+msgstr "%s (ausente)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+msgid "No class"
+msgstr "Sin clase"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+msgid "Guard: %s"
+msgstr "Guardia: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "What it gains:"
+msgstr "Qué gana:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "%s h of normal class instead of a guard teacher."
+msgstr "%s h de clase normal en lugar de un docente de guardia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "What it costs:"
+msgstr "Qué cuesta:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "The group has no class at %s."
+msgstr "El grupo no tiene clase a las %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Nobody's entry or exit time changes."
+msgstr "No cambia la hora de entrada ni de salida de nadie."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Changes of the day"
+msgstr "Cambios del día"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Lessons moved or swapped: %(moves)s"
+msgstr "Clases movidas o intercambiadas: %(moves)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Normal class kept instead of a guard teacher: %(hours)s h"
+msgstr "Clase normal mantenida en lugar de un docente de guardia: %(hours)s h"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Arrangements agreed by hand: %(manual)s"
+msgstr "Arreglos acordados a mano: %(manual)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/guard_duty_board.py:0
+msgid "You come in at %(new)s instead of %(old)s."
+msgstr "Entras a las %(new)s en lugar de las %(old)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/guard_duty_board.py:0
+msgid "You leave at %(new)s instead of %(old)s."
+msgstr "Sales a las %(new)s en lugar de las %(old)s."

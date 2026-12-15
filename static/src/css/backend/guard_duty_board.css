@@ -651,3 +651,19 @@
     float: none;
     margin: 0 6px 0 0;
 }
+
+/* Issue #991: the memory of the day's changes under the board. */
+.o_guard_memory { margin-top: 2rem; }
+.o_guard_memory_groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 1.5rem; }
+.o_guard_memory_group_name { background: #970a2c; border-bottom: 4px solid #ef902a; color: #fff; font-weight: 700; padding: 0.4rem 0.8rem; width: 480px; }
+.o_guard_memory_heads { color: #970a2c; display: flex; font-size: 0.8rem; font-weight: 700; justify-content: space-between; margin: 0.5rem 0; }
+.o_guard_memory_diagram { position: relative; }
+.o_guard_memory_card { background: #fff; border: 1px solid #e3ddde; border-radius: 8px; display: flex; flex-direction: column; font-size: 0.8rem; overflow: hidden; padding: 6px 12px; position: absolute; }
+.o_guard_memory_card strong, .o_guard_memory_card span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o_guard_memory_card span { color: #4a4a48; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o_guard_memory_card.o_guard_memory_absent { background: #fbd5dc; border: 2px solid #e11d48; }
+.o_guard_memory_card.o_guard_memory_none { background: #eee; border: 1px dashed #9a9a9a; }
+.o_guard_memory_card.o_guard_memory_guard { border: 2px dashed #970a2c; }
+.o_guard_memory_card.o_guard_memory_manual { background: #fff8d6; border: 2px dotted #d4a017; }
+.o_guard_memory_card.o_guard_memory_moved { border-width: 3px; }
+.o_guard_memory_arrows { left: 0; pointer-events: none; position: absolute; top: 0; }

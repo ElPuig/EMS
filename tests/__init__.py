@@ -197,6 +197,7 @@ from . import test_guard_support
 from . import test_guard_board_public_holiday
 from . import test_guard_board_unchecked
 from . import test_guard_board_unchecked_tour
+from . import test_guard_arrangement_memory_tour
 from . import test_absence_coverage_tour
 from . import test_notice_department_chief_tour
 from . import test_guard_duty_board_tour

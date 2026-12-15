@@ -103,6 +103,18 @@ class TestAbsenceCoverageTour(HttpCase):
         notice = self.env['ems.notice'].search([('absence_group_id', '=', group.id)])
         self.assertEqual((notice._absence_change_tuples(), notice.state), ([('late_entry', 9.0)], 'draft'))
 
+    def test_own_absence_coverage_tour(self):
+        """Issue #952: a Department Chief who is the absent teacher sends a guard to their own class."""
+        teacher, guard, _group = self._board_fixture()
+        chief = create_role_user(self, 'department_chief', 'test_tour_own_chief', name='Tour Own Chief')
+        chief.lang = 'en_US'
+        teacher.user_id = chief
+
+        self.start_tour("/odoo", "ems_own_absence_coverage", login=chief.login)
+
+        cover = self.env['ems.absence_cover'].search([('absent_employee_id', '=', teacher.id)])
+        self.assertEqual((cover.guard_employee_id, cover.hour_from, cover.hour_to), (guard, 9, 10))
+
     def test_guard_support_tour(self):
         """Issue #725: the teacher is in at 8:00 (away 10-11 only), and the guard is sent to
         support them, then the support is removed."""

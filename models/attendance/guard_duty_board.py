@@ -506,7 +506,8 @@ class EmsCourseGuardDutyBoard(models.Model):
         """Whether the current user organises `employee`'s absence in a class of `group` (none
         for a guard duty of theirs, or their absences as a whole): whoever answers for the
         students who lose the class, or for the teacher who is away. Never every holder of a role
-        centre-wide, and never the absent teacher themselves.
+        centre-wide, and the absent teacher themselves only if they hold a post that organises
+        absences (Department/Seminar Chief, Head of Studies, Director; issue #952).
 
         - The students (issue #622): the chiefs of the departments that manage the group
           (ems.group.managing_department_ids, from its study) and whoever is above them
@@ -535,7 +536,13 @@ class EmsCourseGuardDutyBoard(models.Model):
             return True
         employee = employee.sudo()
         if user == employee.user_id:
-            return False
+            # Their own absence (issue #952): only whoever holds a post that already organises
+            # other people's can (the hierarchy checks below would let anyone, since the chain
+            # of command always includes the teacher themselves).
+            if 'own_post' not in cache:
+                cache['own_post'] = any(user.has_group(xmlid) for xmlid in (
+                    'ems.group_department_chief', 'ems.group_head_of_studies', 'ems.group_director'))
+            return cache['own_post']
         if group:
             groups = cache.setdefault('groups', {})
             if group.id not in groups:
@@ -737,7 +744,12 @@ class EmsCourseGuardDutyBoard(models.Model):
     def _can_mark_present(self, day, employee, group, hour_from, hour_to):
         """Whether the current user may check `employee` in from the board: they are on guard then,
         or they manage the absence (_is_absence_manager: the chain of command, Direction and the
-        administrator)."""
+        administrator), but never themselves: organising their own absence (issue #952) is not
+        a licence to check themselves in."""
+        user = self.env.user
+        if employee.sudo().user_id == user and not (
+                self.env.su or user.has_group('base.group_system') or user.has_group('ems.group_academic_admin')):
+            return self._is_on_guard(day, user.employee_id, hour_from, hour_to)
         return self._is_absence_manager(employee, group) \
             or self._is_on_guard(day, self.env.user.employee_id, hour_from, hour_to)
 

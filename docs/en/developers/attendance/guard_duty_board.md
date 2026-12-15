@@ -1438,7 +1438,8 @@ flowchart TD
     Q["_is_absence_manager(employee, group)"] --> ADM{"administrator?"}
     ADM -->|yes| YES["can manage"]
     ADM -->|no| SELF{"the absent teacher themselves?"}
-    SELF -->|yes| NO["cannot"]
+    SELF -->|"yes: has a post (Department/Seminar Chief, Head of Studies, Director)"| YES
+    SELF -->|"yes: no post"| NO["cannot"]
     SELF -->|no| GRP{"user in group._absence_manager_users()?<br/>(chiefs of the departments managing the group's study,<br/>of every department/area above them, and the Director)"}
     GRP -->|yes| YES
     GRP -->|"no, or no group (a guard duty)"| CHAIN{"the teacher's side:<br/>chain of command (tutor_scope_user_ids),<br/>chiefs of their own department (#604),<br/>chiefs of employee.managing_department_ids"}
@@ -1468,7 +1469,7 @@ flowchart TD
   families), whose fixed guard duties would otherwise only be reachable by their nominal chain. It
   does not touch `parent_id` or who approves their absences.
 
-Never every holder of those roles centre-wide, and never the absent teacher. The administrator
+Never every holder of those roles centre-wide. The absent teacher themselves only if they hold one of those posts (`ems.group_department_chief`, `group_head_of_studies`, `group_director`, issue #952), who organise their own covers without the hierarchy checks above (the chain of command always includes the teacher); they still cannot check themselves in from the board (`_can_mark_present`). The administrator
 (`base.group_system` or `ems.group_academic_admin`) always can: they sit above Direction although,
 not being a teacher, they appear nowhere in the hierarchy. A timetable change concerns several
 teachers at once; any of their managers for that group may act on it. Every teacher still sees who

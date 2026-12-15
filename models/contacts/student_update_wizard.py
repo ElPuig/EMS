@@ -45,6 +45,7 @@ class EmsStudentUpdateWizard(models.TransientModel):
     col_medical_id    = fields.Many2one('ems.csv_column', string='Medical ID (TIS)', domain="[('wizard_id', '=', id)]", ondelete='set null')
     col_nuss          = fields.Many2one('ems.csv_column', string='NUSS',             domain="[('wizard_id', '=', id)]", ondelete='set null')
     col_car_plate     = fields.Many2one('ems.csv_column', string='Car plate',        domain="[('wizard_id', '=', id)]", ondelete='set null')
+    col_record_number = fields.Many2one('ems.csv_column', string='Record number',    domain="[('wizard_id', '=', id)]", ondelete='set null')
     col_street        = fields.Many2one('ems.csv_column', string='Street',           domain="[('wizard_id', '=', id)]", ondelete='set null')
     col_city          = fields.Many2one('ems.csv_column', string='City',             domain="[('wizard_id', '=', id)]", ondelete='set null')
     col_zip           = fields.Many2one('ems.csv_column', string='Postal code',      domain="[('wizard_id', '=', id)]", ondelete='set null')
@@ -70,6 +71,7 @@ class EmsStudentUpdateWizard(models.TransientModel):
         'col_medical_id':    ('res.partner',      'medical_id'),
         'col_nuss':          ('res.partner',      'nuss'),
         'col_car_plate':     ('res.partner',      'car_plate'),
+        'col_record_number': ('res.partner',      'record_number'),
         'col_street':        ('res.partner',      'street'),
         'col_city':          ('res.partner',      'city'),
         'col_zip':           ('res.partner',      'zip'),
@@ -157,6 +159,7 @@ class EmsStudentUpdateWizard(models.TransientModel):
             'medical_id':    self.col_medical_id.name if self.col_medical_id else False,
             'nuss':          self.col_nuss.name if self.col_nuss else False,
             'car_plate':     self.col_car_plate.name if self.col_car_plate else False,
+            'record_number': self.col_record_number.name if self.col_record_number else False,
             'street':        self.col_street.name if self.col_street else False,
             'city':          self.col_city.name if self.col_city else False,
             'zip':           self.col_zip.name if self.col_zip else False,
@@ -202,6 +205,17 @@ class EmsStudentUpdateWizard(models.TransientModel):
                         else:
                             errors.append(_(
                                 "Row %(idalu)s: could not parse date '%(value)s'.",
+                                idalu=idalu, value=raw,
+                            ))
+                elif field == 'record_number':
+                    # Like the birth date, a blank cell leaves the student's number as it is: a
+                    # file with only some students' numbers never clears the others' (issue #1004).
+                    if raw:
+                        if raw.isdigit():
+                            vals[field] = int(raw)
+                        else:
+                            errors.append(_(
+                                "Row %(idalu)s: '%(value)s' is not a valid record number.",
                                 idalu=idalu, value=raw,
                             ))
                 else:

@@ -36,6 +36,7 @@
                                 <field name="col_medical_id"/>
                                 <field name="col_nuss"/>
                                 <field name="col_car_plate"/>
+                                <field name="col_record_number"/>
                                 <field name="col_street"/>
                                 <field name="col_city"/>
                                 <field name="col_zip"/>

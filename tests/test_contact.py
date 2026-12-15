@@ -5,11 +5,13 @@ import psycopg2
 from dateutil.relativedelta import relativedelta
 
 from odoo.addons.ems.models.contacts.contact import STUDENT_LIFECYCLE_TYPES
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
+from odoo.tools.safe_eval import safe_eval
 
-from .common import create_level_study, create_level_study_group, mock_outgoing_email, next_student_id
+from .common import (create_level_study, create_level_study_group, create_role_employee, create_role_user,
+                     mock_outgoing_email, next_student_id, view_arch)
 
 
 class TestContactLifecycle(TransactionCase):
@@ -1021,6 +1023,116 @@ class TestContactStudentId(TransactionCase):
         self.env['base.partner.merge.automatic.wizard']._merge((former | current).ids, former)
         self.assertFalse(current.exists())
         self.assertEqual(former.student_id, student_id)
+
+
+class TestContactRecordNumber(TransactionCase):
+    """Record number (número d'expedient, issue #1004): a positive whole number, unique among
+    every contact when set, 0 for "not assigned yet"; only the secretary's office, the Head of
+    Studies and academic administration change it."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Partner = cls.env['res.partner']
+        cls.tutor_user = create_role_user(cls, 'teacher', 'test_tutor_record_number', name='Tutor Record Number')
+        cls.tutor_employee = create_role_employee(cls, cls.tutor_user)
+        _level, _study, cls.group = create_level_study_group(
+            cls, 'TRN', level={'name': 'Test Record Number Level'},
+            study={'code': 'TRN001', 'acronym': 'TRN', 'name': 'Test Record Number Study'},
+            group={'tutor_id': cls.tutor_employee.id})
+
+    def _student(self, **values):
+        return self.Partner.create({
+            'name': 'Record Number Student', 'contact_type': 'student', 'student_id': next_student_id(), **values})
+
+    def test_students_without_a_number_share_zero(self):
+        first, second = self._student(), self._student(record_number=0)
+        second.write({'record_number': False})
+        self.assertEqual((first | second).mapped('record_number'), [0, 0])
+
+    def test_duplicate_number_is_refused_naming_its_holder_archived_included(self):
+        self._student(name='Record Number Former', contact_type='alumni', active=False, record_number=987001)
+        with self.assertRaisesRegex(ValidationError, 'Record Number Former'):
+            self._student(record_number=987001)
+        other = self._student()
+        with self.assertRaisesRegex(ValidationError, 'Record Number Former'):
+            other.write({'record_number': 987001})
+
+    def test_writing_a_student_its_own_number_again_is_allowed(self):
+        student = self._student(record_number=987002)
+        student.write({'record_number': 987002, 'name': 'Record Number Renamed'})
+        self.assertEqual(student.record_number, 987002)
+
+    def test_negative_number_and_one_number_for_several_contacts_are_refused(self):
+        first, second = self._student(), self._student()
+        with self.assertRaises(ValidationError):
+            first.write({'record_number': -5})
+        with self.assertRaises(ValidationError):
+            (first | second).write({'record_number': 987003})
+
+    def test_database_refuses_a_duplicate_number_but_not_two_zeros(self):
+        first, second = self._student(record_number=987004), self._student()
+        self.env.cr.execute("UPDATE res_partner SET record_number = 0 WHERE id IN %s", [(first.id, second.id)])
+        self.env.cr.execute("UPDATE res_partner SET record_number = 987004 WHERE id = %s", [first.id])
+        with self.assertRaises(psycopg2.IntegrityError), mute_logger('odoo.sql_db'), self.env.cr.savepoint():
+            self.env.cr.execute("UPDATE res_partner SET record_number = 987004 WHERE id = %s", [second.id])
+
+    def test_copying_a_contact_does_not_copy_its_number(self):
+        family = self.Partner.create({'name': 'Record Number Copy', 'contact_type': 'family', 'record_number': 987005})
+        self.assertFalse(family.copy().record_number)
+
+    def test_merge_hands_the_former_number_to_the_new_contact(self):
+        former = self._student(name='Record Number Merge Former', contact_type='alumni', active=False,
+                               record_number=987006)
+        current = self._student(name='Record Number Merge Current')
+        self.env['base.partner.merge.automatic.wizard']._merge((former | current).ids, current)
+        self.assertFalse(former.exists())
+        self.assertEqual(current.record_number, 987006)
+
+    def test_tutor_cannot_change_the_number_of_a_tutorand_by_rpc(self):
+        """The tutor writes their tutorands' contact data (rule_contact_tutor), but the form shows
+        the record number read only to them: the server refuses it too."""
+        student = self._student(main_group_id=self.group.id, record_number=987007)
+        as_tutor = student.with_user(self.tutor_user)
+        as_tutor.write({'phone': '600000007'})
+        with self.assertRaises(AccessError):
+            as_tutor.write({'record_number': 987008})
+        with self.assertRaises(AccessError):
+            as_tutor.write({'record_number': 0})
+        as_tutor.write({'record_number': 987007, 'phone': '600000008'})
+        self.assertEqual(student.record_number, 987007)
+
+    def test_secretary_and_head_of_studies_change_the_number(self):
+        student = self._student()
+        for number, role in ((987009, 'secretary'), (987010, 'head_of_studies')):
+            with self.subTest(role=role):
+                user = create_role_user(self, role, f'test_{role}_record_number')
+                student.with_user(user).write({'record_number': number})
+                self.assertEqual(student.record_number, number)
+
+    def test_student_search_field_finds_name_idalu_dni_and_record_number(self):
+        """The search bar's Student field also searches the IDALU, the DNI/NIE and the record number,
+        and a name typed there still works (the record number is matched as text)."""
+        student = self._student(name='Record Number Searchable', document_id='98765432Z', record_number=987012)
+        self._student(name='Record Number Other')
+        search_field = view_arch(self.env, 'view_student_search').xpath("//field[@name='display_name']")[0]
+        for term in ('Searchable', student.student_id, '98765432Z', '987012'):
+            with self.subTest(term=term):
+                found = self.Partner.search(safe_eval(search_field.get('filter_domain'), {'self': term})
+                                            + [('name', 'ilike', 'Record Number')])
+                self.assertEqual(found, student)
+        no_zero = self._student(name='Record Number Unnumbered', student_id='RNSEARCHIDALU')
+        self.assertNotIn(no_zero, self.Partner.search(safe_eval(search_field.get('filter_domain'), {'self': '0'})),
+                         "a student is not found by the 0 of its empty record number")
+
+    def test_without_record_number_filter_finds_zero_and_empty(self):
+        numbered, zero, empty = self._student(record_number=987011), self._student(), self._student()
+        self.env.cr.execute("UPDATE res_partner SET record_number = NULL WHERE id = %s", [empty.id])
+        self.env.cr.execute("UPDATE res_partner SET record_number = 0 WHERE id = %s", [zero.id])
+        self.env.invalidate_all()
+        search_filter = view_arch(self.env, 'view_student_search').xpath("//filter[@name='without_record_number']")[0]
+        found = self.Partner.search(safe_eval(search_filter.get('domain')) + [('id', 'in', (numbered | zero | empty).ids)])
+        self.assertEqual(found, zero | empty)
 
 
 class TestContactNameNormalization(TransactionCase):

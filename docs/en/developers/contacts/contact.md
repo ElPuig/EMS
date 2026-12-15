@@ -390,6 +390,55 @@ flowchart TD
   releases the sources' IDALU with plain SQL first (they are deleted right after; an ORM write
   would be refused as a removal) and then writes it onto the destination if it has none.
 
+### Record number (número d'expedient, issue #1004)
+
+`record_number` (`Integer`, `copy=False`) is the correlative number the centre has given each new
+student since it opened. For now the secretariat types it in (one by one on the form, or for every
+current student at once with the [CSV update wizard](student_update_wizard.md)); whether EMS
+should generate it is still open. `0` (and `NULL`, the value of a contact never given one) means
+"not assigned yet".
+
+```mermaid
+flowchart TD
+    A["create() / write() with record_number"] --> G{"Value changes and user is not<br/>secretary, Head of Studies,<br/>academic admin or system?"}
+    G -- yes --> X["AccessError"]
+    G -- no --> P{"number < 0?"}
+    P -- yes --> E1["ValidationError: positive whole number"]
+    P -- no --> Z{"number == 0?"}
+    Z -- yes --> OK["saved"]
+    Z -- no --> M{"written on several<br/>contacts at once?"}
+    M -- yes --> E2["ValidationError"]
+    M -- no --> U{"held by another contact?<br/>(archived included)"}
+    U -- yes --> E3["ValidationError naming the holder"]
+    U -- no --> OK
+```
+
+- **Unique when set, archived contacts included.** `_ems_check_record_number()` runs from
+  `create()`/`write()` before the INSERT/UPDATE, for the same reason as the IDALU: the message names
+  the contact holding the number. The holder lookup is shared with the IDALU check
+  (`_ems_identifier_holder()`). The database backstop is the partial unique index
+  `res_partner_record_number_unique` (`WHERE record_number > 0`), built in `ResPartner.init()`:
+  it can't be a `_sql_constraints` entry because every contact without a number shares `0`, which
+  the ORM writes for an empty integer.
+- **Who changes it:** the form makes it read only for anyone but the secretary's office, the Head
+  of Studies and academic administration (`read_only_user or is_tutor_readonly`, like the IDALU).
+  `_ems_user_manages_record_numbers()` enforces the same on the server, since a tutor can write
+  their tutorands' contacts by RPC (`rule_contact_tutor`); a write that keeps the current value
+  passes.
+- **Who sees it:** every role that reads students, like the IDALU (read only), on the form even
+  while it's `0`; the Students list hides `0` in the cell.
+- **Views:** `options="{'enable_formatting': false}"` on the form and the list column, so it shows
+  as `12345`, not `12.345`. The student search view's main **Student** field (the option Enter
+  picks) matches the name, the corporate email, the IDALU, the DNI/NIE and the record number, all
+  with `ilike`: `=` on the integer raises `ValueError` as soon as the typed text isn't a number
+  (a name, the field's usual input), so the number is matched as text and `0` is excluded (else
+  typing "0" would list every student without one). There's also the plain **Record number**
+  option (exact match) and a **Without record number** filter (`= False` or `= 0`).
+- **Merging a duplicate:** the merge wizard override hands it over to the destination exactly like
+  the IDALU (`UNIQUE_IDENTIFIERS` in `partner_merge_wizard.py`).
+- **Cost:** the uniqueness check is one indexed lookup (`record_number = N`, served by the partial
+  index) per create/write that sets a non-zero number; nothing runs otherwise.
+
 Covered by `tests/test_contact.py::TestContactStudentId`. Test fixtures get a unique IDALU from
 `tests/common.py::next_student_id()` (`TEST000001`...), which can never match a real, digits-only
 IDALU in the development database the test shards are cloned from.

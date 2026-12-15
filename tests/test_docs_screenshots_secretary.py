@@ -115,7 +115,7 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
         student.write({
             'street': 'C. Exemple, 1', 'zip': '08000', 'city': 'Ciutat Exemple',
             'country_id': self.env.ref('base.es').id, 'mobile': '600 000 000',
-            'student_email': 'nil.exemple@example.com', 'document_id': '00000000T',
+            'student_email': 'nil.exemple@example.com', 'document_id': '00000000T', 'record_number': 12345,
             'medical_id': 'EXEM0000000000', 'nuss': '000000000000',
             'birth_country_id': self.env.ref('base.es').id, 'citizenship_id': self.env.ref('base.es').id,
         })
@@ -201,8 +201,8 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
         )
 
     def test_capture_student_update_csv(self):
-        header = 'idalu,nom,telefon,correu,iban,titular\n'
-        row = '1234567,Nil Exemple Serra,930000001,nil@example.com,ES9121000418450200051332,Marta Serra Vila\n'
+        header = 'idalu,nom,telefon,correu,expedient,iban,titular\n'
+        row = '1234567,Nil Exemple Serra,930000001,nil@example.com,12345,ES9121000418450200051332,Marta Serra Vila\n'
         # Created as the secretary: a transient record is only readable by whoever created it.
         wizard = self.env['ems.student_update_wizard'].with_user(self.secretary_user).create({
             'file': base64.b64encode((header + row).encode()), 'file_name': 'alumnes.csv',
@@ -213,6 +213,7 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
         wizard.write({
             'col_student_id': columns['idalu'].id, 'col_name': columns['nom'].id,
             'col_phone': columns['telefon'].id, 'col_email': columns['correu'].id,
+            'col_record_number': columns['expedient'].id,
             'col_iban': columns['iban'].id, 'col_acc_holder': columns['titular'].id,
         })
         self._capture(

@@ -31,6 +31,8 @@ A student record that already existed with no Student ID keeps working normally 
 
 > **Since 18.0.0.25.0:** the Student ID is required for new students and unique across every contact.
 
+**Record number.** The **Record number** field (**Identification** column, below the Student ID) holds the correlative number the centre gives each new student. It is a whole number, and each one belongs to a single contact across the whole centre, archived contacts included: if you type one that is already in use, EMS tells you which contact has it. Only the secretary's office, the Head of Studies and administration can change it. To fill it in for many students at once, use [Updating student data from a CSV file](student-update-csv.md). In the student list, the **Without record number** filter shows the students who don't have one yet; to find a student by their number, type it in the search bar.
+
 > How to mark a graduation or register a withdrawal, and everything that happens to a student's data when they do, is covered in [Marking a graduation and registering a withdrawal](graduation-withdrawal.md).
 
 ## The student's form
@@ -38,7 +40,7 @@ A student record that already existed with no Student ID keeps working normally 
 The top of the form gathers the student's data without switching tabs:
 
 - **First name** and **Last name**, with the **Personal email** and the **Corporate email** below. A name typed all in capitals or all in lower case is saved with capital initials ("ASHLEY BUENO" becomes "Ashley Bueno"); one with mixed case is saved as typed.
-- Three columns: **Contact** (address, phones and language), **Identification** (ID card/NIE, passport, Student ID, medical ID, NUSS and car plate) and **Personal data** (birth date, whether they are an adult, birth country, citizenship, benefits and special educational needs).
+- Three columns: **Contact** (address, phones and language), **Identification** (ID card/NIE, passport, Student ID, record number, medical ID, NUSS and car plate) and **Personal data** (birth date, whether they are an adult, birth country, citizenship, benefits and special educational needs).
 - **Authorizations**: the Yes/No summary of image rights, school trips, health data, sharing with the family and leaving the centre.
 
 ![Top of a student's form: names, emails, the Contact, Identification and Personal data columns, and the authorizations summary](../../assets/secretary/fitxa-alumne-01-capcalera.png)
@@ -105,13 +107,15 @@ Whether a benefit actually changes the enrollment fee depends on the state of th
 
 The search bar opens with two filters already applied: **Students**, which hides former students, and **My students**, which restricts the list to the groups of whoever is logged in. Because secretariat and administration are not assigned to any group, **My students** does not hide anything from you — the list shows every student with it on. Remove either filter by clicking its **×**.
 
+To find a student, type in the search bar their name, Student ID (IDALU), DNI/NIE or record number and press Enter.
+
 ## Columns shown in the student list view
 
-Switching the Students screen from Kanban to List view shows, by default, most of the fields already used in the centre's official student data export (document ID/DNI-NIE, birth date, whether the student is of legal age, social security number, nationality, address and postal code), plus the five authorization badges (image rights, school trips, health data, share with family, leave the centre). Any column can be hidden — click the icon at the right of the column headers and untick what you don't need; the choice is remembered for your next visit.
+Switching the Students screen from Kanban to List view shows, by default, most of the fields already used in the centre's official student data export (document ID/DNI-NIE, record number, birth date, whether the student is of legal age, social security number, nationality, address and postal code), plus the five authorization badges (image rights, school trips, health data, share with family, leave the centre). Any column can be hidden — click the icon at the right of the column headers and untick what you don't need; the choice is remembered for your next visit.
 
 ## Fields only admin/secretary/Head of Studies/tutors can see
 
-Personal data (the student's address and phones, documents, birth date, medical information, special educational needs) is hidden from anyone who is neither admin, secretary, Head of Studies/Deputy Head of Studies/Director, nor the student's own tutor. Other teachers see, read-only, both emails, the Student ID, whether the student is an adult, the benefits badge and the authorizations summary; to call home they have the family members' phones in the **Contacts & Addresses** tab. Head of Studies/Deputy Head of Studies/Director have the same full access as secretary here, for **any** student centre-wide, not just their own tutees. A tutor can also edit the record of a student they tutor and that student's family contacts, but sees a narrower set of editable fields than secretary/admin/Head of Studies. They can also add and remove the family contacts of the students they tutor. Guidance sees and edits the special educational needs of any student.
+Personal data (the student's address and phones, documents, birth date, medical information, special educational needs) is hidden from anyone who is neither admin, secretary, Head of Studies/Deputy Head of Studies/Director, nor the student's own tutor. Other teachers see, read-only, both emails, the Student ID, the record number, whether the student is an adult, the benefits badge and the authorizations summary; to call home they have the family members' phones in the **Contacts & Addresses** tab. Head of Studies/Deputy Head of Studies/Director have the same full access as secretary here, for **any** student centre-wide, not just their own tutees. A tutor can also edit the record of a student they tutor and that student's family contacts, but sees a narrower set of editable fields than secretary/admin/Head of Studies. They can also add and remove the family contacts of the students they tutor. Guidance sees and edits the special educational needs of any student.
 
 ---
 

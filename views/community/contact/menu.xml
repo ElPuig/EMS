@@ -39,7 +39,11 @@
         <menuitem name="Students"            sequence="1"  id="menu_students_root"     parent="menu_community"/>
         <menuitem name="Student list"        sequence="1"  id="menu_students"          parent="menu_students_root" action="action_student_kanban"/>
         <menuitem name="Families"            sequence="3"  id="menu_families"          parent="menu_community" action="action_family_list"/>
-        <menuitem name="Providers"           sequence="5"  id="menu_providers"         parent="menu_community" action="action_provider_kanban"/>
+        <!-- Issue #988: the secretary's office (its staff and the Secretary) and the Director manage
+             the providers; the administrator is above the Director. Nobody else may create, edit
+             or delete one (rule_contact_head_of_studies, rule_contact_director_provider). -->
+        <menuitem name="Providers"           sequence="5"  id="menu_providers"         parent="menu_community" action="action_provider_kanban"
+                  groups="ems.group_secretary,ems.group_director"/>
 
     </data>
 </odoo>

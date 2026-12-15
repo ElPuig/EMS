@@ -7,6 +7,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import format_date, format_list, plaintext2html
 from odoo.addons.ems.models.shared.mail_thread import STAFF_MAIL_LAYOUT
 
+from ..shared.ir_mail_server import INLINE_IMAGE_PREFIX
 from ..shared.schedule_report_mixin import HOUR_EPSILON
 
 # How a group's day changes because of a teacher's absence (issues #539/#581), as communicated
@@ -381,21 +382,20 @@ class EmsAbsenceCover(models.Model):
 
     def _diagram_html(self, diagrams):
         """The picture of this decision's moves (issue #991) for the message, in this record's
-        language: an image linked from an attachment with its own access token, as Odoo links the
-        images of its messages, drawn once per language (`diagrams`). Nothing when there is no move
-        to draw or it cannot be drawn: the text of the message says the same."""
+        language, drawn once per language (`diagrams`). It is an attachment whose image the email
+        carries inside, never a link anybody could open: it shows the centre's timetables (see
+        ir_mail_server.py). Nothing when there is no move to draw: the text says the same."""
         self.ensure_one()
         lang = self.env.lang
         if lang not in diagrams:
-            siblings = self._with_siblings() | self
-            days = self.env['ems.arrangement_diagram'].build_days(siblings)
-            png = self.env['ems.arrangement_diagram'].render_png(days)
+            diagram = self.env['ems.arrangement_diagram']
+            png = diagram.render_png(diagram.build_days(self._with_siblings() | self))
             url = False
             if png:
                 attachment = self.env['ir.attachment'].sudo().create({
-                    'name': f"arrangement-{self.id}-{lang}.png", 'raw': png, 'mimetype': 'image/png',
+                    'name': f"{INLINE_IMAGE_PREFIX}arrangement-{self.id}-{lang}.png", 'raw': png, 'mimetype': 'image/png',
                     'res_model': self._name, 'res_id': self.id})
-                url = f"{self.get_base_url()}/web/image/{attachment.id}?access_token={attachment.generate_access_token()[0]}"
+                url = f"/web/image/{attachment.id}?access_token={attachment.generate_access_token()[0]}"
             diagrams[lang] = url
         if not diagrams[lang]:
             return Markup()
@@ -427,7 +427,8 @@ class EmsAbsenceCover(models.Model):
         shifts = [label for label in course._cover_schedule_changes(own.with_env(self.env) if own else self)
                   if label.startswith(teacher.name)]
         lines += shifts or [self.env._("Your entry and exit times do not change.")]
-        return Markup('<div style="background:#fdeedc;border-left:4px solid #ef902a;padding:8px 12px;margin:8px 0">'
+        return Markup('<div style="background-color:#fdeedc;border-left-width:4px;border-left-style:solid;border-left-color:#ef902a;'
+                      'padding:8px 12px;margin:8px 0">'
                       '<strong>{}</strong>{}</div>').format(self.env._("Your move"), self.env['ems.base'].build_html_list(lines))
 
     def _board_records(self, absent_employee_id, group_id, guard_employee_id, duty_id=False):

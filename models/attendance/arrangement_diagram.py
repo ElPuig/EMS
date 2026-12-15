@@ -1,10 +1,8 @@
 import io
 import logging
-import shutil
-import subprocess
-from html import escape
+import os
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from odoo import api, models
 from odoo.tools import format_list
@@ -18,14 +16,18 @@ CARD_HEIGHT = ROW_HEIGHT - 8
 LEFT_X, RIGHT_X, CARD_WIDTH = 30, 470, 250
 TOP = 70
 IMAGE_WIDTH = 750
-RENDER_TIMEOUT = 30
+SCALE = 2  # drawn at twice the size and shrunk: smooth edges without any renderer
+BAND = 44
+FONT_DIR = '/usr/share/fonts/truetype/dejavu'
+BACKGROUND, BURGUNDY, ORANGE = '#f5f5f5', '#970a2c', '#ef902a'
 
 
 class EmsArrangementDiagram(models.AbstractModel):
     """The picture of an internal arrangement (issue #991): the group's day as it was (left) and as
     it is now (right), one arrow per lesson that moves, one colour per teacher. Email clients draw
-    neither SVG nor `<details>`, so it is rendered to a PNG that the message links; the text of the
-    message (the teacher's own move, the list of moves) is the same information without it."""
+    neither SVG nor `<details>`, so it is a PNG drawn here with Pillow (no external renderer to
+    install) that travels inside the message; the text of the message (the teacher's own move, the
+    list of moves) is the same information without it."""
     _name = 'ems.arrangement_diagram'
     _description = "Picture of an internal arrangement: the group's day before and after"
 
@@ -101,87 +103,134 @@ class EmsArrangementDiagram(models.AbstractModel):
         return any(arrows for _group, _rows, arrows in days)
 
     @api.model
-    def render_html(self, days):
-        """The HTML page of the diagram, in the language of the environment."""
+    def render_png(self, days):
+        """The diagram as PNG bytes in the language of the environment, or None when there is no
+        move to draw."""
+        if not self.has_moves(days):
+            return None
         course = self.env['ems.course']
+        fonts = self._fonts()
         colours = {}
-        blocks = []
-        for group, rows, arrows in days:
+        for _group, _rows, arrows in days:
             for _start, _end, teacher in arrows:
                 colours.setdefault(teacher.id, PALETTE[len(colours) % len(PALETTE)])
-            shapes = [
-                f'<text x="{LEFT_X}" y="40" font-size="14" font-weight="700" fill="#970a2c">{escape(self.env._("ORIGINAL TIMETABLE"))}</text>'
-                f'<text x="{RIGHT_X}" y="40" font-size="14" font-weight="700" fill="#970a2c">{escape(self.env._("NEW TIMETABLE"))}</text>']
+        heights = [BAND + TOP + len(rows) * ROW_HEIGHT + 6 for _group, rows, _arrows in days]
+        image = Image.new('RGB', (IMAGE_WIDTH * SCALE, sum(heights) * SCALE), BACKGROUND)
+        draw = ImageDraw.Draw(image)
+        offset = 0
+        for (group, rows, arrows), height in zip(days, heights):
+            top = offset + BAND
+            draw.rectangle(self._box(0, offset, IMAGE_WIDTH, BAND - 4), fill=BURGUNDY)
+            draw.rectangle(self._box(0, offset + BAND - 4, IMAGE_WIDTH, 4), fill=ORANGE)
+            draw.text(self._point(LEFT_X, offset + 12), group.name, font=fonts['bold'], fill='#ffffff')
+            for x, label in ((LEFT_X, self.env._("ORIGINAL TIMETABLE")), (RIGHT_X, self.env._("NEW TIMETABLE"))):
+                draw.text(self._point(x, top + 24), label, font=fonts['bold'], fill=BURGUNDY)
             arrival = {end: colours[teacher.id] for _start, end, teacher in arrows}
             for row, data in enumerate(rows):
-                top = TOP + row * ROW_HEIGHT
-                title = f"{course._format_report_time(data['slot'][0])} · {format_list(self.env, data['before']['subjects']) or '-'}"
-                shapes.append(self._card(LEFT_X, top, data['before'], title, absent=data['before'].get('absent')))
+                y = top + TOP + row * ROW_HEIGHT
+                hour = course._format_report_time(data['slot'][0])
+                self._card(draw, fonts, LEFT_X, y, data['before'], hour, data['before']['subjects'], absent=data['before'].get('absent'))
                 after = data['after']
-                subjects = after['subjects'] or data['before']['subjects']
-                title = f"{course._format_report_time(data['slot'][0])} · {format_list(self.env, subjects) or '-'}"
-                shapes.append(self._card(RIGHT_X, top, after, title, colour=arrival.get(row)))
+                self._card(draw, fonts, RIGHT_X, y, after, hour, after['subjects'] or data['before']['subjects'], colour=arrival.get(row))
             for start, end, teacher in arrows:
-                shapes.append(self._arrow(start, end, colours[teacher.id]))
-            height = TOP + len(rows) * ROW_HEIGHT + 6
-            blocks.append(
-                f'<div style="background:#970a2c;border-bottom:4px solid #ef902a;color:#fff;padding:10px 30px;font-weight:700">'
-                f'{escape(group.name)}</div>'
-                f'<svg xmlns="http://www.w3.org/2000/svg" width="{IMAGE_WIDTH}" height="{height}">{"".join(shapes)}</svg>')
-        return ('<html><head><meta charset="utf-8"></head><body style="margin:0;background:#f5f5f5;font-family:Arial,sans-serif">'
-                f'<div style="width:{IMAGE_WIDTH}px">{"".join(blocks)}</div></body></html>')
+                self._arrow(draw, top + TOP, start, end, colours[teacher.id])
+            offset += height
+        image = image.resize((IMAGE_WIDTH, offset), Image.LANCZOS)
+        output = io.BytesIO()
+        # Flat colours: a 256-colour palette is the same picture at about 2% of the size.
+        image.quantize(colors=256).save(output, format='PNG', optimize=True)
+        return output.getvalue()
 
-    def _card(self, x, top, cell, title, absent=False, colour=None):
+    @staticmethod
+    def _fonts():
+        """DejaVu Sans (apt-requirements.txt installs it); Pillow's own font when it is missing."""
+        def load(name, size):
+            path = os.path.join(FONT_DIR, name)
+            try:
+                return ImageFont.truetype(path, size * SCALE)
+            except OSError:
+                _logger.warning("Font %s not found: the arrangement diagram uses Pillow's default one", path)
+                return ImageFont.load_default(size * SCALE)
+        return {'bold': load('DejaVuSans-Bold.ttf', 13), 'regular': load('DejaVuSans.ttf', 12)}
+
+    @staticmethod
+    def _point(x, y):
+        return x * SCALE, y * SCALE
+
+    @staticmethod
+    def _box(x, y, width, height):
+        return x * SCALE, y * SCALE, (x + width) * SCALE - 1, (y + height) * SCALE - 1
+
+    @staticmethod
+    def _fit(text, font, width):
+        """`text` cut with an ellipsis so that it fits in `width` (already scaled) pixels."""
+        if font.getlength(text) <= width:
+            return text
+        while text and font.getlength(text + '…') > width:
+            text = text[:-1]
+        return text + '…'
+
+    def _card(self, draw, fonts, x, y, cell, hour, subjects, absent=False, colour=None):
         kind = cell.get('kind')
+        outline, fill, width, dashes = '#e3ddde', '#ffffff', 1, None
         if absent:
-            style = 'fill="#fbd5dc" stroke="#e11d48" stroke-width="1.5"'
+            outline, fill, width = '#e11d48', '#fbd5dc', 2
         elif kind == 'none':
-            style = 'fill="#eeeeee" stroke="#9a9a9a" stroke-dasharray="5 4"'
+            outline, fill, dashes = '#9a9a9a', '#eeeeee', (5, 4)
         elif kind == 'guard':
-            style = 'fill="#fff" stroke="#970a2c" stroke-width="2" stroke-dasharray="6 4"'
+            outline, width, dashes = BURGUNDY, 2, (6, 4)
         elif kind == 'manual':
-            style = 'fill="#fff8d6" stroke="#d4a017" stroke-width="2" stroke-dasharray="2 3"'
+            outline, fill, width, dashes = '#d4a017', '#fff8d6', 2, (2, 3)
         elif colour:
-            style = f'fill="#fff" stroke="{colour}" stroke-width="2.5"'
-        else:
-            style = 'fill="#fff" stroke="#e3ddde"'
+            outline, width = colour, 3
+        title = f"{hour} · {format_list(self.env, subjects) or '-'}"
         who = format_list(self.env, cell['teachers'])
         if absent:
             who = self.env._("%s (absent)", who)
         elif kind == 'none':
-            title, who = title.split(' · ')[0], self.env._("No class")
+            title, who = hour, self.env._("No class")
         elif kind == 'guard':
             who = self.env._("Guard: %s", who)
         elif kind == 'manual':
-            title, who = title.split(' · ')[0], (cell.get('note') or who)
-        return (f'<rect x="{x}" y="{top}" width="{CARD_WIDTH}" height="{CARD_HEIGHT}" rx="8" {style}/>'
-                f'<text x="{x + 12}" y="{top + 22}" font-size="13" font-weight="700" fill="#2f2f2f">{escape(title)}</text>'
-                f'<text x="{x + 12}" y="{top + 39}" font-size="12" fill="#4a4a48">{escape(who[:42])}</text>')
+            title, who = hour, cell.get('note') or who
+        box = self._box(x, y, CARD_WIDTH, CARD_HEIGHT)
+        draw.rounded_rectangle(box, radius=8 * SCALE, fill=fill, outline=None if dashes else outline, width=width * SCALE)
+        if dashes:
+            self._dashed_outline(draw, box, 8 * SCALE, outline, width * SCALE, [dash * SCALE for dash in dashes])
+        room = (CARD_WIDTH - 24) * SCALE
+        draw.text(self._point(x + 12, y + 8), self._fit(title, fonts['bold'], room), font=fonts['bold'], fill='#2f2f2f')
+        draw.text(self._point(x + 12, y + 28), self._fit(who, fonts['regular'], room), font=fonts['regular'], fill='#4a4a48')
 
     @staticmethod
-    def _arrow(start, end, colour):
-        x1, x2 = LEFT_X + CARD_WIDTH, RIGHT_X
-        y1, y2 = TOP + start * ROW_HEIGHT + CARD_HEIGHT / 2, TOP + end * ROW_HEIGHT + CARD_HEIGHT / 2
-        return (f'<path d="M{x1} {y1} C{x1 + 110} {y1},{x2 - 110} {y2},{x2 - 4} {y2}" fill="none" stroke="{colour}" stroke-width="3"/>'
-                f'<path d="M{x2} {y2} l-10 -6 l0 12z" fill="{colour}"/>')
+    def _dashed_outline(draw, box, radius, colour, width, dashes):
+        """The outline of a rounded box in dashes: straight edges dashed, corners as arcs."""
+        left, top, right, bottom = box
+        dash, gap = dashes
+        for start, end in (((left + radius, top), (right - radius, top)), ((left + radius, bottom), (right - radius, bottom)),
+                           ((left, top + radius), (left, bottom - radius)), ((right, top + radius), (right, bottom - radius))):
+            length = max(abs(end[0] - start[0]), abs(end[1] - start[1]))
+            step = (((end[0] > start[0]) - (end[0] < start[0])), ((end[1] > start[1]) - (end[1] < start[1])))
+            position = 0
+            while position < length:
+                stop = min(position + dash, length)
+                draw.line([(start[0] + step[0] * position, start[1] + step[1] * position),
+                           (start[0] + step[0] * stop, start[1] + step[1] * stop)], fill=colour, width=width)
+                position += dash + gap
+        diameter = 2 * radius
+        for corner, angles in (((left, top), (180, 270)), ((right - diameter, top), (270, 360)),
+                               ((left, bottom - diameter), (90, 180)), ((right - diameter, bottom - diameter), (0, 90))):
+            draw.arc((corner[0], corner[1], corner[0] + diameter, corner[1] + diameter), *angles, fill=colour, width=width)
 
-    @api.model
-    def render_png(self, days):
-        """The diagram as PNG bytes, or None when it cannot be drawn (wkhtmltoimage missing or
-        failing): the message then carries its text alone."""
-        binary = shutil.which('wkhtmltoimage')
-        if not binary or not self.has_moves(days):
-            return None
-        try:
-            result = subprocess.run(
-                [binary, '--quiet', '--width', str(IMAGE_WIDTH), '--format', 'png', '-', '-'],
-                input=self.render_html(days).encode(), capture_output=True, timeout=RENDER_TIMEOUT, check=True)
-        except (subprocess.SubprocessError, OSError) as error:
-            _logger.warning("The arrangement diagram could not be drawn: %s", error)
-            return None
-        if not result.stdout:
-            return None
-        # Flat colours: a 256-colour palette is the same picture at about 2% of the size.
-        output = io.BytesIO()
-        Image.open(io.BytesIO(result.stdout)).convert('RGB').quantize(colors=256).save(output, format='PNG', optimize=True)
-        return output.getvalue()
+    def _arrow(self, draw, top, start, end, colour):
+        x1, x2 = LEFT_X + CARD_WIDTH, RIGHT_X
+        y1 = top + start * ROW_HEIGHT + CARD_HEIGHT / 2
+        y2 = top + end * ROW_HEIGHT + CARD_HEIGHT / 2
+        controls = ((x1, y1), (x1 + 110, y1), (x2 - 110, y2), (x2 - 4, y2))
+        points = []
+        for step in range(61):
+            t = step / 60
+            weights = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t ** 2 * (1 - t), t ** 3)
+            points.append(self._point(sum(weight * control[0] for weight, control in zip(weights, controls)),
+                                      sum(weight * control[1] for weight, control in zip(weights, controls))))
+        draw.line(points, fill=colour, width=3 * SCALE, joint='curve')
+        draw.polygon([self._point(x2, y2), self._point(x2 - 10, y2 - 6), self._point(x2 - 10, y2 + 6)], fill=colour)

@@ -1,6 +1,4 @@
-import shutil
 from datetime import timedelta
-from unittest import skipIf
 from unittest.mock import patch
 
 from odoo.addons.ems.models.attendance.arrangement_planner import schedule_shift
@@ -1403,6 +1401,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
 
         moving = self._messages(self.teacher_b, 'Timetable arrangement').body
         self.assertIn('Your move', moving)
+        self.assertIn('background-color:#fdeedc', moving, "the message's own sanitizer keeps the box's colour")
         self.assertIn('Before: 11:00-12:00 with ' + self.group_a.name, moving)
         self.assertIn('Now: 08:00-09:00 with ' + self.group_a.name, moving)
         absent = self._messages(self.teacher_a, 'Timetable arrangement').body
@@ -1427,11 +1426,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self.assertEqual(by_hour[11]['after']['teachers'], [self.teacher_a.name])
         self.assertEqual({(rows[start]['slot'][0], rows[end]['slot'][0], teacher) for start, end, teacher in arrows},
                          {(11, 8, self.teacher_b), (8, 11, self.teacher_a)})
-        html = diagram.render_html(days)
-        self.assertIn(self.group_a.name, html)
-        self.assertEqual(html.count('fill="none"'), 2, "one curve per arrow")
 
-    @skipIf(not shutil.which('wkhtmltoimage'), "wkhtmltoimage is not installed")
     def test_the_arrangement_diagram_is_drawn_as_a_small_png(self):
         self._morning()
         self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
@@ -1443,19 +1438,36 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self.assertTrue(png.startswith(b'\x89PNG'))
         self.assertLess(len(png), 200_000, "an email image, not a screenshot")
 
-    def test_the_arrangement_email_links_the_diagram_of_all_the_moves(self):
+    def test_the_arrangement_diagram_is_a_private_attachment_of_the_message(self):
         self._morning()
         self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
-        diagram_model = type(self.env['ems.arrangement_diagram'])
-        with patch.object(diagram_model, 'render_png', return_value=b'\x89PNG fake'):
-            self._apply(self._plans()[0])
+        self._apply(self._plans()[0])
 
         body = self._messages(self.teacher_b, 'Timetable arrangement').body
 
         self.assertIn('All the moves', body)
-        self.assertRegex(body, r'/web/image/\d+\?access_token=')
-        self.assertEqual(len(self.env['ir.attachment'].search([('name', 'like', 'arrangement-%.png')])), 1,
+        self.assertRegex(body, r'/web/image/\d+\?access_token=', "what Odoo's own screens show")
+        self.assertNotIn('src="http', body, "never an absolute link")
+        self.assertEqual(len(self.env['ir.attachment'].search([('name', 'like', 'ems-inline-arrangement-%')])), 1,
                          "drawn once for the whole decision, not once per teacher")
+
+    def test_an_inline_image_travels_inside_the_email_not_as_a_link(self):
+        attachment = self.env['ir.attachment'].create({
+            'name': 'ems-inline-test.png', 'raw': b'\x89PNG fake', 'mimetype': 'image/png'})
+        token = attachment.generate_access_token()[0]
+        other = self.env['ir.attachment'].create({'name': 'other.png', 'raw': b'\x89PNG other', 'mimetype': 'image/png'})
+        other_token = other.generate_access_token()[0]
+        body = (f'<p>Hi</p><img src="/web/image/{attachment.id}?access_token={token}"/>'
+                f'<img src="/web/image/{other.id}?access_token={other_token}"/>')
+
+        message = self.env['ir.mail_server'].build_email('a@example.com', ['b@example.com'], 'Subject', body, subtype='html')
+
+        parts = {part.get_content_type(): part for part in message.walk()}
+        self.assertEqual(parts['image/png'].get_content(), b'\x89PNG fake')
+        html = parts['text/html'].get_content()
+        self.assertIn(f'src="cid:{parts["image/png"]["Content-ID"].strip("<>")}"', html)
+        self.assertNotIn(f'/web/image/{attachment.id}', html)
+        self.assertIn(f'/web/image/{other.id}', html, "only the images of EMS's private pictures are embedded")
 
     def test_a_guard_who_swaps_is_struck_out_of_the_guard_column(self):
         self._morning()

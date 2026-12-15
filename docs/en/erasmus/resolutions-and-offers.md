@@ -23,7 +23,7 @@ Every applicant needs their **identity document** (DNI, NIE or passport) on thei
 
 | Resolution | When | What it shows |
 |---|---|---|
-| Admission list | After closing the call and admitting or excluding every application | Admitted and excluded |
+| Admission list | After closing the call and admitting or excluding every application | Admitted and excluded (no rank nor score) |
 | Provisional resolution | When every admitted application has a complete score and no draw is pending | Rank, score and provisional result |
 | Definitive resolution | Once the claims deadline has passed and every claim is answered | Rank, score and final result: selected, reserve or not selected |
 | Rectification | Whenever a published resolution must be corrected | The corrected ranking |
@@ -32,8 +32,8 @@ Each one needs the previous one published. A published resolution can never be c
 
 ## 3. Prepare and publish a resolution
 
-1. On the call, open the **Resolutions** tab (or **Erasmus+ > Calls > Resolutions**) and add a new one: choose its **Kind**.
-2. Click **Actions > Prepare lines**. EMS freezes the list as the applications are now. If something is missing (an application not decided, a score incomplete, an identity document), EMS tells you who. You can prepare it again as many times as you need while it is a draft.
+1. When the call's path reaches the list (admission, provisional or definitive), its button opens it **already prepared**: EMS creates it if it doesn't exist yet and freezes the list as the applications are now. If something is missing (an application not decided, a score incomplete, an identity document), EMS tells you who. A rectification is created from **Erasmus+ > Calls > Resolutions**, choosing its **Kind**.
+2. If the applications change before publishing, click the path's button again, or **Actions > Prepare lines** on the list: it is prepared again as many times as you need while it is a draft.
 3. For a rectification, explain in **Notes for applicants** what it corrects. The notes are published with the list and emailed to everyone on it: never write anyone's name.
 4. The Erasmus coordinator reviews the list and clicks **Actions > Publish**. EMS keeps who published it and when, and the published list shows that date as the approval date.
 

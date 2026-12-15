@@ -13,13 +13,14 @@ This guide explains how an Erasmus+ call moves on from the moment applications c
 ## Contents
 
 1. [Access](#access)
-2. [The golden rule: EMS never changes phase on its own](#the-golden-rule-ems-never-changes-phase-on-its-own)
-3. [What happens when each deadline arrives](#what-happens-when-each-deadline-arrives)
-4. [Students' call, step by step](#students-call-step-by-step)
-5. [Organising the interviews with two people](#organising-the-interviews-with-two-people)
-6. [Staff call, step by step](#staff-call-step-by-step)
-7. [The staff language certificate](#the-staff-language-certificate)
-8. [When a deadline doesn't suit you](#when-a-deadline-doesnt-suit-you)
+2. [The call's path: where it is and what comes next](#the-calls-path-where-it-is-and-what-comes-next)
+3. [The golden rule: EMS never changes phase on its own](#the-golden-rule-ems-never-changes-phase-on-its-own)
+4. [What happens when each deadline arrives](#what-happens-when-each-deadline-arrives)
+5. [Students' call, step by step](#students-call-step-by-step)
+6. [Organising the interviews with two people](#organising-the-interviews-with-two-people)
+7. [Staff call, step by step](#staff-call-step-by-step)
+8. [The staff language certificate](#the-staff-language-certificate)
+9. [When a deadline doesn't suit you](#when-a-deadline-doesnt-suit-you)
 
 ---
 
@@ -29,21 +30,45 @@ This guide explains how an Erasmus+ call moves on from the moment applications c
 
 ---
 
+## The call's path: where it is and what comes next
+
+The steps of a call are spread over several screens (applications, ranking, resolutions, offers), and the order lived only in this manual. That is why the call shows, at the top, **its path**: you open it and you see where it is and what comes next, as the applicants see their own progress on the portal.
+
+![The call's path: the step that comes now, with its button, and the steps in blocks](../../assets/erasmus/convocatoria-cami.png)
+
+- **Next step:** the step that comes now, why, until when, and **one button** to do it. It is the same action as in **Actions**, with the same confirmation: the path only puts it at hand. When the step depends on somebody else (the applicants correcting, the panel rating, the Secretary recording an identity document), it says who, and there is no button.
+- **The steps, in blocks** (*Prepare*, *Open*, *Admission*, *Scoring* or *Rating*, *Resolutions*, *Places*): the finished blocks are folded with a ✓, the current one is open and the next ones are greyed. Each step shows how many records it has done (for example *3 of 28*) and its deadline: in **red** when it has passed, in **orange** when it waits for somebody else.
+- The steps that don't apply to this call are not shown: there is no corrections step when nothing has to be corrected, no draw without ties, no free place step without a free place.
+- The **?** next to each step opens its explanation in this manual.
+- The list of calls has a **Next step** column, so you see where each one is without opening it.
+
+**Why one step and not another:** the path follows the order of the process. A later step whose deadline has passed shows in red, but it does not take the button: the step that comes first is still the one to do (for example, the claims deadline means nothing while the provisional resolution is not out).
+
+**The lists open already prepared.** When the step is a list (the admission list, the provisional or the definitive resolution), the button opens it with every line already filled in: you check it and the Erasmus coordinator publishes it from the list itself, with its confirmation. The path never publishes anything.
+
+**A task for the step that is yours.** Each member of the Erasmus team gets a task for the current step of each call, due on its deadline, in their daily summary. When the step changes, the task changes with it. A step that waits for somebody else gives no task.
+
+> **Note:** the Head of Studies and the Director see the path too, without the buttons.
+
+![The path waiting for the Secretary: an applicant without an identity document](../../assets/erasmus/convocatoria-cami-bloquejat.png)
+
+---
+
 ## The golden rule: EMS never changes phase on its own
 
-Dates **open and close doors** (what students, staff or evaluators can do), but they **don't move the call on**. You make every change of phase with an **Actions** button.
+Dates **open and close doors** (what students, staff or evaluators can do), but they **don't move the call on**. You make every change of phase with an **Actions** button (or the button of the call's path), **except one: closing the applications**, which has no decision in it.
+
+<a id="step-applications"></a>**Closing is automatic:** within the hour after the closing date, EMS closes the applications on its own, as **Close the applications** did (the drafts become *Not submitted*, and the average and the warnings are saved), and writes it in the call's history. **Actions > Close applications** is still there, to close earlier.
 
 | EMS does it on its own | You have to do it |
 |---|---|
-| Stop accepting applications and changes when the closing date arrives | **Close the applications** |
+| Close the applications when the closing date arrives | Nothing: close earlier only if you need to |
 | Send the reminder a few days before closing (if the notice was sent from EMS) | Review the documents, **Request corrections**, **Admit** or **Exclude** |
 | Create a task for the team when a student submits a corrected application again | Fill in criteria C, D and E (students) or the merits and corrections (staff) |
 | Create a task for each evaluator and lock the scores when the deadline arrives | **Schedule interviews** (students) or **Send the plans to the panel** (staff) |
 | Compute the score and the ranking | Prepare and publish each resolution |
 | Mark an offer not answered in time as *No answer* | Answer the claims |
 | Tell the team when a place becomes free | **Offer a free place** (EMS never offers it on its own) |
-
-> **Important:** if the closing date has passed and you still haven't clicked **Close the applications**, nobody can submit anything, but the call is still open for EMS: drafts are not set to *Not submitted* and the record average and warnings are not saved. Click it as soon as you can.
 
 ---
 
@@ -53,7 +78,7 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 
 | Deadline | Until then | When it arrives |
 |---|---|---|
-| **Applications close** | Applications can be submitted and changed. | Nobody can submit or change anything. You click **Close the applications**. |
+| **Applications close** | Applications can be submitted and changed. | Nobody can submit or change anything. EMS closes the applications on its own within the hour. |
 | **Corrections deadline** (set when you ask for the corrections: 3 school days by default) | A student you asked for corrections can upload the marked documents and submit the application again. Asking someone else uses this same deadline. | They can no longer correct anything. Asking for corrections again sets a new deadline. EMS **excludes nobody**: whoever didn't correct stays in *Corrections requested* until you exclude them (**Fill in the reason** writes the reason for you). |
 | **Interview/evaluation deadline** (14 days; for staff, **the panel's rating deadline**) | Evaluators score and can reopen their score. It is the due date of their tasks. | Evaluators **can no longer score or change anything**, not even an interview they still had pending. Only the Erasmus team can reopen it, with a rectification note. |
 | **Claims deadline** (19 days) | Whoever is on the provisional resolution can claim from the portal. | Claims are no longer possible. You can prepare the definitive resolution once every claim is answered. |
@@ -65,19 +90,22 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 
 ## Students' call, step by step
 
-1. **Close the applications** (Actions). The ones never sent are set to *Not submitted* and EMS saves the average and the warnings. You can compute the average again later (for example, after the 1st assessment) with **Recompute the record average**, until the provisional resolution.
-2. **Review the documents** of each application: ✓ *Valid* or ✗ *Needs changes*, with a comment. The *To review* filter shows the pending ones. (While the call is still open, **Notify the changes** tells the student what to change, so they can fix it before closing.)
-3. **Request corrections** from the call (Actions), once you have reviewed everything: every application with documents to correct gets the email, with the same deadline for all. The *With documents to correct* filter shows them.
-4. When the student submits the application again, you get a task: review the new files.
-5. **Admit** or **Exclude** each application. To admit it, every required document must be valid (EMS checks the requirements itself). Once the corrections deadline has passed, **exclude** whoever didn't correct: they are in *Corrections requested*, and **Fill in the reason** writes the reason for you to check.
-6. **Admission list:** when every application is admitted or excluded, prepare it and publish it (**Resolutions** tab).
-7. **The team's criteria:** in the **Scoring** tab of each admitted application, fill in **Language certificate**, **Fewer opportunities accredited** and **First mobility**. An empty criterion leaves the application out of the ranking.
-8. **Interviews:** schedule them and send the interview calls (at least 24 hours ahead). See [Organising the interviews with two people](#organising-the-interviews-with-two-people).
-9. **Ranking and provisional resolution:** when every admitted application has a complete score, draw the ties (if any) and publish the provisional resolution. The interviews are locked.
-10. **Claims:** answer them. After the claims deadline, publish the **definitive resolution**: the selected students get the place offer.
-11. **Offers:** when someone renounces or doesn't answer, EMS tells you and you offer the place to the next person on the reserve list.
+<a id="step-publish"></a><a id="step-announce"></a>Before it opens, **publish** the call and, if you want, **notify who can apply** (it is not needed to go on).
 
-> **Tip:** the bar at the top of the call tells you its phase (*Scoring*, *Resolution*, *Offers*, *Places assigned*), and the buttons at the top (**Applications**, **Interviews**, **Ranking**…) show how many records each step has.
+1. **The applications close** on their own at the closing date. The ones never sent are set to *Not submitted* and EMS saves the average and the warnings. <a id="step-average"></a>You can compute the average again later (for example, after the 1st assessment) with **Recompute the record average**, until the provisional resolution.
+2. **Review the documents** of each application: ✓ *Valid* or ✗ *Needs changes*, with a comment. The *To review* filter shows the pending ones. (While the call is still open, **Notify the changes** tells the student what to change, so they can fix it before closing.)
+3. <a id="step-corrections"></a>**Request corrections** from the call (Actions), once you have reviewed everything: every application with documents to correct gets the email, with the same deadline for all. The *With documents to correct* filter shows them.
+4. When the student submits the application again, you get a task: review the new files.
+5. <a id="step-admit"></a>**Admit** or **Exclude** each application (the path's **Admit the ready applications** admits every one it can at once and tells you why it couldn't admit the others). To admit it, every required document must be valid (EMS checks the requirements itself). Once the corrections deadline has passed, **exclude** whoever didn't correct: they are in *Corrections requested*, and **Fill in the reason** writes the reason for you to check.
+6. <a id="step-admission_list"></a>**Admission list:** when every application is admitted or excluded, the path opens it already prepared; the coordinator publishes it. Every applicant needs an identity document recorded (the lists show four of its digits): if one is missing, the path says how many and waits for the Secretary.
+7. <a id="step-score"></a>**The team's criteria:** in the **Scoring** tab of each admitted application, fill in **Language certificate**, **Fewer opportunities accredited** and **First mobility**. An empty criterion leaves the application out of the ranking.
+8. <a id="step-interviews"></a>**Interviews:** schedule them and send the interview calls (at least 24 hours ahead). See [Organising the interviews with two people](#organising-the-interviews-with-two-people).
+9. <a id="step-draw"></a><a id="step-provisional"></a>**Ranking and provisional resolution:** when every admitted application has a complete score, the coordinator draws the ties (if any) and publishes the provisional resolution. The interviews are locked.
+10. <a id="step-claims"></a><a id="step-definitive"></a>**Claims:** answer them. After the claims deadline, publish the **definitive resolution**: the selected students get the place offer.
+11. <a id="step-offers"></a><a id="step-free_place"></a>**Offers:** when someone renounces or doesn't answer, EMS tells you and you offer the place to the next person on the reserve list.
+12. <a id="step-destinations"></a>**Destinations:** add them and open the destination choice: the selected who accepted choose theirs on the portal, by turns.
+
+> **Tip:** the bar at the top of the call tells you its phase (*Scoring*, *Resolution*, *Offers*, *Places assigned*), and [the call's path](#the-calls-path-where-it-is-and-what-comes-next) tells you which step comes now.
 
 ---
 
@@ -110,12 +138,13 @@ The staff call has no interviews: the panel (the management and the department a
 
 **When the closing date arrives:**
 
-1. **Close the applications** (Actions). Until you do, the **Panel** tab doesn't show and the plans can't be sent.
+1. **The applications close** on their own. Until then, the **Panel** tab doesn't show and the plans can't be sent.
 2. **Admit** or **Exclude** each application (asking for corrections, if needed, as for students).
 3. Fill in the **Panel** tab with the people who rate the plans.
-4. **Send the plans to the panel** (Actions). This is when the management and the chiefs get the task of rating the plans, in **Erasmus+ → My participation → Plans to rate**, due on the **panel's rating deadline**. If you admit more applications later, click it again: it only creates the missing ratings.
-5. Tick **Merits reviewed** on each application and fill in the **Places per project**.
-6. When every rating has been submitted and the scores are complete, publish the resolutions as for students.
+4. <a id="step-panel"></a><a id="step-ratings"></a>**Send the plans to the panel** (Actions). This is when the management and the chiefs get the task of rating the plans, in **Erasmus+ → My participation → Plans to rate**, due on the **panel's rating deadline**. If you admit more applications later, click it again: it only creates the missing ratings.
+5. <a id="step-merits"></a>Tick **Merits reviewed** on each application and fill in the **Places per project** (without them, the provisional resolution can't be prepared).
+6. <a id="step-projects"></a>Once the places are accepted, assign each mobility the project that pays it.
+7. When every rating has been submitted and the scores are complete, publish the resolutions as for students.
 
 > **Watch out:** **Validates the activities** is not the rating of the plans. It is a later step: the management validates the activity of each selected person once they have the place.
 

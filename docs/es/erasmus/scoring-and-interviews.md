@@ -12,7 +12,7 @@ Puntúa las solicitudes admitidas con los criterios del artículo 12 de la convo
 
 ## 1. Cerrar la convocatoria: EMS congela los datos
 
-Cuando termine el plazo de solicitud, haz clic en **Acciones > Cerrar las solicitudes** en la convocatoria. En ese momento, EMS guarda para cada solicitud presentada:
+Cuando termina el plazo de solicitud, EMS cierra solo las solicitudes (dentro de la hora siguiente a la fecha de cierre). En ese momento, EMS guarda para cada solicitud presentada:
 
 - **A. Nota media del expediente:** todos los módulos del ciclo que cursa el alumno, de todos sus cursos. Los cursos anteriores cuentan con la nota final; los módulos de este curso, con la nota provisional de los resultados de aprendizaje evaluados hasta el momento. Un módulo repetido cuenta una sola vez, con la nota más reciente. Los módulos convalidados y los que aún no tienen nada evaluado quedan fuera. La media se pondera por las horas de cada módulo.
 - **F. Amonestaciones:** los avisos del alumno en este ciclo hasta la fecha de cierre. EMS solo tiene los avisos registrados desde que se usa.

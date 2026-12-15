@@ -49,7 +49,7 @@ class EmsErasmusCall(models.Model):
     docs/en/developers/erasmus/erasmus.md."""
     _name = 'ems.erasmus.call'
     _description = 'Erasmus+ call'
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.erasmus.steps.mixin']
     _order = 'date_open desc, id desc'
     _sql_constraints = [
         ('subsanation_days_positive', 'CHECK(subsanation_days > 0)',
@@ -1100,6 +1100,271 @@ class EmsErasmusCall(models.Model):
 
     def action_view_offers(self):
         return self._ems_call_action('ems.action_erasmus_offer')
+
+    # --- the call's path (issue #1000) --------------------------------------------------------
+
+    def _ems_steps_now(self):
+        return self._ems_now()
+
+    def _ems_steps_can_act(self):
+        return self.env['ems.erasmus.application']._ems_can_manage()
+
+    def _ems_step_blocks(self):
+        return [('prepare', _("Prepare")), ('open', _("Open")), ('admission', _("Admission")),
+                ('scoring', _("Rating") if self[:1].audience == 'staff' else _("Scoring")),
+                ('resolutions', _("Resolutions")), ('places', _("Places"))]
+
+    def _ems_step_data(self):
+        """The counts of every call's path, in a fixed number of grouped queries whatever the number
+        of calls (the list shows the current step of each). Read as superuser: they are only counts,
+        and each button's own screen still applies the reader's rights."""
+        ids = self._origin.ids
+        data = {call_id: self._ems_step_data_empty() for call_id in ids}
+        if not ids:
+            return data
+        Application = self.env['ems.erasmus.application'].sudo()
+        for call, state, average_pending, interviewed, complete, merits, count in Application._read_group(
+                [('call_id', 'in', ids)],
+                ['call_id', 'state', 'score_a_pending', 'interview_complete', 'score_complete', 'merits_checked'],
+                ['__count']):
+            values = data[call.id]
+            values['states'][state] += count
+            if state in RANKED_STATES:
+                values['ranked'].update({'average': count * (not average_pending), 'interviewed': count * interviewed,
+                                         'complete': count * complete, 'merits': count * merits})
+        for call, kind in self.env['ems.erasmus.resolution'].sudo()._read_group(
+                [('call_id', 'in', ids), ('state', '=', 'published')], ['call_id', 'kind']):
+            data[call.id]['published'].add(kind)
+        for call, state, count in self.env['ems.erasmus.claim'].sudo()._read_group(
+                [('call_id', 'in', ids)], ['call_id', 'state'], ['__count']):
+            data[call.id]['claims'][state] += count
+        for call, count in self.env['ems.erasmus.offer'].sudo()._read_group(
+                [('call_id', 'in', ids), ('state', '=', 'pending')], ['call_id'], ['__count']):
+            data[call.id]['offers_pending'] = count
+        # Abstentions have no evaluator: they are not rated, so they do not count.
+        for application, state, counted in self.env['ems.erasmus.plan_rating'].sudo()._read_group(
+                [('application_id.call_id', 'in', ids), ('application_id.state', 'in', RANKED_STATES)],
+                ['application_id', 'state'], ['evaluator_id:count']):
+            values = data[application.call_id.id]
+            values['rated'].add(application.id)
+            values['ratings']['total'] += counted
+            values['ratings']['done'] += counted * (state == 'submitted')
+        for application, in self.env['ems.erasmus.application.document'].sudo()._read_group(
+                [('application_id.call_id', 'in', ids), ('application_id.state', '=', 'submitted'),
+                 ('stage', '=', 'application'), ('review_state', '=', 'needs_change')], ['application_id']):
+            data[application.call_id.id]['to_correct'] += 1
+        # The lists identify everyone by their identity document (resolution._ems_check_can_prepare).
+        for call, count in Application._read_group([
+                ('call_id', 'in', ids), ('state', 'in', ('excluded',) + RANKED_STATES),
+                '|', '&', ('audience', '=', 'staff'), '&', ('employee_id.identification_id', 'in', (False, '')),
+                ('employee_id.passport_id', 'in', (False, '')),
+                '&', ('audience', '=', 'student'), '&', ('partner_id.document_id', 'in', (False, '')),
+                ('partner_id.passport_id', 'in', (False, ''))], ['call_id'], ['__count']):
+            data[call.id]['missing_id'] = count
+        return data
+
+    def _ems_steps_by_record(self):
+        # The steps are counts and flags anyone who reads the call may see, but they read models
+        # (draws, destinations, panel) a reader such as a teacher has no access to: read them as sudo.
+        data = self._ems_step_data()
+        return {call: call.sudo()._ems_call_steps(data.get(call._origin.id) or self._ems_step_data_empty())
+                for call in self}
+
+    @api.model
+    def _ems_step_data_empty(self):
+        return {'states': Counter(), 'ranked': Counter(), 'published': set(), 'claims': Counter(),
+                'offers_pending': 0, 'to_correct': 0, 'missing_id': 0, 'rated': set(), 'ratings': Counter()}
+
+    def _ems_call_steps(self, data):
+        """The steps of this call, in the order of its process: a students' call's or a staff
+        call's (see docs/en/developers/erasmus/erasmus.md, "The call's path")."""
+        self.ensure_one()
+        staff, closed, now = self.audience == 'staff', self.state == 'closed', self._ems_now()
+        states, ranked_flags, published = data['states'], data['ranked'], data['published']
+        applied = sum(states[state] for state in set(SUBMITTED_STATES) | set(RANKED_STATES))
+        undecided = states['submitted'] + states['subsanation']
+        ranked = sum(states[state] for state in RANKED_STATES)
+        has_admission, has_provisional = 'admission' in published, 'provisional' in published
+        has_definitive = 'definitive' in published
+        steps = []
+
+        def add(key, block, label, done, text, skip=False, count=None, total=None, count_text=None,
+                deadline=False, by=False, action=False):
+            if count_text is None and count is not None:
+                count_text = _("%(count)s of %(total)s", count=count, total=total) if total is not None \
+                    else str(count)
+            steps.append({'key': key, 'block': block, 'label': label, 'text': text,
+                          'state': 'skip' if skip else 'done' if done else 'pending',
+                          'count': count, 'total': total, 'count_text': count_text,
+                          'deadline': deadline or False, 'by': by or False, 'action': action or False})
+
+        def scored(value):
+            """A scoring step is done once every admitted application has it, or the provisional
+            resolution froze the scores."""
+            return has_provisional or (has_admission and value == ranked)
+
+        add('publish', 'prepare', _("Publish the call"), self.state != 'draft',
+            _("Check the call's settings, documents and dates, then publish it: it shows on the portal from its "
+              "opening date."), deadline=self.date_open, action='action_publish')
+        add('announce', 'open', _("Notify the people who can apply"), bool(self.announce_date),
+            _("Send the notice of the open call to whoever can apply. It is not needed to go on: skip it if the call "
+              "is announced some other way."), skip=closed and not self.announce_date, action='action_announce')
+        add('applications', 'open', _("Applications closed"), closed,
+            _("The call is taking applications. EMS closes them on its own at the closing date: the drafts become "
+              "not submitted and the scoring data is saved."),
+            count=applied, count_text=_("%s submitted", applied), deadline=self.date_close,
+            by=_("the closing date"))
+
+        # Admission.
+        to_correct = data['to_correct']
+        asked = bool(self.subsanation_deadline or states['subsanation'])
+        add('corrections', 'admission', _("Ask for the corrections"), asked and (not to_correct or has_admission),
+            _("Some applications have documents marked as needing changes: ask for every correction at once, with "
+              "the same deadline."),
+            skip=not asked and (not to_correct or has_admission), count=to_correct,
+            count_text=_("%s to correct", to_correct), action='action_request_subsanation')
+        correcting = self.subsanation_deadline and self.subsanation_deadline > now
+        if states['submitted']:
+            admit = {'text': _("Review the documents and admit the applications that are ready: EMS admits every one "
+                               "it can and says why it could not admit the others."),
+                     'action': 'action_admit_ready'}
+        elif correcting:
+            admit = {'text': _("The applications left are correcting their documents until the corrections "
+                               "deadline."), 'by': _("the applicants correcting")}
+        else:
+            admit = {'text': _("The corrections deadline has passed: exclude whoever did not correct (Fill in the "
+                               "reason writes it for you)."), 'action': 'action_view_applications'}
+        add('admit', 'admission', _("Admit or exclude the applications"), closed and not undecided,
+            count=applied - undecided, total=applied,
+            deadline=states['subsanation'] and self.subsanation_deadline, **admit)
+        missing = data['missing_id']
+        add('admission_list', 'admission', _("Admission list"), has_admission,
+            _("Not every applicant has an identity document recorded: the lists cannot be prepared without it.")
+            if missing else _("Open the admission list, already prepared with every application admitted or excluded, "
+                              "check it and publish it from the list."),
+            count=missing or None, count_text=_("%s without identity document", missing) if missing else None,
+            by=missing and _("the Secretary"), action='action_ems_open_admission_list')
+
+        # Scoring (students) or rating (staff).
+        if staff:
+            rated, ratings = len(data['rated']), data['ratings']
+            sent = closed and ranked and rated == ranked
+            add('panel', 'scoring', _("Send the plans to the panel"), has_provisional or sent,
+                _("Send the mobility plans of the admitted applications to the panel: each member gets a task to rate "
+                  "them.") if self.panel_ids else _("Add the panel members in the Panel tab, then send them the "
+                                                     "mobility plans."),
+                count=rated, total=ranked, action=self.panel_ids and 'action_send_to_panel')
+            add('ratings', 'scoring', _("Panel ratings"),
+                has_provisional or (sent and ratings['done'] == ratings['total']),
+                _("The panel rates the mobility plans until the deadline."),
+                count=ratings['done'], total=ratings['total'], deadline=self.interview_deadline, by=_("the panel"))
+            add('merits', 'scoring', _("Merits reviewed"), scored(ranked_flags['merits']),
+                _("Review the merits (centre projects) of every admitted application and tick Merits reviewed."),
+                count=ranked_flags['merits'], total=ranked, action='action_view_applications')
+        else:
+            add('average', 'scoring', _("Record average"), scored(ranked_flags['average']),
+                _("Some admitted applicants have no record average yet: recompute it once EMS has their grades (e.g. "
+                  "after the 1st assessment), or enter it from their certificate."),
+                count=ranked_flags['average'], total=ranked, action='action_recompute_grade_average')
+            add('interviews', 'scoring', _("Interviews"), scored(ranked_flags['interviewed']),
+                _("Schedule the interviews of the admitted applicants: each evaluator scores theirs before the "
+                  "deadline."),
+                count=ranked_flags['interviewed'], total=ranked, deadline=self.interview_deadline,
+                action='action_schedule_interviews')
+            add('score', 'scoring', _("Complete scores"), scored(ranked_flags['complete']),
+                _("Fill in the team's criteria (language certificate, fewer opportunities, first mobility) of the "
+                  "admitted applications: an empty one leaves the application out of the ranking."),
+                count=ranked_flags['complete'], total=ranked, action='action_view_applications')
+        add('draw', 'scoring', _("Draw the tied applications"), bool(self.draw_ids) and not self.needs_draw,
+            _("Some applications are still tied after every tie-break: the Erasmus coordinator draws them."),
+            skip=not self.needs_draw and not self.draw_ids, action='action_draw_ties')
+
+        # Resolutions.
+        no_places = staff and not self._ems_places()
+        add('provisional', 'resolutions', _("Provisional resolution"), has_provisional,
+            _("Add the places per project before preparing the provisional resolution.") if no_places
+            else _("Open the provisional resolution, already prepared with the ranking, check it and publish it from "
+                   "the list."),
+            action=not no_places and 'action_ems_open_provisional')
+        claims = data['claims']
+        claims_total, claims_open = sum(claims.values()), claims['open']
+        claiming = self.claims_deadline and self.claims_deadline > now
+        add('claims', 'resolutions', _("Claims"), has_provisional and not claims_open and not claiming,
+            _("Answer the open claims: the definitive resolution answers them.") if claims_open
+            else _("The applicants can claim against the provisional resolution until the claims deadline."),
+            count=claims_total - claims_open, total=claims_total, deadline=self.claims_deadline,
+            by=not claims_open and _("the claims deadline"), action=claims_open and 'action_view_claims')
+        add('definitive', 'resolutions', _("Definitive resolution"), has_definitive,
+            _("Open the definitive resolution, already prepared, check it and publish it from the list: the selected "
+              "get the place offer. It needs a future acceptance deadline."),
+            action='action_ems_open_definitive')
+
+        # Places.
+        free = has_definitive and self._ems_free_place_names()
+        add('free_place', 'places', _("Offer the free place"), False,
+            _("A place is free in %s: offer it to the next reserve.", ", ".join(free or [])),
+            skip=not free, action='action_offer_place')
+        accepted = states['accepted']
+        add('offers', 'places', _("Answers to the place offers"), has_definitive and not data['offers_pending'],
+            _("The selected accept or renounce their place until the acceptance deadline. An offer with no answer ends "
+              "as No answer on its own."),
+            count=accepted, total=self._ems_places(), deadline=self.acceptance_deadline, by=_("the selected"))
+        if staff:
+            add('projects', 'places', _("Projects of the places"), has_definitive and not self.places_without_project,
+                _("Assign each accepted place the project that pays it, in its mobility."),
+                count=accepted - self.places_without_project, total=accepted, action='action_view_mobilities')
+        else:
+            add('destinations', 'places', _("Destination choice"), self.choice_open,
+                _("Open the destination choice: the selected who accepted choose their destination on the portal, by "
+                  "turns.") if self.destination_ids else _("Add the destinations, then open the destination choice."),
+                action=self.destination_ids and 'action_open_destination_choice')
+        return steps
+
+    def action_admit_ready(self):
+        """Issue #1000: the admission step's button, "Admit the ready applications": the list's
+        "Admit" (action_admit_bulk) on every application of the call waiting for it."""
+        self.ensure_one()
+        self._ems_check_manager()
+        submitted = self.application_ids.filtered(lambda application: application.state == 'submitted')
+        if not submitted:
+            raise UserError(_("No application is waiting to be admitted or excluded."))
+        return submitted.action_admit_bulk()
+
+    def _ems_open_resolution(self, kind):
+        """Issue #1000 (decision 1): the list of `kind` already prepared: its draft, or a new one,
+        filled with the applications as they are now. Publishing stays on the list, with its
+        confirmation: the path never publishes."""
+        self.ensure_one()
+        self._ems_check_manager()
+        resolution = self.resolution_ids.filtered(
+            lambda resolution: resolution.kind == kind and resolution.state == 'draft')[:1] \
+            or self.env['ems.erasmus.resolution'].create({'call_id': self.id, 'kind': kind})
+        resolution.action_prepare()
+        return {'type': 'ir.actions.act_window', 'res_model': 'ems.erasmus.resolution', 'res_id': resolution.id,
+                'view_mode': 'form', 'views': [(False, 'form')], 'target': 'current'}
+
+    def action_ems_open_admission_list(self):
+        return self._ems_open_resolution('admission')
+
+    def action_ems_open_provisional(self):
+        return self._ems_open_resolution('provisional')
+
+    def action_ems_open_definitive(self):
+        return self._ems_open_resolution('definitive')
+
+    @api.model
+    def _cron_call_path(self):
+        """Issue #1000, hourly. Closes every published call whose closing date has passed (decision
+        2: the one phase EMS changes by itself, there is no decision in it), then keeps the Erasmus
+        team's task for each call's current step (_ems_sync_step_tasks)."""
+        for call in self.sudo().search([('state', '=', 'published'), ('date_close', '<=', self._ems_now())]):
+            call.action_close()
+            call.chatter(_("Applications closed by EMS at the closing date."))
+        activity_type = self.env.ref('ems.mail_activity_erasmus_call_step')
+        calls = self.sudo().search(['|', ('phase', '!=', 'finished'),
+                                    ('activity_ids.activity_type_id', '=', activity_type.id)])
+        calls.invalidate_recordset()
+        calls._ems_sync_step_tasks(activity_type, self._ems_erasmus_team())
 
     def _ems_set_state(self, from_state, to_state):
         self._ems_check_manager()

@@ -119,7 +119,7 @@ L'alumne rep un correu amb la llista i el termini, i només pot pujar aquests do
 
 ## 6. Tancar la convocatòria
 
-Quan s'acabi el termini de sol·licitud, fes clic a **Accions > Tanca les sol·licituds**. Les sol·licituds que no s'han enviat mai queden com a *No presentada*, i l'EMS desa la mitjana de l'expedient i els avisos de conducta de la resta per a la baremació: vegeu [Baremació i entrevistes](scoring-and-interviews.md).
+Quan s'acaba el termini de sol·licitud, l'EMS tanca sol les sol·licituds (dins de l'hora següent a la data de tancament; **Accions > Tanca les sol·licituds** les tanca abans). Les sol·licituds que no s'han enviat mai queden com a *No presentada*, i l'EMS desa la mitjana de l'expedient i els avisos de conducta de la resta per a la baremació: vegeu [Baremació i entrevistes](scoring-and-interviews.md).
 
 A partir d'aquí la barra de dalt de la convocatòria i la llista de convocatòries mostren en quina fase és: *Baremació* (fins que es publica la resolució provisional; la llista d'admesos en forma part), *Resolució* (fins a la definitiva), *Ofertes* (mentre alguna oferta de plaça espera resposta) i *Places assignades* (cap oferta espera resposta; l'alumnat encara pot estar triant destinació). Si més endavant oferiu una plaça a una persona de reserva, torna a *Ofertes*.
 

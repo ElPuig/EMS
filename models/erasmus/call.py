@@ -14,7 +14,7 @@ from odoo.tools.sql import column_exists
 
 from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 
-from .application import NOT_APPLIED, RANKED_STATES, SUBMITTED_STATES
+from .application import NOT_APPLIED, RANKED_STATES, SUBMITTED_STATES, TEAM
 from .default_data import translate_default_lines, translate_default_value
 from .offer import HOLDING_STATES
 from .records import LEGACY_FOLDER_SQL, PARTICIPANT_CATEGORIES
@@ -186,6 +186,7 @@ class EmsErasmusCall(models.Model):
     plan_rating_done_count = fields.Integer(string="Plan ratings done", compute='_compute_step_counts')
     identity_missing_count = fields.Integer(
         string="Applications without an identity document", compute='_compute_identity_missing_count',
+        groups=TEAM,
         help="Admitted applications whose applicant has no identity document in EMS: the lists cannot be prepared "
              "until it is recorded.")
     is_accepting = fields.Boolean(string="Accepting applications", compute='_compute_is_accepting',

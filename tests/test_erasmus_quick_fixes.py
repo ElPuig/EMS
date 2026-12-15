@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 from .common import mock_outgoing_email
@@ -71,6 +71,8 @@ class TestErasmusQuickFixesStaff(ErasmusStaffCase):
         self.staff_employees[0].identification_id = False
         self.staff_call.invalidate_recordset(['identity_missing_count'])
         self.assertEqual(self.staff_call.identity_missing_count, 1)
+        with self.assertRaises(AccessError):
+            self.staff_call.with_user(self.teacher_user).read(['identity_missing_count'])
 
     def test_incomplete_staff_score_says_what_is_missing(self):
         application = self._admitted(0)

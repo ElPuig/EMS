@@ -1391,6 +1391,22 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self.assertIn('comes in at 08:00 instead of 11:00', message.body, "the change of entry time is spelt out")
         self.assertFalse(self._board_row(self.guard_user)['can_self_assign'])
 
+    def test_the_arrangement_email_opens_with_the_teachers_own_move(self):
+        """Issue #991: each teacher is first told what changes in their own timetable, before and
+        now, and that nothing else does (their entry/exit times, when they stay the same)."""
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+
+        self._apply(self._plans()[0])
+
+        moving = self._messages(self.teacher_b, 'Timetable arrangement').body
+        self.assertIn('Your move', moving)
+        self.assertIn('Before: 11:00-12:00 with ' + self.group_a.name, moving)
+        self.assertIn('Now: 08:00-09:00 with ' + self.group_a.name, moving)
+        absent = self._messages(self.teacher_a, 'Timetable arrangement').body
+        self.assertIn('Before: 08:00-09:00 with ' + self.group_a.name, absent, "the absent teacher teaches the other lesson")
+        self.assertIn('Now: 11:00-12:00 with ' + self.group_a.name, absent)
+
     def test_a_guard_who_swaps_is_struck_out_of_the_guard_column(self):
         self._morning()
         calendar = self._new_calendar(self.teacher_guard, 'TABC Guard who teaches')

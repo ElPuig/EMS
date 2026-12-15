@@ -372,9 +372,38 @@ class EmsAbsenceCover(models.Model):
                 # Their own entry/exit times: from their own cover when they move the lesson.
                 own = pack.filtered(lambda other, teacher=teacher: other.guard_employee_id == teacher)[:1]
                 details += cover.env['ems.course']._cover_schedule_changes(own.with_env(cover.env) if own else cover)
-            body = Markup("<p>{}</p>{}").format(intro, self.env['ems.base'].build_html_list(details))
+            own_move = cover._own_move_box(teacher, pack, cancelled)
+            body = Markup("<p>{}</p>{}{}").format(intro, own_move, self.env['ems.base'].build_html_list(details))
             cover.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body,
                                         email_layout_xmlid=STAFF_MAIL_LAYOUT)
+
+    def _own_move_box(self, teacher, pack, cancelled):
+        """The box that opens an arrangement's message to `teacher` (issue #991): what changes in
+        their own timetable, before and now, whatever the rest of the arrangement does; nothing
+        when it is cancelled (the usual timetable is simply back) or it is not a move of theirs
+        (a manual arrangement is free text)."""
+        self.ensure_one()
+        if cancelled or self.arrangement_type not in ('swap', 'move'):
+            return Markup()
+        course = self.env['ems.course']
+        groups = format_list(self.env, self._with_siblings().group_id.sorted('name').mapped('name'))
+        usual = f"{course._format_report_time(self.vacated_hour_from)}-{course._format_report_time(self.vacated_hour_to)}"
+        gap = f"{course._format_report_time(self.hour_from)}-{course._format_report_time(self.hour_to)}"
+        if teacher in pack.guard_employee_id:
+            lines = [self.env._("Before: %(time)s with %(groups)s", time=usual, groups=groups),
+                     self.env._("Now: %(time)s with %(groups)s", time=gap, groups=groups)]
+        elif teacher in pack.absent_employee_id:
+            lines = [self.env._("Before: %(time)s with %(groups)s", time=gap, groups=groups),
+                     self.env._("Now: %(time)s with %(groups)s", time=usual, groups=groups)]
+        else:  # a co-teacher left on guard at their lesson's usual time
+            lines = [self.env._("Before: %(time)s with %(groups)s", time=usual, groups=groups),
+                     self.env._("Now: %(time)s on guard duty", time=usual)]
+        own = pack.filtered(lambda other: other.guard_employee_id == teacher)[:1]
+        shifts = [label for label in course._cover_schedule_changes(own.with_env(self.env) if own else self)
+                  if label.startswith(teacher.name)]
+        lines += shifts or [self.env._("Your entry and exit times do not change.")]
+        return Markup('<div style="background:#fdeedc;border-left:4px solid #ef902a;padding:8px 12px;margin:8px 0">'
+                      '<strong>{}</strong>{}</div>').format(self.env._("Your move"), self.env['ems.base'].build_html_list(lines))
 
     def _board_records(self, absent_employee_id, group_id, guard_employee_id, duty_id=False):
         """The records a board action names: the absent teacher, what of theirs is covered - a

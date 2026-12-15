@@ -18,6 +18,7 @@
 
                 <xpath expr="//field[@name='complete_name']" position="after">
                     <field name="document_id" optional="show"/>
+                    <field name="previous_document_id" optional="hide"/>
                     <!-- Issue #1004: an empty cell instead of 0 for a student without one yet. -->
                     <field name="record_number" optional="show" options="{'enable_formatting': false}"
                            invisible="not record_number"

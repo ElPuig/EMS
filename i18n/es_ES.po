@@ -62164,3 +62164,21 @@ msgstr "El número de expediente debe ser un número entero positivo."
 #: model_terms:ir.ui.view,arch_db:ems.view_student_search
 msgid "Without record number"
 msgstr "Sin número de expediente"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/contact.py:0
+msgid "Only the secretary's office, the Head of Studies and academic administration can change a contact's previous DNI/NIE."
+msgstr "Solo la secretaría, la jefatura de estudios y la administración académica pueden cambiar el DNI/NIE anterior de un contacto."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_partner__previous_document_id
+#: model:ir.model.fields,field_description:ems.field_res_users__previous_document_id
+msgid "Previous DNI/NIE"
+msgstr "DNI/NIE anterior"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_partner__previous_document_id
+#: model:ir.model.fields,help:ems.field_res_users__previous_document_id
+msgid "The identity document this person had before the current one, e.g. the NIE of someone who later got a DNI. Filled in by itself the first time a NIE is replaced by a DNI."
+msgstr "El documento de identidad que tenía esta persona antes del actual, por ejemplo el NIE de quien después ha obtenido el DNI. Se rellena solo la primera vez que un NIE se sustituye por un DNI."

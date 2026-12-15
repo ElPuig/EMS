@@ -156,7 +156,7 @@ Un ciclo que el alumno/a cursó con un **plan de estudios anterior** (los ciclos
 2. En **Documento académico**, subid el PDF del historial académico (*Historial acadèmic*) o del certificado de calificaciones (*Certificat de qualificacions de mòduls i unitats formatives*).
 3. Se rellenan el plan de estudios, el centro, los años (el certificado no los indica) y una tabla con todos los módulos y, debajo de cada uno, sus unidades formativas, con las horas, la nota y la convocatoria. Corregid cualquier nota o convocatoria que no se haya leído bien.
 4. **Título obtenido** queda marcado cuando todos los módulos de la lista están superados, porque el documento no dice si el alumno/a se tituló. Con un certificado de calificaciones no se marca nunca, porque puede recoger solo una parte de los módulos. Confirmadlo o corregidlo y, si la sabéis, rellenad la **Fecha del título**.
-5. Comprobad que el **Alumno del documento** es el alumno/a: el historial académico se comprueba con su IDALU y el certificado de calificaciones, que no trae IDALU, con su **Documento de identidad (DNI/NIE)**. Si no coinciden, o no se pueden comprobar, el expediente no se crea.
+5. Comprobad que el **Alumno del documento** es el alumno/a: el historial académico se comprueba con su IDALU y el certificado de calificaciones, que no trae IDALU, con su **Documento de identidad (DNI/NIE)** o su **DNI/NIE anterior**. Si no coinciden, o no se pueden comprobar, el expediente no se crea.
 6. Haced clic en **Crear el expediente**.
 
 ![Asistente para añadir un expediente de un plan de estudios anterior con la tabla leída del PDF: módulos, unidades formativas, notas y convocatorias](../../assets/secretary/academic-history-previous-curriculum-review.png)

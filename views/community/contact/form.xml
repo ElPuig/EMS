@@ -371,6 +371,10 @@
                         </group>
                         <group string="Identification">
                             <field name="document_id" invisible="read_only_user"/>
+                            <!-- Issue #1005: seen like the DNI/NIE, changed only by those who change the
+                                 record number (the server checks it too). -->
+                            <field name="previous_document_id" invisible="read_only_user"
+                                   readonly="is_tutor_readonly"/>
                             <field name="passport_id" invisible="read_only_user"/>
                             <field name="student_id" readonly="read_only_user or is_tutor_readonly"
                                    required="not id and contact_type == 'student'"/>
@@ -738,6 +742,7 @@
                                 <field name="email" widget="email" required="contact_type == 'applicant'"
                                        help="The student's own personal address. It can't be the centre's corporate account, which EMS manages itself (Corporate email)."/>
                                 <field name="document_id"/>
+                                <field name="previous_document_id" readonly="read_only_user or is_tutor_readonly"/>
                                 <field name="birth_date"/>
                                 <field name="phone"/>
                                 <field name="mobile"/>

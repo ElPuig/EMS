@@ -163,11 +163,13 @@ class EmsBase(models.AbstractModel):
     def _get_certificate_document_id_problem(self, student, document_id, name):
         def normalized(value):
             return re.sub(r'[\s.-]', '', value or '').upper()
-        own = student.document_id
-        if not own:
+        # An older certificate may name the student by the NIE they had before their DNI (issue #1005).
+        known = {normalized(student.document_id), normalized(student.previous_document_id)} - {''}
+        if not known:
             return _("%(student)s has no Document ID (DNI/NIE) to check the certificate's (%(document)s) "
                      "against: fill it in first.", student=student.display_name, document=document_id)
-        if normalized(document_id) != normalized(own):
+        if normalized(document_id) not in known:
+            own = student.document_id or student.previous_document_id
             return _("The certificate belongs to %(name)s (%(identifier)s), not to this "
                      "student (%(own)s).", name=name, identifier=document_id, own=own)
         return False

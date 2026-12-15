@@ -71,7 +71,7 @@ class EmsFamilyContact(models.Model):
     def _ems_find_family(self, document=False, mobile=False, firstname=False):
         """The family contact already on file for this person, as (family, possible_duplicate).
 
-        1. By identity document (DNI/NIE or passport), when one is given.
+        1. By identity document (DNI/NIE, previous DNI/NIE or passport), when one is given.
         2. Otherwise by mobile number, accepted only when exactly one family contact holds it
            and its first name matches `firstname`. Parents sharing one phone, or a number that
            changed hands, would otherwise merge two different people into one contact.
@@ -87,7 +87,8 @@ class EmsFamilyContact(models.Model):
         if document:
             family = Partner.search([
                 ('contact_type', '=', 'family'),
-                '|', ('document_id', '=ilike', document), ('passport_id', '=ilike', document),
+                '|', '|', ('document_id', '=ilike', document), ('passport_id', '=ilike', document),
+                ('previous_document_id', '=ilike', document),
             ], limit=1)
             if family:
                 return family, Partner

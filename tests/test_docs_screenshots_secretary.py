@@ -115,7 +115,8 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
         student.write({
             'street': 'C. Exemple, 1', 'zip': '08000', 'city': 'Ciutat Exemple',
             'country_id': self.env.ref('base.es').id, 'mobile': '600 000 000',
-            'student_email': 'nil.exemple@example.com', 'document_id': '00000000T', 'record_number': 12345,
+            'student_email': 'nil.exemple@example.com', 'document_id': '00000000T', 'previous_document_id': 'X0000000T',
+            'record_number': 12345,
             'medical_id': 'EXEM0000000000', 'nuss': '000000000000',
             'birth_country_id': self.env.ref('base.es').id, 'citizenship_id': self.env.ref('base.es').id,
         })

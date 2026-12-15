@@ -62125,3 +62125,21 @@ msgstr "El número d'expedient ha de ser un nombre enter positiu."
 #: model_terms:ir.ui.view,arch_db:ems.view_student_search
 msgid "Without record number"
 msgstr "Sense número d'expedient"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/contact.py:0
+msgid "Only the secretary's office, the Head of Studies and academic administration can change a contact's previous DNI/NIE."
+msgstr "Només la secretaria, la prefectura d'estudis i l'administració acadèmica poden canviar el DNI/NIE anterior d'un contacte."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_partner__previous_document_id
+#: model:ir.model.fields,field_description:ems.field_res_users__previous_document_id
+msgid "Previous DNI/NIE"
+msgstr "DNI/NIE anterior"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_partner__previous_document_id
+#: model:ir.model.fields,help:ems.field_res_users__previous_document_id
+msgid "The identity document this person had before the current one, e.g. the NIE of someone who later got a DNI. Filled in by itself the first time a NIE is replaced by a DNI."
+msgstr "El document d'identitat que tenia aquesta persona abans de l'actual, per exemple el NIE de qui després ha obtingut el DNI. S'omple sol la primera vegada que un NIE se substitueix per un DNI."

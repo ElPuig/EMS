@@ -248,6 +248,8 @@ class EmsStudentImportWizard(models.TransientModel):
             'contact_type': 'student',
             'birth_date': birth_date,
             'document_id': docs.get('DNI') or docs.get('NIE'),
+            # A student who got a DNI may still carry their old NIE in Esfera (issue #1005).
+            'previous_document_id': docs.get('DNI') and docs.get('NIE'),
             'passport_id': docs.get('PASS') or docs.get('Passaport'),
             'medical_id': docs.get('TIS'),
             'phone': student_phone,

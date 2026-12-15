@@ -239,6 +239,12 @@ class TestContactDataRequest(TransactionCase):
         self.assertFalse(self.env['res.partner'].search_count([
             ('contact_type', '=', 'family'), ('mobile', '=', '711200004'), ('id', '!=', sibling_parent.id)]))
 
+    def test_sibling_family_contact_is_matched_by_its_previous_document(self):
+        # Issue #1005: a parent who got a DNI may still type the NIE they had.
+        self.family.write({'document_id': valid_dni(10000005), 'previous_document_id': 'X9876501W'})
+        match = self.family._ems_sibling_contact_match(self.adult, self.minor, {'document_id': 'x9876501w'})
+        self.assertEqual((match['id'], match['reason']), (self.family.id, 'document'))
+
     def test_possible_duplicate_is_flagged(self):
         data = self._complete(self.minor._ems_contact_data())
         data['family'].append({

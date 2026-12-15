@@ -3,7 +3,8 @@
 import { registry } from "@web/core/registry";
 
 // Issue #1004: the secretary types a student's record number (número d'expedient) on the form,
-// then finds the student by it in the Students list, which shows it as a column.
+// then finds the student by it from the search bar's main Student option (the one Enter picks,
+// which also searches the IDALU and the DNI), in the Students list, which shows it as a column.
 registry.category("web_tour.tours").add("ems_contact_record_number", {
     steps: () => [
         {
@@ -26,8 +27,8 @@ registry.category("web_tour.tours").add("ems_contact_record_number", {
             run: "edit 54321",
         },
         {
-            content: "Search the students by their record number",
-            trigger: ".o_searchview_autocomplete .o_menu_item:contains('Record number')",
+            content: "The Student option, first in the list, also searches the record number",
+            trigger: ".o_searchview_autocomplete .o_menu_item:first-child:contains('Student')",
             run: "click",
         },
         {

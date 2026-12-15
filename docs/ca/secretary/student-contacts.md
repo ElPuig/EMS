@@ -31,7 +31,7 @@ Una fitxa d'alumne que ja existia sense Identificador d'estudiant continua funci
 
 > **Des de la versió 18.0.0.25.0:** l'Identificador d'estudiant és obligatori per als alumnes nous i únic per a tots els contactes.
 
-**Número d'expedient.** El camp **Número d'expedient** (columna **Identificació**, sota l'Identificador d'estudiant) recull el número correlatiu que el centre assigna a cada alumne nou. És un nombre enter i cada número pertany a un sol contacte de tot el centre, arxivats inclosos: si n'escriviu un que ja està en ús, EMS us indica quin contacte el té. Només el poden canviar la secretaria, la prefectura d'estudis i l'administració. Per omplir-lo de molts alumnes alhora, feu servir [Actualitzar dades de l'alumnat des d'un CSV](student-update-csv.md). A la llista d'alumnat, el filtre **Sense número d'expedient** mostra els alumnes que encara no en tenen; per trobar un alumne pel seu número, escriviu-lo a la barra de cerca i trieu **Cerca Número d'expedient**.
+**Número d'expedient.** El camp **Número d'expedient** (columna **Identificació**, sota l'Identificador d'estudiant) recull el número correlatiu que el centre assigna a cada alumne nou. És un nombre enter i cada número pertany a un sol contacte de tot el centre, arxivats inclosos: si n'escriviu un que ja està en ús, EMS us indica quin contacte el té. Només el poden canviar la secretaria, la prefectura d'estudis i l'administració. Per omplir-lo de molts alumnes alhora, feu servir [Actualitzar dades de l'alumnat des d'un CSV](student-update-csv.md). A la llista d'alumnat, el filtre **Sense número d'expedient** mostra els alumnes que encara no en tenen; per trobar un alumne pel seu número, escriviu-lo a la barra de cerca.
 
 > Com marcar una graduació o tramitar una baixa, i tot el que passa amb les dades d'un alumne quan ho feu, es documenta a [Marcar una graduació i tramitar una baixa](graduation-withdrawal.md).
 
@@ -106,6 +106,8 @@ Que un benefici canviï realment la quota de matrícula depèn de l'estat de la 
 ## Filtres aplicats en obrir la llista d'alumnat
 
 La barra de cerca s'obre amb dos filtres ja aplicats: **Alumnat**, que amaga l'alumnat antic, i **El meu alumnat**, que limita la llista als grups de qui hi ha connectat. Com que secretaria i administració no estan assignades a cap grup, **El meu alumnat** no t'amaga res — amb el filtre posat la llista mostra tot l'alumnat igualment. Treu qualsevol dels dos filtres fent clic a la seva **×**.
+
+Per trobar un alumne, escriu a la barra de cerca el seu nom, l'identificador d'estudiant (IDALU), el DNI/NIE o el número d'expedient i prem Retorn.
 
 ## Columnes que es mostren a la vista de llista d'alumnat
 

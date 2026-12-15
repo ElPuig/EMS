@@ -33,6 +33,9 @@ The list shows the first name and the last names in columns of their own and is 
 name, in the same order as the roll-call. Click a column header to sort by it. The complete name
 is hidden: to show it, open the optional columns menu at the right end of the headers.
 
+To find a student, type in the search bar their name, Student ID (IDALU), DNI/NIE or record number
+and press Enter.
+
 ![The Students list with both filters applied, showing only a student of the teacher's own group](../../assets/teachers/alumnat-01-els-meus-grups.png)
 
 ---

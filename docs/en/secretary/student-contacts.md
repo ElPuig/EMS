@@ -31,7 +31,7 @@ A student record that already existed with no Student ID keeps working normally 
 
 > **Since 18.0.0.25.0:** the Student ID is required for new students and unique across every contact.
 
-**Record number.** The **Record number** field (**Identification** column, below the Student ID) holds the correlative number the centre gives each new student. It is a whole number, and each one belongs to a single contact across the whole centre, archived contacts included: if you type one that is already in use, EMS tells you which contact has it. Only the secretary's office, the Head of Studies and administration can change it. To fill it in for many students at once, use [Updating student data from a CSV file](student-update-csv.md). In the student list, the **Without record number** filter shows the students who don't have one yet; to find a student by their number, type it in the search bar and choose **Search Record number**.
+**Record number.** The **Record number** field (**Identification** column, below the Student ID) holds the correlative number the centre gives each new student. It is a whole number, and each one belongs to a single contact across the whole centre, archived contacts included: if you type one that is already in use, EMS tells you which contact has it. Only the secretary's office, the Head of Studies and administration can change it. To fill it in for many students at once, use [Updating student data from a CSV file](student-update-csv.md). In the student list, the **Without record number** filter shows the students who don't have one yet; to find a student by their number, type it in the search bar.
 
 > How to mark a graduation or register a withdrawal, and everything that happens to a student's data when they do, is covered in [Marking a graduation and registering a withdrawal](graduation-withdrawal.md).
 
@@ -106,6 +106,8 @@ Whether a benefit actually changes the enrollment fee depends on the state of th
 ## Filters applied when you open the student list
 
 The search bar opens with two filters already applied: **Students**, which hides former students, and **My students**, which restricts the list to the groups of whoever is logged in. Because secretariat and administration are not assigned to any group, **My students** does not hide anything from you — the list shows every student with it on. Remove either filter by clicking its **×**.
+
+To find a student, type in the search bar their name, Student ID (IDALU), DNI/NIE or record number and press Enter.
 
 ## Columns shown in the student list view
 

@@ -5,7 +5,12 @@
             <field name="model">res.partner</field>            
             <field name="arch" type="xml">
                 <search>
-                    <field name="display_name" string="Student" filter_domain="['|', ('display_name', 'ilike', self), ('student_email', 'ilike', self)]" />
+                    <!-- Name, corporate email, IDALU, DNI/NIE or record number (issue #1004). The record
+                         number with ilike, not '=': '=' fails on any text that isn't a number, and this
+                         field is mostly used to type names. Excluding 0 keeps "0" from listing every
+                         student without one. -->
+                    <field name="display_name" string="Student"
+                           filter_domain="['|', '|', '|', '|', ('display_name', 'ilike', self), ('student_email', 'ilike', self), ('student_id', 'ilike', self), ('document_id', 'ilike', self), '&amp;', ('record_number', 'ilike', self), ('record_number', '>', 0)]"/>
                     <field name="exit_course_id"/>
                     <field name="record_number"/>
                     <filter name="students_only" string="Students" domain="[('contact_type', '=', 'student')]"/>

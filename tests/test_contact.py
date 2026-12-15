@@ -1110,6 +1110,21 @@ class TestContactRecordNumber(TransactionCase):
                 student.with_user(user).write({'record_number': number})
                 self.assertEqual(student.record_number, number)
 
+    def test_student_search_field_finds_name_idalu_dni_and_record_number(self):
+        """The search bar's Student field also searches the IDALU, the DNI/NIE and the record number,
+        and a name typed there still works (the record number is matched as text)."""
+        student = self._student(name='Record Number Searchable', document_id='98765432Z', record_number=987012)
+        self._student(name='Record Number Other')
+        search_field = view_arch(self.env, 'view_student_search').xpath("//field[@name='display_name']")[0]
+        for term in ('Searchable', student.student_id, '98765432Z', '987012'):
+            with self.subTest(term=term):
+                found = self.Partner.search(safe_eval(search_field.get('filter_domain'), {'self': term})
+                                            + [('name', 'ilike', 'Record Number')])
+                self.assertEqual(found, student)
+        no_zero = self._student(name='Record Number Unnumbered', student_id='RNSEARCHIDALU')
+        self.assertNotIn(no_zero, self.Partner.search(safe_eval(search_field.get('filter_domain'), {'self': '0'})),
+                         "a student is not found by the 0 of its empty record number")
+
     def test_without_record_number_filter_finds_zero_and_empty(self):
         numbered, zero, empty = self._student(record_number=987011), self._student(), self._student()
         self.env.cr.execute("UPDATE res_partner SET record_number = NULL WHERE id = %s", [empty.id])

@@ -428,8 +428,12 @@ flowchart TD
 - **Who sees it:** every role that reads students, like the IDALU (read only). A teacher who only
   reads the form doesn't see it while it's `0`; the Students list hides `0` in the cell.
 - **Views:** `options="{'enable_formatting': false}"` on the form and the list column, so it shows
-  as `12345`, not `12.345`. The student search view searches by it and has a **Without record
-  number** filter (`= False` or `= 0`).
+  as `12345`, not `12.345`. The student search view's main **Student** field (the option Enter
+  picks) matches the name, the corporate email, the IDALU, the DNI/NIE and the record number, all
+  with `ilike`: `=` on the integer raises `ValueError` as soon as the typed text isn't a number
+  (a name, the field's usual input), so the number is matched as text and `0` is excluded (else
+  typing "0" would list every student without one). There's also the plain **Record number**
+  option (exact match) and a **Without record number** filter (`= False` or `= 0`).
 - **Merging a duplicate:** the merge wizard override hands it over to the destination exactly like
   the IDALU (`UNIQUE_IDENTIFIERS` in `partner_merge_wizard.py`).
 - **Cost:** the uniqueness check is one indexed lookup (`record_number = N`, served by the partial

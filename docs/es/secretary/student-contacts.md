@@ -31,7 +31,7 @@ Una ficha de alumno que ya existía sin ID de estudiante sigue funcionando con n
 
 > **Desde la versión 18.0.0.25.0:** el ID de estudiante es obligatorio para los alumnos nuevos y único para todos los contactos.
 
-**Número de expediente.** El campo **Número de expediente** (columna **Identificación**, debajo del ID de estudiante) recoge el número correlativo que el centro asigna a cada alumno nuevo. Es un número entero y cada número pertenece a un único contacto de todo el centro, archivados incluidos: si escribe uno que ya está en uso, EMS le indica qué contacto lo tiene. Solo pueden cambiarlo la secretaría, la jefatura de estudios y la administración. Para rellenarlo de muchos alumnos a la vez, use [Actualizar datos del alumnado desde un CSV](student-update-csv.md). En la lista de alumnado, el filtro **Sin número de expediente** muestra los alumnos que todavía no lo tienen; para encontrar a un alumno por su número, escríbalo en la barra de búsqueda y elija **Buscar Número de expediente**.
+**Número de expediente.** El campo **Número de expediente** (columna **Identificación**, debajo del ID de estudiante) recoge el número correlativo que el centro asigna a cada alumno nuevo. Es un número entero y cada número pertenece a un único contacto de todo el centro, archivados incluidos: si escribe uno que ya está en uso, EMS le indica qué contacto lo tiene. Solo pueden cambiarlo la secretaría, la jefatura de estudios y la administración. Para rellenarlo de muchos alumnos a la vez, use [Actualizar datos del alumnado desde un CSV](student-update-csv.md). En la lista de alumnado, el filtro **Sin número de expediente** muestra los alumnos que todavía no lo tienen; para encontrar a un alumno por su número, escríbalo en la barra de búsqueda.
 
 > Cómo marcar una graduación o tramitar una baja, y todo lo que ocurre con los datos de un alumno al hacerlo, se documenta en [Marcar una graduación y tramitar una baja](graduation-withdrawal.md).
 
@@ -106,6 +106,8 @@ Que un beneficio cambie realmente la cuota de matrícula depende del estado de l
 ## Filtros aplicados al abrir la lista de alumnado
 
 La barra de búsqueda se abre con dos filtros ya aplicados: **Alumnado**, que oculta al alumnado antiguo, y **Mi alumnado**, que limita la lista a los grupos de quien esté conectado. Como secretaría y administración no están asignadas a ningún grupo, **Mi alumnado** no te oculta nada — con el filtro puesto la lista muestra igualmente todo el alumnado. Quita cualquiera de los dos filtros haciendo clic en su **×**.
+
+Para encontrar a un alumno, escribe en la barra de búsqueda su nombre, el ID de estudiante (IDALU), el DNI/NIE o el número de expediente y pulsa Intro.
 
 ## Columnas que se muestran en la vista de lista de alumnado
 

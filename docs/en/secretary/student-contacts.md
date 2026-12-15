@@ -33,6 +33,8 @@ A student record that already existed with no Student ID keeps working normally 
 
 **Record number.** The **Record number** field (**Identification** column, below the Student ID) holds the correlative number the centre gives each new student. It is a whole number, and each one belongs to a single contact across the whole centre, archived contacts included: if you type one that is already in use, EMS tells you which contact has it. Only the secretary's office, the Head of Studies and administration can change it. To fill it in for many students at once, use [Updating student data from a CSV file](student-update-csv.md). In the student list, the **Without record number** filter shows the students who don't have one yet; to find a student by their number, type it in the search bar.
 
+**Previous DNI/NIE.** The **Previous DNI/NIE** field (**Identification** column, below the DNI/NIE) keeps the identity document the student had before the current one, typically the NIE of a student who later got a DNI. EMS fills it in by itself the first time you replace a NIE with a DNI in the **Document ID** field, however the change arrives (on the record, by approving a DNI/NIE document, from the family's contact data or from an Esfera import). Once it has a value, nothing is automatic: you can change both fields freely, and if you change both at once, EMS keeps exactly what you typed. Only the secretary's office, the Head of Studies and administration can change it; the student's tutor sees it read only. The student is also found by this number in the search bar, and a certificate made out to the previous document is accepted as theirs.
+
 > How to mark a graduation or register a withdrawal, and everything that happens to a student's data when they do, is covered in [Marking a graduation and registering a withdrawal](graduation-withdrawal.md).
 
 ## The student's form
@@ -40,7 +42,7 @@ A student record that already existed with no Student ID keeps working normally 
 The top of the form gathers the student's data without switching tabs:
 
 - **First name** and **Last name**, with the **Personal email** and the **Corporate email** below. A name typed all in capitals or all in lower case is saved with capital initials ("ASHLEY BUENO" becomes "Ashley Bueno"); one with mixed case is saved as typed.
-- Three columns: **Contact** (address, phones and language), **Identification** (ID card/NIE, passport, Student ID, record number, medical ID, NUSS and car plate) and **Personal data** (birth date, whether they are an adult, birth country, citizenship, benefits and special educational needs).
+- Three columns: **Contact** (address, phones and language), **Identification** (ID card/NIE, previous DNI/NIE, passport, Student ID, record number, medical ID, NUSS and car plate) and **Personal data** (birth date, whether they are an adult, birth country, citizenship, benefits and special educational needs).
 - **Authorizations**: the Yes/No summary of image rights, school trips, health data, sharing with the family and leaving the centre.
 
 ![Top of a student's form: names, emails, the Contact, Identification and Personal data columns, and the authorizations summary](../../assets/secretary/fitxa-alumne-01-capcalera.png)
@@ -107,7 +109,7 @@ Whether a benefit actually changes the enrollment fee depends on the state of th
 
 The search bar opens with two filters already applied: **Students**, which hides former students, and **My students**, which restricts the list to the groups of whoever is logged in. Because secretariat and administration are not assigned to any group, **My students** does not hide anything from you — the list shows every student with it on. Remove either filter by clicking its **×**.
 
-To find a student, type in the search bar their name, Student ID (IDALU), DNI/NIE or record number and press Enter.
+To find a student, type in the search bar their name, Student ID (IDALU), DNI/NIE (current or previous) or record number and press Enter.
 
 ## Columns shown in the student list view
 

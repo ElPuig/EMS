@@ -65,7 +65,7 @@ Approving a benefit/exemption document creates the corresponding entry in the st
 
 ## What approving an ID card, passport or medical card does
 
-The family types the document number when they upload the scan. Before approving, check that it matches the copy, which the form shows below the data (**Document preview**) when it is a PDF or an image, with no need to download it: while the document is pending you can correct the **Document number** field in the form. When you approve it, the number is copied to the student's record (DNI/NIE, passport or medical card), replacing the one on file. A DNI/NIE with a wrong check letter is not accepted, neither in the portal nor here.
+The family types the document number when they upload the scan. Before approving, check that it matches the copy, which the form shows below the data (**Document preview**) when it is a PDF or an image, with no need to download it: while the document is pending you can correct the **Document number** field in the form. When you approve it, the number is copied to the student's record (DNI/NIE, passport or medical card), replacing the one on file. When a DNI replaces a NIE, the NIE is kept in the student's **Previous DNI/NIE** field. A DNI/NIE with a wrong check letter is not accepted, neither in the portal nor here.
 
 ![A pending DNI with the number the family typed, which you can correct before approving, and the scan shown below](../../assets/secretary/documents-04-numero.png)
 

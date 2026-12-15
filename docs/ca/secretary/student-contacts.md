@@ -33,6 +33,8 @@ Una fitxa d'alumne que ja existia sense Identificador d'estudiant continua funci
 
 **Número d'expedient.** El camp **Número d'expedient** (columna **Identificació**, sota l'Identificador d'estudiant) recull el número correlatiu que el centre assigna a cada alumne nou. És un nombre enter i cada número pertany a un sol contacte de tot el centre, arxivats inclosos: si n'escriviu un que ja està en ús, EMS us indica quin contacte el té. Només el poden canviar la secretaria, la prefectura d'estudis i l'administració. Per omplir-lo de molts alumnes alhora, feu servir [Actualitzar dades de l'alumnat des d'un CSV](student-update-csv.md). A la llista d'alumnat, el filtre **Sense número d'expedient** mostra els alumnes que encara no en tenen; per trobar un alumne pel seu número, escriviu-lo a la barra de cerca.
 
+**DNI/NIE anterior.** El camp **DNI/NIE anterior** (columna **Identificació**, sota el DNI/NIE) conserva el document d'identitat que tenia l'alumne abans de l'actual, normalment el NIE d'un alumne que després ha obtingut el DNI. EMS l'omple sol la primera vegada que substituïu un NIE per un DNI al camp **Document d'identitat (DNI/NIE)**, arribi com arribi el canvi (a la fitxa, en aprovar un document DNI/NIE, des de les dades de contacte de la família o amb una importació d'Esfera). Un cop té un valor, no hi ha res automàtic: podeu canviar tots dos camps lliurement i, si els canvieu alhora, EMS desa exactament el que hi heu escrit. Només el poden canviar la secretaria, la prefectura d'estudis i l'administració; el tutor de l'alumne el veu només de lectura. L'alumne també es troba per aquest número a la barra de cerca, i un certificat fet amb el document anterior s'accepta com a seu.
+
 > Com marcar una graduació o tramitar una baixa, i tot el que passa amb les dades d'un alumne quan ho feu, es documenta a [Marcar una graduació i tramitar una baixa](graduation-withdrawal.md).
 
 ## La fitxa de l'alumne
@@ -40,7 +42,7 @@ Una fitxa d'alumne que ja existia sense Identificador d'estudiant continua funci
 La part superior de la fitxa recull les dades de l'alumne sense haver de canviar de pestanya:
 
 - **Nom** i **Cognoms**, amb el **Correu personal** i el **Correu corporatiu** a sota. Un nom escrit tot en majúscules o tot en minúscules es desa amb les inicials en majúscula ("ASHLEY BUENO" passa a "Ashley Bueno"); si barreja majúscules i minúscules, es desa tal com s'ha escrit.
-- Tres columnes: **Contacte** (adreça, telèfons i idioma), **Identificació** (DNI/NIE, passaport, identificador d'estudiant, número d'expedient, identificació mèdica, NUSS i matrícula del vehicle) i **Dades personals** (data de naixement, si és major d'edat, país de naixement, ciutadania, beneficis i necessitats educatives especials).
+- Tres columnes: **Contacte** (adreça, telèfons i idioma), **Identificació** (DNI/NIE, DNI/NIE anterior, passaport, identificador d'estudiant, número d'expedient, identificació mèdica, NUSS i matrícula del vehicle) i **Dades personals** (data de naixement, si és major d'edat, país de naixement, ciutadania, beneficis i necessitats educatives especials).
 - **Autoritzacions**: el resum Sí/No dels drets d'imatge, les excursions escolars, les dades de salut, compartir amb la família i sortir del centre.
 
 ![Part superior de la fitxa d'un alumne: noms, correus, les columnes Contacte, Identificació i Dades personals, i el resum d'autoritzacions](../../assets/secretary/fitxa-alumne-01-capcalera.png)
@@ -107,7 +109,7 @@ Que un benefici canviï realment la quota de matrícula depèn de l'estat de la 
 
 La barra de cerca s'obre amb dos filtres ja aplicats: **Alumnat**, que amaga l'alumnat antic, i **El meu alumnat**, que limita la llista als grups de qui hi ha connectat. Com que secretaria i administració no estan assignades a cap grup, **El meu alumnat** no t'amaga res — amb el filtre posat la llista mostra tot l'alumnat igualment. Treu qualsevol dels dos filtres fent clic a la seva **×**.
 
-Per trobar un alumne, escriu a la barra de cerca el seu nom, l'identificador d'estudiant (IDALU), el DNI/NIE o el número d'expedient i prem Retorn.
+Per trobar un alumne, escriu a la barra de cerca el seu nom, l'identificador d'estudiant (IDALU), el DNI/NIE (l'actual o l'anterior) o el número d'expedient i prem Retorn.
 
 ## Columnes que es mostren a la vista de llista d'alumnat
 

@@ -1135,6 +1135,131 @@ class TestContactRecordNumber(TransactionCase):
         self.assertEqual(found, zero | empty)
 
 
+class TestContactPreviousDocument(TransactionCase):
+    """Previous DNI/NIE (issue #1005): the NIE of a student or family contact who later gets a DNI
+    is kept by itself, once; afterwards only the secretary's office, the Head of Studies and
+    administration change it. Students are also found, and certificates and family contacts
+    recognised, by it."""
+
+    # Valid numbers, check letter included (fictitious).
+    NIE, OTHER_NIE = 'X9876501W', 'Y9876502V'
+    DNI, OTHER_DNI = '98765401C', '98765402K'
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Partner = cls.env['res.partner']
+        cls.tutor_user = create_role_user(cls, 'teacher', 'test_tutor_previous_document', name='Tutor Previous Document')
+        _level, _study, cls.group = create_level_study_group(
+            cls, 'TPD', level={'name': 'Test Previous Document Level'},
+            study={'code': 'TPD001', 'acronym': 'TPD', 'name': 'Test Previous Document Study'},
+            group={'tutor_id': create_role_employee(cls, cls.tutor_user).id})
+
+    def _student(self, **values):
+        return self.Partner.create({'name': 'Previous Document Student', 'contact_type': 'student',
+                                    'student_id': next_student_id(), 'main_group_id': self.group.id, **values})
+
+    def test_a_nie_replaced_by_a_dni_is_kept_as_previous(self):
+        student = self._student(document_id=self.NIE)
+        family = self.Partner.create({'name': 'Previous Document Family', 'contact_type': 'family',
+                                      'document_id': self.OTHER_NIE})
+        student.write({'document_id': self.DNI})
+        family.write({'document_id': f' {self.OTHER_DNI.lower()} '})
+        self.assertEqual((student.document_id, student.previous_document_id), (self.DNI, self.NIE))
+        self.assertEqual(family.previous_document_id, self.OTHER_NIE)
+
+    def test_several_contacts_each_keep_their_own_nie(self):
+        first, second = self._student(document_id=self.NIE), self._student(document_id=self.OTHER_NIE)
+        (first | second).write({'document_id': self.DNI})
+        self.assertEqual((first.previous_document_id, second.previous_document_id), (self.NIE, self.OTHER_NIE))
+
+    def test_nothing_is_kept_unless_a_valid_nie_becomes_a_valid_dni(self):
+        for old, new in ((self.DNI, self.OTHER_DNI),         # a DNI fixed: never a NIE
+                         (self.NIE, self.OTHER_NIE),         # a NIE fixed
+                         ('X9876501A', self.DNI),            # wrong check letter: a typo, not a NIE
+                         (self.NIE, '98765401A'),            # nor a DNI
+                         (self.NIE, False)):                 # emptied
+            with self.subTest(old=old, new=new):
+                student = self._student(document_id=old)
+                student.write({'document_id': new})
+                self.assertFalse(student.previous_document_id)
+        company = self.Partner.create({'name': 'Previous Document Company', 'contact_type': 'company',
+                                       'document_id': self.NIE})
+        company.write({'document_id': self.DNI})
+        self.assertFalse(company.previous_document_id, "only students and family contacts")
+
+    def test_nothing_is_automatic_once_it_has_a_value(self):
+        student = self._student(document_id=self.NIE, previous_document_id=self.OTHER_NIE)
+        student.write({'document_id': self.DNI})
+        self.assertEqual(student.previous_document_id, self.OTHER_NIE)
+
+    def test_both_fields_written_together_are_kept_as_written(self):
+        student = self._student(document_id=self.NIE)
+        student.write({'document_id': self.DNI, 'previous_document_id': False})
+        self.assertFalse(student.previous_document_id)
+        student.write({'document_id': self.NIE, 'previous_document_id': self.OTHER_DNI})
+        self.assertEqual((student.document_id, student.previous_document_id), (self.NIE, self.OTHER_DNI))
+
+    def test_a_tutor_changing_the_dni_keeps_the_nie_but_cannot_set_it(self):
+        """The tutor writes their tutorands' DNI/NIE (rule_contact_tutor): the NIE is still kept,
+        by the system. The previous one itself is read only to them on the form and refused by RPC,
+        also on a family contact of their tutorand."""
+        student = self._student(document_id=self.NIE)
+        as_tutor = student.with_user(self.tutor_user)
+        as_tutor.write({'document_id': self.DNI})
+        self.assertEqual(student.previous_document_id, self.NIE)
+        with self.assertRaises(AccessError):
+            as_tutor.write({'previous_document_id': self.OTHER_NIE})
+        with self.assertRaises(AccessError):
+            as_tutor.write({'previous_document_id': False})
+        as_tutor.write({'previous_document_id': self.NIE, 'phone': '600000005'})
+        self.assertEqual(student.previous_document_id, self.NIE)
+
+    def test_identifier_managers_change_it_and_guidance_does_not(self):
+        student = self._student(document_id=self.DNI)
+        for role in ('secretary', 'head_of_studies', 'director', 'academic_admin'):
+            with self.subTest(role=role):
+                user = create_role_user(self, role, f'test_{role}_previous_document')
+                student.with_user(user).write({'previous_document_id': f'{role} NIE'})
+                self.assertEqual(student.previous_document_id, f'{role} NIE')
+        orientation = create_role_user(self, 'orientation', 'test_orientation_previous_document')
+        for field in ('document_id', 'previous_document_id'):
+            with self.subTest(field=field), self.assertRaises(AccessError):
+                student.with_user(orientation).write({field: self.OTHER_NIE})
+
+    def test_copying_a_contact_does_not_copy_it(self):
+        family = self.Partner.create({'name': 'Previous Document Copy', 'contact_type': 'family',
+                                      'previous_document_id': self.NIE})
+        self.assertFalse(family.copy().previous_document_id)
+
+    def test_student_search_field_finds_the_current_and_the_previous_document(self):
+        student = self._student(name='Previous Document Searchable', document_id=self.DNI,
+                                previous_document_id=self.NIE)
+        self._student(name='Previous Document Other')
+        search_field = view_arch(self.env, 'view_student_search').xpath("//field[@name='display_name']")[0]
+        for term in (self.DNI, self.NIE, self.NIE[:5]):
+            with self.subTest(term=term):
+                found = self.Partner.search(safe_eval(search_field.get('filter_domain'), {'self': term})
+                                            + [('name', 'ilike', 'Previous Document')])
+                self.assertEqual(found, student)
+
+    def test_a_certificate_made_out_to_the_previous_document_is_accepted(self):
+        student = self._student(document_id=self.DNI, previous_document_id=self.NIE)
+        problem = self.env['ems.base'].get_certificate_student_problem
+        self.assertFalse(problem(student, False, 'Previous Document Student', document_id=self.DNI))
+        self.assertFalse(problem(student, False, 'Previous Document Student', document_id='x-9876501-w'))
+        self.assertTrue(problem(student, False, 'Somebody Else', document_id=self.OTHER_NIE))
+        student.document_id = False
+        self.assertFalse(problem(student, False, 'Previous Document Student', document_id=self.NIE),
+                         "the previous document is enough when the current one is missing")
+
+    def test_a_family_contact_is_found_by_its_previous_document(self):
+        family = self.Partner.create({'name': 'Previous Document Parent', 'contact_type': 'family',
+                                      'document_id': self.DNI, 'previous_document_id': self.NIE})
+        found, _duplicate = self.Partner._ems_find_family(document=self.NIE.lower())
+        self.assertEqual(found, family)
+
+
 class TestContactNameNormalization(TransactionCase):
     """Students' and families' names typed all in capitals or all in lower case are stored with
     capital initials (issue #472), whatever the way in: created, edited, or fixed afterwards by the

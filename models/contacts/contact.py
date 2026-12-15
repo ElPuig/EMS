@@ -240,6 +240,12 @@ class ResPartner(models.Model):
     archived_reason_color = fields.Char(string="Archived reason color", compute='_compute_archived_reason')
     family_relation = fields.Char(string="Family relation")
     document_id = fields.Char(string="Document ID")
+    # Issue #1005: the NIE of a student or family contact who later got a DNI, kept by write()
+    # (_ems_previous_documents_to_keep) so they're still found and recognised by it.
+    previous_document_id = fields.Char(
+        string="Previous DNI/NIE", copy=False,
+        help="The identity document this person had before the current one, e.g. the NIE of someone "
+             "who later got a DNI. Filled in by itself the first time a NIE is replaced by a DNI.")
     passport_id = fields.Char(string="Passport")
     student_email = fields.Char(string="Student email")
     # Set by the form's own save (static/src/js/backend/form_controller_custom.js) after the user
@@ -1135,9 +1141,10 @@ class ResPartner(models.Model):
             student_id=student_id, name=holder.display_name, status=status))
 
     @api.model
-    def _ems_user_manages_record_numbers(self):
-        """The roles the form lets edit it (not read_only_user nor is_tutor_readonly), with the
-        administrator on top (the superuser included)."""
+    def _ems_user_manages_identifiers(self):
+        """The roles that change a contact's record number and previous DNI/NIE: those the form
+        lets edit them (not read_only_user nor is_tutor_readonly), with the administrator on top
+        (the superuser included)."""
         return (base.EmsBase.get_user_is_top_admin(self) or base.EmsBase.get_user_is_secretary(self)
                 or base.EmsBase.get_user_is_head_of_studies(self))
 
@@ -1151,7 +1158,7 @@ class ResPartner(models.Model):
         number = int(values['record_number'] or 0)
         # The form only lets these roles edit it; a tutor can write their tutorands by RPC.
         changing = self.filtered(lambda partner: partner.record_number != number) if self else number
-        if changing and not self._ems_user_manages_record_numbers():
+        if changing and not self._ems_user_manages_identifiers():
             raise AccessError(_("Only the secretary's office, the Head of Studies and academic "
                                 "administration can change a student's record number."))
         if number < 0:
@@ -1166,6 +1173,38 @@ class ResPartner(models.Model):
             raise ValidationError(_(
                 "The record number %(number)s already belongs to %(name)s (%(status)s).",
                 number=number, name=holder.display_name, status=status))
+
+    def _ems_check_previous_document(self, values):
+        """Previous DNI/NIE (issue #1005): changed by hand only by the roles that change the record
+        number; a write that keeps the current value passes."""
+        if 'previous_document_id' not in values:
+            return
+        value = values['previous_document_id'] or False
+        changing = self.filtered(lambda partner: (partner.previous_document_id or False) != value) if self else value
+        if changing and not self._ems_user_manages_identifiers():
+            raise AccessError(_("Only the secretary's office, the Head of Studies and academic "
+                                "administration can change a contact's previous DNI/NIE."))
+
+    def _ems_previous_documents_to_keep(self, values):
+        """[(partner, old NIE)] for the student and family contacts this write moves from a valid NIE
+        to a valid DNI while their previous DNI/NIE is still empty (issue #1005). A write that also
+        sets the previous one keeps nothing: both stay as written. Check letters included, so fixing
+        a typo is not taken for a new document."""
+        if 'document_id' not in values or 'previous_document_id' in values:
+            return []
+        Request = self.env['ems.contact.data.request']
+
+        def kind(value):
+            key = self._ems_document_key(value)
+            if not Request._ems_valid_dni_nie(key):
+                return False
+            return 'nie' if key[0] in 'XYZ' else 'dni'
+
+        if kind(values['document_id']) != 'dni':
+            return []
+        return [(partner, partner.document_id) for partner in self
+                if partner.contact_type in PERSON_NAME_CONTACT_TYPES and not partner.previous_document_id
+                and kind(partner.document_id) == 'nie']
 
     @api.model
     def _ems_raise_student_id_required(self, name):
@@ -1255,6 +1294,7 @@ class ResPartner(models.Model):
                 self._ems_raise_student_id_required(name or _("This contact"))
             self._ems_check_student_id_available(entry.get('student_id'))
             self._ems_check_record_number(entry)
+            self._ems_check_previous_document(entry)
 
         # Nobody follows a contact for having created it (issue #586): whoever registers students
         # and families would get an email for every message a teacher later exchanges with them
@@ -1303,7 +1343,9 @@ class ResPartner(models.Model):
         self._ems_normalize_student_id(values)
         self._ems_check_student_id_on_write(values)
         self._ems_check_record_number(values)
+        self._ems_check_previous_document(values)
         self._ems_check_orientation_write(values)
+        previous_documents = self._ems_previous_documents_to_keep(values)
         # tutor_id is the tutorship group's tutor, stored (issue #807): a write to it would overwrite
         # the stored value instead of being ignored, as it was while it wasn't stored. A tutor is
         # changed on the group.
@@ -1397,6 +1439,10 @@ class ResPartner(models.Model):
         self._compute_group_data(values)
         self._ems_check_study_matches_enrollment(values)
         contact = super(ResPartner, self).write(values)
+        # The system's own write, past _ems_check_previous_document(): a tutor who types the
+        # tutorand's new DNI can't set the previous one by hand, but the NIE is still kept.
+        for partner, nie in previous_documents:
+            super(ResPartner, partner).write({'previous_document_id': nie})
         if 'contact_type' in values:
             self._sync_category()
 

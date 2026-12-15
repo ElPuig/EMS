@@ -422,7 +422,7 @@ flowchart TD
   the ORM writes for an empty integer.
 - **Who changes it:** the form makes it read only for anyone but the secretary's office, the Head
   of Studies and academic administration (`read_only_user or is_tutor_readonly`, like the IDALU).
-  `_ems_user_manages_record_numbers()` enforces the same on the server, since a tutor can write
+  `_ems_user_manages_identifiers()` enforces the same on the server, since a tutor can write
   their tutorands' contacts by RPC (`rule_contact_tutor`); a write that keeps the current value
   passes.
 - **Who sees it:** every role that reads students, like the IDALU (read only), on the form even
@@ -442,6 +442,66 @@ flowchart TD
 Covered by `tests/test_contact.py::TestContactStudentId`. Test fixtures get a unique IDALU from
 `tests/common.py::next_student_id()` (`TEST000001`...), which can never match a real, digits-only
 IDALU in the development database the test shards are cloned from.
+
+
+### Previous DNI/NIE (issue #1005)
+
+`previous_document_id` (`Char`, `copy=False`, "Previous DNI/NIE") keeps the identity document a
+student or family contact had before their current one: typically the NIE of someone who later
+got Spanish nationality and a DNI. The old number stays on requests, certificates and records
+made while it was current, so EMS still has to find the person by it.
+
+```mermaid
+flowchart TD
+    A["create() / write()"] --> P{"previous_document_id<br/>in the values?"}
+    P -- yes --> G{"Value changes and user is not<br/>secretary, Head of Studies,<br/>academic admin or system?"}
+    G -- yes --> X["AccessError"]
+    G -- no --> OK["saved as written<br/>(both fields edited together: nothing automatic)"]
+    P -- no --> D{"document_id changes from a valid NIE<br/>to a valid DNI, on a student or family<br/>contact whose previous_document_id is empty?"}
+    D -- yes --> ARC["the old NIE is copied to previous_document_id"]
+    D -- no --> OK2["saved, previous_document_id untouched"]
+```
+
+- **Filled in by itself only once.** `write()` copies the old `document_id` into
+  `previous_document_id` when the contact is a student-like or family contact
+  (`PERSON_NAME_CONTACT_TYPES`), the previous field is empty, the old value is a valid NIE and the
+  new one a valid DNI (check letters included, `ems.contact.data.request._ems_valid_dni_nie()`),
+  so fixing a typo archives nothing. It applies whatever the way in: the form, a "DNI / NIE"
+  document approved from the Documentation tab, a family's contact data request, the Esfera
+  import. The copy is the system's own (a plain `super().write()`), so it happens even when the
+  user changing the DNI can't edit the previous field (a tutor).
+- **Free afterwards.** Once the field has a value, or when a write carries both fields, nothing
+  is automatic: the secretariat sets both to whatever they need.
+- **Who changes it by hand:** the secretary's office, the Head of Studies (Deputy and Director
+  included, `group_director` implies `group_head_of_studies`) and academic or system
+  administration, the same roles as the record number (`_ems_user_manages_identifiers()`). The
+  form makes it read only for anyone else (`read_only_user or is_tutor_readonly`); the server
+  refuses it too. Guidance can't change it either: `_ems_check_orientation_write()` (issue #465)
+  only lets it write `special_needs`.
+- **Who sees it:** whoever sees the DNI/NIE (`invisible="read_only_user"` on the student form; the
+  applicant page; an optional column, hidden by default, in the contacts list). Family contacts have
+  no DNI/NIE on the backend form, so theirs is only filled in by itself and used to match them.
+  Like the DNI/NIE, any role that reads the contact can read it by RPC: only changing it is
+  guarded on the server (developer's decision, 2026-12-15).
+- **Where it's used:** the student search view's main **Student** field matches it (`ilike`, like
+  the DNI/NIE); the certificate check (`ems.base._get_certificate_document_id_problem()`) accepts a
+  certificate made out to either document; finding an existing family contact by document
+  (`res.partner._ems_find_family()`, used by the Esfera import and the contact data request) and the
+  portal's sibling match (`_ems_sibling_contact_match()`) look at both. The Esfera student import
+  puts the NIE there when a student's row carries both a DNI and a NIE.
+- **Why not OCA's `partner_identification`:** it keeps any number of documents per contact (category,
+  validity dates), and its repository is already in `OCA_REPOS`, but `document_id` is read in some
+  300 places across EMS and moving it there would be a large refactor; using it only for the old
+  number would keep the document in two places, and its computed per-category field refuses a
+  contact with two numbers of the same category. A NIE becomes a DNI once in a lifetime, so one
+  plain field is enough.
+- **Cost:** the automatic copy is one extra `UPDATE` per contact whose DNI/NIE changes from a NIE
+  to a DNI (a once-in-a-lifetime event), with no query otherwise: the old values are already in
+  the records being written. Searching by it adds one `ILIKE` term to queries that already run one
+  on `document_id`; finding a family contact adds one `OR` term to the same single search.
+
+Covered by `tests/test_contact.py::TestContactPreviousDocument` and the
+`ems_contact_previous_document` tour.
 
 ---
 

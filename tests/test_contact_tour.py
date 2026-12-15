@@ -105,3 +105,18 @@ class TestContactTour(HttpCase):
                         login=tutor_user.login)
 
         self.assertFalse(family.exists(), "the family contact was left orphaned, so it is removed too")
+
+    def test_student_record_number_tour(self):
+        # Issue #1004: the secretary (the least-privileged role that edits it) types a student's
+        # record number on the form and finds the student by it in the Students list, where it
+        # shows as a column; a teacher sees it read only on the form.
+        secretary = create_role_user(self, 'secretary', 'test_secretary_record_number_tour',
+                                     name='Secretary Record Number Tour')
+        student = self.env['res.partner'].create({
+            'name': 'Record Number Tour Student', 'contact_type': 'student', 'student_id': next_student_id(),
+        })
+        self.start_tour(f"/odoo/res.partner/{student.id}", "ems_contact_record_number", login=secretary.login)
+        self.assertEqual(student.record_number, 54321)
+
+        teacher = create_role_user(self, 'teacher', 'test_teacher_record_number_tour', name='Teacher Record Number Tour')
+        self.start_tour(f"/odoo/res.partner/{student.id}", "ems_contact_record_number_read_only", login=teacher.login)

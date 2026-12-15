@@ -157,6 +157,37 @@ class TestStudentUpdateWizard(TransactionCase):
         self.assertFalse(self.student.birth_date)
         self.assertIn('could not parse date', wizard.result_html)
 
+    def test_action_update_record_number(self):
+        """Issue #1004: the secretariat loads the record numbers of the current students from a
+        file. A blank cell leaves the number as it is; a non-numeric one is reported and the
+        rest of the row is still applied; one already taken fails only its own row."""
+        self.student.record_number = 912001
+        wizard = self._wizard(
+            'IDALU,Nom,Expedient\n'
+            '7000001,Kept Number Name,\n'
+            '7000002,Bad Number Name,12a\n')
+        cols = self._load(wizard)
+        wizard.write({'col_student_id': cols['IDALU'].id, 'col_name': cols['Nom'].id,
+                      'col_record_number': cols['Expedient'].id})
+        wizard.action_update()
+        self.assertEqual(self.student.record_number, 912001)
+        self.assertEqual(self.other_student.name, 'Bad Number Name')
+        self.assertFalse(self.other_student.record_number)
+        self.assertIn('is not a valid record number', wizard.result_html)
+
+        wizard = self._wizard('IDALU,Expedient\n7000002,0912002\n')
+        cols = self._load(wizard)
+        wizard.write({'col_student_id': cols['IDALU'].id, 'col_record_number': cols['Expedient'].id})
+        wizard.action_update()
+        self.assertEqual(self.other_student.record_number, 912002)
+
+        wizard = self._wizard('IDALU,Expedient\n7000002,912001\n')
+        cols = self._load(wizard)
+        wizard.write({'col_student_id': cols['IDALU'].id, 'col_record_number': cols['Expedient'].id})
+        wizard.action_update()
+        self.assertEqual(self.other_student.record_number, 912002)
+        self.assertIn('already belongs to Kept Number Name', wizard.result_html)
+
     def test_action_update_write_error_is_captured_and_continues(self):
         # nuss must be exactly 12 digits (res.partner._check_nuss) — a real, easy way
         # to force student.write() to raise without mocking anything.

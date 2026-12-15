@@ -32,6 +32,8 @@ Once the columns are loaded, first choose which one holds the **student ID (IDAL
 
 ![Update students from CSV, with the file's columns mapped to the student ID, name, phone, email and bank account](../../assets/secretary/actualitzacio-csv-01-columnes.png)
 
+The **Record number** column only accepts whole numbers (for example `1234`). If a cell is blank, that student's current record number is left as it is, so a file with only some students' numbers doesn't erase the others'.
+
 ## Updating the bank account
 
 If you map an **IBAN** column and a row has a value in it, that becomes the student's active bank account (any other account they had is deactivated). Leave IBAN unmapped, or leave the cell blank for a given row, and their bank details are left untouched.

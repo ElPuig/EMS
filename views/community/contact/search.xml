@@ -7,6 +7,7 @@
                 <search>
                     <field name="display_name" string="Student" filter_domain="['|', ('display_name', 'ilike', self), ('student_email', 'ilike', self)]" />
                     <field name="exit_course_id"/>
+                    <field name="record_number"/>
                     <filter name="students_only" string="Students" domain="[('contact_type', '=', 'student')]"/>
                     <filter name="former_students" string="Former students" domain="[('contact_type', 'in', ['alumni', 'withdrawal', 'expelled'])]"/>
                     <!-- Its own filter group (hence the separators): adjacent filters are ORed,
@@ -20,6 +21,11 @@
                          group too, so it narrows "My students" and the facets above. -->
                     <filter name="without_birth_date" string="Without birth date"
                             domain="[('contact_type', '=', 'student'), ('birth_date', '=', False)]"/>
+                    <!-- Issue #1004: the students the secretariat still has to number. Its own group,
+                         so it narrows the birth date filter instead of widening it. -->
+                    <separator/>
+                    <filter name="without_record_number" string="Without record number"
+                            domain="[('contact_type', '=', 'student'), '|', ('record_number', '=', False), ('record_number', '=', 0)]"/>
                     <!-- AMPA membership (#820). Its own group so it narrows "My students"; the
                          search itself keeps to the reader's tutor scope. -->
                     <separator groups="ems.group_tutor,ems.group_secretary"/>

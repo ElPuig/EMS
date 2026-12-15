@@ -31,6 +31,8 @@ Una fitxa d'alumne que ja existia sense Identificador d'estudiant continua funci
 
 > **Des de la versió 18.0.0.25.0:** l'Identificador d'estudiant és obligatori per als alumnes nous i únic per a tots els contactes.
 
+**Número d'expedient.** El camp **Número d'expedient** (columna **Identificació**, sota l'Identificador d'estudiant) recull el número correlatiu que el centre assigna a cada alumne nou. És un nombre enter i cada número pertany a un sol contacte de tot el centre, arxivats inclosos: si n'escriviu un que ja està en ús, EMS us indica quin contacte el té. Només el poden canviar la secretaria, la prefectura d'estudis i l'administració. Per omplir-lo de molts alumnes alhora, feu servir [Actualitzar dades de l'alumnat des d'un CSV](student-update-csv.md). A la llista d'alumnat, el filtre **Sense número d'expedient** mostra els alumnes que encara no en tenen; per trobar un alumne pel seu número, escriviu-lo a la barra de cerca i trieu **Cerca Número d'expedient**.
+
 > Com marcar una graduació o tramitar una baixa, i tot el que passa amb les dades d'un alumne quan ho feu, es documenta a [Marcar una graduació i tramitar una baixa](graduation-withdrawal.md).
 
 ## La fitxa de l'alumne
@@ -38,7 +40,7 @@ Una fitxa d'alumne que ja existia sense Identificador d'estudiant continua funci
 La part superior de la fitxa recull les dades de l'alumne sense haver de canviar de pestanya:
 
 - **Nom** i **Cognoms**, amb el **Correu personal** i el **Correu corporatiu** a sota. Un nom escrit tot en majúscules o tot en minúscules es desa amb les inicials en majúscula ("ASHLEY BUENO" passa a "Ashley Bueno"); si barreja majúscules i minúscules, es desa tal com s'ha escrit.
-- Tres columnes: **Contacte** (adreça, telèfons i idioma), **Identificació** (DNI/NIE, passaport, identificador d'estudiant, identificació mèdica, NUSS i matrícula del vehicle) i **Dades personals** (data de naixement, si és major d'edat, país de naixement, ciutadania, beneficis i necessitats educatives especials).
+- Tres columnes: **Contacte** (adreça, telèfons i idioma), **Identificació** (DNI/NIE, passaport, identificador d'estudiant, número d'expedient, identificació mèdica, NUSS i matrícula del vehicle) i **Dades personals** (data de naixement, si és major d'edat, país de naixement, ciutadania, beneficis i necessitats educatives especials).
 - **Autoritzacions**: el resum Sí/No dels drets d'imatge, les excursions escolars, les dades de salut, compartir amb la família i sortir del centre.
 
 ![Part superior de la fitxa d'un alumne: noms, correus, les columnes Contacte, Identificació i Dades personals, i el resum d'autoritzacions](../../assets/secretary/fitxa-alumne-01-capcalera.png)
@@ -107,11 +109,11 @@ La barra de cerca s'obre amb dos filtres ja aplicats: **Alumnat**, que amaga l'a
 
 ## Columnes que es mostren a la vista de llista d'alumnat
 
-Canviar la pantalla d'Alumnat de vista Kanban a vista de Llista mostra, per defecte, la majoria de camps ja utilitzats a l'exportació oficial de dades d'alumnat del centre (document d'identitat/DNI-NIE, data de naixement, si l'alumne és major d'edat, número de la seguretat social, nacionalitat, adreça i codi postal), més els cinc distintius d'autorització (drets d'imatge, sortides escolars, dades de salut, compartir amb la família, sortir del centre). Qualsevol columna es pot amagar — fes clic a la icona de la dreta de les capçaleres de columna i desmarca les que no necessitis; l'elecció es recorda per a la pròxima vegada.
+Canviar la pantalla d'Alumnat de vista Kanban a vista de Llista mostra, per defecte, la majoria de camps ja utilitzats a l'exportació oficial de dades d'alumnat del centre (document d'identitat/DNI-NIE, número d'expedient, data de naixement, si l'alumne és major d'edat, número de la seguretat social, nacionalitat, adreça i codi postal), més els cinc distintius d'autorització (drets d'imatge, sortides escolars, dades de salut, compartir amb la família, sortir del centre). Qualsevol columna es pot amagar — fes clic a la icona de la dreta de les capçaleres de columna i desmarca les que no necessitis; l'elecció es recorda per a la pròxima vegada.
 
 ## Camps que només veuen admin/secretaria/cap d'estudis/tutors
 
-Les dades personals (adreça i telèfons de l'alumne, documents, data de naixement, informació mèdica, necessitats educatives especials) queden ocultes per a qualsevol persona que no sigui admin, secretaria, cap d'estudis/cap d'estudis adjunt/a/Direcció, ni el tutor propi de l'alumne. La resta del professorat veu, només de lectura, els dos correus, l'identificador d'estudiant, si és major d'edat, el distintiu de beneficis i el resum d'autoritzacions; per trucar a casa té els telèfons dels familiars a la pestanya **Contactes i adreces**. Cap d'estudis/cap d'estudis adjunt/a/Direcció tenen el mateix accés complet que secretaria aquí, per a **qualsevol** alumne de tot el centre, no només els seus propis tutoritzats. Un tutor també pot editar la fitxa d'un alumne que tutoritza i la dels seus familiars, però veu un conjunt de camps editables més reduït que secretaria/admin/cap d'estudis. També pot afegir i treure els contactes familiars dels alumnes que tutoritza. Orientació veu i edita les necessitats educatives especials de qualsevol alumne.
+Les dades personals (adreça i telèfons de l'alumne, documents, data de naixement, informació mèdica, necessitats educatives especials) queden ocultes per a qualsevol persona que no sigui admin, secretaria, cap d'estudis/cap d'estudis adjunt/a/Direcció, ni el tutor propi de l'alumne. La resta del professorat veu, només de lectura, els dos correus, l'identificador d'estudiant, el número d'expedient, si és major d'edat, el distintiu de beneficis i el resum d'autoritzacions; per trucar a casa té els telèfons dels familiars a la pestanya **Contactes i adreces**. Cap d'estudis/cap d'estudis adjunt/a/Direcció tenen el mateix accés complet que secretaria aquí, per a **qualsevol** alumne de tot el centre, no només els seus propis tutoritzats. Un tutor també pot editar la fitxa d'un alumne que tutoritza i la dels seus familiars, però veu un conjunt de camps editables més reduït que secretaria/admin/cap d'estudis. També pot afegir i treure els contactes familiars dels alumnes que tutoritza. Orientació veu i edita les necessitats educatives especials de qualsevol alumne.
 
 ---
 

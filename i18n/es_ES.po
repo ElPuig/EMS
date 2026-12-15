@@ -62104,3 +62104,63 @@ msgstr "Grupo de refuerzo"
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
 msgid "A reinforcement group has no evaluation board: its students' grades go to the board of their main group."
 msgstr "Un grupo de refuerzo no tiene junta de evaluación: las notas de sus alumnos van a la junta de su grupo principal."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/contact.py:0
+msgid ""
+"Only the secretary's office, the Head of Studies and academic administration"
+" can change a student's record number."
+msgstr ""
+"Solo la secretaría, la jefatura de estudios y la administración académica "
+"pueden cambiar el número de expediente de un estudiante."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__col_record_number
+#: model:ir.model.fields,field_description:ems.field_res_partner__record_number
+#: model:ir.model.fields,field_description:ems.field_res_users__record_number
+msgid "Record number"
+msgstr "Número de expediente"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/student_update_wizard.py:0
+msgid "Row %(idalu)s: '%(value)s' is not a valid record number."
+msgstr "Fila %(idalu)s: '%(value)s' no es un número de expediente válido."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_partner__record_number
+#: model:ir.model.fields,help:ems.field_res_users__record_number
+msgid ""
+"The centre's correlative number, given to each new student since the centre "
+"opened."
+msgstr ""
+"Número correlativo que el centro asigna a cada estudiante nuevo desde su "
+"apertura."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/contact.py:0
+msgid "The record number %(number)s already belongs to %(name)s (%(status)s)."
+msgstr ""
+"El número de expediente %(number)s ya pertenece a %(name)s (%(status)s)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/contact.py:0
+msgid ""
+"The record number %(number)s cannot be given to several contacts at once."
+msgstr ""
+"El número de expediente %(number)s no se puede asignar a varios contactos a "
+"la vez."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/contact.py:0
+msgid "The record number must be a positive whole number."
+msgstr "El número de expediente debe ser un número entero positivo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_student_search
+msgid "Without record number"
+msgstr "Sin número de expediente"

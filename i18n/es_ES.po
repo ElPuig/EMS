@@ -62104,3 +62104,75 @@ msgstr "Grupo de refuerzo"
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
 msgid "A reinforcement group has no evaluation board: its students' grades go to the board of their main group."
 msgstr "Un grupo de refuerzo no tiene junta de evaluación: las notas de sus alumnos van a la junta de su grupo principal."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Your move"
+msgstr "Tu movimiento"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Before: %(time)s with %(groups)s"
+msgstr "Antes: %(time)s con %(groups)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Now: %(time)s with %(groups)s"
+msgstr "Ahora: %(time)s con %(groups)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Now: %(time)s on guard duty"
+msgstr "Ahora: %(time)s de guardia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Your entry and exit times do not change."
+msgstr "Tus horas de entrada y de salida no cambian."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "All the moves"
+msgstr "Todos los movimientos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Original timetable and new timetable, with an arrow for each lesson that moves"
+msgstr "Horario original y horario nuevo, con una flecha por cada clase que se mueve"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+msgid "ORIGINAL TIMETABLE"
+msgstr "HORARIO ORIGINAL"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+msgid "NEW TIMETABLE"
+msgstr "HORARIO NUEVO"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+msgid "%s (absent)"
+msgstr "%s (ausente)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+msgid "No class"
+msgstr "Sin clase"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+msgid "Guard: %s"
+msgstr "Guardia: %s"

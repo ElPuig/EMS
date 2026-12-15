@@ -1,4 +1,6 @@
+import shutil
 from datetime import timedelta
+from unittest import skipIf
 from unittest.mock import patch
 
 from odoo.addons.ems.models.attendance.arrangement_planner import schedule_shift
@@ -1406,6 +1408,54 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         absent = self._messages(self.teacher_a, 'Timetable arrangement').body
         self.assertIn('Before: 08:00-09:00 with ' + self.group_a.name, absent, "the absent teacher teaches the other lesson")
         self.assertIn('Now: 11:00-12:00 with ' + self.group_a.name, absent)
+
+    def test_the_arrangement_diagram_has_an_arrow_for_each_lesson_that_moves(self):
+        """Issue #991: the group's day before and after, the absent hour in pink, and one arrow per
+        lesson: in a swap, both ways."""
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+        covers, _notice_action = self._apply(self._plans()[0])
+        diagram = self.env['ems.arrangement_diagram']
+
+        days = diagram.build_days(covers)
+
+        (group, rows, arrows), = days
+        self.assertEqual(group, self.group_a)
+        by_hour = {row['slot'][0]: row for row in rows}
+        self.assertTrue(by_hour[8]['before']['absent'], "the absent hour")
+        self.assertEqual(by_hour[8]['after']['teachers'], [self.teacher_b.name])
+        self.assertEqual(by_hour[11]['after']['teachers'], [self.teacher_a.name])
+        self.assertEqual({(rows[start]['slot'][0], rows[end]['slot'][0], teacher) for start, end, teacher in arrows},
+                         {(11, 8, self.teacher_b), (8, 11, self.teacher_a)})
+        html = diagram.render_html(days)
+        self.assertIn(self.group_a.name, html)
+        self.assertEqual(html.count('fill="none"'), 2, "one curve per arrow")
+
+    @skipIf(not shutil.which('wkhtmltoimage'), "wkhtmltoimage is not installed")
+    def test_the_arrangement_diagram_is_drawn_as_a_small_png(self):
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+        covers, _notice_action = self._apply(self._plans()[0])
+        diagram = self.env['ems.arrangement_diagram']
+
+        png = diagram.render_png(diagram.build_days(covers))
+
+        self.assertTrue(png.startswith(b'\x89PNG'))
+        self.assertLess(len(png), 200_000, "an email image, not a screenshot")
+
+    def test_the_arrangement_email_links_the_diagram_of_all_the_moves(self):
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+        diagram_model = type(self.env['ems.arrangement_diagram'])
+        with patch.object(diagram_model, 'render_png', return_value=b'\x89PNG fake'):
+            self._apply(self._plans()[0])
+
+        body = self._messages(self.teacher_b, 'Timetable arrangement').body
+
+        self.assertIn('All the moves', body)
+        self.assertRegex(body, r'/web/image/\d+\?access_token=')
+        self.assertEqual(len(self.env['ir.attachment'].search([('name', 'like', 'arrangement-%.png')])), 1,
+                         "drawn once for the whole decision, not once per teacher")
 
     def test_a_guard_who_swaps_is_struck_out_of_the_guard_column(self):
         self._morning()

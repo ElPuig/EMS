@@ -344,6 +344,7 @@ class EmsAbsenceCover(models.Model):
         if self.arrangement_type in ('swap', 'move') and absent == self.absent_employee_id:
             teachers |= pack.absent_employee_id
         groups = format_list(self.env, self._with_siblings().group_id.mapped('name'))
+        diagrams = {}  # the picture of this decision, drawn once per language
         for teacher in teachers:
             if notified is not None:
                 key = (teacher.id, self.date, self.arrangement_type, self.vacated_hour_from, self.hour_from,
@@ -373,9 +374,33 @@ class EmsAbsenceCover(models.Model):
                 own = pack.filtered(lambda other, teacher=teacher: other.guard_employee_id == teacher)[:1]
                 details += cover.env['ems.course']._cover_schedule_changes(own.with_env(cover.env) if own else cover)
             own_move = cover._own_move_box(teacher, pack, cancelled)
-            body = Markup("<p>{}</p>{}{}").format(intro, own_move, self.env['ems.base'].build_html_list(details))
+            picture = Markup() if cancelled else cover._diagram_html(diagrams)
+            body = Markup("<p>{}</p>{}{}{}").format(intro, own_move, picture, self.env['ems.base'].build_html_list(details))
             cover.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body,
                                         email_layout_xmlid=STAFF_MAIL_LAYOUT)
+
+    def _diagram_html(self, diagrams):
+        """The picture of this decision's moves (issue #991) for the message, in this record's
+        language: an image linked from an attachment with its own access token, as Odoo links the
+        images of its messages, drawn once per language (`diagrams`). Nothing when there is no move
+        to draw or it cannot be drawn: the text of the message says the same."""
+        self.ensure_one()
+        lang = self.env.lang
+        if lang not in diagrams:
+            siblings = self._with_siblings() | self
+            days = self.env['ems.arrangement_diagram'].build_days(siblings)
+            png = self.env['ems.arrangement_diagram'].render_png(days)
+            url = False
+            if png:
+                attachment = self.env['ir.attachment'].sudo().create({
+                    'name': f"arrangement-{self.id}-{lang}.png", 'raw': png, 'mimetype': 'image/png',
+                    'res_model': self._name, 'res_id': self.id})
+                url = f"{self.get_base_url()}/web/image/{attachment.id}?access_token={attachment.generate_access_token()[0]}"
+            diagrams[lang] = url
+        if not diagrams[lang]:
+            return Markup()
+        return Markup('<p><strong>{}</strong></p><p><img src="{}" alt="{}" style="max-width:100%;height:auto"/></p>').format(
+            self.env._("All the moves"), diagrams[lang], self.env._("Original timetable and new timetable, with an arrow for each lesson that moves"))
 
     def _own_move_box(self, teacher, pack, cancelled):
         """The box that opens an arrangement's message to `teacher` (issue #991): what changes in

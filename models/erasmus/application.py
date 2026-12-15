@@ -21,11 +21,15 @@ TEAM = 'ems.group_erasmus,ems.group_academic_admin'
 YES_NO = [('yes', "Yes"), ('no', "No")]
 # Criterion C (art. 12): the highest language certificate.
 LANGUAGE_SCORES = {'none': 0.0, 'b1': 2.5, 'b2': 5.0, 'c1': 7.5, 'c2': 10.0}
+# Issue #982: levels only a student declares (the staff call scores from B2).
+STUDENT_ONLY_LEVELS = ('b1',)
 # Values set by hand that keep who set them and when (<field>_user_id, <field>_date).
 STAMPED_FIELDS = ('language_level', 'fewer_opportunities_check', 'first_mobility', 'last_staff_mobility',
                   'seniority', 'merits_checked', 'grade_average_certificate')
 # Application states whose data is frozen when the call closes.
 SUBMITTED_STATES = ('submitted', 'subsanation', 'admitted', 'excluded')
+# Never handed in: a draft, or one still a draft when the call closed.
+NOT_APPLIED = ('draft', 'not_submitted')
 # Application states that compete in the ranking (issue #685): admitted, and the results after it.
 RANKED_STATES = ('admitted', 'selected', 'reserve', 'not_selected', 'accepted', 'renounced')
 # The steps the status bar shows for each state (ems_statusbar_path widget, as on a detected absence):
@@ -81,7 +85,7 @@ PARTICIPANT_HEADERS = ('Nombre', 'Apellidos', 'DNI', 'Email', 'Teléfono', 'Dire
 ANSWER_FIELDS = {
     # A student's image consent is their image rights authorisation of the course (res.partner.auth_image,
     # as in the group mobilities): not asked again (the issue-#682 review).
-    'student': ('fewer_opportunities', 'applicant_notes'),
+    'student': ('fewer_opportunities', 'declared_language_level', 'applicant_notes'),
     'staff': ('proposal_a', 'proposal_b', 'declared_never_staff_mobility', 'declared_centre_start_date',
               'centre_projects', 'declared_language_level', 'support_needs', 'image_consent', 'applicant_notes'),
 }
@@ -174,10 +178,12 @@ class EmsErasmusApplication(models.Model):
     declared_seniority = fields.Selection(
         string="Declared seniority", selection=SENIORITY_BANDS, compute='_compute_declared_staff_bands', store=True,
         help="Criterion 5, from the date the applicant declared, at the call's closing date.")
+    # Issue #982: students declare it too, from B1 (criterion C); the staff call starts at B2.
     declared_language_level = fields.Selection(string="Declared language certificate", selection=[
-        ('none', "None"), ('b2', "B2"), ('c1', "C1"), ('c2', "C2")],
-        help="The highest certificate the staff applicant declares (B2 or higher). It scores criterion 4 unless the "
-             "Erasmus team records another level after checking the certificate.")
+        ('none', "None"), ('b1', "B1"), ('b2', "B2"), ('c1', "C1"), ('c2', "C2")],
+        help="The highest official certificate the applicant declares. It scores (students: criterion C, once the "
+             "certificate is valid; staff: criterion 4, from B2) unless the Erasmus team records another level "
+             "after checking the certificate.")
 
     document_ids = fields.One2many(string="Documents", comodel_name='ems.erasmus.application.document',
                                    inverse_name='application_id', domain=[('stage', '=', 'application')])
@@ -219,13 +225,15 @@ class EmsErasmusApplication(models.Model):
                                                      copy=False)
     language_level = fields.Selection(string="Language certificate", tracking=True, copy=False, selection=[
         ('none', "None"), ('b1', "B1"), ('b2', "B2"), ('c1', "C1"), ('c2', "C2")],
-        help="The highest official foreign-language certificate the applicant uploaded.")
+        help="The highest official foreign-language certificate the applicant uploaded. Empty: EMS works it out "
+             "from the declared level once the certificate is valid.")
     language_level_user_id = fields.Many2one(string="Language checked by", comodel_name='res.users',
                                              readonly=True, copy=False)
     language_level_date = fields.Datetime(string="Language checked on", readonly=True, copy=False)
     fewer_opportunities_check = fields.Selection(
         string="Fewer opportunities accredited", selection=YES_NO, tracking=True, copy=False,
-        groups=TEAM)
+        groups=TEAM, help="Empty: EMS works it out (yes once the declared situation's evidence is valid, no when "
+                          "nothing is declared).")
     fewer_opportunities_check_user_id = fields.Many2one(
         string="Fewer opportunities checked by", comodel_name='res.users', readonly=True, copy=False,
         groups=TEAM)
@@ -233,7 +241,15 @@ class EmsErasmusApplication(models.Model):
         string="Fewer opportunities checked on", readonly=True, copy=False,
         groups=TEAM)
     first_mobility = fields.Selection(string="First mobility", selection=YES_NO, tracking=True, copy=False,
-                                      help="GM: no previous Erasmus+ mobility. GS: no previous higher-education one.")
+                                      help="GM: no previous Erasmus+ mobility. GS: no previous higher-education one. "
+                                           "Empty: what EMS records say.")
+    # Issue #982: criterion E from the person's Erasmus+ history (a SQL view, which a stored compute
+    # would never hear of), frozen with A and F when the call closes: art. 12 counts the mobilities
+    # before the closing date.
+    first_mobility_ems = fields.Selection(string="First mobility in EMS records", selection=YES_NO, readonly=True,
+                                          copy=False,
+                                          help="Worked out when the call closes, from the Erasmus+ participations "
+                                               "EMS has until then.")
     first_mobility_user_id = fields.Many2one(string="First mobility checked by", comodel_name='res.users',
                                              readonly=True, copy=False)
     first_mobility_date = fields.Datetime(string="First mobility checked on", readonly=True, copy=False)
@@ -290,6 +306,16 @@ class EmsErasmusApplication(models.Model):
         help="What the ranking gives today: selected within the places of the modality (of the call, for staff), "
              "reserve after them, not selected below the minimum score.")
     documents_to_review = fields.Integer(string="Documents to review", compute='_compute_documents_to_review')
+    can_request_subsanation = fields.Boolean(string="Corrections can be requested",
+                                             compute='_compute_can_request_subsanation')
+    can_notify_changes = fields.Boolean(string="Changes can be notified", compute='_compute_can_notify_changes')
+    # Issue #979: stored, so that the list filters on it in SQL; it only changes with the
+    # application's own documents.
+    documents_to_correct = fields.Integer(string="Documents to correct", compute='_compute_documents_to_correct',
+                                          store=True)
+    corrections_not_requested = fields.Boolean(string="Corrections not requested yet",
+                                               compute='_compute_corrections_not_requested')
+    subsanation_expired = fields.Boolean(string="Corrections deadline passed", compute='_compute_subsanation_expired')
     scores_hidden = fields.Boolean(string="Scores hidden", compute='_compute_scores_hidden',
                                    help="Outside the Erasmus team, a staff application's points are hidden until the "
                                         "panel has rated every plan of the call.")
@@ -389,7 +415,8 @@ class EmsErasmusApplication(models.Model):
                  'fewer_opportunities_check', 'first_mobility', 'strike_count', 'call_id.min_score', 'audience',
                  'plan_score', 'plan_complete', 'last_staff_mobility', 'seniority', 'merits_checked',
                  'declared_language_level', 'declared_last_staff_mobility', 'declared_seniority',
-                 'merit_ids.kind')
+                 'merit_ids.kind', 'fewer_opportunities', 'first_mobility_ems', 'document_ids.review_state',
+                 'document_ids.call_document_id.requirement')
     def _compute_scores(self):
         """Art. 12: A + B + C + D + E + F, no floor at zero. A pending criterion leaves it incomplete.
         A staff application, criteria 1 to 6 of the staff call instead (`_ems_staff_scores`)."""
@@ -405,13 +432,14 @@ class EmsErasmusApplication(models.Model):
             application.score_a_pending = not (application.scoring_frozen_date and (from_ems or average))
             application.score_a = average * 4
             application.score_b = application.interview_general + application.interview_english
-            application.score_c = LANGUAGE_SCORES.get(application.language_level, 0.0)
-            application.score_d = 10.0 if application.fewer_opportunities_check == 'yes' else 0.0
-            application.score_e = 5.0 if application.first_mobility == 'yes' else 0.0
+            criteria = application._ems_team_criteria()
+            application.score_c = LANGUAGE_SCORES.get(criteria['language_level'], 0.0)
+            application.score_d = 10.0 if criteria['fewer_opportunities_check'] == 'yes' else 0.0
+            application.score_e = 5.0 if criteria['first_mobility'] == 'yes' else 0.0
             application.score_f = -min(3 * application.strike_count, 9)
             application.score_total = sum(application[f'score_{criterion}'] for criterion in 'abcdef')
             application.score_complete = not application.score_a_pending and application.interview_complete and all(
-                application[name] for name in ('language_level', 'fewer_opportunities_check', 'first_mobility'))
+                criteria.values())
             application.is_eligible = application.score_complete and \
                 application.score_total >= application.call_id.min_score
 
@@ -458,11 +486,48 @@ class EmsErasmusApplication(models.Model):
         else:
             missing = ['score_a_pending'] if self.score_a_pending else []
             missing += [] if self.interview_complete else ['interview_complete']
-            missing += [name for name in ('language_level', 'fewer_opportunities_check', 'first_mobility')
-                        if not self[name]]
+            missing += [name for name, value in self._ems_team_criteria().items() if not value]
         missing += ['needs_draw'] if self.needs_draw else []
         labels = self.fields_get(missing, ['string'])
         return [labels[name]['string'] for name in missing]
+
+    def _ems_team_criteria(self):
+        """Issue #982: criteria C, D and E as they count, by the name of the team's field: what the
+        Erasmus team set by hand, else what EMS works out (False while it can't yet)."""
+        self.ensure_one()
+        return {'language_level': self._ems_language_level(),
+                'fewer_opportunities_check': self._ems_fewer_opportunities(),
+                'first_mobility': self.first_mobility or self.first_mobility_ems}
+
+    def _ems_language_level(self):
+        """Criterion C: the team's level; else the declared one, None at once, any other once the
+        certificate asked for it is valid."""
+        declared = self.declared_language_level
+        if self.language_level or declared == 'none':
+            return self.language_level or declared
+        return declared if self._ems_document_valid('language_declared') else False
+
+    def _ems_fewer_opportunities(self):
+        """Criterion D: the team's decision; else no when nothing is declared, yes once the evidence
+        is valid."""
+        if self.fewer_opportunities_check or not self.fewer_opportunities:
+            return self.fewer_opportunities_check or 'no'
+        return 'yes' if self._ems_document_valid('fewer_opportunities') else False
+
+    def _ems_document_valid(self, requirement):
+        """Whether the application's document of `requirement` is valid (the lines already loaded)."""
+        return any(line.review_state == 'valid' for line in self.document_ids
+                   if line.call_document_id.requirement == requirement)
+
+    @api.model
+    def _ems_language_levels(self, audience):
+        """The levels the portal offers `audience`: {key: label}. The staff call starts at B2."""
+        labels = dict(self._fields['declared_language_level']._description_selection(self.env))
+        return {key: label for key, label in labels.items() if audience == 'student' or key not in STUDENT_ONLY_LEVELS}
+
+    def _ems_check_language_level(self, level):
+        if level not in (False, None, *self._ems_language_levels(self.audience)):
+            raise UserError(_("Choose one of the language levels."))
 
     def _ems_staff_last_mobility(self):
         """Criterion 2: the Erasmus team's correction, else what the applicant declared."""
@@ -593,20 +658,112 @@ class EmsErasmusApplication(models.Model):
 
     def action_request_subsanation(self):
         """Ask the applicant to correct or complete the documents marked as needing changes or
-        missing, and email them the list and the deadline."""
+        missing, and email them the list and the deadline: the call's, the same for everybody
+        (issue #979, `_ems_subsanation_deadline`)."""
         self._ems_check_manager()
         for application in self:
-            application._ems_check_state(('submitted',))
-            # The 2026-11-04 usage test: without a deadline the email gave none and the corrections
-            # never closed.
-            deadline = application.call_id.subsanation_deadline
-            if not deadline or deadline <= application.call_id._ems_now():
-                raise UserError(_("Set a corrections deadline in the future on the call first: the email tells the "
-                                  "applicant until when they can correct the documents."))
-            to_correct = application._ems_documents_to_correct()
-            if not to_correct:
-                raise UserError(_("Mark which documents need changes before asking for corrections."))
-            to_correct.sudo().correction_requested = True
+            blocker = application._ems_subsanation_blocker()
+            if blocker:
+                raise UserError(blocker)
+        self._ems_request_subsanation()
+
+    def action_request_subsanation_bulk(self):
+        """The list's "Request corrections" (issue #979): it asks those that can and says why not
+        the rest, like the list's "Admit"."""
+        ready, reasons = self._ems_split_ready(lambda application: application._ems_subsanation_blocker())
+        messages = [_("Corrections requested: %s.", len(ready))]
+        if ready:
+            ready._ems_request_subsanation()
+            messages.append(_("Deadline: %s.", ", ".join(ready.call_id.mapped(lambda call: call._ems_local_deadline()))))
+        return self._ems_bulk_notification(messages, _("Not requested:"), reasons)
+
+    def action_notify_changes(self):
+        """Issue #979: while the call is open, tell the applicant which documents to change, with
+        the team's comments, in one email for all of them; they correct them from the portal."""
+        self._ems_check_manager()
+        for application in self:
+            blocker = application._ems_notify_changes_blocker()
+            if blocker:
+                raise UserError(blocker)
+        self._ems_send('ems.email_template_erasmus_document_needs_change')
+        return self._ems_notification(_("Changes notified: %s.", len(self)), 'success')
+
+    def action_notify_changes_bulk(self):
+        """The list's "Notify the changes": those that can, and why not the rest."""
+        ready, reasons = self._ems_split_ready(lambda application: application._ems_notify_changes_blocker())
+        if ready:
+            ready._ems_send('ems.email_template_erasmus_document_needs_change')
+        return self._ems_bulk_notification([_("Changes notified: %s.", len(ready))], _("Not notified:"), reasons)
+
+    def _ems_split_ready(self, blocker):
+        """A list action on many applications (issue #979): those with no `blocker` reason, and the
+        reasons of the rest."""
+        self._ems_check_manager()
+        blockers = {application: blocker(application) for application in self}
+        ready = self.filtered(lambda application: not blockers[application])
+        return ready, [reason for reason in blockers.values() if reason]
+
+    def _ems_bulk_notification(self, messages, heading, reasons):
+        """The notification of a list action: what was done, then `heading` and each reason why not."""
+        if reasons:
+            messages = [*messages, heading, *reasons]
+        return self._ems_notification(" ".join(messages), 'warning' if reasons else 'success')
+
+    def action_fill_exclusion_reason(self):
+        """Issue #979: once the corrections deadline has passed, write the reason (the documents not
+        corrected) for the team to check or edit before excluding, always by hand."""
+        self._ems_check_manager()
+        for application in self:
+            if not application.subsanation_expired:
+                raise UserError(self.env['ems.base'].ems_elide(_(
+                    "The corrections deadline of %s has not passed yet.", application.partner_id.name)))
+            application.exclusion_reason = _(
+                "Has not corrected %s within the deadline.",
+                ", ".join(application.document_ids.filtered('correction_requested').mapped('name')))
+
+    def _ems_notify_changes_blocker(self):
+        """Why the changes of this application cannot be notified now, or an empty string."""
+        self.ensure_one()
+        name = self.partner_id.name
+        if self.state != 'submitted' or not self.call_id.is_accepting:
+            return self.env['ems.base'].ems_elide(_(
+                "The changes of %s are notified while the call is open; after closing, request the corrections.",
+                name))
+        to_change = self._ems_documents_to_change()
+        if not to_change:
+            return _("%s has no document marked as needing changes.", name)
+        uncommented = to_change.filtered(lambda line: not (line.review_comment or '').strip())
+        if uncommented:
+            return self.env['ems.base'].ems_elide(_("Write what to change in %(documents)s of %(name)s first.",
+                                                    documents=", ".join(uncommented.mapped('name')), name=name))
+        return ''
+
+    def _ems_documents_to_change(self):
+        """The document lines marked as needing changes (what "Notify the changes" emails)."""
+        self.ensure_one()
+        return self.document_ids.filtered(lambda line: line.review_state == 'needs_change')
+
+    def _ems_subsanation_blocker(self):
+        """Why the corrections of this application cannot be asked for now, or an empty string."""
+        self.ensure_one()
+        name = self.partner_id.name
+        if self.state != 'submitted':
+            return self.env['ems.base'].ems_elide(_("The application of %s is not pending review.", name))
+        if not self.can_request_subsanation:
+            # Issue #979: while the call is open the applicant corrects from the portal.
+            return self.env['ems.base'].ems_elide(_(
+                "The corrections of %s are asked for once the call is closed and before the admission list is "
+                "published.", name))
+        if not self._ems_documents_to_correct():
+            return _("%s has no document marked as needing changes or missing.", name)
+        return ''
+
+    def _ems_request_subsanation(self):
+        """Ask these applications (already checked) for their corrections."""
+        for call in self.call_id:
+            call._ems_subsanation_deadline()
+        for application in self:
+            application._ems_documents_to_correct().sudo().correction_requested = True
         self._ems_activities_done()
         self._ems_set_state('subsanation')
         self._ems_send('ems.email_template_erasmus_application_subsanation')
@@ -617,9 +774,20 @@ class EmsErasmusApplication(models.Model):
         if not self._ems_still_eligible():
             return _("%s no longer meets the call's requirements: not a student of one of its levels (a teacher of "
                      "one of its levels or of the Direction, in a staff call).", self.partner_id.name)
-        if self.document_ids.filtered(lambda line: line.is_required and line.review_state != 'valid'):
-            return _("Every required document of %s must be valid to admit the application.", self.partner_id.name)
-        return ''
+        # Issue #978: the evidence of fewer opportunities stops admitting it until it is valid or the
+        # team decides the criterion (e.g. a grant still being processed): No scores D = 0, Yes 10.
+        pending = self.document_ids.filtered(lambda line: line.is_required and line.review_state != 'valid' and not (
+            line.call_document_id.requirement == 'fewer_opportunities' and self.fewer_opportunities_check))
+        if not pending:
+            return ''
+        states = dict(pending._fields['file_state']._description_selection(self.env))
+        reason = self.env['ems.base'].ems_elide(_(
+            "The application of %(name)s cannot be admitted yet: %(documents)s.", name=self.partner_id.name,
+            documents="; ".join(f"{line.name}: {states[line.file_state].lower()}" for line in pending)))
+        if 'fewer_opportunities' in pending.call_document_id.mapped('requirement'):
+            reason += " " + _("If the evidence of fewer opportunities does not arrive in time, decide \"%s\" on the "
+                              "application.", self._fields['fewer_opportunities_check']._description_string(self.env))
+        return reason
 
     def _ems_still_eligible(self):
         """Whether the applicant still meets the call's requirements (students' art. 5, staff's
@@ -642,25 +810,22 @@ class EmsErasmusApplication(models.Model):
             if blocker:
                 raise UserError(blocker)
         warning = self._ems_admit()
-        return self._ems_admit_notification(warning, 'warning') if warning else None
+        return self._ems_notification(warning, 'warning') if warning else None
 
     def action_admit_bulk(self):
         """The list's "Admit" (adriamt, 2026-12-10: a whole call admitted one by one): it admits
         every selected application that is ready and leaves the rest as they are, saying why each
         one was not admitted, instead of failing the whole selection on the first one."""
-        self._ems_check_manager()
         to_review = self.filtered(lambda application: application.state == 'submitted')
-        blockers = {application: application._ems_admit_blocker() for application in to_review}
-        ready = to_review.filtered(lambda application: not blockers[application])
+        ready, not_admitted = to_review._ems_split_ready(lambda application: application._ems_admit_blocker())
         warning = ready._ems_admit() if ready else ''
-        not_admitted = [blocker for blocker in blockers.values() if blocker]
         messages = [_("Applications admitted: %s.", len(ready)), warning]
         if not_admitted:
             messages += [_("Not admitted:"), *not_admitted]
         if self - to_review:
             messages.append(_("Not pending review, left as they were: %s.", len(self - to_review)))
-        return self._ems_admit_notification(" ".join(filter(None, messages)),
-                                            'warning' if warning or not_admitted else 'success')
+        return self._ems_notification(" ".join(filter(None, messages)),
+                                      'warning' if warning or not_admitted else 'success')
 
     def _ems_admit(self):
         """Admit these applications (already checked); returns the warning for the team, if any."""
@@ -679,7 +844,7 @@ class EmsErasmusApplication(models.Model):
             application.chatter(message)
         return message
 
-    def _ems_admit_notification(self, message, level):
+    def _ems_notification(self, message, level):
         return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
             'type': level, 'sticky': level != 'success', 'message': message,
             'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}}}
@@ -735,10 +900,49 @@ class EmsErasmusApplication(models.Model):
 
     @api.depends('state', 'document_ids.review_state', 'document_ids.attachment_ids')
     def _compute_documents_to_review(self):
-        """A draft is not the team's to review yet (the 2026-11-04 usage test)."""
+        """A draft is not the team's to review yet (the 2026-11-04 usage test), nor one never
+        submitted (issue #978)."""
         for application in self:
-            application.documents_to_review = application.state != 'draft' and len(application.document_ids.filtered(
+            application.documents_to_review = application.state not in NOT_APPLIED and len(application.document_ids.filtered(
                 lambda line: line.stage == 'application' and line.file_state == 'to_review'))
+
+    @api.depends('state', 'call_id.state', 'call_id.has_admission_list')
+    def _compute_can_request_subsanation(self):
+        """Issue #979: only after closing, before the admission list (while open the applicant
+        corrects from the portal)."""
+        for application in self:
+            application.can_request_subsanation = application.state == 'submitted' and \
+                application.call_id.state == 'closed' and not application.call_id.has_admission_list
+
+    @api.depends('state', 'call_id.is_accepting', 'document_ids.review_state')
+    def _compute_can_notify_changes(self):
+        """Issue #979: while the call is open, with a document marked as needing changes."""
+        for application in self:
+            application.can_notify_changes = application.state == 'submitted' and \
+                application.call_id.is_accepting and bool(application._ems_documents_to_change())
+
+    @api.depends('state', 'document_ids.review_state', 'document_ids.attachment_ids', 'document_ids.is_required')
+    def _compute_documents_to_correct(self):
+        """Issue #979: under review (or correcting), the documents to change or missing."""
+        for application in self:
+            application.documents_to_correct = application.state in ('submitted', 'subsanation') and \
+                len(application._ems_documents_to_correct())
+
+    @api.depends('state', 'call_id.state', 'document_ids.review_state', 'document_ids.correction_requested')
+    def _compute_corrections_not_requested(self):
+        """Issue #979: after closing, documents marked as needing changes and no corrections asked
+        for them yet (the form's warning)."""
+        for application in self:
+            application.corrections_not_requested = application.state == 'submitted' and \
+                application.call_id.state == 'closed' and bool(application._ems_documents_to_change().filtered(
+                    lambda line: not line.correction_requested))
+
+    @api.depends('state', 'call_id.subsanation_deadline')
+    def _compute_subsanation_expired(self):
+        """Issue #979: corrections asked for and their deadline passed (the call warns of them)."""
+        for application in self:
+            application.subsanation_expired = application.state == 'subsanation' and \
+                not application._ems_subsanation_open()
 
     def _ems_ranking_result(self):
         """Issue #685: selected within the modality's places, reserve after them, not selected
@@ -859,12 +1063,33 @@ class EmsErasmusApplication(models.Model):
         selection is based on. The warnings are never recomputed afterwards; the average, only when
         the Erasmus team asks for it (issue #945, `_ems_freeze_grade_average`)."""
         self._ems_freeze_grade_average()
+        self._ems_freeze_first_mobility()
         for application in self.sudo():
             study = application.partner_id.main_group_id.study_id
             strikes = self.env['ems.strike'].sudo().search([
                 ('student_id', '=', application.partner_id.id), ('group_id.study_id', '=', study.id),
                 ('date', '<=', application.call_id.date_close)]) if study else self.env['ems.strike']
             application.write({'strike_ids': [(6, 0, strikes.ids)], 'strike_count': len(strikes)})
+
+    def _ems_freeze_first_mobility(self):
+        """Issue #982, criterion E (art. 12): no earlier Erasmus+ mobility as a student, planned or
+        done, starting before the call closed; for a higher-education modality (GS), no earlier
+        higher-education one (those of GM don't count). One read of the history for every applicant."""
+        applications = self.sudo()
+        utils = self.env['ems.datetime_utils']
+        self.env.flush_all()  # a SQL view over the mobilities: their pending writes first
+        earlier = {}
+        for line in self.env['ems.erasmus.history'].sudo().search_read(
+                [('partner_id', 'in', applications.partner_id.ids), ('role', '=', 'student')],
+                ['partner_id', 'project', 'date_start']):
+            earlier.setdefault(line['partner_id'][0], []).append(line)
+        for application in applications:
+            close = utils.utc_datetime_to_local(application.call_id.date_close.replace(tzinfo=UTC)).date()
+            hed = application.modality_id.project == 'ka131_hed'
+            counted = [line for line in earlier.get(application.partner_id.id, [])
+                       if line['date_start'] and line['date_start'] < close
+                       and (not hed or line['project'] == 'ka131_hed')]
+            application.first_mobility_ems = 'no' if counted else 'yes'
 
     def _ems_freeze_grade_average(self):
         """Copy the record average (A) and its modules as EMS has them now. Returns
@@ -968,9 +1193,7 @@ class EmsErasmusApplication(models.Model):
         document id: url}, the same way, for a document handed in as a link."""
         self.ensure_one()
         answers = {key: value for key, value in answers.items() if key in ANSWER_FIELDS[self.audience]}
-        if answers.get('declared_language_level') not in (
-                False, None, *dict(self._fields['declared_language_level'].selection)):
-            raise UserError(_("Choose one of the language levels."))
+        self._ems_check_language_level(answers.get('declared_language_level'))
         if answers:
             if not self._ems_portal_editable():
                 raise UserError(_("The application can no longer be changed."))
@@ -1355,12 +1578,15 @@ class EmsErasmusApplicationDocument(models.Model):
             line.link_url = current.filtered(lambda attachment: attachment.type == 'url')[-1:].url or False
 
     @api.depends('call_document_id.requirement', 'application_id.is_minor', 'mobility_id.placement_type',
-                 'mobility_id.is_short_blended', 'application_id.fewer_opportunities')
+                 'mobility_id.is_short_blended', 'application_id.fewer_opportunities',
+                 'application_id.declared_language_level')
     def _compute_is_required(self):
         for line in self:
             requirement = line.call_document_id.requirement
             line.is_required = requirement == 'required' or (requirement == 'minor' and line.application_id.is_minor) \
                 or (requirement == 'fewer_opportunities' and line.application_id.fewer_opportunities) \
+                or (requirement == 'language_declared'
+                    and line.application_id.declared_language_level not in (False, 'none')) \
                 or (requirement == 'curricular' and line.mobility_id.placement_type == 'curricular') \
                 or (requirement == 'short_blended' and line.mobility_id.is_short_blended)
 

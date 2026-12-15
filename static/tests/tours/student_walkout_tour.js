@@ -128,8 +128,9 @@ registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
                 if (!off || cursor(off) !== "default" || cursor(open[0]) !== "pointer") {
                     throw new Error(`Cursors: ${off && cursor(off)} on a day off, ${cursor(open[0])} on a day`);
                 }
-                // The seventh possible day: far enough for the longest vote.
-                open[6].click();
+                // The seventh possible day, far enough for the longest vote, or the last one when the
+                // school calendar leaves fewer (the days before the winter holidays).
+                open[Math.min(6, open.length - 1)].click();
             },
         },
         {
@@ -138,7 +139,7 @@ registry.category("web_tour.tours").add("ems_student_walkout_portal_split", {
             run() {
                 const text = (name) => document.querySelector(`.o_ems_walkout_split_${name}`).textContent;
                 const before = [text("vote_until"), Number(text("join_hours"))];
-                if (this.anchor.value !== "24") {
+                if (this.anchor.value !== text("vote_hours")) {
                     throw new Error("By default, the longest vote this far ahead");
                 }
                 // To the very beginning of the bar: it stops at the shortest vote.

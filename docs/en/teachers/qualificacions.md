@@ -24,8 +24,9 @@ This guide explains how teachers record and review the grades for their subjects
 12. [The evaluation analysis](#the-evaluation-analysis)
 13. [Working with a spreadsheet](#working-with-a-spreadsheet)
 14. [When more than one person teaches the subject](#when-more-than-one-person-teaches-the-subject)
-15. [Evaluation states](#evaluation-states)
-16. [How the grade is computed](#how-the-grade-is-computed)
+15. [Reinforcement groups](#reinforcement-groups)
+16. [Evaluation states](#evaluation-states)
+17. [How the grade is computed](#how-the-grade-is-computed)
 
 ---
 
@@ -59,7 +60,7 @@ Beside the screen (below it, on a narrow one) are the **evaluation's messages**,
 Opening the session shows a spreadsheet-like grid:
 
 - **Rows:** one student per row, with photo, first name and last name.
-- **Outcome columns:** one column per learning outcome of the subject, with its acronym and its weight (for example, **RA1-60%**).
+- **Outcome columns:** one column per learning outcome of the subject, with its acronym and its weight (for example, **RA1-60%**). The weight comes from the module's [planning](planning.md); one created or changed later also reaches the evaluations not yet published. Every module of a PFI profile, general modules included, has the learning outcomes of its official curriculum, so its grid lists its students like any other.
 - **External column:** the work-placement grade (external part), when the subject has one.
 - **Subject-grade columns:** **Internal**, **Final** and **Comments** (see [The subject-grade columns](#the-subject-grade-columns)).
 
@@ -112,7 +113,7 @@ Outcomes **failed** (below 5) or with an **orientative** grade in an earlier eva
 - **Whole module:** select the student's outcome cells (by dragging, or with Shift and the arrows) and type **P**: all of them are filled. Outcomes passed with a definitive grade do not change.
 - There is no comment to write: the student and their family read, on the portal and the PDF, for instance "Loss of the right to continuous assessment: RA2, RA3.", or "whole module".
 - It stays in the following evaluations. In the second sitting the cell is blank again and can be graded. There is no PDAC there: a student who does not sit is left blank.
-- In the evaluation you set it in, you can correct it, also by accepting a claim. Once it is **carried over** from the previous one, only the Head of Studies removes it, while the evaluation is **Ready to publish**.
+- In the evaluation you set it in, you can correct it, also by accepting a claim. Once it is **carried over** from the previous one, only the Head of Studies removes it, until the evaluation is published.
 
 ![Grid with a student's PDAC](../../assets/teachers/teachers-10-pdac.png)
 
@@ -254,6 +255,10 @@ Every teacher of the subject in the group shares **the same session**: they can 
 
 If somebody else changes a grade, a comment or a text while you had it open, EMS never overwrites it silently: for grades, a window shows their value and yours and you can choose **Overwrite with mine** or **Cancel**; for the analysis, nothing is saved and you see their text, with yours still on screen.
 
+## Reinforcement groups
+
+If you teach a subject in a **reinforcement group**, that group has **its own line** in the evaluation list and you grade your subject there while the evaluation is open, as in any other group. A reinforcement group has no board of its own: from the board on, its students' grades appear with their other subjects in the evaluation of their **main group**, and their tutor takes over from there. The evaluation of a reinforcement group moves to the next state together with its main group.
+
 ---
 
 ## Evaluation states
@@ -262,8 +267,8 @@ Each evaluation (a group and a round) has a **state** that determines who can ed
 
 | State | Who can edit |
 |-------|--------------|
-| **Open** | Only the teachers of the subject enter and modify grades. The tutor looks at all of them but edits only those of the subjects they teach. |
-| **Board** | Only the **tutor** (and the administration) can edit, the tutor from the moment they start the board's session; teachers see the students' view, read only. |
+| **Open** | The teachers of the subject enter and modify grades (the Head of Studies can correct them too). The tutor looks at all of them but edits only those of the subjects they teach. |
+| **Board** | The **tutor** edits from the moment they start the board's session, as can the Head of Studies and the administration; teachers see the students' view, read only. |
 | **Ready to publish** | Neither teachers nor the tutor can change anything (grades, comments or analysis); only the Head of Studies, the Director and the administrator correct grades. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
 | **Finalised** | Only the **administration**. |
@@ -283,7 +288,7 @@ The Head of Studies changes the state. If you do not have permission in the sess
 - **Internal grade:** weighted average of the **evaluated** outcomes according to their weights, on a 0-to-10 scale. If any outcome is still to be evaluated, it is computed only with the evaluated ones and is **orientative** (see [Orientative grades](#orientative-grades)). If any evaluated outcome is failed (below 5), the internal grade is **capped at 4** (the subject cannot be passed with a failed or pending outcome).
 - **Work-placement grade:** informed manually in the **External** column.
 - **Final grade:** combines the internal and external grades according to the [planning](planning.md) percentages. To pass the subject **both parts must be passed**; if one part is failed, the final grade is capped at 4.
-- **The internal grade cannot be typed by hand:** it always comes from the outcomes. In an exceptional case only the Head of Studies (while the evaluation is **Ready to publish**) or the administration can override it.
+- **The internal grade cannot be typed by hand:** it always comes from the outcomes. In an exceptional case only the Head of Studies (until the evaluation is published) or the administration can override it.
 
 ---
 

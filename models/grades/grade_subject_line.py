@@ -255,6 +255,7 @@ class EmsGradeSubjectLine(models.Model):
 
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.
+        # The Head of Studies: any grade not published.
         # Exception — the work placement (EM) grade: it arrives when each student finishes the
         # internship, i.e. AFTER the rounds are closed, so the state guard would block the normal
         # case. The EM grading wizard (which does its own ownership check: tutor of the group,
@@ -280,7 +281,7 @@ class EmsGradeSubjectLine(models.Model):
         # accepted claim in sudo.
         if {"is_overridden", "internal_score"} & set(vals) and not self.env.su \
                 and not all(self.grade_subject_id.mapped("can_override")):
-            raise UserError(_("Only the Head of Studies above this teacher (while the evaluation is ready to publish) or an administrator can override the centre grade."))
+            raise UserError(_("Only the Head of Studies above this teacher (until the evaluation is published) or an administrator can override the centre grade."))
         return super().write(vals)
 
     @api.constrains("internal_score", "external_score", "final_score")

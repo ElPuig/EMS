@@ -91,7 +91,7 @@ flowchart LR
 
 | Role | Download / upload |
 |---|---|
-| Teacher of the session (while open), the group's tutor scope (in the board), Head of Studies (ready to publish), administrator | Whenever the session's `can_edit` is true |
+| Teacher of the session (while open), the group's tutor scope (in the board), Head of Studies (until published), administrator | Whenever the session's `can_edit` is true |
 | Anyone else (secretariat, a teacher of another subject) | No: the actions are hidden and refused server-side |
 
 `ir.model.access`: every internal user (`base.group_user`), read/write/create (no unlink: transient records are

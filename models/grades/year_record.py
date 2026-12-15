@@ -10,6 +10,14 @@ TITLE_EFFECTS = [
     ('title', 'Title only'),
 ]
 
+# What gives a previous record without modules its legal validity (issue #983).
+DOCUMENT_TYPES = [
+    ('certificate', 'Academic certificate'),
+    ('homologation', 'Homologation'),
+    ('convalidation', 'Convalidation'),
+    ('other', 'Other'),
+]
+
 # The year record is a frozen COPY of the grades subsystem output — never recalculated
 # here. The single source of truth for grade computation is ems.grade_subject_line /
 # ems.grade_outcome_line; this model copies their values (and the planning weights in
@@ -24,6 +32,8 @@ class EmsStudentYearRecord(models.Model):
     _sql_constraints = [
         ('unique_student_course', 'unique (student_id, course_id)',
          'A year record already exists for this student and course!'),
+        ('average_grade_range', 'CHECK (average_grade IS NULL OR (average_grade >= 0 AND average_grade <= 10))',
+         'The average grade goes from 0 to 10.'),
     ]
 
     student_id = fields.Many2one(string="Student", comodel_name='res.partner',
@@ -93,6 +103,19 @@ class EmsStudentYearRecord(models.Model):
     origin_centre_code = fields.Char(string="Origin centre code", readonly=True)
     certificate_file = fields.Binary(string="Academic certificate", attachment=True)
     certificate_filename = fields.Char(string="Certificate file name")
+    # A previous record without modules (issue #983): studies of any level and year (e.g. foreign
+    # studies homologated to ESO), kept with the document that gives them legal validity, for
+    # consultation only. Its title has no effect on the student and is never a title of this centre.
+    is_document_only = fields.Boolean(string="Document only", default=False, readonly=True, index=True,
+                                      help="A previous record kept for consultation only: the document that "
+                                           "gives the studies their legal validity, without modules or grades.")
+    document_type = fields.Selection(string="Document type", selection=DOCUMENT_TYPES)
+    document_studies_name = fields.Char(string="Studies on the document",
+                                        help="The studies as the document names them, e.g. a foreign title.")
+    origin_country_id = fields.Many2one(string="Origin country", comodel_name='res.country',
+                                        ondelete='restrict')
+    title_date = fields.Date(string="Title date")
+    average_grade = fields.Float(string="Average grade", digits=(4, 2))
     subject_record_ids = fields.One2many(string="Subjects",
                                          comodel_name='ems.student.year_record.subject',
                                          inverse_name='record_id')
@@ -124,6 +147,14 @@ class EmsStudentYearRecord(models.Model):
 
     # --- titles (issue #635) ---
 
+    def action_title_register_wizard(self):
+        """Register the title obtained this course, once the wizard has told what it does to the
+        student: the only way to tick it on a record with modules (issue #983)."""
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('ems.action_title_register_wizard')
+        action['context'] = {'default_record_id': self.id}
+        return action
+
     def _ems_title_effect(self):
         """What registering this record's title does to the student (see TITLE_EFFECTS)."""
         self.ensure_one()
@@ -153,7 +184,8 @@ class EmsStudentYearRecord(models.Model):
         if self.env.context.get('ems_skip_title_effects'):
             return summary
         today = self.env['ems.datetime_utils'].get_local_today()
-        for record in self:
+        # A record without modules (issue #983) is kept for consultation only: its title has no effect.
+        for record in self.filtered(lambda record: not record.is_document_only):
             student = record.student_id
             record_vals = {} if record.academic_result else {'academic_result': 'full'}
             if not student.has_graduated:
@@ -512,6 +544,11 @@ class EmsStudentYearRecord(models.Model):
             return self.academic_result
         return 'full' if all(subject_record.state == 'passed'
                              for subject_record in self.subject_record_ids) else 'partial'
+
+    def action_open_delete_wizard(self):
+        """The confirmation to delete this record, added by hand by mistake (issue #984)."""
+        self.ensure_one()
+        return self.env['ems.history_record_delete_wizard'].action_open(self)
 
     def action_grade_review_add(self, resolution=None, review_date=None):
         """The grade review wizard, set to add a module to this record: how a record from another

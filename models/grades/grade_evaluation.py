@@ -5,7 +5,7 @@ from collections import defaultdict
 from odoo import api, fields, models, _
 
 from ..shared import base
-from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
+from .grade_subject import STATE_ORDER, UNPUBLISHED_STATES, grade_round_selection, grade_state_selection
 
 # Context key for a sudo bulk operation that calls _ems_sync() itself once it is done.
 DEFER_SYNC = "ems_defer_evaluation_sync"
@@ -56,19 +56,29 @@ class EmsGradeEvaluation(models.Model):
 
     @api.depends("state", "grade_subject_ids")
     def _compute_board_readiness(self):
-        # The whole group's, whoever looks (sudo). Empty once past open, and without subjects of its own.
-        pending = self.sudo().filtered(lambda evaluation: evaluation.state == "open" and evaluation.grade_subject_ids)
-        graded = pending.grade_subject_ids._ems_with_board_grades()
+        # The whole group's, whoever looks (sudo), reinforcement groups' sessions included: their
+        # grades reach this board (issue #989). Empty once past open, and without subjects of its own.
+        evaluations = self.sudo().filtered(lambda evaluation: evaluation.state == "open" and evaluation.grade_subject_ids)
+        reinforcement = defaultdict(self.env["ems.grade_subject"].browse)
+        for session in self.env["ems.grade_subject"].sudo().search([
+                ("group_id.group_type", "=", "reinforcement"), ("round", "in", evaluations.mapped("round")),
+                ("group_id.parent_group_ids", "in", evaluations.group_id.ids)]):
+            for parent in session.group_id.parent_group_ids:
+                reinforcement[parent.id, session.round] |= session
+        subjects_of = {evaluation: evaluation.grade_subject_ids | reinforcement.get((evaluation.group_id.id, evaluation.round), self.env["ems.grade_subject"])
+                       for evaluation in evaluations}
+        graded = self.env["ems.grade_subject"].sudo().concat(*subjects_of.values())._ems_with_board_grades()
         for evaluation in self:
-            subjects = evaluation.sudo().grade_subject_ids
-            if evaluation.state != "open" or not subjects:
+            subjects = subjects_of.get(evaluation.sudo())
+            if not subjects:
                 evaluation.board_readiness = evaluation.board_missing = False
                 continue
             missing = []
-            for subject in subjects.sorted(lambda subject: subject.subject_id.display_name):
+            for subject in subjects.sorted(lambda subject: (subject.subject_id.display_name, subject.group_id.name)):
                 reasons = ([_("grades")] if subject not in graded else []) + ([_("analysis")] if subject.analysis_pending else [])
                 if reasons:
-                    missing.append(f"{subject.subject_id.display_name} ({', '.join(reasons)})")
+                    group = subject.group_id.name if subject.group_id != evaluation.group_id else ""
+                    missing.append(f"{subject.subject_id.display_name}{f' [{group}]' if group else ''} ({', '.join(reasons)})")
             evaluation.board_readiness = "no" if missing else "yes"
             evaluation.board_missing = "\n".join([_("To check:")] + missing) if missing else False
 
@@ -107,7 +117,10 @@ class EmsGradeEvaluation(models.Model):
         group = self.env["ems.group"].browse(group_id)
         # The students' view is the group's own students (the ones it tutors, whose board it is),
         # with every subject they take, in whichever group it is (issues #878, #958).
-        lines_domain = [("tutorship_group_id", "=", group_id), ("round", "=", grade_round)]
+        # A reinforcement group has no students to tutor: its own sessions' lines (issue #989).
+        reinforcement = group.group_type == "reinforcement"
+        lines_domain = ([("grade_subject_id.group_id", "=", group_id)] if reinforcement
+                        else [("tutorship_group_id", "=", group_id)]) + [("round", "=", grade_round)]
         Line = self.env["ems.grade_subject_line"]
         states = subjects.mapped("state") or Line.search(lines_domain).mapped("evaluation_state")
         if not states:
@@ -118,23 +131,23 @@ class EmsGradeEvaluation(models.Model):
         is_admin = self.env.user.has_group("ems.group_academic_admin")
         tutor_edits = (is_tutor and state == "board"
                        and (group_id, grade_round) not in self.env["ems.minute"]._ems_unstarted_boards([group_id], [grade_round]))
-        # Whoever manages evaluations also corrects, from the students' view, what is ready to publish
-        # of a student whose other subjects are elsewhere (a repeater), whatever this group's own state.
-        students_readonly = not (is_admin or tutor_edits
-                                 or (manages and Line.search_count(lines_domain + [("evaluation_state", "=", "ready")], limit=1)))
+        # Whoever manages evaluations also corrects, from the students' view, anything not published of a
+        # student whose other subjects are elsewhere (a repeater), whatever this group's own state.
+        students_readonly = not (is_admin or tutor_edits or (manages and Line.search_count(
+            lines_domain + [("evaluation_state", "in", UNPUBLISHED_STATES)], limit=1)))
         # A student's subject may be further on than the group's evaluation (a repeater's module with
         # another group): it stays in sight, and only these states can be changed there.
         if is_admin:
             editable_states = STATE_ORDER
         else:
-            editable_states = (["open", "board"] if tutor_edits else []) + (["ready"] if manages else [])
+            editable_states = list(UNPUBLISHED_STATES) if manages else ["open", "board"] if tutor_edits else []
         listed = subjects.filtered("can_edit") if is_tutor and not is_admin and state == "open" else subjects
         return {
             "evaluation_id": self.search([("group_id", "=", group_id), ("round", "=", grade_round)]).id,
             "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
             "round_label": dict(self._fields["round"]._description_selection(self.env))[grade_round],
             "progress": [{"state": step, "label": label} for step, label in self._fields["state"]._description_selection(self.env)],
-            "mode": "subjects" if listed and state == "open" else "students",
+            "mode": "subjects" if listed and (state == "open" or reinforcement) else "students",
             "tabs": bool(listed) and state == "open" and is_tutor,
             # "readonly" is about the whole screen: the subjects' forms and the students' view.
             "readonly": students_readonly and not any(subjects.mapped("can_edit")),

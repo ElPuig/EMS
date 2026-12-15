@@ -1627,8 +1627,39 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'view_id': self.env.ref('ems.view_grade_evaluation_wizard_form').id,
             'context': str({'default_study_ids': [fixture['study'].id]}),
         })
+        # Issue #976: the date of each board to be created, typed as the user would.
+        run, wait_after = [], []
+        for row, hour in ((2, '09:00'), (3, '10:30')):
+            cell = ".modal .o_data_row:nth-child(%d) td[name='start_datetime']" % row
+            date_input = ".modal .o_data_row:nth-child(%d).o_selected_row [name='start_datetime'] input" % row
+            typed = (today + timedelta(days=25)).strftime('%d/%m/%Y') + ' ' + hour
+            run += ['document.querySelector("%s").click()' % cell,
+                    # In a block: each step shares the page's global scope.
+                    '{ const input = document.querySelector("%s"); input.value = "%s"; '
+                    'for (const name of ["input", "change"]) input.dispatchEvent(new Event(name, {bubbles: true})); }'
+                    % (date_input, typed)]
+            wait_after += [date_input, ".modal .o_data_row:nth-child(%d) td[name='start_datetime']:not(:empty)" % row]
+        # Leaving the last row, so that both read as typed.
+        run.append("document.querySelector('.modal .o_data_row:nth-child(1) td[name=\\'group_id\\']').click()")
+        wait_after.append(".modal .o_data_row:nth-child(3):not(.o_selected_row)")
         self._capture('/odoo/action-%d' % create_action.id, '.modal-content', 'evaluation-sessions-01-crear.png',
-                      login='doc_shot_hos_grades', wait_for=".modal .o_field_widget[name='line_ids'] .o_data_row")
+                      login='doc_shot_hos_grades', wait_for=".modal .o_field_widget[name='line_ids'] .o_data_row",
+                      run=run, wait_after=wait_after)
+
+        # Issue #976: a board already scheduled, moved or cancelled from "Modify evaluation".
+        scheduled = self.env['ems.grade_subject'].create({
+            'group_id': third_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
+        scheduled.fill_students()
+        start = datetime.combine(today + timedelta(days=25), datetime.min.time()).replace(hour=9)
+        self.env['ems.minute']._ems_book_boards(scheduled, {third_group.id: (start, self.env['ems.space'])})
+        reschedule_action = Action.create({
+            'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
+            'view_mode': 'form', 'target': 'new',
+            'view_id': self.env.ref('ems.view_grade_evaluation_state_wizard_form').id,
+            'context': str({'default_mode': 'group', 'default_group_ids': third_group.ids}),
+        })
+        self._capture('/odoo/action-%d' % reschedule_action.id, '.modal-content', 'evaluation-sessions-05-junta.png',
+                      login='doc_shot_hos_grades', wait_for=".modal [name='board_meetings'] .o_data_row")
 
         # The evaluation in progress of two groups in the board stage, about to be published.
         board = second_round | self.env['ems.grade_subject'].create({

@@ -13,7 +13,6 @@ family-contacts part of student-contacts, reuse existing captures of the same sc
 Studies, teachers, tutors), so they have no method here.
 """
 import base64
-import io
 import json
 from datetime import date
 
@@ -22,11 +21,12 @@ from dateutil.relativedelta import relativedelta
 from odoo.tests.common import HttpCase, tagged
 
 from .common import (
-    DocsScreenshotMixin, create_level_study_group, create_role_employee, create_role_user,
+    DocsScreenshotMixin, create_level_study_group, create_role_employee, create_role_user, fake_id_card_scan,
     mock_outgoing_email, next_student_id,
 )
 
 FAKE_PDF = base64.b64encode(b'%PDF-1.4 x')
+
 
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
@@ -134,11 +134,12 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
              'doc_value2': 'Marta Soler Vila'},
             {'partner_id': first.id, 'doc_type': 'benefit', 'benefit_type': 'large_family_gen',
              'doc_file': FAKE_PDF, 'doc_file_name': 'titol_familia_nombrosa.pdf'},
-            {'partner_id': second.id, 'doc_type': 'dni', 'doc_file': FAKE_PDF,
+            {'partner_id': second.id, 'doc_type': 'dni', 'doc_number': '12345678Z',
+             'doc_file': fake_id_card_scan('12345678Z', 'Aina Mostra Puig'),
              'doc_file_name': 'dni.pdf', 'expiry_date': date.today() + relativedelta(years=5)},
         ])
         # Already reviewed: hidden by the default Pending filter, as the manual explains.
-        approved = Document.create({'partner_id': second.id, 'doc_type': 'medical',
+        approved = Document.create({'partner_id': second.id, 'doc_type': 'medical', 'doc_number': 'MOPU 0000000000',
                                     'doc_file': FAKE_PDF, 'doc_file_name': 'tis.pdf'})
         approved.action_approve()
         # The native action has no domain: our own, scoped to the fixtures, same default filter.
@@ -161,6 +162,25 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
             click='.o_form_statusbar .o_ems_actions_toggle',
             wait_after=".o_ems_actions_menu button[name='action_approve']",
             max_height=560, beyond_viewport=False,
+        )
+        # Issue #338: a pending DNI, whose number the reviewer checks against the scan shown below it.
+        self._capture(
+            '/odoo/action-%d/%d' % (action.id, documents[2].id),
+            '.o_form_sheet', 'documents-04-numero.png', login='doc_shot_secretary',
+            wait_for=".o_field_widget[name='doc_number'] input",
+            # pdf.js renders inside the viewer's iframe: wait until its first page is painted.
+            run="""(function () {
+                const timer = setInterval(() => {
+                    const frame = document.querySelector('iframe.o_pdfview_iframe');
+                    const page = frame && frame.contentDocument
+                        && frame.contentDocument.querySelector('.page[data-loaded="true"] canvas');
+                    if (page) {
+                        clearInterval(timer);
+                        setTimeout(() => document.body.classList.add('ems_pdf_ready'), 500);
+                    }
+                }, 200);
+            })()""",
+            wait_after='body.ems_pdf_ready',
         )
         # Issue #717: adding a document the family sent by email, from the student's own form.
         self._capture(

@@ -29,19 +29,29 @@ Cada criteri mostra els punts sobre el màxim (*36 / 40*), i la data és a **Pun
 
 Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aquest curs: la seva mitjana és la nota provisional dels resultats d'aprenentatge que ja tenen nota. Si un alumne no té cap resultat d'aprenentatge amb nota, la mitjana queda *pendent* i la sol·licitud no té la puntuació completa; mentre està pendent, **Mitjana de l'expedient** surt buida. Llavors escriu a **Mitjana del certificat** (pestanya **Baremació**) la mitjana del certificat acadèmic dels estudis anteriors que aporti (article 12 de la convocatòria): compta com a criteri A, i l'EMS registra qui l'ha posada i quan. Si més endavant l'EMS troba una mitjana en recalcular-la, preval la de l'EMS.
 
-## 2. Omplir els criteris que comprova l'equip
+## 2. Comprovar els criteris C, D i E
 
-A la pestanya **Baremació** de cada sol·licitud admesa:
+L'EMS calcula els criteris C, D i E a partir del que declara l'alumne i dels documents que valideu. Només heu d'omplir una **Correcció** quan el que calcula l'EMS no és correcte. A la pestanya **Baremació** de cada sol·licitud admesa, el bloc **Comprovat per l'equip Erasmus** mostra el que té l'EMS i, a sota de cada criteri, la seva **Correcció**:
 
-| Criteri | Camp | Punts |
+| Criteri | Què fa servir l'EMS | Punts |
 |---|---|---|
-| C. Llengües | **Certificat de llengua**: el nivell més alt que ha aportat l'alumne | B1 2,5; B2 5; C1 7,5; C2 10 |
-| D. Menys oportunitats | **Menys oportunitats acreditades** (només el veu l'equip Erasmus) | 10 o 0 |
-| E. Primera mobilitat | **Primera mobilitat** | 5 o 0 |
+| C. Llengües | **Certificat de llengua declarat**: el nivell que l'alumne ha triat al formulari. Compta quan marqueu *Vàlid* el document **Certificats oficials de llengües**. *Cap* compta 0. | B1 2,5; B2 5; C1 7,5; C2 10 |
+| D. Menys oportunitats | **Declara menys oportunitats** (només el veu l'equip Erasmus). Si l'alumne no declara res, 0. Si ho declara, 10 quan marqueu *Vàlid* l'acreditació. | 10 o 0 |
+| E. Primera mobilitat | **Primera mobilitat segons l'EMS**, calculada en tancar la convocatòria amb les **Participacions Erasmus+ a l'EMS** de l'alumne: en una modalitat de GM compta qualsevol mobilitat Erasmus+ anterior com a alumne; en una de GS, només una d'educació superior (les de GM no compten). | 5 o 0 |
 
-A l'alumnat no se li pregunta per la **Primera mobilitat**: la marqueu vosaltres. Sota els criteris, la sol·licitud mostra les **Participacions Erasmus+ a l'EMS** de l'alumne, si en té. Només coneix les mobilitats gestionades amb l'EMS, a partir de la convocatòria 2026-2027: per als anys anteriors, consulteu els vostres registres.
+![Els criteris C, D i E tal com els calcula l'EMS, cadascun amb la seva correcció](../../assets/erasmus/barem-comprovat-equip.png)
 
-Tots els criteris comencen buits. **Un criteri buit no és mai un zero:** la sol·licitud queda sense puntuació completa i fora de la classificació fins que s'omple. L'EMS registra qui ha omplert cada criteri i quan.
+Ompliu una **Correcció** només per a les excepcions. Per exemple:
+
+- El certificat és d'un nivell diferent del declarat: trieu el nivell correcte.
+- L'alumne ha declarat menys oportunitats, però l'acreditació no ha arribat a temps (per exemple, una beca encara en tràmit): decidiu **Sí** o **No**.
+- L'alumne va participar en una mobilitat Erasmus+ abans de l'EMS: l'EMS només coneix les mobilitats gestionades amb l'EMS, a partir de la convocatòria 2026-2027. Trieu **No**.
+
+El que ompliu sempre preval sobre el que calcula l'EMS, i l'EMS registra qui ho ha omplert i quan. Si ho deixeu buit, ho calcula l'EMS.
+
+Un criteri que l'EMS encara no pot calcular (un nivell declarat amb el certificat encara no vàlid, o menys oportunitats declarades sense una acreditació vàlida) queda pendent. **Un criteri pendent no és mai un zero:** la sol·licitud queda sense puntuació completa i fora de la classificació fins que es resol.
+
+> En les convocatòries creades abans de la versió 18.0.0.55.11, l'alumnat no declarava el nivell de llengua: el criteri C queda pendent fins que n'ompliu la correcció.
 
 ## 3. Organitzar les entrevistes
 

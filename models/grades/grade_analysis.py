@@ -10,6 +10,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
 
 from ..shared import base
+from ..shared.server_flag import server_flag
 from .grade_subject import grade_round_selection
 
 ANALYSIS_FIELDS = ("analysis_results", "analysis_improvements", "analysis_planning", "analysis_harmonization")
@@ -210,7 +211,7 @@ class EmsGradeSubject(models.Model):
         """No evaluation reaches the board without its analysis, unless whoever moves it says so;
         none is finalised without it."""
         super()._ems_check_state_change(new_state)
-        if new_state == "board" and not self.env.context.get(SKIP_ANALYSIS):
+        if new_state == "board" and not server_flag(self.env, SKIP_ANALYSIS):
             moving = self.filtered(lambda session: session.state == "open")
         elif new_state == "final":
             moving = self.filtered(lambda session: session.state != "final")

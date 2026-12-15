@@ -1092,3 +1092,37 @@ class TestQualityMinute(TransactionCase):
         minute = self._minute(annex_attachment_ids=[(6, 0, self._upload('Budget 2026.pdf').ids)])
         html = self.env['ir.actions.report']._render_qweb_html('ems.action_report_minute', minute.ids)[0].decode()
         self.assertIn('Budget 2026.pdf', html)
+
+    # What the form does not offer, a call to the server does not do either (issue #976).
+
+    def _mine(self, **overrides):
+        return self._minute(**overrides).with_user(self.user)
+
+    def test_the_state_is_not_written_nor_created_by_hand(self):
+        minute = self._mine()
+        for state in ('meeting', 'to_approve', 'approved'):
+            with self.subTest(state), self.assertRaisesRegex(UserError, 'buttons of the form'):
+                minute.write({'state': state})
+        # A context flag sent by the client lifts nothing.
+        with self.assertRaisesRegex(UserError, 'buttons of the form'):
+            minute.with_context(ems_state_flow=True).write({'state': 'approved'})
+        # Not even the administrator, who has no screen for it either.
+        admin = self.env.ref('base.user_admin')
+        admin.lang = 'en_US'
+        Minute = self.env['ems.minute'].with_user(admin)
+        values = {'type_id': self.type.id, 'department_id': self.department.id, 'course_id': self.course.id}
+        with self.assertRaisesRegex(UserError, 'buttons of the form'):
+            Minute.create(dict(values, state='approved'))
+        with self.assertRaisesRegex(UserError, 'buttons of the form'):
+            Minute.with_context(default_state='approved').create(values)
+        # The buttons do move it.
+        minute.action_start_meeting()
+        self.assertEqual(minute.state, 'meeting')
+
+    def test_each_action_only_from_where_its_button_is(self):
+        minute = self._mine()
+        with self.assertRaisesRegex(UserError, 'being held'):
+            minute.action_submit()
+        minute.sudo().write({'state': 'to_approve'})
+        with self.assertRaisesRegex(UserError, 'back to the meeting, not to draft'):
+            minute.action_back_to_draft()

@@ -285,7 +285,7 @@ class TestMinuteBoard(TransactionCase):
             {'mode': 'group', 'group_ids': [(6, 0, self.group.ids)], 'target_state': 'board'})
         self.assertEqual(wizard.meeting_ids.group_id, self.group)
         with self.assertRaises(UserError):
-            wizard.with_context(ems_require_board_dates=True).action_apply_state()
+            wizard.action_apply_state()
         wizard.meeting_ids.start_datetime = when
         self.tutor.work_email = 'board.tutor@example.com'
         Minute = type(self.env['ems.minute'])

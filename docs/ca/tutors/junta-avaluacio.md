@@ -45,6 +45,10 @@ La vista mostra **un alumne cada vegada** (foto i nom a la part superior) amb **
 
 Si la finestra és petita, la vista es desplaça sencera cap avall.
 
+Si un alumne cursa una matèria en un **grup de reforç**, des de la junta apareix entre les seves matèries, amb les notes: el tutor les revisa i les ajusta com la resta. Mentre l'avaluació és oberta, el professorat de reforç les posa a l'avaluació pròpia del grup de reforç.
+
+![Un alumne amb una matèria cursada en un grup de reforç](../../assets/tutors/JuntaAvaluacio-tutors-08.png)
+
 ![Vista d'un alumne amb totes les seves assignatures](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
 A la imatge:
@@ -86,7 +90,7 @@ La graella funciona com un full de càlcul, igual que la vista de professors:
 
 A la imatge, **(1)** mostra una cel·la seleccionada per editar.
 
-> **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació** i s'ha iniciat la sessió (vegeu [Els passos de la junta](#els-passos-de-la-junta)), **només el tutor** pot modificar les notes (també ho poden fer, si el tutor falta, els seus caps: vegeu [Si el tutor falta](#si-el-tutor-falta), i l'administració); el professorat només consulta. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
+> **Qui pot editar durant la junta:** quan l'avaluació està en estat **Junta d'avaluació** i s'ha iniciat la sessió (vegeu [Els passos de la junta](#els-passos-de-la-junta)), **només el tutor** pot modificar les notes (també ho poden fer, si el tutor falta, els seus caps: vegeu [Si el tutor falta](#si-el-tutor-falta), i l'administració); el professorat només consulta. El cap d'estudis i el cap d'estudis adjunt poden corregir notes en qualsevol moment abans de publicar-les. És el moment de revisar i tancar la qualificació de cada alumne assignatura per assignatura. Pots editar les notes dels alumnes que tuteles en totes les assignatures que surten, també les que s'imparteixen en un altre grup.
 
 En acabar la junta, **Finalitza la sessió** (vegeu [Els passos de la junta](#els-passos-de-la-junta)) passa l'avaluació a **A punt per publicar**: a partir d'aquí ja no pots canviar notes, comentaris ni el comentari per a les famílies. Si cal una correcció, demana-la al cap d'estudis.
 

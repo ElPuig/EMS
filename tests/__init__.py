@@ -103,11 +103,13 @@ from . import test_attendance_reports
 from . import test_attendance_reports_tour
 from . import test_attendance_issue_tour
 from . import test_grade_subject
+from . import test_grade_reinforcement
 from . import test_grade_spreadsheet
 from . import test_grade_claim
 from . import test_grade_co_teaching
 from . import test_grade_analysis
 from . import test_minute_board
+from . import test_minute_board_schedule
 from . import test_minute_board_course
 from . import test_minute_board_session
 from . import test_grade_import_wizard
@@ -118,6 +120,7 @@ from . import test_student_import_wizard_tour
 from . import test_student_update_wizard
 from . import test_student_update_wizard_tour
 from . import test_planning
+from . import test_pfi_outcomes
 from . import test_personal_email_not_corporate
 from . import test_portal_access_wizard
 from . import test_portal_access_wizard_tour
@@ -167,6 +170,7 @@ from . import test_task_assignment
 from . import test_year_record
 from . import test_grade_review
 from . import test_external_record
+from . import test_history_record_delete
 from . import test_previous_curriculum_record
 from . import test_previous_curriculum_record_tour
 from . import test_non_teaching_type
@@ -232,6 +236,7 @@ from . import test_no_destination_tour
 from . import test_year_record_tour
 from . import test_grade_review_tour
 from . import test_external_record_tour
+from . import test_history_record_delete_tour
 from . import test_undo_withdrawal_tour
 from . import test_docs_screenshots_academic_history
 from . import test_planning_tour
@@ -316,6 +321,7 @@ from . import test_dev_mail_guard
 from . import test_employee_presence_tour
 from . import test_student_chatter_replies
 from . import test_mail_reply_to
+from . import test_mail_layout
 from . import test_quality_minute
 from . import test_centre_language
 from . import test_quality_minute_start
@@ -388,6 +394,8 @@ from . import test_erasmus_polish_selection_lists_tour
 from . import test_erasmus_polish_other_lists
 from . import test_erasmus_polish_other_lists_tour
 from . import test_erasmus_call_fewer_fields
+from . import test_erasmus_corrections
+from . import test_erasmus_corrections_tour
 from . import test_erasmus_call_fewer_fields_tour
 from . import test_erasmus_polish_default_data
 from . import test_erasmus_polish_default_data_tour

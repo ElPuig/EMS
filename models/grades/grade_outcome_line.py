@@ -99,6 +99,7 @@ class EmsGradeOutcomeLine(models.Model):
 
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.
+        # The Head of Studies: any grade not published.
         scoring = bool({"score", "is_scored", "is_pdac"} & set(vals))
         marking = vals.get("is_pdac")
         # The official grade importer may overwrite a locked outcome: the file is the source of
@@ -117,7 +118,7 @@ class EmsGradeOutcomeLine(models.Model):
             if scoring and line.is_pdac_carried and not marking and not bypass_lock \
                     and not line.grade_subject_id.with_user(self.env.user).can_override:
                 raise UserError(_("A loss of the right to continuous assessment carried over from an earlier evaluation "
-                                  "can only be removed by the Head of Studies while the evaluation is ready to publish."))
+                                  "can only be removed by the Head of Studies until the evaluation is published."))
         if marking:
             self.grade_subject_id._ems_check_pdac_allowed()
         if scoring:

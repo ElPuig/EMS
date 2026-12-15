@@ -6,7 +6,11 @@
          company's email colours (Settings > General > Emails), so a change of house style
          needs no code. The area, unit and button are set by each family's layout below; a family
          whose emails are meant to be answered sets `reply_note` instead of the "no need to reply"
-         line. Rendered by hand (not as a notification layout), the body comes as `body`. -->
+         line. Rendered by hand (not as a notification layout), the body comes as `body`.
+         Every email EMS sends uses one of these families (issue #775), checked by
+         tests/test_mail_layout.py: the templates through their email_layout_xmlid, the notices to
+         staff (message_notify, _ems_notify) and the messages on a student's or family's chatter
+         through the layout passed to Odoo when they are posted. -->
     <template id="mail_layout_card">
         <t t-set="brand_color" t-value="company.email_primary_color or '#a51d2d'"/>
         <t t-set="stripe_color" t-value="company.email_secondary_color or '#e66100'"/>
@@ -43,6 +47,9 @@
                                 <t t-if="reply_note" t-out="reply_note"/>
                                 <t t-else="">Automatic email sent from EMS · There is no need to reply to this message.</t>
                             </p>
+                            <!-- Room for a per-email footer line (`footer_note`), e.g. why the reader gets
+                                 it and how to stop (issue #706). No family sets it yet. -->
+                            <p t-if="footer_note" style="margin:7px 0 0 0;font-size:11px;line-height:18px;color:#8894a3;" t-out="footer_note"/>
                         </td></tr>
                     </table>
                 </td></tr>
@@ -100,6 +107,99 @@
             <t t-set="unit">Head of Studies</t>
             <t t-set="button_label">See the grades</t>
             <t t-set="button_url" t-value="record._ems_grades_portal_url() if record else False"/>
+        </t>
+    </template>
+    <!-- Attendance: a student's attendance issues (to the student and the family, answered to
+         the tutor) and the student walkouts (the student, the family, the Head of Studies; nothing
+         to answer). -->
+    <template id="mail_layout_attendance">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Attendance</t>
+            <t t-if="record and record._name == 'ems.attendance_issue_status'">
+                <t t-set="reply_note">Answering this message writes to the student's tutor.</t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Coexistence: a strike notified by a teacher, to the student, the family and the tutor, and
+         its escalation. Answered to that teacher. -->
+    <template id="mail_layout_coexistence">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Coexistence</t>
+            <t t-set="reply_note">Answering this message writes to whoever sent it.</t>
+        </t>
+    </template>
+
+    <!-- Notices sent to groups of students and families (ems.notice), answered to their sender. -->
+    <template id="mail_layout_notices">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Notices</t>
+            <t t-set="reply_note">Answering this message writes to whoever sent it.</t>
+        </t>
+    </template>
+
+    <!-- The secretariat's emails to students and families: the enrolment, the authorizations, the
+         contact data requests. Answered to whoever sent them, except the enrolment (no reply
+         address of its own). -->
+    <template id="mail_layout_secretariat">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Secretariat</t>
+            <t t-set="unit">School Secretariat</t>
+            <t t-if="not record or record._name != 'sale.order'">
+                <t t-set="reply_note">Answering this message writes to whoever sent it.</t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Convalidation requests: asking the student for more information and the resolution. -->
+    <template id="mail_layout_convalidations">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Convalidations</t>
+            <t t-set="reply_note">Answering this message writes to whoever sent it.</t>
+        </t>
+    </template>
+
+    <!-- Ex officio withdrawals: the tutor's emails to the family along the circuit. -->
+    <template id="mail_layout_withdrawal">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Ex officio withdrawal</t>
+            <t t-set="reply_note">Answering this message writes to whoever sent it.</t>
+        </t>
+    </template>
+
+    <!-- Erasmus+ (it replaces the light layout with an "Erasmus+" header the issue-#682 review
+         asked for, as Odoo's own header read "El vostre Sol·licitud Erasmus+"). Answered to the
+         person who sent it or to the Erasmus+ coordination. -->
+    <template id="mail_layout_erasmus">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Erasmus+</t>
+            <t t-set="reply_note">Answering this message writes to whoever sent it.</t>
+        </t>
+    </template>
+
+    <!-- Notices to the staff (message_notify and _ems_notify: absences, guard duties, schedule
+         changes, attendance corrections, the daily summary...). Odoo's access link, when the reader
+         may open the record, is the button. A notice somebody caused is answered to them (see
+         mail.thread.message_notify); one a scheduled action sent (OdooBot) is not answered. -->
+    <template id="mail_layout_staff">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Staff</t>
+            <t t-set="button_label">Open in EMS</t>
+            <t t-set="button_url" t-value="has_button_access and button_access and button_access.get('url')"/>
+            <t t-if="message and message.author_id and message.author_id != message.env.ref('base.partner_root')">
+                <t t-set="reply_note">Answering this message writes to whoever sent it.</t>
+            </t>
+        </t>
+    </template>
+
+    <!-- A conversation on a student's or a family's chatter (issue #586), and what the family
+         writes from the portal. Answers are filed on the chatter. -->
+    <template id="mail_layout_contacts">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Messages</t>
+            <t t-set="button_label">Open in EMS</t>
+            <t t-set="button_url" t-value="has_button_access and button_access and button_access.get('url')"/>
+            <t t-set="reply_note">Answering this message writes to whoever sent it.</t>
         </t>
     </template>
 </odoo>

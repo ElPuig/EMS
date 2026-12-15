@@ -44,6 +44,8 @@ flowchart TD
     A -. can_edit .-> D["the subject's teachers"]
     B -. can_edit .-> E["the group's tutor scope,\nor an admin"]
     R -. can_edit .-> H["the Head of Studies (Deputy, Director)\nor an admin"]
+    A -. can_edit .-> H
+    B -. can_edit .-> H
     P -. can_edit .-> F["only an admin"]
     C -. can_edit .-> F
 ```
@@ -174,7 +176,8 @@ its column ticked in the new evaluation (if it allows provisional grades), and s
 
 **Deleting an evaluation** is how one created by mistake is reverted: the previous one is then the one
 in progress and can be taken back. Only while unused (`_ems_is_unused`): every session open; no
-analysis, comment, work placement grade, overridden grade, provisional column, claim or board minute;
+analysis, comment, work placement grade, overridden grade, provisional column, claim or filled board minute
+(one only scheduled is cancelled with the evaluation, see [the board minute](../quality/evaluation_board_minute.md#creation-scheduled-then-filled-issue-976));
 and every outcome grade the one carried over (`_ems_carried_grades`, what `fill_students` uses; one search for all the sessions).
 Otherwise the wizard says why, group by group (`_ems_uses`).
 
@@ -282,15 +285,23 @@ While a learning outcome has no grade, both grids, the portal and the grades' PD
 
 The weights are copied into the lines (`ems.grade_outcome_line.ponderation`, `ems.grade_subject_line.internal_ponderation`/`external_ponderation`, stored computes). Changing a planning (`ems.planning` main split, or its `ems.planning_outcome` rows) calls `ems.grade_subject._ems_refresh_weights()`, which recomputes them, and so the centre and final grades, for every session that is not published or finalised. Those keep the weights they were published with, and get the current ones if they go back to an earlier state.
 
+### A subject needs its learning outcomes to list the students (issue #995)
+
+The session form lists its students through `grade_outcome_line_ids` (one row per student, one column per outcome), so a subject with no `ems.outcome` gets subject lines (the tutor's evaluation screen and the board read those) but no outcome lines, and its session opens with no students. The PFI profile had this: `E001`, `MP`, `MPRL` and `MFG1` to `MFG4` carried no outcomes in `data/cat/ems.outcome.csv`, although the official curriculum defines them for every module, general ones included (the AG01 profile and general-module documents, versions 2024). They are now in the catalog, so `_ems_add_students_lines` builds their lines; the weights still come only from the planning (`ems.planning`), which each centre creates, so until then the columns read 0 %.
+
+`migrations/18.0.0.55.11/post-migrate.py` (`fill_sessions_without_outcome_lines`) rebuilds with `fill_students()` the sessions of those subjects that hold subject lines but no outcome line, unless a teacher already left something in them (`is_overridden`, `internal_is_scored`, `has_final` or `notes`). A clean install needs nothing: the sessions are created after the catalog. Subjects of other studies with no outcomes at all (ESO, BTX, some optional modules) are still empty by design of the catalog: loading them is a separate curriculum task.
+
+A planning created after the sessions, or moved to another study, subject or course, reaches them too (issue #995): the session's `planning_id` is computed from its group's study and its subject only, which nothing recomputes when a planning appears, so `ems.planning.create()`/`write()` call `_ems_link_grade_sessions()`, which marks `planning_id` of the matching sessions that are not published or finalised for recompute (and the dependent weights with it). Published and finalised sessions keep what they were published with.
+
 ### Ready to publish (issue #921)
 
-`ready` sits between the board and the publication: teachers and tutors change nothing, and the Head of Studies corrects what is left.
+`ready` sits between the board and the publication: teachers and tutors change nothing, and the Head of Studies corrects what is left. The Head of Studies and the Deputy (any of them) also change grades while the evaluation is `open` or in the board, started or not: every state in `UNPUBLISHED_STATES` (issue #977), so a module a student takes with another group is corrected from their own group's evaluation whatever its state.
 
 | What | Where |
 |------|-------|
-| Grades, comments, provisional outcome ticks | `can_edit` (only `_ems_user_manages_sessions()`), plus the line record rules `rule_grade_{outcome,subject}_line_head_of_studies` (write, only on `ready` sessions, centre-wide like the session's own rule; reading comes from the student data reader rules). |
+| Grades, comments, provisional outcome ticks | `can_edit` (`_ems_user_manages_sessions()` on `UNPUBLISHED_STATES`), plus the line record rules `rule_grade_{outcome,subject}_line_head_of_studies` (write, on sessions not published, centre-wide like the session's own rule; reading comes from the student data reader rules). |
 | Work placement (EM) grade | The `ems_em_grading` exception of `ems.grade_subject_line.write()` is refused too, for everyone but who manages the evaluation. |
-| Overriding the centre grade (issue #928) | `can_override`: the administrator always; otherwise a Head of Studies, Deputy or the Director above one of the session's teachers (`_ems_heads_of_studies()`, the group's tutor when it has none), only while ready to publish. `ems.grade_subject_line.write()` refuses `is_overridden`/`internal_score` without it (accepted claims write in sudo), and both grids hide the column. |
+| Overriding the centre grade (issue #928) | `can_override`: the administrator always; otherwise a Head of Studies, Deputy or the Director above one of the session's teachers (`_ems_heads_of_studies()`, the group's tutor when it has none), until the evaluation is published. `ems.grade_subject_line.write()` refuses `is_overridden`/`internal_score` without it (accepted claims write in sudo), and both grids hide the column. |
 | Evaluation analysis | `can_edit_analysis` is false for everyone but the administrator. |
 | Tutor's comment for the family (board minute) | `ems.minute.board.student.write()` refuses it while `ems.minute.board_family_comment_frozen`; the rest of the minute stays editable. |
 | Students and families | Nothing is shown yet: `PORTAL_GRADE_STATES` is `published` and `final`. |
@@ -320,7 +331,9 @@ be many individual session creates/state writes. Both inherit **`ems.grade_scope
 | group | the chosen groups (main groups only) | `group_id` |
 
 By group (issue #916) is what lets the evaluations be opened in batches, on different days, mixing
-levels and studies. Reinforcement groups are not offered: they have no study.
+levels and studies. Reinforcement groups are not offered as a choice: they have no study.
+
+**Reinforcement groups (issue #989)** follow the main groups of the scope: `_target_groups()` adds those listing them in `parent_group_ids`, and `_session_scope_domain()` matches their sessions through `group_id.parent_group_ids` (by study, through its studies), so "Modify evaluation" moves them together with the main group. Each has its own line and evaluation, but no board: the line needs no date (`is_reinforcement`), and `_ems_create_board_minutes()` and `_ems_boards_to_schedule()` skip them. Their sessions are planned with the study of their main groups (`_compute_planning_id`). Their teachers grade while the evaluation is open; from the board on the students' lines show in the main group's students view (`tutorship_group_id`) and its tutor edits them (`_ems_check_can_edit`). The evaluation screen of the reinforcement group stays on its own sessions (`get_evaluation_view`: `lines_domain` through `grade_subject_id.group_id`, mode `subjects` in every state). The main group's `board_readiness` also counts its reinforcement sessions of the same round (one extra search per computed batch, listed as `Subject [group]`). `_ems_create_group_sessions()` creates a group's sessions for the wizard and for the `18.0.0.55.11` migration, which gives the reinforcement groups of evaluations still open (every session open) the sessions they lack.
 
 **Nothing is created before the proposal is seen** (issue #916): choosing the scope fills one
 `ems.grade_evaluation_wizard.line` per group with something to grade, in the same window. Each line
@@ -436,11 +449,11 @@ stateDiagram-v2
 | Whole group at once | The state of an evaluation moves for a group and round as a whole: there is no state action on a session or on a list selection, and `write()` refuses to leave a session of that group and round behind in the state they shared (`_ems_check_whole_group`, one search; the superuser is not checked). A session created after the others moved on is alone in its state: when the states are too far apart the wizard offers the next state of the ones behind, and writes only those not more than one step ahead of it. |
 | Rounds (#354, #916) | The creation wizard proposes one per group from what already exists and it can be changed (see the wizards above). Round `4` is the second sitting, the last one: only the students who have not passed the module in the continuous evaluation (rounds 1-3), with the passed outcomes carried over and the failed ones unscored; a module nobody has pending gets no session (issue #881). |
 | Orientative (provisional) outcomes (#314, #930, #931) | Called "orientative" in the interface; the fields keep the `provisional` names. `allow_provisional` on the session (default on) and `provisional_outcome_ids`, ticked per outcome column by whoever may grade the session; `ems.grade_outcome_line.is_provisional` follows them (see "Provisional grades are marked per column only"). No single grade is ever typed as such. |
-| Who edits a line | `can_edit`: open, the teachers of the subject in the group (`teaching_user_ids`) and whoever created the session, not the tutor scope (issue #973); board, the group's tutor scope once the board's session is started (see [the board minute](../quality/evaluation_board_minute.md#nothing-is-written-before-the-session-starts)). The record rules stay wider (the tutor scope reads and may write every line); `_ems_check_can_edit()` is what refuses. The tutor who follows the student (`student_id.tutor_id`) may edit that student's lines in an `open` or `board` session of any group once the student's own evaluation of that round is at a board already started (`_ems_check_can_edit(student)`, `_ems_at_board_for()`). |
+| Who edits a line | `can_edit`: the administrator always; the Head of Studies and the Deputy on any session not published (issue #977); otherwise open, the teachers of the subject in the group (`teaching_user_ids`) and whoever created the session, not the tutor scope (issue #973); board, the group's tutor scope once the board's session is started (see [the board minute](../quality/evaluation_board_minute.md#nothing-is-written-before-the-session-starts)). The record rules stay wider (the tutor scope reads and may write every line); `_ems_check_can_edit()` is what refuses. The tutor who follows the student (`student_id.tutor_id`) may edit that student's lines in an `open` or `board` session of any group once the student's own evaluation of that round is at a board already started (`_ems_check_can_edit(student)`, `_ems_at_board_for()`). |
 | Students' view of an evaluation | The group's own students (`tutorship_group_id` and the round of the subject line), with every subject they take, whatever group it is. Rows are filtered and locked on the stored `evaluation_state` of the subject line: a search through `grade_subject_id.state` would apply the session's rules and drop the other groups' sessions. |
 | Grade matrix and the pager | The matrix keeps edits in a buffer of its own until they are saved, reloaded when the form shows another session (`onWillUpdateProps`). The session form (`ems_grade_subject_form`, `static/src/js/backend/grade_subject_form.js`) asks the matrix before the pager moves on, so what is typed is saved first, with the same warning as leaving the screen if the save is refused. |
 | Leaving an edited cell (#960) | In both grids (teacher's and tutors') a grade typed in a cell's edit box goes to the buffer however the cell is left: a click on another cell (`onCellMouseDown` commits before moving the selection), Enter/Shift+Enter, the up/down arrows, Tab/Shift+Tab, the left/right arrows at the edge of the text, or the box losing focus. Escape discards it, and a click inside the box only places the cursor. The key-to-move mapping is shared (`editKeyMove()`, `static/src/js/backend/grade_matrix_edit.js`). |
-| Board minute (#880) | Moving sessions to `board` creates the group's [evaluation board minute](../quality/evaluation_board_minute.md) for that round, once. |
+| Board minute (#880) | The group's [evaluation board minute](../quality/evaluation_board_minute.md) of the round is scheduled when the evaluation is created and filled, once, when its sessions move to `board`. |
 | Performance | Lines are created per session in one write, and the subject line computes index the outcome lines by student once per batch: 52 sessions of a study went from 27.9 s to 5.8 s. `is_locked` is computed with one query per batch: a tutor's view went from 12.3 s to 0.2 s cold. |
 | Portal (#271) | `/my/calificaciones` (`controllers/portal_grades.py`): the student's published and final sessions, newest round first, from `res.partner._ems_portal_grade_rounds()` (`models/grades/grade_portal.py`, two searches through `sudo()` scoped to the student `get_portal_student()` resolves, so no student id travels in the URL). Per subject: the final grade, or, while an outcome is still pending, the internal grade marked provisional (as the grids show it), or pending; per outcome: its score, provisional mark, or "passed in an earlier round". One table per round laid out as the tutors' view: one column per outcome (natural order), as many as the subject with the most, greyed where a subject has fewer, and the teacher's comment (`notes`) last. Families see their child's, view-only included. Open and board sessions never show. |
 | PDF (#271) | `/my/calificaciones/pdf`: `ems.report_student_grades`, rendered on request and never stored, titled as non-official. Portal page and PDF share the tables (`ems.student_grades_tables`). |
@@ -463,3 +476,14 @@ the real enrollments: 274 sessions, 4,282 subject lines, 23,802 outcome lines; `
 | Publish the round | 379 ms | 48 |
 | Announcement job (870 emails queued, in the background) | 11.8 s | 2,827 |
 | Student portal grades page data | 31 ms | 19 |
+
+With each board dated at creation (issue #976), measured on the dev database for its 33 groups
+(`odoo shell`, 2026-12-11, cold, rolled back):
+
+| Action | Time | Queries |
+|---|---|---|
+| Create the round, without / with the 33 scheduled boards | 13.2 s / 14.9 s | 9,070 / 10,287 |
+| Move to the board, filling the scheduled minutes | 5.3 s | 4,064 |
+| Move to the board, creating the minutes (round with none) | 5.5 s | 5,106 |
+| Open "Modify evaluation" for every level | 30 ms | 19 |
+| Delete the round, cancelling 33 calls | 2.5 s | 440 |

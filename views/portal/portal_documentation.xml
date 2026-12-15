@@ -20,6 +20,12 @@
                         <t t-if="error == 'missing_file'">
                             <div class="alert alert-danger mb-3"><i class="fa fa-exclamation-triangle me-1"/> Please select a file before submitting.</div>
                         </t>
+                        <t t-if="error == 'missing_number'">
+                            <div class="alert alert-danger mb-3"><i class="fa fa-exclamation-triangle me-1"/> Please enter the document number before submitting.</div>
+                        </t>
+                        <t t-if="error == 'invalid_dni'">
+                            <div class="alert alert-danger mb-3"><i class="fa fa-exclamation-triangle me-1"/> The DNI/NIE number is not valid: check its digits and letter.</div>
+                        </t>
                         <t t-if="error == 'duplicate_pending'">
                             <div class="alert alert-warning mb-3"><i class="fa fa-clock-o me-1"/> You already have a pending IBAN submission under review.</div>
                         </t>
@@ -246,6 +252,9 @@
                                             <div class="modal-body">
                                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                                 <input type="hidden" name="doc_type" t-att-value="doc"/>
+                                                <label class="form-label small fw-bold">Document number</label>
+                                                <input type="text" name="doc_number" class="form-control mb-3" required="required"
+                                                       t-att-value="identity_numbers[doc]"/>
                                                     <p class="text-muted small">Upload a scan or photo (PDF, JPG, PNG).</p>
                                                 <input type="file" name="doc_file" class="form-control mb-3"
                                                        accept=".pdf,.jpg,.jpeg,.png" required="required"/>
@@ -412,6 +421,7 @@
                                                     </td>
                                                     <td class="pe-3 align-middle text-muted small">
                                                         <t t-if="sub.doc_type == 'iban'"><t t-esc="sub.doc_value"/></t>
+                                                        <div t-if="sub.doc_number" t-esc="sub.doc_number"/>
                                                         <t t-if="sub.rejection_reason"><t t-esc="sub.rejection_reason"/></t>
                                                     </td>
                                                 </tr>

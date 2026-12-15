@@ -288,6 +288,8 @@ class EmsConvalidation(models.Model):
         # sudo: the academic history is not readable by everyone who resolves convalidations.
         records = self.env['ems.student.year_record'].sudo().search([
             ('student_id', 'in', self.student_id.ids), ('title_obtained', '=', True),
+            # A record without modules (issue #983) is for consultation only, it never counts.
+            ('is_document_only', '=', False),
             # A previous record (issue #585) counts only when this centre granted the title.
             '|', ('is_external', '=', False),
             ('origin_centre_code', '=', self.env.company.center_code or False)])

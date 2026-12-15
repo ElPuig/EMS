@@ -4,7 +4,7 @@
 
 # Acta de la junta de evaluación
 
-Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junta de evaluación**, EMS te crea el acta de esa junta, ya rellenada con lo que puede leer de EMS. La completas durante la junta, normalmente desde [Evaluación](junta-avaluacio.md#los-pasos-de-la-junta), y después el acta sigue sola a la evaluación: al finalizar la sesión queda **por aprobar** y, cuando se publican las notas, **aprobada**.
+Cuando el jefe de estudios crea la evaluación de tu grupo, EMS ya crea el acta de su junta, con la fecha, la sala y los convocados. Cuando la pasa a **Junta de evaluación**, la rellena con lo que puede leer de EMS y te la encarga. La completas durante la junta, normalmente desde [Evaluación](junta-avaluacio.md#los-pasos-de-la-junta), y después el acta sigue sola a la evaluación: al finalizar la sesión queda **por aprobar** y, cuando se publican las notas, **aprobada**.
 
 ---
 
@@ -21,7 +21,7 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 
 ## Dónde la encuentras
 
-**Reuniones → Actas y registros**: el **Acta de junta d'avaluació** de tu grupo, con la evaluación de la que trata. También es una tarea de tu resumen diario hasta que queda por aprobar.
+**Reuniones → Actas y registros**: el **Acta de junta d'avaluació** de tu grupo, con la evaluación de la que trata. Desde que la evaluación llega a la junta, es también una tarea de tu resumen diario hasta que queda por aprobar.
 
 ---
 
@@ -29,7 +29,7 @@ Cuando el jefe de estudios pasa las sesiones de evaluación de tu grupo a **Junt
 
 - **Asistencia**: el equipo docente del grupo, como en un acta de equipo docente.
 - **Dificultades del grupo**: las cuatro áreas (A. Conocimientos previos y competencias básicas, B. Expectativas e intereses, C. Técnicas y hábitos de estudio, D. Comportamiento), con las **Pruebas** y los **Objetivos del equipo docente** habituales del centro ya escritos, para que los adaptes al grupo y completes el resto.
-- **Datos estadísticos**, calculados sobre el trimestre (desde la junta anterior, o desde el inicio de curso): el alumnado que ha causado baja, con el motivo registrado; cuántos alumnos faltan más del 25% de sus horas, y cuántos tienen faltas injustificadas por encima del 5% de sus horas. Se calculan una vez, al crear el acta: corrígelos si hace falta.
+- **Datos estadísticos**, calculados sobre el trimestre (desde la junta anterior, o desde el inicio de curso): el alumnado que ha causado baja, con el motivo registrado; cuántos alumnos faltan más del 25% de sus horas, y cuántos tienen faltas injustificadas por encima del 5% de sus horas. Se calculan una vez, cuando la evaluación llega a la junta: corrígelos si hace falta.
 - **Alumnos**: todos los alumnos que tutorizas (en la segunda convocatoria, solo los que se presentan, es decir, los que tienen algún módulo pendiente), con los **RA aprobados** y los **RA evaluados** en esta evaluación, a partir de las notas. En la segunda convocatoria solo cuenta aquello a lo que el alumno se ha presentado: un módulo al que no se ha presentado no suma nada. Al pie de la tabla está el total del grupo, y en **Datos estadísticos**, los **RA aprobados**, los **RA evaluados** y el **% de RA aprobados** de todo el grupo, que siguen siempre la tabla.
 
 ---
@@ -49,7 +49,7 @@ Primero **inicia la sesión** desde [Evaluación](junta-avaluacio.md): hasta ent
 3. Si las notas han cambiado durante la junta, pulsa **Actualizar los RA a partir de las notas**.
 4. Añade los acuerdos y el seguimiento de los anteriores, como en cualquier acta, y **finaliza la sesión** desde [Evaluación](junta-avaluacio.md#los-pasos-de-la-junta).
 
-No hace falta convocar, enviar ni aprobar el acta a mano: la **convocatoria** sale cuando el jefe de estudios pasa el grupo a la junta; el acta queda **por aprobar** cuando la evaluación pasa a **Lista para publicar** (el borrador se envía a los convocados) y **aprobada**, a nombre de quien publica, cuando se publican las notas. Si se ha cambiado algo después del borrador (notas, decisiones, comentarios...), el correo del acta aprobada lo lista. Si la evaluación vuelve atrás, el acta también, sin ningún correo. Estas acciones no se pueden hacer a mano (salvo el administrador).
+No hace falta convocar, enviar ni aprobar el acta a mano: la **convocatoria** sale cuando el jefe de estudios crea la evaluación (y de nuevo si cambia la fecha o la sala); el acta queda **por aprobar** cuando la evaluación pasa a **Lista para publicar** (el borrador se envía a los convocados) y **aprobada**, a nombre de quien publica, cuando se publican las notas. Si se ha cambiado algo después del borrador (notas, decisiones, comentarios...), el correo del acta aprobada lo lista. Si la evaluación vuelve atrás, el acta también, sin ningún correo. Estas acciones no se pueden hacer a mano (salvo el administrador). La **fecha y el aula** del acta tampoco: las cambia el jefe de estudios desde **Modificar la evaluación**, y al iniciar la sesión el acta anota sola la hora en que empieza.
 
 El PDF del acta incluye todo lo que se ha registrado de cada alumno: los RA, **Tiene trabajo**, los dos comentarios y, a partir de la 2.ª evaluación, la decisión de la junta y **Abandona**.
 

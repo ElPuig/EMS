@@ -1,0 +1,5 @@
+// Review form of a student document: the PDF viewer tall enough to read a whole page (Odoo's
+// default iframe height cuts an A4 scan in half).
+.o_form_view .o_field_widget.o_ems_document_preview .o_pdfview_iframe {
+    height: 80vh;
+}

@@ -45,6 +45,10 @@ La vista muestra **un alumno cada vez** (foto y nombre en la parte superior) con
 
 Si la ventana es pequeña, la vista se desplaza entera hacia abajo.
 
+Si un alumno cursa una materia en un **grupo de refuerzo**, desde la junta aparece entre sus materias, con sus notas: el tutor las revisa y ajusta como el resto. Mientras la evaluación está abierta, el profesorado de refuerzo las pone en la evaluación propia del grupo de refuerzo.
+
+![Un alumno con una materia cursada en un grupo de refuerzo](../../assets/tutors/JuntaAvaluacio-tutors-08.png)
+
 ![Vista de un alumno con todas sus asignaturas](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
 En la imagen:
@@ -86,7 +90,7 @@ La cuadrícula funciona como una hoja de cálculo, igual que la vista de profeso
 
 En la imagen, **(1)** muestra una celda seleccionada para editar.
 
-> **Quién puede editar durante la junta:** cuando la evaluación está en estado **Junta de evaluación** y se ha iniciado la sesión (consulta los pasos de la junta más abajo), **solo el tutor** puede modificar las notas (también pueden, si el tutor falta, sus jefes: consulta [Si el tutor falta](#si-el-tutor-falta), y la administración); el profesorado solo consulta. Es el momento de revisar y cerrar la calificación de cada alumno asignatura por asignatura. Puedes editar las notas de los alumnos que tutorizas en todas las asignaturas que aparecen, también las que se imparten en otro grupo.
+> **Quién puede editar durante la junta:** cuando la evaluación está en estado **Junta de evaluación** y se ha iniciado la sesión (consulta los pasos de la junta más abajo), **solo el tutor** puede modificar las notas (también pueden, si el tutor falta, sus jefes: consulta [Si el tutor falta](#si-el-tutor-falta), y la administración); el profesorado solo consulta. El jefe de estudios y el jefe de estudios adjunto pueden corregir notas en cualquier momento antes de publicarlas. Es el momento de revisar y cerrar la calificación de cada alumno asignatura por asignatura. Puedes editar las notas de los alumnos que tutorizas en todas las asignaturas que aparecen, también las que se imparten en otro grupo.
 
 Al acabar la junta, **Finalizar la sesión** (consulta [Los pasos de la junta](#los-pasos-de-la-junta)) pasa la evaluación a **Lista para publicar**: a partir de ahí ya no puedes cambiar notas, comentarios ni el comentario para las familias. Si hace falta una corrección, pídesela al jefe de estudios.
 

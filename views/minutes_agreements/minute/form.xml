@@ -121,7 +121,8 @@
                                 <field name="grade_round" invisible="'board_' not in (section_kinds or '')" required="'board_' in (section_kinds or '')"/>
                             </group>
                             <group string="When and where" name="when" invisible="not type_id">
-                                <field name="start_datetime" required="type_id and modality != 'email'" invisible="modality == 'email'"/>
+                                <!-- An evaluation board's are set from "Modify evaluation", which sends its call. -->
+                                <field name="start_datetime" required="type_id and modality != 'email'" invisible="modality == 'email'" readonly="board_flow_locked and id"/>
                                 <field name="reply_deadline" invisible="modality != 'email'" required="modality == 'email'"/>
                                 <field name="duration" widget="float_time" invisible="type_kind != 'meeting' or modality == 'email'" required="attendance_mode == 'nfc' and type_kind == 'meeting'"/>
                                 <field name="date" invisible="1"/>
@@ -129,7 +130,7 @@
                                 <field name="course_id" invisible="1"/>
                                 <field name="nature" widget="radio" options="{'horizontal': true}" invisible="type_kind == 'record'"/>
                                 <field name="modality" widget="radio" options="{'horizontal': true}" invisible="type_kind != 'meeting'"/>
-                                <field name="space_id" options="{'no_create': True}" invisible="(modality == 'online' and type_kind != 'record') or modality == 'email'"/>
+                                <field name="space_id" options="{'no_create': True}" invisible="(modality == 'online' and type_kind != 'record') or modality == 'email'" readonly="board_flow_locked and id"/>
                                 <!-- Issue #911: the room is already reserved by the minute's creator; the
                                      meeting takes that reservation over only when ticked. -->
                                 <field name="absorbable_reservation_ids" invisible="1"/>

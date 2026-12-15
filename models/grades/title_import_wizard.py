@@ -192,7 +192,8 @@ class EmsTitleImportWizard(models.TransientModel):
             return dict(vals, outcome='not_found')
         vals.update(student_id=student.id, name=student.name)
         record = self.env['ems.student.year_record'].search(
-            [('student_id', '=', student.id), ('course_id', '=', self.course_id.id)], limit=1)
+            [('student_id', '=', student.id), ('course_id', '=', self.course_id.id),
+             ('is_document_only', '=', False)], limit=1)
         if not record:
             return dict(vals, outcome='no_record')
         vals['record_id'] = record.id
@@ -303,47 +304,17 @@ class EmsTitleImportWizardLine(models.TransientModel):
 
 class EmsTitleRegisterWizard(models.TransientModel):
     _name = 'ems.title_register_wizard'
-    _description = 'Register a title obtained by one student'
+    _description = 'Register the title obtained in a course of the academic history'
 
-    student_id = fields.Many2one(string="Student", comodel_name='res.partner', required=True,
-                                 readonly=True)
-    # Picked by course, which is what the operator knows; the record follows from it.
-    available_course_ids = fields.Many2many(string="Available courses", comodel_name='ems.course',
-                                            compute='_compute_available_course_ids')
-    course_id = fields.Many2one(string="Course", comodel_name='ems.course', required=True,
-                                domain="[('id', 'in', available_course_ids)]")
+    # Opened from the record of the course (issue #983), never from the student: it tells what the
+    # title does to the student before applying it, which ticking the record's box would not. Not
+    # required on the model: wizards left from when it was opened from the student have none.
     record_id = fields.Many2one(string="Academic record", comodel_name='ems.student.year_record',
-                                compute='_compute_record_id')
+                                readonly=True, ondelete='cascade')
+    student_id = fields.Many2one(related='record_id.student_id')
+    course_id = fields.Many2one(related='record_id.course_id')
     effect = fields.Selection(string="Effect on the student", selection=TITLE_EFFECTS,
                               compute='_compute_effect')
-
-    def _pending_records(self, student):
-        """The student's closed records without a title."""
-        return self.env['ems.student.year_record'].search([
-            ('student_id', '=', student.id), ('title_obtained', '=', False),
-            ('is_provisional', '=', False)])
-
-    @api.model
-    def default_get(self, fields_list):
-        res = super().default_get(fields_list)
-        records = self._pending_records(self.env['res.partner'].browse(res.get('student_id')))
-        if not records:
-            raise UserError(_("This student has no course in the academic history without a "
-                              "title registered."))
-        # The latest course: the one a title usually arrives for.
-        res['course_id'] = max(records.course_id, key=lambda course: course.start).id
-        return res
-
-    @api.depends('student_id')
-    def _compute_available_course_ids(self):
-        for wizard in self:
-            wizard.available_course_ids = self._pending_records(wizard.student_id).course_id
-
-    @api.depends('student_id', 'course_id')
-    def _compute_record_id(self):
-        for wizard in self:
-            wizard.record_id = self._pending_records(wizard.student_id).filtered(
-                lambda record: record.course_id == wizard.course_id)[:1]
 
     @api.depends('record_id')
     def _compute_effect(self):
@@ -351,6 +322,12 @@ class EmsTitleRegisterWizard(models.TransientModel):
             wizard.effect = wizard.record_id._ems_title_effect() if wizard.record_id else False
 
     def action_apply(self):
+        """A closed record without a title (a record without modules, issue #983, is for
+        consultation only: its title is ticked on it and has no effect)."""
         self.ensure_one()
-        registered, summary = _register_titles(self.record_id)
+        record = self.record_id
+        if not record or record.title_obtained or record.is_provisional or record.is_document_only:
+            raise UserError(_("The title of this course cannot be registered: it is already "
+                              "registered, the course is still running or the record has no modules."))
+        registered, summary = _register_titles(record)
         return _title_notification(summary, len(registered))

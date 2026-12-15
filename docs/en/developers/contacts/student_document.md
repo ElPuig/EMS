@@ -2,7 +2,7 @@
 
 ## Overview
 
-`ems.student.document` is the reviewable-submission model behind the "Document management" workflow: a student or family uploads (or the secretary/admin registers, already approved) a document — an ID card, a medical card, an IBAN, proof of a benefit/exemption — which then goes through a pending → approved/rejected/cancelled review cycle. Approving certain document types has real side effects elsewhere in the app: an approved IBAN updates the student's bank account (`res.partner.bank`), an approved benefit document creates/refreshes an [`ems.student.benefit`](contact.md#emsstudentbenefit) line.
+`ems.student.document` is the reviewable-submission model behind the "Document management" workflow: a student or family uploads (or the secretary/admin registers, already approved) a document — an ID card, a medical card, an IBAN, proof of a benefit/exemption — which then goes through a pending → approved/rejected/cancelled review cycle. Approving certain document types has real side effects elsewhere in the app: an approved IBAN updates the student's bank account (`res.partner.bank`), an approved benefit document creates/refreshes an [`ems.student.benefit`](contact.md#emsstudentbenefit) line, and an approved identity document copies its number to the student's profile.
 
 **Module file:** `models/contacts/student_document.py` (`EmsStudentDocument`)
 
@@ -25,7 +25,7 @@ stateDiagram-v2
 
 A family that can't upload a document from the portal sometimes emails it instead. The secretary's office (or the academic administration) adds it from the **Documentation** section of the student form (or with **New** on the Student Documents list). Every other creation path runs under `sudo()`: the portal routes in `controllers/portal_enrollment.py` and `_gw_deliver_credentials()`. So `create()` treats a pending document created **without** `env.su` as a staff upload; only those two roles have create rights (`ir.model.access.csv`). It is approved on the spot through `_approve(notify=False)`, which is `action_approve()`'s body: the same side effects (dedup of the previous approved document of that type, `_apply_bank_account()`, `_apply_benefit()`), but the approval is logged as an internal note (`mail.mt_note`), not a comment. No "submitted for review" note is posted, no review task is scheduled and the family gets no email: they already know, since they sent the document. `review_uid` is whoever registered it.
 
-In the form, the student, type, file, IBAN and benefit fields are editable only before the first save (`readonly="id"`); the student is fixed too when the form is opened from the student's own Documentation list (`default_partner_id` in the context). The file is required for every type but IBAN, the IBAN for an IBAN document and the benefit type for a benefit document.
+In the form, the student, type, file, IBAN and benefit fields are editable only before the first save (`readonly="id"`); the student is fixed too when the form is opened from the student's own Documentation list (`default_partner_id` in the context). The file is required for every type but IBAN, the IBAN for an IBAN document and the benefit type for a benefit document. The document number (`doc_number`, identity documents only, see below) is required and editable while the document is pending, so the reviewer can correct it against the scan, and read only afterwards.
 
 Every transition drops any pending review `activity_ids` first (approve/reject/cancel all clear them; reset schedules a fresh one) and posts a chatter message. Creation and reset post an **internal note** (`mail.mt_note` — does not email followers, since the reviewer is already notified via their activity, see below); approve/reject post a **comment** (`mail.mt_comment` — does email the student, the only follower, see `create()` below).
 
@@ -65,15 +65,28 @@ Only one bank account stays `active` per student at a time — approving a new I
 
 Removes any existing `ems.student.benefit` of the **same** `benefit_type` for this student (not all benefits — a student can hold several different benefit types at once, see [`contact.md`](contact.md#emsstudentbenefit)), computes `renewal_date` by replaying `ems.student.benefit`'s own `_onchange_benefit_type` on a virtual (`.new()`) record rather than duplicating that date logic here, then creates the new benefit line carrying over the uploaded file as its supporting document.
 
+### `_apply_identity_number()` — `doc_type` in `dni`, `passport`, `medical` (issue #338)
+
+Copies `doc_number` to the student's profile field for that type (`IDENTITY_PROFILE_FIELDS` in `models/contacts/student_document.py`: `document_id`, `passport_id`, `medical_id`), overwriting the number on file: the reviewer has just checked it against the scan. A DNI/NIE is stored without spaces or hyphens and in upper case (`res.partner._ems_document_key()`, the same normalization the contact data request uses). A document with no number (submitted before the number was asked for) leaves the profile alone.
+
+`_check_doc_number` (`@api.constrains('doc_type', 'doc_number')`) refuses a DNI/NIE whose check letter doesn't match, through `_ems_doc_number_error()`, which reuses the contact data request's `_ems_valid_dni_nie()`. Passports and health cards (TIS) have no fixed format and are not checked. The portal route calls the same `_ems_doc_number_error()` before creating the document, so the family gets a message on the page instead of an error.
+
+The number is not required at model level: the portal route and the form's `required` attribute ask for it, and documents created before #338 have none.
+
 ### `action_approve()`'s own document-level dedup
 
 Independently of the two side effects above, approving a document also deletes any **other already-approved** `ems.student.document` of the same `doc_type` (+ `benefit_type` too, for benefit documents) for this student — e.g. approving a new DNI scan removes the previously-approved one, so the review queue/history doesn't accumulate stale approved duplicates.
 
 ---
 
-## `_compute_doc_file_link`
+## `_compute_doc_file_info`: download link and preview
 
-A non-stored `Html` field building a download link (`/web/content/<attachment_id>?download=false`) from the `doc_file` attachment, used in the read-only embed on the student's own form (list columns can't render a `Binary` field as a clickable link directly). Looks up the `ir.attachment` by `(res_model, res_field, res_id)` rather than reading `doc_file`'s own implicit attachment id, since the field itself only exposes the base64 content, not the attachment record.
+One non-stored compute for two fields, both built from the `doc_file` attachment, found with a single `ir.attachment` search for the whole recordset (by `res_model`, `res_field`, `res_id`, since the field itself only exposes the base64 content, not the attachment record). It never reads `doc_file` itself: whether there is a file comes from the attachment and `doc_file_name`, since reading the field loads the file's content (measured on 1,877 documents, cold: 3.5 s before, 59 ms after):
+
+- `doc_file_link` (`Html`): a download link (`/web/content/<attachment_id>?download=false`), used in the read-only embed on the student's own form (list columns can't render a `Binary` field as a clickable link directly).
+- `doc_preview_type` (`Selection`: `pdf`, `image` or empty), from the attachment's `mimetype` (Odoo guesses it from the content, not the file name). The review form uses it to show the file in place, so the reviewer checks the scan, and its number, without downloading it (issue #338): `doc_file` appears twice more in the form, read only, once with Odoo's `pdf_viewer` widget (pdf.js) and once with `image`, each shown only for its type. Any other file has no preview and keeps the download link. The PDF viewer is made taller than Odoo's default 450 px (`static/src/scss/backend/student_document.scss`), so a whole page reads at once.
+
+**Odoo way:** both widgets are standard Odoo field widgets. Mail's attachment preview (`o_attachment_preview`, the side panel of vendor bills) was ruled out: it shows the record's main chatter attachment, while `doc_file` is a field attachment (`res_field` set), invisible to the chatter, and it only appears on very wide screens.
 
 ---
 
@@ -169,11 +182,13 @@ The review list's Approve/Reject buttons are icon-only (label as tooltip): with 
 
 `portal_documentation()` passes the type, status and benefit-category labels to the template as dicts built from `fields_get()` (`doc_type_labels`, `doc_status_labels`, `benefit_category_labels`, next to the existing `benefit_types`). `fields_get()` returns selection labels translated into the visitor's language; reading `record._fields[...].selection` directly in QWeb returns the English source instead, which is how the page used to show "Pending review"/"Passport" to a Catalan family. The upload modals take their titles from `doc_type_labels` too. Covered by `TestPortalActions.test_documentation_page_translates_selection_labels`.
 
+The upload modal of an identity document (DNI/NIE, passport, TIS) asks for its number, required and prefilled with the one on the student's profile (`identity_numbers`, built from `IDENTITY_PROFILE_FIELDS`). `portal_documentation_submit()` redirects with `error=missing_number` when it is empty and `error=invalid_dni` when a DNI/NIE fails `_ems_doc_number_error()`, without creating anything. The submission history shows the number in its Notes column.
+
 ## Views
 
 | View | File | Notes |
 |------|------|-------|
-| List/Form/Search | `views/community/contact/student_document.xml` | `view_student_document_list/_form/_search` — the **only** place Approve/Reject/Cancel/Reset are reachable: the list's ✓/✗ icons and the form's **Actions** dropdown (see [actions_dropdown.md](../shared/actions_dropdown.md)), all hidden on an unsaved document |
+| List/Form/Search | `views/community/contact/student_document.xml` | `view_student_document_list/_form/_search` (the list has an optional *Document number* column; the form shows a PDF or image file in a *Document preview* section) — the **only** place Approve/Reject/Cancel/Reset are reachable: the list's ✓/✗ icons and the form's **Actions** dropdown (see [actions_dropdown.md](../shared/actions_dropdown.md)), all hidden on an unsaved document |
 | Action | same file | `action_student_document`, `context: {'search_default_pending': 1}` |
 | Menu | `views/academic_management/enrollment_configuration/menu.xml` | `menu_student_documents`, under *Academic Management* (not under the Educational Community / Students menu tree — easy to miss when looking for it there) |
 | Embed | `views/community/contact/form.xml`, "Documentation" section of the Secretary tab | `document_ids` one2many, `delete="0"`, no review buttons. "Add a line" opens the document form in a dialog for the secretary's office and the academic administration; for everyone else the field is read only (`readonly="not can_add_documents"`, `res.partner.can_add_documents` = create access on `ems.student.document`), since Odoo doesn't drop an embedded list's "Add a line" by access rights |

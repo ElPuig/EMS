@@ -8,6 +8,7 @@
         <record model="mail.template" id="mail_strike_notification_family">
             <field name="name">Strike notification: family</field>
             <field name="model_id" ref="ems.model_ems_strike"/>
+            <field name="email_layout_xmlid">ems.mail_layout_coexistence</field>
             <field name="subject">Strike notification: {{object.student_id.display_name}}</field>
             <field name="auto_delete" eval="True"/>
             <field name="email_from">ems@elpuig.xeill.net</field>
@@ -49,6 +50,7 @@
         <record model="mail.template" id="mail_strike_notification_student">
             <field name="name">Strike notification: student</field>
             <field name="model_id" ref="ems.model_ems_strike"/>
+            <field name="email_layout_xmlid">ems.mail_layout_coexistence</field>
             <field name="subject">Strike notification: {{object.student_id.display_name}}</field>
             <field name="auto_delete" eval="True"/>
             <field name="email_from">ems@elpuig.xeill.net</field>
@@ -89,6 +91,7 @@
         <record model="mail.template" id="mail_strike_notification_tutor">
             <field name="name">Strike notification: tutor</field>
             <field name="model_id" ref="ems.model_ems_strike"/>
+            <field name="email_layout_xmlid">ems.mail_layout_coexistence</field>
             <field name="subject">Strike notification: {{object.student_id.display_name}}</field>
             <field name="auto_delete" eval="True"/>
             <field name="email_from">ems@elpuig.xeill.net</field>

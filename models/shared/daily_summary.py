@@ -8,6 +8,7 @@ import pytz
 
 from odoo import SUPERUSER_ID, _, api, fields, models, tools
 from odoo.exceptions import ValidationError
+from odoo.addons.ems.models.shared.mail_thread import STAFF_MAIL_LAYOUT
 
 _logger = logging.getLogger(__name__)
 
@@ -331,7 +332,7 @@ class EmsDailySummaryUsers(models.Model):
             message = partner.message_notify(
                 partner_ids=partner.ids, author_id=self.env.ref('base.partner_root').id,
                 subject=content['subject'], body=content['body'], record_name=content['subject'],
-                email_layout_xmlid='mail.mail_notification_light')
+                email_layout_xmlid=STAFF_MAIL_LAYOUT)
             content['statuses'].write({'tutor_notified': True})
             content['statuses'].attendance_issue_student_id.attendance_issue_tutor_id.write({'summary_message_id': message.id})
             content['notices'].write({'sent_date': fields.Datetime.now()})

@@ -45,6 +45,10 @@ The view shows **one student at a time** (photo and name at the top) with **all 
 
 If the window is small, the whole view scrolls down.
 
+If a student takes a subject in a **reinforcement group**, it appears among their subjects from the board on, with its grades: the tutor reviews and adjusts them like the rest. While the evaluation is open, the reinforcement teachers grade it in the reinforcement group's own evaluation.
+
+![A student with a subject taken in a reinforcement group](../../assets/tutors/JuntaAvaluacio-tutors-08.png)
+
 ![View of one student with all their subjects](../../assets/tutors/JuntaAvaluacio-tutors-02.png)
 
 In the image:
@@ -86,7 +90,7 @@ The grid works like a spreadsheet, the same as the teachers' view:
 
 In the image, **(1)** shows a cell selected for editing.
 
-> **Who can edit during the board:** when the round is in the **Board** state and its session has been started (see the board's steps below), **only the tutor** can modify the grades (so can their chiefs if the tutor is away, see [If the tutor is away](#if-the-tutor-is-away), and the administration); teachers can only view. This is the moment to review and close each student's grades subject by subject. You can edit the grades of the students you tutor in every subject shown, also those taught in another group.
+> **Who can edit during the board:** when the round is in the **Board** state and its session has been started (see the board's steps below), **only the tutor** can modify the grades (so can their chiefs if the tutor is away, see [If the tutor is away](#if-the-tutor-is-away), and the administration); teachers can only view. The Head and Deputy Head of Studies can correct grades at any time before they are published. This is the moment to review and close each student's grades subject by subject. You can edit the grades of the students you tutor in every subject shown, also those taught in another group.
 
 At the end of the board, **Finish the session** (see [The steps of the board](#the-steps-of-the-board)) moves the evaluation to **Ready to publish**: from then on you can no longer change grades, comments or the comment for the family. Ask the Head of Studies for any correction.
 

@@ -108,8 +108,8 @@ sequenceDiagram
     participant P as Student form
     participant W as Import wizard
     participant R as Previous curriculum record
-    S->>P: Actions > Add a previous curriculum record
-    P->>W: open (default_student_id)
+    S->>P: Actions > Add a previous record, kind "Previous curriculum", Continue
+    P->>W: open (default_student_id), through ems.external_record_wizard (issue #983)
     S->>W: upload the Historial acadèmic or Certificat de qualificacions PDF
     W->>W: read it: header + review grid (modules and units)
     W->>W: propose Title obtained if every module listed is passed (not on a certificate)
@@ -157,7 +157,7 @@ sequenceDiagram
 | Create | Only the import wizard (form views have `create="0"`). |
 | Read | Student form, convalidation request, Previous curricula list. |
 | Write | Secretariat and administration correct a grade, the title or the notes on the form. |
-| Delete | Academic administration only. |
+| Delete | A record imported by mistake: secretariat, academic administration, Head of Studies / Director through the form's **Actions → Delete**, after a confirmation that says what is deleted (`ems.history_record_delete_wizard`, issue #984; see [`year_record.md`](year_record.md#deleting-a-record-added-by-mistake-issue-984)). Natively, academic administration only. |
 
 ## Access control
 

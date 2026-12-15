@@ -63,7 +63,6 @@ class TestMinuteBoardSession(TransactionCase):
         for label, write in writes.items():
             with self.subTest(label), self.assertRaisesRegex(UserError, 'has not been started'):
                 write()
-        tutor_minute.write({'start_datetime': '2030-01-01 10:00:00'})
         self.assertFalse(minute.with_user(self.env.ref('base.user_admin')).board_content_locked)
 
         tutor_minute.action_board_start_session()

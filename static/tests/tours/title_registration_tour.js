@@ -58,14 +58,18 @@ registry.category("web_tour.tours").add("ems_title_import", {
     ],
 });
 
-// The secretariat registers a title from the student's own form.
+// The secretariat registers a title from the record of the course (issue #983).
 registry.category("web_tour.tours").add("ems_title_register", {
     test: true,
     steps: () => [
+        {
+            trigger: ".o_form_view .o_field_widget[name='title_obtained'] input:disabled",
+            content: "The title cannot be ticked by hand on a record with modules",
+        },
         ...clickAction("action_title_register_wizard", "Register title from the Actions dropdown"),
         {
-            trigger: ".o_dialog .o_field_widget[name='course_id'] input",
-            content: "The latest course without a title comes preselected",
+            trigger: ".o_dialog .o_field_widget[name='course_id']:contains('2086-2087')",
+            content: "The course of the record",
         },
         {
             trigger: ".o_dialog .alert-warning",

@@ -468,9 +468,31 @@
                              contain; then, only if they can prove fewer opportunities, the evidence; and anything
                              else at the end. Staff: their form above, then the documents. -->
                         <h5 class="mb-2">Documents</h5>
-                        <t t-foreach="documents.filtered(lambda document: document.requirement != 'fewer_opportunities')" t-as="document">
+                        <t t-foreach="documents.filtered(lambda document: document.requirement != 'fewer_opportunities' and (call.audience != 'student' or document.requirement != 'language_declared'))" t-as="document">
                             <t t-if="document.requirement != 'minor' or is_minor" t-call="ems.portal_erasmus_document_card"/>
                         </t>
+
+                        <!-- Issue #982: the level scores criterion C once the certificate, asked for only then, is valid. -->
+                        <fieldset t-if="call.audience == 'student'" t-att-disabled="None if editable else 'disabled'"
+                                  class="card shadow-sm mt-4 mb-4 o_ems_erasmus_language">
+                            <div class="card-body">
+                                <h5 class="mb-2">Official language certificate</h5>
+                                <label class="form-label" for="declared_language_level">Level of your highest official foreign-language certificate</label>
+                                <select class="form-select" name="declared_language_level" id="declared_language_level">
+                                    <t t-foreach="language_labels.items()" t-as="level">
+                                        <option t-att-value="level[0]" t-att-selected="application.declared_language_level == level[0] or None"
+                                                t-esc="level[1]"/>
+                                    </t>
+                                </select>
+                                <div class="form-text">B1 2.5 points, B2 5, C1 7.5, C2 10 (criterion C of the call). If you choose a level, attach the certificate: it only counts once the Erasmus team validates it.</div>
+                                <!-- Shown once a level is chosen (frontend/portal_custom.scss), without a reload. -->
+                                <div class="o_ems_erasmus_language_documents mt-3">
+                                    <t t-foreach="documents.filtered(lambda document: document.requirement == 'language_declared')" t-as="document">
+                                        <t t-call="ems.portal_erasmus_document_card"/>
+                                    </t>
+                                </div>
+                            </div>
+                        </fieldset>
 
                         <fieldset t-if="call.audience == 'student'" t-att-disabled="None if editable else 'disabled'"
                                   class="card shadow-sm mt-4 mb-4 o_ems_erasmus_fewer">
@@ -539,6 +561,7 @@
                     <strong t-esc="document.name"/>
                     <span t-if="required" class="badge text-bg-warning">Required</span>
                     <span t-elif="document.requirement == 'fewer_opportunities'" class="badge text-bg-warning">Required if you tick the box</span>
+                    <span t-elif="document.requirement == 'language_declared'" class="badge text-bg-warning">Required if you choose a level</span>
                     <span t-else="" class="badge text-bg-light">Optional</span>
                 </div>
                 <p t-if="document.description" class="small text-muted mb-1" style="white-space: pre-line;" t-esc="document.description"/>

@@ -50,7 +50,7 @@ Open the student's record for that course and click **Grade review**. The full s
 
 ## Adding a previous record
 
-A course from before EMS, taken at another centre or at this one, is added to the history from the student's form, in the **Actions → Add a previous record** dropdown, from the Esfera academic record (PDF) or, with any other certificate, module by module. The full step by step is in the [secretariat manual](../secretary/academic-history.md#adding-a-previous-record). These records carry the **Previous record** ribbon, and the **Previous records** filter sets them apart in queries.
+A course from before EMS, taken at another centre or at this one, is added to the history from the student's form, in the **Actions → Add a previous record** dropdown, from the Esfera academic record (PDF) or, with any other certificate, module by module. The same entry adds studies of any level and year without modules, kept with the document that gives them legal validity (e.g. foreign studies homologated to ESO), and a cycle of a previous curriculum. The full step by step is in the [secretariat manual](../secretary/academic-history.md#adding-a-previous-record). These records carry the **Previous record** ribbon, and the **Previous records** filter sets them apart in queries. A previous record or a previous curriculum record added by mistake is deleted from its **Actions → Delete**, after a confirmation (see the [secretariat manual](../secretary/academic-history.md#deleting-a-record-added-by-mistake)).
 
 ---
 

@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { clickActionButton } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Preparation tour for the academic-history manual screenshots (tests/
 // test_docs_screenshots_academic_history.py). It only brings the screen to the state being
@@ -9,11 +10,7 @@ import { registry } from "@web/core/registry";
 registry.category("web_tour.tours").add("ems_doc_shot_grade_review", {
     test: true,
     steps: () => [
-        {
-            trigger: ".o_form_view button.o_ems_grade_review",
-            content: "Open the grade review wizard",
-            run: "click",
-        },
+        ...clickActionButton("button.o_ems_grade_review", "Open the grade review wizard"),
         { trigger: ".modal .o_form_view", content: "The wizard dialog opened" },
         {
             trigger: ".modal div[name='subject_record_id'] input",

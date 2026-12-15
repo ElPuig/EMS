@@ -98,6 +98,17 @@ registry.category("web_tour.tours").add("ems_erasmus_scoring", {
             run: "edit 7.5",
         },
         {
+            // Issue #982: what EMS records say, worked out at closing, next to the team's correction.
+            trigger: ".o_form_view .o_field_widget[name='first_mobility_ems'] span:not(:empty)",
+            content: "First mobility worked out from EMS records",
+            run() {
+                const correction = document.querySelector(".o_form_view .o_field_widget[name='first_mobility'] select");
+                if (correction.value !== "false") {
+                    throw new Error(`The team's correction is already set: ${correction.value}`);
+                }
+            },
+        },
+        {
             // Selection values are JSON-encoded in the <select>, hence the quotes.
             trigger: ".o_form_view .o_field_widget[name='language_level'] select",
             content: "B2 certificate",

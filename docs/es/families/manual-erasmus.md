@@ -27,9 +27,13 @@ Haz clic en **Solicitar** y rellena el formulario:
 1. Los **documentos**, primero. Cada uno explica qué debe contener. Los marcados como **Obligatorio** no pueden faltar:
     - **Currículum Europass en inglés**, hecho con el editor de Europass (el enlace está en el formulario), con foto: qué estudias, qué estás aprendiendo en el ciclo, tus puntos fuertes y un breve «About me». Es el currículum que enviaremos a la empresa de tus prácticas: breve y claro. **Solo en PDF.**
     - **Vídeo de presentación en inglés** (un minuto aproximadamente): guárdalo en Google Drive con la cuenta del centro, haz clic en **Compartir** y, en **Acceso general**, elige **Institut Puig Castellar** con el rol **Lector**. Copia el enlace y pégalo en el formulario.
-    - Tus certificados oficiales de idiomas, si tienes. Si eres menor de edad, para solicitar no hace falta ninguna autorización: tu familia firmará más adelante la carta de compromiso, si obtienes plaza.
-2. **Menos oportunidades**: el formulario resume qué situaciones cuentan (el anexo 2 de la convocatoria dice qué documentos acreditan cada una). Si puedes acreditar alguna, marca la casilla: justo debajo aparece el campo para subir la documentación, que pasa a ser obligatoria. Solo la ve el equipo Erasmus.
-3. **Cualquier otra cosa** que quieras que sepa el equipo Erasmus, al final.
+    - Si eres menor de edad, para solicitar no hace falta ninguna autorización: tu familia firmará más adelante la carta de compromiso, si obtienes plaza.
+2. **Certificado oficial de idiomas**: elige el nivel de tu certificado oficial de lengua extranjera más alto (*Ninguno* si no tienes). Da puntos: B1 2,5; B2 5; C1 7,5; C2 10 (criterio C de la convocatoria). Si eliges un nivel, justo debajo aparece el campo para subir el certificado, que pasa a ser obligatorio. Solo cuenta cuando el equipo Erasmus lo valida.
+
+    ![El nivel de idioma y, una vez elegido, su certificado](../../assets/families/portal-certificat-idiomes.png)
+
+3. **Menos oportunidades**: el formulario resume qué situaciones cuentan (el anexo 2 de la convocatoria dice qué documentos acreditan cada una). Si puedes acreditar alguna, marca la casilla: justo debajo aparece el campo para subir la documentación, que pasa a ser obligatoria. Solo la ve el equipo Erasmus.
+4. **Cualquier otra cosa** que quieras que sepa el equipo Erasmus, al final.
 
 El uso de tu imagen en la difusión del proyecto sigue tu autorización de derechos de imagen de este curso: el formulario te lo muestra y no se te vuelve a preguntar.
 
@@ -45,7 +49,9 @@ Hasta la fecha de cierre todavía puedes modificarla: el formulario muestra cuá
 
 ## 4. Si te piden subsanaciones
 
-Si falta un documento o hay que corregirlo, recibirás un correo con la lista y el plazo. Abre tu solicitud en el portal: el recuadro de arriba te lo indica, con el plazo, y los documentos que hay que corregir aparecen marcados en rojo. Adjunta los archivos nuevos y haz clic en **Enviar la subsanación**. Si no la subsanas a tiempo, la solicitud quedará excluida.
+Mientras las solicitudes están abiertas, el equipo Erasmus te puede enviar un correo con los documentos que tienes que cambiar y sus comentarios: también aparecen marcados en rojo en tu solicitud. Cámbialos en el portal antes de que se cierre la convocatoria (adjunta el archivo nuevo y vuelve a enviar la solicitud).
+
+Una vez cerrada la convocatoria, si falta un documento o hay que corregirlo, recibirás un correo con la lista y el plazo. Abre tu solicitud en el portal: el recuadro de arriba te lo indica, con el plazo, y los documentos que hay que corregir aparecen marcados en rojo. Adjunta los archivos nuevos y haz clic en **Enviar la subsanación**. Si no la subsanas a tiempo, la solicitud quedará excluida.
 
 ## 5. La entrevista
 

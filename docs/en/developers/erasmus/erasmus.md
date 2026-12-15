@@ -36,7 +36,7 @@ erDiagram
 
 | Model | Purpose |
 |---|---|
-| `ems.erasmus.call` | One call: who applies (`audience`: students or staff), course, dates (`date_open`, `date_close`, optional `subsanation_deadline`), the published call PDF, the text shown on the portal, state. |
+| `ems.erasmus.call` | One call: who applies (`audience`: students or staff), course, dates (`date_open`, `date_close`, `subsanation_deadline` set when the corrections are asked for, `subsanation_days`), the published call PDF, the text shown on the portal, state. |
 | `ems.erasmus.call.modality` | A selection list with its own places (GM, GS): places, the **levels** whose students compete in it, and the project kind (KA121-VET / KA131-HED), computed from the levels (issue #767: CFGS and EFPS on KA131-HED, any other level on KA121-VET; stored). Students' calls only (issue #772). The real destinations are `ems.erasmus.destination` lines. |
 | `ems.erasmus.call.project` | Issue #772: a staff call's places paid by one project (`project_id`, `places`, unique per call; `assigned_count`: the call's non-cancelled mobilities on it, one `_read_group`). Field `project_place_ids` of the call, `groups` Erasmus team and admin, ACL for those two only: the rest read the total through `_ems_places()` (sudo). Not copied with the call (each year has its projects). |
 | `ems.erasmus.call.document` | A document the call asks for: required, optional or required for minors; confidential (only the Erasmus team sees it). |
@@ -76,18 +76,25 @@ when none does: the students may still be choosing their destination, so it does
 
 ### Deadlines from the closing date (issue #767)
 
-The four deadlines after closing are filled in by EMS from `date_close` (`_ems_deadlines()`, the
+Three deadlines after closing are filled in by EMS from `date_close` (`_ems_deadlines()`, the
 same for students' and staff calls): that many days after the closing day (`DEADLINE_DAYS`:
-corrections 7, interview/evaluation 14, claims 19, acceptance 25), at 14:00 in the centre
-(`DEADLINE_HOUR`), moved to the next school day when that day is a weekend, a public holiday or a
-school break (`resource.calendar.leaves._ems_nth_school_days()`, shared with the ex officio
-withdrawal circuit, which reads the holidays once for the four deadlines). `create()` fills the ones not given; `write()` and the onchange of
-`date_close` move the ones still empty or equal to what the old closing date gave
-(`_ems_following_deadlines()`), so a deadline changed by hand stays. A new, unsaved call has no
-earlier closing date to compare with: in the form, all four follow every closing date set.
+interview/evaluation 14, claims 19, acceptance 25), at 14:00 in the centre (`DEADLINE_HOUR`,
+`_ems_at_deadline_hour()`), moved to the next school day when that day is a weekend, a public
+holiday or a school break (`resource.calendar.leaves._ems_nth_school_days()`, shared with the ex
+officio withdrawal circuit, which reads the holidays once for the three deadlines). `create()` fills
+the ones not given; `write()` and the onchange of `date_close` move the ones still empty or equal to
+what the old closing date gave (`_ems_following_deadlines()`), so a deadline changed by hand stays.
+A new, unsaved call has no earlier closing date to compare with: in the form, all three follow every
+closing date set.
+
+The corrections deadline is not one of them (issue #979): it is set when the corrections are asked
+for (see *Corrections* below), so it stays empty until then (the form says "Set when asking for the
+corrections") and closing or moving the closing date never touches it. Setting it moves none of
+the later deadlines.
 
 `date_order_warning` (non-stored) lists the dates out of the process order (`PROCESS_DATES`:
-open, close, then the four deadlines), each against the first earlier step that comes after it.
+open, close, corrections, then the three deadlines), each against the first earlier step that comes
+after it: it is also what tells the team when a corrections deadline ends after the interview one.
 The form shows it as a warning above the settings; saving is not refused, since a deadline is
 sometimes moved on purpose (e.g. the claims one brought forward once every claim is answered).
 
@@ -159,23 +166,26 @@ stateDiagram-v2
   that count (`ems.erasmus.application.document._ems_current_files()`): every file, or only the
   newest of a call document with `single_file` (the default; unticked for the language
   certificates), and a link by its address (`ir.attachment._ems_erasmus_labels()`).
-- **Request corrections** needs at least one document marked *Needs changes* or a required
-  document missing, and a `subsanation_deadline` still to come (without one the email gave no date
-  and `_ems_subsanation_open()` never closed); it emails the list and the call's `subsanation_deadline`
-  (`email_template_erasmus_application_subsanation`). Those lines get `correction_requested`;
+- **Request corrections** (see *Corrections* below) needs a closed call without the admission list
+  and at least one document marked *Needs changes* or a required document missing; it emails the
+  list and the call's `subsanation_deadline` (`email_template_erasmus_application_subsanation`).
+  Those lines get `correction_requested`;
   until the deadline the applicant can upload to them only (not change the answers, nor other
   documents) and submit again, which clears the flags. Submitting a correction schedules a to-do
   for every member of the Erasmus team (`_ems_ask_review`, `call._ems_erasmus_team()`: the
   `ems.group_erasmus` internal users), so it shows in their daily pending-tasks digest; admitting,
   excluding or asking for corrections again marks it done.
 - **Admit** needs an applicant who still meets the call's requirements (`_ems_still_eligible()`,
-  below), every required document *Valid* and, in a students' call, no conduct block (below). A line is never *Valid* without a file (`_ems_has_files()`: one of the
+  below), every required document *Valid* (except the evidence of fewer opportunities once the team
+  has decided `fewer_opportunities_check`, Yes or No, issue #978: a grant still being processed;
+  the field is in `STAMPED_FIELDS`, so who and when is kept) and, in a students' call, no conduct block (below). A line is never *Valid* without a file (`_ems_has_files()`: one of the
   participant's, or of the team for a document the team provides), from the button or from the
   list's own field (`write()` in `document_review.py`). Admitting a staff application whose employee
   file has no DNI/NIE nor passport (`_ems_identity_document()`) still admits it, but warns the team
   (sticky notification and a chatter note): only the Secretary fills it in, and the resolution lists
   cannot be prepared without it. The list's **Admit** (`action_admit_bulk`, a server action bound
-  to the list only, since the form has the button) runs the same checks (`_ems_admit_blocker()`) on
+  to the list only, since the form has the button) runs the same checks (`_ems_admit_blocker()`, whose reason names each pending
+  document with its `file_state` label, plus how to let the fewer opportunities evidence through) on
   every selected application in *submitted*: it admits the ready ones and returns one notification
   with how many were admitted and each blocker of the rest, instead of failing on the first one;
   applications in any other state are only counted. Preparing a resolution with an incomplete score names, per person,
@@ -197,6 +207,45 @@ stateDiagram-v2
   Erasmus+ mailbox, `res.company.erasmus_contact_email` (Settings > Center Data > Erasmus+, the same
   for every call; it defaults to the centre's address, like `google_ws_domain`, so an upgrading
   installation gets it too), for the receipts and reminders sent with nobody of the team behind them.
+
+## Corrections (issue #979)
+
+Two phases, as art. 9 of the rules says:
+
+- **While the call is open** there are no formal corrections: a submitted application stays
+  editable (`_ems_portal_editable()`), the portal shows each line marked *Needs changes* in red with
+  its comment, and a new upload puts it back to *Pending review*. Marking a line sends nothing.
+  **Notify the changes** (`action_notify_changes`, in the form's Actions; `action_notify_changes_bulk`,
+  a server action bound to the list) sends one email per application
+  (`email_template_erasmus_document_needs_change`) with every line marked *Needs changes*
+  (`_ems_documents_to_change()`), its comment and the closing date. It needs an open call, a
+  submitted application and a comment on every one of those lines; otherwise the form refuses and
+  the list skips that application and says why (`_ems_notify_changes_blocker()`).
+- **After closing**, one request for everybody with one deadline. **Request corrections** is on the
+  call (`ems.erasmus.call.action_request_subsanation`, closed and no admission list published,
+  `has_admission_list`), on the list (`action_request_subsanation_bulk`) and on the form; the three
+  ask the applications in *submitted* with documents to correct (`_ems_subsanation_blocker()`, the
+  list skips the rest and says why). The deadline is the call's `_ems_subsanation_deadline()`: the
+  `subsanation_deadline` set, if still to come; otherwise `subsanation_days` school days from today
+  (3 by default, a field so that the rules can change it without a release; at least 1), at
+  `DEADLINE_HOUR`, written on the call (tracked). Nobody gets a deadline of their own, whatever the
+  button or the moment. While the call is open, the form hides the button (`can_request_subsanation`)
+  and the list explains it.
+
+The list actions share `_ems_split_ready()` (the applications with no blocker, and the reasons of
+the rest; the list's **Admit** too) and `_ems_bulk_notification()`.
+
+What keeps it from being overlooked:
+
+- `documents_to_correct` (stored, recomputed only when the application's own lines change):
+  how many lines `_ems_documents_to_correct()` gives in *submitted* or *corrections requested*;
+  the list's *To correct* column and the *With documents to correct* filter (in SQL).
+- `corrections_not_requested` (non-stored): after closing, a submitted application with lines
+  marked *Needs changes* without `correction_requested`; the form shows a warning on top.
+- `subsanation_expired` (non-stored): corrections requested and the deadline passed
+  (`not _ems_subsanation_open()`); the form shows a warning with **Fill in the reason**
+  (`action_fill_exclusion_reason`), which writes "Has not corrected [documents] within the
+  deadline." in the exclusion reason, still editable. Excluding stays by hand.
 
 ## Documents
 
@@ -261,8 +310,10 @@ review and the submit check treat it like a file; the dossier ZIP writes it as a
 `.url`). `help_url` is shown with the instructions (the Europass editor). The requirement
 `fewer_opportunities` makes a line required only when the applicant declares fewer opportunities
 (`is_required`); the portal renders those documents under the fewer opportunities box and hides
-them with CSS until it is ticked (`:has()`, no script). The portal form puts the documents first,
-then fewer opportunities, then the notes; there is no availability question (the dates are in the
+them with CSS until it is ticked (`:has()`, no script). `language_declared` works the same way with
+the declared language level (issue #982): its documents go under the level's drop-down, hidden while
+*None* is chosen. The portal form puts the documents first, then the language level, then fewer
+opportunities, then the notes; there is no availability question (the dates are in the
 rules).
 
 The Head of Studies and the Director read the applications; they write nothing on them.
@@ -511,22 +562,50 @@ Art. 12 of the call: up to 100 points, 50 to be eligible (`ems.erasmus.call.min_
 |---|---|---|---|
 | A | Record average x 4 (max 40) | `grade_average`, `grade_line_ids` | **Computed by EMS at closing**, recomputable until the provisional resolution (below). Typed by hand only from the previous studies' certificate when EMS has no average (`grade_average_certificate`). |
 | B | Interview: general (max 20) + English (max 15) | `interview_general`, `interview_english` | Mean of the submitted interviews (below). |
-| C | Language certificate (B1 2.5, B2 5, C1 7.5, C2 10) | `language_level` | Erasmus team. |
-| D | Fewer opportunities (10 or 0) | `fewer_opportunities_check` | Erasmus team only (confidential). |
-| E | First mobility (5 or 0) | `first_mobility` | Erasmus team. |
+| C | Language certificate (B1 2.5, B2 5, C1 7.5, C2 10) | `declared_language_level`, `language_level` | **Worked out by EMS** from the declared level once the certificate is valid; the team corrects it. |
+| D | Fewer opportunities (10 or 0) | `fewer_opportunities`, `fewer_opportunities_check` | **Worked out by EMS** from the declaration and its evidence; the team corrects it (confidential). |
+| E | First mobility (5 or 0) | `first_mobility_ems`, `first_mobility` | **Worked out by EMS at closing** from the Erasmus+ history; the team corrects it. |
 | F | -3 per conduct warning, max -9 | `strike_ids`, `strike_count` | **Frozen at closing** (below). |
 
-`score_total` = A + B + C + D + E + F, with no floor at zero. Every manual criterion starts empty
-(*pending*) and stores who set it and when (`<field>_user_id`, `<field>_date`, stamped by
-`write()`). **A pending criterion is never zero:** `score_complete` stays false and the
-application is left out of the ranking.
+`score_total` = A + B + C + D + E + F, with no floor at zero. **A pending criterion is never zero:**
+`score_complete` stays false and the application is left out of the ranking.
+
+**C, D and E: EMS proposes, the team corrects the exception (issue #982).** `_ems_team_criteria()`
+returns, by the name of the team's field, what counts: the team's value when it is set (it always
+prevails, and `write()` stamps who set it and when, `<field>_user_id`, `<field>_date`), else what EMS
+works out, else `False` (pending). `_compute_scores`, `score_complete` and `_ems_score_missing` read
+it, never the fields directly.
+
+- **C** (`_ems_language_level`): the student declares in the portal the level of their highest
+  official certificate (`declared_language_level`, shared with the staff call, which offers B2 and up
+  only: `_ems_language_levels(audience)`, `STUDENT_ONLY_LEVELS`). *None* counts 0 at once; any other
+  level counts once the call document with the requirement `language_declared` is *valid*. That
+  requirement makes the certificate required as soon as a level other than *None* is declared
+  (`is_required`), so the application can't be submitted without it; the portal shows the document
+  under the level, hidden with CSS while *None* is chosen. A new students' call brings its
+  certificates with that requirement. A call whose certificate is still *optional* (those before
+  #982) never scores a declared level by itself.
+- **D** (`_ems_fewer_opportunities`): nothing declared is 0 and complete; declared, 10 once the
+  `fewer_opportunities` document is *valid*, pending until then (e.g. a certificate still being
+  processed: the team decides by hand).
+- **E** (`_ems_freeze_first_mobility`, called by `_ems_freeze_scoring_data`): art. 12 E. Any earlier
+  Erasmus+ mobility as a student (individual or group, planned or done) starting before the call's
+  closing date (company-local) means *no*; for a KA131-HED modality (GS) only KA131-HED ones count.
+  It reads `ems.erasmus.history` once for every applicant (`search_read` on their partners,
+  `flush_all()` first since it is a SQL view) and stores `first_mobility_ems`: a stored compute
+  could not depend on a SQL view, and the rule counts mobilities before the closing date anyway.
+  Mobilities before EMS are not in the history: the team corrects them by hand (decided not to add a
+  way to record old participations, 2026-12-11).
+
+On the form, the student's *Checked by the Erasmus team* block shows each declared or worked-out
+value with the team's **Correction** under it, as the staff block does.
 
 ### Frozen at closing
 
 *Close applications* (`ems.erasmus.call.action_close`) freezes, for every application that was
 submitted (states *submitted*, *corrections requested*, *admitted*, *excluded*), the data the
-score is based on (`_ems_freeze_scoring_data`, sets `scoring_frozen_date`). Later changes in
-warnings never change F.
+score is based on (`_ems_freeze_scoring_data`, sets `scoring_frozen_date`): A, E and F. Later
+changes in warnings never change F, nor later changes in the Erasmus+ history E.
 
 **Recomputing A (issue #945).** *Recompute the record average*
 (`ems.erasmus.call.action_recompute_grade_average`, Erasmus team, a closed students' call without a
@@ -1521,7 +1600,10 @@ flowchart LR
   closed. The modalities list shows the project only on a staff call.
 - **Ranking**: `ranking_result` (non-stored) gives the cut of the places; the menu's ranking is
   ordered by call, with its column. The application list counts `documents_to_review` (never on a
-  draft). The application's Documents tab shows each line's `file_state` as a badge (greyed out when
+  draft nor on one never submitted, `NOT_APPLIED`); the call's **Applications** opens it on the
+  `submitted_only` filter (`search_default_submitted_only`), the general menu does not. A line
+  marked *Needs changes* that has a file shows a second ✓ with `confirm=` (issue #978; the plain one,
+  only on a file pending review, issue #859). The application's Documents tab shows each line's `file_state` as a badge (greyed out when
   optional or not applicable), the files that count (`current_attachment_ids`), the `link_url` of a
   link and, optional, `attachment_ids` (*Every version*).
 - **Interviews**: `ems.erasmus.interview.schedule` (wizard, Actions of the call) gives the admitted
@@ -1547,8 +1629,9 @@ flowchart LR
   it was created again.
 - **Staff proposal**: the country is taken from the application's "city and country" text
   (`_ems_country_in`, in every installed language).
-- **Emails**: every Erasmus+ template uses `ems.mail_notification_erasmus`, Odoo's light layout
-  headed "Erasmus+" instead of "Your <model>" ("El vostre Sol·licitud Erasmus+").
+- **Emails**: every Erasmus+ template uses `ems.mail_layout_erasmus`, the Erasmus+ family of EMS's
+  card layout (see [EMS email layout](../shared/mail_layout.md)), headed "EMS / Erasmus+" instead of
+  Odoo's "Your <model>" ("El vostre Sol·licitud Erasmus+").
 - **Team**: the administrator is not in `group_erasmus`/`group_erasmus_coordinator` (they got every
   team to-do); they keep every right through `group_academic_admin`.
 

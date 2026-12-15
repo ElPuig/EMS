@@ -3,6 +3,8 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
+from ..grades.grade_subject import FROZEN_WEIGHT_STATES
+
 class EmsPlanning(models.Model):
     _name = "ems.planning"
     _inherit = ["mail.thread", "mail.activity.mixin", "ems.in_use_guard.mixin"]
@@ -98,11 +100,37 @@ class EmsPlanning(models.Model):
             # before post_init_hook backfills it (see check_course_id_required's own comment).
             planning.name = "%s (%s)" % (base, planning.course_id.name) if planning.course_id else base
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        plannings = super().create(vals_list)
+        plannings._ems_link_grade_sessions()
+        return plannings
+
     def write(self, vals):
+        # A planning moved to another study, subject or course leaves the sessions it served.
+        relink = bool({"study_id", "subject_id", "course_id"} & set(vals))
+        served = self.env["ems.grade_subject"].sudo().search([("planning_id", "in", self.ids)]) if relink else None
         result = super().write(vals)
+        if relink:
+            self._ems_link_grade_sessions(served)
         if {"internal_ponderation", "external_ponderation"} & set(vals):
             self._ems_refresh_grade_weights()
         return result
+
+    def _ems_link_grade_sessions(self, served=None):
+        """The evaluation sessions not yet published pick up these plannings (and drop the ones they no
+        longer match) with their weights: the session's own planning is computed from its group's study
+        and its subject only, so a planning made after the evaluation was created would otherwise never
+        reach it (issue #995). 'served': the sessions that used one of these plannings before it changed."""
+        Session = self.env["ems.grade_subject"].sudo()
+        sessions = Session.search([
+            ("state", "not in", FROZEN_WEIGHT_STATES),
+            ("subject_id", "in", self.subject_id.ids),
+            ("group_id.study_id", "in", self.study_id.ids),
+        ]) | (served or Session).filtered(lambda session: session.state not in FROZEN_WEIGHT_STATES)
+        if sessions:
+            self.env.add_to_compute(Session._fields["planning_id"], sessions)
+            sessions.modified(["planning_id"])
 
     def _ems_refresh_grade_weights(self):
         """The new weights reach the evaluations not yet published (issue #926). sudo: whoever

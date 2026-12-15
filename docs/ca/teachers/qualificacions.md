@@ -24,8 +24,9 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 12. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
 13. [Treballar amb un full de càlcul](#treballar-amb-un-full-de-càlcul)
 14. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
-15. [Estats de l'avaluació](#estats-de-lavaluació)
-16. [Com es calcula la nota](#com-es-calcula-la-nota)
+15. [Grups de reforç](#grups-de-reforc)
+16. [Estats de l'avaluació](#estats-de-lavaluació)
+17. [Com es calcula la nota](#com-es-calcula-la-nota)
 
 ---
 
@@ -59,7 +60,7 @@ Al costat de la pantalla (a sota, en una pantalla estreta) hi ha els **missatges
 En obrir la sessió es mostra una graella tipus full de càlcul:
 
 - **Files:** un alumne per fila, amb foto, nom i cognoms.
-- **Columnes de RA:** una columna per cada resultat d'aprenentatge del mòdul, amb el seu acrònim i el seu pes (per exemple, **RA1-60%**).
+- **Columnes de RA:** una columna per cada resultat d'aprenentatge del mòdul, amb el seu acrònim i el seu pes (per exemple, **RA1-60%**). El pes el dona la [programació](planning.md) del mòdul; una de creada o canviada més tard arriba també a les avaluacions encara no publicades. Tots els mòduls d'un perfil de PFI, també els de formació general, tenen els resultats d'aprenentatge del seu currículum oficial, de manera que la seva graella llista l'alumnat com la de qualsevol altre.
 - **Columna Empresa:** la nota de pràctiques en empresa (part externa), quan el mòdul en té.
 - **Columnes de nota del mòdul:** **Centre**, **Final** i **Comentaris** (vegeu [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)).
 
@@ -112,7 +113,7 @@ Els RA que en una avaluació anterior van quedar **suspesos** (nota inferior a 5
 - **Mòdul sencer:** selecciona les caselles de RA de l'alumne (arrossegant o amb Maj i les fletxes) i escriu **P**: s'omplen totes. Els RA aprovats amb nota definitiva no canvien.
 - No cal escriure cap comentari: l'alumne i la família veuen al portal i al PDF, per exemple, «Pèrdua del dret a l'avaluació contínua: RA2, RA3.», o «mòdul sencer».
 - Es manté a les avaluacions següents. A la 2a convocatòria la casella torna a estar buida i s'hi pot avaluar. Allà no es pot posar PDAC: qui no s'hi presenta es deixa en blanc.
-- A l'avaluació on la poses la pots corregir, també en acceptar una reclamació. Quan ja ve **arrossegada** de l'anterior, només la treu el cap d'estudis amb l'avaluació **A punt per publicar**.
+- A l'avaluació on la poses la pots corregir, també en acceptar una reclamació. Quan ja ve **arrossegada** de l'anterior, només la treu el cap d'estudis, mentre l'avaluació no s'hagi publicat.
 
 ![Graella amb la PDAC d'un alumne](../../assets/teachers/teachers-10-pdac.png)
 
@@ -254,6 +255,10 @@ Tot el professorat que imparteix la matèria al grup comparteix **la mateixa ses
 
 Si una altra persona canvia una nota, un comentari o un text mentre tu el tenies obert, EMS no el sobreescriu sense dir-ho: en les notes, una finestra mostra el seu valor i el teu i pots triar **Sobreescriu amb les meves** o **Cancel·la**; en l'anàlisi, no es desa res i veus el text de l'altra persona, amb el teu encara a la pantalla.
 
+## Grups de reforç
+
+Si fas una matèria en un **grup de reforç**, aquest grup té **la seva pròpia línia** al llistat d'avaluacions i hi poses les notes de la teva matèria mentre l'avaluació és oberta, com en qualsevol altre grup. Un grup de reforç no té junta pròpia: des de la junta, les notes dels seus alumnes apareixen amb les altres matèries a l'avaluació del seu **grup principal**, i en pren el relleu el seu tutor. L'avaluació d'un grup de reforç passa a l'estat següent juntament amb el seu grup principal.
+
 ---
 
 ## Estats de l'avaluació
@@ -262,8 +267,8 @@ Cada avaluació (un grup i una convocatòria) té un **estat** que determina qui
 
 | Estat | Qui pot editar |
 |-------|----------------|
-| **Oberta** | Només el professorat de la matèria introdueix i modifica notes. El tutor les consulta totes, però només edita les de les matèries que imparteix. |
-| **Junta d'avaluació** | Només el **tutor** (i l'administració) pot editar, el tutor a partir que inicia la sessió de la junta; el professorat veu la vista per alumnes, només de lectura. |
+| **Oberta** | El professorat de la matèria introdueix i modifica notes (el cap d'estudis també les pot corregir). El tutor les consulta totes, però només edita les de les matèries que imparteix. |
+| **Junta d'avaluació** | Editen el **tutor**, a partir que inicia la sessió de la junta, el cap d'estudis i l'administració; el professorat veu la vista per alumnes, només de lectura. |
 | **A punt per publicar** | Ni el professorat ni el tutor poden canviar res (notes, comentaris o anàlisi); només el cap d'estudis, la direcció i l'administració corregeixen notes. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot editar l'**administració**. |
 | **Finalitzada** | Només l'**administració**. |
@@ -283,7 +288,7 @@ L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió,
 - **Nota del centre:** mitjana ponderada dels RA **avaluats** segons els seus pesos, en escala del 0 al 10. Si falta algun RA per avaluar, es calcula només amb els avaluats i és **orientativa** (vegeu [Notes orientatives](#notes-orientatives)). Si algun RA avaluat està suspès (inferior a 5), la nota del centre queda **limitada a 4** (no es pot aprovar el mòdul amb un RA suspès o pendent).
 - **Nota de pràctiques en empresa:** s'informa manualment a la columna **Empresa**.
 - **Nota final:** combina la nota del centre i la d'empresa segons els percentatges de la [programació](planning.md). Per aprovar el mòdul cal **aprovar totes dues parts**; si una part està suspesa, la nota final queda limitada a 4.
-- **La nota del centre no es pot escriure a mà:** surt sempre dels RA. En un cas excepcional, només la pot sobreescriure el cap d'estudis (mentre l'avaluació està **A punt per publicar**) o l'administració.
+- **La nota del centre no es pot escriure a mà:** surt sempre dels RA. En un cas excepcional, només la pot sobreescriure el cap d'estudis (mentre l'avaluació no s'hagi publicat) o l'administració.
 
 ---
 

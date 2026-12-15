@@ -28,7 +28,12 @@ Las incidencias de tus alumnos son el apartado **Incidencias de asistencia de tu
 
 ## Qué aparece
 
-Cada vez que un docente registra en un pase de lista una incidencia de asistencia de uno de tus alumnos (una falta, un retraso, etc.), EMS la guarda para tu resumen. El apartado las lista **por día y por alumno**: materia, hora y estado, y las notas del docente si las hay. Una incidencia corregida después (por ejemplo, una falta que era un retraso) aparece tachada, con la corrección a continuación.
+Cada vez que un docente registra en un pase de lista una incidencia de asistencia de uno de tus alumnos (una falta, un retraso, etc.), EMS la guarda para tu resumen. El apartado las lista **por día y por alumno**: materia, hora, horas y estado, y las notas del docente si las hay. Una incidencia corregida después (por ejemplo, una falta que era un retraso) aparece tachada, con la corrección a continuación.
+
+- Las clases seguidas de una misma materia con el mismo estado salen en una sola línea, por ejemplo: *MP 0484: Bases de dades (DAM1A) | de 15:00 a 17:00 | 2 h | Falta*.
+- Si un alumno tiene el mismo estado en todas las clases del día (por ejemplo, ha faltado a todas), recibes una sola línea con las materias: *Todo el día | Falta | MP 0484, MP 0485*. Solo sale cuando ya se ha pasado lista de todas las clases del día del alumno.
+
+![El apartado de incidencias de asistencia del resumen diario: dos clases seguidas en una sola línea y una alumna que ha faltado todo el día](../../assets/tutors/incidencies-resum-01-correu.png)
 
 **Cada resumen incluye todas las incidencias registradas desde el anterior.** No se pierde nada elijas el momento que elijas: si un docente pasa lista tarde, cuando tu resumen ya ha salido, esa incidencia llega en el siguiente.
 

@@ -132,9 +132,8 @@ class TestPortalErasmus(HttpCase):
         self._save(submit=True)
         application = self._application()
         application.document_ids.filtered(lambda line: line.call_document_id == self.cv).action_mark_needs_change()
-        self.call.subsanation_deadline = fields.Datetime.now() + timedelta(days=10)
-        application.action_request_subsanation()
         self.call.action_close()
+        application.action_request_subsanation()
         page = self.url_open(f'/my/erasmus/call/{self.call.id}').text
         self.assertIn('o_ems_erasmus_subsanation', page)
         self.assertIn(f'name="document_{self.cv.id}"', page)

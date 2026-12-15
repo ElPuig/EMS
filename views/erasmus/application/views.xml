@@ -19,6 +19,7 @@
                     <field name="project_id" optional="show" column_invisible="not context.get('ems_staff_call')"/>
                     <field name="submit_date" options="{'show_time': False}"/>
                     <field name="documents_to_review" string="To review" optional="show" invisible="not documents_to_review"/>
+                    <field name="documents_to_correct" string="To correct" optional="show" invisible="not documents_to_correct"/>
                     <field name="course_strike_count" optional="hide"/>
                     <field name="score_total" string="Score" optional="show"
                            invisible="state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')"/>
@@ -43,8 +44,13 @@
                 <search>
                     <field name="partner_id"/>
                     <field name="call_id"/>
+                    <!-- Issue #978: the call's list opens on it (action_view_applications). -->
+                    <filter name="submitted_only" string="Submitted" domain="[('state', 'not in', ('draft', 'not_submitted'))]"/>
+                    <separator/>
                     <filter name="to_review" string="To review" domain="[('state', '=', 'submitted')]"/>
                     <filter name="subsanation" string="Corrections requested" domain="[('state', '=', 'subsanation')]"/>
+                    <filter name="with_documents_to_correct" string="With documents to correct"
+                            domain="[('documents_to_correct', '>', 0)]"/>
                     <filter name="admitted" string="Admitted" domain="[('state', '=', 'admitted')]"/>
                     <filter name="excluded" string="Excluded" domain="[('state', '=', 'excluded')]"/>
                     <filter name="selected" string="Selected" domain="[('state', 'in', ('selected', 'accepted'))]"/>
@@ -72,9 +78,13 @@
                         <div name="ems_actions" string="Actions">
                             <button name="action_admit" type="object" string="Admit" class="btn-primary"
                                     invisible="state != 'submitted'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                            <!-- Issue #979: marking a document sends nothing; this emails all of them at once. -->
+                            <button name="action_notify_changes" type="object" string="Notify the changes"
+                                    invisible="not can_notify_changes" groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Emails the applicant every document marked as needing changes, with your comments: they can correct them from the portal until the call closes."/>
                             <button name="action_request_subsanation" type="object" string="Request corrections"
-                                    invisible="state != 'submitted'" groups="ems.group_erasmus,ems.group_academic_admin"
-                                    help="Emails the applicant the documents marked as needing changes, and the corrections deadline of the call."/>
+                                    invisible="not can_request_subsanation" groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Emails the applicant the documents marked as needing changes, and the corrections deadline of the call (set now if it has none still to come)."/>
                             <button name="action_exclude" type="object" string="Exclude"
                                     invisible="state not in ('submitted', 'subsanation', 'admitted')" groups="ems.group_erasmus,ems.group_academic_admin"/>
                             <button name="action_send_interview_call" type="object" string="Send interview call"
@@ -86,8 +96,23 @@
                                     invisible="state not in ('admitted', 'excluded')" groups="ems.group_erasmus,ems.group_academic_admin"/>
                         </div>
                         <field name="state" widget="ems_statusbar_path" options="{'path_field': 'status_path'}"/>
+                        <field name="can_request_subsanation" invisible="1"/>
+                        <field name="can_notify_changes" invisible="1"/>
                     </header>
                     <sheet>
+                        <!-- Issue #979: marked after closing, and the corrections not asked for yet. -->
+                        <div class="alert alert-warning" role="alert" invisible="not corrections_not_requested">
+                            There are documents to change and the corrections have not been requested yet.
+                        </div>
+                        <field name="corrections_not_requested" invisible="1"/>
+                        <div class="alert alert-warning" role="alert" invisible="not subsanation_expired">
+                            The corrections deadline has passed.
+                            <button name="action_fill_exclusion_reason" type="object" string="Fill in the reason"
+                                    class="btn btn-link p-0 align-baseline" invisible="exclusion_reason"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Writes the exclusion reason with the documents not corrected; check it and exclude the application by hand."/>
+                        </div>
+                        <field name="subsanation_expired" invisible="1"/>
                         <!-- Issue #787 (3.3): the reason on top, not only in the Admission tab. -->
                         <div class="alert alert-danger" role="alert" invisible="state != 'excluded' or not exclusion_reason">
                             <strong>Excluded:</strong> <field name="exclusion_reason" class="d-inline" readonly="1"/>
@@ -166,6 +191,12 @@
                                              was clicked by mistake (issue #859). -->
                                         <button name="action_mark_valid" type="object" icon="fa-check" title="Valid"
                                                 invisible="file_state != 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                        <!-- Issue #978: a document sent back to correct can be valid again, but it asks first, since
+                                             it sits next to the comment (issue #859). -->
+                                        <button name="action_mark_valid" type="object" icon="fa-check" title="Valid"
+                                                invisible="review_state != 'needs_change' or not attachment_ids"
+                                                confirm="This document was sent back to correct. Mark it as valid?"
+                                                groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <button name="action_mark_needs_change" type="object" icon="fa-times" title="Needs changes"
                                                 invisible="review_state == 'needs_change'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <field name="signers" column_invisible="1"/>
@@ -303,10 +334,16 @@
                                                invisible="grade_average_from_ems" widget="ems_blank_zero_float"
                                                placeholder="Not entered"/>
                                     </group>
+                                    <!-- Issue #982: what the applicant declared or EMS records say, and the team's
+                                         correction only when it doesn't hold (empty: EMS works it out). -->
                                     <group string="Checked by the Erasmus team">
-                                        <field name="language_level" readonly="not can_manage"/>
-                                        <field name="fewer_opportunities_check" readonly="not can_manage"/>
-                                        <field name="first_mobility" readonly="not can_manage"/>
+                                        <field name="declared_language_level"/>
+                                        <field name="language_level" string="Correction" placeholder="Correct, as declared" readonly="not can_manage"
+                                               help="Only when the certificate does not match what the applicant declared: this level counts instead."/>
+                                        <field name="fewer_opportunities"/>
+                                        <field name="fewer_opportunities_check" string="Correction" placeholder="Worked out by EMS" readonly="not can_manage"/>
+                                        <field name="first_mobility_ems"/>
+                                        <field name="first_mobility" string="Correction" placeholder="Worked out by EMS" readonly="not can_manage"/>
                                         <field name="strike_count"/>
                                     </group>
                                 </group>
@@ -479,6 +516,33 @@ action = records.action_export_participants()
             <field name="state">code</field>
             <field name="code">
 action = records.action_admit_bulk()
+            </field>
+        </record>
+
+        <!-- Issue #979: "Request corrections" for many applications at once (list-only: the form has
+             it in its Actions dropdown). It asks those that can and says why not the rest. -->
+        <record id="action_erasmus_application_request_subsanation_bulk" model="ir.actions.server">
+            <field name="name">Request corrections</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_application"/>
+            <field name="binding_model_id" ref="ems.model_ems_erasmus_application"/>
+            <field name="binding_view_types">list</field>
+            <field name="groups_id" eval="[(4, ref('ems.group_erasmus')), (4, ref('ems.group_academic_admin'))]"/>
+            <field name="state">code</field>
+            <field name="code">
+action = records.action_request_subsanation_bulk()
+            </field>
+        </record>
+
+        <!-- Issue #979: "Notify the changes" for many applications at once (list-only, like the two above). -->
+        <record id="action_erasmus_application_notify_changes_bulk" model="ir.actions.server">
+            <field name="name">Notify the changes</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_application"/>
+            <field name="binding_model_id" ref="ems.model_ems_erasmus_application"/>
+            <field name="binding_view_types">list</field>
+            <field name="groups_id" eval="[(4, ref('ems.group_erasmus')), (4, ref('ems.group_academic_admin'))]"/>
+            <field name="state">code</field>
+            <field name="code">
+action = records.action_notify_changes_bulk()
             </field>
         </record>
 

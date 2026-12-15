@@ -4,6 +4,7 @@
         <record model="mail.template" id="mail_notice">
             <field name="name">Email notice to students/families</field>
             <field name="model_id" ref="ems.model_ems_notice_line"/>
+            <field name="email_layout_xmlid">ems.mail_layout_notices</field>
             <field name="subject">{{object.notice_id.subject}}</field>
             <field name="email_from">ems@elpuig.xeill.net</field>
             <field name="reply_to">{{object.notice_id.sent_by.email or object.notice_id.create_uid.email}}</field>

@@ -32,16 +32,30 @@ class TestAspScheduleTour(HttpCase):
                    for block in calendar.attendance_ids),
             [('summer', '0', 8.0, 14.0), ('winter', '0', 8.0, 15.0)])
 
-    def test_staff_member_reads_their_schedule(self):
+    def _staff_reader_with_a_week(self, login):
+        """The staff member as a user, with every weekday set so the grid shows a block whatever the day."""
         user = self.env['res.users'].with_context(no_reset_password=True).create({
-            'name': 'ASP Schedule Tour Reader', 'login': 'test_asp_tour_reader', 'password': 'test_asp_tour_reader',
+            'name': 'ASP Schedule Tour Reader', 'login': login, 'password': login,
             'lang': 'en_US', 'groups_id': [(6, 0, self.env.ref('base.group_user').ids)],
         })
         self.asp.user_id = user
-        # Every weekday, so the grid shows a block whatever the day.
         self.asp.ems_apply_asp_schedule([
             {'dayofweek': str(day), 'hour_from': 8.0, 'hour_to': hour_to, 'schedule_season': season}
             for day in range(5) for season, hour_to in (('winter', 15.0), ('summer', 14.0))])
+        return user
+
+    def test_staff_member_reads_their_schedule(self):
+        user = self._staff_reader_with_a_week('test_asp_tour_reader')
+
+        self.start_tour("/odoo", "ems_asp_schedule_profile", login=user.login)
+
+    def test_staff_member_reads_blocks_that_have_no_type(self):
+        """Issue #992: a week saved on a calendar that predates the staff flag has no type on its
+        blocks; the grid must show it, as the hours summary above it counts it."""
+        user = self._staff_reader_with_a_week('test_asp_tour_untyped')
+        self.env.cr.execute("UPDATE resource_calendar_attendance SET non_teaching = NULL WHERE calendar_id = %s",
+                            [self.asp.resource_calendar_id.id])
+        self.env.invalidate_all()
 
         self.start_tour("/odoo", "ems_asp_schedule_profile", login=user.login)
 

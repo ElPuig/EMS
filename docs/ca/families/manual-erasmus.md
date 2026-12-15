@@ -27,9 +27,13 @@ Fes clic a **Sol·licita** i omple el formulari:
 1. Els **documents**, primer. Cadascun explica què ha de contenir. Els marcats com a **Obligatori** no poden faltar:
     - **Currículum Europass en anglès**, fet amb l'editor d'Europass (l'enllaç és al formulari), amb foto: què estudies, què estàs aprenent al cicle, els teus punts forts i un breu «About me». És el currículum que enviarem a l'empresa de les teves pràctiques: breu i clar. **Només en PDF.**
     - **Vídeo de presentació en anglès** (un minut aproximadament): desa'l a Google Drive amb el compte del centre, fes clic a **Comparteix** i, a **Accés general**, tria **Institut Puig Castellar** amb el rol **Lector**. Copia l'enllaç i enganxa'l al formulari.
-    - Els teus certificats oficials de llengües, si en tens. Si ets menor d'edat, per sol·licitar no cal cap autorització: la teva família signarà més endavant la carta de compromís, si obtens plaça.
-2. **Menys oportunitats**: el formulari resumeix quines situacions hi compten (l'annex 2 de la convocatòria diu quins documents acrediten cadascuna). Si en pots acreditar alguna, marca la casella: just a sota apareix el camp per pujar-ne la documentació, que passa a ser obligatòria. Només la veu l'equip Erasmus.
-3. **Qualsevol altra cosa** que vulguis que sàpiga l'equip Erasmus, al final.
+    - Si ets menor d'edat, per sol·licitar no cal cap autorització: la teva família signarà més endavant la carta de compromís, si obtens plaça.
+2. **Certificat oficial d'idiomes**: tria el nivell del teu certificat oficial de llengua estrangera més alt (*Cap* si no en tens). Dona punts: B1 2,5; B2 5; C1 7,5; C2 10 (criteri C de la convocatòria). Si tries un nivell, just a sota apareix el camp per pujar-ne el certificat, que passa a ser obligatori. Només compta quan l'equip Erasmus el valida.
+
+    ![El nivell de llengua i, un cop triat, el seu certificat](../../assets/families/portal-certificat-idiomes.png)
+
+3. **Menys oportunitats**: el formulari resumeix quines situacions hi compten (l'annex 2 de la convocatòria diu quins documents acrediten cadascuna). Si en pots acreditar alguna, marca la casella: just a sota apareix el camp per pujar-ne la documentació, que passa a ser obligatòria. Només la veu l'equip Erasmus.
+4. **Qualsevol altra cosa** que vulguis que sàpiga l'equip Erasmus, al final.
 
 L'ús de la teva imatge en la difusió del projecte segueix la teva autorització de drets d'imatge d'aquest curs: el formulari t'ho mostra i no se't torna a preguntar.
 
@@ -45,7 +49,9 @@ Fins a la data de tancament encara la pots modificar: el formulari mostra quan l
 
 ## 4. Si et demanen esmenes
 
-Si falta un document o cal corregir-lo, rebràs un correu amb la llista i el termini. Obre la teva sol·licitud al portal: el quadre de dalt t'ho indica, amb el termini, i els documents que cal corregir surten marcats en vermell. Adjunta els fitxers nous i fes clic a **Envia l'esmena**. Si no l'esmenes a temps, la sol·licitud quedarà exclosa.
+Mentre les sol·licituds són obertes, l'equip Erasmus et pot enviar un correu amb els documents que has de canviar i els seus comentaris: també surten marcats en vermell a la teva sol·licitud. Canvia'ls al portal abans que es tanqui la convocatòria (adjunta el fitxer nou i torna a enviar la sol·licitud).
+
+Un cop tancada la convocatòria, si falta un document o cal corregir-lo, rebràs un correu amb la llista i el termini. Obre la teva sol·licitud al portal: el quadre de dalt t'ho indica, amb el termini, i els documents que cal corregir surten marcats en vermell. Adjunta els fitxers nous i fes clic a **Envia l'esmena**. Si no l'esmenes a temps, la sol·licitud quedarà exclosa.
 
 ## 5. L'entrevista
 

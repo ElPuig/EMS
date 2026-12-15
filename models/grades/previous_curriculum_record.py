@@ -58,6 +58,11 @@ class EmsStudentPreviousCurriculumRecord(models.Model):
             years = f" ({record.start_year}-{record.end_year})" if record.start_year else ''
             record.display_name = f"{record.curriculum_name or ''}{years}"
 
+    def action_open_delete_wizard(self):
+        """The confirmation to delete this record, imported by mistake (issue #984)."""
+        self.ensure_one()
+        return self.env['ems.history_record_delete_wizard'].action_open(self)
+
 
 class EmsStudentPreviousCurriculumRecordLine(models.Model):
     _name = 'ems.student.previous_curriculum_record.line'

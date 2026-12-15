@@ -84,6 +84,12 @@ registry.category("web_tour.tours").add("ems_grade_subject_ui", {
             run: "selectByLabel 1a",
         },
         {
+            // Issue #976: its evaluation board is dated now, and its team called.
+            trigger: ".o_field_widget[name='line_ids'] .o_selected_row [name='start_datetime'] input",
+            content: "The board's date",
+            run: "edit 12/20/2030 10:00:00 && press Tab",
+        },
+        {
             trigger: ".modal .alert-warning .o_field_widget[name='blocked_warning']:contains('TGSUI1A')",
             content: "The group with an unfinished evaluation is announced",
         },

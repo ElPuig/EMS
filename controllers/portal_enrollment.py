@@ -3,6 +3,7 @@ import base64
 from odoo import http
 from odoo.http import request, content_disposition
 from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.addons.ems.models.contacts.student_document import IDENTITY_PROFILE_FIELDS
 from .portal_view_only import ems_portal_manage_required
 from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
@@ -373,6 +374,8 @@ class EMSPortalController(CustomerPortal):
             'doc_type_labels': dict(document_fields['doc_type']['selection']),
             'doc_status_labels': dict(document_fields['status']['selection']),
             'student_benefits': student_benefits,
+            # Prefills each identity upload with the number already on the student's profile.
+            'identity_numbers': {doc_type: student[field] or '' for doc_type, field in IDENTITY_PROFILE_FIELDS.items()},
             'page_name': 'documentation',
             'error': kwargs.get('error'),
         })
@@ -417,6 +420,13 @@ class EMSPortalController(CustomerPortal):
             vals['doc_file']     = base64.b64encode(uploaded.read())
             vals['doc_file_name'] = uploaded.filename
         else:
+            if doc_type in IDENTITY_PROFILE_FIELDS:
+                number = post.get('doc_number', '').strip()
+                if not number:
+                    return request.redirect(redirect_base + '?error=missing_number')
+                if request.env['ems.student.document']._ems_doc_number_error(doc_type, number):
+                    return request.redirect(redirect_base + '?error=invalid_dni')
+                vals['doc_number'] = number
             uploaded = request.httprequest.files.get('doc_file')
             if not uploaded or not uploaded.filename:
                 return request.redirect(redirect_base + '?error=missing_file')

@@ -1132,3 +1132,33 @@ def grade_subject_form_url(env, session):
     students (issue #958), and the form is reached by the pending analysis task, or like this."""
     action = env['ir.actions.act_window'].create({'name': 'Grade session', 'res_model': 'ems.grade_subject', 'view_mode': 'form'})
     return f'/odoo/action-{action.id}/{session.id}'
+
+
+def fake_id_card_scan(number, name, as_image=False):
+    """A made-up ID card scan (PDF or PNG), so the review form's preview shows something legible."""
+    if as_image:
+        from PIL import Image, ImageDraw
+        image = Image.new('RGB', (856, 540), '#dfe9f3')
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((0, 0, 856, 90), fill='#970a2c')
+        draw.text((30, 30), 'TARGETA SANITÀRIA (EXEMPLE)', fill='white')
+        draw.text((30, 200), name, fill='black')
+        draw.text((30, 260), number, fill='black')
+        buffer = io.BytesIO()
+        image.save(buffer, format='PNG')
+        return base64.b64encode(buffer.getvalue())
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=A4)
+    pdf.setFillColorRGB(0.87, 0.91, 0.95)
+    pdf.roundRect(60, 560, 470, 220, 14, fill=1, stroke=0)
+    pdf.setFillColorRGB(0, 0, 0)
+    pdf.setFont('Helvetica-Bold', 18)
+    pdf.drawString(80, 745, 'DOCUMENT D\'IDENTITAT (EXEMPLE)')
+    pdf.setFont('Helvetica', 14)
+    pdf.drawString(80, 690, name)
+    pdf.setFont('Helvetica-Bold', 22)
+    pdf.drawString(80, 640, number)
+    pdf.save()
+    return base64.b64encode(buffer.getvalue())

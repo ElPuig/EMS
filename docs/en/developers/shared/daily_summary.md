@@ -155,8 +155,8 @@ due date they chose (Odoo's to-do type suggests 5 days).
 
 `res.users._ems_daily_summary_content()` builds the subject and body in the recipient's language
 (also used by the user manual's screenshot); `_ems_send_daily_summary()` sends it with
-`message_notify()` on the user's own partner, authored by OdooBot, with the light layout
-(`mail.mail_notification_light`). Being a notification, **it honours the user's
+`message_notify()` on the user's own partner, authored by OdooBot, with the staff family of EMS's
+card layout (`ems.mail_layout_staff`, see [EMS email layout](mail_layout.md)). Being a notification, **it honours the user's
 `notification_type`**: an email, or a message in their EMS inbox. It belongs to no record's
 chatter and does not make anybody a follower.
 

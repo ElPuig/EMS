@@ -3,6 +3,9 @@ from markupsafe import Markup, escape
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
+# Identity documents and the student's profile field their approved number is copied to.
+IDENTITY_PROFILE_FIELDS = {'dni': 'document_id', 'passport': 'passport_id', 'medical': 'medical_id'}
+
 
 class EmsStudentDocument(models.Model):
     _name = 'ems.student.document'
@@ -27,6 +30,9 @@ class EmsStudentDocument(models.Model):
         ('other',    'Other'),
     ], required=True, string='Document type')
 
+    # Identity documents only: the number on the scan, copied to the profile on approval.
+    doc_number = fields.Char(string='Document number', tracking=True)
+
     # Text data — only meaningful for doc_type == 'iban'
     doc_value  = fields.Char(string='IBAN')
     doc_value2 = fields.Char(string='Account holder')
@@ -40,7 +46,10 @@ class EmsStudentDocument(models.Model):
     # File data — for physical document scans
     doc_file      = fields.Binary(string='File', attachment=True)
     doc_file_name = fields.Char()
-    doc_file_link = fields.Html(string='File link', compute='_compute_doc_file_link', sanitize=False)
+    doc_file_link = fields.Html(string='File link', compute='_compute_doc_file_info', sanitize=False)
+    # Which widget shows the file in the review form, so it is checked without downloading it.
+    doc_preview_type = fields.Selection([('pdf', 'PDF'), ('image', 'Image')], string='Preview type',
+                                        compute='_compute_doc_file_info')
 
     status = fields.Selection([
         ('pending',   'Pending review'),
@@ -78,18 +87,24 @@ class EmsStudentDocument(models.Model):
                               document=doc_label, student=student)
 
     @api.depends('doc_file', 'doc_file_name')
-    def _compute_doc_file_link(self):
+    def _compute_doc_file_info(self):
         Attachment = self.env['ir.attachment'].sudo()
+        # One search for the whole set (the student form lists every document of the student).
+        document_ids = [document_id for document_id in self._origin.ids if document_id]
+        attachments = Attachment.search([
+            ('res_model', '=', self._name), ('res_field', '=', 'doc_file'), ('res_id', 'in', document_ids),
+        ]) if document_ids else Attachment
+        attachment_by_document = {attachment.res_id: attachment for attachment in attachments}
         for document in self:
-            if not document.doc_file or not document.doc_file_name:
+            attachment = attachment_by_document.get(document._origin.id)
+            mimetype = attachment.mimetype or '' if attachment else ''
+            document.doc_preview_type = (
+                'pdf' if mimetype == 'application/pdf' else 'image' if mimetype.startswith('image/') else False)
+            # The attachment and the file name tell whether there is a file: reading doc_file
+            # itself would load every file's content just to test it.
+            if not document.doc_file_name:
                 document.doc_file_link = ''
-                continue
-            attachment = Attachment.search([
-                ('res_model', '=', self._name),
-                ('res_field', '=', 'doc_file'),
-                ('res_id', '=', document.id),
-            ], limit=1)
-            if attachment:
+            elif attachment:
                 url = f'/web/content/{attachment.id}?download=false'
                 document.doc_file_link = Markup(f'<a href="{url}" target="_blank">{escape(document.doc_file_name)}</a>')
             else:
@@ -107,6 +122,22 @@ class EmsStudentDocument(models.Model):
                 ])
                 if duplicates:
                     raise ValidationError(_("There is already a pending IBAN submission for this student."))
+
+    @api.model
+    def _ems_doc_number_error(self, doc_type, number):
+        """Why `number` can't be the number of a `doc_type` identity document, or False.
+        Only a DNI/NIE has a fixed format: its check letter, same rule as the contact data request."""
+        if doc_type == 'dni' and number and not self.env['ems.contact.data.request']._ems_valid_dni_nie(
+                self.env['res.partner']._ems_document_key(number)):
+            return _("%s is not a valid DNI/NIE.", number)
+        return False
+
+    @api.constrains('doc_type', 'doc_number')
+    def _check_doc_number(self):
+        for document in self:
+            error = self._ems_doc_number_error(document.doc_type, document.doc_number)
+            if error:
+                raise ValidationError(error)
 
     def _schedule_review_activities(self):
         """Schedule a 'to-do' review activity for each configured reviewer.
@@ -204,6 +235,8 @@ class EmsStudentDocument(models.Model):
                 document._apply_bank_account()
             elif document.doc_type == 'benefit' and document.benefit_type:
                 document._apply_benefit()
+            elif document.doc_type in IDENTITY_PROFILE_FIELDS and document.doc_number:
+                document._apply_identity_number()
 
             document.activity_ids.unlink()
 
@@ -292,6 +325,13 @@ class EmsStudentDocument(models.Model):
             'document_name': self.doc_file_name,
             'renewal_date': virtual.renewal_date,
         })
+
+    def _apply_identity_number(self):
+        self.ensure_one()
+        number = self.doc_number.strip()
+        if self.doc_type == 'dni':
+            number = self.env['res.partner']._ems_document_key(number)
+        self.partner_id[IDENTITY_PROFILE_FIELDS[self.doc_type]] = number
 
     def _apply_bank_account(self):
         self.ensure_one()

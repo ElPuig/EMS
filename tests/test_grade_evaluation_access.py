@@ -84,9 +84,9 @@ class TestGradeEvaluationChain(TransactionCase):
         """The whole board, as the evaluation screen does it."""
         minute = self._to_board().with_user(user)
         view = self.env['ems.grade_evaluation'].with_user(user).get_screen(self.grade_subject.evaluation_id.id)
-        # Read only until the session starts, except for the administrator.
-        admin = user.has_group('ems.group_academic_admin')
-        self.assertEqual((view['mode'], view['readonly']), ('students', not admin))
+        # Read only until the session starts, except for whoever manages the evaluations (issue #977).
+        manages = self.env['ems.grade_subject'].with_user(user)._ems_user_manages_sessions()
+        self.assertEqual((view['mode'], view['readonly']), ('students', not manages))
         minute.action_board_start_session()
         self.env.invalidate_all()
         view = self.env['ems.grade_evaluation'].with_user(user).get_screen(self.grade_subject.evaluation_id.id)
@@ -109,11 +109,14 @@ class TestGradeEvaluationChain(TransactionCase):
                 savepoint.rollback()
                 self.env.invalidate_all()
 
-    def test_chiefs_outside_the_chain_do_not(self):
+    def test_chiefs_outside_the_chain_do_not_guide_it(self):
+        """Neither guides the board. Any Head of Studies still corrects its grades (issue #977)."""
         minute = self._to_board()
         for user in (self.other_department_chief, self.other_head_of_studies):
             with self.subTest(user=user.name):
                 with self.assertRaises(AccessError):
                     minute.with_user(user).action_board_start_session()
-                with self.assertRaises(Exception):
-                    self.line2.with_user(user).write({'score': 6, 'is_scored': True})
+        with self.assertRaises(Exception):
+            self.line2.with_user(self.other_department_chief).write({'score': 6, 'is_scored': True})
+        self.line2.with_user(self.other_head_of_studies).write({'score': 6, 'is_scored': True})
+        self.assertEqual(self.line2.score, 6)

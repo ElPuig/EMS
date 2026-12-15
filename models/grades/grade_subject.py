@@ -25,6 +25,8 @@ MANAGED_FIELDS = {"state", "claim_date_from", "claim_date_to", "allow_provisiona
 EVALUATION_FIELDS = MANAGED_FIELDS - {"state"}
 # What the students and families have already seen: its weights no longer follow the planning.
 FROZEN_WEIGHT_STATES = ("published", "final")
+# The Head of Studies and the Deputy change any grade until it is published.
+UNPUBLISHED_STATES = tuple(state for state in STATE_ORDER if state not in FROZEN_WEIGHT_STATES)
 # What a grade grid's cell is made of, per line model: the fields that change together (issue #917).
 OUTCOME_CELLS = {"outcome": ("score", "is_scored", "is_pdac")}
 SUBJECT_CELLS = {"external": ("external_score", "external_is_scored"),
@@ -103,16 +105,18 @@ class EmsGradeSubject(models.Model):
             [("group_id", "=", group_id), ("subject_id", "in", sorted(subject_ids))]
             for group_id, subject_ids in subjects_by_group.items()])
 
-    @api.depends("group_id.study_id", "subject_id")
+    @api.depends("group_id.study_id", "group_id.parent_group_ids.study_id", "subject_id")
     def _compute_planning_id(self):
         for session in self:
             session.planning_id = False
-            if session.group_id.study_id and session.subject_id:
+            # A reinforcement group has no study: its subject is planned in the study of its main groups (issue #989).
+            studies = session.group_id.study_id or session.group_id.parent_group_ids.study_id
+            if studies and session.subject_id:
                 # Live grade sessions only ever target the current course (issue #503) - once
                 # ems.planning is course-scoped, an unscoped search could pick up a different
                 # year's ponderations for the same study+subject.
                 session.planning_id = self.env["ems.planning"].search([
-                    ("study_id", "=", session.group_id.study_id.id),
+                    ("study_id", "in", studies.ids),
                     ("subject_id", "=", session.subject_id.id),
                     ("course_id", "=", session.env.company.current_course_id.id),
                 ], limit=1) or False
@@ -136,11 +140,11 @@ class EmsGradeSubject(models.Model):
     @api.depends_context("uid")
     @api.depends("state", "group_id")
     def _compute_can_edit(self):
-        # open: the subject's teachers (issue #973); board: only the group's tutor; ready to publish: the
-        # Head of Studies, who corrects what is left before publishing (issue #921), and admin;
-        # published and final: only admin (issue #879 lets an accepted claim correct a published grade).
-        # While open: the teachers of the session (or whoever created it). Whoever only reads every session (the
-        # secretariat, the Head of Studies outside "ready") must not be offered a grid it cannot save.
+        # open: the subject's teachers (issue #973); board: only the group's tutor; published and final: only
+        # admin (issue #879 lets an accepted claim correct a published grade). The Head of Studies and the
+        # Deputy correct any grade not published yet, and admin. While open: the teachers of the session
+        # (or whoever created it). Whoever only reads every session (the secretariat) must not be offered a
+        # grid it cannot save.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
         # Nothing is written in a board before its session is started.
@@ -150,14 +154,12 @@ class EmsGradeSubject(models.Model):
             # sudo: the tutor of a repeater edits their grades in a session of a group they cannot read.
             record = session.sudo()
             is_tutor = base.EmsBase.user_acts_as_tutor(self, record.group_id.tutor_id)
-            if is_admin:
+            if is_admin or (manages and record.state in UNPUBLISHED_STATES):
                 session.can_edit = True
             elif record.state == "open":
                 session.can_edit = record.create_uid == user or user in record.teaching_user_ids
             elif record.state == "board":
                 session.can_edit = is_tutor and (record.group_id.id, record.round) not in unstarted
-            elif record.state == "ready":
-                session.can_edit = manages
             else:
                 session.can_edit = False
 
@@ -165,13 +167,13 @@ class EmsGradeSubject(models.Model):
     @api.depends("state", "group_id", "teacher_id")
     def _compute_can_override(self):
         # An emergency tool (issue #928): the administrator, and the Head of Studies or Deputy above
-        # the session's teachers (or the Director) while they can edit the grades, i.e. ready.
+        # the session's teachers (or the Director) while they can edit the grades, i.e. not published.
         user = self.env.user
         is_admin = user.has_group("ems.group_academic_admin")
         is_head = user.has_group("ems.group_head_of_studies")
         for session in self:
             session.can_override = is_admin or (
-                is_head and session.state == "ready" and user in session._ems_heads_of_studies())
+                is_head and session.state in UNPUBLISHED_STATES and user in session._ems_heads_of_studies())
 
     def _ems_check_pdac_allowed(self):
         # Issue #934: in the second sitting an outcome is left blank (not sat) or gets its grade.
@@ -221,8 +223,8 @@ class EmsGradeSubject(models.Model):
                     self, student.tutor_id if student else record.group_id.tutor_id):
                 raise UserError(self.env["ems.minute"]._ems_board_not_started_message())
             if record.state == "open":
-                raise UserError(_("While the evaluation is open, only the teachers of the subject (or an administrator) can edit the grades."))
-            raise UserError(_("This evaluation session is in the board stage; only the group's tutor (or an administrator) can edit the grades."))
+                raise UserError(_("While the evaluation is open, only the teachers of the subject, the Head of Studies or an administrator can edit the grades."))
+            raise UserError(_("This evaluation session is in the board stage; only the group's tutor, the Head of Studies or an administrator can edit the grades."))
 
     def _ems_unstarted(self):
         """{(group id, round)} of these sessions whose board session is not started."""
@@ -276,6 +278,28 @@ class EmsGradeSubject(models.Model):
         ], limit=1)
         # Always return an hr.employee recordset (possibly empty) so callers can use `.id` safely.
         return teaching.teacher_id or group.tutor_id
+
+    @api.model
+    def _ems_create_group_sessions(self, group, subjects, round_number, allow_provisional):
+        """The sessions of one group's evaluation: one per subject, with its students. In the second
+        sitting a subject nobody sits (every student passed it) gets none. Shared by the creation
+        wizard and the migration of the evaluations opened before reinforcement groups had theirs
+        (issue #989)."""
+        created = self.browse()
+        for subject in sorted(subjects, key=lambda subject: subject.id):
+            session = self.create({
+                "group_id": group.id,
+                "subject_id": subject.id,
+                "round": round_number,
+                "teacher_id": self._derive_teacher(group, subject).id,
+                "allow_provisional": allow_provisional,
+            })
+            session.fill_students()
+            if round_number == SECOND_SITTING and not session.grade_subject_line_ids:
+                session.unlink()
+                continue
+            created += session
+        return created
 
     def fill_students(self):
         for session in self:

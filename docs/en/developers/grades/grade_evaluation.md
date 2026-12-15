@@ -19,7 +19,7 @@ Nobody by hand. `_ems_sync(rounds)` creates, updates and removes the evaluations
 - `state` is that of what is furthest behind;
 - `ems.grade_subject.evaluation_id` and the current board minutes' `evaluation_id` are linked.
 
-It runs when a subject is created, deleted or changes state, group or round, when grade lines are created or deleted, when a student's tutorship group changes and when a board minute is created. The course change removes the subjects and therefore the evaluations; the minutes stay and only lose the link.
+It runs when a subject is created, deleted or changes state, group or round, when grade lines are created or deleted, when a student's tutorship group changes and when a board minute is created (the "Create grade sessions" wizard also schedules each board, issue #976). The course change removes the subjects and therefore the evaluations; the minutes stay and only lose the link.
 
 A bulk creation of sessions (the "Create grade sessions" wizard) defers it with the `ems_defer_evaluation_sync` context, honoured only in sudo, and runs it once at the end.
 

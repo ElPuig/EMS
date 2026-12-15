@@ -12,9 +12,12 @@ sequenceDiagram
     participant S as ems.grade_subject
     participant M as ems.minute (JA)
     participant T as Tutor
+    HoS->>S: create the evaluation, with each board's date and room
+    S->>M: _ems_book_boards(): minute only scheduled, areas A-D
+    M-->>M: job: call to the teaching team
     HoS->>S: state = board (state wizard)
-    S->>M: _ems_create_board_minutes() (one per group and round, if missing)
-    M->>M: students, outcomes passed/evaluated, statistics, areas A-D
+    S->>M: _ems_create_board_minutes()
+    M->>M: students, outcomes passed/evaluated, statistics
     M-->>T: quiet task "Write the evaluation board minute"
     T->>M: difficulties, comments, family comments, send for approval
     M-->>T: task done
@@ -25,7 +28,7 @@ sequenceDiagram
 | Kind | Data | Notes |
 |---|---|---|
 | `board_difficulties` | `ems.minute.board.difficulty`: `area` (A prior knowledge and basic competences, B expectations and interests, C study techniques and habits, D behaviour), `tests`, `diagnosis` (P/F/G/VG rating, as in the spreadsheet), `objectives`, `priority` | The four rows are created with the minute, copying `tests` and `objectives` from `ems.minute.board.difficulty.default` (one row per area, `data/custom/quality/`, Catalan, frozen after the first load; the Head of Studies edits them from Evaluation management → Evaluation board default texts). Each minute keeps its own copy. |
-| `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the minute is created; the tutor corrects them by hand (developer, issue #880). |
+| `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the evaluation reaches the board; the tutor corrects them by hand (developer, issue #880). |
 | `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works` (**Has a job**: a job outside the studies), `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
 | `board_analysis` (issue #917) | `ems.minute.board.analysis`: subject, teachers, what is pending and the four texts of each subject's session | A read-only **copy** (the course transition deletes the sessions), refreshed while the minute is a draft or in the meeting and frozen once sent for approval. |
 
@@ -34,14 +37,34 @@ The form shows each block, and `grade_round`, only when the minute's type has th
 statistics and everything recorded per student (outcomes, works, the teaching team's comments and the
 family comment): the minute records the whole board (developer, 2026-11-30).
 
-## Creation
+## Creation: scheduled, then filled (issue #976)
 
-`ems.grade_subject.write()` (`models/quality/minute_board.py`): when sessions move to `board`,
-`ems.minute._ems_create_board_minutes(sessions)` creates, in sudo, one minute per group and round that
-has none yet, written by the group's tutor (`redactor_employee_id`), and gives the tutor a quiet task
-(`ems.mail_activity_board_minute_write`, via `_ems_sync_user_tasks`), marked done once the minute is
-sent for approval. Going back to open and to the board again does not create a second one; a new
-course's evaluation gets its own.
+There is one minute per group and round (`ems.minute._ems_create_board_minutes(sessions)`, in sudo),
+written by the group's tutor (`redactor_employee_id`), and it goes through two moments:
+
+| Moment | When | What the minute has |
+|---|---|---|
+| Only scheduled | The evaluation is created ("Create grade sessions"), or dated from "Modify evaluation" while open | Date, room (and its reservation), convened people, agenda, areas A-D. No students, no statistics, no analysis copies, no task |
+| Filled | Its sessions move to `board` (`ems.grade_subject.write()`) | Students, outcomes, statistics, analysis copies; the tutor gets a quiet task (`ems.mail_activity_board_minute_write`), done once the minute is sent for approval |
+
+"Only scheduled" is not a stored state: it is a board minute with no `board_period_from` and no
+students (`_ems_board_unfilled()`). It does not count as using the evaluation (`_ems_uses`), nor for
+the read-only rule of a board not started (`_ems_unstarted_boards`), and its session cannot be started.
+Filling happens once, so going back to open and to the board again loses nothing and creates no second
+minute; a new course's evaluation gets its own. When it is filled, the group's current tutor becomes
+its writer and the teachers who joined the team since are convened, without taking anybody off
+(`_ems_board_follow_group`). A minute not scheduled beforehand (an imported evaluation, one created
+before this) is created and filled at the board.
+
+**Dating** (`ems.minute._ems_book_boards(sessions, {group: (start, room)})`, used by both wizards):
+writes the date and room on the draft minute, creating it if missing, and queues one call job per
+board that changed or was never called; the second call says it replaces the first. A taken room
+raises, naming the group. A group with no session in the round (a second sitting nobody sits) has no
+board.
+
+**Deleting the evaluation** (`_ems_board_cancel`): those already called are emailed that the meeting
+is cancelled (`ems.minute_call_cancelled_email`; left in the mail queue and linked to no record, so
+that it outlives the minute) and the minute is deleted, which frees the room.
 
 - **Outcomes passed and evaluated**: from the round's outcome lines of each student, in every session
   (also another group's); one search for the whole minute. "Update the outcomes from the grades"
@@ -221,8 +244,9 @@ minute is saved first and read again when the dialog closes, so the copy written
 
 ## Nothing is written before the session starts
 
-While a current board minute is a draft (its session not started), the board and its evaluation are read only for
-everybody but an administrator: the tutor and the chain of command above them included. The call (date, place, room,
+While a current board minute, once filled, is a draft (its session not started), the board and its evaluation are read only for
+everybody but an administrator: the tutor and the chain of command above them included. The grades are the
+exception for the Head of Studies and the Deputy, who correct any grade not published yet (issue #977). The call (date, place, room,
 convened people, guests, items to discuss) stays editable.
 
 - `ems.minute.board_content_locked` (non-stored, per user) drives the views; `_ems_check_board_started()` refuses on
@@ -345,4 +369,4 @@ A board minute is approved by publishing its grades (`_ems_board_approve`). Whil
 
 ## Moved by its evaluation (issue #958)
 
-For everybody but the academic administrator, a current board minute's call, meeting, sending for approval, draft, way back and deletion are refused (`board_flow_locked`, `_ems_check_board_flow`; the board's own steps pass the `ems_board_flow` context, jobs run as superuser). Moving groups to the board asks each one's date and room (`ems.grade_evaluation_state_wizard.meeting`); the minute takes them and a job sends the call, unless one with that date is already out.
+For everybody but the academic administrator, a current board minute's call, meeting, sending for approval, draft, way back and deletion are refused (`board_flow_locked`, `_ems_check_board_flow`; the board's own steps pass the `ems_board_flow` context, jobs run as superuser). The flags are compared with `server_flag()`, so a client sending them in its own context lifts nothing; `ems_skip_analysis_check` the same. The same goes for writing its date and room (`start_datetime`, `space_id`: read only in the form, and `write()` refuses them): they are part of the call, so only "Modify evaluation" changes them, besides the session's start stamping its own time. Each board is dated, and its call sent, when the evaluation is created (see [Creation](#creation-scheduled-then-filled-issue-976)). "Modify evaluation" lists the boards not started yet (`ems.grade_evaluation_state_wizard.meeting`, `_ems_boards_to_schedule`): with the target state unchanged, all of them with their date and room, to move them; when moving to the board, only those with no date.

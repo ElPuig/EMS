@@ -25,17 +25,21 @@ class TestErasmusTour(HttpCase):
         return application
 
     def test_portal_apply_tour(self):
+        self.certificate.requirement = 'language_declared'
         self.start_tour('/my/erasmus', 'ems_portal_erasmus_apply', login='test_portal_erasmus_student')
         application = self.env['ems.erasmus.application'].search([('partner_id', '=', self.student.id)])
         self.assertEqual(application.state, 'submitted')
         self.assertEqual(application.applicant_notes, 'Summer')
+        self.assertEqual(application.declared_language_level, 'b2')
+        self.assertTrue(application.document_ids.filtered(
+            lambda line: line.call_document_id == self.certificate).attachment_ids)
 
     def test_review_tour(self):
         application = self._submitted_application()
         self.start_tour('/odoo/action-ems.action_erasmus_application', 'ems_erasmus_review',
                         login='test_erasmus_team')
         document = application.document_ids.filtered('is_required')
-        self.assertEqual(document.review_state, 'needs_change', "Sent back after being marked valid")
+        self.assertEqual(document.review_state, 'valid', "Sent back to correct, then valid again (issue #978)")
         self.assertEqual(document.review_comment, 'Upload it in English')
 
     def test_admit_bulk_tour(self):

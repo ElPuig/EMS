@@ -14,7 +14,7 @@ from odoo.tools.sql import column_exists
 
 from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 
-from .application import RANKED_STATES, SUBMITTED_STATES
+from .application import NOT_APPLIED, RANKED_STATES, SUBMITTED_STATES
 from .default_data import translate_default_lines, translate_default_value
 from .offer import HOLDING_STATES
 from .records import LEGACY_FOLDER_SQL, PARTICIPANT_CATEGORIES
@@ -24,12 +24,13 @@ from .workflow import check_workflow_create, check_workflow_write
 PROJECTS = [('ka121_vet', "KA121-VET"), ('ka131_hed', "KA131-HED")]
 # Issue #767: the deadlines after a call closes, filled in from its closing date: that many days
 # after the closing day, at DEADLINE_HOUR in the centre, on the next school day if it is not one. A
-# staff call's panel rates the plans until the score correction deadline.
-DEADLINE_DAYS = {'subsanation_deadline': 7, 'interview_deadline': 14, 'claims_deadline': 19,
-                 'acceptance_deadline': 25}
+# staff call's panel rates the plans until the score correction deadline. The corrections deadline
+# is not one of them (issue #979): it is set when the corrections are asked for, and the ones after it
+# are not moved then (the date order warning says when they end up out of order).
+DEADLINE_DAYS = {'interview_deadline': 14, 'claims_deadline': 19, 'acceptance_deadline': 25}
 DEADLINE_HOUR = 14.0
 # The dates of a call, in the order of its process (issue #767, note 2.4 of the 46.0 review).
-PROCESS_DATES = ['date_open', 'date_close', *DEADLINE_DAYS]
+PROCESS_DATES = ['date_open', 'date_close', 'subsanation_deadline', *DEADLINE_DAYS]
 # Issue #780: the lists a new call starts with, stored in every installed language.
 DEFAULT_LINE_FIELDS = ['document_ids', 'preparation_document_ids', 'task_ids',
                        'self_assessment_question_ids']
@@ -50,6 +51,10 @@ class EmsErasmusCall(models.Model):
     _description = 'Erasmus+ call'
     _inherit = ['ems.base']
     _order = 'date_open desc, id desc'
+    _sql_constraints = [
+        ('subsanation_days_positive', 'CHECK(subsanation_days > 0)',
+         "The days to correct must be at least one."),
+    ]
 
     name = fields.Char(string="Name", required=True, tracking=True)
     course_id = fields.Many2one(string="Course", comodel_name='ems.course', ondelete='restrict',
@@ -72,7 +77,12 @@ class EmsErasmusCall(models.Model):
     date_open = fields.Datetime(string="Applications open", required=True, tracking=True)
     date_close = fields.Datetime(string="Applications close", required=True, tracking=True)
     subsanation_deadline = fields.Datetime(string="Corrections deadline", tracking=True, copy=False,
-                                           help="Until when applicants can upload the corrections asked for.")
+                                           help="Until when applicants can upload the corrections asked for. Set "
+                                                "when the corrections are asked for, the same for everybody.")
+    # Issue #979: a field, not a constant, so that the rules can change it without a release.
+    subsanation_days = fields.Integer(string="Days to correct", default=3, tracking=True,
+                                      help="School days the applicants have to correct their documents, counted "
+                                           "from the day the corrections are asked for (art. 9 of the rules).")
     interview_deadline = fields.Datetime(string="Interview/evaluation deadline", tracking=True, copy=False,
                                          help="Until when evaluators can reopen and change their interviews (student "
                                               "calls) or their evaluations of mobility plans (staff calls), and the "
@@ -164,6 +174,7 @@ class EmsErasmusCall(models.Model):
                                           compute='_compute_has_final_resolution')
     has_provisional_resolution = fields.Boolean(string="Provisional resolution published",
                                                 compute='_compute_has_final_resolution')
+    has_admission_list = fields.Boolean(string="Admission list published", compute='_compute_has_final_resolution')
     application_count = fields.Integer(string="Number of applications", compute='_compute_application_count')
     mobility_count = fields.Integer(string="Number of mobilities", compute='_compute_step_counts')
     claim_count = fields.Integer(string="Number of claims", compute='_compute_step_counts')
@@ -240,6 +251,7 @@ class EmsErasmusCall(models.Model):
             kinds = call._ems_published_resolutions().mapped('kind')
             call.has_final_resolution = 'definitive' in kinds
             call.has_provisional_resolution = 'provisional' in kinds
+            call.has_admission_list = 'admission' in kinds
 
     @api.depends('audience', 'modality_ids.places', 'project_place_ids.places', 'offer_ids.state',
                  'application_ids.state', 'application_ids.rank')
@@ -352,11 +364,27 @@ class EmsErasmusCall(models.Model):
             return dict.fromkeys(DEADLINE_DAYS, False)
         utils = self.env['ems.datetime_utils']
         close_day = self._ems_local_date(fields.Datetime.to_datetime(date_close))
-        # The holidays are read once for the four deadlines, not once for each.
+        # The holidays are read once for the three deadlines, not once for each.
         school_days = self.env['resource.calendar.leaves']._ems_nth_school_days(
             [close_day + timedelta(days=days) for days in DEADLINE_DAYS.values()], 1, include_start=True)
-        return {name: utils.datetime_to_odoo(utils.time_float_to_utc_datetime(day, DEADLINE_HOUR))
-                for name, day in zip(DEADLINE_DAYS, school_days)}
+        return {name: self._ems_at_deadline_hour(day) for name, day in zip(DEADLINE_DAYS, school_days)}
+
+    @api.model
+    def _ems_at_deadline_hour(self, day):
+        """DEADLINE_HOUR of a local `day` of the centre, as Odoo stores it (naive UTC)."""
+        utils = self.env['ems.datetime_utils']
+        return utils.datetime_to_odoo(utils.time_float_to_utc_datetime(day, DEADLINE_HOUR))
+
+    def _ems_subsanation_deadline(self):
+        """Issue #979: one corrections deadline for everybody. The one set if it is still to come;
+        otherwise `subsanation_days` school days from today, kept on the call (the later deadlines
+        are not moved: the date order warning says when they end up out of order)."""
+        self.ensure_one()
+        if not (self.subsanation_deadline and self.subsanation_deadline > self._ems_now()):
+            today = self.env['ems.datetime_utils'].get_local_today()
+            day = self.env['resource.calendar.leaves']._ems_nth_school_days([today], self.subsanation_days)[0]
+            self.subsanation_deadline = self._ems_at_deadline_hour(day)
+        return self.subsanation_deadline
 
     def _ems_following_deadlines(self, old_close, new_close):
         """The deadlines of this call that follow its closing date moving from `old_close` to
@@ -442,7 +470,7 @@ class EmsErasmusCall(models.Model):
                               "like to do in your host company? Save it in Google Drive with your school account, "
                               "click Share and, under General access, choose Institut Puig Castellar as Viewer. Copy "
                               "the link and paste it here.")},
-            {'sequence': 3, 'name': _("Official language certificates"), 'requirement': 'optional',
+            {'sequence': 3, 'name': _("Official language certificates"), 'requirement': 'language_declared',
              'single_file': False,
              'description': _("Official certificates of foreign languages, if you have any.")},
             {'sequence': 4, 'name': _("Evidence of fewer opportunities"), 'requirement': 'fewer_opportunities',
@@ -712,6 +740,20 @@ class EmsErasmusCall(models.Model):
         self.filtered(lambda call: call.audience == 'student').application_ids.filtered(
             lambda application: application.state in SUBMITTED_STATES)._ems_freeze_scoring_data()
 
+    def action_request_subsanation(self):
+        """Issue #979: after closing, ask every application with documents to correct for its
+        corrections at once, with the same deadline (see `_ems_subsanation_deadline`)."""
+        self.ensure_one()
+        self._ems_check_manager()
+        if self.state != 'closed' or self.has_admission_list:
+            raise UserError(_("The corrections are asked for once the call is closed and before the admission list "
+                              "is published."))
+        applications = self.application_ids.filtered(
+            lambda application: application.state == 'submitted' and application._ems_documents_to_correct())
+        if not applications:
+            raise UserError(_("No application has documents marked as needing changes or missing."))
+        return applications.action_request_subsanation_bulk()
+
     def action_recompute_grade_average(self):
         """Issue #945: the record average (criterion A) again, from the grades EMS has now (e.g. once
         the 1st assessment is in), as many times as the team likes until the provisional resolution
@@ -955,7 +997,7 @@ class EmsErasmusCall(models.Model):
         """Who applied to this call (submitted at least once): they never rate in it."""
         self.ensure_one()
         return self.sudo().application_ids.filtered(
-            lambda application: application.state not in ('draft', 'not_submitted')).partner_id
+            lambda application: application.state not in NOT_APPLIED).partner_id
 
     def _ems_holding_applications(self, modality=None):
         """The applications holding a place (offer waiting or accepted), of `modality` for a
@@ -1036,7 +1078,9 @@ class EmsErasmusCall(models.Model):
 
     def action_view_applications(self):
         action = self._ems_call_action('ems.action_erasmus_application')
+        # Issue #978: on the submitted ones; the drafts and the ones never submitted, removing the filter.
         action['context'] = {'default_call_id': self.id, 'ems_staff_call': self.audience == 'staff',
+                             'search_default_submitted_only': 1,
                              'group_by': ['modality_id'] if self.audience == 'student' else []}
         return action
 
@@ -1263,7 +1307,8 @@ class EmsErasmusCallDocument(models.Model):
     requirement = fields.Selection(string="Requirement", required=True, default='required', selection=[
         ('required', "Required"), ('optional', "Optional"), ('minor', "Required for minors"),
         ('curricular', "Required for curricular work placement"), ('short_blended', "Short blended mobilities only"),
-        ('fewer_opportunities', "Required if fewer opportunities are declared")],
+        ('fewer_opportunities', "Required if fewer opportunities are declared"),
+        ('language_declared', "Required if a language level is declared")],
         help="Required for curricular work placement: when the student's stay is a work placement managed in sBID "
              "(the mobility's Placement type); optional for an extracurricular stay or a recent graduate. Short "
              "blended mobilities only: asked for in a KA131-HED stay of 30 days or fewer, and not shown otherwise. "

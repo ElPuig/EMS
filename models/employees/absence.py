@@ -8,6 +8,7 @@ from odoo import _, api, fields, models, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv.expression import OR
 from odoo.tools import format_date, plaintext2html
+from odoo.addons.ems.models.shared.mail_thread import STAFF_MAIL_LAYOUT
 
 # The Apps Script this replaces rounded every partial absence to quarters of an hour; the
 # centre's monthly report is still read in those terms.
@@ -759,7 +760,7 @@ class EmsAbsenceLeave(models.Model):
                     body=Markup("<p>%s</p>%s") % (
                         _("This absence will not take place: its request has been withdrawn."),
                         leave._ems_summary()),
-                    email_layout_xmlid='mail.mail_notification_light')
+                    email_layout_xmlid=STAFF_MAIL_LAYOUT)
         return super().unlink()
 
     def _ems_mark_whole_days(self, vals_list):

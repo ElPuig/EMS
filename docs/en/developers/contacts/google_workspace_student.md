@@ -236,7 +236,8 @@ so it never blocks the actual deletion.
 
 Every Google account email (welcome, password reset, deactivation warning, deactivation
 cancelled, reactivated) is a `mail.template` with `email_layout_xmlid =
-ems.mail_layout_google` (`views/shared/mail_layout/card.xml`, issue #728): Odoo renders the
+ems.mail_layout_google` (`views/shared/mail_layout/card.xml`, issue #728; every other EMS email uses
+the same card since issue #775, see [EMS email layout](../shared/mail_layout.md)): Odoo renders the
 template's own body and wraps it in the shared card layout, which takes the area label, the
 "Open my email" button and the footer, and reads its colours from the company's email colours
 (`email_primary_color`, `email_secondary_color`; Settings > General > Emails). Each template's

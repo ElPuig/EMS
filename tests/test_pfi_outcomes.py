@@ -28,7 +28,7 @@ class TestPfiOutcomes(TransactionCase):
 
     def _post_migrate(self):
         path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.55.11', 'post-migrate.py')
-        spec = importlib.util.spec_from_file_location('ems_post_migrate_18_0_0_55_12', path)
+        spec = importlib.util.spec_from_file_location('ems_post_migrate_18_0_0_56_0', path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module

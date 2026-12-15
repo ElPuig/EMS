@@ -9,4 +9,4 @@
 - The Students search bar's main Student field (what Enter searches) now also matches the IDALU, the DNI/NIE and the record number, not only the name and corporate email (the number as text: `=` on an integer fails on any typed name).
 - The "Update students from CSV" wizard maps a Record number column, so the current students' numbers can be loaded matched by IDALU: a blank cell leaves the number untouched, a non-numeric one is reported for that row only.
 - Merging duplicate contacts hands the record number over to the destination, like the IDALU (`partner_merge_wizard.py`, now generic over both identifiers).
-- Secretary manuals (ca/es/en), developer docs and ca/es translations.
+- Secretary and teacher manuals (ca/es/en) with refreshed screenshots (student form header, CSV update wizard, teachers' student list), developer docs and ca/es translations.

@@ -1136,8 +1136,10 @@ class ResPartner(models.Model):
 
     @api.model
     def _ems_user_manages_record_numbers(self):
-        return self.env.su or any(self.env.user.has_group(group) for group in (
-            'ems.group_secretary', 'ems.group_head_of_studies', 'ems.group_academic_admin', 'base.group_system'))
+        """The roles the form lets edit it (not read_only_user nor is_tutor_readonly), with the
+        administrator on top (the superuser included)."""
+        return (base.EmsBase.get_user_is_top_admin(self) or base.EmsBase.get_user_is_secretary(self)
+                or base.EmsBase.get_user_is_head_of_studies(self))
 
     def _ems_check_record_number(self, values):
         """Record number (issue #1004): a positive whole number, unique among every contact,

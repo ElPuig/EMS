@@ -1274,6 +1274,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'teacher_id': self.teacher_employee.id, 'subject_id': subject.id, 'group_id': group.id,
         })
         student_own = self._student(group, 'Martina Exemple')
+        student_own.record_number = 12345
 
         # A second, unrelated group/student - teacher_employee has no teaching link to it at all,
         # so this one must NOT show once the "My students" filter applies, demonstrating the

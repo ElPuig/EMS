@@ -23,7 +23,7 @@ Cada sol·licitant ha de tenir el **document d'identitat** (DNI, NIE o passaport
 
 | Resolució | Quan | Què mostra |
 |---|---|---|
-| Llista d'admesos | Després de tancar la convocatòria i d'admetre o excloure totes les sol·licituds | Admeses i excloses |
+| Llista d'admesos | Després de tancar la convocatòria i d'admetre o excloure totes les sol·licituds | Admeses i excloses (sense posició ni puntuació) |
 | Resolució provisional | Quan totes les sol·licituds admeses tenen la puntuació completa i no queda cap sorteig pendent | Posició, puntuació i resultat provisional |
 | Resolució definitiva | Quan ha passat el termini de reclamacions i totes estan respostes | Posició, puntuació i resultat final: seleccionada, reserva o no seleccionada |
 | Rectificació | Quan cal corregir una resolució ja publicada | La classificació corregida |
@@ -32,8 +32,8 @@ Cadascuna necessita l'anterior publicada. Una resolució publicada no es pot mod
 
 ## 3. Preparar i publicar una resolució
 
-1. A la convocatòria, obre la pestanya **Resolucions** (o **Erasmus+ > Convocatòries > Resolucions**) i afegeix-ne una de nova: tria'n el **Tipus**.
-2. Fes clic a **Accions > Actualitza la llista**. EMS congela la llista tal com estan ara les sol·licituds. Si falta alguna cosa (una sol·licitud sense decidir, una puntuació incompleta, un document d'identitat), EMS t'indica de qui es tracta. Mentre sigui un esborrany, la pots tornar a preparar tantes vegades com calgui.
+1. Quan el camí de la convocatòria arriba a la llista (admesos, provisional o definitiva), el seu botó te l'obre **ja preparada**: l'EMS la crea si encara no existeix i congela la llista tal com estan ara les sol·licituds. Si falta alguna cosa (una sol·licitud sense decidir, una puntuació incompleta, un document d'identitat), l'EMS t'indica de qui es tracta. Una rectificació es crea des d'**Erasmus+ > Convocatòries > Resolucions**, triant-ne el **Tipus**.
+2. Si les sol·licituds canvien abans de publicar-la, torna a fer clic al botó del camí, o a **Accions > Actualitza la llista** de la llista: mentre sigui un esborrany, la pots tornar a preparar tantes vegades com calgui.
 3. En una rectificació, explica a **Notes per als sol·licitants** què corregeix. Les notes es publiquen amb la llista i s'envien per correu a totes les persones que hi surten: no hi escriguis mai el nom de ningú.
 4. El coordinador o la coordinadora Erasmus revisa la llista i fa clic a **Accions > Publica**. EMS desa qui l'ha publicada i quan, i la llista publicada mostra aquesta data com a data d'aprovació.
 

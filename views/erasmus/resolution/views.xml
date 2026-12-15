@@ -91,17 +91,18 @@
                                   decoration-warning="result == 'reserve'" decoration-danger="result == 'excluded'">
                                 <!-- Issue #810: a staff call has no modalities since #772. -->
                                 <field name="modality_id" column_invisible="parent.call_audience == 'staff'"/>
-                                <field name="rank" invisible="kind == 'admission' or result == 'excluded'"/>
+                                <!-- Issue #1000: an admission list has no rank nor score. -->
+                                <field name="rank" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
                                 <field name="public_id"/>
                                 <field name="partner_id"/>
                                 <field name="kind" column_invisible="True"/>
-                                <field name="score_a" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_b" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_c" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_d" optional="hide" invisible="result == 'excluded'" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                <field name="score_e" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_f" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_total" string="Score" invisible="kind == 'admission' or result == 'excluded'"/>
+                                <field name="score_a" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_b" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_c" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_d" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                <field name="score_e" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_f" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_total" string="Score" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
                                 <field name="result" widget="badge"/>
                                 <!-- Issue #792 (4.4): why, for the team only; the published list and its PDF never
                                      show it (the call's rules: the list has no names, each applicant gets their own

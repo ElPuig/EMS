@@ -27,9 +27,9 @@ GS = {
 }
 
 
-@tagged('post_install', '-at_install')
-class TestErasmusStudentCallEndToEnd(TransactionCase):
-    """A students' call with a GM (KA121-VET) and a GS (KA131-HED) modality, 2 places each, run
+class StudentCallJourney(TransactionCase):
+    """The fixture and the steps of a students' call: the end-to-end test below and the call's path
+    (test_erasmus_call_steps.py) walk it. A students' call with a GM (KA121-VET) and a GS (KA131-HED) modality, 2 places each, run
     from publishing to the definitive list and the place offers, with the roles of the real
     process: the mobility technician runs it, the evaluators score the interviews, the coordinator
     draws the ties and publishes, the Head of Studies only reads."""
@@ -153,7 +153,9 @@ class TestErasmusStudentCallEndToEnd(TransactionCase):
     def _mails_to(self, name):
         return self.env['mail.mail'].search([('email_to', '=', f'{name}@example.com')])
 
-    # --- the whole process --------------------------------------------------------------------
+
+@tagged('post_install', '-at_install')
+class TestErasmusStudentCallEndToEnd(StudentCallJourney):
 
     def test_gm_and_gs_from_applying_to_selected_and_reserves(self):
         self.apps = {}

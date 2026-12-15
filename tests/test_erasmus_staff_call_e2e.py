@@ -28,9 +28,9 @@ PLAN = {'proposal_a': 'E2E proposal A: job shadowing at a VET school in Porto, i
         'proposal_b': 'E2E proposal B: an English course in Malta, in July'}
 
 
-@tagged('post_install', '-at_install')
-class TestErasmusStaffCallEndToEnd(TransactionCase):
-    """A staff call with 2 places on a VET project and 1 on a HED one, run from publishing to the
+class StaffCallJourney(TransactionCase):
+    """The fixture and the steps of a staff call: the end-to-end test below and the call's path
+    (test_erasmus_call_steps.py) walk it. A staff call with 2 places on a VET project and 1 on a HED one, run from publishing to the
     definitive list, the place offers and a rectification, with the roles of the real process: the
     mobility technician runs it, the panel (Director, Head of Studies of FP, two department chiefs,
     one of them a candidate) rates the mobility plans, the coordinator draws the ties and publishes.
@@ -147,7 +147,9 @@ class TestErasmusStaffCallEndToEnd(TransactionCase):
         wizard.action_confirm()
         return application
 
-    # --- the whole process --------------------------------------------------------------------
+
+@tagged('post_install', '-at_install')
+class TestErasmusStaffCallEndToEnd(StaffCallJourney):
 
     def test_staff_call_from_applying_to_selected_and_reserves(self):
         call = self.call

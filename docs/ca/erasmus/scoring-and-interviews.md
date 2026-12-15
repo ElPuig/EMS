@@ -12,7 +12,7 @@ Puntua les sol·licituds admeses amb els criteris de l'article 12 de la convocat
 
 ## 1. Tancar la convocatòria: l'EMS congela les dades
 
-Quan s'acabi el termini de sol·licitud, fes clic a **Accions > Tanca les sol·licituds** a la convocatòria. En aquell moment, l'EMS desa per a cada sol·licitud presentada:
+Quan s'acaba el termini de sol·licitud, l'EMS tanca sol les sol·licituds (dins de l'hora següent a la data de tancament). En aquell moment, l'EMS desa per a cada sol·licitud presentada:
 
 - **A. Mitjana de l'expedient:** tots els mòduls del cicle que cursa l'alumne, de tots els seus cursos. Els cursos anteriors compten amb la nota final; els mòduls d'aquest curs, amb la nota provisional dels resultats d'aprenentatge avaluats fins al moment. Un mòdul repetit compta una sola vegada, amb la nota més recent. Els mòduls convalidats i els que encara no tenen res avaluat queden fora. La mitjana es pondera per les hores de cada mòdul.
 - **F. Amonestacions:** els avisos de l'alumne en aquest cicle fins a la data de tancament. L'EMS només té els avisos registrats des que es fa servir.

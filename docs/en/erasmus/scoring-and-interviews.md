@@ -12,7 +12,7 @@ Score the admitted applications with the criteria of art. 12 of the call, organi
 
 ## 1. Close the call: EMS freezes the data
 
-When the application period is over, click **Actions > Close applications** on the call. At that moment EMS saves, for every submitted application:
+When the application period is over, EMS closes the applications on its own (within the hour after the closing date). At that moment EMS saves, for every submitted application:
 
 - **A. Record average:** every module of the student's current cycle, all its years. Past years count with the final grade; this year's modules with the provisional grade of the learning outcomes evaluated so far. A module repeated counts once, with its latest grade. Convalidated modules and modules with nothing evaluated yet are left out. The average is weighted by the hours of each module.
 - **F. Conduct warnings:** the student's warnings in this cycle up to the closing date. EMS only has the warnings recorded since it started being used.

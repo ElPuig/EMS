@@ -74,6 +74,111 @@ definitive, then *Offers* while an offer waits for an answer and *Places assigne
 when none does: the students may still be choosing their destination, so it doesn't say "Finished"
 (C23, 2026-11-13). A place offered to a reserve later moves it back to *Offers*. Business rules keep reading `state`.
 
+**Closing is automatic (issue #1000).** The scheduled action *EMS: Erasmus+, close the calls and
+update their next step* (`_cron_call_path`, hourly) runs `action_close` as superuser on every
+published call whose `date_close` has passed, and logs it in the call's chatter. Until then, a
+deadline that passed without anybody clicking *Close applications* left the drafts unmarked and the
+average and warnings unsaved (the 2026 student call: deadline 29/11, closed by hand on 06/12). It is
+the one exception to "EMS never changes phase by itself": closing has no decision in it. *Close
+applications* stays in Actions, to close earlier by hand.
+
+### The call's path (issue #1000)
+
+Whoever coordinates opens the call and sees where it is and what comes next, as the applicants
+already do on the portal (`_ems_portal_progress`). The form shows, above everything else:
+
+- **Ara toca / Next step:** the current step, why, its deadline and **one button** (the native
+  button of that step's action, visible only while that step is the current one and only to the
+  Erasmus team; the Head of Studies reads the path without buttons).
+- **The steps**, grouped in blocks (`<details>`: done blocks folded with ✓, the current one open,
+  the next ones greyed): each with its count ("3 of 28"), its deadline (red when overdue or waiting
+  for somebody else, saying whom) and a "?" link to its section of the user manual
+  (`process-and-deadlines.html#step-<key>`, anchors in the three languages).
+- The call list has a **Next step** column.
+
+```mermaid
+flowchart LR
+    subgraph prepare[Prepare]
+        publish
+    end
+    subgraph open[Open]
+        announce[announce, optional] -.-> applications[wait for the closing]
+    end
+    subgraph admission[Admission]
+        corrections --> admit --> admission_list
+    end
+    subgraph scoring[Scoring / Rating]
+        average --> interviews --> score
+        panel --> ratings --> merits
+        draw
+    end
+    subgraph resolutions[Resolutions]
+        provisional --> claims --> definitive
+    end
+    subgraph places[Places]
+        free_place --> offers --> destinations
+        offers --> projects
+    end
+    prepare --> open --> admission --> scoring --> resolutions --> places
+```
+
+Students: `average`, `interviews`, `score`, `destinations`. Staff: `panel`, `ratings`, `merits`,
+`projects`. The rest, both.
+
+**Why not native.** Odoo 18 has no per-record steps with counts and deadlines: the status bar only
+shows the phases (one value of a selection), and the onboarding panels (`onboarding` module) are
+per company, not per record. `board_stepper` (EMS's own evaluation boards widget) is for the boards'
+fixed steps, edited by the user. So the path is an abstract model, `ems.erasmus.steps.mixin`
+(`models/erasmus/steps.py`), and the call implements its steps, with no JavaScript: a computed
+HTML field and native buttons.
+
+**How it works.**
+
+- `ems.erasmus.call._ems_steps_by_record()` returns, for every call of the recordset, its list of
+  steps: `key`, `block`, `label`, a raw state (`done`, `pending` or `skip`), the `text` of what to do,
+  `count`/`total` and the `count_text` shown, the `deadline`, `by` (who else has to act, if not the
+  team) and `action` (the method of its button). Its counts come from a fixed number of grouped
+  queries (`_ems_step_data()`: applications by state and scoring flags, plan ratings, resolutions,
+  claims, offers, documents to correct, identity documents missing), the same for one call's form or
+  the whole list (`test_the_list_does_not_query_per_call`).
+- The mixin resolves the states (`_ems_resolve_steps()`): the first pending step is the current one
+  (`now`; `blocked` when it waits for somebody else, `late` when its deadline has passed); the later
+  pending ones are `todo`, or `late` when their deadline has passed, but they never take the button:
+  the order of the process decides. A step marked `optional` (the notice of the open call, sent from
+  Actions) is `optional` while pending and never the current one, so an open call's next step is
+  *Wait for the closing (date)*, blocked by the closing date. `skip` steps are not shown (no
+  corrections step when nothing is to correct, no draw without ties, no free place step without a
+  free place).
+- Colours: red (`late`) is overdue and the team's to take; orange (`blocked`) waits for somebody
+  else. A legend under the blocks and the badges' tooltips say so.
+- The steps are built as superuser (`call.sudo()._ems_call_steps`): they read draws, destinations
+  and the panel, which a reader such as the Secretary cannot, and are only counts and flags of a call
+  they already read. The buttons still check the user (`_ems_check_manager`).
+- Fields: `step_key`, `step_label`, `step_state`, `step_text`, `step_deadline`, `step_action`
+  (empty for whoever is not in the Erasmus team) and `steps_html`, all non-stored.
+- **A task for the current step.** `_cron_call_path` keeps one activity (*Erasmus+ call step*,
+  `ems.mail_activity_erasmus_call_step`) per member of the Erasmus team on each call whose current
+  step is the team's (`now` or `late`, with a button), due on its deadline (today if it has none),
+  with the step in its summary (`mail.thread._ems_sync_user_tasks`, which closes the old ones when
+  the step changes). A step waiting for others (the panel, the applicants) gives no task.
+
+**The buttons.** Each step's action is the one Actions already has, with its `confirm=`, `groups=`
+and `help=`, plus these:
+
+| Step | Button | What it does |
+|---|---|---|
+| `admit` | `action_admit_ready` | `action_admit_bulk` on every *Submitted* application: admits the ready ones, says why the others were not. |
+| `admission_list`, `provisional`, `definitive` | `action_ems_open_admission_list`, `action_ems_open_provisional`, `action_ems_open_definitive` | Opens that list's draft, already prepared: creates it if missing and runs `action_prepare`. Publishing stays on the list, with its confirmation, and only the coordinator does it. The path never publishes. |
+| `applications` | none | Closed by the scheduled action (*Actions > Close applications* closes earlier, with a confirmation). |
+| `announce` | none (optional step) | Sent from Actions while the call is open. |
+
+The call's **Resolutions** tab no longer adds lines by hand: each list is created from its step
+(a rectification, from the Resolutions list). On the admission list the columns *Rank* and *Score*
+are hidden (`column_invisible="parent.kind == 'admission'"`).
+
+**Missing identity documents** are shown on the `admission_list` step (blocked, *by the Secretary*,
+with how many): without them the list cannot be prepared (`_ems_check_can_prepare`).
+
 ### Deadlines from the closing date (issue #767)
 
 Three deadlines after closing are filled in by EMS from `date_close` (`_ems_deadlines()`, the

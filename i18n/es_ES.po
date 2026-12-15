@@ -2796,10 +2796,9 @@ msgstr "Comunicaciones"
 #: model:ir.model,name:ems.model_res_company
 #: model_terms:ir.ui.view,arch_db:ems.view_company_search
 msgid "Companies"
-msgstr "Compañías"
+msgstr "Empresas"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_provider_search
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__company_id
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_leave_wizard__company_id
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__company_id
@@ -8409,7 +8408,7 @@ msgid "Provided data"
 msgstr "Datos proporcionados"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__res_partner__contact_type__provider model:res.partner.category,name:ems.partner_category_provider model_terms:ir.ui.view,arch_db:ems.view_family_search model_terms:ir.ui.view,arch_db:ems.view_provider_search
+#: model:ir.model.fields.selection,name:ems.selection__res_partner__contact_type__provider model:res.partner.category,name:ems.partner_category_provider model_terms:ir.ui.view,arch_db:ems.view_family_search
 msgid "Provider"
 msgstr "Proveedor"
 
@@ -53217,8 +53216,8 @@ msgstr "Completar la formación en centros de trabajo"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_company_search
-msgid "Contacts"
-msgstr "Contactos"
+msgid "Contact people"
+msgstr "Personas de contacto"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form

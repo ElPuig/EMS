@@ -105,3 +105,18 @@ class TestContactTour(HttpCase):
                         login=tutor_user.login)
 
         self.assertFalse(family.exists(), "the family contact was left orphaned, so it is removed too")
+
+    def test_contact_provider_screen_tour(self):
+        # Issue #988: the Providers screen opens on the "Companies" filter (kanban and list), the
+        # provider company's form offers the VAT number and no Google account action. Logged in as
+        # secretary, the least-privileged role that edits providers.
+        secretary = create_role_user(self, 'secretary', 'test_secretary_provider_tour',
+                                     name='Secretary Provider Tour')
+        company = self.env['res.partner'].create({
+            'name': '0000 Tour Provider SL', 'contact_type': 'provider', 'is_company': True,
+        })
+        self.env['res.partner'].create({
+            'name': '0000 Tour Provider Zeta', 'contact_type': 'provider', 'parent_id': company.id,
+        })
+        self.start_tour("/odoo", "ems_contact_provider", login=secretary.login)
+        self.assertEqual(company.vat, 'B12345678')

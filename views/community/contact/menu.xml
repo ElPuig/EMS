@@ -7,9 +7,10 @@
             <field name="name">Providers</field>
             <field name="res_model">res.partner</field>
             <field name="view_mode">kanban,list,form</field>    
-            <field name="search_view_id" ref="ems.view_provider_search"/>                        
+            <field name="search_view_id" ref="ems.view_company_search"/>
             <field name="domain"> [('contact_type', '=', 'provider')] </field>
-            <field name="context"> {'default_contact_type': 'provider'} </field>
+            <!-- Issue #988: the companies alone by default, without their contact people. -->
+            <field name="context"> {'default_contact_type': 'provider', 'search_default_companies': 1} </field>
         </record>   
 
         <record model="ir.actions.act_window" id="action_student_form">
@@ -17,7 +18,6 @@
             <field name="res_model">res.partner</field>
             <field name="res_id" eval="False"/>
             <field name="view_mode">form</field>
-            <field name="search_view_id" ref="ems.view_provider_search"/>                        
             <field name="domain"> [('contact_type', '=', 'student')] </field>
             <field name="context"> {'default_contact_type': 'student'} </field>
         </record>   
@@ -39,7 +39,11 @@
         <menuitem name="Students"            sequence="1"  id="menu_students_root"     parent="menu_community"/>
         <menuitem name="Student list"        sequence="1"  id="menu_students"          parent="menu_students_root" action="action_student_kanban"/>
         <menuitem name="Families"            sequence="3"  id="menu_families"          parent="menu_community" action="action_family_list"/>
-        <menuitem name="Providers"           sequence="5"  id="menu_providers"         parent="menu_community" action="action_provider_kanban"/>
+        <!-- Issue #988: the secretary's office (its staff and the Secretary) and the Director manage
+             the providers; the administrator is above the Director. Nobody else may create, edit
+             or delete one (rule_contact_head_of_studies, rule_contact_director_provider). -->
+        <menuitem name="Providers"           sequence="5"  id="menu_providers"         parent="menu_community" action="action_provider_kanban"
+                  groups="ems.group_secretary,ems.group_director"/>
 
     </data>
 </odoo>

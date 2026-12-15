@@ -332,7 +332,9 @@ would show it on students the user cannot actually reset. `res.partner.can_reset
 (computed, `compute_sudo=True`, not stored) answers the same question the method enforces, and the
 button's `invisible` reads it; the method still repeats the check, since a view attribute only
 hides. `can_create_google_account` is computed by the same method and does the same for the
-**Create Google account** button (issue #513).
+**Create Google account** button (issue #513). It is never true on a contact who is not a
+`student` (a provider, a family member, a collaborating company, issue #988): the corporate account
+is for students only, so neither the button nor a direct call is accepted there.
 
 The secretary is deliberately left out of the reset: it takes part in account *creation* only
 as a step of enrolling a student. The TAC team reads students only (`rule_contact_teacher`), which is
@@ -360,7 +362,7 @@ write path.
 
 | Action | Who |
 |---|---|
-| Create Google account (button, plus the same check inside `action_create_google_account()`) | `ems.group_secretary`, `ems.group_academic_admin`, `ems.group_tac`, and the student's own tutor scope (`can_create_google_account`, issue #513) |
+| Create Google account (button, plus the same check inside `action_create_google_account()`) | `ems.group_secretary`, `ems.group_academic_admin`, `ems.group_tac`, and the student's own tutor scope (`can_create_google_account`, issue #513), on students only (issue #988) |
 | Suspend (Actions dropdown entry) | `ems.group_secretary`, `ems.group_academic_admin`, `ems.group_tac` |
 | Reactivate/delete/cancel (Actions dropdown entries) | `ems.group_secretary`, `ems.group_academic_admin` |
 | Reset Google password (button, plus the same check inside the method) | `ems.group_academic_admin`, `ems.group_tac`, and the student's own tutor scope (`can_reset_google_password` / `user_acts_as_tutor`, issue #490) |

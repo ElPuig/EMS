@@ -9,6 +9,7 @@ from . import test_accent_insensitive_sorting
 from . import test_access_matrix
 from . import test_contact
 from . import test_contact_group_change_tour
+from . import test_contact_provider
 from . import test_contact_relation_wizard
 from . import test_contact_tour
 from . import test_course_transition

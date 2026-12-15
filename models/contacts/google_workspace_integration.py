@@ -61,7 +61,8 @@ class ResPartnerGoogleWorkspace(models.Model):
         string="Can create the Google account", compute='_compute_can_reset_google_password',
         compute_sudo=True, store=False,
         help="Whether the user looking at this student may create their Google account: the "
-             "secretary, plus everyone who may reset the password.")
+             "secretary, plus everyone who may reset the password. Never on a contact who is not a "
+             "student: the corporate account is for students only.")
     google_ws_creation_pending = fields.Boolean(
         string="Google account being created", compute='_compute_google_ws_creation_pending',
         help="True while the account-creation job waits in the queue or runs: the "
@@ -97,7 +98,7 @@ class ResPartnerGoogleWorkspace(models.Model):
     # buttons' groups alone would offer them on students the user cannot act on. compute_sudo so
     # a tutor can resolve the chain at all; sudo() keeps env.uid, so env.user is still the real
     # reader.
-    @api.depends('tutor_id')
+    @api.depends('tutor_id', 'contact_type')
     @api.depends_context('uid')
     def _compute_can_reset_google_password(self):
         user = self.env.user
@@ -106,7 +107,10 @@ class ResPartnerGoogleWorkspace(models.Model):
         for partner in self:
             partner.can_reset_google_password = privileged or base.EmsBase.user_acts_as_tutor(
                 partner, partner.tutor_id)
-            partner.can_create_google_account = secretary or partner.can_reset_google_password
+            # Issue #988: the button used to show on any contact who is not a student (a
+            # provider, a family member), where _gw_create_account() then did nothing.
+            partner.can_create_google_account = partner.contact_type == 'student' and (
+                secretary or partner.can_reset_google_password)
 
     # Not compute_sudo: the document ACL and record rules are what decide whose credentials the
     # user may read (a tutor only their own students'), same as the download itself. A plain

@@ -32,7 +32,7 @@ class EmsArrangementDiagram(models.AbstractModel):
     _description = "Picture of an internal arrangement: the group's day before and after"
 
     @api.model
-    def build_days(self, covers):
+    def _build_days(self, covers):
         """`[(group, rows, arrows)]`: for each group of `covers` (the covers of one decision, siblings
         included), its day with every effective cover of that group applied. `rows` is one
         `{'slot', 'before', 'after'}` per lesson period, each cell a dict (see _cell) or None;
@@ -99,7 +99,7 @@ class EmsArrangementDiagram(models.AbstractModel):
         return {'kind': kind, 'subjects': subjects, 'teachers': teachers, 'absent': False}
 
     @api.model
-    def has_moves(self, days):
+    def _has_moves(self, days):
         return any(arrows for _group, _rows, arrows in days)
 
     @staticmethod
@@ -126,7 +126,7 @@ class EmsArrangementDiagram(models.AbstractModel):
                 self.env._("Guard: %s", who) if kind == 'guard' else who)
 
     @api.model
-    def day_memory(self, day):
+    def _day_memory(self, day):
         """What the guard duty board's memory of changes shows for `day` (issue #991): the groups
         with an effective internal arrangement, each as its timetable before and after with an
         arrow per lesson that moves, and a summary of the day. False when no arrangement is in
@@ -136,7 +136,7 @@ class EmsArrangementDiagram(models.AbstractModel):
         if not covers:
             return False
         course = self.env['ems.course']
-        days = self.build_days(covers)
+        days = self._build_days(covers)
         colours = self._colours(days)
         moves = covers.filtered(lambda cover: cover.arrangement_type in ('swap', 'move'))
         hours = sum(hour_to - hour_from for _group, hour_from, hour_to in {
@@ -174,10 +174,10 @@ class EmsArrangementDiagram(models.AbstractModel):
         return {(cover.group_id.id, cover.hour_from, cover.vacated_hour_from) for cover in moves}
 
     @api.model
-    def render_png(self, days):
+    def _render_png(self, days):
         """The diagram as PNG bytes in the language of the environment, or None when there is no
         move to draw."""
-        if not self.has_moves(days):
+        if not self._has_moves(days):
             return None
         course = self.env['ems.course']
         fonts = self._fonts()

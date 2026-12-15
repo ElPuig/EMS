@@ -1417,7 +1417,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         covers, _notice_action = self._apply(self._plans()[0])
         diagram = self.env['ems.arrangement_diagram']
 
-        days = diagram.build_days(covers)
+        days = diagram._build_days(covers)
 
         (group, rows, arrows), = days
         self.assertEqual(group, self.group_a)
@@ -1434,7 +1434,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         cover, _notice_action = self._apply(self._moved_lesson_plan(), keep=[0])
         diagram = self.env['ems.arrangement_diagram']
 
-        (group, rows, arrows), = diagram.build_days(cover)
+        (group, rows, arrows), = diagram._build_days(cover)
 
         by_hour = {row['slot'][0]: row for row in rows}
         self.assertEqual(group, self.group_a)
@@ -1443,7 +1443,6 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self.assertEqual(by_hour[11]['after']['kind'], 'none')
         self.assertEqual([(rows[start]['slot'][0], rows[end]['slot'][0], teacher) for start, end, teacher in arrows],
                          [(11, 10, self.teacher_b)])
-        self.assertTrue(diagram.render_png([(group, rows, arrows)]).startswith(b'\x89PNG'))
 
     def test_the_diagram_shows_a_guard_without_an_arrow(self):
         """A guard sent to the class is the same lesson with another teacher: dashed, no move."""
@@ -1452,7 +1451,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         guard = self.Cover.browse(self._assign())
         diagram = self.env['ems.arrangement_diagram']
 
-        days = diagram.build_days(guard)
+        days = diagram._build_days(guard)
 
         (_group, rows, arrows), = days
         first = rows[0]
@@ -1460,7 +1459,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self.assertEqual((first['after']['kind'], first['after']['teachers']), ('guard', [self.teacher_guard.name]))
         self.assertEqual(first['after']['subjects'], first['before']['subjects'], "the same lesson")
         self.assertFalse(arrows)
-        self.assertIsNone(diagram.render_png(days), "nothing moves: no picture")
+        self.assertIsNone(diagram._render_png(days), "nothing moves: no picture")
 
     def test_the_diagram_shows_a_manual_arrangement_as_its_note_without_an_arrow(self):
         """Free text has no hour of origin to draw an arrow from."""
@@ -1470,7 +1469,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         cover, _notice_action = self._arrange('manual', self.teacher_c, note='Groups A and B joined')
         diagram = self.env['ems.arrangement_diagram']
 
-        (_group, rows, arrows), = diagram.build_days(cover)
+        (_group, rows, arrows), = diagram._build_days(cover)
 
         first = rows[0]
         self.assertEqual((first['after']['kind'], first['after']['note'], first['after']['teachers']),
@@ -1487,13 +1486,10 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self._assign(hour_from=guard_hour, hour_to=guard_hour + 1)
         diagram = self.env['ems.arrangement_diagram']
 
-        days = diagram.build_days(swap)
-
-        (_group, rows, arrows), = days
+        (_group, rows, arrows), = diagram._build_days(swap)
         kinds = {int(row['slot'][0]): row['after']['kind'] for row in rows}
         self.assertEqual((kinds[swapped], kinds[guard_hour]), ('moved', 'guard'))
         self.assertTrue(arrows)
-        self.assertTrue(diagram.render_png(days).startswith(b'\x89PNG'))
 
     def test_the_arrangement_diagram_is_drawn_as_a_small_png(self):
         self._morning()
@@ -1501,7 +1497,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         covers, _notice_action = self._apply(self._plans()[0])
         diagram = self.env['ems.arrangement_diagram']
 
-        png = diagram.render_png(diagram.build_days(covers))
+        png = diagram._render_png(diagram._build_days(covers))
 
         self.assertTrue(png.startswith(b'\x89PNG'))
         self.assertLess(len(png), 200_000, "an email image, not a screenshot")

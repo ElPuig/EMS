@@ -1373,6 +1373,57 @@ its own notice: the families of each group are told separately.
 - **No longer valid** (`_is_cover_still_needed()`): shown under **Guards no longer needed** with
   **Remove arrangement**.
 
+### Understanding an arrangement: email, picture and memory (issue #991)
+
+Teachers did not understand why an arrangement moved their lessons. Three outputs answer it from
+the same data, an arrangement's covers (`ems.absence_cover`, effective ones only) and the group's
+timetable of that weekday, built once by `ems.arrangement_diagram` (an abstract model, every method
+private so nothing is reachable by RPC):
+
+```mermaid
+flowchart LR
+    COV["effective covers of the day<br/>(swap / move / manual / guard)"] --> DAYS["_build_days(covers)<br/>per group: rows (before, after) + arrows"]
+    TT["the groups' lessons that weekday<br/>(one search, filtered by group)"] --> DAYS
+    DAYS --> PNG["_render_png: Pillow, 256 colours"]
+    DAYS --> MEM["_day_memory(day): JSON"]
+    PNG --> MAIL["_notify_arrangement:<br/>Your move + picture + gains/costs"]
+    MEM --> BOARD["get_guard_duty_board_data['memory']<br/>GuardArrangementMemory (OWL)"]
+```
+
+- **A row** is one lesson period of the group; its `before` cell is the usual lesson (`absent` when a
+  cover resolves it), its `after` cell has a `kind`: `moved` (a lesson brought there by a swap or a
+  move), `guard`, `manual` (free text, no origin hour, so no arrow) or `none` (the hour a moved
+  lesson leaves with nobody). An arrow goes from the hour a lesson left to the hour it went to; a
+  swap has two. One colour per teacher who moves (`PALETTE`). The words of every cell come from
+  `_cell_labels`, shared by the picture and the board.
+- **The email** (`ems.absence_cover._notify_arrangement`) opens with **Your move**
+  (`_own_move_box`: before / now of the reader's own lesson, their entry and exit times in the
+  second person, see `_cover_schedule_changes(reader=)`), then the picture (`_diagram_html`), then
+  `_arrangement_outcome` (hours kept as a normal class instead of a guard, every entry or exit time
+  that changes, the hour a moved lesson leaves without class) and the list of details. A cancelled
+  arrangement only says the usual timetable is back. The message's sanitizer keeps only some CSS
+  properties (`background-color`, `border-left-*`, not `background` or `border-left`).
+- **The picture is drawn with Pillow, not an external renderer** (no `wkhtmltoimage`, which CI and
+  a clean install do not guarantee; the font is `fonts-dejavu-core`, listed in
+  `apt-requirements.txt`, and Pillow's own font is the fallback). It is drawn at twice the size and
+  shrunk, then saved with a 256-colour palette: about 25 KB per group instead of 1 MB.
+- **The picture travels inside the email, never as a link to the server** (it shows the centre's
+  timetables). `message_notify` turns any image of the body into an attachment linked by
+  `/web/image/<id>?access_token=...`, which anybody holding the email could open. The picture is
+  therefore an attachment named `ems-inline-...` that Odoo's own screens show through that relative
+  link, and `ir.mail.server.build_email` (`models/shared/ir_mail_server.py`) replaces the link by
+  an inline `cid:` part at the moment of sending, only for attachments with that prefix and a valid
+  token. Drawn once per decision and language.
+- **The board's memory** ("Changes of the day") is part of the board's own payload (`memory`, only
+  when some arrangement is in effect that day; `False` otherwise, which costs one indexed query),
+  so the bus refresh keeps it current and the client only redraws when it changes.
+  `GuardArrangementMemory` draws the cards in HTML and the arrows as SVG curves at a fixed size;
+  it is read only.
+- **Cost** (measured on a synthetic day of 10 groups, dev service under `debugpy`): `_day_memory`
+  14 queries and 24 ms cold, 4 queries and 9 ms warm; the email of that decision (picture included)
+  125 queries and 0.5 s cold. A day's memory reads only the lessons of the groups an arrangement
+  touched.
+
 ### Pending actions
 
 `_get_board_absence_management()` lists the day's decisions that belong to no single row, shown

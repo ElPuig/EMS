@@ -386,7 +386,7 @@ class EmsAbsenceCover(models.Model):
         lang = self.env.lang
         if lang not in diagrams:
             diagram = self.env['ems.arrangement_diagram']
-            png = diagram.render_png(diagram.build_days(self._with_siblings() | self))
+            png = diagram._render_png(diagram._build_days(self._with_siblings() | self))
             url = False
             if png:
                 attachment = self.env['ir.attachment'].sudo().create({

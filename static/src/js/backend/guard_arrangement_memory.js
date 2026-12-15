@@ -4,7 +4,7 @@ import { Component } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
 // Issue #991: the guard duty board's memory of the day's changes (see
-// ems.arrangement_diagram.day_memory): for every group an internal arrangement touched, its
+// ems.arrangement_diagram._day_memory): for every group an internal arrangement touched, its
 // timetable as it was (left) and as it is now (right), one arrow per lesson that moves, one colour
 // per teacher - the same picture the teachers receive by email. Read only: the arrangements are
 // decided and withdrawn from the rows above. Drawn at a fixed size so the arrows can be plain

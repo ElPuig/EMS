@@ -1,5 +1,7 @@
 from datetime import date
 
+from odoo.exceptions import AccessError
+from odoo.service.model import get_public_method
 from odoo.tests import HttpCase, tagged
 
 from .common import (
@@ -52,7 +54,7 @@ class TestGuardArrangementMemoryTour(HttpCase):
             'guard_employee_id': self.mover.id, 'vacated_hour_from': 9, 'vacated_hour_to': 10,
         })
 
-        memory = self.env['ems.arrangement_diagram'].day_memory(self.today)
+        memory = self.env['ems.arrangement_diagram']._day_memory(self.today)
         self.assertEqual([group['name'] for group in memory['groups']], [self.group.name])
         self.assertEqual(len(memory['groups'][0]['arrows']), 2)
         self.assertEqual(memory['summary']['moves'], 1)
@@ -60,4 +62,10 @@ class TestGuardArrangementMemoryTour(HttpCase):
         self.start_tour("/odoo", "ems_guard_arrangement_memory", login=self.viewer_user.login)
 
     def test_a_day_without_arrangements_has_no_memory(self):
-        self.assertFalse(self.env['ems.arrangement_diagram'].day_memory(self.today))
+        self.assertFalse(self.env['ems.arrangement_diagram']._day_memory(self.today))
+
+    def test_the_memory_cannot_be_read_by_rpc(self):
+        """Only the board's own payload carries it: the model's methods are private."""
+        for method in ('_day_memory', '_build_days'):
+            with self.assertRaises(AccessError):
+                get_public_method(self.env['ems.arrangement_diagram'].with_user(self.viewer_user), method)

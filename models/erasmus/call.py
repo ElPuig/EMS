@@ -83,7 +83,7 @@ class EmsErasmusCall(models.Model):
     subsanation_days = fields.Integer(string="Days to correct", default=3, tracking=True,
                                       help="School days the applicants have to correct their documents, counted "
                                            "from the day the corrections are asked for (art. 9 of the rules).")
-    interview_deadline = fields.Datetime(string="Interview/evaluation deadline", tracking=True, copy=False,
+    interview_deadline = fields.Datetime(string="Interview deadline", tracking=True, copy=False,
                                          help="Until when evaluators can reopen and change their interviews (student "
                                               "calls) or their evaluations of mobility plans (staff calls), and the "
                                               "due date of the panel's tasks.")
@@ -100,7 +100,7 @@ class EmsErasmusCall(models.Model):
                                        help="A staff call is only for the teachers who teach a group of these "
                                             "levels, the Director and the Heads of Studies above those teachers. "
                                             "A new one is for every FP level.")
-    validator_ids = fields.Many2many(string="Validates the activities", comodel_name='res.users',
+    validator_ids = fields.Many2many(string="Validate the activity (with a place)", comodel_name='res.users',
                                      relation='ems_erasmus_call_validator_rel', tracking=True,
                                      domain=[('share', '=', False)],
                                      help="Staff call: the Direction that validates each selected person's activity "
@@ -182,6 +182,12 @@ class EmsErasmusCall(models.Model):
     ranked_count = fields.Integer(string="Number ranked", compute='_compute_step_counts')
     interview_count = fields.Integer(string="Number of interviews", compute='_compute_step_counts')
     plan_rating_count = fields.Integer(string="Number of plan ratings", compute='_compute_step_counts')
+    # Issue #999: the committee's progress, "done / total" (an abstention is done too).
+    plan_rating_done_count = fields.Integer(string="Plan ratings done", compute='_compute_step_counts')
+    identity_missing_count = fields.Integer(
+        string="Applications without an identity document", compute='_compute_identity_missing_count',
+        help="Admitted applications whose applicant has no identity document in EMS: the lists cannot be prepared "
+             "until it is recorded.")
     is_accepting = fields.Boolean(string="Accepting applications", compute='_compute_is_accepting',
                                   help="Published, and the closing date has not passed yet.")
     # The notice of the open call to whoever can apply, sent by the Erasmus team, and the reminder
@@ -215,7 +221,9 @@ class EmsErasmusCall(models.Model):
                 ('resolution_count', 'ems.erasmus.resolution', 'call_id', []),
                 ('ranked_count', 'ems.erasmus.application', 'call_id', [('state', 'in', RANKED_STATES)]),
                 ('interview_count', 'ems.erasmus.interview', 'application_id.call_id', []),
-                ('plan_rating_count', 'ems.erasmus.plan_rating', 'application_id.call_id', [])):
+                ('plan_rating_count', 'ems.erasmus.plan_rating', 'application_id.call_id', []),
+                ('plan_rating_done_count', 'ems.erasmus.plan_rating', 'application_id.call_id',
+                 [('rating_status', '!=', 'draft')])):
             by_call = Counter()
             for record, count in self.env[model].sudo()._read_group(
                     [(call_field, 'in', self.ids), *extra], [call_field.split('.')[0]], ['__count']):
@@ -224,6 +232,17 @@ class EmsErasmusCall(models.Model):
         for call in self:
             for name, by_call in counts.items():
                 call[name] = by_call.get(call._origin, 0)
+
+    def _compute_identity_missing_count(self):
+        """Issue #999: the admitted applications whose identity document is missing, which stops
+        every list (resolution.action_prepare), said on the call before anyone tries. Not stored: the
+        document is the employee's or the contact's, edited outside the call."""
+        applications = self.env['ems.erasmus.application'].sudo().search([
+            ('call_id', 'in', self.ids), ('state', 'in', RANKED_STATES)])
+        missing = Counter(application.call_id for application in applications
+                          if not application._ems_identity_document())
+        for call in self:
+            call.identity_missing_count = missing.get(call._origin, 0)
 
     @api.depends('application_ids.needs_draw')
     def _compute_needs_draw(self):
@@ -859,7 +878,9 @@ class EmsErasmusCall(models.Model):
         days before the closing day on, to whoever can apply and has not submitted an application
         (a draft counts as not submitted), as the notice goes (_ems_announce). Only for a call whose
         notice was sent, so that a call announced some other way never tells anybody on its own.
-        Hourly, from 9:00 in the centre: never a mass email at night."""
+        Hourly, from 9:00 in the centre: never a mass email at night. The call's history in the centre
+        language (issue #999): the cron runs as OdooBot, in English."""
+        self = self.with_env(self.env['res.company']._ems_centre_env())
         local_now = self.env['ems.datetime_utils'].get_local_datetime()
         if local_now.hour < REMINDER_HOUR:
             return

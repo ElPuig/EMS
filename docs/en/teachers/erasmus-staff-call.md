@@ -30,6 +30,8 @@ The form opens when you apply. To change it later, in your application, the **Fi
 
 Click **Save** to keep working on it later, or **Save and submit** when everything is ready. You receive a receipt by email. Until the closing date you can still change it.
 
+**Your DNI first.** To submit, EMS needs your DNI or NIE (or your passport) in your profile. Without it, your application and its form show a warning, and the application is not submitted. Click **Open my profile** in the warning (what you have written in the form is saved), open the **Private Information** tab, write it in the identification number field and save. Then come back to your application and submit it.
+
 The documents the call asks for are in the **Documents** tab of your application: click **Hand in** on each one and attach the file (a PDF or a photo; you can attach several). The **Handed in** column shows what you handed in and **To do** what is still missing (*To hand in* until you attach something). While the call is open, the Erasmus team may email you the documents to change, with its comments: change them there before the call closes. After closing, if the Erasmus team asks for corrections, hand in what it asks for there and submit the application again with **Submit**, within the deadline of the email.
 
 ## 3. Follow it

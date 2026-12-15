@@ -18,9 +18,9 @@ A **Erasmus+ > Convocatòries > Convocatòries**, crea la convocatòria, posa *P
 
 - Els **documents** de l'article 8 s'afegeixen sols: només els certificats de llengües, opcionals (cap currículum; el document d'identitat es demana a qui hi va, amb els documents de la mobilitat). El **pla de mobilitat** no és un document: les persones sol·licitants l'escriuen al formulari (annex 1), i és l'única part de la sol·licitud que veu la comissió. Els pots canviar abans de publicar.
 - No hi ha **Puntuació mínima**: la convocatòria del personal no en té, així que l'EMS la posa a 0 i l'amaga.
-- El **Termini de valoració de la comissió** s'omple a partir de la data de tancament, com a la convocatòria d'alumnat (14 dies després, a les 14:00, en un dia lectiu): aquell dia vencen les tasques de la comissió, i després els membres ja no poden canviar les seves valoracions. Si canvies la data de tancament, el termini la segueix, tret que l'hagis canviat a mà. Els altres terminis s'omplen igual.
-- Per obrir la convocatòria només calen els ajustos i el calendari: **Poden sol·licitar** i **Valida les activitats** ja venen omplerts. La pestanya **Documents** no apareix (l'únic document que es demana és el formulari, i els certificats d'idiomes ja hi són), la pestanya **Comissió** apareix quan la convocatòria és tancada i el bloc **Mobilitat** quan es publica la resolució definitiva.
-- **Poden sol·licitar:** els nivells del professorat que pot sol·licitar. Una convocatòria del personal nova té tots els nivells de formació professional (cicles de grau bàsic, mitjà i superior, cursos d'especialització i PFI). L'EMS només mostra la convocatòria al professorat que fa classe en algun grup d'aquests nivells i a les persones de **Valida les activitats**: ni al personal d'administració ni al professorat que només fa classe a l'ESO o al batxillerat.
+- El **Termini de la comissió** s'omple a partir de la data de tancament, com a la convocatòria d'alumnat (14 dies després, a les 14:00, en un dia lectiu): aquell dia vencen les tasques de la comissió, i després els membres ja no poden canviar les seves valoracions. Si canvies la data de tancament, el termini la segueix, tret que l'hagis canviat a mà. Els altres terminis s'omplen igual.
+- Per obrir la convocatòria només calen els ajustos i el calendari: **Poden sol·licitar** i **Validen l'activitat (amb plaça)** ja venen omplerts. La pestanya **Documents** no apareix (l'únic document que es demana és el formulari, i els certificats d'idiomes ja hi són), la pestanya **Comissió** apareix quan la convocatòria és tancada i el bloc **Mobilitat** quan es publica la resolució definitiva.
+- **Poden sol·licitar:** els nivells del professorat que pot sol·licitar. Una convocatòria del personal nova té tots els nivells de formació professional (cicles de grau bàsic, mitjà i superior, cursos d'especialització i PFI). L'EMS només mostra la convocatòria al professorat que fa classe en algun grup d'aquests nivells i a les persones de **Validen l'activitat (amb plaça)**: ni al personal d'administració ni al professorat que només fa classe a l'ESO o al batxillerat.
 - **Valida les activitats:** la direcció que valida l'activitat de cada persona seleccionada i els canvis posteriors. Ve omplert amb la directora o el director i el cap d'estudis d'FP (el que hi ha per sobre de la majoria del professorat d'FP), i només ells reben la tasca, encara que un professor depengui d'un altre cap d'estudis a l'organigrama.
 - Per obrir-la no cal indicar les **places**: la convocatòria publicada ja dona les orientatives, i poden canviar segons els projectes. Les afegeixes més endavant (pas 5); si la publiques sense places, EMS t'ho avisa perquè no te n'oblidis.
 
@@ -30,7 +30,7 @@ Un cop publicada, tot el personal amb fitxa d'empleat veu la convocatòria a l'E
 
 A més de les seves dues propostes (A, la principal, i B, per si la A no es pot fer), cadascuna amb l'activitat, l'entitat o el curs, on, quan i què vol aprendre, escrites amb les seves paraules, cada persona sol·licitant declara:
 
-- Si **no ha realitzat cap mobilitat Erasmus+ a l'Institut Puig Castellar** (com a personal). Si no, poseu vosaltres quan va ser l'última (**Correcció**, criteri 2) amb els registres del centre. Els acompanyaments d'alumnat i altres programes no compten.
+- Si **no ha realitzat cap mobilitat Erasmus+ a l'Institut Puig Castellar** (com a personal). Si no, poseu vosaltres quan va ser l'última (**Corregeix**, criteri 2) amb els registres del centre. Els acompanyaments d'alumnat i altres programes no compten.
 - El **mes i l'any des que treballa al centre** de manera continuada.
 - El seu **certificat de llengua** més alt (B2 o superior), que també adjunta.
 - Els **projectes del centre**, equips de millora o comissions d'aquest curs o del passat que coordina o en què participa (un per línia, indicant els que coordina) i, opcionalment, les seves **necessitats de suport** (confidencials: només les veu l'equip Erasmus).
@@ -41,9 +41,11 @@ No pot enviar la sol·licitud sense la data d'incorporació al centre, les dues 
 
 Revisa els documents i admet o exclou com a la convocatòria de l'alumnat (les amonestacions no hi compten).
 
-Després de **Tanca les sol·licituds**, omple la pestanya **Comissió** de la convocatòria: les persones que valoren els plans de mobilitat (la direcció i els caps de departament i de seminari). Després fes clic a **Accions > Envia els plans a la comissió**. Cada membre rep una tasca per valorar tots els plans des d'**Erasmus+ > La meva participació > Plans per valorar**, que venç el **Termini de valoració de la comissió** (el botó te'l demana si és buit; si el canvies després, les tasques obertes el segueixen). Hi pots tornar a fer clic després d'admetre més sol·licituds: només crea les valoracions que falten. El botó només surt fins que es publica la resolució provisional, que fixa les puntuacions.
+Després de **Tanca les sol·licituds**, omple la pestanya **Comissió** de la convocatòria: les persones que valoren els plans de mobilitat (la direcció i els caps de departament i de seminari). Després fes clic a **Accions > Envia els plans a la comissió**. Cada membre rep una tasca per valorar tots els plans des d'**Erasmus+ > La meva participació > Plans per valorar**, que venç el **Termini de la comissió** (el botó te'l demana si és buit; si el canvies després, les tasques obertes el segueixen). Hi pots tornar a fer clic després d'admetre més sol·licituds: només crea les valoracions que falten. El botó només surt fins que es publica la resolució provisional, que fixa les puntuacions.
 
 **Erasmus+ > Convocatòries > Valoracions del pla de mobilitat** s'obre amb una fila per sol·licitant: quants han valorat i la mitjana del pla. Fes clic en una fila per veure la valoració de cada membre.
+
+El botó **Valoracions de plans** de la convocatòria mostra com va la comissió: valoracions fetes sobre el total, per exemple *0 / 28* (una abstenció compta com a feta).
 
 ![Una fila per sol·licitant amb la mitjana del seu pla](../../assets/erasmus/valoracions-per-sollicitant.png)
 
@@ -58,12 +60,12 @@ A la pestanya **Baremació** de la sol·licitud, l'EMS mostra el que ha declarat
 | Criteri | Surt de | Es corregeix a | Punts |
 |---|---|---|---|
 | 1. Pla de mobilitat | La mitjana de la comissió | - | Fins a 2,5 (0,5 per un job shadowing o una docència a la proposta A) |
-| 2. Última mobilitat de personal | **Última mobilitat de personal declarada** (el curs del mes indicat) | **Correcció** | Mai o fa més de dos cursos 1; fa dos cursos 0,5; el curs passat o l'actual 0 |
+| 2. Última mobilitat de personal | **Última mobilitat de personal declarada** (el curs del mes indicat) | **Corregeix** | Mai o fa més de dos cursos 1; fa dos cursos 0,5; el curs passat o l'actual 0 |
 | 3. Projectes del centre | Els **Mèrits** que registres: cada col·laboració 0,5, cada coordinació 1 | - | Fins a 2 |
-| 4. Llengües | **Certificat de llengua declarat** | **Correcció** | B2 1,5; C1 2; C2 2,5 |
-| 5. Antiguitat | **Antiguitat declarada** (a la data de tancament) | **Correcció** | Menys d'1 any 0; d'1 a 2 anys 1; de 2 a 5 anys 1,5; 5 anys o més 2 |
+| 4. Llengües | **Certificat de llengua declarat** | **Corregeix** | B2 1,5; C1 2; C2 2,5 |
+| 5. Antiguitat | **Antiguitat declarada** (a la data de tancament) | **Corregeix** | Menys d'1 any 0; d'1 a 2 anys 1; de 2 a 5 anys 1,5; 5 anys o més 2 |
 
-Cada camp **Correcció** diu *Correcte, com ha declarat* mentre és buit: deixa'l així quan el que ha declarat la persona és correcte, i tria un valor només quan no ho és. Cada criteri mostra els punts sobre el màxim (*1,5 / 2*). La taula **Valoracions de la comissió** mostra què ha donat al pla cada membre.
+Cada camp **Corregeix** diu *Correcte, com ha declarat* mentre és buit: deixa'l així quan el que ha declarat la persona és correcte, i tria un valor només quan no ho és. Cada criteri mostra els punts sobre el màxim (*1,5 / 2*). La taula **Valoracions de la comissió** mostra què ha donat al pla cada membre.
 
 Registra cada mèrit amb la seva justificació, a partir del que la persona ha escrit a projectes del centre. Marca **Mèrits revisats** quan tots els mèrits estiguin registrats, també si no n'hi ha cap: fins llavors la puntuació no és completa.
 
@@ -76,6 +78,8 @@ Una convocatòria del personal no té modalitats: el professorat competeix en un
 El personal es classifica **en una sola llista** per a tota la convocatòria (botó **Classificació** de la convocatòria). Les columnes dels criteris porten un nom curt (*1. Pla*, *2. Última mob.*, *3. Projectes*, *4. Llengües*, *5. Antiguitat*); en passar-hi el ratolí en veus el nom sencer. Les llistes de les resolucions del personal no tenen columna de modalitat. Els empats es desfan per la puntuació del pla de mobilitat, després per qui fa més temps que és al centre (el mes i l'any d'incorporació declarats al formulari, no els punts del criteri 5: qui s'hi va incorporar el 2000 va abans que qui s'hi va incorporar fa sis anys, encara que tots dos tinguin 2 punts) i, finalment, pel sorteig que fa la coordinació Erasmus des de la convocatòria (**Sorteja els empats**).
 
 Les resolucions es publiquen com a la convocatòria de l'alumnat: les llistes només mostren quatre xifres del document d'identitat, mai noms. Per al personal es treu de la seva **fitxa d'empleat** (DNI o NIE; si no, el passaport); si algú no en té, demana a la secretaria que l'afegeixi. EMS ja t'ho avisa quan n'admets la sol·licitud, i les llistes no es poden preparar fins que hi sigui. Si la puntuació d'algú no és completa quan prepares una resolució, EMS diu què falta a cada persona (per exemple, *Mèrits revisats* o *Antiguitat al centre*).
+
+**El document d'identitat és obligatori per sol·licitar.** Un docent no pot enviar la sol·licitud sense DNI, NIE o passaport a la seva fitxa d'empleat: la sol·licitud i el seu formulari li diuen que l'afegeixi a **El meu perfil** (pestanya **Informació privada**), on el pot escriure ell mateix. Si més endavant falta en una sol·licitud admesa, la convocatòria ho avisa a dalt (*Sol·licituds sense document d'identitat: 2. No es poden preparar les llistes fins que no es registri.*).
 
 Són seleccionades les persones que entren dins de les places de la convocatòria (la suma de les places per projecte); cada persona obté com a màxim una plaça. Quan una persona accepta, tria el **Projecte** a la seva mobilitat: l'EMS només ofereix els projectes de la taula de la convocatòria i, al costat, mostra quantes places en queden (per exemple, *2026-VET: queden 1 de 2 places*). Pots triar un projecte sense places lliures, però la mobilitat mostra un avís fins que hi afegeixis una plaça o en triïs un altre. El projecte porta els documents del seu tipus (KA121-VET o KA131-HED). El professorat no veu mai quin projecte paga la seva mobilitat. Mentre una plaça acceptada no té projecte, la convocatòria t'ho avisa (*N places acceptades sense projecte*), i les **Sol·licituds** de la convocatòria mostren el **Projecte** de cada persona.
 

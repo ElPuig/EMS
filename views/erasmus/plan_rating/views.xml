@@ -121,6 +121,11 @@
             <field name="domain">[('evaluator_id', '=', uid)]</field>
             <field name="context">{'search_default_to_score': 1, 'ems_my_ratings': 1}</field>
             <field name="search_view_id" ref="view_erasmus_plan_rating_search"/>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No plans to rate</p>
+                <p>They appear when the Erasmus team sends the plans of a staff call whose panel you are in.</p>
+            </field>
         </record>
 
         <record id="action_erasmus_plan_rating" model="ir.actions.act_window">
@@ -129,6 +134,11 @@
             <field name="view_mode">list,form</field>
             <field name="context">{'search_default_group_applicant': 1}</field>
             <field name="search_view_id" ref="view_erasmus_plan_rating_search"/>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No plan ratings</p>
+                <p>They appear when the Erasmus team sends the plans of a closed staff call to the panel: one per admitted application and panel member.</p>
+            </field>
         </record>
     </data>
 </odoo>

@@ -55,7 +55,7 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 |---|---|---|
 | **Cierre de solicitudes** | Se puede presentar y modificar la solicitud. | Nadie puede presentar ni cambiar nada. Tú haces clic en **Cerrar las solicitudes**. |
 | **Plazo de subsanación** (se fija cuando pides la subsanación: 3 días lectivos por defecto) | El alumno al que has pedido la subsanación puede subir los documentos marcados y volver a enviar la solicitud. Si se la pides a otra persona, tiene este mismo plazo. | Ya no puede corregir nada. Si vuelves a pedir la subsanación, se fija un plazo nuevo. EMS **no excluye a nadie**: quien no ha corregido se queda en *Subsanación requerida* hasta que lo excluyas tú (**Rellena el motivo** te escribe el motivo). |
-| **Plazo de entrevistas/evaluación** (14 días; en el personal, **de valoración de la comisión**) | Las personas evaluadoras puntúan y pueden reabrir su puntuación. Es el vencimiento de sus tareas. | Las personas evaluadoras **ya no pueden puntuar ni cambiar nada**, tampoco una entrevista que tenían pendiente. Solo el equipo Erasmus puede reabrirla, con una nota de rectificación. |
+| **Plazo de entrevistas** (14 días; en el personal, **Plazo de la comisión**) | Las personas evaluadoras puntúan y pueden reabrir su puntuación. Es el vencimiento de sus tareas. | Las personas evaluadoras **ya no pueden puntuar ni cambiar nada**, tampoco una entrevista que tenían pendiente. Solo el equipo Erasmus puede reabrirla, con una nota de rectificación. |
 | **Plazo de reclamaciones** (19 días) | Quien sale en la resolución provisional puede reclamar desde el portal. | Ya no se puede reclamar. Puedes preparar la resolución definitiva cuando todas las reclamaciones estén resueltas. |
 | **Plazo de aceptación** (25 días) | Las personas seleccionadas aceptan o renuncian a la plaza. Tiene que ser futuro para publicar la resolución definitiva. | EMS marca *Sin respuesta* las ofertas no contestadas, lo comunica por correo y avisa al equipo de las plazas libres. |
 
@@ -66,7 +66,7 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 ## Convocatoria de alumnado, paso a paso
 
 1. **Cerrar las solicitudes** (Acciones). Las no enviadas quedan como *No presentada* y EMS guarda la nota media y las amonestaciones. La media la puedes volver a calcular más adelante (por ejemplo, después de la 1.ª evaluación) con **Recalcular la media del expediente**, hasta la resolución provisional.
-2. **Revisa los documentos** de cada solicitud: ✓ *Válido* o ✗ *Hay que corregir*, con un comentario. El filtro *Por revisar* te muestra las pendientes. (Mientras la convocatoria está abierta, **Avisa de los cambios** dice al alumno qué tiene que cambiar, para que lo arregle antes del cierre.)
+2. **Revisa los documentos** de cada solicitud: ✓ *Válido* o ✗ *Hay que corregir*, con un comentario. El filtro *Por revisar* te muestra las pendientes. (Mientras la convocatoria está abierta, **Avisar al alumno de lo que debe corregir** dice al alumno qué tiene que cambiar, para que lo arregle antes del cierre.)
 3. **Pedir la subsanación** desde la convocatoria (Acciones), cuando lo hayas revisado todo: todas las solicitudes con documentos por subsanar reciben el correo, con el mismo plazo para todos. El filtro *Con documentos por subsanar* te las muestra.
 4. Cuando el alumno vuelve a enviar la solicitud, recibes una tarea: revisa los ficheros nuevos.
 5. **Admitir** o **Excluir** cada solicitud. Para admitirla, todos los documentos obligatorios tienen que ser válidos (los requisitos los comprueba EMS). Al pasar el plazo de subsanación, **excluye** a quien no ha corregido: está en *Subsanación requerida*, y **Rellena el motivo** te escribe el motivo para que lo revises.
@@ -117,7 +117,7 @@ La convocatoria del personal no tiene entrevistas: la comisión (la dirección y
 5. Marca **Méritos revisados** en cada solicitud y rellena las **Plazas por proyecto**.
 6. Cuando todas las valoraciones se han enviado y las puntuaciones están completas, publica las resoluciones como en el alumnado.
 
-> **Cuidado:** **Valida las actividades** no es la valoración de los planes. Es un paso posterior: la dirección valida la actividad de cada persona seleccionada cuando ya tiene la plaza.
+> **Cuidado:** **Validan la actividad (con plaza)** no es la valoración de los planes. Es un paso posterior: la dirección valida la actividad de cada persona seleccionada cuando ya tiene la plaza.
 
 ---
 
@@ -128,8 +128,8 @@ En el formulario, cada persona **declara** su certificado de idioma más alto (B
 Por eso, en cada solicitud que declare un nivel:
 
 1. Abre la pestaña **Solicitud** y mira si está el certificado y qué nivel acredita.
-2. Si está y coincide, no hagas nada: el campo **Corrección** dice *Correcto, como ha declarado*.
-3. Si no está o acredita un nivel más bajo, elige en **Corrección** el nivel que realmente está acreditado (o *Ninguno*). Si quieres darle la oportunidad de subirlo, pídeselo antes del cierre o con una subsanación.
+2. Si está y coincide, no hagas nada: el campo **Corregir** dice *Correcto, como ha declarado*.
+3. Si no está o acredita un nivel más bajo, elige en **Corregir** el nivel que realmente está acreditado (o *Ninguno*). Si quieres darle la oportunidad de subirlo, pídeselo antes del cierre o con una subsanación.
 
 ---
 

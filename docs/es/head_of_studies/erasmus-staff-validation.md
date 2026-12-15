@@ -6,7 +6,7 @@
 
 La convocatoria del personal establece que la dirección valida la actividad, la entidad de acogida o el curso, el destino y las fechas de cada persona seleccionada antes de formalizar la movilidad, teniendo en cuenta la organización del centro, la cobertura de la actividad lectiva, los objetivos del proyecto y el presupuesto.
 
-**Rol necesario:** las personas que la convocatoria del personal indica en **Valida las actividades**: la directora o el director y el jefe de estudios de FP. Solo ellos reciben la tarea, para todas las personas solicitantes, y otro jefe de estudios (ESO, bachillerato) no la puede validar.
+**Rol necesario:** las personas que la convocatoria del personal indica en **Validan la actividad (con plaza)**: la directora o el director y el jefe de estudios de FP. Solo ellos reciben la tarea, para todas las personas solicitantes, y otro jefe de estudios (ESO, bachillerato) no la puede validar.
 
 ---
 

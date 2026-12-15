@@ -12222,6 +12222,7 @@ msgstr "Salida original"
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__reason
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__reason_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_list
 msgid "Reason"
 msgstr "Motivo"
 
@@ -19749,6 +19750,7 @@ msgstr "Último recordatorio"
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__missing_fields
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard_line__missing
 #: code:addons/ems/models/erasmus/quality.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__score_missing
 msgid "Missing"
 msgstr "Falta"
 
@@ -31465,11 +31467,6 @@ msgid "Asked to the applicant in the current corrections request."
 msgstr "Pedido al solicitante en el requerimiento de subsanación actual."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid "Back to review"
-msgstr "Volver a revisión"
-
-#. module: ems
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__call_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_payment_search
@@ -31674,6 +31671,7 @@ msgstr "Excluida"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__exclusion_reason
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution_line__exclusion_reason
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_list
 msgid "Exclusion reason"
 msgstr "Motivo de exclusión"
 
@@ -32422,11 +32420,6 @@ msgid "Interview"
 msgstr "Entrevista"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__interview_call_date
-msgid "Interview call sent on"
-msgstr "Convocatoria a la entrevista enviada el"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__interview_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__interview_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__interview_date
@@ -32612,16 +32605,6 @@ msgstr "Puntuar la entrevista Erasmus+ de %s"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__phase__scoring
 msgid "Scoring"
 msgstr "Baremación"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__scoring_frozen_date
-msgid "Scoring data frozen on"
-msgstr "Puntuación fijada el"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid "Send interview call"
-msgstr "Enviar la convocatoria a la entrevista"
 
 #. module: ems
 #. odoo-python
@@ -32994,11 +32977,6 @@ msgid "Lines"
 msgstr "Líneas"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__prepare_date
-msgid "Lines frozen on"
-msgstr "Líneas congeladas el"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__next_reserve_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_modality__next_reserve_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_offer_wizard__application_id
@@ -33134,17 +33112,6 @@ msgstr "Plazas no aceptadas ni ofrecidas a alguien que aún debe responder."
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_list
 msgid "Position"
 msgstr "Posición"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
-msgid "Prepare lines"
-msgstr "Preparar líneas"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/resolution.py:0
-msgid "Prepare the lines first."
-msgstr "Primero prepara las líneas."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution__kind__provisional
@@ -33740,7 +33707,6 @@ msgid "Panel member"
 msgstr "Miembro de la comisión"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model:ir.ui.menu,name:ems.menu_erasmus_plan_ratings
 msgid "Plan ratings"
 msgstr "Valoraciones de planes"
@@ -33968,11 +33934,6 @@ msgstr "Certificado oficial de lengua extranjera más alto (B2 o superior)"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Only when the certificate does not match what the applicant declared: this level counts instead."
 msgstr "Solo cuando el certificado no coincide con lo que ha declarado la persona solicitante: este nivel cuenta en su lugar."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__interview_deadline
-msgid "Interview/evaluation deadline"
-msgstr "Plazo de entrevistas/evaluación"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__declared_language_level
@@ -37002,11 +36963,6 @@ msgid "Your mobility stays as it was validated."
 msgstr "Tu movilidad se mantiene tal como se validó."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__validator_ids
-msgid "Validates the activities"
-msgstr "Valida las actividades"
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call__validator_ids
 msgid ""
 "Staff call: the Direction that validates each selected person's activity and"
@@ -38578,14 +38534,14 @@ msgstr "EU Survey"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "EU Survey answered"
-msgstr "EU Survey respondida"
+msgstr "Marcar la EU Survey como respondida"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_mobility.py:0
 #: code:addons/ems/models/erasmus/eu_survey.py:0
 msgid "EU Survey answered."
-msgstr "EU Survey respondida."
+msgstr "Se ha respondido la EU Survey."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__eu_survey_deadline
@@ -42116,7 +42072,7 @@ msgstr "Enviar la subsanación"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__send_call
 msgid "Send the interview calls"
-msgstr "Enviar las convocatorias de entrevista"
+msgstr "Enviar las citaciones a la entrevista"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application_document__signature_progress
@@ -47245,6 +47201,7 @@ msgstr "Condiciones"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_correct_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Correct"
 msgstr "Corregir"
 
@@ -47263,7 +47220,6 @@ msgstr "Corregido por %(user)s: %(reason)s. Antes: %(before)s."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__support_adjustment
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Correction"
 msgstr "Corrección"
 
@@ -48652,7 +48608,7 @@ msgstr "Curso de la convocatoria"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Commission's rating deadline"
-msgstr "Plazo de valoración de la comisión"
+msgstr "Plazo de la comisión"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
@@ -60993,13 +60949,6 @@ msgstr "La entrevista empieza el %s: se puede enviar a partir de entonces."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/interview.py:0
-#, python-format
-msgid "These interviews end after the call's interview/evaluation deadline (%(deadline)s), so their evaluators could not submit them: %(names)s. Schedule them earlier or move the deadline."
-msgstr "Estas entrevistas acaban después del plazo de entrevistas/evaluación de la convocatoria (%(deadline)s), así que las personas evaluadoras no podrían enviarlas: %(names)s. Prográmalas antes o amplía el plazo."
-
-#. module: ems
-#. odoo-python
 #: code:addons/ems/models/grades/grade_subject.py:0
 msgid "While the evaluation is open, only the teachers of the subject, the Head of Studies or an administrator can edit the grades."
 msgstr "Mientras la evaluación está abierta, solo el profesorado de la asignatura, el jefe de estudios o un administrador pueden editar las notas."
@@ -61874,12 +61823,6 @@ msgid "Not requested:"
 msgstr "No pedidas:"
 
 #. module: ems
-#: model:ir.actions.server,name:ems.action_erasmus_application_notify_changes_bulk
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid "Notify the changes"
-msgstr "Avisa de los cambios"
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call__subsanation_days
 msgid ""
 "School days the applicants have to correct their documents, counted from the"
@@ -62057,11 +62000,6 @@ msgid "Empty: EMS works it out (yes once the declared situation's evidence is va
 msgstr "Vacío: lo calcula el EMS (sí cuando la acreditación de la situación declarada es válida, no si no se declara ninguna)."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__first_mobility_ems
-msgid "First mobility in EMS records"
-msgstr "Primera movilidad según el EMS"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 msgid "Level of your highest official foreign-language certificate"
 msgstr "Nivel de tu certificado oficial de lengua extranjera más alto"
@@ -62082,11 +62020,6 @@ msgid "Required if you choose a level"
 msgstr "Obligatorio si eliges un nivel"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid "Worked out by EMS"
-msgstr "Calculado por el EMS"
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility_ems
 msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then."
 msgstr "Se calcula al cerrar la convocatoria, con las participaciones Erasmus+ que el EMS tiene hasta entonces."
@@ -62104,3 +62037,376 @@ msgstr "Grupo de refuerzo"
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
 msgid "A reinforcement group has no evaluation board: its students' grades go to the board of their main group."
 msgstr "Un grupo de refuerzo no tiene junta de evaluación: las notas de sus alumnos van a la junta de su grupo principal."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "<span class=\"o_stat_text\">Plan ratings</span>"
+msgstr "<span class=\"o_stat_text\">Valoraciones de planes</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "<span class=\"text-muted\" invisible=\"score_complete\">(incomplete)</span>"
+msgstr "<span class=\"text-muted\" invisible=\"score_complete\">(incompleta)</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid ""
+"Add your DNI or NIE (or passport) to your profile before submitting the "
+"application: My Profile, Private Information tab."
+msgstr ""
+"Añade tu DNI o NIE (o el pasaporte) a tu perfil antes de presentar la "
+"solicitud: Mi perfil, pestaña Información privada."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__identity_missing_count
+msgid ""
+"Admitted applications whose applicant has no identity document in EMS: the "
+"lists cannot be prepared until it is recorded."
+msgstr ""
+"Solicitudes admitidas cuya persona solicitante no tiene documento de "
+"identidad en EMS: no se pueden preparar las listas hasta que se registre."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__identity_missing_count
+msgid "Applications without an identity document"
+msgstr "Solicitudes sin documento de identidad"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__scoring_frozen_date
+msgid "Average and warnings taken on"
+msgstr "Media y amonestaciones tomadas el"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_call
+msgid ""
+"Create a call for the students or for the staff: once published, it can be "
+"applied to."
+msgstr ""
+"Crea una convocatoria para el alumnado o para el personal: una vez "
+"publicada, se puede presentar solicitud."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__first_mobility_ems
+msgid "EMS says: first mobility"
+msgstr "EMS dice: primera movilidad"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid ""
+"Emails the applicant every document marked as needing changes, with your "
+"comments: they can correct them until the call closes."
+msgstr ""
+"Envía a la persona solicitante todos los documentos marcados con cambios "
+"pendientes, con vuestros comentarios: puede corregirlos hasta que se cierre "
+"la convocatoria."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Empty: what EMS says counts"
+msgstr "Vacío: cuenta lo que dice EMS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__staff_identity_missing
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__identity_missing
+msgid "Identity document missing"
+msgstr "Falta el documento de identidad"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__interview_deadline
+msgid "Interview deadline"
+msgstr "Plazo de entrevistas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__interview_call_date
+msgid "Interview notice sent on"
+msgstr "Citación enviada el"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__prepare_date
+msgid "List closed on"
+msgstr "Lista cerrada el"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_application
+msgid "No applications"
+msgstr "Ninguna solicitud"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_call
+msgid "No calls"
+msgstr "Ninguna convocatoria"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_my_group_mobility
+msgid "No group mobilities"
+msgstr "Ninguna movilidad de grupo"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_interview
+msgid "No interviews"
+msgstr "Ninguna entrevista"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_mobility
+msgid "No mobilities"
+msgstr "Ninguna movilidad"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_group_participant
+msgid "No participants"
+msgstr "Ningún participante"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_offer
+msgid "No place offers"
+msgstr "Ninguna oferta de plaza"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_plan_rating
+msgid "No plan ratings"
+msgstr "Ninguna valoración de plan"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_my_plan_ratings
+msgid "No plans to rate"
+msgstr "Ningún plan por valorar"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_ranking
+msgid "No ranking yet"
+msgstr "Aún no hay clasificación"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_resolution
+msgid "No resolutions"
+msgstr "Ninguna resolución"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_satisfaction
+msgid "No satisfaction surveys"
+msgstr "Ninguna encuesta de satisfacción"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Open my profile"
+msgstr "Abrir mi perfil"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__plan_rating_done_count
+msgid "Plan ratings done"
+msgstr "Valoraciones de planes hechas"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_resolution
+msgid ""
+"Prepare the admission list from the call once every application is admitted "
+"or excluded."
+msgstr ""
+"Prepara la lista de admitidos desde la convocatoria cuando todas las "
+"solicitudes estén admitidas o excluidas."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_interview
+msgid ""
+"Schedule them from the call once it has closed (Actions, Schedule "
+"interviews)."
+msgstr ""
+"Prográmalas desde la convocatoria una vez cerrada (Acciones, Programar las "
+"entrevistas)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Send the interview notice"
+msgstr "Enviar la citación a la entrevista"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Tell the student what to correct"
+msgstr "Avisar al alumno de lo que debe corregir"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Tell the teacher what to correct"
+msgstr "Avisar al docente de lo que debe corregir"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.action_erasmus_application_notify_changes_bulk
+msgid "Tell what to correct"
+msgstr "Avisar de lo que hay que corregir"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_ranking
+msgid "The admitted applications appear here once the call has closed."
+msgstr ""
+"Las solicitudes admitidas aparecen aquí cuando la convocatoria se ha "
+"cerrado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+msgid ""
+"These interviews end after the call's interview deadline (%(deadline)s), so "
+"their evaluators could not submit them: %(names)s. Schedule them earlier or "
+"move the deadline."
+msgstr ""
+"Estas entrevistas acaban después del plazo de entrevistas de la convocatoria"
+" (%(deadline)s), así que las personas evaluadoras no podrían enviarlas: "
+"%(names)s. Prográmalas antes o amplía el plazo."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_my_group_mobility
+msgid "They appear here when you lead or accompany one."
+msgstr "Aparecen aquí cuando lideras o acompañas una."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_mobility
+msgid "They appear when someone accepts a place."
+msgstr "Aparecen cuando alguien acepta la plaza."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_application
+msgid "They appear when someone applies to a call."
+msgstr "Aparecen cuando alguien se presenta a una convocatoria."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_plan_rating
+msgid ""
+"They appear when the Erasmus team sends the plans of a closed staff call to "
+"the panel: one per admitted application and panel member."
+msgstr ""
+"Aparecen cuando el equipo Erasmus envía a la comisión los planes de una "
+"convocatoria del personal cerrada: una por solicitud admitida y miembro de "
+"la comisión."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_my_plan_ratings
+msgid ""
+"They appear when the Erasmus team sends the plans of a staff call whose "
+"panel you are in."
+msgstr ""
+"Aparecen cuando el equipo Erasmus envía los planes de una convocatoria del "
+"personal de cuya comisión formas parte."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_offer
+msgid ""
+"They appear when the definitive resolution is published, or when a free "
+"place is offered to a reserve."
+msgstr ""
+"Aparecen cuando se publica la resolución definitiva, o cuando se ofrece una "
+"plaza libre a una persona en reserva."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_group_participant
+msgid "They appear when the selection of a group mobility is approved."
+msgstr "Aparecen cuando se aprueba la selección de una movilidad de grupo."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_satisfaction
+msgid "They open on their own when a stay is over."
+msgstr "Se abren solas cuando termina una estancia."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Undo the admission"
+msgstr "Deshacer la admisión"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Undo the exclusion"
+msgstr "Deshacer la exclusión"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+msgid "Update the list"
+msgstr "Actualizar la lista"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution.py:0
+msgid "Update the list first."
+msgstr "Primero actualiza la lista."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__validator_ids
+msgid "Validate the activity (with a place)"
+msgstr "Validan la actividad (con plaza)"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__score_missing
+msgid "What keeps the score from being complete."
+msgstr "Lo que falta para que la puntuación esté completa."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Applications without an identity document:"
+msgstr "Solicitudes sin documento de identidad:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "The lists cannot be prepared until it is recorded."
+msgstr "No se pueden preparar las listas hasta que se registre."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "draw"
+msgstr "sorteo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "fewer opportunities"
+msgstr "menos oportunidades"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "first mobility"
+msgstr "primera movilidad"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "interview"
+msgstr "entrevista"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "languages"
+msgstr "idiomas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "last mobility"
+msgstr "última movilidad"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "merits"
+msgstr "méritos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "plan"
+msgstr "plan"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "record"
+msgstr "expediente"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "seniority"
+msgstr "antigüedad"

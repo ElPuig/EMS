@@ -28,7 +28,7 @@ The top of the call has two blocks: **Settings** (who it is for, the course, the
 | Deadline | When EMS sets it | 2026-27 call (closes on Friday 20/11) |
 |---|---|---|
 | Corrections deadline | When you ask for the corrections: the days to correct, in school days | - |
-| Interview/evaluation deadline | 14 days after closing | Friday 04/12, 14:00 |
+| Interview deadline | 14 days after closing | Friday 04/12, 14:00 |
 | Claims deadline | 19 days after closing | Wednesday 09/12, 14:00 |
 | Acceptance deadline | 25 days after closing | Tuesday 15/12, 14:00 |
 
@@ -102,7 +102,7 @@ Open an application. On top is what decides it: the **Total score** and the **Ra
 
 Marking a document as **Needs changes** sends nothing to the student. What you do next depends on whether the applications are still open.
 
-**While the call is open**, there are no formal corrections: the student can still change the application from the portal, where the marked documents show in red with your comment. To tell them, click **Actions > Notify the changes** on the application (or select several in the list and use **Action > Notify the changes**). Each student receives one email with every document to change, your comments and the closing date. Every marked document needs its comment: if one is missing, EMS doesn't send that email and tells you which one. When the student uploads the new file, the document goes back to *Pending review*.
+**While the call is open**, there are no formal corrections: the student can still change the application from the portal, where the marked documents show in red with your comment. To tell them, click **Actions > Tell the student what to correct** on the application (or select several in the list and use **Action > Tell what to correct**). Each student receives one email with every document to change, your comments and the closing date. Every marked document needs its comment: if one is missing, EMS doesn't send that email and tells you which one. When the student uploads the new file, the document goes back to *Pending review*.
 
 **Once the call is closed**, ask for the corrections of everybody at once: on the call, click **Actions > Request corrections**. EMS sends the email to every submitted application with documents marked as needing changes or missing, and sets the **Corrections deadline** on the call: the **Days to correct** (3 by default) counted in school days from today, at 14:00. Everybody has the same deadline. If you ask later for someone else (from the call, from the list with **Action > Request corrections**, or from the application), EMS uses the same deadline while it hasn't passed. The other deadlines don't move: if the corrections deadline ends up after the interview one, the call warns you at the top, and you decide whether to change them.
 
@@ -115,7 +115,9 @@ The student receives an email with the list and the deadline, and can upload onl
 - **Admit**: every required document must be *Valid*. If one is not, EMS tells you which documents and their status (e.g. "Europass CV: needs changes; Video: pending review"). The evidence of fewer opportunities is an exception: if it does not arrive in time (e.g. a grant still being processed), decide **Fewer opportunities accredited** on the application's **Scoring** tab (it shows once the call is closed) and it can be admitted: *No* scores 0 for that criterion until the evidence arrives, *Yes* scores 10. EMS records who decided it and when. To submit the application, the student still needs the file. You don't need to check the requirements: EMS only lets the call's students apply (enrolled in one of its levels), and when you admit it checks they still are. If someone has left the centre or changed to a group of another level, EMS doesn't admit them and tells you why. Having been on an Erasmus+ before doesn't exclude anyone: it only counts for the score (first mobility).
 - **Admitting many at once:** in the applications list, select them and click **Action > Admit**. EMS admits the ready ones and leaves the others as they were. A notification tells you how many it admitted and, for each application not admitted, what it is missing.
 - **Exclude**: write the exclusion reason first. It also works on an admitted application, for example when the student does not attend the interview. If the corrections deadline has passed and the student didn't correct, the form says so at the top: **Fill in the reason** writes "Has not corrected [documents] within the deadline." in the exclusion reason. Check it, change it if you need to and click **Exclude**: EMS never excludes on its own.
-- **Back to review** undoes either decision.
+- **Undo the admission** or **Undo the exclusion** undoes the decision.
+
+**Every email stays in the application's history.** Each email EMS sends about an application (the receipt, what to correct, the corrections, the exclusion, the lists, the place offer and the claims) is kept at the bottom of its form, with its subject and text: the proof of what was sent and when, for a claim or for the SEPIE.
 
 ## 6. Close the call
 

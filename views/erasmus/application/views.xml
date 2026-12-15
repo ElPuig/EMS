@@ -6,8 +6,9 @@
             <field name="name">ems.erasmus.application.list</field>
             <field name="model">ems.erasmus.application</field>
             <field name="arch" type="xml">
+                <!-- Issue #999: a score still being built is muted, with what it lacks next to it. -->
                 <list string="Applications" create="false" expand="1" default_order="score_total desc, id desc"
-                      decoration-muted="state in ('draft', 'not_submitted', 'not_selected', 'renounced')">
+                      decoration-muted="state in ('draft', 'not_submitted', 'not_selected', 'renounced') or (not score_complete and not (state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')))">
                     <field name="partner_id"/>
                     <!-- Opened from a call, the call column repeats itself (the issue-#682 review). -->
                     <field name="call_id" optional="hide" column_invisible="context.get('default_call_id')"/>
@@ -18,13 +19,18 @@
                     <field name="modality_id" column_invisible="context.get('ems_staff_call')"/>
                     <field name="project_id" optional="show" column_invisible="not context.get('ems_staff_call')"/>
                     <field name="submit_date" options="{'show_time': False}"/>
-                    <field name="documents_to_review" string="To review" optional="show" invisible="not documents_to_review"/>
-                    <field name="documents_to_correct" string="To correct" optional="show" invisible="not documents_to_correct"/>
+                    <!-- Issue #999: fixed widths, so that no header is cut at 1440 px. -->
+                    <field name="documents_to_review" string="To review" optional="show" invisible="not documents_to_review"
+                           width="90px"/>
+                    <field name="documents_to_correct" string="To correct" optional="show" invisible="not documents_to_correct"
+                           width="100px"/>
                     <field name="course_strike_count" optional="hide"/>
                     <field name="score_total" string="Score" optional="show"
                            invisible="state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')"/>
+                    <field name="score_missing" optional="show" groups="ems.group_erasmus,ems.group_academic_admin"
+                           invisible="score_complete or state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')"/>
                     <field name="rank" string="Position" optional="show" invisible="not rank"/>
-                    <field name="score_complete" optional="hide"/>
+                    <field name="score_complete" column_invisible="1"/>
                     <field name="state" widget="badge"
                            decoration-info="state == 'submitted'"
                            decoration-warning="state == 'subsanation'"
@@ -32,7 +38,8 @@
                            decoration-danger="state == 'excluded'"
                            decoration-primary="state == 'reserve'"/>
                     <!-- Issue #787 (3.3): why an application is excluded, without opening it. -->
-                    <field name="exclusion_reason" optional="show" invisible="state != 'excluded'"/>
+                    <field name="exclusion_reason" string="Reason" help="Exclusion reason" optional="show"
+                           invisible="state != 'excluded'"/>
                 </list>
             </field>
         </record>
@@ -79,21 +86,27 @@
                             <button name="action_admit" type="object" string="Admit" class="btn-primary"
                                     invisible="state != 'submitted'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                             <!-- Issue #979: marking a document sends nothing; this emails all of them at once. -->
-                            <button name="action_notify_changes" type="object" string="Notify the changes"
-                                    invisible="not can_notify_changes" groups="ems.group_erasmus,ems.group_academic_admin"
+                            <button name="action_notify_changes" type="object" string="Tell the student what to correct"
+                                    invisible="not can_notify_changes or audience != 'student'" groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Emails the applicant every document marked as needing changes, with your comments: they can correct them from the portal until the call closes."/>
+                            <button name="action_notify_changes" type="object" string="Tell the teacher what to correct"
+                                    invisible="not can_notify_changes or audience != 'staff'" groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Emails the applicant every document marked as needing changes, with your comments: they can correct them until the call closes."/>
                             <button name="action_request_subsanation" type="object" string="Request corrections"
                                     invisible="not can_request_subsanation" groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Emails the applicant the documents marked as needing changes, and the corrections deadline of the call (set now if it has none still to come)."/>
                             <button name="action_exclude" type="object" string="Exclude"
                                     invisible="state not in ('submitted', 'subsanation', 'admitted')" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                            <button name="action_send_interview_call" type="object" string="Send interview call"
+                            <button name="action_send_interview_call" type="object" string="Send the interview notice"
                                     invisible="state != 'admitted' or not interview_date or audience != 'student'" groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Emails the applicant the interview's date and place. At least 24 hours ahead."/>
                             <button name="action_export_participants" type="object" string="Export to spreadsheet"
                                     invisible="state != 'accepted'" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                            <button name="action_back_to_review" type="object" string="Back to review"
-                                    invisible="state not in ('admitted', 'excluded')" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                            <!-- Issue #999: what it undoes, by name. -->
+                            <button name="action_back_to_review" type="object" string="Undo the admission"
+                                    invisible="state != 'admitted'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                            <button name="action_back_to_review" type="object" string="Undo the exclusion"
+                                    invisible="state != 'excluded'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                         </div>
                         <field name="state" widget="ems_statusbar_path" options="{'path_field': 'status_path'}"/>
                         <field name="can_request_subsanation" invisible="1"/>
@@ -146,10 +159,18 @@
                             <group>
                                 <field name="scoring_frozen_date" invisible="1" options="{'show_time': False}"/>
                                 <field name="scores_hidden" invisible="1"/>
-                                <field name="score_total" widget="ems_score_out_of" options="{'max': 100}"
-                                       invisible="audience != 'student' or not scoring_frozen_date"/>
-                                <field name="score_total" widget="ems_score_out_of" options="{'max': 10}"
-                                       invisible="audience != 'staff' or scores_hidden or state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')"/>
+                                <!-- Issue #999: an incomplete score says so. -->
+                                <field name="score_complete" invisible="1"/>
+                                <label for="score_total" invisible="audience != 'student' or not scoring_frozen_date"/>
+                                <div class="d-flex align-items-baseline gap-2" invisible="audience != 'student' or not scoring_frozen_date">
+                                    <field name="score_total" widget="ems_score_out_of" options="{'max': 100}" class="w-auto flex-shrink-0"/>
+                                    <span class="text-muted text-nowrap" invisible="score_complete">(incomplete)</span>
+                                </div>
+                                <label for="score_total" invisible="audience != 'staff' or scores_hidden or state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')"/>
+                                <div class="d-flex align-items-baseline gap-2" invisible="audience != 'staff' or scores_hidden or state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')">
+                                    <field name="score_total" widget="ems_score_out_of" options="{'max': 10}" class="w-auto flex-shrink-0"/>
+                                    <span class="text-muted text-nowrap" invisible="score_complete">(incomplete)</span>
+                                </div>
                                 <field name="rank" invisible="not rank"/>
                             </group>
                         </group>
@@ -276,11 +297,11 @@
                                     </group>
                                     <group string="Checked by the Erasmus team">
                                         <field name="declared_last_staff_mobility"/>
-                                        <field name="last_staff_mobility" string="Correction" placeholder="Correct, as declared" readonly="not can_manage"/>
+                                        <field name="last_staff_mobility" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"/>
                                         <field name="declared_seniority"/>
-                                        <field name="seniority" string="Correction" placeholder="Correct, as declared" readonly="not can_manage"/>
+                                        <field name="seniority" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"/>
                                         <field name="declared_language_level"/>
-                                        <field name="language_level" string="Correction" placeholder="Correct, as declared" readonly="not can_manage"
+                                        <field name="language_level" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"
                                                help="Only when the certificate does not match what the applicant declared: this level counts instead."/>
                                         <field name="merits_checked" readonly="not can_manage"/>
                                     </group>
@@ -338,12 +359,12 @@
                                          correction only when it doesn't hold (empty: EMS works it out). -->
                                     <group string="Checked by the Erasmus team">
                                         <field name="declared_language_level"/>
-                                        <field name="language_level" string="Correction" placeholder="Correct, as declared" readonly="not can_manage"
+                                        <field name="language_level" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"
                                                help="Only when the certificate does not match what the applicant declared: this level counts instead."/>
                                         <field name="fewer_opportunities"/>
-                                        <field name="fewer_opportunities_check" string="Correction" placeholder="Worked out by EMS" readonly="not can_manage"/>
+                                        <field name="fewer_opportunities_check" string="Correct" placeholder="Empty: what EMS says counts" readonly="not can_manage"/>
                                         <field name="first_mobility_ems"/>
-                                        <field name="first_mobility" string="Correction" placeholder="Worked out by EMS" readonly="not can_manage"/>
+                                        <field name="first_mobility" string="Correct" placeholder="Empty: what EMS says counts" readonly="not can_manage"/>
                                         <field name="strike_count"/>
                                     </group>
                                 </group>
@@ -412,7 +433,7 @@
             <field name="priority">20</field>
             <field name="arch" type="xml">
                 <!-- From the call's button: the student criteria, per modality (the context groups it). -->
-                <list string="Ranking" create="false" expand="1" default_order="modality_id, rank, score_total desc">
+                <list string="Ranking" create="false" expand="1" default_order="modality_id, rank, score_total desc" decoration-muted="not score_complete">
                     <field name="modality_id" optional="hide"/>
                     <field name="rank" invisible="not rank"/>
                     <field name="partner_id" width="220px"/>
@@ -423,7 +444,8 @@
                     <field name="score_e" string="E. First mob."/>
                     <field name="score_f" string="F. Warnings"/>
                     <field name="score_total" string="Total"/>
-                    <field name="score_complete" optional="hide"/>
+                    <field name="score_missing" invisible="score_complete" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                    <field name="score_complete" column_invisible="1"/>
                     <field name="is_eligible" optional="hide"/>
                     <field name="needs_draw" optional="hide"/>
                     <field name="ranking_result" widget="badge" decoration-success="ranking_result == 'selected'"
@@ -439,7 +461,7 @@
             <field name="model">ems.erasmus.application</field>
             <field name="priority">30</field>
             <field name="arch" type="xml">
-                <list string="Ranking" create="false" default_order="rank, score_total desc">
+                <list string="Ranking" create="false" default_order="rank, score_total desc" decoration-muted="not score_complete">
                     <field name="rank" invisible="not rank"/>
                     <field name="partner_id" width="220px"/>
                     <!-- Issue #810: short headers, so none is cut; the criterion's whole name on hover. -->
@@ -449,7 +471,8 @@
                     <field name="score_staff_language" string="4. Languages" help="4. Languages"/>
                     <field name="score_seniority" string="5. Seniority" help="5. Seniority"/>
                     <field name="score_total" string="Total"/>
-                    <field name="score_complete" optional="hide"/>
+                    <field name="score_missing" invisible="score_complete" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                    <field name="score_complete" column_invisible="1"/>
                     <field name="needs_draw" optional="hide"/>
                     <field name="ranking_result" widget="badge" decoration-success="ranking_result == 'selected'"
                            decoration-warning="ranking_result == 'reserve'"/>
@@ -467,11 +490,13 @@
             <field name="model">ems.erasmus.application</field>
             <field name="priority">40</field>
             <field name="arch" type="xml">
-                <list string="Ranking" create="false" expand="1" default_order="rank, score_total desc">
+                <list string="Ranking" create="false" expand="1" default_order="rank, score_total desc" decoration-muted="not score_complete">
                     <field name="rank" invisible="not rank"/>
                     <field name="partner_id" width="220px"/>
                     <field name="modality_id" optional="show"/>
                     <field name="score_total" string="Total"/>
+                    <field name="score_complete" column_invisible="1"/>
+                    <field name="score_missing" invisible="score_complete" groups="ems.group_erasmus,ems.group_academic_admin"/>
                     <field name="ranking_result" widget="badge" decoration-success="ranking_result == 'selected'"
                            decoration-warning="ranking_result == 'reserve'"/>
                     <field name="state" string="Current status" widget="badge" optional="show"/>
@@ -488,6 +513,11 @@
             <field name="context">{'search_default_group_call': 1}</field>
             <field name="search_view_id" ref="view_erasmus_application_search"/>
             <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_erasmus_ranking_common_list')})]"/>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No ranking yet</p>
+                <p>The admitted applications appear here once the call has closed.</p>
+            </field>
         </record>
 
         <!-- Issue #685: the spreadsheet of the people who accepted a place (personal and bank data:
@@ -533,9 +563,9 @@ action = records.action_request_subsanation_bulk()
             </field>
         </record>
 
-        <!-- Issue #979: "Notify the changes" for many applications at once (list-only, like the two above). -->
+        <!-- Issue #979: "Tell what to correct" for many applications at once (list-only, like the two above). -->
         <record id="action_erasmus_application_notify_changes_bulk" model="ir.actions.server">
-            <field name="name">Notify the changes</field>
+            <field name="name">Tell what to correct</field>
             <field name="model_id" ref="ems.model_ems_erasmus_application"/>
             <field name="binding_model_id" ref="ems.model_ems_erasmus_application"/>
             <field name="binding_view_types">list</field>
@@ -552,6 +582,11 @@ action = records.action_notify_changes_bulk()
             <field name="view_mode">list,form</field>
             <field name="context">{'search_default_group_call': 1}</field>
             <field name="search_view_id" ref="view_erasmus_application_search"/>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No applications</p>
+                <p>They appear when someone applies to a call.</p>
+            </field>
         </record>
     </data>
 </odoo>

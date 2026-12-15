@@ -21,7 +21,7 @@ Later warnings do not change F. The average, however, you can compute again when
 
 You see these values on the **Scoring** tab of each application, with the list of modules used.
 
-Each criterion shows its points over its maximum (*36 / 40*), and the date is under **Scoring data frozen on**.
+Each criterion shows its points over its maximum (*36 / 40*), and the date is under **Average and warnings taken on**.
 
 ![A criterion's points over their maximum](../../assets/erasmus/puntuacio-sobre-maxim.png)
 
@@ -31,17 +31,17 @@ A student who joined the centre this year only has this year's modules: their av
 
 ## 2. Check criteria C, D and E
 
-EMS works out criteria C, D and E from what the student declares and the documents you validate. You only fill in a **Correction** when what EMS works out doesn't hold. On the **Scoring** tab of each admitted application, the **Checked by the Erasmus team** block shows what EMS has and, under each one, its **Correction**:
+EMS works out criteria C, D and E from what the student declares and the documents you validate. You only fill in **Correct** when what EMS works out doesn't hold. On the **Scoring** tab of each admitted application, the **Checked by the Erasmus team** block shows what EMS has and, under each one, **Correct**:
 
 | Criterion | What EMS uses | Points |
 |---|---|---|
 | C. Languages | **Declared language certificate**: the level the student chose in the form. It counts once you mark the **Official language certificates** document *Valid*. *None* counts 0. | B1 2.5, B2 5, C1 7.5, C2 10 |
 | D. Fewer opportunities | **Declares fewer opportunities** (only the Erasmus team sees it). If the student declares nothing, 0. If they declare it, 10 once you mark the evidence *Valid*. | 10 or 0 |
-| E. First mobility | **First mobility in EMS records**, worked out when the call closes from the student's **Erasmus+ participations in EMS**: in a GM modality any earlier Erasmus+ mobility as a student counts; in a GS modality only an earlier higher-education one (those of GM don't count). | 5 or 0 |
+| E. First mobility | **EMS says: first mobility**, worked out when the call closes from the student's **Erasmus+ participations in EMS**: in a GM modality any earlier Erasmus+ mobility as a student counts; in a GS modality only an earlier higher-education one (those of GM don't count). | 5 or 0 |
 
 ![Criteria C, D and E as EMS works them out, each with its correction](../../assets/erasmus/barem-comprovat-equip.png)
 
-Fill in a **Correction** only for the exceptions, for example:
+Fill in **Correct** only for the exceptions, for example:
 
 - The certificate is of another level than the one declared: choose the right level.
 - The student declared fewer opportunities but the evidence hasn't arrived in time (for example, a grant still being processed): decide **Yes** or **No**.
@@ -61,7 +61,7 @@ A criterion EMS can't work out yet (a level declared whose certificate isn't val
 
 **Several pairs of evaluators or several days:** run **Schedule interviews** once per block (the same day, place and pair of evaluators, slots one after the other), with only that block's applicants in the list.
 
-If a slot ends after the call's **Interview/evaluation deadline**, the form warns you with the names of the applicants concerned: their evaluators could not submit the score. Schedule them earlier or extend the deadline. It is only a warning: **Schedule interviews** stays available.
+If a slot ends after the call's **Interview deadline**, the form warns you with the names of the applicants concerned: their evaluators could not submit the score. Schedule them earlier or extend the deadline. It is only a warning: **Schedule interviews** stays available.
 
 An interview can only be submitted from its start time on (neither the evaluators nor the Erasmus team can submit it earlier), and never without an interview date.
 
@@ -69,13 +69,13 @@ An interview can only be submitted from its start time on (neither the evaluator
 
 1. Fill in the **Interview date** and **Interview place**.
 2. In the list, add the **two evaluators** (anyone of the staff). Each evaluator gets a task in EMS and sees the interview in **Erasmus+ > My participation > Interviews to score**. They only see their own interview, not the other evaluator's score nor the rest of the application.
-3. Click **Actions > Send interview call**. The student receives an email with the date and place. It must be sent at least 24 hours before the interview.
+3. Click **Actions > Send the interview notice**. The student receives an email with the date and place. It must be sent at least 24 hours before the interview.
 
 Each evaluator asks the fixed questions the form shows (one per general criterion, three for the English conversation), scores the 7 criteria of the rubric (annex 4) with 0, 1, 3 or 5 (the descriptors show on each criterion's **?**), and submits. The interview score is the average of both evaluators. If only one evaluator could score it for a justified reason, write it in **Reason for a single evaluation**.
 
 In the **Interview** tab's list, an evaluator's general and English parts show empty until they submit their score, and do not count for the mean.
 
-On the call, the **Interview/evaluation deadline** sets until when the evaluators can reopen and change their own evaluation. After it, only the Erasmus team can reopen an interview, from the **Interviews** button of the call, writing a **Rectification note**.
+On the call, the **Interview deadline** sets until when the evaluators can reopen and change their own evaluation. After it, only the Erasmus team can reopen an interview, from the **Interviews** button of the call, writing a **Rectification note**.
 
 If a student does not attend the interview, write the reason and click **Actions > Exclude**.
 
@@ -84,6 +84,8 @@ If a student does not attend the interview, write the reason and click **Actions
 Click **Ranking** on the call: the admitted applications, grouped by modality and in order, with the score of each criterion. **Erasmus+ > Calls > Ranking** shows every call grouped, with only what they all have: position, applicant, total, result and current status.
 
 ![The ranking of a call, grouped by modality](../../assets/erasmus/classificacio-convocatoria.png)
+
+**An incomplete score shows in grey**, with what is still missing in the **Missing** column (for example *Record, interview*; only the Erasmus team sees it). Its position is not final yet. The applications list does the same, and on the form the total reads, for example, *15 / 100 (incomplete)*.
 
  **Within the places** shows the cut: in green the applications within the places of the modality (*Selected*), then the *Reserve* ones.
 

@@ -637,6 +637,11 @@
             <field name="view_mode">kanban,form</field>
             <field name="domain">['|', ('leader_id.user_id', '=', uid), ('companion_ids.user_id', '=', uid)]</field>
             <field name="context">{'create': False}</field>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No group mobilities</p>
+                <p>They appear here when you lead or accompany one.</p>
+            </field>
         </record>
 
         <!-- A participant's file: their documents, reviewed by the team and the leader teacher. -->
@@ -820,6 +825,11 @@
             <field name="name">Participants</field>
             <field name="res_model">ems.erasmus.group.participant</field>
             <field name="view_mode">list,form</field>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No participants</p>
+                <p>They appear when the selection of a group mobility is approved.</p>
+            </field>
         </record>
 
         <!-- Issue #704: an invoice can be the group's (collective expenses). -->

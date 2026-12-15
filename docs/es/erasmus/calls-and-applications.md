@@ -28,7 +28,7 @@ La parte de arriba de la convocatoria tiene dos bloques: **Ajustes** (para quié
 | Plazo | Cuándo lo pone EMS | Convocatoria 2026-27 (cierra el viernes 20/11) |
 |---|---|---|
 | Plazo de subsanación | Cuando pides la subsanación: los días para subsanar, en días lectivos | - |
-| Plazo de entrevistas/evaluación | 14 días después del cierre | Viernes 04/12, 14:00 |
+| Plazo de entrevistas | 14 días después del cierre | Viernes 04/12, 14:00 |
 | Plazo de reclamaciones | 19 días después del cierre | Miércoles 09/12, 14:00 |
 | Plazo de aceptación | 25 días después del cierre | Martes 15/12, 14:00 |
 
@@ -102,7 +102,7 @@ Abre una solicitud. Arriba está lo que la decide: la **Puntuación total** y la
 
 Marcar un documento como **Hay que corregir** no envía nada al alumno. Lo que haces después depende de si las solicitudes aún están abiertas.
 
-**Con la convocatoria abierta**, no hay subsanación formal: el alumno aún puede cambiar la solicitud desde el portal, donde ve en rojo los documentos marcados con vuestro comentario. Para avisarle, haz clic en **Acciones > Avisa de los cambios** en la solicitud (o selecciona varias en la lista y usa **Acción > Avisa de los cambios**). Cada alumno recibe un solo correo con todos los documentos por corregir, vuestros comentarios y la fecha de cierre. Cada documento marcado debe tener su comentario: si falta alguno, EMS no envía ese correo y te dice cuál es. Cuando el alumno sube el archivo nuevo, el documento vuelve a *Pendiente de revisión*.
+**Con la convocatoria abierta**, no hay subsanación formal: el alumno aún puede cambiar la solicitud desde el portal, donde ve en rojo los documentos marcados con vuestro comentario. Para avisarle, haz clic en **Acciones > Avisar al alumno de lo que debe corregir** en la solicitud (o selecciona varias en la lista y usa **Acción > Avisar de lo que hay que corregir**). Cada alumno recibe un solo correo con todos los documentos por corregir, vuestros comentarios y la fecha de cierre. Cada documento marcado debe tener su comentario: si falta alguno, EMS no envía ese correo y te dice cuál es. Cuando el alumno sube el archivo nuevo, el documento vuelve a *Pendiente de revisión*.
 
 **Una vez cerrada la convocatoria**, pide la subsanación de todos a la vez: en la convocatoria, haz clic en **Acciones > Pedir la subsanación**. EMS envía el correo a todas las solicitudes enviadas con documentos marcados para corregir o que faltan, y fija el **Plazo de subsanación** en la convocatoria: los **Días para subsanar** (3 por defecto) contados en días lectivos desde hoy, a las 14:00. Todos tienen el mismo plazo. Si más adelante la pides a otra persona (desde la convocatoria, desde la lista con **Acción > Pedir la subsanación** o desde la solicitud), EMS usa el mismo plazo mientras no haya pasado. Los demás plazos no se mueven: si el plazo de subsanación acaba después del de las entrevistas, la convocatoria te avisa arriba, y tú decides si los cambias.
 
@@ -115,7 +115,9 @@ El alumno recibe un correo con la lista y el plazo, y solo puede subir esos docu
 - **Admitir**: todos los documentos obligatorios deben estar en *Válido*. Si no lo están, EMS te dice qué documentos y en qué estado están (por ejemplo, «Currículum Europass: hay que corregir; Vídeo: pendiente de revisión»). La acreditación de menos oportunidades es una excepción: si no llega a tiempo (por ejemplo, una beca en trámite), decide **Menos oportunidades acreditadas** en la pestaña **Baremación** de la solicitud (aparece cuando la convocatoria ya está cerrada) y se podrá admitir: *No* da 0 puntos en ese criterio hasta que llegue la acreditación, *Sí* da 10. EMS guarda quién lo ha decidido y cuándo. Para enviar la solicitud, el alumno sigue necesitando el archivo. No hace falta que comprobéis los requisitos: EMS solo deja solicitar al alumnado de la convocatoria (matriculado en uno de sus niveles) y, al admitir, comprueba que lo sigue estando. Si alguien ha dejado el centro o ha cambiado a un grupo de otro nivel, EMS no lo admite y os dice por qué. Haber hecho ya un Erasmus+ no excluye a nadie: solo cuenta para la puntuación (primera movilidad).
 - **Admitir muchas a la vez:** en la lista de solicitudes, selecciónalas y haz clic en **Acción > Admitir**. EMS admite las que están listas y deja las demás como estaban. Un aviso te dice cuántas ha admitido y, para cada solicitud no admitida, qué le falta.
 - **Excluir**: primero escribe el motivo de exclusión. También funciona con una solicitud admitida, por ejemplo cuando el alumno no se presenta a la entrevista. Si el plazo de subsanación ha vencido y el alumno no ha corregido, la ficha te lo dice arriba: **Rellena el motivo** escribe «No ha subsanado [documentos] dentro del plazo.» en el motivo de exclusión. Revísalo, cámbialo si hace falta y haz clic en **Excluir**: EMS nunca excluye a nadie por su cuenta.
-- **Volver a revisión** deshace cualquiera de las dos decisiones.
+- **Deshacer la admisión** o **Deshacer la exclusión** deshace la decisión.
+
+**Todos los correos quedan en el historial de la solicitud.** Cada correo que EMS envía sobre una solicitud (el acuse de recibo, lo que hay que corregir, la subsanación, la exclusión, las listas, la oferta de plaza y las reclamaciones) se guarda en la parte de abajo de su formulario, con el asunto y el texto: la prueba de lo que se ha enviado y cuándo, para una reclamación o para el SEPIE.
 
 ## 6. Cerrar la convocatoria
 

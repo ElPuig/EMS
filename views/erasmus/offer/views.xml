@@ -83,6 +83,11 @@
             <field name="res_model">ems.erasmus.offer</field>
             <field name="view_mode">list,form</field>
             <field name="search_view_id" ref="view_erasmus_offer_search"/>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No place offers</p>
+                <p>They appear when the definitive resolution is published, or when a free place is offered to a reserve.</p>
+            </field>
         </record>
 
         <record id="view_erasmus_offer_wizard_form" model="ir.ui.view">

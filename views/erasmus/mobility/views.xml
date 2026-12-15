@@ -528,6 +528,11 @@
             <field name="res_model">ems.erasmus.mobility</field>
             <field name="view_mode">list,kanban,form</field>
             <field name="context">{'search_default_open': 1, 'ems_mobility_short_name': True}</field>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No mobilities</p>
+                <p>They appear when someone accepts a place.</p>
+            </field>
         </record>
 
         <!-- The issue-#682 review: the Direction finds the staff activities waiting for its validation

@@ -48,6 +48,7 @@ class EmsErasmusStaffApplicationWizard(models.TransientModel):
     applicant_notes = fields.Text(string="Notes")
     open_application = fields.Boolean(string="Open the application after saving",
                                       help="Opened from the call: saving opens the application.")
+    identity_missing = fields.Boolean(related='application_id.staff_identity_missing')
 
     @api.model
     def default_get(self, fields_list):
@@ -71,6 +72,10 @@ class EmsErasmusStaffApplicationWizard(models.TransientModel):
     def action_save(self):
         self._ems_save()
         return self.application_id._ems_staff_form() if self.open_application else REOPEN
+
+    def action_open_profile(self):
+        self._ems_save()
+        return self.application_id.action_staff_open_profile()
 
     def action_save_submit(self):
         self._ems_save().action_submit()

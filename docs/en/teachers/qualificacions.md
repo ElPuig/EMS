@@ -60,7 +60,7 @@ Beside the screen (below it, on a narrow one) are the **evaluation's messages**,
 Opening the session shows a spreadsheet-like grid:
 
 - **Rows:** one student per row, with photo, first name and last name.
-- **Outcome columns:** one column per learning outcome of the subject, with its acronym and its weight (for example, **RA1-60%**). The weight comes from the module's [planning](planning.md); one created or changed later also reaches the evaluations not yet published. Every module of a PFI profile, general modules included, has the learning outcomes of its official curriculum, so its grid lists its students like any other.
+- **Outcome columns:** one column per learning outcome of the subject, with its acronym and its weight (for example, **RA1-60%**). The weight comes from the module's [planning](planning.md); one created or changed later also reaches the evaluations not yet published, and so do the learning outcomes added to the module afterwards. Every module of a PFI profile, general modules included, has the learning outcomes of its official curriculum, so its grid lists its students like any other.
 - **External column:** the work-placement grade (external part), when the subject has one.
 - **Subject-grade columns:** **Internal**, **Final** and **Comments** (see [The subject-grade columns](#the-subject-grade-columns)).
 

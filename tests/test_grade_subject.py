@@ -480,6 +480,70 @@ class TestGradeSubject(TransactionCase):
         self.assertFalse(sessions['published'].has_planning)
         self.assertEqual(set(sessions['published'].grade_outcome_line_ids.mapped('ponderation')), {0.0})
 
+    def _bare_subject_sessions(self, code):
+        """A subject with no outcome yet, its students enrolled, and a session per state built before
+        any outcome or planning exists (issue #997)."""
+        subject = self.env['ems.subject'].create({
+            'code': code, 'acronym': code, 'name': f'Bare subject {code}', 'study_ids': [(4, self.study.id)]})
+        for student in (self.student1, self.student2):
+            self.env['ems.enrollment'].create({
+                'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
+        sessions = {state: self._new_session(grade_round=grade_round, subject=subject) for state, grade_round in
+                    (('open', '1'), ('board', '2'), ('published', '3'))}
+        for state, session in reversed(sessions.items()):
+            session.fill_students()
+            session.state = state
+            self.assertEqual(len(session.grade_subject_line_ids), 2, state)
+            self.assertFalse(session.grade_outcome_line_ids, state)
+        return subject, sessions
+
+    def test_outcomes_and_planning_created_after_the_sessions_give_them_their_lines(self):
+        """Issue #997: the grid of a session built before its subject had outcomes stays blank unless the
+        outcome lines are added when the outcomes and the planning are made, as the teaching team does
+        it: outcomes first, then the planning. A published session keeps what it was published with."""
+        subject, sessions = self._bare_subject_sessions('TGSUB3')
+        outcomes = self.env['ems.outcome'].create([
+            {'code': f'TGSUB3_0{number}RA', 'acronym': f'RA{number}', 'name': f'Outcome {number}', 'subject_id': subject.id}
+            for number in (1, 2)])
+        for state in ('open', 'board'):
+            self.assertEqual(len(sessions[state].grade_outcome_line_ids), 4, state)
+        self.assertFalse(sessions['published'].grade_outcome_line_ids)
+
+        self.env['ems.planning'].create({
+            'study_id': self.study.id, 'subject_id': subject.id,
+            'internal_ponderation': 100.0, 'external_ponderation': 0.0,
+            'planning_outcome_ids': [
+                (0, 0, {'outcome_id': outcomes[0].id, 'ponderation': 30.0}),
+                (0, 0, {'outcome_id': outcomes[1].id, 'ponderation': 70.0}),
+            ],
+        })
+        for state in ('open', 'board'):
+            session = sessions[state]
+            self.assertEqual(len(session.grade_outcome_line_ids), 4, state)
+            self.assertEqual(sorted(set(session.grade_outcome_line_ids.mapped('ponderation'))), [30.0, 70.0], state)
+        self.assertFalse(sessions['published'].grade_outcome_line_ids)
+
+    def test_outcome_added_to_the_planning_gets_its_lines_and_keeps_the_grades(self):
+        """Issue #997: an outcome added to a planning after the session was built gets its lines; the
+        grades already given are left as they are."""
+        session = self._new_session()
+        session.fill_students()
+        line = session.grade_outcome_line_ids.filtered(lambda l: l.student_id == self.student1 and l.outcome_id == self.outcome1)
+        line.write({'score': 8, 'is_scored': True})
+        outcome3 = self.env['ems.outcome'].create({
+            'code': 'TGSUB1_03RA', 'acronym': 'RA3', 'name': 'Outcome 3', 'subject_id': self.subject.id})
+        self.assertEqual(len(session.grade_outcome_line_ids), 4)  # not in the planning yet: no line
+        self.planning.write({
+            'planning_outcome_ids': [(1, self.planning.planning_outcome_ids[0].id, {'ponderation': 40.0}),
+                                     (1, self.planning.planning_outcome_ids[1].id, {'ponderation': 20.0}),
+                                     (0, 0, {'outcome_id': outcome3.id, 'ponderation': 40.0})]})
+        self.assertEqual(len(session.grade_outcome_line_ids), 6)
+        self.assertEqual(sorted(session.grade_outcome_line_ids.filtered(
+            lambda l: l.outcome_id == outcome3).mapped('student_id').ids), sorted([self.student1.id, self.student2.id]))
+        self.assertEqual((line.score, line.is_scored), (8, True))
+        session._ems_sync_outcome_lines()  # idempotent
+        self.assertEqual(len(session.grade_outcome_line_ids), 6)
+
     def test_planning_moved_to_another_course_leaves_its_sessions(self):
         """Issue #995: a planning no longer matching a session (another course) stops serving it."""
         session = self._new_session()

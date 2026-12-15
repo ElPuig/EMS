@@ -368,6 +368,13 @@ class EmsGradeSubject(models.Model):
             cmds.append((0, 0, vals))
         return cmds
 
+    @api.model
+    def _ems_sync_subject_outcome_lines(self, subjects):
+        """_ems_sync_outcome_lines() over every unfrozen session of `subjects`."""
+        self.sudo().search([
+            ("subject_id", "in", subjects.ids), ("state", "not in", FROZEN_WEIGHT_STATES),
+        ])._ems_sync_outcome_lines()
+
     def _ems_sync_outcome_lines(self):
         """Add to these sessions, unless published or finalised, the outcome lines they lack (issue
         #997): a session built before its subject had outcomes or a planning has none, and creating

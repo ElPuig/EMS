@@ -146,7 +146,7 @@
                                 <span invisible="step_state != 'blocked'" title="Waiting for somebody else">
                                     <field name="step_state" widget="badge" decoration-warning="True"/></span>
                                 <span class="text-muted" invisible="not step_deadline">until
-                                    <field name="step_deadline" class="d-inline" options="{'show_seconds': False}"/></span>
+                                    <field name="step_deadline" class="d-inline" options="{'show_time': False}"/></span>
                             </div>
                             <field name="step_text" class="d-block"/>
                             <div class="d-flex flex-wrap gap-2 mt-2" invisible="not step_action" groups="ems.group_erasmus,ems.group_academic_admin">

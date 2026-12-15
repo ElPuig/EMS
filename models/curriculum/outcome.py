@@ -3,8 +3,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
-from ..grades.grade_subject import FROZEN_WEIGHT_STATES
-
 class EmsOutcome(models.Model):
 	_name = 'ems.outcome'
 	_inherit = ['ems.in_use_guard.mixin']
@@ -27,9 +25,9 @@ class EmsOutcome(models.Model):
 	def create(self, vals_list):
 		outcomes = super().create(vals_list)
 		# The evaluations of the subject not yet published get the new outcome's lines (issue #997).
-		self.env['ems.grade_subject'].sudo().search([
-			('subject_id', 'in', outcomes.subject_id.ids), ('state', 'not in', FROZEN_WEIGHT_STATES),
-		])._ems_sync_outcome_lines()
+		# No import from ..grades here: that package would load before contacts and break the order in
+		# which res.partner's overrides chain (convalidations would never reach the roll-call).
+		self.env['ems.grade_subject']._ems_sync_subject_outcome_lines(outcomes.subject_id)
 		return outcomes
 
 	@api.constrains('code')

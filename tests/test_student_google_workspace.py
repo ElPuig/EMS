@@ -149,9 +149,13 @@ class TestStudentGoogleWorkspace(TransactionCase):
             student.action_create_google_account()
 
     def test_create_non_student_is_noop(self):
+        # The button is refused on a contact who is not a student (issue #988), and the creation
+        # the automatic paths call does nothing for one either.
         applicant = self._new_student(contact_type='applicant')
         with patch.object(type(applicant), '_gw_deliver_credentials') as deliver:
-            applicant.action_create_google_account()
+            with self.assertRaises(AccessError):
+                applicant.action_create_google_account()
+            applicant._gw_create_account()
         deliver.assert_not_called()
         self.assertFalse(applicant.student_email)
 

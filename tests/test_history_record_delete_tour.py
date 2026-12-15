@@ -37,6 +37,13 @@ class TestHistoryRecordDeleteTour(HttpCase):
         self.assertFalse(self.external.exists())
         self.assertTrue(self.previous.exists())
 
+    def test_imported_record_delete_tour(self):
+        # Issue #998: a record imported from a file offers the same deletion.
+        self.external.write({'is_external': False, 'is_imported': True})
+        self.start_tour(f"/odoo/action-ems.action_student_kanban/{self.student.id}",
+                        "ems_history_record_delete", login=self.secretary.login)
+        self.assertFalse(self.external.exists())
+
     def test_previous_curriculum_delete_tour(self):
         self.start_tour("/odoo/action-ems.action_previous_curriculum_record_list",
                         "ems_previous_curriculum_delete", login=self.secretary.login)

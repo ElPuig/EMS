@@ -21,10 +21,11 @@
                                     string="Register title"
                                     invisible="title_obtained or is_provisional or is_document_only"
                                     groups="ems.group_academic_admin,ems.group_secretary"/>
-                            <!-- Issue #984: a record added by hand by mistake; one EMS generated from the
-                                 grades is corrected with the grade review instead. -->
+                            <!-- Issue #984: a record added by hand (or imported from a file, issue #998)
+                                 by mistake; one EMS generated from the grades is corrected with the
+                                 grade review instead. -->
                             <button name="action_open_delete_wizard" type="object" string="Delete"
-                                    invisible="not is_external"
+                                    invisible="not is_external and not is_imported"
                                     groups="ems.group_academic_admin,ems.group_secretary,ems.group_head_of_studies"/>
                         </div>
                     </header>
@@ -33,6 +34,7 @@
                         <widget name="web_ribbon" title="Current course" bg_color="text-bg-info"
                                 invisible="not is_provisional"/>
                         <field name="is_external" invisible="1"/>
+                        <field name="is_imported" invisible="1"/>
                         <field name="is_document_only" invisible="1"/>
                         <widget name="web_ribbon" title="Previous record" bg_color="text-bg-warning"
                                 invisible="not is_external"/>

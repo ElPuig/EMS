@@ -3,6 +3,8 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
+from ..grades.grade_subject import FROZEN_WEIGHT_STATES
+
 class EmsOutcome(models.Model):
 	_name = 'ems.outcome'
 	_inherit = ['ems.in_use_guard.mixin']
@@ -20,6 +22,15 @@ class EmsOutcome(models.Model):
 
 	# Used to indent/style the treeview when this outcome's criteria are shown alongside it.
 	level = fields.Integer(string="Level", default=1)
+
+	@api.model_create_multi
+	def create(self, vals_list):
+		outcomes = super().create(vals_list)
+		# The evaluations of the subject not yet published get the new outcome's lines (issue #997).
+		self.env['ems.grade_subject'].sudo().search([
+			('subject_id', 'in', outcomes.subject_id.ids), ('state', 'not in', FROZEN_WEIGHT_STATES),
+		])._ems_sync_outcome_lines()
+		return outcomes
 
 	@api.constrains('code')
 	def _check_code(self):

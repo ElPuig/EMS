@@ -325,8 +325,7 @@ class EmsGradeSubject(models.Model):
         if not students:
             return
 
-        # The outcomes to grade come from the planning; if there's no planning yet, fall back to the subject's outcomes.
-        outcomes = self.planning_id.planning_outcome_ids.mapped("outcome_id") or self.subject_id.outcome_ids
+        outcomes = self._ems_outcomes_to_grade()
 
         carried = self._ems_carried_grades(students)[self.id]
         if self.allow_provisional and not self.grade_outcome_line_ids:
@@ -337,20 +336,10 @@ class EmsGradeSubject(models.Model):
                     outcome_id for (_student, outcome_id), (_score, provisional, _pdac) in carried.items() if provisional}]})
         placements = self._ems_carried_placements(students)[self.id]
 
-        outcome_cmds = []
+        outcome_cmds = self._ems_outcome_line_cmds([(student, outcome) for student in students for outcome in outcomes], carried)
         subject_cmds = []
         convalidation = self.env["ems.convalidation.line"]
         for student in students:
-            for outcome in outcomes:
-                vals = {
-                    "student_id": student.id,
-                    "outcome_id": outcome.id,
-                    "is_auto_generated": True,
-                }
-                if (student.id, outcome.id) in carried:
-                    vals["score"], _provisional, vals["is_pdac"] = carried[(student.id, outcome.id)]
-                    vals["is_scored"] = True
-                outcome_cmds.append((0, 0, vals))
             convalidation_grade = convalidation._ems_convalidation_grade(student, self.subject_id)
             placement = placements.get(student.id)
             subject_cmds.append((0, 0, {
@@ -361,6 +350,41 @@ class EmsGradeSubject(models.Model):
                 "convalidation_grade": convalidation_grade or 0,
             }))
         self.write({"grade_subject_line_ids": subject_cmds, "grade_outcome_line_ids": outcome_cmds})
+
+    def _ems_outcomes_to_grade(self):
+        """The outcomes this session is graded on: the planning's; if there is no planning yet, the subject's."""
+        self.ensure_one()
+        return self.planning_id.planning_outcome_ids.mapped("outcome_id") or self.subject_id.outcome_ids
+
+    def _ems_outcome_line_cmds(self, pairs, carried):
+        """Create commands for the outcome lines of (student, outcome) 'pairs', each starting from the
+        grade carried over from an earlier round."""
+        cmds = []
+        for student, outcome in pairs:
+            vals = {"student_id": student.id, "outcome_id": outcome.id, "is_auto_generated": True}
+            if (student.id, outcome.id) in carried:
+                vals["score"], _provisional, vals["is_pdac"] = carried[(student.id, outcome.id)]
+                vals["is_scored"] = True
+            cmds.append((0, 0, vals))
+        return cmds
+
+    def _ems_sync_outcome_lines(self):
+        """Add to these sessions, unless published or finalised, the outcome lines they lack (issue
+        #997): a session built before its subject had outcomes or a planning has none, and creating
+        them later reaches nothing else. Only adds: no grade is touched or removed, so it is safe to
+        call whenever the outcomes or a planning change. sudo and past write()'s guards: whoever
+        maintains the curriculum does not grade the session."""
+        for session in self.sudo().filtered(lambda session: session.state not in FROZEN_WEIGHT_STATES):
+            students = session.grade_subject_line_ids.student_id
+            outcomes = session._ems_outcomes_to_grade()
+            if not (students and outcomes):
+                continue
+            existing = {(line.student_id.id, line.outcome_id.id) for line in session.grade_outcome_line_ids}
+            missing = [(student, outcome) for student in students for outcome in outcomes
+                       if (student.id, outcome.id) not in existing]
+            if missing:
+                carried = session._ems_carried_grades(students)[session.id]
+                session.write({"grade_outcome_line_ids": session._ems_outcome_line_cmds(missing, carried)})
 
     def _ems_carried_grades(self, students):
         """{session id: {(student id, outcome id): (score, provisional, PDAC)}}, what a new grade line of

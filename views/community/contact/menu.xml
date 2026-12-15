@@ -7,9 +7,10 @@
             <field name="name">Providers</field>
             <field name="res_model">res.partner</field>
             <field name="view_mode">kanban,list,form</field>    
-            <field name="search_view_id" ref="ems.view_provider_search"/>                        
+            <field name="search_view_id" ref="ems.view_company_search"/>
             <field name="domain"> [('contact_type', '=', 'provider')] </field>
-            <field name="context"> {'default_contact_type': 'provider'} </field>
+            <!-- Issue #988: the companies alone by default, without their contact people. -->
+            <field name="context"> {'default_contact_type': 'provider', 'search_default_companies': 1} </field>
         </record>   
 
         <record model="ir.actions.act_window" id="action_student_form">
@@ -17,7 +18,6 @@
             <field name="res_model">res.partner</field>
             <field name="res_id" eval="False"/>
             <field name="view_mode">form</field>
-            <field name="search_view_id" ref="ems.view_provider_search"/>                        
             <field name="domain"> [('contact_type', '=', 'student')] </field>
             <field name="context"> {'default_contact_type': 'student'} </field>
         </record>   

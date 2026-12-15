@@ -69,17 +69,22 @@
             </field>
         </record>
 
-        <record model="ir.ui.view" id="view_provider_search">
-            <field name="name">ems.provider.search</field>
-            <field name="model">res.partner</field>            
-            <field name="arch" type="xml">                                     
+        <!-- The companies' search, shared by Providers and Collaborating companies (issues #835,
+             #988): a company and its contact people, told apart by the two filters. -->
+        <record model="ir.ui.view" id="view_company_search">
+            <field name="name">ems.company.search</field>
+            <field name="model">res.partner</field>
+            <field name="arch" type="xml">
                 <search>
-                    <field name="display_name" string="Provider"  filter_domain="['|', ('display_name', 'ilike', self), ('email', 'ilike', self), ('vat', 'ilike', self)]" />
+                    <field name="display_name" string="Company"
+                           filter_domain="['|', '|', ('display_name', 'ilike', self), ('email', 'ilike', self), ('vat', 'ilike', self)]"/>
+                    <filter name="companies" string="Companies" domain="[('is_company', '=', True)]"/>
+                    <filter name="people" string="Contact people" domain="[('is_company', '=', False)]"/>
                     <searchpanel>
-                        <field name="commercial_partner_id" string="Company" icon="fa-building" enable_counters="1" />
+                        <field name="commercial_partner_id" string="Company" icon="fa-building" enable_counters="1"/>
                     </searchpanel>
-                </search>            
-            </field>		      
+                </search>
+            </field>
         </record>  
     </data>
 </odoo>

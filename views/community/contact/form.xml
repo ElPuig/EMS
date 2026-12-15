@@ -272,9 +272,10 @@
                 <field name="website" position="attributes">     
                      <attribute name="invisible">contact_type not in ('provider', 'company')</attribute>
                 </field>
-                <!-- Issue #835: a collaborating company's VAT number, printed on the FCT certificate. -->
+                <!-- The company's VAT number: a collaborating company's is printed on the FCT
+                     certificate (issue #835), a provider's identifies it (issue #988). -->
                 <field name="website" position="after">
-                    <field name="vat" string="VAT number" invisible="contact_type != 'company' or parent_id"/>
+                    <field name="vat" string="VAT number" invisible="contact_type not in ('company', 'provider') or parent_id"/>
                 </field>
 
                 <field name="category_id" position="attributes">     

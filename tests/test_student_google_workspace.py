@@ -944,6 +944,22 @@ class TestStudentGoogleAccountCreationByTutor(GoogleAccountTutorScopeCase):
             with self.subTest(user=user.login):
                 self.assertEqual(self.student.with_user(user).can_create_google_account, expected)
 
+    def test_nobody_creates_an_account_for_a_contact_who_is_not_a_student(self):
+        # Issue #988: the corporate account is for students only, so the button is not offered on
+        # a provider, a family member or a collaborating company, and calling it anyway is refused.
+        admin = create_role_user(self, 'academic_admin', 'test_admin_gw_not_student')
+        secretary = create_role_user(self, 'secretary', 'test_secretary_gw_not_student')
+        for contact_type in ('provider', 'family', 'company'):
+            contact = self.env['res.partner'].create({
+                'name': f'Not A Student {contact_type}', 'contact_type': contact_type,
+                'email': f'not.student.{contact_type}@example.com',
+            })
+            for user in (secretary, admin, self.tac):
+                with self.subTest(contact_type=contact_type, user=user.login):
+                    self.assertFalse(contact.with_user(user).can_create_google_account)
+                    with self.assertRaises(AccessError):
+                        contact.with_user(user).action_create_google_account()
+
     def test_the_automatic_creation_does_not_check_the_user(self):
         # The queue job enqueued by _gw_enqueue_if_ready() runs as whoever triggered it - a
         # family submitting an enrolment from the portal, say - so it must not go through the

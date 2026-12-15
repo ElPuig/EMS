@@ -1402,6 +1402,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         moving = self._messages(self.teacher_b, 'Timetable arrangement').body
         self.assertIn('Your move', moving)
         self.assertIn('background-color:#fdeedc', moving, "the message's own sanitizer keeps the box's colour")
+        self.assertIn('You come in at 08:00 instead of 11:00.', moving, "addressed to the reader, not by name")
         self.assertIn('Before: 11:00-12:00 with ' + self.group_a.name, moving)
         self.assertIn('Now: 08:00-09:00 with ' + self.group_a.name, moving)
         absent = self._messages(self.teacher_a, 'Timetable arrangement').body

@@ -442,8 +442,7 @@ class EmsAbsenceCover(models.Model):
             lines = [self.env._("Before: %(time)s with %(groups)s", time=usual, groups=groups),
                      self.env._("Now: %(time)s on guard duty", time=usual)]
         own = pack.filtered(lambda other: other.guard_employee_id == teacher)[:1]
-        shifts = [label for label in course._cover_schedule_changes(own.with_env(self.env) if own else self)
-                  if label.startswith(teacher.name)]
+        shifts = course._cover_schedule_changes(own.with_env(self.env) if own else self, reader=teacher)
         lines += shifts or [self.env._("Your entry and exit times do not change.")]
         return Markup('<div style="background-color:#fdeedc;border-left-width:4px;border-left-style:solid;border-left-color:#ef902a;'
                       'padding:8px 12px;margin:8px 0">'

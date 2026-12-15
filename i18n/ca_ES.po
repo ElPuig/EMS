@@ -62196,3 +62196,15 @@ msgstr "Classe normal mantinguda en lloc d'un docent de guàrdia: %(hours)s h"
 #: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
 msgid "Arrangements agreed by hand: %(manual)s"
 msgstr "Arranjaments acordats a mà: %(manual)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/guard_duty_board.py:0
+msgid "You come in at %(new)s instead of %(old)s."
+msgstr "Entres a les %(new)s en lloc de les %(old)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/guard_duty_board.py:0
+msgid "You leave at %(new)s instead of %(old)s."
+msgstr "Surts a les %(new)s en lloc de les %(old)s."

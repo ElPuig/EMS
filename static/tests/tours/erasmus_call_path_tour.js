@@ -36,12 +36,20 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
             content: "Done, and its block folded",
         },
         {
-            trigger: ".o_form_view .o_ems_call_path [data-step='announce'][data-state='now']",
-            content: "The next step is the current one",
+            trigger: ".o_form_view .o_ems_call_path [data-step='applications'][data-state='blocked']",
+            content: "Now the call waits for its closing date, orange",
         },
         {
-            trigger: ".o_form_view .o_ems_call_next_step button[name='action_announce']",
-            content: "With its button",
+            trigger: ".o_form_view .o_ems_call_path [data-step='announce'][data-state='optional']",
+            content: "The notice is an optional step, never the current one",
+        },
+        {
+            trigger: ".o_form_view .o_ems_call_next_step:not(:has(button.btn-primary))",
+            content: "No button while waiting",
+        },
+        {
+            trigger: ".o_form_view .o_ems_call_path .o_ems_steps_legend",
+            content: "The colours' legend",
         },
     ],
 });

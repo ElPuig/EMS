@@ -31467,10 +31467,8 @@ msgstr "Apertura de solicitudes"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
-msgid "Applications still in draft will be marked as not submitted. Continue?"
-msgstr ""
-"Las solicitudes que sigan en borrador se marcarán como no presentadas. "
-"¿Quieres continuar?"
+msgid "Nobody will be able to apply any more and applications still in draft will be marked as not submitted. EMS does this on its own at the closing date. Close the applications now?"
+msgstr "Nadie más podrá presentarse y las solicitudes que sigan en borrador se marcarán como no presentadas. EMS lo hace solo en la fecha de cierre. ¿Quieres cerrar las solicitudes ahora?"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application_document__correction_requested
@@ -31865,6 +31863,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__optional
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate_type_field__applicant_input__optional
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__step_state__optional
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_steps_mixin__step_state__optional
 msgid "Optional"
 msgstr "Opcional"
 
@@ -62476,8 +62476,8 @@ msgstr "Envía a la comisión los planes de movilidad de las solicitudes admitid
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
-msgid "Send the notice of the open call to whoever can apply. It is not needed to go on: skip it if the call is announced some other way."
-msgstr "Envía el aviso de la convocatoria abierta a quien puede presentarse. No hace falta para continuar: sáltatelo si la convocatoria se anuncia de otra manera."
+msgid "Send the notice of the open call to whoever can apply, from Actions. It is not needed to go on: skip it if the call is announced some other way."
+msgstr "Envía el aviso de la convocatoria abierta a quien puede presentarse, desde Acciones. No hace falta para continuar: sáltatelo si la convocatoria se anuncia de otra manera."
 
 #. module: ems
 #. odoo-python
@@ -62639,3 +62639,41 @@ msgstr "Sortear los empates"
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "Offer the free place"
 msgstr "Ofrecer la plaza libre"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/steps.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Late: it is up to you"
+msgstr "Tarde: te toca a ti"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/steps.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Waiting for somebody else"
+msgstr "Esperando a otra persona"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/steps.py:0
+msgid "Red: late, and it is up to you."
+msgstr "Rojo: va tarde y te toca a ti."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/steps.py:0
+msgid "Orange: waiting for somebody else."
+msgstr "Naranja: espera a otra persona."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/steps.py:0
+msgid "optional"
+msgstr "opcional"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Wait for the closing (%s)"
+msgstr "Esperar el cierre (%s)"

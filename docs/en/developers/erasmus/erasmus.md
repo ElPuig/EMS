@@ -102,7 +102,7 @@ flowchart LR
         publish
     end
     subgraph open[Open]
-        announce --> applications[applications closed]
+        announce[announce, optional] -.-> applications[wait for the closing]
     end
     subgraph admission[Admission]
         corrections --> admit --> admission_list
@@ -144,8 +144,16 @@ HTML field and native buttons.
 - The mixin resolves the states (`_ems_resolve_steps()`): the first pending step is the current one
   (`now`; `blocked` when it waits for somebody else, `late` when its deadline has passed); the later
   pending ones are `todo`, or `late` when their deadline has passed, but they never take the button:
-  the order of the process decides. `skip` steps are not shown (no corrections step when nothing is
-  to correct, no draw without ties, no free place step without a free place).
+  the order of the process decides. A step marked `optional` (the notice of the open call, sent from
+  Actions) is `optional` while pending and never the current one, so an open call's next step is
+  *Wait for the closing (date)*, blocked by the closing date. `skip` steps are not shown (no
+  corrections step when nothing is to correct, no draw without ties, no free place step without a
+  free place).
+- Colours: red (`late`) is overdue and the team's to take; orange (`blocked`) waits for somebody
+  else. A legend under the blocks and the badges' tooltips say so.
+- The steps are built as superuser (`call.sudo()._ems_call_steps`): they read draws, destinations
+  and the panel, which a reader such as the Secretary cannot, and are only counts and flags of a call
+  they already read. The buttons still check the user (`_ems_check_manager`).
 - Fields: `step_key`, `step_label`, `step_state`, `step_text`, `step_deadline`, `step_action`
   (empty for whoever is not in the Erasmus team) and `steps_html`, all non-stored.
 - **A task for the current step.** `_cron_call_path` keeps one activity (*Erasmus+ call step*,
@@ -161,7 +169,8 @@ and `help=`, plus these:
 |---|---|---|
 | `admit` | `action_admit_ready` | `action_admit_bulk` on every *Submitted* application: admits the ready ones, says why the others were not. |
 | `admission_list`, `provisional`, `definitive` | `action_ems_open_admission_list`, `action_ems_open_provisional`, `action_ems_open_definitive` | Opens that list's draft, already prepared: creates it if missing and runs `action_prepare`. Publishing stays on the list, with its confirmation, and only the coordinator does it. The path never publishes. |
-| `applications` | none | Closed by the scheduled action. |
+| `applications` | none | Closed by the scheduled action (*Actions > Close applications* closes earlier, with a confirmation). |
+| `announce` | none (optional step) | Sent from Actions while the call is open. |
 
 The call's **Resolutions** tab no longer adds lines by hand: each list is created from its step
 (a rectification, from the Resolutions list). On the admission list the columns *Rank* and *Score*

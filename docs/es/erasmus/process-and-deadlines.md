@@ -37,10 +37,13 @@ Los pasos de una convocatoria están repartidos en varias pantallas (solicitudes
 ![El camino de la convocatoria: el paso que toca ahora, con su botón, y los pasos por bloques](../../assets/erasmus/convocatoria-cami.png)
 
 - **Ahora toca:** el paso que toca ahora, por qué, hasta cuándo y **un botón** para hacerlo. Es la misma acción que hay en **Acciones**, con la misma confirmación: el camino solo te la pone a mano. Cuando el paso depende de otra persona (quien subsana, la comisión que valora, la secretaría que tiene que registrar un documento de identidad), dice de quién, y no hay botón.
-- **Los pasos, por bloques** (*Preparar*, *Abierta*, *Admisión*, *Baremación* o *Valoración*, *Resoluciones*, *Plazas*): los bloques acabados quedan plegados con una ✓, el actual queda abierto y los siguientes, en gris. Cada paso muestra cuántos registros tiene hechos (por ejemplo, *3 de 28*) y su plazo: en **rojo** cuando ha pasado, en **naranja** cuando espera a otra persona.
+- **Los pasos, por bloques** (*Preparar*, *Abierta*, *Admisión*, *Baremación* o *Valoración*, *Resoluciones*, *Plazas*): los bloques acabados quedan plegados con una ✓, el actual queda abierto y los siguientes, en gris. Cada paso muestra cuántos registros tiene hechos (por ejemplo, *3 de 28*) y su plazo. Una leyenda bajo los bloques recuerda los colores: **rojo** quiere decir que va tarde y te toca a ti; **naranja**, que espera a otra persona (también lo dice si pasas el ratón por encima).
+- Mientras la convocatoria está abierta, **Ahora toca** dice *Esperar el cierre* con la fecha, en naranja: hasta entonces no hay nada que hacer. **Avisar a quien puede presentarse** es un paso *opcional*: sale en el camino, pero nunca pasa a ser el que toca; envíalo desde **Acciones** si quieres.
 - Los pasos que no tocan en esta convocatoria no salen: no hay paso de subsanación si no hay nada que subsanar, ni sorteo sin empates, ni paso de plaza libre si no hay ninguna.
 - El **?** al lado de cada paso abre su explicación en este manual.
 - La lista de convocatorias tiene una columna **Ahora toca**, para ver dónde está cada una sin abrirla.
+
+![Una convocatoria abierta: Ahora toca espera la fecha de cierre, en naranja; el aviso es opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
 
 **Por qué un paso y no otro:** el camino sigue el orden del proceso. Un paso posterior con el plazo pasado sale en rojo, pero no se queda el botón: el paso que va antes sigue siendo el que toca (por ejemplo, el plazo de reclamaciones no significa nada mientras no hay resolución provisional).
 
@@ -58,7 +61,7 @@ Los pasos de una convocatoria están repartidos en varias pantallas (solicitudes
 
 Las fechas **abren y cierran puertas** (qué puede hacer el alumnado, el personal o las personas evaluadoras), pero **no hacen avanzar la convocatoria**. Cada cambio de fase lo haces tú con un botón de **Acciones** (o con el botón del camino de la convocatoria), **excepto uno: el cierre de las solicitudes**, que no tiene ninguna decisión.
 
-<a id="step-applications"></a>**El cierre es automático:** dentro de la hora siguiente a la fecha de cierre, EMS cierra solo las solicitudes, tal como hacía **Cerrar las solicitudes** (los borradores quedan como *No presentada* y se guardan la nota media y las amonestaciones), y lo anota en el historial de la convocatoria. **Acciones > Cerrar las solicitudes** sigue disponible, para cerrar antes.
+<a id="step-applications"></a>**El cierre es automático:** dentro de la hora siguiente a la fecha de cierre, EMS cierra solo las solicitudes, tal como hacía **Cerrar las solicitudes** (los borradores quedan como *No presentada* y se guardan la nota media y las amonestaciones), y lo anota en el historial de la convocatoria. **Acciones > Cerrar las solicitudes** sigue disponible, para cerrar antes: primero pide confirmación, porque después nadie más puede presentarse.
 
 | EMS lo hace solo | Lo tienes que hacer tú |
 |---|---|

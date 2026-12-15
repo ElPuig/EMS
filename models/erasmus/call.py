@@ -1189,14 +1189,15 @@ class EmsErasmusCall(models.Model):
         steps = []
 
         def add(key, block, label, done, text, skip=False, count=None, total=None, count_text=None,
-                deadline=False, by=False, action=False):
+                deadline=False, by=False, action=False, optional=False):
             if count_text is None and count is not None:
                 count_text = _("%(count)s of %(total)s", count=count, total=total) if total is not None \
                     else str(count)
             steps.append({'key': key, 'block': block, 'label': label, 'text': text,
                           'state': 'skip' if skip else 'done' if done else 'pending',
                           'count': count, 'total': total, 'count_text': count_text,
-                          'deadline': deadline or False, 'by': by or False, 'action': action or False})
+                          'deadline': deadline or False, 'by': by or False, 'action': action or False,
+                          'optional': optional})
 
         def scored(value):
             """A scoring step is done once every admitted application has it, or the provisional
@@ -1206,10 +1207,14 @@ class EmsErasmusCall(models.Model):
         add('publish', 'prepare', _("Publish the call"), self.state != 'draft',
             _("Check the call's settings, documents and dates, then publish it: it shows on the portal from its "
               "opening date."), deadline=self.date_open, action='action_publish')
+        # Optional: never the current step, it is sent from Actions while the call is open.
         add('announce', 'open', _("Notify the people who can apply"), bool(self.announce_date),
-            _("Send the notice of the open call to whoever can apply. It is not needed to go on: skip it if the call "
-              "is announced some other way."), skip=closed and not self.announce_date, action='action_announce')
-        add('applications', 'open', _("Applications closed"), closed,
+            _("Send the notice of the open call to whoever can apply, from Actions. It is not needed to go on: skip "
+              "it if the call is announced some other way."), skip=closed and not self.announce_date,
+            optional=True)
+        add('applications', 'open', _("Applications closed") if closed or not self.date_close else
+            _("Wait for the closing (%s)", self.env['ems.datetime_utils'].format_local_datetime(self.date_close)),
+            closed,
             _("The call is taking applications. EMS closes them on its own at the closing date: the drafts become "
               "not submitted and the scoring data is saved."),
             count=applied, count_text=_("%s submitted", applied), deadline=self.date_close,

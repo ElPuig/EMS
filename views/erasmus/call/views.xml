@@ -39,7 +39,7 @@
                                     help="Emails the call to every person who can apply to it."/>
                             <button name="action_close" type="object" string="Close applications"
                                     invisible="state != 'published'"
-                                    confirm="Applications still in draft will be marked as not submitted. Continue?"/>
+                                    confirm="Nobody will be able to apply any more and applications still in draft will be marked as not submitted. EMS does this on its own at the closing date. Close the applications now?"/>
                             <button name="action_back_to_draft" type="object" string="Back to draft"
                                     invisible="state != 'published'"/>
                             <button name="action_send_to_panel" type="object" string="Send plans to the panel"
@@ -135,9 +135,11 @@
                             <div class="d-flex flex-wrap align-items-baseline gap-2">
                                 <span class="text-uppercase small text-muted">Next step</span>
                                 <field name="step_label" class="fw-bold fs-5"/>
-                                <field name="step_state" widget="badge" decoration-danger="step_state == 'late'"
-                                       decoration-warning="step_state == 'blocked'"
-                                       invisible="step_state not in ('late', 'blocked')"/>
+                                <!-- Red: late and up to the team; orange: waiting for somebody else. -->
+                                <span invisible="step_state != 'late'" title="Late: it is up to you">
+                                    <field name="step_state" widget="badge" decoration-danger="True"/></span>
+                                <span invisible="step_state != 'blocked'" title="Waiting for somebody else">
+                                    <field name="step_state" widget="badge" decoration-warning="True"/></span>
                                 <span class="text-muted" invisible="not step_deadline">until
                                     <field name="step_deadline" class="d-inline" options="{'show_seconds': False}"/></span>
                             </div>
@@ -146,9 +148,6 @@
                                 <button name="action_publish" type="object" string="Publish" class="btn-primary"
                                         invisible="step_action != 'action_publish'"
                                         help="Shows the call on the portal to the students of its modalities' levels."/>
-                                <button name="action_announce" type="object" string="Notify who can apply" class="btn-primary"
-                                        invisible="step_action != 'action_announce'"
-                                        help="Emails the call to every person who can apply to it."/>
                                 <button name="action_request_subsanation" type="object" string="Request corrections" class="btn-primary"
                                         invisible="step_action != 'action_request_subsanation'"
                                         confirm="The corrections will be asked for of every application with documents marked as needing changes or missing, with the same deadline. Continue?"/>

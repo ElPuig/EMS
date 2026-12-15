@@ -40,10 +40,12 @@ class TestErasmusCallStepsStudent(StudentCallJourney, CallPathMixin):
         self.apps = {}
         # The fixture sets every deadline; the corrections one is only set when they are asked for.
         self.call.sudo().subsanation_deadline = False
-        # Published: the notice is the step the team can take now; then the applications run.
-        self.assertCurrent(call, 'announce', action='action_announce')
+        # Published: the call waits for its closing date; the notice is optional, never the current step.
+        self.assertCurrent(call, 'applications', state='blocked', action=False)
         self.assertEqual(steps(call)['publish']['state'], 'done')
+        self.assertEqual(steps(call)['announce']['state'], 'optional')
         call.sudo().announce_date = fields.Datetime.now()
+        self.assertEqual(steps(call)['announce']['state'], 'done')
         self.assertCurrent(call, 'applications', state='blocked', action=False)
         for name in ('gm_best', 'gm_second', 'gm_reserve_1', 'gs_corrected', 'gs_single'):
             self.apps[name] = self._apply(name)

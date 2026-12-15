@@ -37,10 +37,13 @@ Els passos d'una convocatòria estan repartits en diverses pantalles (sol·licit
 ![El camí de la convocatòria: el pas que toca ara, amb el seu botó, i els passos per blocs](../../assets/erasmus/convocatoria-cami.png)
 
 - **Ara toca:** el pas que toca ara, per què, fins quan i **un botó** per fer-lo. És la mateixa acció que hi ha a **Accions**, amb la mateixa confirmació: el camí només te la posa a mà. Quan el pas depèn d'algú altre (les persones que esmenen, la comissió que valora, la secretaria que ha de registrar un document d'identitat), diu de qui, i no hi ha botó.
-- **Els passos, per blocs** (*Preparar*, *Oberta*, *Admissió*, *Baremació* o *Valoració*, *Resolucions*, *Places*): els blocs acabats queden plegats amb una ✓, l'actual queda obert i els següents, en gris. Cada pas mostra quants registres té fets (per exemple, *3 de 28*) i el seu termini: en **vermell** quan ha passat, en **taronja** quan espera algú altre.
+- **Els passos, per blocs** (*Preparar*, *Oberta*, *Admissió*, *Baremació* o *Valoració*, *Resolucions*, *Places*): els blocs acabats queden plegats amb una ✓, l'actual queda obert i els següents, en gris. Cada pas mostra quants registres té fets (per exemple, *3 de 28*) i el seu termini. Una llegenda sota els blocs recorda els colors: **vermell** vol dir que va tard i et toca a tu; **taronja**, que espera una altra persona (també ho diu si hi passes el ratolí).
+- Mentre la convocatòria és oberta, **Ara toca** diu *Esperar el tancament* amb la data, en taronja: fins aleshores no hi ha res a fer. **Avisar qui s'hi pot presentar** és un pas *opcional*: surt al camí, però no passa mai a ser el que toca; envia'l des d'**Accions** si vols.
 - Els passos que no toquen en aquesta convocatòria no surten: no hi ha pas d'esmena si no s'ha d'esmenar res, ni sorteig sense empats, ni pas de plaça lliure si no n'hi ha cap.
 - L'**?** del costat de cada pas obre la seva explicació en aquest manual.
 - La llista de convocatòries té una columna **Ara toca**, per veure on és cadascuna sense obrir-la.
+
+![Una convocatòria oberta: Ara toca espera la data de tancament, en taronja; l'avís és opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
 
 **Per què un pas i no un altre:** el camí segueix l'ordre del procés. Un pas posterior amb el termini passat surt en vermell, però no es queda el botó: el pas que va abans continua sent el que toca (per exemple, el termini de reclamacions no vol dir res mentre no hi ha resolució provisional).
 
@@ -58,7 +61,7 @@ Els passos d'una convocatòria estan repartits en diverses pantalles (sol·licit
 
 Les dates **obren i tanquen portes** (què pot fer l'alumnat, el personal o les persones avaluadores), però **no fan avançar la convocatòria**. Cada canvi de fase el fas tu amb un botó d'**Accions** (o amb el botó del camí de la convocatòria), **excepte un: el tancament de les sol·licituds**, que no té cap decisió.
 
-<a id="step-applications"></a>**El tancament és automàtic:** dins de l'hora següent a la data de tancament, l'EMS tanca sol les sol·licituds, tal com feia **Tanca les sol·licituds** (els esborranys queden com a *No presentada* i es desen la mitjana i les amonestacions), i ho anota a l'historial de la convocatòria. **Accions > Tanca les sol·licituds** continua disponible, per tancar abans.
+<a id="step-applications"></a>**El tancament és automàtic:** dins de l'hora següent a la data de tancament, l'EMS tanca sol les sol·licituds, tal com feia **Tanca les sol·licituds** (els esborranys queden com a *No presentada* i es desen la mitjana i les amonestacions), i ho anota a l'historial de la convocatòria. **Accions > Tanca les sol·licituds** continua disponible, per tancar abans: primer demana confirmació, perquè després ningú més s'hi pot presentar.
 
 | L'EMS ho fa sol | Ho has de fer tu |
 |---|---|

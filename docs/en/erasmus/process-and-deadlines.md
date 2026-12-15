@@ -37,10 +37,13 @@ The steps of a call are spread over several screens (applications, ranking, reso
 ![The call's path: the step that comes now, with its button, and the steps in blocks](../../assets/erasmus/convocatoria-cami.png)
 
 - **Next step:** the step that comes now, why, until when, and **one button** to do it. It is the same action as in **Actions**, with the same confirmation: the path only puts it at hand. When the step depends on somebody else (the applicants correcting, the panel rating, the Secretary recording an identity document), it says who, and there is no button.
-- **The steps, in blocks** (*Prepare*, *Open*, *Admission*, *Scoring* or *Rating*, *Resolutions*, *Places*): the finished blocks are folded with a ✓, the current one is open and the next ones are greyed. Each step shows how many records it has done (for example *3 of 28*) and its deadline: in **red** when it has passed, in **orange** when it waits for somebody else.
+- **The steps, in blocks** (*Prepare*, *Open*, *Admission*, *Scoring* or *Rating*, *Resolutions*, *Places*): the finished blocks are folded with a ✓, the current one is open and the next ones are greyed. Each step shows how many records it has done (for example *3 of 28*) and its deadline. A legend under the blocks recalls the colours: **red** means late, and it is up to you; **orange** means it waits for somebody else (hover over them to read it too).
+- While the call is open, **Next step** says *Wait for the closing* with the date, in orange: there is nothing to do until then. **Notifying who can apply** is an *optional* step: it is in the path, but it never becomes the next step; send it from **Actions** if you want.
 - The steps that don't apply to this call are not shown: there is no corrections step when nothing has to be corrected, no draw without ties, no free place step without a free place.
 - The **?** next to each step opens its explanation in this manual.
 - The list of calls has a **Next step** column, so you see where each one is without opening it.
+
+![An open call: the next step waits for the closing date, in orange; the notice is optional](../../assets/erasmus/convocatoria-cami-oberta.png)
 
 **Why one step and not another:** the path follows the order of the process. A later step whose deadline has passed shows in red, but it does not take the button: the step that comes first is still the one to do (for example, the claims deadline means nothing while the provisional resolution is not out).
 
@@ -58,7 +61,7 @@ The steps of a call are spread over several screens (applications, ranking, reso
 
 Dates **open and close doors** (what students, staff or evaluators can do), but they **don't move the call on**. You make every change of phase with an **Actions** button (or the button of the call's path), **except one: closing the applications**, which has no decision in it.
 
-<a id="step-applications"></a>**Closing is automatic:** within the hour after the closing date, EMS closes the applications on its own, as **Close the applications** did (the drafts become *Not submitted*, and the average and the warnings are saved), and writes it in the call's history. **Actions > Close applications** is still there, to close earlier.
+<a id="step-applications"></a>**Closing is automatic:** within the hour after the closing date, EMS closes the applications on its own, as **Close the applications** did (the drafts become *Not submitted*, and the average and the warnings are saved), and writes it in the call's history. **Actions > Close applications** is still there, to close earlier: it asks for confirmation first, since nobody can apply afterwards.
 
 | EMS does it on its own | You have to do it |
 |---|---|

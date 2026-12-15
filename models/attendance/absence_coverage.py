@@ -370,13 +370,10 @@ class EmsAbsenceCover(models.Model):
                 cover.env._("Group: %s", values['group']),
                 cover.env._("Absent teacher: %s", absent.name),
             ]
-            if not cancelled:
-                # Their own entry/exit times: from their own cover when they move the lesson.
-                own = pack.filtered(lambda other, teacher=teacher: other.guard_employee_id == teacher)[:1]
-                details += cover.env['ems.course']._cover_schedule_changes(own.with_env(cover.env) if own else cover)
             own_move = cover._own_move_box(teacher, pack, cancelled)
             picture = Markup() if cancelled else cover._diagram_html(diagrams)
-            body = Markup("<p>{}</p>{}{}{}").format(intro, own_move, picture, self.env['ems.base'].build_html_list(details))
+            outcome = Markup() if cancelled else cover._arrangement_outcome()
+            body = Markup("<p>{}</p>{}{}{}{}").format(intro, own_move, picture, outcome, self.env['ems.base'].build_html_list(details))
             cover.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body,
                                         email_layout_xmlid=STAFF_MAIL_LAYOUT)
 
@@ -401,6 +398,27 @@ class EmsAbsenceCover(models.Model):
             return Markup()
         return Markup('<p><strong>{}</strong></p><p><img src="{}" alt="{}" style="max-width:100%;height:auto"/></p>').format(
             self.env._("All the moves"), diagrams[lang], self.env._("Original timetable and new timetable, with an arrow for each lesson that moves"))
+
+    def _arrangement_outcome(self):
+        """What the whole decision gains and costs, under its picture (issue #991): the hours the
+        group keeps with a normal class instead of a guard teacher, and what it costs - every
+        entry or exit time it changes, and the hour a moved lesson leaves without class."""
+        self.ensure_one()
+        course = self.env['ems.course']
+        moves = (self._with_siblings() | self).filtered(
+            lambda cover: cover.cover_type == 'arrangement' and cover.arrangement_type in ('swap', 'move'))
+        if not moves:
+            return Markup()
+        hours = sum(hour_to - hour_from for _group, hour_from, hour_to in {
+            (cover.group_id.id, cover.hour_from, cover.hour_to) for cover in moves})
+        costs = [label for cover in moves for label in course._cover_schedule_changes(cover)]
+        costs += [self.env._("The group has no class at %s.", course._format_report_time(cover.vacated_hour_from))
+                  for cover in moves if cover.arrangement_type == 'move' and cover.vacated_hour_to]
+        return Markup('<p><strong>{}</strong> {}</p><p><strong>{}</strong></p>{}').format(
+            self.env._("What it gains:"),
+            self.env._("%s h of normal class instead of a guard teacher.", f"{hours:g}"),
+            self.env._("What it costs:"),
+            self.env['ems.base'].build_html_list(list(dict.fromkeys(costs)) or [self.env._("Nobody's entry or exit time changes.")]))
 
     def _own_move_box(self, teacher, pack, cancelled):
         """The box that opens an arrangement's message to `teacher` (issue #991): what changes in

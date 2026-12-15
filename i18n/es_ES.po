@@ -62176,3 +62176,33 @@ msgstr "Sin clase"
 #: code:addons/ems/models/attendance/arrangement_diagram.py:0
 msgid "Guard: %s"
 msgstr "Guardia: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "What it gains:"
+msgstr "Qué gana:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "%s h of normal class instead of a guard teacher."
+msgstr "%s h de clase normal en lugar de un docente de guardia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "What it costs:"
+msgstr "Qué cuesta:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "The group has no class at %s."
+msgstr "El grupo no tiene clase a las %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Nobody's entry or exit time changes."
+msgstr "No cambia la hora de entrada ni de salida de nadie."

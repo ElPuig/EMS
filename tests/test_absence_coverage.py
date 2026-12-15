@@ -1505,6 +1505,28 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self.assertTrue(png.startswith(b'\x89PNG'))
         self.assertLess(len(png), 200_000, "an email image, not a screenshot")
 
+    def test_the_arrangement_email_says_what_it_gains_and_what_it_costs(self):
+        """Issue #991: under the picture, the hours that stay a normal class and every entry or exit
+        time that changes, for everybody it involves (not only the reader)."""
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+
+        self._apply(self._plans()[0])
+
+        body = self._messages(self.teacher_a, 'Timetable arrangement').body
+        self.assertIn('1 h of normal class instead of a guard teacher.', body)
+        self.assertIn('What it costs:', body)
+        self.assertIn(f'{self.teacher_b.name} comes in at 08:00 instead of 11:00.', body, "the other teacher's cost too")
+        self.assertNotIn('The group has no class', body, "a swap leaves no hour empty")
+
+    def test_the_email_of_a_moved_lesson_costs_the_hour_it_leaves_without_class(self):
+        self._apply(self._moved_lesson_plan(), keep=[0])
+
+        body = self._messages(self.teacher_b, 'Timetable arrangement').body
+
+        self.assertIn('1 h of normal class instead of a guard teacher.', body)
+        self.assertIn('The group has no class at 11:00.', body)
+
     def test_the_arrangement_diagram_is_a_private_attachment_of_the_message(self):
         self._morning()
         self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)

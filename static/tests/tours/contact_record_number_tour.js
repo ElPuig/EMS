@@ -38,11 +38,12 @@ registry.category("web_tour.tours").add("ems_contact_record_number", {
     ],
 });
 
-// Issue #1004: a teacher reads the record number but cannot change it.
+// Issue #1004: a teacher sees the record number field, read only, even on a student who has no
+// number yet.
 registry.category("web_tour.tours").add("ems_contact_record_number_read_only", {
     steps: () => [
         {
-            trigger: ".o_form_view .o_field_widget[name='record_number'].o_readonly_modifier:contains('54321')",
+            trigger: ".o_form_view .o_field_widget[name='record_number'].o_readonly_modifier:visible",
         },
     ],
 });

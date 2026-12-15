@@ -425,8 +425,8 @@ flowchart TD
   `_ems_user_manages_record_numbers()` enforces the same on the server, since a tutor can write
   their tutorands' contacts by RPC (`rule_contact_tutor`); a write that keeps the current value
   passes.
-- **Who sees it:** every role that reads students, like the IDALU (read only). A teacher who only
-  reads the form doesn't see it while it's `0`; the Students list hides `0` in the cell.
+- **Who sees it:** every role that reads students, like the IDALU (read only), on the form even
+  while it's `0`; the Students list hides `0` in the cell.
 - **Views:** `options="{'enable_formatting': false}"` on the form and the list column, so it shows
   as `12345`, not `12.345`. The student search view's main **Student** field (the option Enter
   picks) matches the name, the corporate email, the IDALU, the DNI/NIE and the record number, all

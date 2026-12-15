@@ -481,6 +481,8 @@ flowchart TD
 - **Who sees it:** whoever sees the DNI/NIE (`invisible="read_only_user"` on the student form; the
   applicant page; an optional column, hidden by default, in the contacts list). Family contacts have
   no DNI/NIE on the backend form, so theirs is only filled in by itself and used to match them.
+  Like the DNI/NIE, any role that reads the contact can read it by RPC: only changing it is
+  guarded on the server (developer's decision, 2026-12-15).
 - **Where it's used:** the student search view's main **Student** field matches it (`ilike`, like
   the DNI/NIE); the certificate check (`ems.base._get_certificate_document_id_problem()`) accepts a
   certificate made out to either document; finding an existing family contact by document

@@ -1,6 +1,8 @@
 import html
 import io
+from collections import defaultdict
 from datetime import datetime, timedelta
+from unittest.mock import patch
 
 import openpyxl
 
@@ -28,6 +30,20 @@ class ErasmusResolutionCase(ErasmusScoringCase):
         cls.call.modality_ids.places = 1
         # The claims period is over: the definitive resolution can be published (art. 14).
         cls.call.write({'claims_deadline': now - timedelta(hours=1), 'acceptance_deadline': now + timedelta(days=20)})
+        # Issue #999: an email about an application is filed on the application, so its source
+        # record (the list line, the offer, the claim) is told apart by the template's render.
+        cls._sent = defaultdict(list)
+        template_class = type(cls.env['mail.template'])
+        send_mail = template_class.send_mail
+
+        def recording_send_mail(template, res_id, *args, **kwargs):
+            mail_id = send_mail(template, res_id, *args, **kwargs)
+            cls._sent[(template.model, res_id)].append(mail_id)
+            return mail_id
+
+        patcher = patch.object(template_class, 'send_mail', recording_send_mail)
+        patcher.start()
+        cls.addClassCleanup(patcher.stop)
 
     def _scored_call(self):
         """Two admitted applications with a complete score, the student's higher, and the call
@@ -60,7 +76,9 @@ class ErasmusResolutionCase(ErasmusScoringCase):
         return self.call.activity_ids.filtered(lambda activity: activity.activity_type_id == activity_type)
 
     def _mails(self, record):
-        return self.env['mail.mail'].search([('model', '=', record._name), ('res_id', 'in', record.ids)])
+        """The emails sent about `record`, wherever they are filed."""
+        ids = [mail_id for res_id in record.ids for mail_id in self._sent[(record._name, res_id)]]
+        return self.env['mail.mail'].browse(ids).exists()
 
 
 @tagged('post_install', '-at_install')

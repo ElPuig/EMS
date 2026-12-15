@@ -482,10 +482,10 @@ class TestErasmusStaffResolution(ErasmusStaffCase):
         self.assertNotIn(b'Erasmus Staff 1', html)
 
     def test_admitting_a_teacher_without_a_dni_warns_the_team(self):
-        """The 2026-11-04 usage test: it was only found when preparing the lists, and only the
-        Secretary fills it in."""
-        self.staff_employees[0].identification_id = False
+        """The 2026-11-04 usage test: it was only found when preparing the lists. Since issue #999
+        it is required to submit, so only one removed afterwards gets here."""
         application = self._apply(0)
+        self.staff_employees[0].identification_id = False
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         result = application.action_admit()
         self.assertEqual(application.state, 'admitted')
@@ -505,9 +505,9 @@ class TestErasmusStaffResolution(ErasmusStaffCase):
             'call_id': self.staff_call.id, 'kind': 'provisional'})
         with self.assertRaises(UserError) as error:
             resolution.action_prepare()
-        labels = application.fields_get(['plan_complete', 'merits_checked', 'seniority'], ['string'])
+        labels = application._ems_score_missing_labels()
         for name in ('plan_complete', 'merits_checked', 'seniority'):
-            self.assertIn(labels[name]['string'], str(error.exception))
+            self.assertIn(labels[name], str(error.exception))
 
     def test_missing_employee_document_blocks_preparing(self):
         self._admitted(0)

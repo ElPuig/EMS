@@ -33,7 +33,7 @@ Each one needs the previous one published. A published resolution can never be c
 ## 3. Prepare and publish a resolution
 
 1. On the call, open the **Resolutions** tab (or **Erasmus+ > Calls > Resolutions**) and add a new one: choose its **Kind**.
-2. Click **Actions > Prepare lines**. EMS freezes the list as the applications are now. If something is missing (an application not decided, a score incomplete, an identity document), EMS tells you who. You can prepare it again as many times as you need while it is a draft.
+2. Click **Actions > Update the list**. EMS freezes the list as the applications are now. If something is missing (an application not decided, a score incomplete, an identity document), EMS tells you who. You can prepare it again as many times as you need while it is a draft.
 3. For a rectification, explain in **Notes for applicants** what it corrects. The notes are published with the list and emailed to everyone on it: never write anyone's name.
 4. The Erasmus coordinator reviews the list and clicks **Actions > Publish**. EMS keeps who published it and when, and the published list shows that date as the approval date.
 

@@ -55,7 +55,7 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 |---|---|---|
 | **Applications close** | Applications can be submitted and changed. | Nobody can submit or change anything. You click **Close the applications**. |
 | **Corrections deadline** (set when you ask for the corrections: 3 school days by default) | A student you asked for corrections can upload the marked documents and submit the application again. Asking someone else uses this same deadline. | They can no longer correct anything. Asking for corrections again sets a new deadline. EMS **excludes nobody**: whoever didn't correct stays in *Corrections requested* until you exclude them (**Fill in the reason** writes the reason for you). |
-| **Interview/evaluation deadline** (14 days; for staff, **the panel's rating deadline**) | Evaluators score and can reopen their score. It is the due date of their tasks. | Evaluators **can no longer score or change anything**, not even an interview they still had pending. Only the Erasmus team can reopen it, with a rectification note. |
+| **Interview deadline** (14 days; for staff, **Commission's rating deadline**) | Evaluators score and can reopen their score. It is the due date of their tasks. | Evaluators **can no longer score or change anything**, not even an interview they still had pending. Only the Erasmus team can reopen it, with a rectification note. |
 | **Claims deadline** (19 days) | Whoever is on the provisional resolution can claim from the portal. | Claims are no longer possible. You can prepare the definitive resolution once every claim is answered. |
 | **Acceptance deadline** (25 days) | Selected people accept or renounce the place. It must be in the future to publish the definitive resolution. | EMS marks unanswered offers as *No answer*, tells them by email and tells the team about the free places. |
 
@@ -66,13 +66,13 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 ## Students' call, step by step
 
 1. **Close the applications** (Actions). The ones never sent are set to *Not submitted* and EMS saves the average and the warnings. You can compute the average again later (for example, after the 1st assessment) with **Recompute the record average**, until the provisional resolution.
-2. **Review the documents** of each application: ✓ *Valid* or ✗ *Needs changes*, with a comment. The *To review* filter shows the pending ones. (While the call is still open, **Notify the changes** tells the student what to change, so they can fix it before closing.)
+2. **Review the documents** of each application: ✓ *Valid* or ✗ *Needs changes*, with a comment. The *To review* filter shows the pending ones. (While the call is still open, **Tell the student what to correct** tells the student what to change, so they can fix it before closing.)
 3. **Request corrections** from the call (Actions), once you have reviewed everything: every application with documents to correct gets the email, with the same deadline for all. The *With documents to correct* filter shows them.
 4. When the student submits the application again, you get a task: review the new files.
 5. **Admit** or **Exclude** each application. To admit it, every required document must be valid (EMS checks the requirements itself). Once the corrections deadline has passed, **exclude** whoever didn't correct: they are in *Corrections requested*, and **Fill in the reason** writes the reason for you to check.
 6. **Admission list:** when every application is admitted or excluded, prepare it and publish it (**Resolutions** tab).
 7. **The team's criteria:** in the **Scoring** tab of each admitted application, fill in **Language certificate**, **Fewer opportunities accredited** and **First mobility**. An empty criterion leaves the application out of the ranking.
-8. **Interviews:** schedule them and send the interview calls (at least 24 hours ahead). See [Organising the interviews with two people](#organising-the-interviews-with-two-people).
+8. **Interviews:** schedule them and send the interview notices (at least 24 hours ahead). See [Organising the interviews with two people](#organising-the-interviews-with-two-people).
 9. **Ranking and provisional resolution:** when every admitted application has a complete score, draw the ties (if any) and publish the provisional resolution. The interviews are locked.
 10. **Claims:** answer them. After the claims deadline, publish the **definitive resolution**: the selected students get the place offer.
 11. **Offers:** when someone renounces or doesn't answer, EMS tells you and you offer the place to the next person on the reserve list.
@@ -95,7 +95,7 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 
 Each evaluator gets a task per interview and the whole list in their daily summary. The interview score is the mean of the two. To change a single interview, do it in the application's **Interview** tab.
 
-> **Important:** only **admitted** applications can be scheduled, and the interview call must be sent at least 24 hours ahead. If a student doesn't turn up, write the reason and **exclude** the application.
+> **Important:** only **admitted** applications can be scheduled, and the interview notice must be sent at least 24 hours ahead. If a student doesn't turn up, write the reason and **exclude** the application.
 
 ---
 
@@ -117,7 +117,7 @@ The staff call has no interviews: the panel (the management and the department a
 5. Tick **Merits reviewed** on each application and fill in the **Places per project**.
 6. When every rating has been submitted and the scores are complete, publish the resolutions as for students.
 
-> **Watch out:** **Validates the activities** is not the rating of the plans. It is a later step: the management validates the activity of each selected person once they have the place.
+> **Watch out:** **Validate the activity (with a place)** is not the rating of the plans. It is a later step: the management validates the activity of each selected person once they have the place.
 
 ---
 

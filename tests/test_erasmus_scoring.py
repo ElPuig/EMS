@@ -595,9 +595,8 @@ class TestErasmusAutomaticCriteria(ErasmusScoringCase):
     def _missing(self, application):
         """The team fields of C, D and E still keeping the score incomplete."""
         names = {'language_level': 'C', 'fewer_opportunities_check': 'D', 'first_mobility': 'E'}
-        labels = application.fields_get(list(names), ['string'])
-        missing = application._ems_score_missing()
-        return {criterion for name, criterion in names.items() if labels[name]['string'] in missing}
+        missing = application._ems_score_missing_keys()
+        return {criterion for name, criterion in names.items() if name in missing}
 
     # --- D. Fewer opportunities -----------------------------------------------------------------
 

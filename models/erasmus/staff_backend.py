@@ -138,6 +138,8 @@ class EmsErasmusApplication(models.Model):
     staff_next_step = fields.Char(string="What to do now", compute='_compute_staff')
     staff_next_level = fields.Char(string="Next step colour", compute='_compute_staff')
     staff_next_deadline = fields.Char(string="Before", compute='_compute_staff')
+    # Issue #999: no DNI/NIE nor passport in their employee file, which they fill in in My Profile.
+    staff_identity_missing = fields.Boolean(string="Identity document missing", compute='_compute_staff')
     # support_needs is the Erasmus team's (groups=TEAM): its author reads their own answer here.
     staff_support_needs = fields.Text(string="My support needs", compute='_compute_staff')
     rules_document = fields.Binary(string="Call rules (PDF)", related='call_id.rules_document')
@@ -154,7 +156,8 @@ class EmsErasmusApplication(models.Model):
         partner = self.env.user.partner_id
         empty = {'staff_own': False, 'staff_editable': False, 'staff_answered': False, 'staff_can_submit': False,
                  'staff_claimable': False, 'staff_offer_id': False, 'staff_mobility_id': False, 'staff_next_step': False,
-                 'staff_next_level': False, 'staff_next_deadline': False, 'staff_support_needs': False}
+                 'staff_next_level': False, 'staff_next_deadline': False, 'staff_support_needs': False,
+                 'staff_identity_missing': False}
         for application in self:
             own = application.sudo()
             if own.partner_id != partner or own.audience != 'staff' or self.env.user.share:
@@ -171,6 +174,7 @@ class EmsErasmusApplication(models.Model):
                 'staff_offer_id': own.offer_ids.filtered(lambda offer: offer.state == 'pending')[:1].id,
                 'staff_mobility_id': own.mobility_ids[:1].id,
                 'staff_support_needs': own.support_needs,
+                'staff_identity_missing': editable and not own._ems_identity_document(),
             })
 
     def get_formview_id(self, access_uid=None):
@@ -220,6 +224,13 @@ class EmsErasmusApplication(models.Model):
             raise UserError(_("The application can no longer be changed."))
         return staff_wizard(self.env, 'ems.erasmus.staff.application.wizard', _("My application"),
                             application_id=self.id, open_application=open_application)
+
+    def action_staff_open_profile(self):
+        """Issue #999: My Profile, where the teacher adds their DNI/NIE or passport (Private
+        Information tab), as the user menu opens it."""
+        action = self.env.user.action_get()
+        action['res_id'] = self.env.user.id
+        return action
 
     def action_staff_submit(self):
         self._ems_staff_check().action_submit()

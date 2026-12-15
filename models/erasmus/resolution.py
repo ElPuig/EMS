@@ -55,7 +55,7 @@ class EmsErasmusResolution(models.Model):
                              selection=[('draft', "Draft"), ('published', "Published")])
     line_ids = fields.One2many(string="Lines", comodel_name='ems.erasmus.resolution.line',
                                inverse_name='resolution_id', readonly=True)
-    prepare_date = fields.Datetime(string="Lines frozen on", readonly=True, copy=False)
+    prepare_date = fields.Datetime(string="List closed on", readonly=True, copy=False)
     notes = fields.Text(string="Notes for applicants",
                         help="Published with the list and emailed to everyone on it: never write anyone's name. A rectification "
                              "must explain what it corrects.")
@@ -142,7 +142,7 @@ class EmsErasmusResolution(models.Model):
             if resolution.state != 'draft':
                 raise UserError(_("The resolution is already published."))
             if not resolution.line_ids:
-                raise UserError(_("Prepare the lines first."))
+                raise UserError(_("Update the list first."))
             if resolution.kind == 'rectification' and not (resolution.notes or '').strip():
                 raise UserError(_("Explain in the notes what the rectification corrects."))
             resolution._ems_check_can_prepare()

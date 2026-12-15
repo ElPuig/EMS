@@ -30,6 +30,8 @@ La **difusió** no forma part del pla: és la mateixa per a tothom. Quan tornis,
 
 Fes clic a **Desa** per continuar-hi més endavant, o a **Desa i envia** quan ho tinguis tot a punt. Rebràs un justificant per correu electrònic. Fins a la data de tancament encara la pots modificar.
 
+**Primer, el teu DNI.** Per enviar-la, l'EMS necessita el teu DNI o NIE (o el passaport) al teu perfil. Si no hi és, la sol·licitud i el seu formulari mostren un avís, i la sol·licitud no s'envia. Fes clic a **Obre el meu perfil** a l'avís (el que has escrit al formulari es desa), obre la pestanya **Informació privada**, escriu-lo al camp del número d'identificació i desa. Després torna a la teva sol·licitud i envia-la.
+
 Els documents que demana la convocatòria són a la pestanya **Documents** de la teva sol·licitud: fes clic a **Lliura** a cadascun i adjunta-hi el fitxer (un PDF o una foto; en pots adjuntar diversos). La columna **Lliurat** mostra el que has lliurat i **Per fer**, el que encara falta (*Per lliurar* mentre no hi has adjuntat res). Mentre la convocatòria és oberta, l'equip Erasmus et pot enviar per correu els documents que has de canviar, amb els seus comentaris: canvia'ls aquí abans del tancament. Després del tancament, si l'equip Erasmus et demana esmenes, lliura-hi el que et demana i torna a enviar la sol·licitud amb **Enviar**, dins del termini del correu.
 
 ## 3. Segueix-la

@@ -129,6 +129,11 @@
             <field name="view_mode">list,form</field>
             <field name="search_view_id" ref="view_erasmus_satisfaction_search"/>
             <field name="context">{'search_default_answered': 1}</field>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No satisfaction surveys</p>
+                <p>They open on their own when a stay is over.</p>
+            </field>
         </record>
 
         <record id="action_erasmus_satisfaction_low" model="ir.actions.act_window">

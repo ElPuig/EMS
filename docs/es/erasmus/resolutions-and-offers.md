@@ -33,7 +33,7 @@ Cada una necesita la anterior publicada. Una resolución publicada no se puede m
 ## 3. Preparar y publicar una resolución
 
 1. En la convocatoria, abre la pestaña **Resoluciones** (o **Erasmus+ > Convocatorias > Resoluciones**) y añade una nueva: elige su **Tipo**.
-2. Haz clic en **Acciones > Preparar líneas**. EMS congela la lista tal como están ahora las solicitudes. Si falta algo (una solicitud sin decidir, una puntuación incompleta, un documento de identidad), EMS te indica de quién se trata. Mientras sea un borrador, puedes volver a prepararla tantas veces como haga falta.
+2. Haz clic en **Acciones > Actualizar la lista**. EMS congela la lista tal como están ahora las solicitudes. Si falta algo (una solicitud sin decidir, una puntuación incompleta, un documento de identidad), EMS te indica de quién se trata. Mientras sea un borrador, puedes volver a prepararla tantas veces como haga falta.
 3. En una rectificación, explica en **Notas para los solicitantes** qué corrige. Las notas se publican con la lista y se envían por correo a todas las personas que aparecen en ella: no escribas nunca el nombre de nadie.
 4. El coordinador o la coordinadora Erasmus revisa la lista y hace clic en **Acciones > Publicar**. EMS guarda quién la ha publicado y cuándo, y la lista publicada muestra esa fecha como fecha de aprobación.
 

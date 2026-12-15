@@ -55,7 +55,7 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 |---|---|---|
 | **Tancament de sol·licituds** | Es pot presentar i modificar la sol·licitud. | Ningú no pot presentar ni canviar res. Tu fas clic a **Tanca les sol·licituds**. |
 | **Termini d'esmena** (es fixa quan demanes l'esmena: 3 dies lectius per defecte) | L'alumne a qui has demanat l'esmena pot pujar els documents marcats i tornar a enviar la sol·licitud. Si la demanes a algú altre, té aquest mateix termini. | Ja no pot corregir res. Si tornes a demanar l'esmena, es fixa un termini nou. L'EMS **no exclou ningú**: qui no ha corregit es queda a *Esmena requerida* fins que l'excloguis tu (**Omple el motiu** t'escriu el motiu). |
-| **Termini d'entrevistes/avaluació** (14 dies; al personal, **de valoració de la comissió**) | Les persones avaluadores puntuen i poden reobrir la seva puntuació. És el venciment de les seves tasques. | Les persones avaluadores **ja no poden puntuar ni canviar res**, tampoc una entrevista que tenien pendent. Només l'equip Erasmus la pot reobrir, amb una nota de rectificació. |
+| **Termini d'entrevistes** (14 dies; al personal, **Termini de la comissió**) | Les persones avaluadores puntuen i poden reobrir la seva puntuació. És el venciment de les seves tasques. | Les persones avaluadores **ja no poden puntuar ni canviar res**, tampoc una entrevista que tenien pendent. Només l'equip Erasmus la pot reobrir, amb una nota de rectificació. |
 | **Termini de reclamacions** (19 dies) | Qui surt a la resolució provisional pot reclamar des del portal. | Ja no es pot reclamar. Pots preparar la resolució definitiva quan totes les reclamacions estiguin resoltes. |
 | **Termini d'acceptació** (25 dies) | Les persones seleccionades accepten o renuncien a la plaça. Ha de ser futur per publicar la resolució definitiva. | L'EMS marca *Sense resposta* les ofertes no contestades, ho comunica per correu i avisa l'equip de les places lliures. |
 
@@ -66,7 +66,7 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 ## Convocatòria d'alumnat, pas a pas
 
 1. **Tanca les sol·licituds** (Accions). Les no enviades queden com a *No presentada* i l'EMS desa la mitjana i les amonestacions. La mitjana la pots tornar a calcular més endavant (per exemple, després de la 1a avaluació) amb **Recalcula la mitjana de l'expedient**, fins a la resolució provisional.
-2. **Revisa els documents** de cada sol·licitud: ✓ *Vàlid* o ✗ *Cal corregir*, amb un comentari. El filtre *Per revisar* et mostra les pendents. (Mentre la convocatòria és oberta, **Avisa dels canvis** diu a l'alumne què ha de canviar, perquè ho arregli abans del tancament.)
+2. **Revisa els documents** de cada sol·licitud: ✓ *Vàlid* o ✗ *Cal corregir*, amb un comentari. El filtre *Per revisar* et mostra les pendents. (Mentre la convocatòria és oberta, **Avisa l'alumne del que ha de corregir** diu a l'alumne què ha de canviar, perquè ho arregli abans del tancament.)
 3. **Demana l'esmena** des de la convocatòria (Accions), quan ho hagis revisat tot: totes les sol·licituds amb documents per esmenar reben el correu, amb el mateix termini per a tothom. El filtre *Amb documents per esmenar* te les mostra.
 4. Quan l'alumne torna a enviar la sol·licitud, reps una tasca: revisa els fitxers nous.
 5. **Admet** o **Exclou** cada sol·licitud. Per admetre-la, tots els documents obligatoris han de ser vàlids (els requisits, els comprova EMS). En passar el termini d'esmena, **exclou** qui no ha corregit: és a *Esmena requerida*, i **Omple el motiu** t'escriu el motiu perquè el revisis.
@@ -117,7 +117,7 @@ La convocatòria del personal no té entrevistes: la comissió (la direcció i e
 5. Marca **Mèrits revisats** a cada sol·licitud i omple les **Places per projecte**.
 6. Quan totes les valoracions s'han enviat i les puntuacions són completes, publica les resolucions com a l'alumnat.
 
-> **Compte:** **Valida les activitats** no és la valoració dels plans. És un pas posterior: la direcció valida l'activitat de cada persona seleccionada quan ja té la plaça.
+> **Compte:** **Validen l'activitat (amb plaça)** no és la valoració dels plans. És un pas posterior: la direcció valida l'activitat de cada persona seleccionada quan ja té la plaça.
 
 ---
 
@@ -128,8 +128,8 @@ Al formulari, cada persona **declara** el seu certificat de llengua més alt (B2
 Per això, en cada sol·licitud que declari un nivell:
 
 1. Obre la pestanya **Sol·licitud** i mira si hi ha el certificat i quin nivell acredita.
-2. Si hi és i coincideix, no facis res: el camp **Correcció** diu *Correcte, com ha declarat*.
-3. Si no hi és o acredita un nivell més baix, tria a **Correcció** el nivell que realment està acreditat (o *Cap*). Si vols donar-li l'oportunitat de pujar-lo, demana-l'hi abans del tancament o amb una esmena.
+2. Si hi és i coincideix, no facis res: el camp **Corregeix** diu *Correcte, com ha declarat*.
+3. Si no hi és o acredita un nivell més baix, tria a **Corregeix** el nivell que realment està acreditat (o *Cap*). Si vols donar-li l'oportunitat de pujar-lo, demana-l'hi abans del tancament o amb una esmena.
 
 ---
 

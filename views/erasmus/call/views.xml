@@ -122,7 +122,11 @@
                             <button name="action_view_plan_ratings" type="object" class="oe_stat_button" icon="fa-star-half-o"
                                     invisible="audience != 'staff' or state != 'closed' or has_final_resolution"
                                     groups="ems.group_erasmus,ems.group_academic_admin">
-                                <field name="plan_rating_count" widget="statinfo" string="Plan ratings"/>
+                                <!-- Issue #999: how far the committee is, done / total. -->
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_value"><field name="plan_rating_done_count"/> / <field name="plan_rating_count"/></span>
+                                    <span class="o_stat_text">Plan ratings</span>
+                                </div>
                             </button>
                         </div>
                         <field name="has_final_resolution" invisible="1"/>
@@ -140,6 +144,12 @@
                              groups="ems.group_erasmus,ems.group_academic_admin">
                             <field name="places_without_project" class="fw-bold"/> places accepted without a project:
                             assign each one its project in the mobility.
+                        </div>
+                        <!-- Issue #999: said on the call, before anyone tries to prepare a list. -->
+                        <div class="alert alert-warning" role="alert" invisible="not identity_missing_count"
+                             groups="ems.group_erasmus,ems.group_academic_admin">
+                            Applications without an identity document: <field name="identity_missing_count" class="fw-bold"/>
+                            <div>The lists cannot be prepared until it is recorded.</div>
                         </div>
                         <div class="alert alert-warning" role="alert" invisible="not needs_draw">
                             There is a tie in the ranking: the Erasmus coordinator resolves it with a draw (Actions, Draw the ties).
@@ -417,6 +427,11 @@
             <field name="name">Calls</field>
             <field name="res_model">ems.erasmus.call</field>
             <field name="view_mode">list,form</field>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No calls</p>
+                <p>Create a call for the students or for the staff: once published, it can be applied to.</p>
+            </field>
         </record>
 
         <!-- The issue-#682 review: the notice of the open call, confirmed by the Erasmus team. -->

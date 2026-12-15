@@ -13,7 +13,7 @@ STEP_STATES = [('done', "Done"), ('now', "Now"), ('todo', "To do"), ('late', "La
                ('blocked', "Waiting for others"), ('optional', "Optional"), ('skip', "Not applicable")]
 # Who reads a record's path (the view shows it to them only): counts over applications others
 # must not read by RPC either.
-PATH_READERS = 'ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies'
+PATH_READERS = 'ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary'
 STEP_ICONS = {'done': 'fa-check text-success', 'now': 'fa-arrow-right text-primary',
               'todo': 'fa-circle-o text-muted', 'late': 'fa-exclamation-circle text-danger',
               'blocked': 'fa-clock-o text-warning', 'optional': 'fa-circle-o text-muted'}

@@ -133,10 +133,10 @@
                         </div>
                         <!-- Issue #1000: the call's path. What comes now, why, until when and one button (the
                              step's own action, only to the Erasmus team), then every step in blocks. -->
-                        <field name="step_action" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies"/>
-                        <field name="step_key" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies"/>
+                        <field name="step_action" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <field name="step_key" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
                         <div class="alert alert-light border o_ems_call_next_step" role="status" invisible="not id"
-                             groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies">
+                             groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary">
                             <div class="d-flex flex-wrap align-items-baseline gap-2">
                                 <span class="text-uppercase small text-muted">Next step</span>
                                 <field name="step_label" class="fw-bold fs-5"/>

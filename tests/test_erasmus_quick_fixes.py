@@ -5,7 +5,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
-from .common import mock_outgoing_email
+from .common import create_role_user, mock_outgoing_email
 from .test_erasmus import PDF, create_erasmus_fixtures
 from .test_erasmus_scoring import ErasmusScoringCase, score_interview
 from .test_erasmus_staff import STAFF_PLAN, ErasmusStaffCase, create_staff_call_fixtures
@@ -85,6 +85,9 @@ class TestErasmusQuickFixesStaff(ErasmusStaffCase):
         # The call's path says the same count: a teacher does not read it by RPC either (#1000).
         with self.assertRaises(AccessError):
             self.staff_call.with_user(self.teacher_user).read(['steps_html'])
+        for role in ('head_of_studies', 'director', 'secretary'):
+            reader = create_role_user(self, role, f'test_path_reader_{role}')
+            self.assertTrue(self.staff_call.with_user(reader).read(['steps_html'])[0]['steps_html'], role)
 
     def test_incomplete_staff_score_says_what_is_missing(self):
         application = self._admitted(0)

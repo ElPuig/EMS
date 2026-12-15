@@ -713,7 +713,7 @@ class EmsErasmusApplication(models.Model):
         return self._ems_notification(_("Changes notified: %s.", len(self)), 'success')
 
     def action_notify_changes_bulk(self):
-        """The list's "Notify the changes": those that can, and why not the rest."""
+        """The list's "Tell what to correct": those that can, and why not the rest."""
         ready, reasons = self._ems_split_ready(lambda application: application._ems_notify_changes_blocker())
         if ready:
             ready._ems_send('ems.email_template_erasmus_document_needs_change')
@@ -763,7 +763,7 @@ class EmsErasmusApplication(models.Model):
         return ''
 
     def _ems_documents_to_change(self):
-        """The document lines marked as needing changes (what "Notify the changes" emails)."""
+        """The document lines marked as needing changes (what "Tell what to correct" emails)."""
         self.ensure_one()
         return self.document_ids.filtered(lambda line: line.review_state == 'needs_change')
 

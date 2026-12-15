@@ -90,8 +90,8 @@ already do on the portal (`_ems_portal_progress`). The form shows, above everyth
 - **Ara toca / Next step:** the current step, why, its deadline and **one button** (the native
   button of that step's action, visible only while that step is the current one and only to the
   Erasmus team; the Head of Studies reads the path without buttons).
-  The path's fields (and the view block) are limited to the Erasmus team, the academic administration and
-  the Head of Studies (`PATH_READERS`), so another reader of the call can't read its counts by RPC either.
+  The path's fields (and the view block) are limited to the Erasmus team, the academic administration the
+  Head of Studies (the Director too) and the Secretary's office (`PATH_READERS`), so another reader of the call can't read its counts by RPC either.
   The hourly job that closes the calls writes their history and the team's tasks in the centre language.
 - **The steps**, grouped in blocks (`<details>`: done blocks folded with ✓, the current one open,
   the next ones greyed): each with its count ("3 of 28"), its deadline (red when overdue or waiting

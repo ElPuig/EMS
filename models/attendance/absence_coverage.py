@@ -409,14 +409,12 @@ class EmsAbsenceCover(models.Model):
             lambda cover: cover.cover_type == 'arrangement' and cover.arrangement_type in ('swap', 'move'))
         if not moves:
             return Markup()
-        hours = sum(hour_to - hour_from for _group, hour_from, hour_to in {
-            (cover.group_id.id, cover.hour_from, cover.hour_to) for cover in moves})
         costs = [label for cover in moves for label in course._cover_schedule_changes(cover)]
         costs += [self.env._("The group has no class at %s.", course._format_report_time(cover.vacated_hour_from))
                   for cover in moves if cover.arrangement_type == 'move' and cover.vacated_hour_to]
         return Markup('<p><strong>{}</strong> {}</p><p><strong>{}</strong></p>{}').format(
             self.env._("What it gains:"),
-            self.env._("%s h of normal class instead of a guard teacher.", f"{hours:g}"),
+            self.env._("%s h of normal class instead of a guard teacher.", self.env['ems.arrangement_diagram']._moved_hours(moves)),
             self.env._("What it costs:"),
             self.env['ems.base'].build_html_list(list(dict.fromkeys(costs)) or [self.env._("Nobody's entry or exit time changes.")]))
 

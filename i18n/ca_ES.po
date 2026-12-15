@@ -62226,12 +62226,9 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call__identity_missing_count
 msgid ""
-"Admitted applications whose applicant has no identity document in EMS: the "
-"lists cannot be prepared until it is recorded."
-msgstr ""
-"Sol·licituds admeses la persona sol·licitant de les quals no té document "
-"d'identitat a l'EMS: no es poden preparar les llistes fins que no es "
-"registri."
+"Admitted and excluded applications (the ones on the lists) whose applicant has no identity document "
+"in EMS: the lists cannot be prepared until it is recorded."
+msgstr "Sol·licituds admeses i excloses (les que surten a les llistes) la persona sol·licitant de les quals no té document d'identitat a l'EMS: no es poden preparar les llistes fins que no es registri."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__identity_missing_count
@@ -62629,7 +62626,7 @@ msgstr "<span class=\"text-uppercase small text-muted\">Ara toca</span>"
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "A place is free in %s: offer it to the next reserve."
-msgstr "Hi ha una plaça lliure a %s: ofereix-la a la propera persona de reserva."
+msgstr "Hi ha una plaça lliure a %s: ofereix-la a la següent persona de reserva."
 
 #. module: ems
 #. odoo-python

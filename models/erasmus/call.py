@@ -187,8 +187,8 @@ class EmsErasmusCall(models.Model):
     identity_missing_count = fields.Integer(
         string="Applications without an identity document", compute='_compute_identity_missing_count',
         groups=TEAM,
-        help="Admitted applications whose applicant has no identity document in EMS: the lists cannot be prepared "
-             "until it is recorded.")
+        help="Admitted and excluded applications (the ones on the lists) whose applicant has no identity document "
+             "in EMS: the lists cannot be prepared until it is recorded.")
     is_accepting = fields.Boolean(string="Accepting applications", compute='_compute_is_accepting',
                                   help="Published, and the closing date has not passed yet.")
     # The notice of the open call to whoever can apply, sent by the Erasmus team, and the reminder
@@ -234,14 +234,21 @@ class EmsErasmusCall(models.Model):
             for name, by_call in counts.items():
                 call[name] = by_call.get(call._origin, 0)
 
+    def _ems_identity_missing_by_call(self):
+        """{call: how many of its admitted and excluded applications have no identity document}: the
+        lists identify everyone by it (resolution._ems_check_can_prepare). One grouped query."""
+        return dict(self.env['ems.erasmus.application'].sudo()._read_group([
+            ('call_id', 'in', self._origin.ids), ('state', 'in', ('excluded',) + RANKED_STATES),
+            '|', '&', ('audience', '=', 'staff'), '&', ('employee_id.identification_id', 'in', (False, '')),
+            ('employee_id.passport_id', 'in', (False, '')),
+            '&', ('audience', '=', 'student'), '&', ('partner_id.document_id', 'in', (False, '')),
+            ('partner_id.passport_id', 'in', (False, ''))], ['call_id'], ['__count']))
+
     def _compute_identity_missing_count(self):
-        """Issue #999: the admitted applications whose identity document is missing, which stops
-        every list (resolution.action_prepare), said on the call before anyone tries. Not stored: the
-        document is the employee's or the contact's, edited outside the call."""
-        applications = self.env['ems.erasmus.application'].sudo().search([
-            ('call_id', 'in', self.ids), ('state', 'in', RANKED_STATES)])
-        missing = Counter(application.call_id for application in applications
-                          if not application._ems_identity_document())
+        """Issue #999: the applications whose identity document is missing, which stops every list,
+        said on the call before anyone tries. Not stored: the document is the employee's or the
+        contact's, edited outside the call."""
+        missing = self._ems_identity_missing_by_call()
         for call in self:
             call.identity_missing_count = missing.get(call._origin, 0)
 
@@ -1175,13 +1182,7 @@ class EmsErasmusCall(models.Model):
                 [('application_id.call_id', 'in', ids), ('application_id.state', '=', 'submitted'),
                  ('stage', '=', 'application'), ('review_state', '=', 'needs_change')], ['application_id']):
             data[application.call_id.id]['to_correct'] += 1
-        # The lists identify everyone by their identity document (resolution._ems_check_can_prepare).
-        for call, count in Application._read_group([
-                ('call_id', 'in', ids), ('state', 'in', ('excluded',) + RANKED_STATES),
-                '|', '&', ('audience', '=', 'staff'), '&', ('employee_id.identification_id', 'in', (False, '')),
-                ('employee_id.passport_id', 'in', (False, '')),
-                '&', ('audience', '=', 'student'), '&', ('partner_id.document_id', 'in', (False, '')),
-                ('partner_id.passport_id', 'in', (False, ''))], ['call_id'], ['__count']):
+        for call, count in self._ems_identity_missing_by_call().items():
             data[call.id]['missing_id'] = count
         return data
 
@@ -1383,7 +1384,9 @@ class EmsErasmusCall(models.Model):
     def _cron_call_path(self):
         """Issue #1000, hourly. Closes every published call whose closing date has passed (decision
         2: the one phase EMS changes by itself, there is no decision in it), then keeps the Erasmus
-        team's task for each call's current step (_ems_sync_step_tasks)."""
+        team's task for each call's current step (_ems_sync_step_tasks). In the centre language (issue
+        #999): the cron runs as OdooBot, in English."""
+        self = self.with_env(self.env['res.company']._ems_centre_env())
         for call in self.sudo().search([('state', '=', 'published'), ('date_close', '<=', self._ems_now())]):
             call.action_close()
             call.chatter(_("Applications closed by EMS at the closing date."))

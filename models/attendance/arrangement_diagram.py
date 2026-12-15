@@ -139,8 +139,6 @@ class EmsArrangementDiagram(models.AbstractModel):
         days = self._build_days(covers)
         colours = self._colours(days)
         moves = covers.filtered(lambda cover: cover.arrangement_type in ('swap', 'move'))
-        hours = sum(hour_to - hour_from for _group, hour_from, hour_to in {
-            (cover.group_id.id, cover.hour_from, cover.hour_to) for cover in moves})
         groups = []
         for group, rows, arrows in days:
             arrival = {end: colours[teacher.id] for _start, end, teacher in arrows}
@@ -163,9 +161,15 @@ class EmsArrangementDiagram(models.AbstractModel):
             'summary': {
                 'moves': len(self._decisions(moves)),
                 'manual': len(covers.filtered(lambda cover: cover.arrangement_type == 'manual')),
-                'hours': f"{hours:g}",
+                'hours': self._moved_hours(moves),
             },
         }
+
+    @staticmethod
+    def _moved_hours(moves):
+        """The hours `moves` keep as a normal class instead of a guard teacher, as text: each hour
+        of a group once, however many co-teachers or absent teachers it has."""
+        return f"{sum(end - start for _group, start, end in {(move.group_id.id, move.hour_from, move.hour_to) for move in moves}):g}"
 
     @staticmethod
     def _decisions(moves):

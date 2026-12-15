@@ -62264,11 +62264,9 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call__identity_missing_count
 msgid ""
-"Admitted applications whose applicant has no identity document in EMS: the "
-"lists cannot be prepared until it is recorded."
-msgstr ""
-"Solicitudes admitidas cuya persona solicitante no tiene documento de "
-"identidad en EMS: no se pueden preparar las listas hasta que se registre."
+"Admitted and excluded applications (the ones on the lists) whose applicant has no identity document "
+"in EMS: the lists cannot be prepared until it is recorded."
+msgstr "Solicitudes admitidas y excluidas (las que salen en las listas) cuya persona solicitante no tiene documento de identidad en EMS: no se pueden preparar las listas hasta que se registre."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__identity_missing_count

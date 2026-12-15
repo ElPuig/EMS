@@ -11,6 +11,9 @@ MANUAL_LANGS = {'ca': 'ca', 'es': 'es'}
 # The states a step shows once resolved (_ems_resolve_steps).
 STEP_STATES = [('done', "Done"), ('now', "Now"), ('todo', "To do"), ('late', "Late"),
                ('blocked', "Waiting for others"), ('optional', "Optional"), ('skip', "Not applicable")]
+# Who reads a record's path (the view shows it to them only): counts over applications others
+# must not read by RPC either.
+PATH_READERS = 'ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies'
 STEP_ICONS = {'done': 'fa-check text-success', 'now': 'fa-arrow-right text-primary',
               'todo': 'fa-circle-o text-muted', 'late': 'fa-exclamation-circle text-danger',
               'blocked': 'fa-clock-o text-warning', 'optional': 'fa-circle-o text-muted'}
@@ -34,14 +37,14 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     _name = 'ems.erasmus.steps.mixin'
     _description = 'Erasmus+ steps of a process'
 
-    step_key = fields.Char(string="Current step key", compute='_compute_steps')
-    step_label = fields.Char(string="Next step", compute='_compute_steps')
-    step_state = fields.Selection(string="Current step state", selection=STEP_STATES, compute='_compute_steps')
-    step_text = fields.Char(string="What to do now", compute='_compute_steps')
-    step_deadline = fields.Datetime(string="Step deadline", compute='_compute_steps')
+    step_key = fields.Char(string="Current step key", compute='_compute_steps', groups=PATH_READERS)
+    step_label = fields.Char(string="Next step", compute='_compute_steps', groups=PATH_READERS)
+    step_state = fields.Selection(string="Current step state", selection=STEP_STATES, compute='_compute_steps', groups=PATH_READERS)
+    step_text = fields.Char(string="What to do now", compute='_compute_steps', groups=PATH_READERS)
+    step_deadline = fields.Datetime(string="Step deadline", compute='_compute_steps', groups=PATH_READERS)
     step_action = fields.Char(string="Step action", compute='_compute_steps',
-                              help="The method of the current step's button, for whoever can take it.")
-    steps_html = fields.Html(string="Steps", compute='_compute_steps', sanitize=False)
+                              help="The method of the current step's button, for whoever can take it.", groups=PATH_READERS)
+    steps_html = fields.Html(string="Steps", compute='_compute_steps', sanitize=False, groups=PATH_READERS)
 
     @api.depends_context('uid', 'lang')
     def _compute_steps(self):

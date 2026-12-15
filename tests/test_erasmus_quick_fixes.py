@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
@@ -71,8 +72,19 @@ class TestErasmusQuickFixesStaff(ErasmusStaffCase):
         self.staff_employees[0].identification_id = False
         self.staff_call.invalidate_recordset(['identity_missing_count'])
         self.assertEqual(self.staff_call.identity_missing_count, 1)
+        # An excluded application is on the admission list too, so it stops it just the same.
+        application = self.staff_call.application_ids.filtered(
+            lambda application: application.employee_id == self.staff_employees[1])
+        application.exclusion_reason = 'Test'
+        application.action_exclude()
+        self.staff_employees[1].write({'identification_id': False, 'passport_id': False})
+        self.staff_call.invalidate_recordset(['identity_missing_count'])
+        self.assertEqual(self.staff_call.identity_missing_count, 2)
         with self.assertRaises(AccessError):
             self.staff_call.with_user(self.teacher_user).read(['identity_missing_count'])
+        # The call's path says the same count: a teacher does not read it by RPC either (#1000).
+        with self.assertRaises(AccessError):
+            self.staff_call.with_user(self.teacher_user).read(['steps_html'])
 
     def test_incomplete_staff_score_says_what_is_missing(self):
         application = self._admitted(0)
@@ -153,6 +165,15 @@ class TestErasmusQuickFixesCronLanguage(TransactionCase):
         bodies = ' '.join(str(body) for body in self.call.message_ids.mapped('body'))
         self.assertIn('Recordatori abans del tancament', bodies)
         self.assertNotIn('Reminder before the closing date', bodies)
+
+    def test_closing_by_the_path_cron_written_in_the_centre_language(self):
+        self.call.date_close = fields.Datetime.now() - timedelta(hours=1)
+        odoobot = self.env.ref('base.user_root')
+        self.env['ems.erasmus.call'].with_user(odoobot).with_context(lang='en_US')._cron_call_path()
+        self.assertEqual(self.call.state, 'closed')
+        bodies = ' '.join(str(body) for body in self.call.message_ids.mapped('body'))
+        self.assertIn('ha tancat les sol·licituds', bodies)
+        self.assertNotIn('Applications closed by EMS', bodies)
 
 
 @tagged('post_install', '-at_install')

@@ -28,7 +28,7 @@ class TestPfiOutcomes(TransactionCase):
 
     def _post_migrate(self):
         path = os.path.join(os.path.dirname(__file__), '..', 'migrations', '18.0.0.55.11', 'post-migrate.py')
-        spec = importlib.util.spec_from_file_location('ems_post_migrate_18_0_0_56_0', path)
+        spec = importlib.util.spec_from_file_location('ems_post_migrate_18_0_0_55_11', path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module
@@ -65,6 +65,9 @@ class TestPfiOutcomes(TransactionCase):
                 self.env['ems.outcome'].create({
                     'code': f'{code}_0{number}RA', 'acronym': f'RA{number}', 'name': f'Outcome {number}',
                     'subject_id': subject.id})
+        # The state the migration finds: since issue #997 a new outcome adds its lines by itself.
+        for session in sessions.values():
+            session.grade_outcome_line_ids.unlink()
         sessions['T995B'].grade_subject_line_ids[:1].write({'notes': 'Written by the teacher'})
 
         self._post_migrate().fill_sessions_without_outcome_lines(self.env)

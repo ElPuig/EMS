@@ -33738,6 +33738,7 @@ msgid "Panel member"
 msgstr "Miembro de la comisión"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model:ir.ui.menu,name:ems.menu_erasmus_plan_ratings
 msgid "Plan ratings"
 msgstr "Valoraciones de planes"

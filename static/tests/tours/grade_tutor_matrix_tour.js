@@ -321,6 +321,35 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", 
     ],
 });
 
+// Issue #1022: a refused automatic save says so and can be retried, and what is pending can be saved
+// by hand, from the bar.
+const testsBox = ".o_form_view div[name='block_board_difficulties'] .o_field_widget[name='tests'] textarea";
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_group_save_failed", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        { trigger: ".o_ems_board_mode_group", content: "The whole group", run: "click" },
+        {
+            trigger: ".o_form_view div[name='block_board_difficulties'] td[name='tests']",
+            content: "The group's difficulties",
+            run: "click",
+        },
+        { trigger: testsBox, content: "Write a test", run: "edit Refused once" },
+        { trigger: ".o_grade_autosave[data-state='failed']", content: "Not saved" },
+        { trigger: ".o_grade_autosave[data-state='failed'] button", content: "Retry", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_grade_autosave[data-state='saved']", content: "Saved on the retry" },
+        {
+            trigger: ".o_form_view div[name='block_board_difficulties'] td[name='tests']",
+            content: "Back to the cell",
+            run: "click",
+        },
+        { trigger: testsBox, content: "Write again", run: "edit Saved by hand" },
+        { trigger: ".o_grade_autosave[data-state='pending'] button", content: "Save from the bar", run: "click" },
+        { trigger: ".o_grade_autosave[data-state='saved']", content: "Saved by hand" },
+    ],
+});
+
 // Issue #949: the 3rd evaluation reads the grades again and proposes the enrollment from this view.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_decision_round", {
     test: true,

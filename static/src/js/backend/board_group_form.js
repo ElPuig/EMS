@@ -4,7 +4,7 @@
 // screen (issue #958). It saves on its own like the minute's page (issue #1022) and tells the screen
 // how it goes through `leaveGuard`, which the screen also asks to save before the form goes. Whoever
 // only reads the minute (issue #956) gets it read only, as on its own form.
-import { onMounted, onPatched, onWillUnmount } from "@odoo/owl";
+import { onMounted, onPatched, onWillUnmount, status } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useBus } from "@web/core/utils/hooks";
 import { formView } from "@web/views/form/form_view";
@@ -50,15 +50,16 @@ export class BoardGroupFormController extends EmsMinuteFormController {
         this.props.leaveGuard.dirty = this.fieldIsDirty || !!this.model.root?.dirty;
     }
 
-    onAutosaveStatus(status) {
+    onAutosaveStatus(state) {
         const guard = this.props.leaveGuard;
-        if (!guard) {
+        // A save still running when the screen moved on has nothing to tell the next view.
+        if (!guard || status(this) === "destroyed") {
             return;
         }
-        if (status === "saved") {
+        if (state === "saved") {
             this.fieldIsDirty = false;
         }
-        guard.status = status;
+        guard.status = state;
         this.publishDirty();
     }
 }

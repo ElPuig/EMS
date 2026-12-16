@@ -1,5 +1,7 @@
 from datetime import date
+from unittest.mock import patch
 
+from odoo.exceptions import UserError
 from odoo.tests.common import HttpCase, tagged
 
 from .common import (create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
@@ -197,6 +199,26 @@ class TestGradeTutorMatrixTour(HttpCase):
                                  name='Grade Tutor Matrix Tour Chief')
         self.tutor_employee.parent_id = create_role_employee(self, chief, name='Grade Tutor Matrix Tour Chief')
         self._board_session("test_chief_grade_tutor_matrix_tour")
+
+    def test_board_group_save_refused_and_retried_tour(self):
+        """Issue #1022: the whole group's automatic save says when it is refused."""
+        self._to_board()
+        minute = self.grade_subject._ems_board_minutes()
+        Minute = type(self.env['ems.minute'])
+        write = Minute.write
+        refused = []
+
+        def refuse_once(records, vals):
+            if 'board_difficulty_ids' in vals and not refused:
+                refused.append(True)
+                raise UserError('Refused by the test')
+            return write(records, vals)
+
+        with patch.object(Minute, 'write', refuse_once):
+            self.start_tour("/odoo", "ems_grade_tutor_matrix_board_group_save_failed",
+                            login="test_tutor_grade_tutor_matrix_tour")
+        self.assertTrue(refused)
+        self.assertIn('Saved by hand', minute.board_difficulty_ids.mapped('tests'))
 
     def _board_session(self, login):
         self._to_board(start=False)

@@ -107,7 +107,7 @@ class EmsMinute(models.Model):
                     continue
                 vals = {
                     "subject_id": session.subject_id.id,
-                    "teacher_names": ", ".join(session.teaching_teacher_ids.mapped("name")),
+                    "teacher_names": session.teacher_names,
                     "missing_fields": ",".join(missing.get(session.id, ())) or False,
                     **{name: session[name] for name in ANALYSIS_FIELDS},
                 }

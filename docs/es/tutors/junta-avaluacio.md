@@ -38,6 +38,7 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 La vista muestra **un alumno cada vez** (foto y nombre en la parte superior) con **todas las asignaturas en las que está matriculado**, sea cual sea el grupo donde se imparte cada asignatura (por ejemplo, un módulo de 1.º que un alumno de 2.º aún tiene que aprobar):
 
 - **Filas:** una asignatura por fila (por ejemplo, *MP 0225: Redes locales*).
+- **Profesorado:** bajo el nombre de cada asignatura, en letra pequeña y gris, el profesorado que la ha evaluado (todos, si la comparten). Es útil para las asignaturas de primero de un alumno de segundo, que evalúan otros profesores. Desmarca **Profesores** en la cabecera **Asignatura** para ocultarlos y hacer las filas más pequeñas; la elección se recuerda en ese ordenador.
 - **Columnas de RA:** **RA 1, RA 2… por posición**. Como cada asignatura tiene sus propios resultados de aprendizaje, las columnas son genéricas; pasa el ratón por encima de una celda para ver el acrónimo y el peso del RA. Las celdas **sombreadas con rayas** corresponden a asignaturas que **no tienen ese RA** y no se pueden editar.
 - **Empresa:** nota de prácticas en empresa (parte externa), cuando la asignatura la tiene.
 - **Centro**, **Final** y **Comentarios:** las columnas de resumen de la nota del módulo, igual que en la vista de profesores (véase [Cómo se calcula la nota](#cómo-se-calcula-la-nota)).
@@ -56,6 +57,7 @@ En la imagen:
 - **(1)** El grupo y la evaluación, en la barra de arriba.
 - **(2)** **Selector de alumno**: desplegable para elegir directamente un alumno del grupo (al lado, el contador *1 / 19* indica en cuál estás y cuántos hay).
 - **(3)** **Flecha** para pasar al alumno siguiente.
+- **(4)** **Profesores**: muestra u oculta, bajo cada asignatura, el profesorado que la ha evaluado.
 
 ---
 

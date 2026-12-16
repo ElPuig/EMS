@@ -10237,6 +10237,8 @@ msgid "Teacher's access rights."
 msgstr "Drets d'accés del professorat."
 
 #. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__teacher_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__teaching_teacher_ids
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__teacher_names
@@ -63195,3 +63197,15 @@ msgstr "Canvis del dia -"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid "No changes with these filters."
 msgstr "Cap canvi amb aquests filtres."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject__teacher_names
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__teacher_names
+msgid "Teachers' names"
+msgstr "Noms del professorat"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Show under each subject the teachers who graded it"
+msgstr "Mostra sota cada assignatura el professorat que l'ha avaluada"

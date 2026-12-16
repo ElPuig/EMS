@@ -153,21 +153,33 @@ class TestGradeTutorMatrixTour(HttpCase):
         self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_minute_breadcrumb", login="test_tutor_grade_tutor_matrix_tour")
 
+    def test_grade_tutor_matrix_teachers_tour(self):
+        """Issue #1014: who graded each subject under its name, also a module of another group whose
+        session the tutor cannot read; and the checkbox that hides them."""
+        self._closed_elsewhere(self.env['hr.employee'].create({
+            'name': 'Other Group Teacher (Grade Tutor Matrix Tour)', 'employee_type': 'teacher'}))
+        self._to_board()
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_teachers", login="test_tutor_grade_tutor_matrix_tour")
+
     def test_grade_tutor_matrix_reload_tour(self):
         self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_reload", login="test_tutor_grade_tutor_matrix_tour")
 
-    def test_grade_tutor_matrix_closed_elsewhere_tour(self):
-        """Issue #958: a module another group has already closed is shown, read only."""
+    def _closed_elsewhere(self, teacher=None):
+        """A module the first student takes with another group, which has already closed it."""
         group_b = self.env['ems.group'].create({'course': 2, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})
         subject = self.env['ems.subject'].create({
             'code': 'TGTM002', 'acronym': 'ZZZ', 'name': 'Zzz closed elsewhere', 'study_ids': [(4, self.study.id)]})
         self.env['ems.outcome'].create({'code': 'TGTM002_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
         self.env['ems.enrollment'].create({'student_id': self.student_first.id, 'group_id': group_b.id, 'subject_id': subject.id})
         closed = self.env['ems.grade_subject'].create({
-            'group_id': group_b.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
+            'group_id': group_b.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': (teacher or self.teacher_employee).id})
         closed.fill_students()
         closed.sudo().state = 'ready'
+
+    def test_grade_tutor_matrix_closed_elsewhere_tour(self):
+        """Issue #958: a module another group has already closed is shown, read only."""
+        self._closed_elsewhere()
         self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_closed_elsewhere", login="test_tutor_grade_tutor_matrix_tour")
 

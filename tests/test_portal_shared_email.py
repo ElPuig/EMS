@@ -226,13 +226,20 @@ class TestPortalSharedEmail(TransactionCase):
         self._portal_user_with_login(current, 'own19@example.com')
         no_portal, _family = self._student('own20@example.com', f'stu20@{DOMAIN}', 'parents20@example.com')
         no_portal.contact_type = 'alumni'
+        # A graduate kept active with the portal for an open Erasmus+ mobility (issue #687).
+        erasmus, _family = self._student('own21@example.com', f'stu21@{DOMAIN}', 'parents21@example.com')
+        self._portal_user_with_login(erasmus, 'own21@example.com')
+        erasmus.contact_type = 'alumni'
         self.env.company.write({'google_ws_enabled': True})
 
-        archived, issues = self.env['res.partner']._ems_rearchive_ex_students_with_portal()
+        with patch.object(type(self.env['res.partner']), '_ems_erasmus_open_mobility_partners',
+                          return_value=erasmus):
+            archived, issues = self.env['res.partner']._ems_rearchive_ex_students_with_portal()
 
         self.assertIn(ex_student, archived)
         self.assertNotIn(current, archived)
         self.assertNotIn(no_portal, archived)
+        self.assertNotIn(erasmus, archived)
         self.assertFalse(issues)
         self.assertFalse(ex_student.active)
         self.assertFalse(self._portal_user(ex_student).active)

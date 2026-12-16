@@ -100,14 +100,14 @@ Una baixa d'un curs anterior no es desfà: l'alumne es torna a matricular pel ci
 
 El compte no es toca el dia que l'alumne marxa: continua funcionant 30 dies, després se suspèn i, 30 dies més tard, s'elimina definitivament (bústia i fitxers de Drive inclosos).
 
-A la part superior de la fitxa de l'alumne:
+Al menú **Accions** de la fitxa de l'alumne:
 
-- **Cancel·la la desactivació programada** — conserva el compte encara que l'alumne hagi marxat. EMS envia un correu a l'alumne (a l'adreça personal i a la corporativa) per dir-li que el compte no es desactivarà; si es desarxiva l'alumne abans de la data, passa el mateix.
+- **Ajorna la desactivació** — manté el compte actiu fins a una data posterior. Trieu la nova data (es proposen 30 dies després de la programada; per conservar-lo tot el curs, trieu el final del curs). EMS envia un correu a l'alumne (a l'adreça personal i a la corporativa) amb les noves dates. Quan arriba la nova data, el compte se suspèn, tret que el torneu a ajornar.
 - **Suspèn el compte de Google** — el suspèn immediatament, sense esperar els 30 dies. Això també inicia el compte enrere de 30 dies fins a l'eliminació.
 - **Elimina el compte de Google** — l'elimina definitivament, sense esperar. Demana confirmació abans; no es pot desfer.
 - **Reactiva el compte de Google** — recupera un compte suspès i anul·la la seva eliminació.
 
-Si l'alumne torna (desarxivar la fitxa), això es fa automàticament: s'anul·la el pas que estigués programat, o es reactiva el compte si ja estava suspès. Si el compte ja s'havia eliminat, se'n crea un de nou amb credencials noves.
+Si l'alumne torna (**Desfés la baixa**, o una nova matrícula), això es fa automàticament: s'anul·la el pas que estigués programat i EMS envia un correu a l'alumne per dir-li que el compte no es desactivarà, o es reactiva el compte si ja estava suspès. Si el compte ja s'havia eliminat, se'n crea un de nou amb credencials noves. Desarxivar la fitxa no fa tornar l'alumne: la desactivació continua programada.
 
 Per veure tot l'alumnat amb alguna cosa pendent, aneu a **Comunitat educativa → Estudiants → Llistat d'estudiants** i feu servir els filtres **Suspensió de Google pendent** o **Eliminació de Google pendent**. Les dues dates estan disponibles com a columnes opcionals a la vista de llista (el selector a l'extrem dret de la capçalera), de manera que hi podeu ordenar; **Agrupa per → Data de suspensió de Google** les agrupa per mes.
 

@@ -6,6 +6,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import email_normalize
 
+from .google_workspace_integration import EX_STUDENT_TYPES
+
 # Contact types that are (or were) a student: the only ones with family contacts.
 STUDENT_LIKE_TYPES = ('student', 'applicant', 'alumni', 'withdrawal', 'expelled')
 
@@ -521,13 +523,15 @@ class ems_contact_portal(models.Model):
         """Issue #1013: the 18.0.0.49.3 migration (#833) also gave a portal user to archived
         ex-students whose main email was the family's, and creating a user reactivates its
         contact, so they came back active, without their "Withdrawal"/"Alumni" ribbon. An
-        ex-student never keeps an active portal (whoever comes back is an applicant again), so
-        every active one with it gets the usual exit again: portal revoked (family included, see
+        ex-student only keeps an active portal for an open Erasmus+ mobility (whoever comes back
+        is an applicant again), so every other active one with it gets the usual exit again: portal revoked (family included, see
         _ems_revoke_student_portal) and archived, which also schedules again the Google
         suspension the reactivation called off. Returns (archived contacts, issues) for the
         migration's log."""
+        # A graduate kept active for an open Erasmus+ mobility keeps the portal (issue #687).
         ex_students = self.search([
-            ('contact_type', 'in', ('alumni', 'withdrawal', 'expelled')),
+            ('contact_type', 'in', EX_STUDENT_TYPES),
+            ('id', 'not in', self._ems_erasmus_open_mobility_partners().ids),
         ]).filtered(lambda partner: partner._has_active_portal_user())
         issues = []
         for ex_student in ex_students:

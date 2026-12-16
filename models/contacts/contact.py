@@ -6,6 +6,7 @@ from odoo.tools import SQL, email_normalize, format_date
 from odoo.osv import expression
 from ..shared import base
 from .coming_of_age import ADULT_AGE
+from .google_workspace_integration import EX_STUDENT_TYPES
 from .portal import STUDENT_LIKE_TYPES
 import re
 from dateutil.relativedelta import relativedelta
@@ -1479,7 +1480,10 @@ class ResPartner(models.Model):
         # (issue #388); coming back -> call it off, or reactivate if the cron got there
         # first and the account is already suspended.
         if returning:
-            returning._gw_cancel_scheduled_deactivation()
+            # Unarchiving someone who stays an ex-student does not bring them back: their
+            # suspension stays scheduled, and only postponing it keeps the account (#1013).
+            returning.filtered(lambda partner: partner.contact_type not in EX_STUDENT_TYPES
+                               )._gw_cancel_scheduled_deactivation()
             returning._gw_enqueue_reactivate()
         if 'active' in values and not values['active']:
             self._gw_schedule_deactivation()

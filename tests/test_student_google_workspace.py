@@ -9,7 +9,7 @@ from odoo.addons.ems.models.shared.google_workspace_mixin import (
     GW_DELETION_DELAY_DAYS,
     HttpError,
 )
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 from .common import (
@@ -457,31 +457,74 @@ class TestStudentGoogleWorkspaceLifecycle(TransactionCase):
         student.write({'contact_type': 'student', 'active': True})
         self.assertFalse(student.google_ws_deactivation_date)
 
-    def test_manual_cancel_button(self):
+    def test_unarchiving_an_ex_student_keeps_the_schedule(self):
+        # Issue #1013: only coming back as a student (or applicant) cancels it.
+        student = self._new_student()
+        student.write({'contact_type': 'withdrawal', 'active': False})
+        scheduled = student.google_ws_deactivation_date
+        student.write({'active': True})
+        self.assertEqual(student.google_ws_deactivation_date, scheduled)
+
+    def test_archiving_an_applicant_schedules_the_deactivation(self):
+        # Issue #1013: an ex-student applying again keeps their account; archived instead of
+        # enrolled, it must not outlive them.
+        student = self._new_student(contact_type='applicant')
+        student.write({'active': False})
+        self.assertEqual(student.google_ws_deactivation_date,
+                         self._today() + relativedelta(days=GW_DEACTIVATION_DELAY_DAYS))
+
+    # --- postponing (issue #1013) ------------------------------------------
+
+    def _postpone_wizard(self, student, user=None):
+        Wizard = self.env['ems.google_deactivation_postpone_wizard']
+        if user:
+            Wizard = Wizard.with_user(user)
+        return Wizard.with_context(default_partner_id=student.id).create({})
+
+    def test_postpone_moves_the_date_and_tells_the_student(self):
         student = self._new_student()
         student.write({'active': False})
-        student.action_cancel_scheduled_deactivation()
-        self.assertFalse(student.google_ws_deactivation_date)
+        scheduled = student.google_ws_deactivation_date
+        wizard = self._postpone_wizard(student)
+        later = scheduled + relativedelta(days=GW_DEACTIVATION_DELAY_DAYS)
+        self.assertEqual(wizard.new_date, later, "the grace period again, by default")
+        sent = capture_template_emails(self)
+        wizard.new_date = later + relativedelta(days=100)
+        wizard.action_confirm()
+        self.assertEqual(student.google_ws_deactivation_date, later + relativedelta(days=100))
+        self.assertEqual(sent(), [('ems.mail_template_google_deactivation_postponed_student', student.id,
+                                   'laia.personal@example.com,lpuig@elpuig.xeill.net')])
+        self.assertIn('postponed', student.message_ids[:1].body)
+
+    def test_postpone_only_to_a_later_date(self):
+        student = self._new_student()
+        student.write({'active': False})
+        wizard = self._postpone_wizard(student)
+        with self.assertRaises(ValidationError):
+            wizard.new_date = student.google_ws_deactivation_date
+
+    def test_postpone_is_for_the_secretary_and_administrators(self):
+        student = self._new_student()
+        student.write({'active': False})
+        secretary = create_role_user(self, 'secretary', 'test_gw_postpone_secretary',
+                                     email='secretary.postpone@example.com')
+        self._postpone_wizard(student, secretary).action_confirm()
+        teacher = create_role_user(self, 'teacher', 'test_gw_postpone_teacher')
+        with self.assertRaises(AccessError):
+            self._postpone_wizard(student, teacher)
 
     def test_cancelling_tells_the_student(self):
-        """Issue #728: unarchiving and the button both send the cancellation to the addresses
-        that got the warning; nothing goes out when nothing was scheduled."""
-        for cancel in ('unarchive', 'button'):
-            with self.subTest(cancel=cancel):
-                student = self._new_student(
-                    student_id=next_student_id(), student_email=f'laia.{cancel}@elpuig.xeill.net')
-                recipients = f'laia.personal@example.com,laia.{cancel}@elpuig.xeill.net'
-                student.write({'active': False})
-                sent = capture_template_emails(self)
-                if cancel == 'unarchive':
-                    student.write({'active': True})
-                else:
-                    student.action_cancel_scheduled_deactivation()
-                self.assertIn(('ems.mail_template_google_deactivation_cancelled_student',
-                               student.id, recipients), sent())
+        """Issue #728: coming back sends the cancellation to the addresses that got the warning;
+        nothing goes out when nothing was scheduled."""
+        student = self._new_student(student_id=next_student_id(), student_email='laia.back@elpuig.xeill.net')
+        student.write({'active': False})
+        sent = capture_template_emails(self)
+        student.write({'active': True})
+        self.assertIn(('ems.mail_template_google_deactivation_cancelled_student', student.id,
+                       'laia.personal@example.com,laia.back@elpuig.xeill.net'), sent())
         student = self._new_student(student_id=next_student_id(), student_email='laia2@elpuig.xeill.net')
         sent = capture_template_emails(self)
-        student.action_cancel_scheduled_deactivation()
+        student._gw_cancel_scheduled_deactivation()
         self.assertFalse(sent())
 
     def test_reactivating_a_suspended_account_tells_the_student(self):
@@ -641,6 +684,42 @@ class TestStudentGoogleWorkspaceLifecycle(TransactionCase):
         self.env['res.partner'].with_context(
             queue_job__no_delay=True)._gw_cron_process_lifecycle()
         self.assertFalse(student.google_ws_deleted)
+
+    def test_cron_schedules_a_forgotten_account(self):
+        # Issue #1013: the safety net. Archived or still an active ex-student, with nothing
+        # scheduled: the usual grace period starts. Someone still at the centre is left alone.
+        archived = self._new_student(student_id=next_student_id(), student_email='gw.archived@elpuig.xeill.net')
+        archived.write({'active': False})
+        ex_student = self._new_student(student_id=next_student_id(), student_email='gw.ex@elpuig.xeill.net',
+                                       contact_type='withdrawal')
+        erasmus = self._new_student(student_id=next_student_id(), student_email='gw.erasmus@elpuig.xeill.net',
+                                    contact_type='alumni')
+        current = self._new_student(student_id=next_student_id(), student_email='gw.current@elpuig.xeill.net')
+        applicant = self._new_student(student_id=next_student_id(), student_email='gw.applicant@elpuig.xeill.net',
+                                      contact_type='applicant')
+        (archived | ex_student | erasmus).google_ws_deactivation_date = False
+        Partner = type(self.env['res.partner'])
+        with patch.object(Partner, '_ems_erasmus_open_mobility_partners', return_value=erasmus):
+            scheduled = self._enqueued_by_cron('_gw_schedule_deactivation')
+        self.assertIn(archived, scheduled)
+        self.assertIn(ex_student, scheduled)
+        self.assertNotIn(erasmus, scheduled, "a graduate kept for an open Erasmus+ mobility (#687)")
+        self.assertNotIn(current, scheduled)
+        self.assertNotIn(applicant, scheduled)
+
+    def test_cron_suspends_an_active_ex_student(self):
+        # Issue #1013: unarchiving an ex-student does not keep the account; an open Erasmus+
+        # mobility does (#687).
+        ex_student = self._new_student(student_id=next_student_id(), student_email='gw.ex2@elpuig.xeill.net',
+                                       contact_type='withdrawal')
+        erasmus = self._new_student(student_id=next_student_id(), student_email='gw.erasmus2@elpuig.xeill.net',
+                                    contact_type='alumni')
+        (ex_student | erasmus).google_ws_deactivation_date = self._today()
+        Partner = type(self.env['res.partner'])
+        with patch.object(Partner, '_ems_erasmus_open_mobility_partners', return_value=erasmus):
+            suspended = self._enqueued_by_cron('_gw_enqueue_suspend')
+        self.assertIn(ex_student, suspended)
+        self.assertNotIn(erasmus, suspended)
 
     def test_cron_ignores_active_students(self):
         student = self._new_student()

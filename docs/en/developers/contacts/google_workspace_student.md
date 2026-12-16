@@ -164,7 +164,8 @@ flowchart LR
     B -->|daily cron, date reached| C[Account suspended, moved to the suspended OU]
     C --> D[google_ws_deletion_date = today + 30]
     D -->|daily cron, date reached| E[Account deleted in Google]
-    B -->|unarchived| F[Schedule cancelled, nothing ever changed in Google]
+    B -->|Postpone deactivation| B
+    B -->|back as a student or applicant| F[Schedule cancelled, nothing ever changed in Google]
     C -->|unarchived| G[Reactivated]
     E -->|unarchived| H[Recreated from scratch]
 ```
@@ -174,13 +175,19 @@ flowchart LR
 | Admitted / data completed (ready) | created (queued), OU by current `is_adult` |
 | `birth_date` arrives/changes | relocated to the OU matching the new `is_adult` (queued) |
 | Turns 18 (coming-of-age cron) | relocated to the adults OU (queued) |
-| Archived / withdrawal / graduation conversion | **nothing yet**: `google_ws_deactivation_date` set to today + `GW_DEACTIVATION_DELAY_DAYS`, warning email sent, chatter note posted |
+| Archived (applicants included) / withdrawal / graduation conversion | **nothing yet**: `google_ws_deactivation_date` set to today + `GW_DEACTIVATION_DELAY_DAYS`, warning email sent, chatter note posted |
+| **Postpone deactivation** (secretary, administrator) | `google_ws_deactivation_date` moved to the date chosen in `ems.google_deactivation_postpone_wizard` (default: the scheduled date + `GW_DEACTIVATION_DELAY_DAYS`, always later), postponement email with the new dates, chatter note |
 | Deactivation date reached (daily cron) | suspended, moved to the suspended OU (queued); `google_ws_deletion_date` set to today + `GW_DELETION_DELAY_DAYS` |
 | Deletion date reached (daily cron) | **deleted** in Google (queued); `google_ws_deleted = True`, `student_email` kept for traceability |
-| Unarchived before the deactivation date | schedule cancelled, cancellation email, chatter note; the account was never touched |
+| Back as a student or applicant before the deactivation date | schedule cancelled, cancellation email, chatter note; the account was never touched |
+| Unarchived but still an ex-student | **nothing**: the schedule stays, and the cron suspends the account on that date even though the contact is active |
 | Unarchived while suspended | reactivated (queued), deletion schedule cancelled, reactivation email |
 | Unarchived after deletion | recreated from scratch (new credentials; the same address again if it is still free, the next candidate if Google still holds it) |
 | Deleted (`unlink`) | suspended **synchronously**, before the record disappears |
+
+An account of someone who has left is never kept for good: the only way to keep it is to
+postpone the deactivation, as often as needed (issue #1013). That is what lets the cron treat
+any account of someone who has left with nothing scheduled as forgotten (below).
 
 The delays are fixed constants in `models/shared/google_workspace_mixin.py`
 (`GW_DEACTIVATION_DELAY_DAYS`, `GW_DELETION_DELAY_DAYS`, both 30) rather than company
@@ -195,17 +202,31 @@ it only finds the partners whose scheduled date has arrived and enqueues the exi
 `action_suspend_google_account` / `action_delete_google_account` jobs, so a slow or failing
 Directory API call never blocks the cron.
 
+Every search is restricted to `_gw_gone_domain()`, the contacts no longer at the centre: the
+archived ones, plus the ex-students (`alumni`, `withdrawal`, `expelled`) still active, except
+a graduate the course transition keeps active for an open Erasmus+ mobility (issue #687,
+`_ems_erasmus_open_mobility_partners()`). Searches use `active_test=False`.
+
 ```python
-# suspension due: archived students whose deactivation date has arrived
-[('active', '=', False), ('google_ws_deactivation_date', '<=', today),
- ('google_ws_suspended', '=', False), ('student_email', '!=', False)]
+gone = ['|', ('active', '=', False),
+        '&', ('contact_type', 'in', EX_STUDENT_TYPES), ('id', 'not in', erasmus_kept)]
+# safety net (issue #1013): an account of someone who has left with nothing scheduled
+gone + [('student_email', '!=', False), ('google_ws_suspended', '=', False),
+        ('google_ws_deleted', '=', False), ('google_ws_deactivation_date', '=', False)]
+# suspension due: deactivation date arrived
+gone + [('google_ws_deactivation_date', '<=', today), ('google_ws_suspended', '=', False),
+        ('student_email', '!=', False)]
 # deletion due: already suspended, deletion date arrived, not deleted yet
-[('active', '=', False), ('google_ws_deletion_date', '<=', today),
- ('google_ws_suspended', '=', True), ('google_ws_deleted', '=', False)]
+gone + [('google_ws_deletion_date', '<=', today), ('google_ws_suspended', '=', True),
+        ('google_ws_deleted', '=', False)]
 ```
 
-Both searches use `active_test=False` — every record they look for is archived by
-definition.
+The safety net calls `_gw_schedule_deactivation()` on what it finds: the usual grace period
+and warning email, as if the contact had just left. It catches whatever path left an account
+alive without a date (before #1013, a contact reactivated without coming back, such as the
+ex-students the `18.0.0.49.3` portal migration brought back; an applicant archived by hand,
+which `_gw_schedule_deactivation()` used to skip). Its cost is one indexed search a day over
+the contacts with a corporate email; it normally finds nothing.
 
 ### Deletion is irreversible, and only for new departures
 
@@ -250,7 +271,8 @@ lifecycle ones go through `_gw_send_lifecycle_warning()` to the addresses
 | `mail_template_google_welcome` | the account is created (`_gw_deliver_credentials()`, personal address only) |
 | `mail_template_google_password_reset_student` | the password is reset (`_gw_deliver_credentials(reset=True)`, personal address only) |
 | `mail_template_google_deactivation_student` | the deactivation is scheduled (below) |
-| `mail_template_google_deactivation_cancelled_student` | a pending deactivation is called off, by unarchiving or by **Cancel scheduled deactivation** (`_gw_cancel_scheduled_deactivation()`); sent before the date is cleared, since it shows it struck through |
+| `mail_template_google_deactivation_cancelled_student` | a pending deactivation is called off because the student comes back as a student or applicant (`_gw_cancel_scheduled_deactivation()`); sent before the date is cleared, since it shows it struck through |
+| `mail_template_google_deactivation_postponed_student` | the deactivation is postponed (`_gw_postpone_deactivation()`): the previous date struck through, the new one and the new deletion date (`gw_previous_date`, `gw_deletion_date` in the context) |
 | `mail_template_google_reactivated_student` | a **suspended** account is reactivated (`_gw_notify_reactivated()`); an unarchive within the grace period also runs the reactivation, but the account was never touched and already got the cancellation, so nothing is sent |
 
 Suspension and deletion send nothing: the warning already gave both dates, and once
@@ -477,10 +499,12 @@ backfill are already covered by `tests/test_exit_management.py` (not duplicated 
 that file's `test_gw_*`/`test_migration_backfills_suspended_for_alumni_and_withdrawal`).
 `tests/test_student_google_workspace.py` also carries
 `TestStudentGoogleWorkspaceLifecycle` for the grace period (#388): scheduling on archive,
-the warning email, cancelling, the deletion schedule set by the suspension and cancelled
+the warning email, cancelling only when the student comes back, postponing (the wizard's
+default and later-date check, the email, who may do it), the deletion schedule set by the suspension and cancelled
 by the reactivation, `action_delete_google_account` (dry-run, the real `users().delete()`
 call, idempotence, the not-suspended guard, the address staying reserved), recreation
-after deletion, both cron stages - including the check that a student suspended before
+after deletion, both cron stages and the safety net (archived and active ex-students, never an
+Erasmus+ graduate or someone still at the centre) - including the check that a student suspended before
 this feature existed, with no `google_ws_deletion_date`, is never deleted - and the
 coming-of-age hook enqueueing the relocation. The cron tests patch the enqueueing helpers,
 not the jobs, since the development data the test shards clone may have real students

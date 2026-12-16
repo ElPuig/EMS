@@ -2457,6 +2457,7 @@ msgstr "Pot cancel·lar-se"
 msgid "Can edit"
 msgstr "Pot editar"
 
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_apply.js:0
@@ -3075,6 +3076,7 @@ msgstr "Crea sessions"
 msgid "Create your first Authorization Template!"
 msgstr "Crea la teva primera plantilla d'autorització!"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_uid
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__create_uid
@@ -3270,6 +3272,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 msgid "Created by"
 msgstr "Creat per"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_date
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__create_date
@@ -3800,6 +3803,7 @@ msgstr "Desactivar la foto de perfil"
 msgid "Disabled"
 msgstr "Desactivat"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__display_name
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__display_name
@@ -5480,6 +5484,7 @@ msgstr "IBAN"
 msgid "IBAN data"
 msgstr "Dades IBAN"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__id
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__id
@@ -6282,6 +6287,7 @@ msgstr "Família nombrosa (General)"
 msgid "Large Family (Special)"
 msgstr "Família nombrosa (Especial)"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_uid
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__write_uid
@@ -6477,6 +6483,7 @@ msgstr "Família nombrosa (Especial)"
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_date
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__write_date
@@ -9746,6 +9753,7 @@ msgstr "Carrer"
 msgid "Street 2"
 msgstr "Carrer 2"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__partner_id
 #. module: ems
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__student_id model:ir.model.fields,field_description:ems.field_ems_attendance_justification__student_id model:ir.model.fields,field_description:ems.field_ems_attendance_report_wizard__student_id model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__student_id model:ir.model.fields,field_description:ems.field_ems_authorization__partner_id model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__student_id model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__student_id model:ir.model.fields,field_description:ems.field_ems_enrollment__student_id model:ir.model.fields,field_description:ems.field_ems_enrollment_view__student_id model:ir.model.fields,field_description:ems.field_ems_grade_outcome__student_id model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__student_id model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__student_id model:ir.model.fields,field_description:ems.field_ems_graduation_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__student_id model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__student_id model:ir.model.fields,field_description:ems.field_ems_notice_line__student_id model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_strike__student_id model:ir.model.fields,field_description:ems.field_ems_student_benefit__student_id model:ir.model.fields,field_description:ems.field_ems_student_year_record__student_id model:ir.model.fields,field_description:ems.field_ems_tracking__student_id model:ir.model.fields,field_description:ems.field_ems_withdrawal_wizard_line__student_id model:ir.model.fields.selection,name:ems.selection__ems_notice_line__recipient_type__student model:ir.model.fields.selection,name:ems.selection__res_partner__contact_type__student model:res.partner.category,name:ems.partner_category_student model:res.partner.relation.type,name_inverse:ems.relation_type_tutor model_terms:ir.ui.view,arch_db:ems.attendance_report_session model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.report_authorization_certificate model_terms:ir.ui.view,arch_db:ems.report_google_credentials model_terms:ir.ui.view,arch_db:ems.view_attendance_report_analysis_search model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_contact_form model_terms:ir.ui.view,arch_db:ems.view_contact_list_tutor model_terms:ir.ui.view,arch_db:ems.view_contact_relation_wizard_form model_terms:ir.ui.view,arch_db:ems.view_ems_authorization_search model_terms:ir.ui.view,arch_db:ems.view_enrollment_collection_list model_terms:ir.ui.view,arch_db:ems.view_enrollment_search model_terms:ir.ui.view,arch_db:ems.view_order_form_inherit_ems_enrollment model_terms:ir.ui.view,arch_db:ems.view_order_tree_inherit_ems_enrollment model_terms:ir.ui.view,arch_db:ems.view_portal_access_wizard_form model_terms:ir.ui.view,arch_db:ems.view_sales_order_filter_inherit_ems_enrollment model_terms:ir.ui.view,arch_db:ems.view_student_document_list model_terms:ir.ui.view,arch_db:ems.view_student_document_search model_terms:ir.ui.view,arch_db:ems.view_student_list_no_destination model_terms:ir.ui.view,arch_db:ems.view_student_search model_terms:ir.ui.view,arch_db:ems.view_student_search_no_destination model_terms:ir.ui.view,arch_db:ems.view_student_search_tutor
@@ -16911,7 +16919,6 @@ msgid "Google account deleted"
 msgstr "Compte de Google eliminat"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model_terms:ir.ui.view,arch_db:ems.view_employee_form
 msgid "Cancel scheduled deactivation"
 msgstr "Cancel·la la desactivació programada"
@@ -16966,6 +16973,7 @@ msgid ""
 "archived. Until then the account keeps working; unarchiving cancels it."
 msgstr "Data en què se suspendrà el compte corporatiu, fixada en arxivar l'empleat. Fins llavors el compte continua funcionant; desarxivar-lo l'anul·la."
 
+#: model:ir.model.fields,help:ems.field_ems_google_deactivation_postpone_wizard__current_date
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_partner__google_ws_deactivation_date
 #: model:ir.model.fields,help:ems.field_res_users__google_ws_deactivation_date
@@ -63195,3 +63203,90 @@ msgstr "Canvis del dia -"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid "No changes with these filters."
 msgstr "Cap canvi amb aquests filtres."
+
+#. module: ems
+#: model:mail.template,body_html:ems.mail_template_google_deactivation_postponed_student
+msgid ""
+"\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#fff0ee;border:1px solid #f5cbc6;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#b33126;\">DEACTIVATION POSTPONED</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">Your account will be deactivated later</h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hello <t t-out=\"object.firstname or object.name or ''\"/>, the deactivation of your school corporate Google Workspace account has been postponed: you can keep using it until the new date.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:21px 21px 18px 21px;border-bottom:1px solid #e8ebf0;background-color:#fafbfc;border-radius:9px 9px 0 0;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Corporate account</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.student_email or ''\"/></p></td></tr><tr><td style=\"padding:18px 21px 20px 21px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Deactivation</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><span style=\"text-decoration:line-through;color:#8894a3;font-weight:normal;\"><t t-out=\"format_date(ctx.get('gw_previous_date'))\"/></span> <t t-out=\"format_date(object.google_ws_deactivation_date)\"/></p></td><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Permanent deletion</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/></p></td></tr></table><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;margin-top:16px;background-color:#fff0ee;border-left:3px solid #d9534f;border-radius:4px;\"><tr><td style=\"padding:13px 15px 15px 15px;font-size:14px;line-height:22px;color:#6b2620;\">You can use your account as usual until the day before <t t-out=\"format_date(object.google_ws_deactivation_date)\"/>. From <t t-out=\"format_date(object.google_ws_deactivation_date)\"/> you will no longer be able to access it, and on <t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/> it will be deleted for good: after that date your email and your Drive files <strong>cannot be recovered</strong>. Download everything you want to keep before then.</td></tr></table></td></tr></table>\n"
+"    <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If you enrol again at the school before those dates, the account is kept and nothing is lost.</p>\n"
+msgstr ""
+"\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#fff0ee;border:1px solid #f5cbc6;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#b33126;\">DESACTIVACIÓ AJORNADA</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">El teu compte es desactivarà més endavant</h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, <t t-out=\"object.firstname or object.name or ''\"/>. S'ha ajornat la desactivació del teu compte corporatiu de Google Workspace del centre: el pots continuar fent servir fins a la nova data.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:21px 21px 18px 21px;border-bottom:1px solid #e8ebf0;background-color:#fafbfc;border-radius:9px 9px 0 0;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Compte corporatiu</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.student_email or ''\"/></p></td></tr><tr><td style=\"padding:18px 21px 20px 21px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Desactivació</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><span style=\"text-decoration:line-through;color:#8894a3;font-weight:normal;\"><t t-out=\"format_date(ctx.get('gw_previous_date'))\"/></span> <t t-out=\"format_date(object.google_ws_deactivation_date)\"/></p></td><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Eliminació definitiva</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/></p></td></tr></table><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;margin-top:16px;background-color:#fff0ee;border-left:3px solid #d9534f;border-radius:4px;\"><tr><td style=\"padding:13px 15px 15px 15px;font-size:14px;line-height:22px;color:#6b2620;\">Pots fer servir el compte amb normalitat fins al dia abans del <t t-out=\"format_date(object.google_ws_deactivation_date)\"/>. A partir del <t t-out=\"format_date(object.google_ws_deactivation_date)\"/> ja no hi podràs accedir, i el <t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/> s'eliminarà definitivament: a partir d'aquesta data el teu correu i els teus fitxers de Drive <strong>no es podran recuperar</strong>. Descarrega abans tot el que vulguis conservar.</td></tr></table></td></tr></table>\n"
+"    <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si tornes a matricular-te al centre abans d'aquestes dates, el compte es conserva i no es perd res.</p>\n"
+
+#. module: ems
+#: model:mail.template,name:ems.mail_template_google_deactivation_postponed_student
+msgid "Google Workspace - Account deactivation postponed (students)"
+msgstr "Google Workspace - Desactivació de compte ajornada (alumnat)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+msgid ""
+"Google Workspace: the suspension of %(email)s has been postponed from "
+"%(previous)s to %(date)s."
+msgstr ""
+"Google Workspace: la suspensió de %(email)s s'ha ajornat del %(previous)s al"
+" %(date)s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__new_date
+msgid "New deactivation date"
+msgstr "Nova data de desactivació"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_google_deactivation_postpone_wizard
+msgid "Postpone a Google account deactivation"
+msgstr "Ajornar la desactivació d'un compte de Google"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
+msgid "Postpone deactivation"
+msgstr "Ajorna la desactivació"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__current_date
+msgid "Scheduled deactivation"
+msgstr "Desactivació programada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
+msgid ""
+"The corporate Google account keeps working until the new date, when it is suspended. The student\n"
+"                        is told the new date by email. It can be postponed again as often as needed."
+msgstr ""
+"El compte corporatiu de Google continua funcionant fins a la nova data, quan"
+" se suspèn. L'alumne rep la nova data per correu. Es pot tornar a ajornar "
+"tantes vegades com calgui."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_deactivation_postpone_wizard.py:0
+msgid "The new date must be later than the scheduled deactivation."
+msgstr "La nova data ha de ser posterior a la desactivació programada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_deactivation_postpone_wizard.py:0
+msgid "This student's Google account has no deactivation scheduled."
+msgstr ""
+"El compte de Google d'aquest alumne no té cap desactivació programada."
+
+#. module: ems
+#: model:mail.template,subject:ems.mail_template_google_deactivation_postponed_student
+msgid ""
+"Your corporate account @{{ object.env.company.google_ws_domain }} will be "
+"deactivated later"
+msgstr ""
+"El teu compte corporatiu @{{ object.env.company.google_ws_domain }} es "
+"desactivarà més endavant"

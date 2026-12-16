@@ -636,7 +636,10 @@ class EmsGradeSubject(models.Model):
                     old = {name: before.get(name, False) for name in names}
                     current = {name: line[name] for name in names}
                     column = line.outcome_id.acronym if cell == "outcome" else labels[cell]
-                    compare(line.student_id.name, f"{line.grade_subject_id.subject_id.acronym} {column}",
+                    # sudo: only the subject's name, of a session the student's tutor may not read
+                    # (a module taken with another group, issue #1021); write() checks who writes.
+                    subject = line.grade_subject_id.sudo().subject_id
+                    compare(line.student_id.name, f"{subject.acronym} {column}",
                             self._ems_cell_text(cell, old), self._ems_cell_text(cell, current),
                             self._ems_cell_text(cell, {**old, **changed}))
         for grade_subject_id, outcome_ids in provisional_outcomes.items():

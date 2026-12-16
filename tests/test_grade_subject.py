@@ -1690,7 +1690,54 @@ class TestGradeSubject(TransactionCase):
         self._dated(self._state_wizard(target_state='open')).action_apply_state()
         self.assertEqual((session.state, sibling.state), ('open', 'open'))
 
+    def _modify_selected(self, evaluations, user=None):
+        return evaluations.with_user(user or self._head_of_studies()).action_modify_selected()
+
+    def test_selected_evaluations_open_the_wizard_with_their_groups(self):
+        # Issue #1020.
+        other = self._second_group()
+        sessions = self._new_session() | self.env['ems.grade_subject'].create(
+            {'group_id': other.id, 'subject_id': self.subject.id, 'round': '1'})
+        action = self._modify_selected(sessions.evaluation_id)
+        self.assertEqual(action['res_model'], 'ems.grade_evaluation_state_wizard')
+        self.assertEqual(action['context']['default_mode'], 'group')
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self._head_of_studies()).with_context(
+            action['context']).create({})
+        self.assertEqual(wizard._target_sessions(), sessions)
+
+    def test_selected_evaluation_must_be_the_one_in_progress(self):
+        first = self._new_session(grade_round='1')
+        first.write(dict(CLAIMS, state='final'))
+        # Everything finalised: the latest one is still in progress (its finalisation can be undone).
+        self._modify_selected(first.evaluation_id)
+        second = self._new_session(grade_round='2')
+        with self.assertRaisesRegex(UserError, self.group.name):
+            self._modify_selected(first.evaluation_id | second.evaluation_id)
+        self._modify_selected(second.evaluation_id)
+
+    def test_selected_evaluation_of_a_group_without_subjects_of_its_own(self):
+        # Its students are graded elsewhere: nothing of its own to change, so it is not refused.
+        tutored_group = self.env['ems.group'].create({'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
+        self.student2.main_group_id = tutored_group
+        session = self._new_session()
+        session.fill_students()
+        evaluation = self.env['ems.grade_evaluation'].search([('group_id', '=', tutored_group.id)])
+        self.assertFalse(evaluation.grade_subject_ids)
+        action = self._modify_selected(evaluation | session.evaluation_id)
+        self.assertIn(tutored_group.id, action['context']['default_group_ids'])
+
+    def test_selected_evaluations_only_for_who_manages_them(self):
+        evaluation = self._new_session().evaluation_id
+        action = self.env.ref('ems.action_grade_evaluation_modify_selected')
+        for user, allowed in ((self.teacher_user, False), (self._head_of_studies(), True)):
+            bound = self.env['ems.grade_evaluation'].with_user(user).get_views(
+                [(False, 'list')], {'toolbar': True})['views']['list']['toolbar'].get('action', [])
+            self.assertEqual(action.id in [item['id'] for item in bound], allowed)
+        with self.assertRaises(UserError):
+            self._modify_selected(evaluation, self.teacher_user)
+
     def test_state_is_not_changed_from_a_session_or_a_selection(self):
+        # A selection of sessions (subjects): whole evaluations are selected from their own list (#1020).
         self.assertFalse(self.env.ref('ems.action_grade_evaluation_state_wizard_selection', raise_if_not_found=False))
         # The form's own Actions (issue #961: the spreadsheet) never change the state.
         self.assertNotIn('action_open_state_wizard', self.env['ems.grade_subject'].get_view(

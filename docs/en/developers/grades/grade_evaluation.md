@@ -39,6 +39,10 @@ Read only for everybody but the academic administrator. The record rules mirror 
 | Tutor and the chain above | Those of the groups they tutor |
 | The group's teachers | Those of the group from the board on |
 
+### Modify evaluation from the list
+
+The list's "Actions" offers "Modify evaluation" to the Head of Studies and the administrator (`action_grade_evaluation_modify_selected` -> `action_modify_selected()`, which checks it again). It opens the [wizard](grade_subject.md) "By group" with the groups of the selected rows; a reinforcement group's row stands for its main groups. The wizard only changes each group's evaluation in progress (`_target_sessions()`), so selecting a row of any other one is refused. A group with no subjects of its own has nothing to change and is left out.
+
 ## Conversation
 
 The evaluation is a `mail.thread` (`_mail_post_access = "read"`): its chatter is always on the evaluation screen, whatever the view: beside it on a wide screen (from 1534 px), below it otherwise. Nobody follows it, so a message emails only whoever is mentioned. Its state changes are tracked, and what changed after the board's draft is noted when the approved minute is sent. It lasts as long as the evaluation: the course change removes both.

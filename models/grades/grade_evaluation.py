@@ -2,13 +2,23 @@
 
 from collections import defaultdict
 
-from odoo import api, fields, models, _
+from odoo import Command, api, fields, models, _
+from odoo.exceptions import UserError
 
 from ..shared import base
 from .grade_subject import STATE_ORDER, UNPUBLISHED_STATES, grade_round_selection, grade_state_selection
 
 # Context key for a sudo bulk operation that calls _ems_sync() itself once it is done.
 DEFER_SYNC = "ems_defer_evaluation_sync"
+# Groups listed in a message before the rest are only counted: a whole level has dozens.
+LISTED_GROUPS = 10
+
+
+def capped_lines(lines):
+    """A message's list of groups, one per line, as text."""
+    if len(lines) > LISTED_GROUPS:
+        lines[LISTED_GROUPS:] = [_("... and %(count)s more group(s).", count=len(lines) - LISTED_GROUPS)]
+    return "\n".join(lines)
 
 
 class EmsGradeEvaluation(models.Model):
@@ -98,6 +108,25 @@ class EmsGradeEvaluation(models.Model):
         action = self.env["ir.actions.actions"]._for_xml_id("ems.action_grade_evaluation_screen")
         # active_id goes in the address, which is what survives a reload.
         return {**action, "name": self.display_name, "context": {"active_id": self.id}}
+
+    def action_modify_selected(self):
+        """"Modify evaluation" on the groups of the rows selected in the list (issue #1020). The wizard
+        changes each group's evaluation in progress, so a row of any other one is refused."""
+        if not self.env["ems.grade_subject"]._ems_user_manages_sessions():
+            raise UserError(_("Only the Head of Studies or an administrator can modify an evaluation."))
+        # A reinforcement group is moved with its main groups (issue #989).
+        groups = self.group_id.filtered(lambda group: group.group_type != "reinforcement") | self.group_id.parent_group_ids
+        wizard = self.env["ems.grade_evaluation_state_wizard"].new({"mode": "group", "group_ids": [Command.set(groups.ids)]})
+        current = {session.group_id.id: session.round for session in wizard._target_sessions()._origin}
+        others = self.filtered(lambda evaluation: current.get(evaluation.group_id.id, evaluation.round) != evaluation.round)
+        if others:
+            rounds = dict(self._fields["round"]._description_selection(self.env))
+            listed = [f"{group.name}: {', '.join(rounds[evaluation.round] for evaluation in found)}"
+                      for group, found in others.grouped("group_id").items()]
+            raise UserError(_("Only the evaluation in progress of each group can be modified. Unselect these:\n%(evaluations)s",
+                              evaluations=capped_lines(listed)))
+        action = self.env["ir.actions.actions"]._for_xml_id("ems.action_grade_evaluation_state_wizard")
+        return {**action, "context": {"default_mode": "group", "default_group_ids": groups.ids}}
 
     @api.model
     def get_screen(self, evaluation_id):

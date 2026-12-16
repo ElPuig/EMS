@@ -80,6 +80,14 @@ La **evaluación** de un grupo son todas las sesiones de una misma convocatoria.
 
 Solo la jefatura de estudios y la administración pueden hacerlo.
 
+### Desde el listado de evaluaciones
+
+También puedes elegir los grupos en **Listado de evaluaciones**: márcalos y abre **Acciones → Modificar la evaluación**. El mismo asistente se abre **Por grupo**, con esos grupos ya elegidos. La fila de un grupo de refuerzo lleva a sus grupos principales.
+
+Marca solo la evaluación en curso de cada grupo: si marcas otra (por ejemplo, la 1ª de un grupo que ya va por la 2ª), EMS te avisa de cuáles tienes que desmarcar y no abre el asistente.
+
+![Modificar la evaluación de los grupos marcados en el listado](../../assets/head_of_studies/evaluation-sessions-06-seleccio.png)
+
 ---
 
 ## Cambiar la fecha o la sala de una junta

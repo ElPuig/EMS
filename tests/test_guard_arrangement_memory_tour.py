@@ -72,10 +72,11 @@ class TestGuardArrangementMemoryTour(HttpCase):
         area, other = self.env['hr.department'].create([
             {'name': f'Tour Memory Area {number}', 'is_top_level': True, 'top_level_area': 'academic'} for number in (1, 2)])
         self.group.study_id.managing_department_id = area
-        self.env['ems.study'].create({
-            'code': 'TGAMT002', 'acronym': 'TGAMU', 'name': 'Tour Memory Other Study', 'date': date.today(),
-            'level_id': self.group.level_id.id, 'managing_department_id': other.id,
-        })
+        # A study of each area besides the group's: on a clean database these are the only areas.
+        self.env['ems.study'].create([{
+            'code': f'TGAMT00{number}', 'acronym': f'TGAM{number}', 'name': f'Tour Memory Study {number}',
+            'date': date.today(), 'level_id': self.group.level_id.id, 'managing_department_id': department.id,
+        } for number, department in ((2, area), (3, other))])
         self.assertTrue(diagram._day_memory(self.today, 'morning', [area.id]))
         self.assertFalse(diagram._day_memory(self.today, 'morning', [other.id]))
         # Every area checked narrows nothing: a group of no area shows too.

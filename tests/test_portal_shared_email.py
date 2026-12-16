@@ -212,7 +212,7 @@ class TestPortalSharedEmail(TransactionCase):
         self.assertTrue(self._portal_user(waiting)._is_portal())
         self.assertEqual(self._portal_user(untouched).login, 'own16@example.com')
 
-    # --- ex-students reactivated by that migration (18.0.0.56.1, issue #1013) ----
+    # --- ex-students reactivated by that migration (18.0.0.57.0, issue #1013) ----
 
     def test_rearchive_ex_students_reactivated_by_the_portal_fix(self):
         ex_student, family = self._student('home18@example.com', f'stu18@{DOMAIN}', 'home18@example.com')

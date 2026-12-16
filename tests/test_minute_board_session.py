@@ -200,8 +200,8 @@ class TestMinuteBoardSession(TransactionCase):
         self.assertEqual((reinforcement.state, second.state), ('ready', 'board'))
 
     def _migrate(self):
-        path = file_path('ems/migrations/18.0.0.56.1/post-migrate.py')
-        spec = importlib.util.spec_from_file_location('ems_migration_56_1', path)
+        path = file_path('ems/migrations/18.0.0.57.0/post-migrate.py')
+        spec = importlib.util.spec_from_file_location('ems_migration_57_0', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)
         migration.migrate(self.env.cr, '18.0.0.56.0')

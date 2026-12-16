@@ -65,13 +65,24 @@ class TestGuardArrangementMemoryTour(HttpCase):
 
     def test_the_memory_follows_the_boards_shift_and_areas(self):
         self._swap()
-        areas = self.env['ems.course']._get_guard_duty_board_area_records()
-        area = self.env['ems.course']._guard_duty_group_areas(self.group)[self.group.id]
         diagram = self.env['ems.arrangement_diagram']
         self.assertTrue(diagram._day_memory(self.today, 'morning'))
         self.assertFalse(diagram._day_memory(self.today, 'afternoon'))
+        # Two areas of this test's own: the group's and another one.
+        area, other = self.env['hr.department'].create([
+            {'name': f'Tour Memory Area {number}', 'is_top_level': True, 'top_level_area': 'academic'} for number in (1, 2)])
+        self.group.study_id.managing_department_id = area
+        self.env['ems.study'].create({
+            'code': 'TGAMT002', 'acronym': 'TGAMU', 'name': 'Tour Memory Other Study', 'date': date.today(),
+            'level_id': self.group.level_id.id, 'managing_department_id': other.id,
+        })
         self.assertTrue(diagram._day_memory(self.today, 'morning', [area.id]))
-        self.assertFalse(diagram._day_memory(self.today, 'morning', (areas - area).ids or [0]))
+        self.assertFalse(diagram._day_memory(self.today, 'morning', [other.id]))
+        # Every area checked narrows nothing: a group of no area shows too.
+        self.group.study_id.managing_department_id = False
+        every = self.env['ems.course']._get_guard_duty_board_area_records().ids
+        self.assertFalse(diagram._day_memory(self.today, 'morning', [other.id]))
+        self.assertTrue(diagram._day_memory(self.today, 'morning', every))
         # The board's own payload passes its filters on.
         board = self.env['ems.course'].with_user(self.viewer_user).get_guard_duty_board_data(
             str(self.today.weekday()), 'afternoon', day=self.today.isoformat())
@@ -87,9 +98,10 @@ class TestGuardArrangementMemoryTour(HttpCase):
                 guard_duty_date=self.today.isoformat(),
             )._render_qweb_html('ems.report_guard_duty_board', course.ids)[0].decode()
 
-        self.assertIn('data:image/png;base64,', printed('morning'))
+        # Not "no image at all": the page's header carries the company's logo as one.
+        self.assertIn('class="gdb-changes-group"', printed('morning'))
         empty = printed('afternoon')
-        self.assertNotIn('data:image/png;base64,', empty)
+        self.assertNotIn('class="gdb-changes-group"', empty)
         self.assertNotIn('gdb-table', empty.split('</style>')[-1], "only the changes are printed")
 
     def test_long_texts_of_the_picture_wrap_instead_of_being_cut(self):

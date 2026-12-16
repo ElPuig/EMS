@@ -71,6 +71,7 @@ class EmsArrangementDiagram(models.AbstractModel):
         covers = self.env['ems.absence_cover'].sudo().search([
             ('date', '=', day), ('state', '=', 'assigned'), ('cover_type', '=', 'arrangement'),
         ] + self._shift_domain(shift)).filtered('is_effective')
+        area_ids = self.env['ems.course']._narrowing_area_ids(area_ids)
         if area_ids and covers:
             areas = self.env['ems.course']._guard_duty_group_areas(covers.group_id)
             covers = covers.filtered(lambda cover: cover.group_id and areas[cover.group_id.id].id in area_ids)

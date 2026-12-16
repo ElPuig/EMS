@@ -1763,6 +1763,14 @@ class EmsCourseGuardDutyBoard(models.Model):
         return {'change_type': change[0], 'hour': change[1], 'hour_to': change[2] if len(change) > 2 else 0.0,
                 'change': list(change), 'label': self._absence_change_label(change)}
 
+    @api.model
+    def _narrowing_area_ids(self, area_ids):
+        """`area_ids` as a filter: None when it narrows nothing, i.e. none or every area checked, so
+        that the groups of no area show too."""
+        if area_ids and set(area_ids) >= set(self._get_guard_duty_board_area_records().ids):
+            return None
+        return area_ids or None
+
     def get_guard_duty_board_lines(self, weekday, shift, area_ids=None, day=None):
         """Board rows for one weekday + shift: the group columns actually taught in that slot
         (grouped by area, then by name), one line per distinct time period (chronological), each
@@ -1806,8 +1814,7 @@ class EmsCourseGuardDutyBoard(models.Model):
         public holiday (issue #740): nobody is expected then, so nobody is missing either, and
         'holiday' carries its name for the board to say so (False on any other day)."""
         self.ensure_one()
-        if area_ids and set(area_ids) >= set(self._get_guard_duty_board_area_records().ids):
-            area_ids = None
+        area_ids = self._narrowing_area_ids(area_ids)
         day = fields.Date.to_date(day)
         holiday = self.env['resource.calendar.leaves']._ems_public_holiday_on(day) if day else False
         if holiday:

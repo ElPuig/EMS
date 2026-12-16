@@ -178,7 +178,7 @@ chatter and does not make anybody a follower.
   - Where to change the moment and the channel.
 - **Button:** the card's own *Open in EMS*, to EMS's home page. The message is sent on the user's
   own partner, so Odoo's access link would open their own contact card: the summary passes
-  `ems_notify_button_url` in the context and `mail.thread._notify_get_recipients_groups()` (EMS
+  `ems_notify_button_home` in the context and `mail.thread._notify_get_recipients_groups()` (EMS
   override, `models/shared/mail_thread.py`) uses it for internal users' button. The body has no
   button of its own.
 - After sending: the issues it reported get `tutor_notified = True` and their day's

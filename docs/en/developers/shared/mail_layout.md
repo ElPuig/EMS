@@ -45,7 +45,7 @@ for a reader who may open it.
 | `mail_layout_convalidations` | Convalidations | - | - | yes | information request, resolution |
 | `mail_layout_withdrawal` | Ex officio withdrawal | - | - | yes | the 5 emails to the family along the circuit |
 | `mail_layout_erasmus` | Erasmus+ | - | - | yes | the 20 Erasmus+ templates |
-| `mail_layout_staff` | Staff | - | Open in EMS (Odoo's access link; EMS's home page for the daily summary, `ems_notify_button_url`) | yes, unless a scheduled action (OdooBot) sent it | every `message_notify()`/`_ems_notify()` of EMS: daily summary, absences, guard duties, schedule changes, attendance corrections, check-in registered by someone else |
+| `mail_layout_staff` | Staff | - | Open in EMS (Odoo's access link; EMS's home page for the daily summary, `ems_notify_button_home`) | yes, unless a scheduled action (OdooBot) sent it | every `message_notify()`/`_ems_notify()` of EMS: daily summary, absences, guard duties, schedule changes, attendance corrections, check-in registered by someone else |
 | `mail_layout_contacts` | Messages | - | Open in EMS (Odoo's access link) | yes | comments and notes on a student's or family's chatter and on their enrolment, portal messages included |
 
 "Answered" means the email has a reply address of its own (the tutor, the teacher who notified a

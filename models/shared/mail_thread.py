@@ -103,13 +103,14 @@ class MailThread(models.AbstractModel):
         return True
 
     def _notify_get_recipients_groups(self, message, model_description, msg_vals=None):
-        """`ems_notify_button_url` in the context: the button of the email to internal users goes
-        there instead of to the record. For a notice sent on a record that is not what it is about:
+        """`ems_notify_button_home` in the context: the button of the email to internal users opens
+        EMS's home page instead of the record. For a notice sent on a record that is not what it is about:
         the daily summary is sent on its reader's own partner, whose card is no place to send them
-        (issue #1023). Only the link of a message the caller itself sends, so no access depends on it."""
+        (issue #1023). The address is worked out here: the context, which a caller chooses, can
+        never point the button anywhere else."""
         groups = super()._notify_get_recipients_groups(message, model_description, msg_vals=msg_vals)
-        url = self.env.context.get('ems_notify_button_url')
-        if url:
+        if self.env.context.get('ems_notify_button_home'):
+            url = f"{self.get_base_url()}/odoo"
             for name, _match, data in groups:
                 if name == 'user':
                     data.update(has_button_access=True, button_access={'url': url})

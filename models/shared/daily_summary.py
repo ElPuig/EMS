@@ -360,8 +360,7 @@ class EmsDailySummaryUsers(models.Model):
         if content:
             # Sent on the user's own partner: Odoo's button would open their own contact card,
             # EMS's home page instead (mail.thread._notify_get_recipients_groups, issue #1023).
-            partner = user.partner_id.with_context(lang=user.lang,
-                                                   ems_notify_button_url=f"{user.get_base_url()}/odoo")
+            partner = user.partner_id.with_context(lang=user.lang, ems_notify_button_home=True)
             message = partner.message_notify(
                 partner_ids=partner.ids, author_id=self.env.ref('base.partner_root').id,
                 subject=content['subject'], body=content['body'], record_name=content['subject'],

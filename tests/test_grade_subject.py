@@ -2033,8 +2033,23 @@ class TestGradeSubject(TransactionCase):
         session.state = 'board'
         lines = session.grade_outcome_line_ids
         repeater_line = lines.filtered(lambda line: line.student_id == repeater)[0]
-        repeater_line.with_user(tutor_user).write({'score': 7, 'is_scored': True})
+        # Issue #1021: saved as the screen does, with what it loaded and nothing cached (a real
+        # request), since the check for somebody else's changes names the session the tutor cannot read.
+        Session = self.env['ems.grade_subject'].with_user(tutor_user)
+
+        def save(loaded_score, score):
+            self.env.invalidate_all()
+            return Session.apply_grade_changes(
+                {str(repeater_line.id): {'score': score, 'is_scored': True}}, {},
+                loaded={'outcomes': {str(repeater_line.id): {'score': loaded_score, 'is_scored': bool(loaded_score)}}})
+
+        self.assertIs(save(0, 7), True)
         self.assertEqual(repeater_line.score, 7)
+        repeater_line.score = 8
+        conflicts = save(7, 6)['conflicts']
+        self.assertEqual([conflict['column'] for conflict in conflicts],
+                         [f"{self.subject.acronym} {repeater_line.outcome_id.acronym}"])
+        self.assertEqual(repeater_line.score, 8)
         other_line = lines.filtered(lambda line: line.student_id == self.student1)[0]
         with self.assertRaises(AccessError):
             other_line.with_user(tutor_user).write({'score': 7, 'is_scored': True})

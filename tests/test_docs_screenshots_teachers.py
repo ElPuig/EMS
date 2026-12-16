@@ -911,8 +911,8 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture(url, '.o_popover', 'guard-duty-14-reorganitzacio-aplicada.png', login='doc_shot_teacher',
                       wait_for='.o_guard_board_duty_table .o_guard_board_guard_wc_tag',
                       run=[open_reason], wait_after=['.o_guard_board_reason_popover'])
-        # Issue #991: the memory of the day's changes under the board, as a teacher sees it...
-        self._capture(url, '.o_guard_memory', 'guard-duty-15-memoria-canvis.png', login='doc_shot_teacher',
+        # Issue #991: the "Changes of the day" tab, as a teacher sees it...
+        self._capture(url.replace('view=table', 'view=changes'), '.o_guard_memory', 'guard-duty-15-memoria-canvis.png', login='doc_shot_teacher',
                       wait_for='.o_guard_memory .o_guard_memory_card')
         # ...and the picture of the same move, as the teachers receive it in the email.
         diagram = self.env['ems.arrangement_diagram'].with_context(lang='ca_ES')

@@ -143,7 +143,7 @@ Quan una reorganització té efecte, l'**Horari de guàrdies** mostra qui fa rea
 
 **Una altra reorganització (descrita a mà)**, l'última opció del diàleg, serveix per a tot allò que el quadrant no pot deduir, perquè en quedi constància: dos grups que s'ajunten per fer la mateixa matèria, un docent d'un altre grup... Descriu-la i, si hi ha un docent implicat, tria'l (rep un missatge). Aquella classe ja no necessita guàrdia.
 
-**Què reben els docents.** Quan una reorganització entra en vigor, cada docent que afecta rep un missatge amb el seu propi moviment, una imatge de tots els moviments, què guanya i què costa, i el tauler mostra els **Canvis del dia** sota la taula. Totes dues coses s'expliquen al [manual de l'Horari de guàrdies](../teachers/guard-duty-schedule.md#canvis-del-dia).
+**Què reben els docents.** Quan una reorganització entra en vigor, cada docent que afecta rep un missatge amb el seu propi moviment, una imatge de tots els moviments, què guanya i què costa, i el tauler els mostra a la pestanya **Canvis del dia**. Totes dues coses s'expliquen al [manual de l'Horari de guàrdies](../teachers/guard-duty-schedule.md#canvis-del-dia).
 
 Per canviar d'idea, fes clic a la línia i després a **Canviar o treure la reorganització**: **Treure la reorganització** la desfà (s'avisa els docents), i triar una guàrdia o una altra reorganització la substitueix. Una classe moguda per a diversos grups es desfà per a tots.
 

@@ -1414,11 +1414,17 @@ flowchart LR
   link, and `ir.mail.server.build_email` (`models/shared/ir_mail_server.py`) replaces the link by
   an inline `cid:` part at the moment of sending, only for attachments with that prefix and a valid
   token. Drawn once per decision and language.
-- **The board's memory** ("Changes of the day") is part of the board's own payload (`memory`, only
-  when some arrangement is in effect that day; `False` otherwise, which costs one indexed query),
-  so the bus refresh keeps it current and the client only redraws when it changes.
-  `GuardArrangementMemory` draws the cards in HTML and the arrows as SVG curves at a fixed size;
-  it is read only.
+- **The "Changes of the day" tab** is fed by the board's own payload (`memory`, only when some
+  arrangement is in effect in the shift and areas on screen; `False` otherwise, which costs one
+  indexed query), so the bus refresh keeps it current, its count is on the tab before opening it and
+  switching tabs costs no round trip. `_day_arrangements(day, shift, area_ids)` is the one filter,
+  shared with the tab's PDF. `GuardArrangementMemory` draws the cards in HTML, as wide as the window
+  allows, and the arrows as SVG curves in the fixed gap between the two columns; it is read only.
+- **The PDF of that tab** is the report's `guard_duty_view='changes'`: one Pillow picture per group
+  (`_day_images()`, the same drawing as the email's, with the colours of the whole day), two per row,
+  so a page break never cuts a group.
+- **The picture's cards** wrap the lesson and the teacher on two lines each (`_wrap()`), a row being
+  as tall as its longest card.
 - **Cost** (measured on a synthetic day of 10 groups, dev service under `debugpy`): `_day_memory`
   14 queries and 24 ms cold, 4 queries and 9 ms warm; the email of that decision (picture included)
   125 queries and 0.5 s cold. A day's memory reads only the lessons of the groups an arrangement

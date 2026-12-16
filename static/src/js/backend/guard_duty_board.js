@@ -48,6 +48,7 @@ const SHIFTS = [
 const VIEWS = [
     { key: "table", label: _t("Absences table") },
     { key: "schedule", label: _t("Guard duty schedule") },
+    { key: "changes", label: _t("Changes of the day") },
 ];
 
 // How often the current-time line moves down the grid: once a minute, its own resolution.
@@ -346,8 +347,15 @@ export class GuardDutyBoard extends Component {
         return _t("Public holiday: %s. Nobody is expected, so nobody is missing.", this.state.board.holiday);
     }
 
+    // How many changes the "Changes of the day" tab holds with the filters on screen.
+    get changesCount() {
+        const summary = this.state.board?.memory?.summary;
+        return summary ? summary.moves + summary.manual : 0;
+    }
+
     get emptyLabels() {
         return {
+            changes: _t("No changes with these filters."),
             schedule: _t("No schedule for this shift."),
             absences: _t("Nobody is missing this shift."),
             loading: _t("Loading..."),

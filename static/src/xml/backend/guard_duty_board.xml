@@ -216,7 +216,10 @@
                         <t t-foreach="views" t-as="view" t-key="view.key">
                             <li class="nav-item">
                                 <a href="#" class="nav-link" t-att-class="{ active: state.activeView === view.key }"
-                                   t-on-click.prevent="() => this.setActiveView(view.key)" t-esc="view.label"/>
+                                   t-on-click.prevent="() => this.setActiveView(view.key)">
+                                    <t t-esc="view.label"/>
+                                    <span t-if="view.key === 'changes' and changesCount" class="badge rounded-pill text-bg-secondary ms-1 o_guard_board_changes_count" t-esc="changesCount"/>
+                                </a>
                             </li>
                         </t>
                     </ul>
@@ -236,7 +239,12 @@
                     <div t-if="state.board.holiday" class="alert alert-info o_guard_board_holiday" role="status">
                         <i class="fa fa-calendar-times-o me-2" aria-hidden="true"/><t t-esc="holidayLabel"/>
                     </div>
-                    <div t-if="!state.board.lines.length" class="text-muted o_guard_board_empty" t-esc="emptyLabels.schedule"/>
+                    <!-- Tab 3 (issue #991): what the day's internal arrangements changed. -->
+                    <t t-if="state.activeView === 'changes'">
+                        <GuardArrangementMemory t-if="state.board.memory" memory="state.board.memory"/>
+                        <div t-else="" class="text-muted o_guard_board_empty" t-esc="emptyLabels.changes"/>
+                    </t>
+                    <div t-elif="!state.board.lines.length" class="text-muted o_guard_board_empty" t-esc="emptyLabels.schedule"/>
 
                     <!-- Tab 1: the timetable itself, with whoever is away marked in place. -->
                     <div t-elif="state.activeView === 'schedule'" class="o_guard_board_table_wrap">
@@ -444,36 +452,36 @@
                     </div>
                 </t>
             </div>
-            <GuardArrangementMemory t-if="state.board?.memory" memory="state.board.memory"/>
         </div>
     </t>
-    <!-- Issue #991: the memory of the day's changes, under the board (see GuardArrangementMemory). -->
+    <!-- Issue #991: the memory of the day's changes, the board's third tab (see GuardArrangementMemory). -->
     <t t-name="ems.GuardArrangementMemory">
         <div class="o_guard_memory">
-            <h2 class="o_guard_memory_title" t-esc="labels.title"/>
             <p class="o_guard_memory_summary text-muted" t-esc="summary"/>
             <div class="o_guard_memory_groups">
                 <t t-foreach="props.memory.groups" t-as="group" t-key="group.id">
                     <div class="o_guard_memory_group">
                         <div class="o_guard_memory_group_name" t-esc="group.name"/>
-                        <div class="o_guard_memory_heads" t-att-style="'width:' + width + 'px'">
+                        <div class="o_guard_memory_heads">
                             <span t-esc="labels.original"/>
                             <span t-esc="labels.current"/>
                         </div>
-                        <div class="o_guard_memory_diagram" t-att-style="'width:' + width + 'px;height:' + height(group) + 'px'">
+                        <div class="o_guard_memory_diagram" t-att-style="'height:' + height(group) + 'px'">
                             <t t-foreach="group.rows" t-as="row" t-key="row_index">
                                 <div t-att-class="'o_guard_memory_card o_guard_memory_before' + (row.before.state ? ' o_guard_memory_' + row.before.state : '')"
-                                     t-att-style="cardStyle(row.before, 0, row_index)">
+                                     t-att-style="cardStyle(row.before, 0, row_index)"
+                                     t-att-title="row.before.title + ' - ' + row.before.who">
                                     <strong t-esc="row.before.title"/>
                                     <span t-esc="row.before.who"/>
                                 </div>
                                 <div t-att-class="'o_guard_memory_card o_guard_memory_after' + (row.after.state ? ' o_guard_memory_' + row.after.state : '')"
-                                     t-att-style="cardStyle(row.after, 1, row_index)">
+                                     t-att-style="cardStyle(row.after, 1, row_index)"
+                                     t-att-title="row.after.title + ' - ' + row.after.who">
                                     <strong t-esc="row.after.title"/>
                                     <span t-esc="row.after.who"/>
                                 </div>
                             </t>
-                            <svg class="o_guard_memory_arrows" t-att-width="width" t-att-height="height(group)">
+                            <svg class="o_guard_memory_arrows" t-att-width="gap" t-att-height="height(group)">
                                 <t t-foreach="group.arrows" t-as="arrow" t-key="arrow_index">
                                     <path t-att-d="arrowPath(arrow)" fill="none" t-att-stroke="arrow.colour" stroke-width="3"/>
                                     <polygon t-att-points="arrowHead(arrow)" t-att-fill="arrow.colour"/>

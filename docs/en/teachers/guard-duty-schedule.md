@@ -112,11 +112,11 @@ Only the fact that somebody is away is shown here. The type of absence, its reas
 
 ## Changes of the day
 
-When the teachers have rearranged their lessons that day instead of sending a guard (a swap, a lesson moved to a free hour, two groups taught together or an arrangement described by hand), the board shows, under the timetable and the table, the block **Changes of the day**. It is only there on a day with at least one arrangement in effect; one still waiting for its notice to the families does not count yet, and a guard teacher sent to a class is not an arrangement by itself.
+When the teachers have rearranged their lessons that day instead of sending a guard (a swap, a lesson moved to a free hour, two groups taught together or an arrangement described by hand), the third tab, **Changes of the day** (next to **Absences table** and **Guard duty schedule**), draws them, and a number beside its name says how many changes there are. Only arrangements in effect count; one still waiting for its notice to the families does not count yet, and a guard teacher sent to a class is not an arrangement by itself.
 
 ![Changes of the day: two groups, each with its timetable as it was on the left and as it is now on the right, with an arrow for every lesson that moves](../../assets/teachers/guard-duty-15-memoria-canvis.png)
 
-The line under the title sums the day up: how many lessons moved or swapped, how many hours stay a normal class instead of being covered by a guard teacher, and how many arrangements were agreed by hand. Then comes one box per group the arrangements touched, in two columns when the screen is wide enough:
+The tab follows the filters above: the day, the shift (**Morning** or **Afternoon**) and the checked areas. The line at the top sums up what is shown: how many lessons moved or swapped, how many hours stay a normal class instead of being covered by a guard teacher, and how many arrangements were agreed by hand. Then comes one box per group the arrangements touched, side by side when the screen is wide enough:
 
 - On the left, **Original timetable**; on the right, **New timetable**.
 - A **pink** lesson is one whose teacher is away.
@@ -205,7 +205,7 @@ The board's address keeps the week, day, shift, view and areas you are looking a
 
 ## Exporting to PDF
 
-Click **PDF** in the toolbar to download the day and shift currently shown (not the whole week) as a printable document — whatever area filter is currently checked is applied to the PDF too, which uses the same stretches of time and the same columns as the screen. The PDF prints whichever of the two views is on screen: the timetable if **Guard duty schedule** is active, or the Absences table if **Absences table** is active, with its guards, colours and struck-through lines as on screen.
+Click **PDF** in the toolbar to download the day and shift currently shown (not the whole week) as a printable document — whatever area filter is currently checked is applied to the PDF too, which uses the same stretches of time and the same columns as the screen. The PDF prints whichever view is on screen: the timetable if **Guard duty schedule** is active, the Absences table if **Absences table** is active, with its guards, colours and struck-through lines as on screen, or the drawings of the changes if **Changes of the day** is active.
 
 ## Videos
 

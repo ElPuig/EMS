@@ -143,7 +143,7 @@ Once an arrangement is in effect, the **Guard duty schedule** shows who really t
 
 **Other arrangement (described by hand)**, the last option of the dialog, is for whatever the board cannot work out, so that it is on record: two groups joined for the same subject, a teacher of another group... Describe it and, if a teacher is involved, choose them (they receive a message). No guard is then needed for that class.
 
-**What the teachers receive.** Once an arrangement is in effect, every teacher it involves gets a message with their own move, a picture of all the moves, what it gains and what it costs, and the board shows the day's **Changes of the day** under the table. Both are described in the [Guard Duty Schedule manual](../teachers/guard-duty-schedule.md#changes-of-the-day).
+**What the teachers receive.** Once an arrangement is in effect, every teacher it involves gets a message with their own move, a picture of all the moves, what it gains and what it costs, and the board shows them in its **Changes of the day** tab. Both are described in the [Guard Duty Schedule manual](../teachers/guard-duty-schedule.md#changes-of-the-day).
 
 To change your mind, click the line and then **Change or remove the arrangement**: **Remove arrangement** takes it back (the teachers are told), and choosing a guard or another arrangement replaces it. A lesson moved for several groups is taken back from all of them.
 

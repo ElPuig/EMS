@@ -2527,8 +2527,9 @@ class EmsCourseGuardDutyBoard(models.Model):
                 'editable': editable,
                 # The public holiday's name on one (issue #740), for the board to say so.
                 'holiday': data['holiday'],
-                # What the day's arrangements changed, for the board's memory of changes (issue #991).
-                'memory': self.env['ems.arrangement_diagram']._day_memory(fields.Date.to_date(day)) if day else False}
+                # What the day's arrangements changed, for the "Changes of the day" tab (issue #991).
+                'memory': self.env['ems.arrangement_diagram']._day_memory(
+                    fields.Date.to_date(day), shift, area_ids) if day else False}
 
     def _arrangement_plan_data(self, plan):
         """JSON-safe version of a detected arrangement plan (see _get_arrangement_plans): its

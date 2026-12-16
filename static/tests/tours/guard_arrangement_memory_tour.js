@@ -2,12 +2,24 @@
 
 import { registry } from "@web/core/registry";
 
-// Issue #991: the memory of the day's changes under the guard duty board. Seed data:
+// Issue #991: the guard duty board's "Changes of the day" tab. Seed data:
 // TestGuardArrangementMemoryTour (today, a swap in effect between two lessons of one group).
 registry.category("web_tour.tours").add("ems_guard_arrangement_memory", {
     test: true,
     url: "/odoo/action-ems.action_guard_duty_board",
     steps: () => [
+        {
+            trigger: ".o_guard_board_view_tabs .nav-item:nth-child(3) .o_guard_board_changes_count:contains('1')",
+            content: "The third tab counts the day's changes",
+        },
+        {
+            trigger: ".o_guard_board_content:not(:has(.o_guard_memory))",
+            content: "which are not under the other tabs",
+        },
+        {
+            trigger: ".o_guard_board_view_tabs .nav-item:nth-child(3) .nav-link",
+            run: "click",
+        },
         {
             trigger: ".o_guard_memory .o_guard_memory_group_name:contains('TGAMT')",
             content: "The group the arrangement touched is in the memory of changes",

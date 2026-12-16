@@ -11,7 +11,7 @@ from .common import (
 
 @tagged('post_install', '-at_install')
 class TestGuardArrangementMemoryTour(HttpCase):
-    """Issue #991 in the browser: under the guard duty board, the memory of the day's changes shows
+    """Issue #991 in the browser: the guard duty board's "Changes of the day" tab shows
     the group's timetable before and after with an arrow per lesson that moves, to a plain teacher
     (the least-privileged role that opens the board)."""
 
@@ -46,20 +46,59 @@ class TestGuardArrangementMemoryTour(HttpCase):
         }])
         return employee
 
-    def test_the_board_shows_the_memory_of_the_days_changes(self):
-        """A swap in effect: both lessons move, so two arrows."""
-        self.env['ems.absence_cover'].create({
+    def _swap(self):
+        return self.env['ems.absence_cover'].create({
             'date': self.today, 'hour_from': 8, 'hour_to': 9, 'absent_employee_id': self.absent.id,
             'group_id': self.group.id, 'cover_type': 'arrangement', 'arrangement_type': 'swap',
             'guard_employee_id': self.mover.id, 'vacated_hour_from': 9, 'vacated_hour_to': 10,
         })
 
+    def test_the_board_shows_the_memory_of_the_days_changes(self):
+        """A swap in effect: both lessons move, so two arrows."""
+        self._swap()
         memory = self.env['ems.arrangement_diagram']._day_memory(self.today)
         self.assertEqual([group['name'] for group in memory['groups']], [self.group.name])
         self.assertEqual(len(memory['groups'][0]['arrows']), 2)
         self.assertEqual(memory['summary']['moves'], 1)
 
         self.start_tour("/odoo", "ems_guard_arrangement_memory", login=self.viewer_user.login)
+
+    def test_the_memory_follows_the_boards_shift_and_areas(self):
+        self._swap()
+        areas = self.env['ems.course']._get_guard_duty_board_area_records()
+        area = self.env['ems.course']._guard_duty_group_areas(self.group)[self.group.id]
+        diagram = self.env['ems.arrangement_diagram']
+        self.assertTrue(diagram._day_memory(self.today, 'morning'))
+        self.assertFalse(diagram._day_memory(self.today, 'afternoon'))
+        self.assertTrue(diagram._day_memory(self.today, 'morning', [area.id]))
+        self.assertFalse(diagram._day_memory(self.today, 'morning', (areas - area).ids or [0]))
+        # The board's own payload passes its filters on.
+        board = self.env['ems.course'].with_user(self.viewer_user).get_guard_duty_board_data(
+            str(self.today.weekday()), 'afternoon', day=self.today.isoformat())
+        self.assertFalse(board['memory'])
+
+    def test_the_changes_tab_prints_its_drawings(self):
+        self._swap()
+        course = self.env.company.current_course_id
+
+        def printed(shift):
+            return self.env['ir.actions.report'].with_context(
+                guard_duty_view='changes', guard_duty_weekday=str(self.today.weekday()), guard_duty_shift=shift,
+                guard_duty_date=self.today.isoformat(),
+            )._render_qweb_html('ems.report_guard_duty_board', course.ids)[0].decode()
+
+        self.assertIn('data:image/png;base64,', printed('morning'))
+        empty = printed('afternoon')
+        self.assertNotIn('data:image/png;base64,', empty)
+        self.assertNotIn('gdb-table', empty.split('</style>')[-1], "only the changes are printed")
+
+    def test_long_texts_of_the_picture_wrap_instead_of_being_cut(self):
+        diagram = self.env['ems.arrangement_diagram']
+        font = diagram._fonts()['bold']
+        text = '08:00 · Operacions administratives de compravenda i tresoreria'
+        lines = diagram._wrap(text, font, 276 * 2)
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(' '.join(lines), text)
 
     def test_a_day_without_arrangements_has_no_memory(self):
         self.assertFalse(self.env['ems.arrangement_diagram']._day_memory(self.today))

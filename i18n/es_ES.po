@@ -62189,7 +62189,7 @@ msgstr "No cambia la hora de entrada ni de salida de nadie."
 
 #. module: ems
 #. odoo-javascript
-#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+#: code:addons/ems/static/src/js/backend/guard_duty_board.js:0
 msgid "Changes of the day"
 msgstr "Cambios del día"
 
@@ -63213,3 +63213,15 @@ msgstr "DNI/NIE anterior"
 #: model:ir.model.fields,help:ems.field_res_users__previous_document_id
 msgid "The identity document this person had before the current one, e.g. the NIE of someone who later got a DNI. Filled in by itself the first time a NIE is replaced by a DNI."
 msgstr "El documento de identidad que tenía esta persona antes del actual, por ejemplo el NIE de quien después ha obtenido el DNI. Se rellena solo la primera vez que un NIE se sustituye por un DNI."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
+msgid "Changes of the day -"
+msgstr "Cambios del día -"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_duty_board.js:0
+#: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
+msgid "No changes with these filters."
+msgstr "Ningún cambio con estos filtros."

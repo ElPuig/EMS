@@ -112,11 +112,11 @@ Aquí només es mostra que la persona falta. El tipus d'absència, el motiu i el
 
 ## Canvis del dia
 
-Quan els docents han reorganitzat les classes aquell dia en lloc d'enviar una guàrdia (un intercanvi, una classe moguda a una hora lliure, dos grups junts o una reorganització descrita a mà), el tauler mostra, sota l'horari i la taula, el bloc **Canvis del dia**. Només hi és un dia amb almenys una reorganització en vigor; una que encara espera l'avís a les famílies no compta encara, i un docent de guàrdia enviat a una classe no és una reorganització per si sol.
+Quan els docents han reorganitzat les classes aquell dia en lloc d'enviar una guàrdia (un intercanvi, una classe moguda a una hora lliure, dos grups junts o una reorganització descrita a mà), la tercera pestanya, **Canvis del dia** (al costat de **Taula d'absències** i **Horari de guàrdies**), les dibuixa, i un número al costat del nom diu quants canvis hi ha. Només hi compten les reorganitzacions en vigor; una que encara espera l'avís a les famílies no compta encara, i un docent de guàrdia enviat a una classe no és una reorganització per si sol.
 
 ![Canvis del dia: dos grups, cadascun amb el seu horari com era a l'esquerra i com és ara a la dreta, amb una fletxa per cada classe que es mou](../../assets/teachers/guard-duty-15-memoria-canvis.png)
 
-La línia sota el títol resumeix el dia: quantes classes s'han mogut o intercanviat, quantes hores continuen sent classe normal en lloc de cobrir-les un docent de guàrdia i quantes reorganitzacions s'han acordat a mà. Després ve una caixa per cada grup que han tocat les reorganitzacions, en dues columnes si la pantalla és prou ampla:
+La pestanya segueix els filtres de dalt: el dia, el torn (**Matí** o **Tarda**) i les àrees marcades. La línia de dalt resumeix el que es veu: quantes classes s'han mogut o intercanviat, quantes hores continuen sent classe normal en lloc de cobrir-les un docent de guàrdia i quantes reorganitzacions s'han acordat a mà. Després ve una caixa per cada grup que han tocat les reorganitzacions, de costat si la pantalla és prou ampla:
 
 - A l'esquerra, **Horari original**; a la dreta, **Horari nou**.
 - Una classe **rosa** és una classe el docent de la qual és absent.
@@ -205,7 +205,7 @@ L'adreça de l'horari conserva la setmana, el dia, el torn, la vista i les àree
 
 ## Exportar a PDF
 
-Fes clic a **PDF** a la barra d'eines per descarregar el dia i el torn que s'estan mostrant (no tota la setmana) com a document imprimible — el filtre d'àrea que tinguis marcat s'aplica també al PDF, que fa servir els mateixos trams de temps i les mateixes columnes que la pantalla. El PDF imprimeix la vista que tinguis activa a la pantalla: l'horari si està activa **Horari de guàrdies**, o la taula d'absències si està activa **Taula d'absències**.
+Fes clic a **PDF** a la barra d'eines per descarregar el dia i el torn que s'estan mostrant (no tota la setmana) com a document imprimible — el filtre d'àrea que tinguis marcat s'aplica també al PDF, que fa servir els mateixos trams de temps i les mateixes columnes que la pantalla. El PDF imprimeix la vista que tinguis activa a la pantalla: l'horari si està activa **Horari de guàrdies**, la taula d'absències si està activa **Taula d'absències**, o els dibuixos dels canvis si està activa **Canvis del dia**.
 
 ## Vídeos
 

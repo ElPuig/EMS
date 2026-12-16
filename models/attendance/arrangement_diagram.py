@@ -1,3 +1,4 @@
+import base64
 import io
 import logging
 import os
@@ -7,14 +8,18 @@ from PIL import Image, ImageDraw, ImageFont
 from odoo import api, models
 from odoo.tools import format_list
 
+from .guard_duty_board import SHIFT_HOURS
+
 _logger = logging.getLogger(__name__)
 
 # One colour per teacher who moves (issue #991); the absent hours are pink, the free ones grey.
 PALETTE = ('#2563eb', '#d97706', '#059669', '#9333ea', '#db2777', '#0891b2')
-ROW_HEIGHT = 58
-CARD_HEIGHT = ROW_HEIGHT - 8
-LEFT_X, RIGHT_X, CARD_WIDTH = 30, 470, 250
-TOP = 70
+ROW_GAP = 8
+CARD_PADDING = 8
+LINE_HEIGHT = 18
+MAX_LINES = 2  # per text of a card: the lesson, and who gives it
+LEFT_X, RIGHT_X, CARD_WIDTH = 16, 434, 300
+TOP = 50
 IMAGE_WIDTH = 750
 SCALE = 2  # drawn at twice the size and shrunk: smooth edges without any renderer
 BAND = 44
@@ -32,23 +37,44 @@ class EmsArrangementDiagram(models.AbstractModel):
     _description = "Picture of an internal arrangement: the group's day before and after"
 
     @api.model
-    def _build_days(self, covers):
+    def _build_days(self, covers, shift=None):
         """`[(group, rows, arrows)]`: for each group of `covers` (the covers of one decision, siblings
         included), its day with every effective cover of that group applied. `rows` is one
         `{'slot', 'before', 'after'}` per lesson period, each cell a dict (see _cell) or None;
-        `arrows` is `[(from row, to row, teacher)]`."""
+        `arrows` is `[(from row, to row, teacher)]`. With `shift`, only that shift's hours."""
         covers = covers.sudo()
         day = covers[:1].date
         groups = covers.group_id.sorted('name')
         course = self.env['ems.course']
         # Only the lessons of these groups that weekday: filtered in the search, not afterwards.
+        hours = self._shift_domain(shift)
         entries = course._get_guard_duty_board_attendance_ids(
-            [('dayofweek', '=', str(day.weekday())), ('group_ids', 'in', groups.ids)])
+            [('dayofweek', '=', str(day.weekday())), ('group_ids', 'in', groups.ids)] + hours)
         day_covers = self.env['ems.absence_cover'].sudo().search([
             ('date', '=', day), ('state', '=', 'assigned'), ('group_id', 'in', groups.ids),
-            ('cover_type', 'in', ('guard', 'arrangement'))]).filtered('is_effective')
+            ('cover_type', 'in', ('guard', 'arrangement'))] + hours).filtered('is_effective')
         return [(group, *self._group_day(group, entries, day_covers.filtered(lambda cover: cover.group_id == group)))
                 for group in groups]
+
+    @staticmethod
+    def _shift_domain(shift):
+        """The hours of the board's `shift`, for a search on lessons or covers; everything without one."""
+        if not shift:
+            return []
+        start, end = SHIFT_HOURS[shift]
+        return [('hour_from', '>=', start), ('hour_to', '<=', end)]
+
+    @api.model
+    def _day_arrangements(self, day, shift=None, area_ids=None):
+        """The internal arrangements in effect on `day`, narrowed down as the guard duty board is:
+        to its shift and to the groups of its areas."""
+        covers = self.env['ems.absence_cover'].sudo().search([
+            ('date', '=', day), ('state', '=', 'assigned'), ('cover_type', '=', 'arrangement'),
+        ] + self._shift_domain(shift)).filtered('is_effective')
+        if area_ids and covers:
+            areas = self.env['ems.course']._guard_duty_group_areas(covers.group_id)
+            covers = covers.filtered(lambda cover: cover.group_id and areas[cover.group_id.id].id in area_ids)
+        return covers
 
     @api.model
     def _group_day(self, group, entries, covers):
@@ -126,17 +152,16 @@ class EmsArrangementDiagram(models.AbstractModel):
                 self.env._("Guard: %s", who) if kind == 'guard' else who)
 
     @api.model
-    def _day_memory(self, day):
-        """What the guard duty board's memory of changes shows for `day` (issue #991): the groups
-        with an effective internal arrangement, each as its timetable before and after with an
+    def _day_memory(self, day, shift=None, area_ids=None):
+        """What the guard duty board's "Changes of the day" tab shows for `day`, `shift` and
+        `area_ids` (issue #991): the groups with an effective internal arrangement, each as its timetable before and after with an
         arrow per lesson that moves, and a summary of the day. False when no arrangement is in
         effect. JSON-safe; only classes of those groups are read."""
-        covers = self.env['ems.absence_cover'].sudo().search([
-            ('date', '=', day), ('state', '=', 'assigned'), ('cover_type', '=', 'arrangement')]).filtered('is_effective')
+        covers = self._day_arrangements(day, shift, area_ids)
         if not covers:
             return False
         course = self.env['ems.course']
-        days = self._build_days(covers)
+        days = self._build_days(covers, shift)
         colours = self._colours(days)
         moves = covers.filtered(lambda cover: cover.arrangement_type in ('swap', 'move'))
         groups = []
@@ -178,40 +203,71 @@ class EmsArrangementDiagram(models.AbstractModel):
         return {(cover.group_id.id, cover.hour_from, cover.vacated_hour_from) for cover in moves}
 
     @api.model
+    def _day_images(self, day, shift=None, area_ids=None):
+        """The same picture as the email's, one PNG data URI per group of what the board's "Changes
+        of the day" tab shows, for its PDF: a group is never cut by a page break."""
+        covers = self._day_arrangements(day, shift, area_ids)
+        if not covers:
+            return []
+        days = self._build_days(covers, shift)
+        colours = self._colours(days)
+        return [f"data:image/png;base64,{base64.b64encode(self._draw([group_day], colours)).decode()}"
+                for group_day in days]
+
+    @api.model
     def _render_png(self, days):
         """The diagram as PNG bytes in the language of the environment, or None when there is no
         move to draw."""
         if not self._has_moves(days):
             return None
-        course = self.env['ems.course']
+        return self._draw(days, self._colours(days))
+
+    def _draw(self, days, colours):
         fonts = self._fonts()
-        colours = self._colours(days)
-        heights = [BAND + TOP + len(rows) * ROW_HEIGHT + 6 for _group, rows, _arrows in days]
+        layouts = [self._layout(fonts, rows) for _group, rows, _arrows in days]
+        heights = [BAND + TOP + sum(height + ROW_GAP for _left, _right, height in layout) + 6 for layout in layouts]
         image = Image.new('RGB', (IMAGE_WIDTH * SCALE, sum(heights) * SCALE), BACKGROUND)
         draw = ImageDraw.Draw(image)
         offset = 0
-        for (group, rows, arrows), height in zip(days, heights):
+        for (group, rows, arrows), layout, height in zip(days, layouts, heights):
             top = offset + BAND
             draw.rectangle(self._box(0, offset, IMAGE_WIDTH, BAND - 4), fill=BURGUNDY)
             draw.rectangle(self._box(0, offset + BAND - 4, IMAGE_WIDTH, 4), fill=ORANGE)
             draw.text(self._point(LEFT_X, offset + 12), group.name, font=fonts['bold'], fill='#ffffff')
             for x, label in ((LEFT_X, self.env._("ORIGINAL TIMETABLE")), (RIGHT_X, self.env._("NEW TIMETABLE"))):
-                draw.text(self._point(x, top + 24), label, font=fonts['bold'], fill=BURGUNDY)
+                draw.text(self._point(x, top + 20), label, font=fonts['bold'], fill=BURGUNDY)
             arrival = {end: colours[teacher.id] for _start, end, teacher in arrows}
-            for row, data in enumerate(rows):
-                y = top + TOP + row * ROW_HEIGHT
-                hour = course._format_report_time(data['slot'][0])
-                self._card(draw, fonts, LEFT_X, y, data['before'], hour, data['before']['subjects'], absent=data['before'].get('absent'))
-                after = data['after']
-                self._card(draw, fonts, RIGHT_X, y, after, hour, after['subjects'] or data['before']['subjects'], colour=arrival.get(row))
+            y, centres = top + TOP, []
+            for row, (data, (left, right, card_height)) in enumerate(zip(rows, layout)):
+                self._card(draw, fonts, LEFT_X, y, card_height, data['before'], left, absent=data['before'].get('absent'))
+                self._card(draw, fonts, RIGHT_X, y, card_height, data['after'], right, colour=arrival.get(row))
+                centres.append(y + card_height / 2)
+                y += card_height + ROW_GAP
             for start, end, teacher in arrows:
-                self._arrow(draw, top + TOP, start, end, colours[teacher.id])
+                self._arrow(draw, centres[start], centres[end], colours[teacher.id])
             offset += height
         image = image.resize((IMAGE_WIDTH, offset), Image.LANCZOS)
         output = io.BytesIO()
         # Flat colours: a 256-colour palette is the same picture at about 2% of the size.
         image.quantize(colors=256).save(output, format='PNG', optimize=True)
         return output.getvalue()
+
+    def _layout(self, fonts, rows):
+        """Per row, the wrapped `(title lines, who lines)` of both cards and the height they need."""
+        course = self.env['ems.course']
+        room = (CARD_WIDTH - 24) * SCALE
+        layout = []
+        for data in rows:
+            hour = course._format_report_time(data['slot'][0])
+            before, after = data['before'], data['after']
+            sides = []
+            for cell, subjects, absent in ((before, before['subjects'], before.get('absent')),
+                                           (after, after['subjects'] or before['subjects'], False)):
+                title, who = self._cell_labels(cell, hour, subjects, absent)
+                sides.append((self._wrap(title, fonts['bold'], room), self._wrap(who, fonts['regular'], room)))
+            height = 2 * CARD_PADDING + LINE_HEIGHT * max(len(title) + len(who) for title, who in sides)
+            layout.append((*sides, height))
+        return layout
 
     @staticmethod
     def _fonts():
@@ -233,6 +289,21 @@ class EmsArrangementDiagram(models.AbstractModel):
     def _box(x, y, width, height):
         return x * SCALE, y * SCALE, (x + width) * SCALE - 1, (y + height) * SCALE - 1
 
+    @classmethod
+    def _wrap(cls, text, font, width):
+        """`text` in at most MAX_LINES lines of `width` (already scaled) pixels, broken between
+        words; only what still does not fit is cut, with an ellipsis."""
+        lines, words = [], text.split()
+        while words and len(lines) < MAX_LINES - 1:
+            count = 1
+            while count < len(words) and font.getlength(' '.join(words[:count + 1])) <= width:
+                count += 1
+            lines.append(cls._fit(' '.join(words[:count]), font, width))
+            words = words[count:]
+        if words:
+            lines.append(cls._fit(' '.join(words), font, width))
+        return lines
+
     @staticmethod
     def _fit(text, font, width):
         """`text` cut with an ellipsis so that it fits in `width` (already scaled) pixels."""
@@ -242,7 +313,7 @@ class EmsArrangementDiagram(models.AbstractModel):
             text = text[:-1]
         return text + '…'
 
-    def _card(self, draw, fonts, x, y, cell, hour, subjects, absent=False, colour=None):
+    def _card(self, draw, fonts, x, y, height, cell, labels, absent=False, colour=None):
         kind = cell.get('kind')
         outline, fill, width, dashes = '#e3ddde', '#ffffff', 1, None
         if absent:
@@ -255,14 +326,15 @@ class EmsArrangementDiagram(models.AbstractModel):
             outline, fill, width, dashes = '#d4a017', '#fff8d6', 2, (2, 3)
         elif colour:
             outline, width = colour, 3
-        title, who = self._cell_labels(cell, hour, subjects, absent)
-        box = self._box(x, y, CARD_WIDTH, CARD_HEIGHT)
+        box = self._box(x, y, CARD_WIDTH, height)
         draw.rounded_rectangle(box, radius=8 * SCALE, fill=fill, outline=None if dashes else outline, width=width * SCALE)
         if dashes:
             self._dashed_outline(draw, box, 8 * SCALE, outline, width * SCALE, [dash * SCALE for dash in dashes])
-        room = (CARD_WIDTH - 24) * SCALE
-        draw.text(self._point(x + 12, y + 8), self._fit(title, fonts['bold'], room), font=fonts['bold'], fill='#2f2f2f')
-        draw.text(self._point(x + 12, y + 28), self._fit(who, fonts['regular'], room), font=fonts['regular'], fill='#4a4a48')
+        line = y + CARD_PADDING
+        for texts, font, fill in zip(labels, (fonts['bold'], fonts['regular']), ('#2f2f2f', '#4a4a48')):
+            for text in texts:
+                draw.text(self._point(x + 12, line), text, font=font, fill=fill)
+                line += LINE_HEIGHT
 
     @staticmethod
     def _dashed_outline(draw, box, radius, colour, width, dashes):
@@ -284,11 +356,9 @@ class EmsArrangementDiagram(models.AbstractModel):
                                ((left, bottom - diameter), (90, 180)), ((right - diameter, bottom - diameter), (0, 90))):
             draw.arc((corner[0], corner[1], corner[0] + diameter, corner[1] + diameter), *angles, fill=colour, width=width)
 
-    def _arrow(self, draw, top, start, end, colour):
+    def _arrow(self, draw, y1, y2, colour):
         x1, x2 = LEFT_X + CARD_WIDTH, RIGHT_X
-        y1 = top + start * ROW_HEIGHT + CARD_HEIGHT / 2
-        y2 = top + end * ROW_HEIGHT + CARD_HEIGHT / 2
-        controls = ((x1, y1), (x1 + 110, y1), (x2 - 110, y2), (x2 - 4, y2))
+        controls = ((x1, y1), (x1 + 60, y1), (x2 - 60, y2), (x2 - 4, y2))
         points = []
         for step in range(61):
             t = step / 60

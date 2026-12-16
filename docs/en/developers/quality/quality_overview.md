@@ -222,7 +222,7 @@ duplicate starts as a draft.
 | Start the meeting | `action_start_meeting` | whoever can write it | the minute opens for writing; with the NFC tag, its kiosk can be opened |
 | Back to preparing / to the meeting / to draft | `action_back_to_draft`, `action_back_to_meeting` | whoever can write it | back to preparing is refused once its NFC session has been opened |
 | Send for approval | `action_open_submit_dialog` → `ems.minute.submit.wizard.action_confirm` → `action_submit` (an evidence record calls `action_submit` straight away) | whoever can write it | NFC attendance copied into the lists; the development composed from the items; *Approve the minute* task for the approver |
-| (meeting or waiting for approval) Send the draft to the participants | `action_send_draft`, also from the submit dialog's *Also send the draft to the participants* | whoever can write it | emails everybody convened, whether they came or not: the attendees and absentees who have a `work_email` (one message, with a link to `/report/pdf/ems.report_minute/<id>`, the draft as it stands) and each guest with an email (a message of their own with the PDF attached, having no account); a note "Draft sent to N people" |
+| (meeting or waiting for approval) Send the draft to the participants | `action_send_draft`, also from the submit dialog's *Also send the draft to the participants* | whoever can write it | emails everybody convened, whether they came or not: the attendees and absentees who have a `work_email` (with a link to `/report/pdf/ems.report_minute/<id>`, the draft as it stands) and each guest with an email (with the PDF attached, having no account); a note "Draft sent to N people" |
 | Approve | `action_approve` | **whoever gives the approval** (`can_approve`) | approval date set, PDF rendered and attached; approval task done; its agreements announced (tasks and notices); the approved minute emailed to everybody convened (`_ems_send_approved()`: the staff in one message with a link to the stored PDF, `/web/content/<pdf_attachment_id>`; each guest with an email, the PDF attached; a meeting held by email by its thread) and a note "Approved minute sent to N people" |
 | (approved) Undo the approval | `action_reopen` | whoever gives the approval, whoever answers for the scope (`_ems_approver_candidates`) and whoever wrote it with their chain of command (`redactor_scope_user_ids`): `can_reopen` / `_ems_user_may_reopen` | back to `to_approve` (written with sudo, since the record rules never let anybody write an approved minute); `approval_date` and `pdf_attachment_id` cleared, the previous PDF stays attached to the record; a note in its history; the approval task comes back. Approving again sets the new date and PDF and announces its agreements again: `_ems_sync_tasks` brings the tasks in line with what the minute now says, and `_ems_queue_notice(once=True)` skips a notice a user already had in the same words (compared as plain text), so only what changed is told |
 
@@ -313,11 +313,9 @@ from another school, a speaker. No employee record and no account: first name, s
 (validated with `email_normalize`), an optional organisation or relationship, and *Present* (ticked by
 default; unticked for somebody invited who did not come). They are written by hand whatever the attendance
 mode (they have no tag), count in `attendee_count` when present, and the PDF lists them with the attendees
-or the absentees by name and organisation. Their email is never printed. The call (`action_send_call`) goes
-to the staff as a single message with every recipient in view, so a guest is only sent it when *Send them
-the call* (`send_call`, which needs an email) is ticked, and then in a message of their own
-(`_ems_call_mail`), without the backend link to the previous minute, which they could not open; they count
-in `call_recipient_count`. Access is the same as the minute's other line models (ACL, no rule of their own). The form keeps the table hidden behind a switch (`show_guests`, non-stored, computed from
+or the absentees by name and organisation. Their email is never printed. A guest is only sent the call
+(`action_send_call`) when *Send them the call* (`send_call`, which needs an email) is ticked, without the
+backend link to the previous minute, which they could not open; they count in `call_recipient_count`. Access is the same as the minute's other line models (ACL, no rule of their own). The form keeps the table hidden behind a switch (`show_guests`, non-stored, computed from
 `guest_ids` and editable) until somebody is added, so the attendance block stays short.
 
 **Annexes** (issue #803): `annex_attachment_ids`, files uploaded from the writer's computer
@@ -327,6 +325,20 @@ in the PDF. A file uploaded while the minute is still unsaved has no `res_id`, s
 `write()` of `annex_attachment_ids`) gives it the minute's `res_model`/`res_id`, so it follows the minute's
 own access (whoever reads the minute downloads it, whoever writes it removes it). It only takes over files
 the person saving uploaded (or any, under superuser). The list is read-only once approved.
+
+### How the meeting emails are sent (issue #1009)
+
+The call, the draft and the approved minute (`_ems_mail_people`) go to each person in a message of their
+own, as EMS's other mass emails do (strikes, notices): one message to the whole staff was refused by the
+outgoing server (Amazon SES accepts at most 50 recipients per message, `554 Recipient count exceeds 50`)
+and nobody got the call of a *claustre*. The body is rendered once for the staff and once for the guests
+(`_ems_meeting_mail_vals`), and one `mail.mail` is created per address.
+
+They are queued, not sent within the click: the screen answers at once whatever the number of people,
+and Odoo's mail queue (`mail.ir_cron_mail_scheduler_action`) sends them in the background, in batches
+over one SMTP connection. That cron runs hourly, so `_ems_mail_people` wakes it up (`_trigger()`) and the
+emails leave within seconds. A message the server refuses stays in *Settings → Technical → Emails* with
+the reason, where it can be retried.
 
 ### Meetings held by email (issue #822)
 

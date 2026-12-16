@@ -69,6 +69,8 @@ Per moure't d'un alumne a un altre:
 
 El **comptador** (*1 / 19*) t'indica en quin alumne ets i quants n'hi ha al grup.
 
+Per consultar les dades de l'alumne durant la junta, fes clic a la seva **foto** o al seu **nom**, a la part superior: la seva fitxa s'obre en una pestanya nova del navegador, i l'avaluació es queda com estava en aquesta.
+
 ---
 
 ## Seleccionar el grup

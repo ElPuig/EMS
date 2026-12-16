@@ -631,6 +631,23 @@
     font-weight: 600;
 }
 
+/* The student's photo and name link to their form (issue #1012): they keep the look of plain
+   text, with the link showing only on hover. */
+.o_grade_student_link,
+.o_grade_student_link:hover {
+    color: inherit;
+}
+
+.o_grade_student_link:hover span {
+    text-decoration: underline;
+}
+
+.o_grade_tutor_student {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
 /* Jump directly to a student (alternative to the ◀ ▶ buttons). */
 .o_grade_tutor_student_select {
     max-width: 220px;

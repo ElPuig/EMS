@@ -13,6 +13,7 @@ import {
 import { applyGradeChanges } from "./grade_apply";
 import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
 import { editKeyMove } from "./grade_matrix_edit";
+import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_link";
 
 // What the tutor types on the student's line of the board minute (issue #898).
 const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropout"];
@@ -537,7 +538,15 @@ export class GradeTutorMatrix extends Component {
 
 
     avatarUrl(studentId) {
-        return `/web/image/res.partner/${studentId}/image_128`;
+        return studentAvatarUrl(studentId);
+    }
+
+    studentUrl(studentId) {
+        return studentFormUrl(studentId);
+    }
+
+    openStudent(ev, studentId) {
+        openStudentForm(ev, studentId);
     }
 
     _resetSel() {

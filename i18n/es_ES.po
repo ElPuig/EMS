@@ -63232,3 +63232,10 @@ msgstr "La gestión de este docente se ha traspasado a otra área: sus ausencias
 #: code:addons/ems/models/employees/employee.py:0
 msgid "The management can only be transferred to an area (a top-level department)."
 msgstr "La gestión solo se puede traspasar a un área (un departamento de primer nivel)."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Open the student's form in a new tab"
+msgstr "Abre la ficha del alumno/a en una pestaña nueva"

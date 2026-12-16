@@ -25,10 +25,14 @@
                         <i class="fa fa-chevron-left"/>
                     </button>
                     <div class="o_grade_tutor_pager_center">
-                        <img class="o_grade_tutor_avatar" t-att-src="avatarUrl(currentStudent.id)" alt=""/>
-                        <span class="o_grade_tutor_name">
-                            <t t-esc="currentStudent.lastname"/>, <t t-esc="currentStudent.firstname"/>
-                        </span>
+                        <!-- The photo and the name open the student's form in a new tab (issue #1012). -->
+                        <a class="o_grade_student_link o_grade_tutor_student" t-att-href="studentUrl(currentStudent.id)"
+                           t-on-click="(ev) => this.openStudent(ev, currentStudent.id)" target="_blank" rel="noopener" title="Open the student's form in a new tab">
+                            <img class="o_grade_tutor_avatar" t-att-src="avatarUrl(currentStudent.id)" alt=""/>
+                            <span class="o_grade_tutor_name">
+                                <t t-esc="currentStudent.lastname"/>, <t t-esc="currentStudent.firstname"/>
+                            </span>
+                        </a>
                         <select class="o_grade_tutor_student_select" t-on-change="(ev) => this.onStudentSelect(ev)">
                             <option t-foreach="data.students" t-as="st" t-key="st.id"
                                     t-att-value="st_index" t-att-selected="st_index === state.studentIdx"

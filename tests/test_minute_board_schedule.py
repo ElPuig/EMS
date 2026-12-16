@@ -224,9 +224,10 @@ class TestMinuteBoardSchedule(TransactionCase):
         self.assertFalse(minute.exists())
         self.assertFalse(reservation.exists())
         self.assertFalse(self.sessions.exists())
-        mail = self._cancellations()
-        self.assertEqual((len(mail), mail.state, mail.model), (1, 'outgoing', False))
-        self.assertIn('board.teacher@example.com', mail.email_to)
+        # One each to the teacher and the tutor (issue #1009).
+        mails = self._cancellations()
+        self.assertEqual([(mail.state, mail.model) for mail in mails], [('outgoing', False)] * 2)
+        self.assertCountEqual(mails.mapped('email_to'), ['board.teacher@example.com', 'board.tutor@example.com'])
 
     def test_a_group_with_nothing_to_sit_has_no_board(self):
         other = self.env['ems.group'].create({
@@ -312,13 +313,13 @@ class TestMinuteBoardSchedule(TransactionCase):
         wizard = self._modify(delete_evaluation=True)
         self._apply(wizard)
         recipients = self._cancellations().mapped('email_to')
-        self.assertEqual(len(recipients), 2)
+        self.assertEqual(len(recipients), 3)
         self.assertTrue(any('ana.guest@example.com' in to for to in recipients))
         # Dated but with nobody called yet: nothing to cancel, and its pending job does nothing.
         self._wizard(start_datetime=self.when).action_create_sessions()
         pending = self.Minute.search([('group_id', '=', self.group.id), ('grade_round', '=', '2')])
         self.assertFalse(pending.call_sent_datetime)
         self._apply(self._modify(delete_evaluation=True))
-        self.assertEqual(len(self._cancellations()), 2)
+        self.assertEqual(len(self._cancellations()), 3)
         pending._ems_board_send_call()
         self.assertFalse(pending.exists())

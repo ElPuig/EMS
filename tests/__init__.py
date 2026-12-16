@@ -5,6 +5,7 @@ from . import test_absence_tour
 from . import test_absence_detection
 from . import test_absence_pending
 from . import test_absence_pending_tour
+from . import test_management_transfer
 from . import test_accent_insensitive_sorting
 from . import test_access_matrix
 from . import test_contact

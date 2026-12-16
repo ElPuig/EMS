@@ -21849,8 +21849,8 @@ msgstr "Absències detectades"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_absence_pending__employee_id
-msgid "Only the teachers below you in the hierarchy, teaching in your area, teaching a group your department manages or also managed by your department."
-msgstr "Només els docents que tens per sota a la jerarquia, que fan classe a la teva àrea, que fan classe a un grup que gestiona el teu departament o que també gestiona el teu departament."
+msgid "Only the teachers below you in the hierarchy, teaching in your area, teaching a group your department manages or whose management is transferred to your area."
+msgstr "Només els docents que tens per sota a la jerarquia, que fan classe a la teva àrea, que fan classe a un grup que gestiona el teu departament o que tenen la gestió traspassada a la teva àrea."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_absence_pending__state__linked
@@ -25700,32 +25700,6 @@ msgstr "Els departaments els caps dels quals poden organitzar les absències de 
 #: code:addons/ems/models/attendance/guard_duty_board.py:0
 msgid "Only the chiefs of the department that manages %(group)s (%(department)s), the department chief of %(teacher)s, or someone above them, can manage this absence."
 msgstr "Només els caps del departament que gestiona %(group)s (%(department)s), el cap de departament de %(teacher)s, o algú per sobre seu, poden gestionar aquesta absència."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_hr_employee__managing_department_ids
-#: model:ir.model.fields,field_description:ems.field_hr_employee_base__managing_department_ids
-#: model:ir.model.fields,field_description:ems.field_hr_employee_public__managing_department_ids
-msgid "Also managed by the departments"
-msgstr "També gestionat pels departaments"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_hr_employee__managing_department_ids
-#: model:ir.model.fields,help:ems.field_hr_employee_base__managing_department_ids
-#: model:ir.model.fields,help:ems.field_hr_employee_public__managing_department_ids
-msgid ""
-"The chiefs of these departments, and whoever is above them, can also "
-"organise this employee's guards and absences (covering their classes and "
-"guard duties, entering a detected absence), besides the Manager above and "
-"their own chain of command. For someone who in practice works for another "
-"department or area than the one they belong to. It does not change who "
-"approves their absences."
-msgstr ""
-"Els caps d'aquests departaments, i qui tenen per sobre, també poden "
-"organitzar les guàrdies i les absències d'aquesta persona (cobrir les seves "
-"classes i les seves guàrdies, introduir una absència detectada), a més del "
-"gestor de sobre i de la seva cadena de comandament. Per a qui a la pràctica "
-"treballa per a un altre departament o àrea que no és el seu. No canvia qui "
-"aprova les seves absències."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_absence_document_return_wizard__kind__atri_document
@@ -63195,3 +63169,30 @@ msgstr "Canvis del dia -"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid "No changes with these filters."
 msgstr "Cap canvi amb aquests filtres."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__transferred_area_id
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__transferred_area_id
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__transferred_area_id
+msgid "Management transferred to"
+msgstr "Gestió traspassada a"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__transferred_area_id
+#: model:ir.model.fields,help:ems.field_hr_employee_base__transferred_area_id
+#: model:ir.model.fields,help:ems.field_hr_employee_public__transferred_area_id
+msgid "For someone who is on the staff of another area than their department's. The manager of that area acts as their Head of Studies instead of their own area's one, who no longer manages them: absences, check-in corrections, guards and walkouts. Their Department and Seminar Chief stay."
+msgstr "Per a qui forma part de la plantilla d'una àrea diferent de la del seu departament. El responsable d'aquesta àrea fa de cap d'estudis d'aquesta persona en lloc del responsable de la seva àrea, que deixa de gestionar-la: absències, correccions de fitxatge, guàrdies i vagues. El seu cap de departament i de seminari es mantenen."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__released_user_ids
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__released_user_ids
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__released_user_ids
+msgid "Users no longer managing"
+msgstr "Usuaris que ja no gestionen"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence.py:0
+msgid "The management of this teacher has been transferred to another area: their absences are handled there."
+msgstr "La gestió d'aquest docent s'ha traspassat a una altra àrea: les seves absències es gestionen allà."

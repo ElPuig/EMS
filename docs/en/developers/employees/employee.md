@@ -14,7 +14,7 @@
 |------|-----------------|-----|
 | Role → security group sync | `role_ids`, `_onchange_role_ids`, `update_*_role()`, `_sync_security_groups()` | [Academic role hierarchy](role_hierarchy.md) |
 | `parent_id` cascade (Department Chief / Seminar Chief / Director) | `_compute_parent_id` | [Department cascade](department.md) |
-| `managing_department_ids` ("Also managed by the departments", issue #622): departments whose chiefs also organise this employee's guards and absences, without touching `parent_id` or absence approval; also which areas may change their timetable from the guard duty board (issue #721) | `ems.course._is_absence_manager`, `ems.course._can_move_teacher` | [Guard duty board, "Who can manage" and "Teachers of another area"](../attendance/guard_duty_board.md) |
+| `transferred_area_id` ("Management transferred to", issue #1007): the area that manages this employee in place of their department's one | `hr.employee._ems_area`, `_ems_released_user` | [Management transferred to another area](#management-transferred-to-another-area) |
 | Personal calendar lifecycle | `create()`/`write()`/`unlink()`'s `resource_calendar_id` handling, `_personal_calendar_name()` | [Working schedules](working_schedule.md) |
 | Weekly schedule derived breaks | `_get_derived_break_entries`, `get_derived_break_attendance_data` | [Working schedules](working_schedule.md) |
 | Profile picture sync | `write_photo()`, `write()`'s photo guard, `_refresh_stale_avatar_placeholder()` | [Photo visibility](photo_visibility.md) |
@@ -278,3 +278,31 @@ View mechanics (`view_employee_form`):
 - `compute_sudo=True` reads the native fields as superuser, and `@api.depends_context('uid')` keeps the value per viewer. The compute checks `self.env.user`, which is still the real viewer under `compute_sudo`.
 - A Department Chief has no write access to `hr.employee`, so the whole form, copies included, is read-only for them.
 - Tests: `tests/test_employee_identity_visibility.py` (scope per viewer, and who may write) and `tests/test_employee_identity_visibility_tour.py` (a Department Chief's browser, and a secretariat edit on an ASP).
+
+## Management transferred to another area
+
+For someone who belongs to a department of one area and is on the staff of another (e.g. a
+language teacher of ESO/BTX who only teaches in the vocational families). `parent_id` and the
+department do not change.
+
+```mermaid
+flowchart TD
+    E["hr.employee.transferred_area_id"] --> A["_ems_area(): that area, else the department's"]
+    A --> L["leave_manager_id -> attendance_manager_id (absences, check-in corrections)"]
+    A --> W["walkout report, control sheet, detected absence circuit, areas that may move their timetable"]
+    E --> H["find_head_of_studies(): from the new area's manager"]
+    E --> R["_ems_released_user(): their own area's manager no longer manages them"]
+    R --> S["tutor scope, guards, detected absences, approving / writing their requests"]
+```
+
+| Who | With a transfer |
+|---|---|
+| Manager of the new area | Acts as their Head of Studies everywhere |
+| Their Department and Seminar Chief | Unchanged |
+| Manager of their own area (`released_user_ids`) | Out of the tutor scope; no guards or detected absences; cannot approve, refuse, create or change their requests. Still reads them, like any officer |
+| Director, administrator | Unchanged |
+
+Nobody is released when the released manager would also be the new area's manager, the Director,
+an administrator, or the employee's own Department or Seminar Chief. Writing the field hands the
+open tasks on their requests, detected absences and check-in corrections to whoever decides now
+(`_ems_hand_over_tasks`). Google Workspace groups add the new area's to the department's.

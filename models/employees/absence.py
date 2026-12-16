@@ -104,7 +104,7 @@ class EmsAbsenceEmployeeBase(models.AbstractModel):
     # 'ems_employee_base' in employee.py.
     _inherit = ["hr.employee.base"]
 
-    @api.depends('department_id')
+    @api.depends('department_id', 'transferred_area_id')
     def _compute_leave_manager(self):
         """Replaces hr_holidays' native derivation (parent_id.user_id) with the Area Manager of
         the employee's top-level department - see docs/en/developers/employees/absence.md.
@@ -124,7 +124,7 @@ class EmsAbsenceEmployeeBase(models.AbstractModel):
         themselves and Direction reviews it afterwards, like anybody else's.
         """
         for employee in self:
-            employee.leave_manager_id = employee.department_id._top_level_department().manager_id.user_id
+            employee.leave_manager_id = employee._ems_area().manager_id.user_id
 
 
 class EmsAbsenceLeaveType(models.Model):
@@ -501,10 +501,11 @@ class EmsAbsenceLeave(models.Model):
         is_director = self.env.user.has_group('ems.group_director')
         for leave in self:
             is_approver = leave.employee_id.leave_manager_id == self.env.user
-            leave.is_absence_manager = is_officer or is_approver
+            released = leave._ems_is_released()
+            leave.is_absence_manager = not released and (is_officer or is_approver)
             # The same line _compute_can_approve draws: Direction is the Head only of the Area
             # Managers' own absences.
-            leave.is_absence_head = is_approver or (is_officer and not is_director)
+            leave.is_absence_head = not released and (is_approver or (is_officer and not is_director))
             leave.is_absence_direction = is_direction
 
     @api.depends_context('uid')
@@ -538,6 +539,9 @@ class EmsAbsenceLeave(models.Model):
         Manager's own absence (see _compute_leave_manager). The server-side rights are left
         alone; this is what the screens offer."""
         super()._compute_can_approve()
+        for leave in self:
+            if leave._ems_is_released():
+                leave.can_approve = False
         if self.env.su or not self.env.user.has_group('ems.group_director'):
             return
         for leave in self:
@@ -733,6 +737,11 @@ class EmsAbsenceLeave(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            employees = self.env['hr.employee'].sudo().browse([
+                vals['employee_id'] for vals in vals_list if vals.get('employee_id')])
+            if any(self.env.user in employee.released_user_ids for employee in employees):
+                self._ems_raise_released()
         # The column is readable by everyone now that it shows in every absence list, so the
         # barrier has to be a real one rather than the view hiding the field.
         if not self._ems_can_set_direction_state():
@@ -779,7 +788,19 @@ class EmsAbsenceLeave(models.Model):
                     employee, day, vals.get('request_hour_from'), vals.get('request_hour_to')):
                 vals['ems_full_day'] = True
 
+    def _ems_is_released(self):
+        """Whether the current user no longer manages this request's employee, whose management
+        is transferred to another area (issue #1007). Being an officer is not enough then."""
+        self.ensure_one()
+        return not self.env.su and self.env.user in self.employee_id.sudo().released_user_ids
+
+    def _ems_raise_released(self):
+        raise AccessError(_("The management of this teacher has been transferred to another area: "
+                            "their absences are handled there."))
+
     def write(self, vals):
+        if any(leave._ems_is_released() for leave in self):
+            self._ems_raise_released()
         if 'ems_direction_state' in vals and not self._ems_can_set_direction_state():
             raise AccessError(_("Only Direction can change the Direction check on an absence."))
         if 'ems_document_state' in vals and not self.env.su and not all(

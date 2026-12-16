@@ -112,17 +112,17 @@ class TestEmployeeGoogleGroups(TransactionCase):
         self.assertEqual(self._apply(teacher), self.languages | self.compulsory | self.staff)
         self.assertEqual(teacher.google_ws_group_ids, self.languages | self.compulsory | self.staff)
 
-    def test_departments_taught_for_and_also_managing(self):
+    def test_departments_taught_for_and_area_transferred_to(self):
         one = self._teacher()
         self._teach(one, self.group_business)
         both = self._teacher()
         self._teach(both, self.group_business)
         self._teach(both, self.group_computing)
-        managed = self._teacher(managing_department_ids=[(6, 0, self.dep_computing.ids)])
+        managed = self._teacher(transferred_area_id=self.dep_vet.id)
         own = self.languages | self.compulsory | self.staff | self.vet
         self.assertEqual(self._apply(one), own | self.business)
         self.assertEqual(self._apply(both), own | self.business | self.computing)
-        self.assertEqual(self._apply(managed), own | self.computing)
+        self.assertEqual(self._apply(managed), own | self.vet)
 
     def test_a_reinforcement_group_counts_through_its_main_groups(self):
         reinforcement = self.env['ems.group'].create({
@@ -281,7 +281,7 @@ class TestEmployeeGoogleGroups(TransactionCase):
             self.assertFalse(self._jobs(existing), label)
 
         both = teacher | existing
-        assert_queued(lambda: both.write({'managing_department_ids': [(4, self.dep_business.id)]}), 'also managed by')
+        assert_queued(lambda: both.write({'transferred_area_id': self.dep_vet.id}), 'management transferred')
         assert_queued(lambda: both.write({'department_id': self.dep_compulsory.id}), 'department')
         assert_queued(lambda: self.study_computing.write(
             {'managing_department_id': self.dep_business.id}), 'study department')

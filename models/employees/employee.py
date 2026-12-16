@@ -115,17 +115,17 @@ class ems_employee_base(models.AbstractModel):
     tutorship_ids = fields.One2many(string="Tutorships", comodel_name="ems.group", inverse_name="tutor_id")
     headed_department_ids = fields.One2many(string="Departments Headed", comodel_name="hr.department", inverse_name="manager_id")
     seminar_department_ids = fields.One2many(string="Seminars Led", comodel_name="hr.department", inverse_name="seminar_chief_id")
-    # Issue #622: a teacher who in practice works for another department or area than the one
-    # they belong to (e.g. an ESO/BTX language teacher assigned to the vocational families).
-    # Manual relation for the same reason as 'role_ids' above.
-    managing_department_ids = fields.Many2many(
-        string="Also managed by the departments", comodel_name="hr.department",
-        relation="hr_employee_managing_department_rel", column1="hr_employee_public_id", column2="hr_department_id",
-        help="The chiefs of these departments, and whoever is above them, can also organise this employee's "
-             "guards and absences (covering their classes and guard duties, entering a detected absence), "
-             "besides the Manager above and their own chain of command. For someone who in practice works for "
-             "another department or area than the one they belong to. It does not change who approves their "
-             "absences.")
+    # Issue #1007: a teacher who belongs to a department of one area but is on the staff of another
+    # (e.g. a language teacher of ESO/BTX who only teaches in the vocational families). The area it
+    # names manages them in place of their own one; their Department and Seminar Chief stay.
+    transferred_area_id = fields.Many2one(
+        string="Management transferred to", comodel_name="hr.department", domain="[('is_top_level', '=', True)]",
+        help="For someone who is on the staff of another area than their department's. The manager of that area "
+             "acts as their Head of Studies instead of their own area's one, who no longer manages them: absences, "
+             "check-in corrections, guards and walkouts. Their Department and Seminar Chief stay.")
+    released_user_ids = fields.Many2many(
+        string="Users no longer managing", comodel_name="res.users",
+        compute="_compute_released_user_ids", search="_search_released_user_ids", compute_sudo=True)
     directed_company_ids = fields.One2many(string="Companies Directed", comodel_name="res.company", inverse_name="director_id")
 
     # The presence dot (issue #575) must not depend on who is looking. Its state is a non-stored
@@ -168,6 +168,51 @@ class ems_employee_base(models.AbstractModel):
     # button visibility). 'PDF' export is intentionally NOT gated by this field — every role that
     # can already read a schedule may also export it.
     can_edit_schedule = fields.Boolean(string="Can edit schedule", compute="_compute_can_edit_schedule", compute_sudo=True, store=False)
+
+    def _ems_area(self):
+        """The area (top-level department) that manages this employee: the one their management is
+        transferred to (issue #1007), otherwise the one their department hangs from."""
+        self.ensure_one()
+        employee = self.sudo()
+        return employee.transferred_area_id or employee.department_id._top_level_department()
+
+    @api.model
+    def _ems_area_domain(self, areas):
+        """Domain of the employees `areas` manage, the searchable reading of _ems_area()."""
+        return ['|', ('transferred_area_id', 'in', areas.ids),
+                '&', ('transferred_area_id', '=', False), ('department_id', 'child_of', areas.ids)]
+
+    def _ems_released_user(self):
+        """The user of their own area's manager, who no longer manages an employee transferred to
+        another area (issue #1007). Never whoever is also their Department or Seminar Chief or
+        manages the new area, nor the Director or an administrator, who are above everybody."""
+        self.ensure_one()
+        employee = self.sudo()
+        nobody = self.env['res.users']
+        target = employee.transferred_area_id
+        department = employee.department_id
+        area = department._top_level_department()
+        if not target or target == area:
+            return nobody
+        manager = area.manager_id
+        if manager == target.manager_id or manager == employee.company_id.director_id or (
+                department != area and manager in (department.manager_id | department.seminar_chief_id)):
+            return nobody
+        user = manager.user_id
+        if not user or any(user.has_group(xmlid) for xmlid in ('base.group_system', 'ems.group_academic_admin')):
+            return nobody
+        return user
+
+    def _compute_released_user_ids(self):
+        for employee in self:
+            employee.released_user_ids = employee._ems_released_user()
+
+    def _search_released_user_ids(self, operator, value):
+        user_ids = set(self._ems_user_ids_operand('in' if operator in ('in', 'not in') else '=', value))
+        transferred = self.env['hr.employee'].sudo().with_context(active_test=False).search(
+            [('transferred_area_id', '!=', False)])
+        released = transferred.filtered(lambda employee: employee._ems_released_user().id in user_ids)
+        return [('id', 'not in' if operator in ('not in', '!=') else 'in', released.ids)]
 
     def _ems_substitution_map(self):
         """`{titular id: their active substitutes}` for the whole centre, in one query: there are
@@ -233,7 +278,12 @@ class ems_employee_base(models.AbstractModel):
                     users |= ancestor.user_id
                 seen |= ancestor
                 ancestor = ancestor.parent_id
-            employee.tutor_scope_user_ids = users
+            # Issue #1007: the manager of the area their management is transferred to takes the
+            # place of their own area's one.
+            head = employee.sudo().transferred_area_id.manager_id.user_id
+            if head and head.has_group(TUTOR_SCOPE_CHIEF_GROUP):
+                users |= head
+            employee.tutor_scope_user_ids = users - employee._ems_released_user()
 
     def _search_tutor_scope_user_ids(self, operator, value):
         """The mirror of the compute, for record rules: the employees whose tutees the given users
@@ -247,7 +297,9 @@ class ems_employee_base(models.AbstractModel):
         substituted = own._ems_substituted()
         chiefs = own.filtered(lambda employee: employee.user_id.has_group(TUTOR_SCOPE_CHIEF_GROUP))
         if chiefs:
-            own |= Employee.search([('id', 'child_of', chiefs.ids)])
+            released = Employee.search([('released_user_ids', 'in', user_ids)])
+            own |= Employee.search([('id', 'child_of', chiefs.ids)]) - released
+            own |= Employee.search([('transferred_area_id.manager_id', 'in', chiefs.ids)])
         directed = own.directed_company_ids
         own |= substituted
         domain = [('id', 'in', own.ids)]
@@ -741,7 +793,10 @@ class ems_employee_base(models.AbstractModel):
         # Issue #815: the ASP staff's job position is their department's.
         moving = 'department_id' in vals and 'job_id' not in vals
         inherited = self._ems_with_inherited_job(vals['department_id']) if moving else self.browse()
+        heads = {employee.id: employee._ems_heads() for employee in self} if 'transferred_area_id' in vals else {}
         res = super(ems_employee_base, self).write(vals)
+        if heads:
+            self._ems_hand_over_tasks(heads)
         if sync_groups:
             self._sync_security_groups(previous_groups)
         if moving:
@@ -750,6 +805,35 @@ class ems_employee_base(models.AbstractModel):
             # follow the employee to a department without one.
             inherited.filtered(lambda employee: not employee.sudo().department_id.job_id).write({'job_id': False})
         return res
+
+    def _ems_heads(self):
+        """The users who decide on this employee's absences and attendance."""
+        self.ensure_one()
+        return self.sudo().leave_manager_id | self.sudo()._find_attendance_approvers()
+
+    def _ems_hand_over_tasks(self, previous):
+        """Gives whoever now decides for these employees the open tasks on their records that the
+        previous ones (`{employee id: users}`) had (issue #1007)."""
+        for employee in self.env['hr.employee'].sudo().browse(self.ids):
+            gone = previous[employee.id] - employee._ems_heads()
+            if not gone:
+                continue
+            heirs = {
+                'hr.leave': employee.leave_manager_id,
+                'ems.absence_pending': employee._find_attendance_approvers()[:1],
+                'ems.attendance_correction': employee._find_attendance_approvers()[:1],
+            }
+            for model, heir in heirs.items():
+                records = self.env[model].sudo().search([('employee_id', '=', employee.id)])
+                if heir:
+                    self.env['mail.activity'].sudo().search([
+                        ('res_model', '=', model), ('res_id', 'in', records.ids), ('user_id', 'in', gone.ids),
+                    ]).with_context(mail_activity_quick_update=True).write({'user_id': heir.id})
+                if model == 'hr.leave':
+                    # Those still in progress leave the previous one's conversation.
+                    records = records.filtered(lambda leave: leave.ems_status not in ('approved', 'refused', 'cancel'))
+                    records.message_unsubscribe(partner_ids=gone.partner_id.ids)
+                    records._ems_sync_followers(announce=False)
 
     def _ems_with_inherited_job(self, new_department_id):
         """The ASP staff among these who are leaving a department whose job position they hold."""
@@ -1381,7 +1465,9 @@ class ems_employee(models.AbstractModel):
         group = "ems.group_head_of_studies"
         if self.user_id and self.user_id.has_group(group):
             return self
-        employee = self.parent_id
+        # Issue #1007: with their management transferred, the other area's manager comes first.
+        head = self.sudo().transferred_area_id.manager_id
+        employee = head.with_env(self.env) if head else self.parent_id
         while employee:
             if employee.user_id and employee.user_id.has_group(group):
                 return employee

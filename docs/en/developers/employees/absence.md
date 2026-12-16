@@ -1077,8 +1077,10 @@ to the teachers (`employee_type = 'teacher'`) the user reaches in any of four wa
   `child_of` those same departments: a teacher of any department who teaches a group one of the
   user's departments manages, since its chiefs are the ones who organise that class (see "Who can
   manage" in [guard_duty_board.md](../attendance/guard_duty_board.md)).
-- **Also managed by (issue #622):** `employee_id.managing_department_ids` `child_of` those same
-  departments: a teacher who names one of them on their form as also managing them.
+- **Management transferred (issue #1007):** `employee_id.transferred_area_id` among those same
+  departments. Its mirror, `employee_id.released_user_ids`, takes the teacher away from the manager
+  of their own area whatever the other ways say (see
+  [Management transferred to another area](employee.md#management-transferred-to-another-area)).
 - **Department (issue #569):** `('employee_id.department_id', 'child_of',
   user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids)`,
   the teachers whose own department hangs from a department the user heads or is the seminar they

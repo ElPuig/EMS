@@ -332,6 +332,23 @@ class TestDocsScreenshotsHeadOfStudies(HttpCase, DocsScreenshotMixin):
             max_height=520,
         )
 
+    def test_capture_management_transfer(self):
+        # Issue #1007: the employee form of a teacher managed by another area than their department's.
+        Department = self.env['hr.department']
+        school = Department.create({
+            'name': 'ESO i BTX (proves)', 'is_top_level': True, 'top_level_area': 'academic', 'top_level_role': 'hos'})
+        vet = Department.create({
+            'name': 'FP (proves)', 'is_top_level': True, 'top_level_area': 'academic', 'top_level_role': 'dhos'})
+        languages = Department.create({'name': 'Idiomes (proves)', 'parent_id': school.id})
+        teacher = self.env['hr.employee'].create({
+            'name': '0000 Laia Exemple', 'employee_type': 'teacher', 'department_id': languages.id,
+            'transferred_area_id': vet.id, 'private_email': 'laia.exemple@example.com'})
+        self._capture(
+            '/odoo/action-ems.action_employee_kanban/%d' % teacher.id, '.o_form_sheet',
+            'hos-staff-management-transfer.png', login='doc_shot_hos',
+            wait_for=".o_field_widget[name='transferred_area_id']", max_height=520,
+        )
+
     def test_capture_absence_change_message(self):
         """The dialog a decision opens on a request the Head corrected (issue #615): the
         employee had picked "Health" and it is an ATRI absence."""

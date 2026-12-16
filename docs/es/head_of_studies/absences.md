@@ -36,6 +36,24 @@ El responsable de área también es quien aprueba su propia ausencia: validas tu
 
 ---
 
+### Docentes que gestiona otra área
+
+Algunos docentes pertenecen a un departamento de un área pero son de la plantilla de otra, por ejemplo un profesor de idiomas de ESO / BTX que solo da clase en FP. Abre la ficha del docente (**Comunidad Educativa > Profesores**) y elige esa área en **Gestión traspasada a**, debajo de **Gestor**.
+
+![Ficha del docente con el campo Gestión traspasada a debajo de Gestor](../../assets/head_of_studies/hos-staff-management-transfer.png)
+
+A partir de entonces, el responsable del área elegida:
+
+- aprueba sus ausencias y correcciones de fichaje, y revisa sus ausencias detectadas (las tareas pendientes pasan a él),
+- actúa como JE o JEA del docente en el resto de EMS,
+- organiza sus sustituciones y guardias, y lo cuenta en esa área en los informes de huelga del profesorado.
+
+El JE de su área deja de gestionarlo: puede leer sus solicitudes, pero no decidir sobre ellas, modificarlas ni retirarlas, ni organizarle el horario. El jefe de seminario y el jefe de departamento no cambian.
+
+> **Gestión traspasada a** se introdujo en la versión 18.0.0.57.0. Sustituye al anterior campo **También gestionado por los departamentos**.
+
+---
+
 ## Aprobar o rechazar
 
 Cuando alguien de tu área envía una solicitud recibes un correo con la persona, el tipo de ausencia, las fechas y las horas, para poder organizar su cobertura, y la solicitud queda en tus actividades.
@@ -250,7 +268,7 @@ Esta lista recoge las ausencias de los docentes que todavía no ha solicitado na
 ### Introducir una
 
 1. Haz clic en **Nuevo**.
-2. Elige el **Profesor**. Solo aparecen los docentes de tu área: el jefe de estudios o el jefe de estudios adjunto ve a sus docentes, y Dirección los ve a todos. Los jefes de departamento y de seminario también pueden introducirlas, para los docentes de su propio departamento. Los miembros del equipo directivo (como el secretario) cuentan como docentes del área a la que pertenece su departamento: el secretario, que da clase en un departamento de FP, aparece al jefe de estudios o jefe de estudios adjunto responsable de FP. También aparecen los docentes de otros departamentos que dan clase a un grupo que gestiona el departamento (campo **Gestionado por el departamento** de los estudios del grupo) y los que tienen el departamento en el campo **También gestionado por los departamentos** de su ficha.
+2. Elige el **Profesor**. Solo aparecen los docentes de tu área: el jefe de estudios o el jefe de estudios adjunto ve a sus docentes, y Dirección los ve a todos. Los jefes de departamento y de seminario también pueden introducirlas, para los docentes de su propio departamento. Los miembros del equipo directivo (como el secretario) cuentan como docentes del área a la que pertenece su departamento: el secretario, que da clase en un departamento de FP, aparece al jefe de estudios o jefe de estudios adjunto responsable de FP. También aparecen los docentes de otros departamentos que dan clase a un grupo que gestiona el departamento (campo **Gestionado por el departamento** de los estudios del grupo), y los que tienen la gestión traspasada a tu área (**Gestión traspasada a**).
 3. Indica **Desde** y **Hasta**, con fecha y hora. Por defecto, hoy de 08:00 a 15:00. Una ausencia puede ocupar varios días.
 4. Si quieres, añade **Notas** para ti. El docente puede abrir la entrada, pero nunca ve las notas.
 5. Guarda.

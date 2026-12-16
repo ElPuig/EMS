@@ -31,7 +31,7 @@ Al formulari de cada departament, al camp **Grups de Google**, podeu posar-hi di
 
 ## Què fa l'EMS
 
-- **Comptes nous que crea l'EMS:** entren als grups del seu departament, dels departaments que figuren a «També gestionat pels departaments» i dels departaments on fan classe. Si canvia el departament o l'horari, l'EMS ho actualitza al cap d'uns minuts.
+- **Comptes nous que crea l'EMS:** entren als grups del seu departament, de l'àrea a què se n'ha traspassat la gestió («Gestió traspassada a») i dels departaments on fan classe. Si canvia el departament o l'horari, l'EMS ho actualitza al cap d'uns minuts.
 - **Personal que ja tenia compte:** l'EMS no l'afegeix ni el mou de grup.
 - **Suspensió d'un compte (tot el personal):** se'l treu dels grups donats d'alta a l'EMS. En reactivar-lo, hi torna. Doneu d'alta també els grups que no pengin de cap departament si voleu que es netegin.
 

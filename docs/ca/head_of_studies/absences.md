@@ -36,6 +36,24 @@ El responsable d'àrea també és qui aprova la seva pròpia absència: valides 
 
 ---
 
+### Docents que gestiona una altra àrea
+
+Alguns docents pertanyen a un departament d'una àrea però són de la plantilla d'una altra, per exemple un professor d'idiomes d'ESO / BTX que només fa classe a FP. Obre la fitxa del docent (**Comunitat Educativa > Professors**) i tria aquesta àrea a **Gestió traspassada a**, sota **Gestor**.
+
+![Fitxa del docent amb el camp Gestió traspassada a sota Gestor](../../assets/head_of_studies/hos-staff-management-transfer.png)
+
+A partir d'aleshores, el responsable de l'àrea triada:
+
+- aprova les seves absències i correccions de fitxatge, i revisa les seves absències detectades (les tasques pendents passen a ell),
+- fa de cap d'estudis o cap d'estudis adjunt del docent a la resta de l'EMS,
+- organitza les seves substitucions i guàrdies, i el compta en aquesta àrea als informes de vaga del professorat.
+
+El cap d'estudis de la seva àrea ja no el gestiona: pot llegir les seves sol·licituds, però no decidir-hi, modificar-les ni retirar-les, ni organitzar-li l'horari. El cap de seminari i el cap de departament no canvien.
+
+> **Gestió traspassada a** es va introduir a la versió 18.0.0.57.0. Substitueix l'antic camp **També gestionat pels departaments**.
+
+---
+
 ## Aprovar o rebutjar
 
 Quan algú de la teva àrea envia una sol·licitud reps un correu amb la persona, el tipus d'absència, les dates i les hores, per poder organitzar-ne la cobertura, i la sol·licitud queda a les teves activitats.
@@ -250,7 +268,7 @@ Aquesta llista recull les absències dels docents que encara no ha sol·licitat 
 ### Introduir-ne una
 
 1. Fes clic a **Nou**.
-2. Tria el **Professor/a**. Només surten els docents de la teva àrea: el cap d'estudis o el cap d'estudis adjunt veu els seus docents, i Direcció els veu tots. Els caps de departament i de seminari també en poden introduir, per als docents del seu propi departament. Els membres de l'equip directiu (com el secretari) compten com a docents de l'àrea a què pertany el seu departament: el secretari, que fa classe en un departament d'FP, surt al cap d'estudis o cap d'estudis adjunt responsable d'FP. També hi surten els docents d'altres departaments que fan classe a un grup que gestiona el departament (camp **Gestionat pel departament** dels estudis del grup) i els que tenen el departament al camp **També gestionat pels departaments** de la seva fitxa.
+2. Tria el **Professor/a**. Només surten els docents de la teva àrea: el cap d'estudis o el cap d'estudis adjunt veu els seus docents, i Direcció els veu tots. Els caps de departament i de seminari també en poden introduir, per als docents del seu propi departament. Els membres de l'equip directiu (com el secretari) compten com a docents de l'àrea a què pertany el seu departament: el secretari, que fa classe en un departament d'FP, surt al cap d'estudis o cap d'estudis adjunt responsable d'FP. També hi surten els docents d'altres departaments que fan classe a un grup que gestiona el departament (camp **Gestionat pel departament** dels estudis del grup), i els que tenen la gestió traspassada a la teva àrea (**Gestió traspassada a**).
 3. Indica **De** i **A**, amb data i hora. Per defecte, avui de 08:00 a 15:00. Una absència pot ocupar diversos dies.
 4. Si vols, afegeix-hi **Notes** per a tu. El docent pot obrir l'entrada, però no veu mai les notes.
 5. Desa.

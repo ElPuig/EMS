@@ -1661,7 +1661,8 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'group_id': third_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         scheduled.fill_students()
         start = datetime.combine(today + timedelta(days=25), datetime.min.time()).replace(hour=9)
-        self.env['ems.minute']._ems_book_boards(scheduled, {third_group.id: (start, self.env['ems.space'])})
+        self.env['ems.minute']._ems_book_boards(
+            scheduled, {third_group.id: (start, self.env['ems.space'], start + timedelta(hours=1))})
         reschedule_action = Action.create({
             'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
             'view_mode': 'form', 'target': 'new',

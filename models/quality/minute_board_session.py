@@ -121,9 +121,7 @@ class EmsMinute(models.Model):
                                   lines="\n".join(lines)))
             if problems:
                 raise UserError("\n\n".join(problems))
-        # With a room, a longer meeting could clash with the next reservation: the planned
-        # duration stays.
-        if self.start_datetime and not self.space_id:
+        if self.start_datetime:
             hours = (fields.Datetime.now() - self.start_datetime).total_seconds() / 3600
             self.duration = max(round(hours * 60), 1) / 60
         sessions.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).write({"state": "ready"})
@@ -140,6 +138,17 @@ class EmsMinute(models.Model):
             "views": [(self.env.ref("ems.view_minute_board_group_form").id, "form")],
             "target": "current",
         }
+
+    # --- the room ----------------------------------------------------------------------------------
+
+    def _ems_sync_space_reservation(self):
+        """A board's reservation is its plan (date, hours and room): the room is held for the team to
+        evaluate, so starting it, finishing it or holding the boards in another order never touches
+        it nor fails on it (issue #1015). It follows the minute only while the board is not started."""
+        if server_flag(self.env, "ems_board_flow"):
+            return
+        super(EmsMinute, self.filtered(
+            lambda minute: not minute.grade_round or minute.state == "draft"))._ems_sync_space_reservation()
 
     # --- following the evaluation -----------------------------------------------------------------
 
@@ -233,6 +242,10 @@ class EmsMinute(models.Model):
         if ({"start_datetime", "space_id"} & set(vals) and not self.env.su and not server_flag(self.env, "ems_board_flow")
                 and any(self.mapped("board_flow_locked"))):
             raise UserError(_("The date and the room of an evaluation board are changed from \"Modify evaluation\"."))
+        # Its length too while not started: the room's reservation follows it (issue #1015).
+        if ("duration" in vals and not self.env.su and not server_flag(self.env, "ems_board_flow")
+                and any(minute.board_flow_locked and minute.state == "draft" for minute in self)):
+            raise UserError(_("The end of an evaluation board not started yet is changed from \"Modify evaluation\"."))
         return super().write(vals)
 
     def unlink(self):

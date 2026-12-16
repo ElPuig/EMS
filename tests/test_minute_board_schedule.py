@@ -83,6 +83,49 @@ class TestMinuteBoardSchedule(TransactionCase):
         with self.assertRaisesRegex(ValidationError, self.group.name):
             self._create(space_id=self.room.id)
 
+    # --- issue #1015: start and end of each board, and the user's own reservations -----------------
+
+    def test_the_end_sets_how_long_the_room_is_reserved(self):
+        minute = self._create(space_id=self.room.id, end_datetime=self.when + timedelta(minutes=30))
+        self.assertEqual((minute.duration, minute.space_reservation_ids.duration), (0.5, 0.5))
+        called = self.when - timedelta(days=60)
+        minute.call_sent_datetime = called
+        wizard = self._modify()
+        self.assertEqual(wizard.meeting_ids.end_datetime, self.when + timedelta(minutes=30))
+        # A later start keeps the length.
+        wizard.meeting_ids.start_datetime = self.when + timedelta(days=1)
+        self.assertEqual(wizard.meeting_ids.end_datetime, self.when + timedelta(days=1, minutes=30))
+        # Only the end: saved, and the team is not called again.
+        wizard = self._modify()
+        wizard.meeting_ids.end_datetime = self.when + timedelta(minutes=90)
+        self._apply(wizard)
+        self.assertEqual((minute.duration, minute.space_reservation_ids.duration), (1.5, 1.5))
+        self.assertEqual(minute.call_sent_datetime, called)
+
+    def test_the_board_ends_after_it_starts(self):
+        with self.assertRaisesRegex(ValidationError, 'after its start'):
+            self._create(end_datetime=self.when - timedelta(minutes=30))
+
+    def test_the_board_takes_over_the_own_reservation_of_the_room(self):
+        own = self.env['ems.space_reservation'].with_user(self.head_of_studies).create(
+            {'space_id': self.room.id, 'start_datetime': self.when, 'duration': 1, 'reason': 'Evaluation'})
+        minute = self._create(space_id=self.room.id, end_datetime=self.when + timedelta(minutes=30))
+        self.assertEqual(minute.space_reservation_ids.start_datetime, self.when)
+        # The rest stays reserved, for the board that follows.
+        self.assertEqual((own.start_datetime, own.duration), (self.when + timedelta(minutes=30), 0.5))
+
+    def test_whoever_reschedules_the_board_uses_their_own_reservation_too(self):
+        minute = self._create()
+        deputy = create_role_user(self, 'head_of_studies', 'board_deputy', name='Board Deputy')
+        own = self.env['ems.space_reservation'].with_user(deputy).create(
+            {'space_id': self.room.id, 'start_datetime': self.when, 'duration': 1})
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(deputy).create(
+            {'mode': 'group', 'group_ids': [Command.set(self.group.ids)]})
+        wizard.meeting_ids.space_id = self.room
+        self._apply(wizard)
+        self.assertEqual(minute.space_id, self.room)
+        self.assertFalse(own.exists())
+
     def test_reaching_the_board_fills_the_scheduled_minute_once(self):
         minute = self._create()
         newcomer = create_role_employee(self, create_role_user(self, 'teacher', 'board_newcomer', name='Board Newcomer'))
@@ -122,6 +165,16 @@ class TestMinuteBoardSchedule(TransactionCase):
         by_admin = minute.with_user(self.env.ref('base.user_admin'))
         by_admin.write({'start_datetime': self.when, 'space_id': self.other_room.id})
         self.assertEqual((minute.start_datetime, minute.space_id), (self.when, self.other_room))
+
+    def test_the_length_of_a_board_not_started_is_part_of_its_planning(self):
+        minute = self._create(space_id=self.room.id)
+        with self.assertRaisesRegex(UserError, 'Modify evaluation'):
+            minute.with_user(self.tutor_user).write({'duration': 3})
+        self._to_board()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        # Held: the minute records what really happened, the reservation stays.
+        minute.with_user(self.tutor_user).write({'duration': 3})
+        self.assertEqual((minute.duration, minute.space_reservation_ids.duration), (3, 1))
 
     def test_a_dated_group_is_not_asked_again_at_the_board(self):
         self._create()

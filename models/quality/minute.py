@@ -379,11 +379,14 @@ class EmsMinute(models.Model):
                 continue
             start, end = minute._ems_room_span()
             # Who the meeting's reservation is made for: its creator, or whoever is creating it.
-            owner = minute._origin.create_uid or self.env.user
+            owners = minute._origin.create_uid or self.env.user
+            # An evaluation board is also dated by the Head of Studies, over their own reservation.
+            if minute.grade_round:
+                owners |= self.env.user
             holders = {holder['reservation_id']: holder for holder in minute.space_id._get_space_busy(
                 start, end, exclude_reservations=minute._origin.space_reservation_ids) if holder['reservation_id']}
             own = Reservation.browse(holders).sudo().filtered(
-                lambda reservation: reservation.user_id == owner and not reservation.minute_id)
+                lambda reservation: reservation.user_id in owners and not reservation.minute_id)
             if not own:
                 continue
             minute.absorbable_reservation_ids = own.sudo(False)

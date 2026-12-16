@@ -25,6 +25,8 @@
                             <!-- Issue #989: a reinforcement group has no board. -->
                             <field name="is_reinforcement" column_invisible="1"/>
                             <field name="start_datetime" required="action != 'skip' and not is_reinforcement" readonly="action == 'skip' or is_reinforcement"/>
+                            <field name="end_datetime" required="action != 'skip' and not is_reinforcement" readonly="action == 'skip' or is_reinforcement"/>
+                            <field name="duration" column_invisible="1"/>
                             <field name="space_id" options="{'no_create': True}" readonly="action == 'skip' or is_reinforcement"/>
                         </list>
                     </field>
@@ -83,6 +85,8 @@
                             <list editable="bottom" create="0" delete="0">
                                 <field name="group_id" readonly="1" force_save="1"/>
                                 <field name="start_datetime" required="parent.target_state == 'board'"/>
+                                <field name="end_datetime" required="start_datetime"/>
+                                <field name="duration" column_invisible="1"/>
                                 <field name="space_id" options="{'no_create': True}"/>
                             </list>
                         </field>

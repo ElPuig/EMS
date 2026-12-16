@@ -3609,9 +3609,6 @@ msgstr "Data"
 #: model:ir.model.fields,field_description:ems.field_ems_strike__date model_terms:ir.ui.view,arch_db:ems.report_authorization_certificate
 #: model:ir.model.fields,field_description:ems.field_ems_minute__start_datetime
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
-#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__start_datetime
-#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__start_datetime
-#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__start_datetime
 msgid "Date and time"
 msgstr "Data i hora"
 
@@ -20742,11 +20739,17 @@ msgstr "o escriviu-ne el codi i premeu Intro"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__duration
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__duration
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__duration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__duration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__duration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__duration
 msgid "Duration"
 msgstr "Durada"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__date_end
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__end_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__end_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__end_datetime
 msgid "Ends"
 msgstr "Acaba"
 
@@ -20762,6 +20765,9 @@ msgstr "Indiqueu el final o la durada, com us sigui més fàcil: cadascuna segue
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__start_datetime
 msgid "Starts"
 msgstr "Comença"
 
@@ -63318,3 +63324,15 @@ msgstr "Noms del professorat"
 #: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 msgid "Show under each subject the teachers who graded it"
 msgstr "Mostra sota cada assignatura el professorat que l'ha avaluada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "%(group)s: the end of the board must be after its start."
+msgstr "%(group)s: el final de la junta ha de ser posterior a l'inici."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "The end of an evaluation board not started yet is changed from \"Modify evaluation\"."
+msgstr "El final d'una junta d'avaluació no iniciada es canvia des de \"Modificar avaluació\"."

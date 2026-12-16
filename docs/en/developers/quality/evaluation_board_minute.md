@@ -56,10 +56,22 @@ its writer and the teachers who joined the team since are convened, without taki
 (`_ems_board_follow_group`). A minute not scheduled beforehand (an imported evaluation, one created
 before this) is created and filled at the board.
 
-**Dating** (`ems.minute._ems_book_boards(sessions, {group: (start, room)})`, used by both wizards):
-writes the date and room on the draft minute, creating it if missing, and queues one call job per
-board that changed or was never called; the second call says it replaces the first. A taken room
-raises, naming the group. A group with no session in the round (a second sitting nobody sits) has no
+**Dating** (`ems.minute._ems_book_boards(sessions, {group: (start, room, end)})`, used by both wizards):
+writes the date, duration and room on the draft minute, creating it if missing, and queues one call
+job per board whose date or room changed or that was never called (a new end alone does not call
+again); the second call says it replaces the first. The wizard lines (`ems.grade_board_line_mixin`)
+keep a hidden `duration`, so that moving the start keeps the board's length. The user's own
+reservation of the room overlapping the board is taken over (`absorb_own_reservation`; for a board,
+the minute creator's or the acting user's), what is left of it stays theirs. A room taken by anyone
+else raises, naming the group.
+
+**The reservation is the plan** (issue #1015): `ems.minute._ems_sync_space_reservation` leaves it
+alone from the step that starts the session on, so starting early or late, running long, holding two
+boards of a room in the other order or a lesson of the weekly schedule never stop a board. The minute
+records the real start and duration, the reservation the planned ones; past the planned end the room
+shows as free even if the board goes on. The length of a board not started is part of that plan: read
+only in the form and refused by `write()`, like its date and room, for everybody but the
+administrator. Once held it can be corrected in the minute. A group with no session in the round (a second sitting nobody sits) has no
 board.
 
 **Deleting the evaluation** (`_ems_board_cancel`): those already called are emailed that the meeting
@@ -305,8 +317,7 @@ them. Only the students the view lists count (those with a subject in the evalua
 
 **Finishing** requires every session of the evaluation in the board, every student seen and no missing
 analysis (the Head or Deputy Head of Studies of the tutor's chain and the administrator may force the
-last two, `_ems_board_user_may_force`). It stores the real duration (not
-with a room, whose reservation would grow) and writes the sessions with sudo, after those checks:
+last two, `_ems_board_user_may_force`). It stores the real duration (the room's reservation does not follow) and writes the sessions with sudo, after those checks:
 `ems.grade_subject.write()` lets a sudo write change the managed fields.
 
 **With the tutor away** (issue #957), whoever acts as tutor (`tutor_scope_user_ids`: the Department or

@@ -25,6 +25,10 @@ class EmsDatetimeUtils(models.AbstractModel):
         # while only some can read the company's own partner.
         return self.env.company.sudo().partner_id.tz or 'UTC'
 
+    def hours_between(self, start, end):
+        """The length in hours of the span between two datetimes."""
+        return (end - start).total_seconds() / 3600
+
     def current_tz(self):
         return ZoneInfo(self.company_tz_name())
 

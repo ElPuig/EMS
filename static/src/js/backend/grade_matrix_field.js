@@ -13,7 +13,7 @@ import {
 import { applyGradeChanges } from "./grade_apply";
 import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
 import { editKeyMove } from "./grade_matrix_edit";
-import { studentAvatarUrl, studentFormUrl } from "./student_link";
+import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_link";
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
 // learning outcome, plus the external grade and the subject-level columns (internal / computed / final /
@@ -387,6 +387,10 @@ export class GradeMatrixField extends Component {
 
     studentUrl(studentId) {
         return studentFormUrl(studentId);
+    }
+
+    openStudent(ev, studentId) {
+        openStudentForm(ev, studentId);
     }
 
     formatPonderation(ponderation) {

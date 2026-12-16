@@ -444,6 +444,9 @@ registry.category("web_tour.tours").add("ems_grade_matrix_student_link", {
             trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_c_last .o_grade_student_link:contains('Alpha')",
             content: "The surname links to the form too",
         },
-        ...studentLinkSteps(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_c_first .o_grade_student_link:has(.o_grade_matrix_avatar)", "Alpha"),
+        ...studentLinkSteps(
+            ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_c_first .o_grade_student_link", ".o_grade_matrix_avatar",
+            ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_c_last:contains('Alpha')", "Alpha",
+        ),
     ],
 });

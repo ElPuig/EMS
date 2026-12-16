@@ -159,16 +159,30 @@ export function typedWhileSavingSteps(firstCell, secondCell) {
     ];
 }
 
-// Issue #1012: a student's photo and name in a grade matrix link to their form, in a new tab. A tour
-// can't follow a new tab, so it checks the link opens one and then loads its address in this same
-// one: the form must open, as the role running the tour, on the student named.
-export function studentLinkSteps(link, name) {
+// Issue #1012: a student's photo and name in a grade matrix open their form in a new tab. A tour can't
+// follow a new tab, so it clicks the photo with the browser's "open" caught, checks it asked for a new
+// tab while this one stays on the evaluation, and then loads that address here: the form must open,
+// as the role running the tour, on the student named.
+export function studentLinkSteps(link, photo, stays, name) {
+    const opened = [];
     return [
         {
-            trigger: `${link}[target='_blank'][href*='/odoo/action-ems.action_student_kanban/']`,
-            content: "The student's photo and name open their form in a new tab",
+            trigger: `${link}[target='_blank'][href*='/odoo/action-ems.action_student_kanban/'] ${photo}`,
+            content: "Click the student's photo",
+            run(helpers) {
+                odoo.loader.modules.get("@web/core/browser/browser").browser.open = (...args) => opened.push(args);
+                return helpers.click();
+            },
+        },
+        {
+            trigger: stays,
+            content: "The evaluation stays in this tab, and the form was asked for in a new one",
             run() {
-                window.location.href = this.anchor.getAttribute("href");
+                const [url, target] = opened[0] || [];
+                if (target !== "_blank" || !url?.includes("/odoo/action-ems.action_student_kanban/")) {
+                    throw new Error(`The student's form did not open in a new tab: ${JSON.stringify(opened)}`);
+                }
+                window.location.href = url;
             },
         },
         {

@@ -375,6 +375,6 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_student_link", {
     steps: () => [
         openEvaluation(),
         { trigger: ".o_grade_tutor_name:contains('Alpha')", content: "The first student is shown" },
-        ...studentLinkSteps(".o_grade_tutor_student:has(.o_grade_tutor_avatar)", "Alpha"),
+        ...studentLinkSteps(".o_grade_tutor_student", ".o_grade_tutor_avatar", ".o_grade_tutor_name:contains('Alpha')", "Alpha"),
     ],
 });

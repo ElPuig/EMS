@@ -142,7 +142,7 @@ class TestMinuteBoardSession(TransactionCase):
         """A reinforcement group of two main groups with a student each, everything in the board.
         Returns its session and the second main group's."""
         other = self.env['ems.group'].create({
-            'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})
+            'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id, 'tutor_id': self.tutor.id})
         student = self.env['res.partner'].create({
             'name': 'Second Student', 'contact_type': 'student', 'student_id': next_student_id(), 'main_group_id': other.id})
         reinforcement = self.env['ems.group'].create({
@@ -162,8 +162,9 @@ class TestMinuteBoardSession(TransactionCase):
 
     def _hold(self, session):
         minute = session._ems_board_minutes()
-        minute.with_user(self.env.ref('base.user_admin')).action_board_start_session()
-        minute.with_user(self.env.ref('base.user_admin')).action_board_finish_session(force=True)
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
+        minute.with_user(self.tutor_user).action_board_finish_session()
 
     def test_the_reinforcement_is_ready_once_all_its_students_boards_are(self):
         reinforcement, second = self._reinforced()

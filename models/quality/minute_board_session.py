@@ -309,11 +309,11 @@ class EmsGradeSubject(models.Model):
         Only on crossing that step, so that "Modify evaluation", which moves both groups together,
         is never undone."""
         ready = STATE_ORDER.index("ready")
-        forward = STATE_ORDER.index(new_state) == ready
-        backward = STATE_ORDER.index(new_state) < ready
+        new = STATE_ORDER.index(new_state)
+        forward = new == ready
         crossed = self.filtered(lambda session: session.group_id.group_type != "reinforcement" and (
             (forward and STATE_ORDER.index(before[session.id]) < ready)
-            or (backward and STATE_ORDER.index(before[session.id]) >= ready)))
+            or (new < ready <= STATE_ORDER.index(before[session.id]))))
         if not crossed:
             return
         linked = self.env["ems.grade_subject_line"].sudo().search([

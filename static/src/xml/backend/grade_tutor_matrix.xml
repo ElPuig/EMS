@@ -62,6 +62,11 @@
                             <tr>
                                 <th class="o_grade_matrix_col o_grade_tutor_subject_h">
                                     Subject
+                                    <label class="o_grade_tutor_teachers_toggle" title="Show under each subject the teachers who graded it">
+                                        <input type="checkbox" class="form-check-input" t-att-checked="state.showTeachers"
+                                               t-on-change="(ev) => this.toggleTeachers(ev)"/>
+                                        Teaching staff
+                                    </label>
                                     <span class="o_grade_matrix_resizer" t-on-mousedown="(ev) => this.onResizeStart(ev)"/>
                                 </th>
                                 <t t-foreach="columns" t-as="col" t-key="col.id">
@@ -80,6 +85,7 @@
                                 <td class="o_grade_tutor_subject" t-att-title="subjectTitle(row)">
                                     <i t-if="row.readOnly and !readOnly" class="fa fa-lock text-muted me-1"/>
                                     <span class="o_grade_tutor_subject_txt" t-esc="row.subjectName"/>
+                                    <span t-if="state.showTeachers and row.teachers" class="o_grade_tutor_teachers" t-esc="row.teachers"/>
                                     <Dropdown t-if="row.provisional">
                                         <button type="button" class="btn btn-sm o_grade_tutor_provisional"
                                                 t-att-class="{ o_grade_tutor_provisional_on: hasTicks(row) }"

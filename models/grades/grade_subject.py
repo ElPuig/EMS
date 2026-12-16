@@ -61,9 +61,11 @@ class EmsGradeSubject(models.Model):
     # Issue #917: every teacher of the subject in the group shares the session. Not stored: it
     # follows ems.teaching and the substitutions as they change.
     teaching_teacher_ids = fields.Many2many(string="Teachers", comodel_name="hr.employee",
-                                            compute="_compute_teaching_teachers", search="_search_teaching_teacher_ids", compute_sudo=True)
+                                            compute="_compute_teaching_teacher_ids", search="_search_teaching_teacher_ids", compute_sudo=True)
     teaching_user_ids = fields.Many2many(string="Users teaching the session", comodel_name="res.users",
-                                         compute="_compute_teaching_teachers", search="_search_teaching_user_ids", compute_sudo=True)
+                                         compute="_compute_teaching_user_ids", search="_search_teaching_user_ids", compute_sudo=True)
+    # Issue #1014: their names, for screens shown to users who cannot read employees (the tutors' view).
+    teacher_names = fields.Char(string="Teachers' names", compute="_compute_teacher_names", compute_sudo=True)
 
     planning_id = fields.Many2one(string="Planning", comodel_name="ems.planning", compute="_compute_planning_id", store=True)
     has_planning = fields.Boolean(string="Has planning", compute="_compute_has_planning", store=True)
@@ -75,17 +77,27 @@ class EmsGradeSubject(models.Model):
     grade_subject_line_ids = fields.One2many(string="Subject grades", comodel_name="ems.grade_subject_line", inverse_name="grade_subject_id")
 
     @api.depends("group_id", "subject_id", "teacher_id")
-    def _compute_teaching_teachers(self):
-        """The session's own teacher plus whoever teaches its subject to its group; the users are
-        theirs and their substitutes'. One search for every session."""
+    def _compute_teaching_teacher_ids(self):
+        """The session's own teacher plus whoever teaches its subject to its group. One search for
+        every session."""
         by_pair = defaultdict(lambda: self.env["hr.employee"])
         for teaching in self.env["ems.teaching"].sudo().search([
                 ("group_id", "in", self.group_id.ids), ("subject_id", "in", self.subject_id.ids)]):
             by_pair[(teaching.group_id.id, teaching.subject_id.id)] |= teaching.teacher_id
         for session in self:
-            teachers = session.teacher_id | by_pair[(session.group_id.id, session.subject_id.id)]
-            session.teaching_teacher_ids = teachers
-            session.teaching_user_ids = teachers.acting_user_ids
+            session.teaching_teacher_ids = session.teacher_id | by_pair[(session.group_id.id, session.subject_id.id)]
+
+    # Apart from the teachers: their users (substitutes included) are found employee by employee, a
+    # cost the teachers' names do not need (issue #1014).
+    @api.depends("teaching_teacher_ids")
+    def _compute_teaching_user_ids(self):
+        for session in self:
+            session.teaching_user_ids = session.teaching_teacher_ids.acting_user_ids
+
+    @api.depends("teaching_teacher_ids.name")
+    def _compute_teacher_names(self):
+        for session in self:
+            session.teacher_names = ", ".join(session.teaching_teacher_ids.sorted("name").mapped("name"))
 
     def _search_teaching_teacher_ids(self, operator, value):
         return self._ems_domain_of_teachers([("name" if isinstance(value, str) else "id", operator, value)])

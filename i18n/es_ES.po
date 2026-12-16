@@ -59257,6 +59257,8 @@ msgid "Applies to"
 msgstr "Destinatario"
 
 #. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 #: model:ir.model.fields.selection,name:ems.selection__resource_calendar__schedule_audience__teachers
 msgid "Teaching staff"
 msgstr "Profesorado"
@@ -63335,3 +63337,15 @@ msgid ""
 msgstr ""
 "Tu cuenta corporativa @{{ object.env.company.google_ws_domain }} se "
 "desactivará más adelante"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject__teacher_names
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__teacher_names
+msgid "Teachers' names"
+msgstr "Nombres del profesorado"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Show under each subject the teachers who graded it"
+msgstr "Muestra bajo cada asignatura el profesorado que la ha evaluado"

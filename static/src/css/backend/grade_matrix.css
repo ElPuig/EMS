@@ -702,6 +702,32 @@
     text-align: left;
 }
 
+/* Who graded the subject (issue #1014): under its name, very small and grey. */
+.o_grade_tutor_teachers {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+    font-weight: normal;
+    line-height: 1.1;
+    color: #8a8f94;
+}
+
+.o_grade_tutor_teachers_toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin: 0 0 0 10px;
+    font-size: 11px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.o_grade_tutor_teachers_toggle .form-check-input {
+    margin: 0;
+}
+
 /* Disabled RA cell (a subject that does not have this positional outcome). */
 .o_grade_matrix td.o_grade_cell_disabled {
     cursor: default;

@@ -140,6 +140,65 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_minute_breadcrum
     ],
 });
 
+// Issue #1014: the teachers who graded each subject, under its name, hidden from a checkbox that the
+// browser remembers.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_teachers", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        {
+            trigger: ".o_list_view",
+            content: "Start with the teachers shown, whatever an earlier run left",
+            run() {
+                window.localStorage.removeItem("ems.grade_tutor_matrix.hide_teachers");
+            },
+        },
+        openEvaluation("TGTM1A"),
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_teachers:contains('Test Teacher (Grade Tutor Matrix Tour)')",
+            content: "The subject's teacher is under its name",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr.o_grade_tutor_row_closed .o_grade_tutor_teachers:contains('Other Group Teacher (Grade Tutor Matrix Tour)')",
+            content: "And the teacher of the module taken with another group",
+        },
+        {
+            trigger: ".o_grade_tutor_teachers_toggle input:checked",
+            content: "Hide the teachers",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_subject:not(:has(.o_grade_tutor_teachers))",
+            content: "The teachers are gone",
+        },
+        {
+            trigger: ".o_grade_evaluation",
+            content: "Reload the screen",
+            run() {
+                window.location.reload();
+            },
+            expectUnloadPage: true,
+        },
+        {
+            trigger: ".o_grade_tutor_teachers_toggle input:not(:checked)",
+            content: "The choice is remembered",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_subject:not(:has(.o_grade_tutor_teachers))",
+            content: "Still without the teachers",
+        },
+        {
+            trigger: ".o_grade_tutor_teachers_toggle input",
+            content: "Show them again",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_teachers:contains('Test Teacher (Grade Tutor Matrix Tour)')",
+            content: "The teachers are back",
+        },
+    ],
+});
+
 // Issue #958: the screen has its own address (what a reload asks for), and comes back to the student.
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_reload", {
     test: true,

@@ -286,6 +286,23 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         self.assertEqual(pending['upcoming'], [])
 
     # Only for the team: recent activity
+    def test_recent_activity_leaves_out_the_path_sync(self):
+        """A step's task closed by the call's path (the hourly sync, as OdooBot: the step changed
+        or ended) is not work somebody finished; one marked done by a person is."""
+        activity_type = self.env.ref('ems.mail_activity_erasmus_call_step')
+        self.call.date_close = fields.Datetime.now() - timedelta(minutes=5)
+        self.env['ems.erasmus.call']._cron_call_path()
+        synced = self.call.activity_ids.filtered(lambda task: task.activity_type_id == activity_type)
+        self.assertTrue(synced, "Closed: admitting the applications is the team's to take.")
+        self.call.name = 'Renamed call'  # the step's task name changes: the sync closes the old ones
+        self.env['ems.erasmus.call']._cron_call_path()
+        self.assertFalse(synced.exists())
+        mine = self._task(self.call, self.erasmus_user, summary='Check the bases')
+        mine.with_user(self.erasmus_user).action_feedback()
+        done = [item['body'] for item in self._pending(self.erasmus_user)['recent']
+                if item['res_id'] == self.call.id and item['body'].startswith('Done: ')]
+        self.assertEqual(done, ['Done: Check the bases'])
+
     def test_recent_activity_reads_as_a_line(self):
         """What was done, on which record, who and when: a team's task marked done is one line
         "Done: <step>", without the raw history text."""

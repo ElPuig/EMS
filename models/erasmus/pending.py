@@ -235,10 +235,14 @@ class EmsErasmusPending(models.AbstractModel):
     def _ems_recent(self, erasmus):
         """The latest messages of the Erasmus+ records the user reads, newest first, one readable
         line each: what was done, on which record, who and when. A team's task marked done for
-        every member is one line."""
+        every member is one line. A task closed by OdooBot is left out: it is the call's path
+        syncing its tasks (call._cron_call_path, a step that changed or ended), not work somebody
+        finished."""
         lines, seen = [], set()
+        odoobot = self.env.ref('base.partner_root')
         for message in self.env['mail.message'].search(
-                [('model', 'in', erasmus), ('message_type', 'in', ('comment', 'notification')), ('body', '!=', False)],
+                [('model', 'in', erasmus), ('message_type', 'in', ('comment', 'notification')), ('body', '!=', False),
+                 '|', ('mail_activity_type_id', '=', False), ('author_id', '!=', odoobot.id)],
                 order='id desc', limit=RECENT_LIMIT * 3):
             what = self._ems_recent_text(message)
             date = fields.Datetime.to_string(message.date)

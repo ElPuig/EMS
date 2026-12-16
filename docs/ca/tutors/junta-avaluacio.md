@@ -142,7 +142,7 @@ Quan el grup té l'acta de la junta, la barra de dalt té els passos de la sessi
 
 1. **Inicia la sessió**: la junta comença en aquell moment i l'acta s'obre per escriure-hi. **Fins que no la inicies, la junta és de només lectura**: no es poden posar notes, comentaris, dades de l'alumnat ni del grup, ni l'anàlisi de l'avaluació. La convocatòria (data, lloc i persones convidades) sí que es pot preparar.
 2. **Per estudiant**: alumne per alumne. Cada alumne que es mostra amb la sessió iniciada queda **vist** (compta a **Alumnes vistos**).
-3. **Tot el grup**: la part de l'acta que és del grup (assistència, acords, dificultats, dades estadístiques, anàlisis i annexos), a la mateixa pantalla. Els canvis es desen en canviar de vista.
+3. **Tot el grup**: la part de l'acta que és del grup (assistència, acords, dificultats, dades estadístiques, anàlisis i annexos), a la mateixa pantalla. Es desa sol, com la resta: quan deixes d'escriure un moment i en canviar de vista o en sortir.
 4. **Finalitza la sessió**: l'avaluació passa a **A punt per publicar** i l'esborrany de l'acta s'envia a tothom qui estava convocat. A partir d'aquí ja no pots canviar notes ni el comentari per a les famílies.
 
 ![El mode «Tot el grup»](../../assets/tutors/JuntaAvaluacio-tutors-06.png)

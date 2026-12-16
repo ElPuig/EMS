@@ -297,7 +297,11 @@ stateDiagram-v2
 
 "Whole group" is `view_minute_board_group_form`, a primary view inheriting the minute's form without
 the actions, the students, the signatures and the chatter. Reloading the browser there opens the
-minute's ordinary form.
+minute's ordinary form. It saves on
+its own like the minute's page (issue #1022): `ems_board_group_form` extends the minute's form
+controller, so the same pauses and the same care for the cursor apply (see
+[quality_overview.md](quality_overview.md)), and it tells the screen how the save goes through the
+`leaveGuard` they share, which draws it in the bar.
 
 **Students seen:** while the session is held, the student shown in the tutors' view is marked
 (`ems.minute.board.student.reviewed`, `ems_mark_seen`, whoever writes the minute) and the header counts

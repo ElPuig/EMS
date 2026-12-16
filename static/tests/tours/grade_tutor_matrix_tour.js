@@ -302,7 +302,18 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", 
             content: "Write a test",
             run: "edit Written by the tour",
         },
-        { trigger: ".o_ems_board_mode_student", content: "Back to the students: the form is saved", run: "click" },
+        // Issue #1022: saved on its own, without leaving the view or the field.
+        { trigger: ".o_grade_autosave[data-state='saved']", content: "Saved while staying on the group" },
+        {
+            trigger: ".o_form_view div[name='block_board_difficulties'] .o_field_widget[name='tests'] textarea",
+            content: "Still writing where one was",
+            run() {
+                if (document.activeElement !== this.anchor) {
+                    throw new Error("The automatic save took the cursor out of the field.");
+                }
+            },
+        },
+        { trigger: ".o_ems_board_mode_student", content: "Back to the students", run: "click" },
         { trigger: ".o_grade_tutor_name:contains('Beta')", content: "The same student" },
         { trigger: ".o_ems_board_finish", content: "Finish the session", run: "click" },
         { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },

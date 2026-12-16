@@ -142,7 +142,7 @@ Cuando el grupo tiene el acta de la junta, la barra de arriba tiene los pasos de
 
 1. **Iniciar la sesión**: la junta empieza en ese momento y el acta se abre para escribir. **Hasta que no la inicias, la junta es de solo lectura**: no se pueden poner notas, comentarios, datos del alumnado ni del grupo, ni el análisis de la evaluación. La convocatoria (fecha, lugar y personas invitadas) sí se puede preparar.
 2. **Por estudiante**: alumno por alumno. Cada alumno que se muestra con la sesión iniciada queda **visto** (cuenta en **Alumnos vistos**).
-3. **Todo el grupo**: la parte del acta que es del grupo (asistencia, acuerdos, dificultades, datos estadísticos, análisis y anexos), en la misma pantalla. Los cambios se guardan al cambiar de vista.
+3. **Todo el grupo**: la parte del acta que es del grupo (asistencia, acuerdos, dificultades, datos estadísticos, análisis y anexos), en la misma pantalla. Se guarda solo, como el resto: cuando dejas de escribir un momento y al cambiar de vista o al salir.
 4. **Finalizar la sesión**: la evaluación pasa a **Lista para publicar** y el borrador del acta se envía a todos los convocados. A partir de aquí ya no puedes cambiar notas ni el comentario para las familias.
 
 ![El modo «Todo el grupo»](../../assets/tutors/JuntaAvaluacio-tutors-06.png)

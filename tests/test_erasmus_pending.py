@@ -7,7 +7,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged
 from odoo.tools.sql import table_exists
 
-from .common import create_role_user, shift_ems_clock
+from .common import create_role_user, next_student_id, shift_ems_clock
 from .test_erasmus import PDF
 from .test_erasmus_mobility import ErasmusMobilityCase
 from .test_erasmus_scoring import ErasmusScoringCase
@@ -156,6 +156,16 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         self.assertEqual(pending['todo'], [])
         self.assertEqual(pending['waiting'], [])
 
+    def test_only_tasks_on_records_the_user_reads(self):
+        """Odoo lets one see one's own task whatever the record's rules, but "Continua" opens the
+        record: a teacher's task on a students' call they cannot read is not shown."""
+        unreadable = self._task(self.call, self.teacher_user, summary='On a call I cannot read')
+        with self.assertRaises(AccessError):
+            self.call.with_user(self.teacher_user).check_access('read')
+        pending = self._pending(self.teacher_user)
+        self.assertNotIn(unreadable.id, self._ids([pending['now'] or {'activity_id': False}] + pending['todo']
+                                                 + pending['waiting'] + pending['upcoming']))
+
     def test_more_than_five_come_whole(self):
         """The screen shows five and "Mostra'n més": the server sends the whole queue."""
         tasks = [self._task(self.call, self.erasmus_user, days=day, summary=f'Task {day}') for day in range(8)]
@@ -271,9 +281,12 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         application = self._admitted()
         application.interview_date = self.call._ems_now() + timedelta(days=3)
         self.env['ems.erasmus.interview'].create({'application_id': application.id, 'evaluator_id': self.evaluator_1.id})
-        self._task(self.call, self.evaluator_1, summary='Something else')
+        # Another interview, started: something to do now.
+        other = self._admitted(self.student.copy({'name': 'Second Erasmus Student', 'student_id': next_student_id()}))
+        other.interview_date = self.call._ems_now() - timedelta(hours=1)
+        started = self.env['ems.erasmus.interview'].create({'application_id': other.id, 'evaluator_id': self.evaluator_1.id})
         pending = self._pending(self.evaluator_1)
-        self.assertEqual(pending['now']['title'], 'Something else')
+        self.assertEqual((pending['now']['res_model'], pending['now']['res_id']), (started._name, started.id))
         self.assertEqual(pending['upcoming'], [])
 
     def test_evaluator_once_the_interview_started_has_it_now(self):

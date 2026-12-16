@@ -55,8 +55,8 @@ class EmsErasmusPending(models.AbstractModel):
         is_team = self._ems_is_team()
         Activity = self.env['mail.activity']
         erasmus = self._ems_models()
-        own = Activity.search([('user_id', '=', self.env.uid), ('res_model', 'in', erasmus)],
-                              order='date_deadline, id')
+        own = self._ems_readable(Activity.search([('user_id', '=', self.env.uid), ('res_model', 'in', erasmus)],
+                                                 order='date_deadline, id'))
         available_from = self._ems_available_from(own)
         todo, team_todo, waiting, upcoming = [], [], [], []
         for activity in own:
@@ -68,6 +68,10 @@ class EmsErasmusPending(models.AbstractModel):
                 upcoming.append({**item, 'available_from': start and fields.Datetime.to_string(start)})
             else:
                 todo.append(item)
+        # "Continua" opens the form the user's own menu opens.
+        forms = self._ems_staff_forms()
+        for item in todo + waiting + upcoming:
+            item['view_id'] = forms.get(item['res_model'], False)
         if is_team:
             team_todo, others_waiting, copies = self._ems_others(erasmus, own, today)
             # Postponing one's copy of a team's task postpones the team's.
@@ -103,6 +107,32 @@ class EmsErasmusPending(models.AbstractModel):
         }
 
     @api.model
+    def _ems_staff_forms(self):
+        """{model: form view id} for a teacher: the forms of "My participation"
+        (views/erasmus/staff/views.xml); the default ones are the team's, Head of Studies' and the
+        administration's, with fields a teacher cannot read."""
+        user = self.env.user
+        if self._ems_is_team() or user.has_group('ems.group_head_of_studies'):
+            return {}
+        return {model: self.env.ref(xmlid).id for model, xmlid in (
+            ('ems.erasmus.call', 'ems.view_erasmus_call_staff_form'),
+            ('ems.erasmus.application', 'ems.view_erasmus_application_staff_form'),
+            ('ems.erasmus.mobility', 'ems.view_erasmus_mobility_staff_form'))}
+
+    @api.model
+    def _ems_readable(self, activities):
+        """The tasks on records the user can read: Odoo shows one their own tasks whatever the
+        record's rules, but "Continua" opens the record. One check per model."""
+        readable = set()
+        by_model = {}
+        for activity in activities:
+            by_model.setdefault(activity.res_model, set()).add(activity.res_id)
+        for model, ids in by_model.items():
+            records = self.env[model].browse(ids).exists()._filtered_access('read')
+            readable.update((model, record_id) for record_id in records.ids)
+        return activities.filtered(lambda activity: (activity.res_model, activity.res_id) in readable)
+
+    @api.model
     def _ems_task_key(self, activity):
         """The same task of the same record: a path's step is one task per team member
         (steps._ems_sync_step_tasks), but one row."""
@@ -124,8 +154,8 @@ class EmsErasmusPending(models.AbstractModel):
         team itself, held by another member, is the user's to do too; only what another person or
         role must do waits."""
         own_keys = {self._ems_task_key(activity): activity.id for activity in own}
-        others = self.env['mail.activity'].search(
-            [('user_id', 'not in', (False, self.env.uid)), ('res_model', 'in', erasmus)], order='date_deadline, id')
+        others = self._ems_readable(self.env['mail.activity'].search(
+            [('user_id', 'not in', (False, self.env.uid)), ('res_model', 'in', erasmus)], order='date_deadline, id'))
         groups, copies = {}, {}
         for activity in others:
             key = self._ems_task_key(activity)

@@ -86,7 +86,7 @@ export class ErasmusPending extends Component {
             type: "ir.actions.act_window",
             res_model: item.res_model,
             res_id: item.res_id,
-            views: [[false, "form"]],
+            views: [[item.view_id || false, "form"]],
         });
     }
 

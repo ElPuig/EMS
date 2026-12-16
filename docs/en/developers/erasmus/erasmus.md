@@ -479,6 +479,12 @@ flowchart LR
 | *Revisió conjunta* | The individual mobilities' documents in preparation, not confidential and not valid, by type (one grouped query); *Review* opens those mobilities, *Remind the batch* (`action_remind_documents`) sends each participant who must still hand it in the mobility's own email (`action_notify_documents`). Group mobilities: #1016 | Team |
 | *Activitat recent* | The latest 30 messages of the Erasmus+ records the user reads, one readable line each (`_ems_recent_text`): what was done (a task marked done reads "Done: <task>", from Odoo's `mail.message_activity_done` body, without whom it was assigned to), then record, who and when; text cut at a word (160 characters); the same task done for every member is one line | Team |
 
+**Only what the user can open.** Odoo shows one's own tasks whatever the record's rules, but
+*Continua* opens the record: tasks on records the user cannot read are left out (`_ems_readable`, one
+`_filtered_access('read')` per model). *Continua* opens the form of the user's own menu: for a teacher
+(not team, Head of Studies or administration) the "My participation" forms of calls, applications and
+mobilities (`_ems_staff_forms`); the default forms read team-only fields such as the call's panel.
+
 **One row per record and task.** The call's path gives every team member a copy of its step's task
 (`_ems_sync_step_tasks`): rows group the tasks by record, activity type and summary (`_ems_task_key`),
 and a task the user holds is never shown again for the other copies. A row carries every copy

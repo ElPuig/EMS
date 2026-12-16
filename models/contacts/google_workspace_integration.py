@@ -962,7 +962,7 @@ class ResPartnerGoogleWorkspace(models.Model):
         # once this method returns. Mirrors HrEmployeeGoogleWorkspace.unlink().
         if self.env.company.google_ws_enabled:
             for partner in self.filtered(
-                lambda p: p.contact_type in ('student', 'alumni', 'withdrawal', 'expelled')
+                lambda p: p.contact_type in ('student',) + EX_STUDENT_TYPES
                 and p.student_email and not p.google_ws_suspended
             ):
                 try:

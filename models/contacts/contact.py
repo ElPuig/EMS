@@ -868,7 +868,7 @@ class ResPartner(models.Model):
                     ('state', '!=', 'cancel')]):
                 enrollments.setdefault(order.partner_id.id, order)
         for partner in self:
-            if partner.contact_type in ('alumni', 'withdrawal', 'expelled'):
+            if partner.contact_type in EX_STUDENT_TYPES:
                 partner.transition_status = 'former'
             elif partner.exit_type == 'graduation':
                 # A still-active student with a graduation mark is a pending graduate
@@ -896,7 +896,7 @@ class ResPartner(models.Model):
     def _ems_transition_status_domain(self, status):
         """Lifecycle contacts (students and ex-students) whose transition status is `status`."""
         if status == 'former':
-            return [('contact_type', 'in', ['alumni', 'withdrawal', 'expelled'])]
+            return [('contact_type', 'in', EX_STUDENT_TYPES)]
         if status == 'graduated':
             return [('contact_type', '=', 'student'), ('exit_type', '=', 'graduation')]
         pending = [('contact_type', '=', 'student'), ('exit_type', '!=', 'graduation')]
@@ -1389,7 +1389,7 @@ class ResPartner(models.Model):
             values.get('active') and not partner.active
         ) or (
             values.get('contact_type') == 'student'
-            and partner.contact_type in ('alumni', 'withdrawal', 'expelled')
+            and partner.contact_type in EX_STUDENT_TYPES
         ))
         old_main_groups = {}
         if 'main_group_id' in values and not self.env.su:

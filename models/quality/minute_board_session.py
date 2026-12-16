@@ -122,7 +122,7 @@ class EmsMinute(models.Model):
             if problems:
                 raise UserError("\n\n".join(problems))
         if self.start_datetime:
-            hours = (fields.Datetime.now() - self.start_datetime).total_seconds() / 3600
+            hours = self.env["ems.datetime_utils"].hours_between(self.start_datetime, fields.Datetime.now())
             self.duration = max(round(hours * 60), 1) / 60
         sessions.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).write({"state": "ready"})
         return True

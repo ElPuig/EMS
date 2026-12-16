@@ -73,8 +73,6 @@ def _evaluation_labels(env, evaluations):
                      for number, states in sorted(evaluations.items()))
 
 
-
-
 def _usage_lines(uses):
     """ems.grade_subject._ems_uses() as text, one line per group: "SMX2A: grades or comments (M01,
     M02); board minute"."""

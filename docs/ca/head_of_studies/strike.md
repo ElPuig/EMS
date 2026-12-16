@@ -30,7 +30,7 @@ Cap d'estudis, cap d'estudis adjunt/a, Direcció i els coordinadors/es de Conviv
 
 ## Correus d'escalat (coordinadors de convivència)
 
-Cada vegada que el recompte acumulat de strikes d'un alumne és un múltiple del llindar configurat (3, 6, 9... per defecte), s'envia automàticament un correu al coordinador/a de convivència de la branca de l'alumne: el que depèn del cap d'estudis / cap d'estudis adjunt/a del departament que gestiona el grup de l'alumne, sigui qui sigui qui hagi posat el strike, o del del tutor quan cap departament no gestiona el grup.
+Cada vegada que el recompte acumulat de strikes d'un alumne és un múltiple del llindar configurat (3, 6, 9... per defecte), s'envia automàticament un correu al coordinador/a de convivència de la branca de l'alumne: el que depèn del cap d'estudis / cap d'estudis adjunt/a del departament que gestiona el grup de l'alumne, sigui qui sigui qui hagi posat el strike, o del cap d'estudis del tutor quan cap departament no gestiona el grup.
 
 El correu inclou l'alumne, el recompte total de strikes, l'últim motiu i el professor que l'ha posat, perquè tinguis tot el que cal per decidir si cal intervenir.
 

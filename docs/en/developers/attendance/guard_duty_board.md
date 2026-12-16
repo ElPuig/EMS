@@ -1373,6 +1373,63 @@ its own notice: the families of each group are told separately.
 - **No longer valid** (`_is_cover_still_needed()`): shown under **Guards no longer needed** with
   **Remove arrangement**.
 
+### Understanding an arrangement: email, picture and memory (issue #991)
+
+Teachers did not understand why an arrangement moved their lessons. Three outputs answer it from
+the same data, an arrangement's covers (`ems.absence_cover`, effective ones only) and the group's
+timetable of that weekday, built once by `ems.arrangement_diagram` (an abstract model, every method
+private so nothing is reachable by RPC):
+
+```mermaid
+flowchart LR
+    COV["effective covers of the day<br/>(swap / move / manual / guard)"] --> DAYS["_build_days(covers)<br/>per group: rows (before, after) + arrows"]
+    TT["the groups' lessons that weekday<br/>(one search, filtered by group)"] --> DAYS
+    DAYS --> PNG["_render_png: Pillow, 256 colours"]
+    DAYS --> MEM["_day_memory(day): JSON"]
+    PNG --> MAIL["_notify_arrangement:<br/>Your move + picture + gains/costs"]
+    MEM --> BOARD["get_guard_duty_board_data['memory']<br/>GuardArrangementMemory (OWL)"]
+```
+
+- **A row** is one lesson period of the group; its `before` cell is the usual lesson (`absent` when a
+  cover resolves it), its `after` cell has a `kind`: `moved` (a lesson brought there by a swap or a
+  move), `guard`, `manual` (free text, no origin hour, so no arrow) or `none` (the hour a moved
+  lesson leaves with nobody). An arrow goes from the hour a lesson left to the hour it went to; a
+  swap has two. One colour per teacher who moves (`PALETTE`). The words of every cell come from
+  `_cell_labels`, shared by the picture and the board.
+- **The email** (`ems.absence_cover._notify_arrangement`) opens with **Your move**
+  (`_own_move_box`: before / now of the reader's own lesson, their entry and exit times in the
+  second person, see `_cover_schedule_changes(reader=)`), then the picture (`_diagram_html`), then
+  `_arrangement_outcome` (hours kept as a normal class instead of a guard, every entry or exit time
+  that changes, the hour a moved lesson leaves without class) and the list of details. A cancelled
+  arrangement only says the usual timetable is back. The message's sanitizer keeps only some CSS
+  properties (`background-color`, `border-left-*`, not `background` or `border-left`).
+- **The picture is drawn with Pillow, not an external renderer** (no `wkhtmltoimage`, which CI and
+  a clean install do not guarantee; the font is `fonts-dejavu-core`, listed in
+  `apt-requirements.txt`, and Pillow's own font is the fallback). It is drawn at twice the size and
+  shrunk, then saved with a 256-colour palette: about 25 KB per group instead of 1 MB.
+- **The picture travels inside the email, never as a link to the server** (it shows the centre's
+  timetables). `message_notify` turns any image of the body into an attachment linked by
+  `/web/image/<id>?access_token=...`, which anybody holding the email could open. The picture is
+  therefore an attachment named `ems-inline-...` that Odoo's own screens show through that relative
+  link, and `ir.mail.server.build_email` (`models/shared/ir_mail_server.py`) replaces the link by
+  an inline `cid:` part at the moment of sending, only for attachments with that prefix and a valid
+  token. Drawn once per decision and language.
+- **The "Changes of the day" tab** is fed by the board's own payload (`memory`, only when some
+  arrangement is in effect in the shift and areas on screen; `False` otherwise, which costs one
+  indexed query), so the bus refresh keeps it current, its count is on the tab before opening it and
+  switching tabs costs no round trip. `_day_arrangements(day, shift, area_ids)` is the one filter,
+  shared with the tab's PDF. `GuardArrangementMemory` draws the cards in HTML, as wide as the window
+  allows, and the arrows as SVG curves in the fixed gap between the two columns; it is read only.
+- **The PDF of that tab** is the report's `guard_duty_view='changes'`: one Pillow picture per group
+  (`_day_images()`, the same drawing as the email's, with the colours of the whole day), two per row,
+  so a page break never cuts a group.
+- **The picture's cards** wrap the lesson and the teacher on two lines each (`_wrap()`), a row being
+  as tall as its longest card.
+- **Cost** (measured on a synthetic day of 10 groups, dev service under `debugpy`): `_day_memory`
+  14 queries and 24 ms cold, 4 queries and 9 ms warm; the email of that decision (picture included)
+  125 queries and 0.5 s cold. A day's memory reads only the lessons of the groups an arrangement
+  touched.
+
 ### Pending actions
 
 `_get_board_absence_management()` lists the day's decisions that belong to no single row, shown
@@ -1438,7 +1495,8 @@ flowchart TD
     Q["_is_absence_manager(employee, group)"] --> ADM{"administrator?"}
     ADM -->|yes| YES["can manage"]
     ADM -->|no| SELF{"the absent teacher themselves?"}
-    SELF -->|yes| NO["cannot"]
+    SELF -->|"yes: has a post (Department/Seminar Chief, Head of Studies, Director)"| YES
+    SELF -->|"yes: no post"| NO["cannot"]
     SELF -->|no| GRP{"user in group._absence_manager_users()?<br/>(chiefs of the departments managing the group's study,<br/>of every department/area above them, and the Director)"}
     GRP -->|yes| YES
     GRP -->|"no, or no group (a guard duty)"| CHAIN{"the teacher's side:<br/>chain of command (tutor_scope_user_ids),<br/>chiefs of their own department (#604),<br/>chiefs of employee.managing_department_ids"}
@@ -1468,7 +1526,7 @@ flowchart TD
   families), whose fixed guard duties would otherwise only be reachable by their nominal chain. It
   does not touch `parent_id` or who approves their absences.
 
-Never every holder of those roles centre-wide, and never the absent teacher. The administrator
+Never every holder of those roles centre-wide. The absent teacher themselves only if they hold one of those posts (`ems.group_department_chief`, `group_head_of_studies`, `group_director`, issue #952), who organise their own covers without the hierarchy checks above (the chain of command always includes the teacher); they still cannot check themselves in from the board (`_can_mark_present`). The administrator
 (`base.group_system` or `ems.group_academic_admin`) always can: they sit above Direction although,
 not being a teacher, they appear nowhere in the hierarchy. A timetable change concerns several
 teachers at once; any of their managers for that group may act on it. Every teacher still sees who

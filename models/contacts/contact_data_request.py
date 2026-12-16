@@ -112,7 +112,8 @@ class ResPartner(models.Model):
         phone = self._ems_phone_key(entry.get('mobile'))
         for reason, matches in (
                 ('document', lambda partner: documents & {self._ems_document_key(partner.document_id),
-                                                          self._ems_document_key(partner.passport_id)}),
+                                                          self._ems_document_key(partner.passport_id),
+                                                          self._ems_document_key(partner.previous_document_id)}),
                 ('phone', lambda partner: phone and phone in (self._ems_phone_key(partner.mobile),
                                                               self._ems_phone_key(partner.phone)))):
             for candidate in candidates:

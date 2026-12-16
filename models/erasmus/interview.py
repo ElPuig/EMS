@@ -178,7 +178,7 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
                 late = [application.partner_id.name for index, application in enumerate(wizard._ems_applications_in_order())
                         if wizard.date_start + timedelta(minutes=(index + 1) * wizard.duration) > deadline]
             wizard.deadline_warning = late and _(
-                "These interviews end after the call's interview/evaluation deadline (%(deadline)s), so their "
+                "These interviews end after the call's interview deadline (%(deadline)s), so their "
                 "evaluators could not submit them: %(names)s. Schedule them earlier or move the deadline.",
                 deadline=wizard.call_id._ems_local_format(deadline), names=", ".join(late)) or False
 

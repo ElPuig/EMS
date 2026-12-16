@@ -34,6 +34,9 @@ mateix ordre que el passi de llista. Fes clic a la capçalera d'una columna per 
 aquesta columna. El nom complet està amagat: per mostrar-lo, obre el menú de columnes opcionals a
 l'extrem dret de les capçaleres.
 
+Per trobar un alumne, escriu a la barra de cerca el seu nom, l'identificador d'estudiant (IDALU), el
+DNI/NIE (l'actual o l'anterior) o el número d'expedient i prem Retorn.
+
 ![La llista d'Alumnat amb els dos filtres aplicats, mostrant només un alumne del propi grup del professor](../../assets/teachers/alumnat-01-els-meus-grups.png)
 
 ---

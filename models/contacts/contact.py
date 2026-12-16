@@ -2,7 +2,7 @@
 
 from odoo import models, fields, api, _
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import email_normalize, format_date
+from odoo.tools import SQL, email_normalize, format_date
 from odoo.osv import expression
 from ..shared import base
 from .coming_of_age import ADULT_AGE
@@ -84,6 +84,8 @@ STUDENT_LIFECYCLE_TYPES = ('student', 'applicant', 'alumni', 'withdrawal', 'expe
 # lower case (issue #472): students and families. Providers and staff are left as they are.
 PERSON_NAME_CONTACT_TYPES = STUDENT_LIFECYCLE_TYPES + ('family',)
 PERSON_NAME_FIELDS = ('name', 'firstname', 'lastname')
+# Partial unique index on res_partner.record_number (issue #1004), built in ResPartner.init().
+RECORD_NUMBER_INDEX = 'res_partner_record_number_unique'
 # Words kept in lower case inside a name ("de la Fuente", "Puig i Cadafalch"), unless they start it.
 # Not "el": here it mostly starts an Arabic surname ("El Maazouzi"), which keeps its capital.
 NAME_PARTICLES = frozenset({'de', 'del', 'la', 'las', 'les', 'los', 'i', 'y', 'da', 'das', 'do', 'dos',
@@ -238,6 +240,12 @@ class ResPartner(models.Model):
     archived_reason_color = fields.Char(string="Archived reason color", compute='_compute_archived_reason')
     family_relation = fields.Char(string="Family relation")
     document_id = fields.Char(string="Document ID")
+    # Issue #1005: the NIE of a student or family contact who later got a DNI, kept by write()
+    # (_ems_previous_documents_to_keep) so they're still found and recognised by it.
+    previous_document_id = fields.Char(
+        string="Previous DNI/NIE", copy=False,
+        help="The identity document this person had before the current one, e.g. the NIE of someone "
+             "who later got a DNI. Filled in by itself the first time a NIE is replaced by a DNI.")
     passport_id = fields.Char(string="Passport")
     student_email = fields.Char(string="Student email")
     # Set by the form's own save (static/src/js/backend/form_controller_custom.js) after the user
@@ -286,6 +294,11 @@ class ResPartner(models.Model):
                     "their own).", email=partner.email, other=other.name, partner=partner.name))
 
     student_id = fields.Char(string="Student ID", copy=False)
+    # Issue #1004: the correlative number the centre has given each new student since it opened
+    # (número d'expedient). Filled in by the secretariat for now; 0 means not assigned yet.
+    record_number = fields.Integer(
+        string="Record number", copy=False,
+        help="The centre's correlative number, given to each new student since the centre opened.")
     medical_id = fields.Char(string="Medical ID")
     nuss = fields.Char(string="NUSS")
 
@@ -1099,24 +1112,99 @@ class ResPartner(models.Model):
                 fixed += 1
         return fixed
 
+    def _ems_identifier_holder(self, field_name, value):
+        """The contact other than `self`, archived ones included, that already has `value` in the
+        unique identifier `field_name`, and its contact type to name it in the message
+        ("Student, archived"). Empty recordset and False when nobody has it."""
+        holder = self.sudo().with_context(active_test=False).search(
+            [(field_name, '=', value), ('id', 'not in', self.ids)], limit=1)
+        if not holder:
+            return holder, False
+        contact_types = dict(holder._fields['contact_type']._description_selection(self.env))
+        status = contact_types.get(holder.contact_type) or _("Contact")
+        if not holder.active:
+            status = _("%(contact_type)s, archived", contact_type=status)
+        return holder, status
+
     def _ems_check_student_id_available(self, student_id):
         """Raise if `student_id` already belongs to a contact other than `self`, archived
         contacts included. Naming the holder is what sends the user to the existing record of
         a returning former student instead of creating a duplicate."""
         if not student_id:
             return
-        holder = self.sudo().with_context(active_test=False).search(
-            [('student_id', '=', student_id), ('id', 'not in', self.ids)], limit=1)
+        holder, status = self._ems_identifier_holder('student_id', student_id)
         if not holder:
             return
-        contact_types = dict(holder._fields['contact_type']._description_selection(self.env))
-        status = contact_types.get(holder.contact_type) or _("Contact")
-        if not holder.active:
-            status = _("%(contact_type)s, archived", contact_type=status)
         raise ValidationError(_(
             "The Student ID (IDALU) %(student_id)s already belongs to %(name)s (%(status)s). "
             "Open that contact instead of creating a new one.",
             student_id=student_id, name=holder.display_name, status=status))
+
+    @api.model
+    def _ems_user_manages_identifiers(self):
+        """The roles that change a contact's record number and previous DNI/NIE: those the form
+        lets edit them (not read_only_user nor is_tutor_readonly), with the administrator on top
+        (the superuser included)."""
+        return (base.EmsBase.get_user_is_top_admin(self) or base.EmsBase.get_user_is_secretary(self)
+                or base.EmsBase.get_user_is_head_of_studies(self))
+
+    def _ems_check_record_number(self, values):
+        """Record number (issue #1004): a positive whole number, unique among every contact,
+        archived ones included; 0 is "not assigned yet" and any number of contacts share it.
+        Checked before the INSERT/UPDATE, like the IDALU, so the message names who has it
+        instead of the unique index refusing it first."""
+        if 'record_number' not in values:
+            return
+        number = int(values['record_number'] or 0)
+        # The form only lets these roles edit it; a tutor can write their tutorands by RPC.
+        changing = self.filtered(lambda partner: partner.record_number != number) if self else number
+        if changing and not self._ems_user_manages_identifiers():
+            raise AccessError(_("Only the secretary's office, the Head of Studies and academic "
+                                "administration can change a student's record number."))
+        if number < 0:
+            raise ValidationError(_("The record number must be a positive whole number."))
+        if not number:
+            return
+        if len(self) > 1:
+            raise ValidationError(_(
+                "The record number %(number)s cannot be given to several contacts at once.", number=number))
+        holder, status = self._ems_identifier_holder('record_number', number)
+        if holder:
+            raise ValidationError(_(
+                "The record number %(number)s already belongs to %(name)s (%(status)s).",
+                number=number, name=holder.display_name, status=status))
+
+    def _ems_check_previous_document(self, values):
+        """Previous DNI/NIE (issue #1005): changed by hand only by the roles that change the record
+        number; a write that keeps the current value passes."""
+        if 'previous_document_id' not in values:
+            return
+        value = values['previous_document_id'] or False
+        changing = self.filtered(lambda partner: (partner.previous_document_id or False) != value) if self else value
+        if changing and not self._ems_user_manages_identifiers():
+            raise AccessError(_("Only the secretary's office, the Head of Studies and academic "
+                                "administration can change a contact's previous DNI/NIE."))
+
+    def _ems_previous_documents_to_keep(self, values):
+        """[(partner, old NIE)] for the student and family contacts this write moves from a valid NIE
+        to a valid DNI while their previous DNI/NIE is still empty (issue #1005). A write that also
+        sets the previous one keeps nothing: both stay as written. Check letters included, so fixing
+        a typo is not taken for a new document."""
+        if 'document_id' not in values or 'previous_document_id' in values:
+            return []
+        Request = self.env['ems.contact.data.request']
+
+        def kind(value):
+            key = self._ems_document_key(value)
+            if not Request._ems_valid_dni_nie(key):
+                return False
+            return 'nie' if key[0] in 'XYZ' else 'dni'
+
+        if kind(values['document_id']) != 'dni':
+            return []
+        return [(partner, partner.document_id) for partner in self
+                if partner.contact_type in PERSON_NAME_CONTACT_TYPES and not partner.previous_document_id
+                and kind(partner.document_id) == 'nie']
 
     @api.model
     def _ems_raise_student_id_required(self, name):
@@ -1150,6 +1238,15 @@ class ResPartner(models.Model):
         return base.EmsBase.view_read_only_for_non_enrollment_editors(
             self, super().get_view(view_id, view_type, **options),
             ('ems.view_applicant_list', 'ems.view_enrollment_contact_form'), ('create', 'edit', 'delete'))
+
+    def init(self):
+        """Database backstop for _ems_check_record_number() (issue #1004), which cannot see a
+        number given at the same moment in another transaction. Partial, so it cannot be a
+        _sql_constraints entry: 0 and empty both mean "not assigned yet" and are shared."""
+        super().init()
+        self.env.cr.execute(SQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS %s ON res_partner (record_number) WHERE record_number > 0",
+            SQL.identifier(RECORD_NUMBER_INDEX)))
 
     @api.model_create_multi
     def create(self, values):
@@ -1196,6 +1293,8 @@ class ResPartner(models.Model):
                     filter(None, (entry.get('firstname'), entry.get('lastname'))))
                 self._ems_raise_student_id_required(name or _("This contact"))
             self._ems_check_student_id_available(entry.get('student_id'))
+            self._ems_check_record_number(entry)
+            self._ems_check_previous_document(entry)
 
         # Nobody follows a contact for having created it (issue #586): whoever registers students
         # and families would get an email for every message a teacher later exchanges with them
@@ -1243,7 +1342,10 @@ class ResPartner(models.Model):
             self._ems_normalize_person_name_values(values)
         self._ems_normalize_student_id(values)
         self._ems_check_student_id_on_write(values)
+        self._ems_check_record_number(values)
+        self._ems_check_previous_document(values)
         self._ems_check_orientation_write(values)
+        previous_documents = self._ems_previous_documents_to_keep(values)
         # tutor_id is the tutorship group's tutor, stored (issue #807): a write to it would overwrite
         # the stored value instead of being ignored, as it was while it wasn't stored. A tutor is
         # changed on the group.
@@ -1337,6 +1439,10 @@ class ResPartner(models.Model):
         self._compute_group_data(values)
         self._ems_check_study_matches_enrollment(values)
         contact = super(ResPartner, self).write(values)
+        # The system's own write, past _ems_check_previous_document(): a tutor who types the
+        # tutorand's new DNI can't set the previous one by hand, but the NIE is still kept.
+        for partner, nie in previous_documents:
+            super(ResPartner, partner).write({'previous_document_id': nie})
         if 'contact_type' in values:
             self._sync_category()
 

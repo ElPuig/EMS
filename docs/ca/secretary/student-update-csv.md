@@ -32,6 +32,8 @@ Un cop carregades les columnes, primer trieu quina conté l'**identificador de l
 
 ![Actualitzar alumnes des de CSV, amb les columnes del fitxer assignades a l'ID d'alumne, nom, telèfon, correu i compte bancari](../../assets/secretary/actualitzacio-csv-01-columnes.png)
 
+La columna **Número d'expedient** només admet nombres enters (per exemple, `1234`). Si una cel·la és buida, el número d'expedient que ja tenia l'alumne no es toca; així, un fitxer amb els números només d'alguns alumnes no esborra els de la resta.
+
 ## Actualitzar el compte bancari
 
 Si mapegeu una columna d'**IBAN** i una fila té un valor, aquest esdevé el compte bancari actiu de l'alumne (qualsevol altre compte que tingués es desactiva). Deixeu l'IBAN sense mapejar, o deixeu la cel·la buida per a una fila concreta, i les seves dades bancàries queden intactes.

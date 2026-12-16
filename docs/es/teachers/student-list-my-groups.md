@@ -34,6 +34,9 @@ en el mismo orden que el pase de lista. Haz clic en la cabecera de una columna p
 ella. El nombre completo está oculto: para mostrarlo, abre el menú de columnas opcionales en el
 extremo derecho de las cabeceras.
 
+Para encontrar a un alumno, escribe en la barra de búsqueda su nombre, el ID de estudiante (IDALU), el
+DNI/NIE (el actual o el anterior) o el número de expediente y pulsa Intro.
+
 ![La lista de Alumnado con los dos filtros aplicados, mostrando solo un alumno del propio grupo del profesor](../../assets/teachers/alumnat-01-els-meus-grups.png)
 
 ---

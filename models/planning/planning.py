@@ -131,11 +131,14 @@ class EmsPlanning(models.Model):
         if sessions:
             self.env.add_to_compute(Session._fields["planning_id"], sessions)
             sessions.modified(["planning_id"])
+            sessions._ems_sync_outcome_lines()
 
     def _ems_refresh_grade_weights(self):
         """The new weights reach the evaluations not yet published (issue #926). sudo: whoever
         maintains the planning need not see them all."""
-        self.env["ems.grade_subject"].sudo().search([("planning_id", "in", self.ids)])._ems_refresh_weights()
+        sessions = self.env["ems.grade_subject"].sudo().search([("planning_id", "in", self.ids)])
+        sessions._ems_refresh_weights()
+        sessions._ems_sync_outcome_lines()  # an outcome added to the planning gets its lines (issue #997)
 
     def _ems_own_subject_domain(self):
         """Domain matching the plannings of the subjects the current user personally teaches

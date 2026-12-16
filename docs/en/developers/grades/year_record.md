@@ -282,9 +282,9 @@ flowchart TD
   - `ems.title_register_wizard`, opened from the record of the course (**Actions → Register title**, `ems.student.year_record.action_title_register_wizard()`, shown on a closed record with modules and no title): shows the effect on the student before applying it, and `action_apply()` refuses a record already titled, still running or without modules. On such a record the form's **Title obtained** box is read-only while unticked (issue #983), so the title is never ticked without that warning; a record without modules keeps it editable, since its title has no effect. Graduating through the evaluation board's "Gets the title" decision is issue #985.
 - **Access:** both wizards are granted to `group_academic_admin` and `group_secretary` only, the roles with write access on the record. The effects run as the operator, like the withdrawal wizard: the steps that need more (`_ems_cancel_pending_enrollments`, the portal revoke, the Google suspension) elevate themselves.
 
-## Deleting a record added by mistake (issue #984)
+## Deleting a record added by mistake (issues #984 and #998)
 
-A previous record (`is_external`, any of its three ways) or a previous curriculum record ([`previous_curriculum_record.md`](previous_curriculum_record.md)) typed in or imported by mistake (wrong student, twice) is deleted from its form's **Actions** dropdown, after a confirmation that says what goes. A record EMS generated from the grade sessions is never deleted this way: a wrong grade there is corrected with the grade review.
+A previous record (`is_external`, any of its three ways), a record imported from a file (`is_imported`, see below) or a previous curriculum record ([`previous_curriculum_record.md`](previous_curriculum_record.md)) typed in or imported by mistake (wrong student, twice) is deleted from its form's **Actions** dropdown, after a confirmation that says what goes. A record EMS generated from the grade sessions is never deleted this way: a wrong grade there is corrected with the grade review.
 
 ```mermaid
 sequenceDiagram
@@ -293,7 +293,7 @@ sequenceDiagram
     participant W as ems.history_record_delete_wizard
     participant P as res.partner (student)
     S->>F: Delete
-    F->>W: action_open(record): role + is_external checked
+    F->>W: action_open(record): role + is_external or is_imported checked
     W-->>S: summary: student, course or years, studies, document, centre or country, modules
     S->>W: action_delete()
     W->>P: _message_log(same summary)
@@ -304,6 +304,7 @@ sequenceDiagram
 - **Who:** `ems.base.get_user_can_edit_history()`, the roles that add these records (secretariat, academic administration, Head of Studies and Director), re-checked in `action_delete()`; the button's `groups=` and the wizard's ACL say the same. The deletion runs as `sudo`, since only the administrator may unlink history records otherwise.
 - **What it shows and logs:** `_summary_lines()`, one list used both for the confirmation and for the student's chatter (an automatic log entry, with the author and the date).
 - **Where the user is left:** a record opened from the student's or the convalidation's history (`ems.student.history_line.action_open_record()`, context `ems_history_dialog`) is in a dialog over that form, so the wizard answers `soft_reload`: it closes the dialogs and reloads the form underneath, without the deleted line. Opened from its own menu, it goes back to that list (`LIST_ACTIONS`, `target: main`), like a native deletion.
+- **Imported from a file (`is_imported`, issue #998):** set in `create()` only when Odoo's importer creates the record (`base_import` puts `import_file` in the context), whatever the values say; `write()` refuses to change it except as superuser. The `__import__` external id alone is not used as the mark: Odoo's importer only creates one when the file has an `id` column, so a file imported without it would leave a record nobody could delete. A forged `import_file` only flags a record the caller creates itself, which its role could already create as a deletable previous record, never one EMS generated. The records imported before the field existed (the 2024-2025 history, August 2026) were flagged by `migrations/18.0.0.56.0/post-migrate.py` from their `__import__` external id; a clean install has none to flag.
 - **The record form's Actions dropdown** also holds the grade review and, until the title is registered, Register title (see [`actions_dropdown.md`](../shared/actions_dropdown.md)).
 
 ## CRUD flow
@@ -313,7 +314,7 @@ sequenceDiagram
 | Create | Generator (withdrawal wizard, transition wizard); a course taken at another centre, or a record without modules, through `ems.external_record_wizard` | `generate_for_students()`; `action_create()` |
 | Read | Tab "Academic history" on the contact form (student/alumni/withdrawal); standalone list under Planning and Grading | — |
 | Update | Admin (and the secretariat, pre-existing) directly on the record, and the title through the title wizards only (see above); Head of Studies / Director and teachers are read-only. Grade corrections of every role go through the grade review wizard | Idempotent replace of copied children on re-generation |
-| Delete | A record added by hand (`is_external`) by mistake: secretariat, admin, Head of Studies / Director through the record form's **Actions → Delete** (`ems.history_record_delete_wizard`, see below). Any record: admin, natively (a wrongly generated record). Subject line: through the grade review wizard | `action_open_delete_wizard()` → `action_delete()` |
+| Delete | A record added by hand (`is_external`) or imported from a file (`is_imported`) by mistake: secretariat, admin, Head of Studies / Director through the record form's **Actions → Delete** (`ems.history_record_delete_wizard`, see below). Any record: admin, natively (a wrongly generated record). Subject line: through the grade review wizard | `action_open_delete_wizard()` → `action_delete()` |
 
 ### The grade review wizard is the only door to a closed history
 

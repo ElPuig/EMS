@@ -30,7 +30,7 @@ stateDiagram-v2
     [*] --> provider: parent_id of a provider
 ```
 
-`contact_type` also has three lifecycle-independent values not shown above: `family`, `provider` and `company` (a collaborating company where students do their workplace training, issue #835, see [`certificate.md`](../certificates/certificate.md)), auto-assigned in `create()` from the parent contact's own `contact_type` whenever `parent_id` is set (a child contact of a student becomes `family`; of a provider or a company, the same type as its parent — see `create()`'s inline note on why this can't rely on the value arriving from the popup form). A company shows the same company fields as a provider, plus its VAT number; the VET coordinator edits it (`can_edit_company`, `rule_contact_vet_coordinator_company`).
+`contact_type` also has three lifecycle-independent values not shown above: `family`, `provider` and `company` (a collaborating company where students do their workplace training, issue #835, see [`certificate.md`](../certificates/certificate.md)), auto-assigned in `create()` from the parent contact's own `contact_type` whenever `parent_id` is set (a child contact of a student becomes `family`; of a provider or a company, the same type as its parent — see `create()`'s inline note on why this can't rely on the value arriving from the popup form). A company shows the same company fields as a provider, both with their VAT number (`vat`, on the company itself, not on its contact people); the VET coordinator edits it (`can_edit_company`, `rule_contact_vet_coordinator_company`).
 
 `has_graduated` is a **permanent** mark, set once by the graduation wizard and never cleared — it is what `_ems_convert_to_ex_student()` uses to decide `alumni` vs `withdrawal` on exit, even after a later re-enrolment. **`expelled` (added 2026-08-01) overrides this entirely**: `_ems_convert_to_ex_student(kind='expulsion')`, called only by the withdrawal wizard when the admin picks "Expulsion", always produces `contact_type = 'expelled'` regardless of `has_graduated` — see [Graduation & withdrawal wizards](exit_wizards.md#exit_kind--withdrawal-vs-expulsion-added-2026-08-01) for the full `exit_kind` design (and why it required a full audit of every place `contact_type` was filtered/branched on before adding the new value).
 
@@ -390,9 +390,118 @@ flowchart TD
   releases the sources' IDALU with plain SQL first (they are deleted right after; an ORM write
   would be refused as a removal) and then writes it onto the destination if it has none.
 
+### Record number (número d'expedient, issue #1004)
+
+`record_number` (`Integer`, `copy=False`) is the correlative number the centre has given each new
+student since it opened. For now the secretariat types it in (one by one on the form, or for every
+current student at once with the [CSV update wizard](student_update_wizard.md)); whether EMS
+should generate it is still open. `0` (and `NULL`, the value of a contact never given one) means
+"not assigned yet".
+
+```mermaid
+flowchart TD
+    A["create() / write() with record_number"] --> G{"Value changes and user is not<br/>secretary, Head of Studies,<br/>academic admin or system?"}
+    G -- yes --> X["AccessError"]
+    G -- no --> P{"number < 0?"}
+    P -- yes --> E1["ValidationError: positive whole number"]
+    P -- no --> Z{"number == 0?"}
+    Z -- yes --> OK["saved"]
+    Z -- no --> M{"written on several<br/>contacts at once?"}
+    M -- yes --> E2["ValidationError"]
+    M -- no --> U{"held by another contact?<br/>(archived included)"}
+    U -- yes --> E3["ValidationError naming the holder"]
+    U -- no --> OK
+```
+
+- **Unique when set, archived contacts included.** `_ems_check_record_number()` runs from
+  `create()`/`write()` before the INSERT/UPDATE, for the same reason as the IDALU: the message names
+  the contact holding the number. The holder lookup is shared with the IDALU check
+  (`_ems_identifier_holder()`). The database backstop is the partial unique index
+  `res_partner_record_number_unique` (`WHERE record_number > 0`), built in `ResPartner.init()`:
+  it can't be a `_sql_constraints` entry because every contact without a number shares `0`, which
+  the ORM writes for an empty integer.
+- **Who changes it:** the form makes it read only for anyone but the secretary's office, the Head
+  of Studies and academic administration (`read_only_user or is_tutor_readonly`, like the IDALU).
+  `_ems_user_manages_identifiers()` enforces the same on the server, since a tutor can write
+  their tutorands' contacts by RPC (`rule_contact_tutor`); a write that keeps the current value
+  passes.
+- **Who sees it:** every role that reads students, like the IDALU (read only), on the form even
+  while it's `0`; the Students list hides `0` in the cell.
+- **Views:** `options="{'enable_formatting': false}"` on the form and the list column, so it shows
+  as `12345`, not `12.345`. The student search view's main **Student** field (the option Enter
+  picks) matches the name, the corporate email, the IDALU, the DNI/NIE and the record number, all
+  with `ilike`: `=` on the integer raises `ValueError` as soon as the typed text isn't a number
+  (a name, the field's usual input), so the number is matched as text and `0` is excluded (else
+  typing "0" would list every student without one). There's also the plain **Record number**
+  option (exact match) and a **Without record number** filter (`= False` or `= 0`).
+- **Merging a duplicate:** the merge wizard override hands it over to the destination exactly like
+  the IDALU (`UNIQUE_IDENTIFIERS` in `partner_merge_wizard.py`).
+- **Cost:** the uniqueness check is one indexed lookup (`record_number = N`, served by the partial
+  index) per create/write that sets a non-zero number; nothing runs otherwise.
+
 Covered by `tests/test_contact.py::TestContactStudentId`. Test fixtures get a unique IDALU from
 `tests/common.py::next_student_id()` (`TEST000001`...), which can never match a real, digits-only
 IDALU in the development database the test shards are cloned from.
+
+
+### Previous DNI/NIE (issue #1005)
+
+`previous_document_id` (`Char`, `copy=False`, "Previous DNI/NIE") keeps the identity document a
+student or family contact had before their current one: typically the NIE of someone who later
+got Spanish nationality and a DNI. The old number stays on requests, certificates and records
+made while it was current, so EMS still has to find the person by it.
+
+```mermaid
+flowchart TD
+    A["create() / write()"] --> P{"previous_document_id<br/>in the values?"}
+    P -- yes --> G{"Value changes and user is not<br/>secretary, Head of Studies,<br/>academic admin or system?"}
+    G -- yes --> X["AccessError"]
+    G -- no --> OK["saved as written<br/>(both fields edited together: nothing automatic)"]
+    P -- no --> D{"document_id changes from a valid NIE<br/>to a valid DNI, on a student or family<br/>contact whose previous_document_id is empty?"}
+    D -- yes --> ARC["the old NIE is copied to previous_document_id"]
+    D -- no --> OK2["saved, previous_document_id untouched"]
+```
+
+- **Filled in by itself only once.** `write()` copies the old `document_id` into
+  `previous_document_id` when the contact is a student-like or family contact
+  (`PERSON_NAME_CONTACT_TYPES`), the previous field is empty, the old value is a valid NIE and the
+  new one a valid DNI (check letters included, `ems.contact.data.request._ems_valid_dni_nie()`),
+  so fixing a typo archives nothing. It applies whatever the way in: the form, a "DNI / NIE"
+  document approved from the Documentation tab, a family's contact data request, the Esfera
+  import. The copy is the system's own (a plain `super().write()`), so it happens even when the
+  user changing the DNI can't edit the previous field (a tutor).
+- **Free afterwards.** Once the field has a value, or when a write carries both fields, nothing
+  is automatic: the secretariat sets both to whatever they need.
+- **Who changes it by hand:** the secretary's office, the Head of Studies (Deputy and Director
+  included, `group_director` implies `group_head_of_studies`) and academic or system
+  administration, the same roles as the record number (`_ems_user_manages_identifiers()`). The
+  form makes it read only for anyone else (`read_only_user or is_tutor_readonly`); the server
+  refuses it too. Guidance can't change it either: `_ems_check_orientation_write()` (issue #465)
+  only lets it write `special_needs`.
+- **Who sees it:** whoever sees the DNI/NIE (`invisible="read_only_user"` on the student form; the
+  applicant page; an optional column, hidden by default, in the contacts list). Family contacts have
+  no DNI/NIE on the backend form, so theirs is only filled in by itself and used to match them.
+  Like the DNI/NIE, any role that reads the contact can read it by RPC: only changing it is
+  guarded on the server (developer's decision, 2026-12-15).
+- **Where it's used:** the student search view's main **Student** field matches it (`ilike`, like
+  the DNI/NIE); the certificate check (`ems.base._get_certificate_document_id_problem()`) accepts a
+  certificate made out to either document; finding an existing family contact by document
+  (`res.partner._ems_find_family()`, used by the Esfera import and the contact data request) and the
+  portal's sibling match (`_ems_sibling_contact_match()`) look at both. The Esfera student import
+  puts the NIE there when a student's row carries both a DNI and a NIE.
+- **Why not OCA's `partner_identification`:** it keeps any number of documents per contact (category,
+  validity dates), and its repository is already in `OCA_REPOS`, but `document_id` is read in some
+  300 places across EMS and moving it there would be a large refactor; using it only for the old
+  number would keep the document in two places, and its computed per-category field refuses a
+  contact with two numbers of the same category. A NIE becomes a DNI once in a lifetime, so one
+  plain field is enough.
+- **Cost:** the automatic copy is one extra `UPDATE` per contact whose DNI/NIE changes from a NIE
+  to a DNI (a once-in-a-lifetime event), with no query otherwise: the old values are already in
+  the records being written. Searching by it adds one `ILIKE` term to queries that already run one
+  on `document_id`; finding a family contact adds one `OR` term to the same single search.
+
+Covered by `tests/test_contact.py::TestContactPreviousDocument` and the
+`ems_contact_previous_document` tour.
 
 ---
 
@@ -504,10 +613,14 @@ restricts `unlink` on `res.partner`, so it would let every tutor delete any cont
 |------|--------|--------|:-----:|
 | `rule_contact_admin` | Academic admin | `[]` (unrestricted) | ✓ |
 | `rule_contact_secretary` | Secretary | `[]` (unrestricted) | ✓ |
+| `rule_contact_head_of_studies` | Head of Studies (and the Director, who implies it) | `[('contact_type', '!=', 'provider')]`: every contact but the providers (issues #448, #988) | ✓ |
+| `rule_contact_director_provider` | Director | `[('contact_type', '=', 'provider')]` (issue #988) | ✓ |
 | `rule_contact_teacher` | Teacher | `[]` (read-only, no write/create/unlink) | — |
 | `rule_contact_tutor` | Teacher (tutor subset) | Own tutorands **or** their family (`relation_all_ids.other_partner_id.tutor_id`) | ✓ (no create/unlink) |
 
 **`ems.student.benefit` record rules (issue #511 follow-up)** - bonifications and exemptions are family economic data: `rule_student_benefit_manager` (academic admin, secretary: every student, full), `rule_student_benefit_reader` (Head of Studies, `group_student_data_reader` - guidance and coexistence: every student, read) and `rule_student_benefit_tutor` (every teacher: only `student_id.tutor_id.tutor_scope_user_ids`, read). Any other teacher reads none; the benefits badge stays visible to them because `benefit_status` is stored. `res.partner.can_see_benefits` mirrors these rules to hide the Secretary tab's section, and `can_see_documents` does the same for the Documentation section (admin, secretary, TAC, the student's tutor scope), so nobody gets an empty list that looks as if there were none.
+
+**Providers (issue #988)** are managed by the secretary's office (its staff and the Secretary, `group_secretary`) and the Director, with the administrator above them: they alone see the **Providers** menu (`menu_providers`, `groups="ems.group_secretary,ems.group_director"`) and create, edit or delete a provider. Everyone else, the Head of Studies included, only reads them. The Erasmus team's host entities are providers too (`is_erasmus_host`); the team keeps creating and editing them through its own rule (`rule_contact_erasmus_host`, `security/rules/erasmus.xml`), from the Erasmus screens. Tests: `tests/test_contact_provider.py`.
 
 The **field-level** editing surface for tutors is narrower than the record rule allows: `read_only_user`/`is_tutor_readonly` (computed on load, not stored) drive `readonly=`/`invisible=` attributes across the view, so a tutor's ORM write access to their own tutorands is real but the form only exposes a subset of fields as actually editable (`_get_read_only_user`/`_get_is_tutor_readonly`, `_user_is_tutor_of_record`). **`main_group_id` is the one exception (issue #395):** every other tutor-locked field on the "Studies"/"Secretary" pages stays behind `is_tutor_readonly`, but `main_group_id` deliberately excludes it — a tutor can move their own tutorand to another group of the same study (`study_id`'s own domain still scopes the choice, and `study_id` itself stays locked) — see `_migrate_enrollments_on_group_change` above for what happens to the student's subject enrollments when they do.
 
@@ -521,7 +634,7 @@ The **field-level** editing surface for tutors is narrower than the record rule 
 | Students list | `views/community/contact/list.xml` (`view_student_list`) | Primary child of `base.view_partner_tree` bound to `action_student_kanban`'s list mode only (`ir.actions.act_window.view`, after the kanban): `firstname` and `lastname` columns, `complete_name` `optional="hide"`, `default_order="lastname, firstname"`, the same order as the roll-call (issue #655). Families and Providers keep the shared list |
 | Kanban | `views/community/contact/kanban.xml` | Default view for the Students menu |
 | Form | `views/community/contact/form.xml` | Inherits `base.view_partner_form`; `js_class="studentpopup_expand_button"`; conditional pages per `contact_type` - see "Student form pages" below |
-| Search | `views/community/contact/search.xml` | `view_student_search` carries the `students_only` default facet and the `my_students` one (issue #421, see above) |
+| Search | `views/community/contact/search.xml` | `view_student_search` carries the `students_only` default facet and the `my_students` one (issue #421, see above). `view_company_search` is shared by Providers and Collaborating companies: name, email or VAT number, a **Companies** / **Contact people** filter pair (`is_company`) and a side panel by company. Providers open on **Companies** (`search_default_companies` in `action_provider_kanban`'s context, issue #988), so the list shows the companies without their contact people |
 | Relation wizard | `views/community/contact/relation_wizard.xml` | `action_contact_relation_wizard` |
 | Menu | `views/community/contact/menu.xml` + `views/community/menu.xml` + `views/community/contact/company.xml` | `action_student_kanban` (top-level "Educational Community" entry), `action_family_list`, `action_provider_kanban`, `action_company_kanban` (Collaborating companies) |
 

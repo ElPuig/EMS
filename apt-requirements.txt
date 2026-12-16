@@ -11,3 +11,5 @@ python3-googleapi
 poppler-utils
 # Ghostscript, to compress the PDF files uploaded to EMS (issue #799).
 ghostscript
+# A bold and a regular font, to draw the picture of an arrangement in its email (issue #991).
+fonts-dejavu-core

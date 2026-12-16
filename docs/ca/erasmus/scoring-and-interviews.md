@@ -12,7 +12,7 @@ Puntua les sol·licituds admeses amb els criteris de l'article 12 de la convocat
 
 ## 1. Tancar la convocatòria: l'EMS congela les dades
 
-Quan s'acabi el termini de sol·licitud, fes clic a **Accions > Tanca les sol·licituds** a la convocatòria. En aquell moment, l'EMS desa per a cada sol·licitud presentada:
+Quan s'acaba el termini de sol·licitud, l'EMS tanca sol les sol·licituds (dins de l'hora següent a la data de tancament). En aquell moment, l'EMS desa per a cada sol·licitud presentada:
 
 - **A. Mitjana de l'expedient:** tots els mòduls del cicle que cursa l'alumne, de tots els seus cursos. Els cursos anteriors compten amb la nota final; els mòduls d'aquest curs, amb la nota provisional dels resultats d'aprenentatge avaluats fins al moment. Un mòdul repetit compta una sola vegada, amb la nota més recent. Els mòduls convalidats i els que encara no tenen res avaluat queden fora. La mitjana es pondera per les hores de cada mòdul.
 - **F. Amonestacions:** els avisos de l'alumne en aquest cicle fins a la data de tancament. L'EMS només té els avisos registrats des que es fa servir.
@@ -21,7 +21,7 @@ Els avisos posteriors no modifiquen la F. La mitjana, en canvi, la pots tornar a
 
 Aquests valors els veuràs a la pestanya **Baremació** de cada sol·licitud, amb la llista de mòduls utilitzats.
 
-Cada criteri mostra els punts sobre el màxim (*36 / 40*), i la data és a **Puntuació fixada el**.
+Cada criteri mostra els punts sobre el màxim (*36 / 40*), i la data és a **Mitjana i amonestacions agafades el**.
 
 ![Els punts de cada criteri sobre el màxim](../../assets/erasmus/puntuacio-sobre-maxim.png)
 
@@ -31,17 +31,17 @@ Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aqu
 
 ## 2. Comprovar els criteris C, D i E
 
-L'EMS calcula els criteris C, D i E a partir del que declara l'alumne i dels documents que valideu. Només heu d'omplir una **Correcció** quan el que calcula l'EMS no és correcte. A la pestanya **Baremació** de cada sol·licitud admesa, el bloc **Comprovat per l'equip Erasmus** mostra el que té l'EMS i, a sota de cada criteri, la seva **Correcció**:
+L'EMS calcula els criteris C, D i E a partir del que declara l'alumne i dels documents que valideu. Només heu d'omplir **Corregeix** quan el que calcula l'EMS no és correcte. A la pestanya **Baremació** de cada sol·licitud admesa, el bloc **Comprovat per l'equip Erasmus** mostra el que té l'EMS i, a sota de cada criteri, la seva **Corregeix**:
 
 | Criteri | Què fa servir l'EMS | Punts |
 |---|---|---|
 | C. Llengües | **Certificat de llengua declarat**: el nivell que l'alumne ha triat al formulari. Compta quan marqueu *Vàlid* el document **Certificats oficials de llengües**. *Cap* compta 0. | B1 2,5; B2 5; C1 7,5; C2 10 |
 | D. Menys oportunitats | **Declara menys oportunitats** (només el veu l'equip Erasmus). Si l'alumne no declara res, 0. Si ho declara, 10 quan marqueu *Vàlid* l'acreditació. | 10 o 0 |
-| E. Primera mobilitat | **Primera mobilitat segons l'EMS**, calculada en tancar la convocatòria amb les **Participacions Erasmus+ a l'EMS** de l'alumne: en una modalitat de GM compta qualsevol mobilitat Erasmus+ anterior com a alumne; en una de GS, només una d'educació superior (les de GM no compten). | 5 o 0 |
+| E. Primera mobilitat | **L'EMS diu: primera mobilitat**, calculada en tancar la convocatòria amb les **Participacions Erasmus+ a l'EMS** de l'alumne: en una modalitat de GM compta qualsevol mobilitat Erasmus+ anterior com a alumne; en una de GS, només una d'educació superior (les de GM no compten). | 5 o 0 |
 
 ![Els criteris C, D i E tal com els calcula l'EMS, cadascun amb la seva correcció](../../assets/erasmus/barem-comprovat-equip.png)
 
-Ompliu una **Correcció** només per a les excepcions. Per exemple:
+Ompliu **Corregeix** només per a les excepcions. Per exemple:
 
 - El certificat és d'un nivell diferent del declarat: trieu el nivell correcte.
 - L'alumne ha declarat menys oportunitats, però l'acreditació no ha arribat a temps (per exemple, una beca encara en tràmit): decidiu **Sí** o **No**.
@@ -61,7 +61,7 @@ Un criteri que l'EMS encara no pot calcular (un nivell declarat amb el certifica
 
 **Diverses parelles d'avaluadors o diversos dies:** fes servir **Programa les entrevistes** un cop per bloc (el mateix dia, lloc i parella d'avaluadors, amb les franges una darrere l'altra), amb només les persones d'aquell bloc a la llista.
 
-Si alguna franja acaba després del **Termini d'entrevistes/avaluació** de la convocatòria, el formulari t'avisa amb el nom de les persones afectades: les persones avaluadores no en podrien enviar la puntuació. Programa-les abans o allarga el termini. És només un avís: **Programa les entrevistes** continua disponible.
+Si alguna franja acaba després del **Termini d'entrevistes** de la convocatòria, el formulari t'avisa amb el nom de les persones afectades: les persones avaluadores no en podrien enviar la puntuació. Programa-les abans o allarga el termini. És només un avís: **Programa les entrevistes** continua disponible.
 
 Una entrevista només es pot enviar a partir de la seva hora d'inici (ni les persones avaluadores ni l'equip Erasmus la poden enviar abans), i mai si no té data d'entrevista.
 
@@ -69,13 +69,13 @@ Una entrevista només es pot enviar a partir de la seva hora d'inici (ni les per
 
 1. Omple la **Data de l'entrevista** i el **Lloc de l'entrevista**.
 2. A la llista, afegeix les **dues persones avaluadores** (qualsevol membre del personal). Cadascuna rep una tasca a l'EMS i veu l'entrevista a **Erasmus+ > La meva participació > Entrevistes per puntuar**. Només veuen la seva entrevista: ni la puntuació de l'altra persona avaluadora ni la resta de la sol·licitud.
-3. Fes clic a **Accions > Enviar la convocatòria a l'entrevista**. L'alumne rep un correu amb la data i el lloc. S'ha d'enviar com a mínim 24 hores abans de l'entrevista.
+3. Fes clic a **Accions > Envia la citació a l'entrevista**. L'alumne rep un correu amb la data i el lloc. S'ha d'enviar com a mínim 24 hores abans de l'entrevista.
 
 Cada persona avaluadora fa les preguntes fixes que mostra el formulari (una per criteri general, tres per a la conversa en anglès), puntua els 7 criteris de la rúbrica (annex 4) amb 0, 1, 3 o 5 (els descriptors surten a l'**?** de cada criteri) i l'envia. La puntuació de l'entrevista és la mitjana de les dues. Si per una causa justificada només l'ha pogut valorar una persona, escriu-ho a **Motiu d'una sola valoració**.
 
 A la llista de la pestanya **Entrevista**, les parts general i d'anglès d'una persona avaluadora surten buides mentre no n'ha enviat la puntuació, i no compten per a la mitjana.
 
-A la convocatòria, el **Termini d'entrevistes/avaluació** fixa fins quan les persones avaluadores poden reobrir i canviar la seva valoració. Després, només l'equip Erasmus pot reobrir una entrevista, des del botó **Entrevistes** de la convocatòria, escrivint una **Nota de rectificació**.
+A la convocatòria, el **Termini d'entrevistes** fixa fins quan les persones avaluadores poden reobrir i canviar la seva valoració. Després, només l'equip Erasmus pot reobrir una entrevista, des del botó **Entrevistes** de la convocatòria, escrivint una **Nota de rectificació**.
 
 Si un alumne no es presenta a l'entrevista, escriu-ne el motiu i fes clic a **Accions > Exclou**.
 
@@ -84,6 +84,8 @@ Si un alumne no es presenta a l'entrevista, escriu-ne el motiu i fes clic a **Ac
 Fes clic a **Classificació** a la convocatòria: les sol·licituds admeses, agrupades per modalitat i per ordre, amb la puntuació de cada criteri. **Erasmus+ > Convocatòries > Classificació** mostra totes les convocatòries agrupades, només amb el que tenen totes: posició, sol·licitant, total, resultat i situació actual.
 
 ![La classificació d'una convocatòria, agrupada per modalitat](../../assets/erasmus/classificacio-convocatoria.png)
+
+**Una puntuació incompleta es veu en gris**, amb el que encara falta a la columna **Falta** (per exemple *Expedient, entrevista*; només la veu l'equip Erasmus). La seva posició encara no és la definitiva. La llista de sol·licituds fa el mateix, i al formulari el total diu, per exemple, *15 / 100 (incompleta)*.
 
  **Resultat** marca el tall: en verd les sol·licituds que entren a les places de la modalitat (*Seleccionada*) i, després, les de *Reserva*.
 

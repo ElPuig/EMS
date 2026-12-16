@@ -105,3 +105,54 @@ class TestContactTour(HttpCase):
                         login=tutor_user.login)
 
         self.assertFalse(family.exists(), "the family contact was left orphaned, so it is removed too")
+
+    def test_contact_provider_screen_tour(self):
+        # Issue #988: the Providers screen opens on the "Companies" filter (kanban and list), the
+        # provider company's form offers the VAT number and no Google account action. Logged in as
+        # secretary, the least-privileged role that edits providers.
+        secretary = create_role_user(self, 'secretary', 'test_secretary_provider_tour',
+                                     name='Secretary Provider Tour')
+        company = self.env['res.partner'].create({
+            'name': '0000 Tour Provider SL', 'contact_type': 'provider', 'is_company': True,
+        })
+        self.env['res.partner'].create({
+            'name': '0000 Tour Provider Zeta', 'contact_type': 'provider', 'parent_id': company.id,
+        })
+        self.start_tour("/odoo", "ems_contact_provider", login=secretary.login)
+        self.assertEqual(company.vat, 'B12345678')
+
+    def test_student_record_number_tour(self):
+        # Issue #1004: the secretary (the least-privileged role that edits it) types a student's
+        # record number on the form and finds the student by it in the Students list, where it
+        # shows as a column; a teacher sees the field read only, also before it has a number.
+        student = self.env['res.partner'].create({
+            'name': 'Record Number Tour Student', 'contact_type': 'student', 'student_id': next_student_id(),
+        })
+        teacher = create_role_user(self, 'teacher', 'test_teacher_record_number_tour', name='Teacher Record Number Tour')
+        self.start_tour(f"/odoo/res.partner/{student.id}", "ems_contact_record_number_read_only", login=teacher.login)
+
+        secretary = create_role_user(self, 'secretary', 'test_secretary_record_number_tour',
+                                     name='Secretary Record Number Tour')
+        self.start_tour(f"/odoo/res.partner/{student.id}", "ems_contact_record_number", login=secretary.login)
+        self.assertEqual(student.record_number, 54321)
+
+    def test_student_previous_document_tour(self):
+        # Issue #1005: the secretary (the least-privileged role that edits it) replaces a student's
+        # NIE with their DNI, sees the NIE kept as the previous document and finds the student by
+        # it; their tutor sees it read only. The list view is visited by the first tour.
+        tutor_user = create_role_user(self, 'tutor', 'test_tutor_previous_document_tour',
+                                      name='Tutor Previous Document Tour')
+        _level, _study, group = create_level_study_group(
+            self, 'TPDT', study={'code': 'TPDT01', 'name': 'Test Previous Document Tour Study'},
+            group={'tutor_id': create_role_employee(self, tutor_user).id})
+        student = self.env['res.partner'].create({
+            'name': 'Previous Document Tour Student', 'contact_type': 'student', 'student_id': next_student_id(),
+            'main_group_id': group.id, 'document_id': 'X9876501W',
+        })
+        secretary = create_role_user(self, 'secretary', 'test_secretary_previous_document_tour',
+                                     name='Secretary Previous Document Tour')
+        self.start_tour(f"/odoo/res.partner/{student.id}", "ems_contact_previous_document", login=secretary.login)
+        self.assertEqual((student.document_id, student.previous_document_id), ('98765401C', 'X9876501W'))
+
+        self.start_tour(f"/odoo/res.partner/{student.id}", "ems_contact_previous_document_read_only",
+                        login=tutor_user.login)

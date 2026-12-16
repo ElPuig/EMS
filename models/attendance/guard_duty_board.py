@@ -506,7 +506,8 @@ class EmsCourseGuardDutyBoard(models.Model):
         """Whether the current user organises `employee`'s absence in a class of `group` (none
         for a guard duty of theirs, or their absences as a whole): whoever answers for the
         students who lose the class, or for the teacher who is away. Never every holder of a role
-        centre-wide, and never the absent teacher themselves.
+        centre-wide, and the absent teacher themselves only if they hold a post that organises
+        absences (Department/Seminar Chief, Head of Studies, Director; issue #952).
 
         - The students (issue #622): the chiefs of the departments that manage the group
           (ems.group.managing_department_ids, from its study) and whoever is above them
@@ -535,7 +536,13 @@ class EmsCourseGuardDutyBoard(models.Model):
             return True
         employee = employee.sudo()
         if user == employee.user_id:
-            return False
+            # Their own absence (issue #952): only whoever holds a post that already organises
+            # other people's can (the hierarchy checks below would let anyone, since the chain
+            # of command always includes the teacher themselves).
+            if 'own_post' not in cache:
+                cache['own_post'] = any(user.has_group(xmlid) for xmlid in (
+                    'ems.group_department_chief', 'ems.group_head_of_studies', 'ems.group_director'))
+            return cache['own_post']
         if group:
             groups = cache.setdefault('groups', {})
             if group.id not in groups:
@@ -737,7 +744,12 @@ class EmsCourseGuardDutyBoard(models.Model):
     def _can_mark_present(self, day, employee, group, hour_from, hour_to):
         """Whether the current user may check `employee` in from the board: they are on guard then,
         or they manage the absence (_is_absence_manager: the chain of command, Direction and the
-        administrator)."""
+        administrator), but never themselves: organising their own absence (issue #952) is not
+        a licence to check themselves in."""
+        user = self.env.user
+        if employee.sudo().user_id == user and not (
+                self.env.su or user.has_group('base.group_system') or user.has_group('ems.group_academic_admin')):
+            return self._is_on_guard(day, user.employee_id, hour_from, hour_to)
         return self._is_absence_manager(employee, group) \
             or self._is_on_guard(day, self.env.user.employee_id, hour_from, hour_to)
 
@@ -1751,6 +1763,14 @@ class EmsCourseGuardDutyBoard(models.Model):
         return {'change_type': change[0], 'hour': change[1], 'hour_to': change[2] if len(change) > 2 else 0.0,
                 'change': list(change), 'label': self._absence_change_label(change)}
 
+    @api.model
+    def _narrowing_area_ids(self, area_ids):
+        """`area_ids` as a filter: None when it narrows nothing, i.e. none or every area checked, so
+        that the groups of no area show too."""
+        if area_ids and set(area_ids) >= set(self._get_guard_duty_board_area_records().ids):
+            return None
+        return area_ids or None
+
     def get_guard_duty_board_lines(self, weekday, shift, area_ids=None, day=None):
         """Board rows for one weekday + shift: the group columns actually taught in that slot
         (grouped by area, then by name), one line per distinct time period (chronological), each
@@ -1794,8 +1814,7 @@ class EmsCourseGuardDutyBoard(models.Model):
         public holiday (issue #740): nobody is expected then, so nobody is missing either, and
         'holiday' carries its name for the board to say so (False on any other day)."""
         self.ensure_one()
-        if area_ids and set(area_ids) >= set(self._get_guard_duty_board_area_records().ids):
-            area_ids = None
+        area_ids = self._narrowing_area_ids(area_ids)
         day = fields.Date.to_date(day)
         holiday = self.env['resource.calendar.leaves']._ems_public_holiday_on(day) if day else False
         if holiday:
@@ -2514,7 +2533,10 @@ class EmsCourseGuardDutyBoard(models.Model):
                 # every line still to be covered, also to whoever cannot cover it.
                 'editable': editable,
                 # The public holiday's name on one (issue #740), for the board to say so.
-                'holiday': data['holiday']}
+                'holiday': data['holiday'],
+                # What the day's arrangements changed, for the "Changes of the day" tab (issue #991).
+                'memory': self.env['ems.arrangement_diagram']._day_memory(
+                    fields.Date.to_date(day), shift, area_ids) if day else False}
 
     def _arrangement_plan_data(self, plan):
         """JSON-safe version of a detected arrangement plan (see _get_arrangement_plans): its
@@ -2600,10 +2622,18 @@ class EmsCourseGuardDutyBoard(models.Model):
         (issue #645): the group has nobody then."""
         return _("Lesson moved to %s", self._format_report_time(cover.hour_from)) if cover else False
 
-    def _cover_schedule_changes(self, cover):
+    def _cover_schedule_changes(self, cover, reader=None):
         """The entry/exit sentences of an arrangement already applied, for its notifications: in a
         moved lesson, the teacher's whole day with every lesson of theirs moved that day (issue
-        #645: a plan can move several)."""
+        #645: a plan can move several). With a `reader`, only their own, addressed to them
+        ("You come in at...", issue #991)."""
+        shifts = self._cover_schedule_shifts(cover)
+        if reader:
+            shifts = [shift for shift in shifts if shift[0] == reader]
+        return self._schedule_shift_labels(shifts, reader=reader)
+
+    def _cover_schedule_shifts(self, cover):
+        """`[(teacher, kind, old, new)]` of an arrangement already applied (see _arrangement_shifts)."""
         if cover.arrangement_type not in ('swap', 'move'):
             return []
         context = self._arrangement_context(cover.date)
@@ -2615,14 +2645,18 @@ class EmsCourseGuardDutyBoard(models.Model):
             moves = context['covers'].filtered(lambda other: other.arrangement_type == 'move') | cover
             shift = self._moved_lessons_shift(context, cover.guard_employee_id, moves)
             shifts = [(cover.guard_employee_id, *change) for change in shift or ()]
-        return self._schedule_shift_labels(shifts or [])
+        return shifts or []
 
-    def _schedule_shift_labels(self, shifts):
-        """One sentence per entry or exit time an arrangement changes (see _arrangement_shifts)."""
+    def _schedule_shift_labels(self, shifts, reader=None):
+        """One sentence per entry or exit time an arrangement changes (see _arrangement_shifts),
+        addressed to `reader` when it is theirs."""
         labels = []
         for teacher, kind, old, new in shifts:
             values = {'teacher': teacher.name, 'new': self._format_report_time(new), 'old': self._format_report_time(old)}
-            if kind == 'entry':
+            if teacher == reader:
+                labels.append(_("You come in at %(new)s instead of %(old)s.", **values) if kind == 'entry'
+                              else _("You leave at %(new)s instead of %(old)s.", **values))
+            elif kind == 'entry':
                 labels.append(_("%(teacher)s comes in at %(new)s instead of %(old)s.", **values))
             else:
                 labels.append(_("%(teacher)s leaves at %(new)s instead of %(old)s.", **values))

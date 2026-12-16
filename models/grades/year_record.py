@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 # What registering a title does to the student (issue #635), shared by the title wizards.
@@ -99,6 +100,11 @@ class EmsStudentYearRecord(models.Model):
     is_external = fields.Boolean(string="Previous record", default=False, readonly=True, index=True,
                                  help="Typed in from an academic certificate (another centre's, or this "
                                       "centre's from before EMS) instead of generated from the grade sessions.")
+    # A record created by Odoo's import from a file (issue #998), e.g. the 2024-2025 history
+    # imported in August 2026, instead of generated from the grade sessions: like a previous
+    # record, it may be deleted if it turns out to be wrong. Set only at creation, see create().
+    is_imported = fields.Boolean(string="Imported from a file", default=False, readonly=True,
+                                 help="Created by importing a file instead of generated from the grade sessions.")
     origin_centre_name = fields.Char(string="Origin centre", readonly=True)
     origin_centre_code = fields.Char(string="Origin centre code", readonly=True)
     certificate_file = fields.Binary(string="Academic certificate", attachment=True)
@@ -134,11 +140,24 @@ class EmsStudentYearRecord(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        # is_imported comes from Odoo's own importer (base_import sets import_file), never from the
+        # caller's values. A forged import_file only flags a record the caller creates itself, which
+        # its role could already create as a deletable previous record: it never reaches a record
+        # EMS generated, which write() below keeps from being flagged afterwards.
+        imported = bool(self.env.context.get('import_file'))
+        for vals in vals_list:
+            if imported:
+                vals['is_imported'] = True
+            elif not self.env.su:
+                vals.pop('is_imported', None)
         records = super().create(vals_list)
         records.filtered('title_obtained')._ems_register_title()
         return records
 
     def write(self, vals):
+        if 'is_imported' in vals and not self.env.su:
+            raise UserError(_("Whether a record of the academic history was imported from a file "
+                              "cannot be changed."))
         newly_titled = self.filtered(lambda record: not record.title_obtained) \
             if vals.get('title_obtained') else self.browse()
         result = super().write(vals)
@@ -546,7 +565,8 @@ class EmsStudentYearRecord(models.Model):
                              for subject_record in self.subject_record_ids) else 'partial'
 
     def action_open_delete_wizard(self):
-        """The confirmation to delete this record, added by hand by mistake (issue #984)."""
+        """The confirmation to delete this record, added by hand or imported from a file by mistake
+        (issues #984 and #998)."""
         self.ensure_one()
         return self.env['ems.history_record_delete_wizard'].action_open(self)
 

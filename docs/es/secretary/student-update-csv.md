@@ -32,6 +32,8 @@ Una vez cargadas las columnas, primero elija cuál contiene el **identificador d
 
 ![Actualizar alumnos desde CSV, con las columnas del archivo asignadas al ID de alumno, nombre, teléfono, correo y cuenta bancaria](../../assets/secretary/actualitzacio-csv-01-columnes.png)
 
+La columna **Número de expediente** solo admite números enteros (por ejemplo, `1234`). Si una celda está vacía, el número de expediente que ya tenía el alumno no se toca; así, un archivo con los números de solo algunos alumnos no borra los del resto.
+
 ## Actualizar la cuenta bancaria
 
 Si mapea una columna de **IBAN** y una fila tiene un valor, este pasa a ser la cuenta bancaria activa del alumno (cualquier otra cuenta que tuviera se desactiva). Deje el IBAN sin mapear, o deje la celda vacía para una fila concreta, y sus datos bancarios quedan intactos.

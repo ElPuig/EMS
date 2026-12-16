@@ -107,6 +107,7 @@ class EmsErasmusOffer(models.Model):
     @api.model
     def _cron_expire_offers(self):
         """No answer by the deadline = renounced (art. 15 of the call)."""
+        self = self.with_env(self.env['res.company']._ems_centre_env())  # Issue #999: its history in the centre language
         Call = self.env['ems.erasmus.call']
         offers = self.sudo().search([('state', '=', 'pending'), ('deadline', '<=', Call._ems_now())])
         offers.write({'state': 'expired'})

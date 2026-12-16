@@ -40,7 +40,7 @@
                 <form string="Resolution">
                     <header>
                         <div name="ems_actions" string="Actions">
-                            <button name="action_prepare" type="object" string="Prepare lines"
+                            <button name="action_prepare" type="object" string="Update the list"
                                     invisible="state != 'draft'" groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Freezes the list as the applications are now. Can be repeated until it is published."/>
                             <button name="action_publish" type="object" string="Publish" class="btn-primary"
@@ -91,17 +91,18 @@
                                   decoration-warning="result == 'reserve'" decoration-danger="result == 'excluded'">
                                 <!-- Issue #810: a staff call has no modalities since #772. -->
                                 <field name="modality_id" column_invisible="parent.call_audience == 'staff'"/>
-                                <field name="rank" invisible="kind == 'admission' or result == 'excluded'"/>
+                                <!-- Issue #1000: an admission list has no rank nor score. -->
+                                <field name="rank" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
                                 <field name="public_id"/>
                                 <field name="partner_id"/>
                                 <field name="kind" column_invisible="True"/>
-                                <field name="score_a" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_b" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_c" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_d" optional="hide" invisible="result == 'excluded'" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                <field name="score_e" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_f" optional="hide" invisible="result == 'excluded'"/>
-                                <field name="score_total" string="Score" invisible="kind == 'admission' or result == 'excluded'"/>
+                                <field name="score_a" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_b" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_c" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_d" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                <field name="score_e" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_f" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
+                                <field name="score_total" string="Score" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
                                 <field name="result" widget="badge"/>
                                 <!-- Issue #792 (4.4): why, for the team only; the published list and its PDF never
                                      show it (the call's rules: the list has no names, each applicant gets their own
@@ -121,6 +122,11 @@
             <field name="res_model">ems.erasmus.resolution</field>
             <field name="view_mode">list,form</field>
             <field name="search_view_id" ref="view_erasmus_resolution_search"/>
+            <!-- Issue #999: an empty list says why. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No resolutions</p>
+                <p>Prepare the admission list from the call once every application is admitted or excluded.</p>
+            </field>
         </record>
     </data>
 </odoo>

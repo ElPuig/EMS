@@ -129,9 +129,15 @@
                         <field name="staff_offer_id" invisible="1"/>
                         <field name="staff_mobility_id" invisible="1"/>
                         <field name="staff_next_level" invisible="1"/>
+                        <field name="staff_identity_missing" invisible="1"/>
                         <div class="oe_button_box" name="button_box">
                             <button name="action_staff_open_mobility" type="object" class="oe_stat_button" icon="fa-plane"
                                     string="My mobility" invisible="not staff_mobility_id"/>
+                        </div>
+                        <!-- Issue #999: without it the application can't be submitted. -->
+                        <div class="alert alert-warning" role="alert" invisible="not staff_identity_missing">
+                            Add your DNI or NIE (or passport) to your profile before submitting the application: My Profile, Private Information tab.
+                            <button name="action_staff_open_profile" type="object" string="Open my profile" class="btn-link p-0 ms-1"/>
                         </div>
                         <div class="alert alert-warning o_ems_erasmus_staff_next" role="alert"
                              invisible="not staff_next_step or staff_next_level != 'warning'">
@@ -460,6 +466,12 @@
                      to write (issue #810). -->
                 <form string="My application" class="o_field_highlight">
                     <field name="application_id" invisible="1"/>
+                    <field name="identity_missing" invisible="1"/>
+                    <!-- Issue #999: without it the application can't be submitted (saving keeps what is written). -->
+                    <div class="alert alert-warning" role="alert" invisible="not identity_missing">
+                        Add your DNI or NIE (or passport) to your profile before submitting the application: My Profile, Private Information tab.
+                        <button name="action_open_profile" type="object" string="Open my profile" class="btn-link p-0 ms-1"/>
+                    </div>
                     <!-- Annex 1 of the staff call (adriamt, 2026-11-13): what to learn goes inside each
                          proposal, with the rules' own examples. Since 2026-11-18 a job shadowing or teaching
                          in proposal A scores half a point more (annex 2), so it is said here and A's example is

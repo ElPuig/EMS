@@ -69,7 +69,7 @@ class TestErasmusCallFewerFields(TransactionCase):
         interview = call.interview_deadline
         call.subsanation_deadline = self._utc(datetime(2026, 12, 7).date(), 14.0)
         self.assertEqual(call.interview_deadline, interview)
-        self.assertEqual(call.date_order_warning, "Interview/evaluation deadline is before corrections deadline")
+        self.assertEqual(call.date_order_warning, "Interview deadline is before corrections deadline")
 
     def test_a_deadline_on_a_weekend_or_a_holiday_moves_to_the_next_school_day(self):
         # Closing on Monday 23/11: claims on Saturday 12/12, so Monday 14/12.

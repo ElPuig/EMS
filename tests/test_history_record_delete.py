@@ -8,8 +8,8 @@ from .common import create_level_study, create_role_user, next_student_id
 
 class TestHistoryRecordDelete(TransactionCase):
     """A record added by hand to the academic history by mistake (a previous record or a previous
-    curriculum, issue #984) is deleted after a confirmation that says what is deleted; a record EMS
-    generated from the grades is not."""
+    curriculum, issue #984) or imported from a file (issue #998) is deleted after a confirmation that
+    says what is deleted; a record EMS generated from the grades is not."""
 
     @classmethod
     def setUpClass(cls):
@@ -120,3 +120,38 @@ class TestHistoryRecordDelete(TransactionCase):
         with self.assertRaises(UserError):
             wizard.with_user(self.teacher).action_delete()
         self.assertTrue(self.previous.exists())
+
+    # --- records imported from a file (issue #998) ---
+
+    def _import_record(self, user):
+        """A year record created the way Odoo's import from a file creates it."""
+        result = self.env['ems.student.year_record'].with_user(user).with_context(import_file=True).load(
+            ['student_id/.id', 'course_id/.id', 'study_name'],
+            [[str(self.student.id), str(self.past_course.id), 'Imported Delete Study']])
+        self.assertFalse(result['messages'])
+        return self.env['ems.student.year_record'].browse(result['ids'])
+
+    def test_the_secretariat_deletes_a_record_imported_from_a_file(self):
+        self.external.unlink()  # one record per student and course
+        imported = self._import_record(self.secretary)
+        self.assertTrue(imported.is_imported)
+        self.assertFalse(imported.is_external)
+        self.assertIn('Imported Delete Study', self._wizard(imported, user=self.secretary).summary)
+        self._wizard(imported, user=self.secretary).action_delete()
+        self.assertFalse(imported.exists())
+
+    def test_only_the_import_flags_a_record_as_imported(self):
+        self.external.unlink()
+        record = self.env['ems.student.year_record'].with_user(self.secretary).create({
+            'student_id': self.student.id, 'course_id': self.past_course.id, 'is_imported': True})
+        self.assertFalse(record.is_imported)
+        with self.assertRaises(UserError):
+            record.with_user(self.secretary).action_open_delete_wizard()
+
+    def test_a_generated_record_cannot_be_flagged_as_imported(self):
+        self.external.sudo().write({'is_external': False})
+        with self.assertRaises(UserError):
+            self.external.with_user(self.secretary).write({'is_imported': True})
+        with self.assertRaises(UserError):
+            self.external.with_user(self.secretary).with_context(import_file=True).write({'is_imported': True})
+        self.assertFalse(self.external.is_imported)

@@ -9,7 +9,7 @@ from ..models.erasmus.application import (LANGUAGE_SCORES, LAST_MOBILITY_SCORES,
 
 # Field labels as the review of 46.0 named them, as (model, field): Catalan, Spanish.
 LABELS = {
-    ('ems.erasmus.application', 'scoring_frozen_date'): ("Puntuació fixada el", "Puntuación fijada el"),
+    ('ems.erasmus.application', 'scoring_frozen_date'): ("Mitjana i amonestacions agafades el", "Media y amonestaciones tomadas el"),
     ('ems.erasmus.application', 'ranking_result'): ("Resultat", "Resultado"),
     ('ems.erasmus.application', 'strike_count'): ("Amonestacions", "Amonestaciones"),
     ('ems.erasmus.application', 'strike_ids'): ("Amonestacions", "Amonestaciones"),

@@ -9,6 +9,7 @@ hand when a documented screen changes its look:
 Batched one manual/test method at a time (see docs/en/developers/shared/testing.md, "DocsScreenshotMixin").
 """
 import json
+import os
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
@@ -899,7 +900,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         plan = self.env['ems.course']._get_arrangement_plans(day, group_a)[0]
         steps = [step['payload'] for step in self.env['ems.course'].with_user(chief_user)._arrangement_plan_data(plan)['steps']
                  if step['kind'] == 'move']
-        self.env['ems.absence_cover'].with_user(chief_user).board_apply_plan(str(day), steps)
+        applied = self.env['ems.absence_cover'].with_user(chief_user).board_apply_plan(str(day), steps)
         self._capture(url, '.o_guard_board_duty_table', 'guard-duty-13-guardia-moguda.png', login='doc_shot_chief',
                       wait_for='.o_guard_board_duty_table .o_guard_board_guard_wc_tag')
         # ...and why the 10:00 class needs no guard, as a teacher sees it: the arrangement, worded as
@@ -910,6 +911,14 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture(url, '.o_popover', 'guard-duty-14-reorganitzacio-aplicada.png', login='doc_shot_teacher',
                       wait_for='.o_guard_board_duty_table .o_guard_board_guard_wc_tag',
                       run=[open_reason], wait_after=['.o_guard_board_reason_popover'])
+        # Issue #991: the "Changes of the day" tab, as a teacher sees it...
+        self._capture(url.replace('view=table', 'view=changes'), '.o_guard_memory', 'guard-duty-15-memoria-canvis.png', login='doc_shot_teacher',
+                      wait_for='.o_guard_memory .o_guard_memory_card')
+        # ...and the picture of the same move, as the teachers receive it in the email.
+        diagram = self.env['ems.arrangement_diagram'].with_context(lang='ca_ES')
+        covers = self.env['ems.absence_cover'].browse(applied['cover_ids'])
+        with open(os.path.join(self.OUTPUT_DIR, 'guard-duty-16-correu-reorganitzacio.png'), 'wb') as picture:
+            picture.write(diagram._render_png(diagram._build_days(covers)))
 
     def test_capture_guard_duty_gap_left(self):
         """Issue #710, as the Department Chief: Carla, who teaches the group at 9:00 and 11:00, is
@@ -1274,6 +1283,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'teacher_id': self.teacher_employee.id, 'subject_id': subject.id, 'group_id': group.id,
         })
         student_own = self._student(group, 'Martina Exemple')
+        student_own.record_number = 12345
 
         # A second, unrelated group/student - teacher_employee has no teaching link to it at all,
         # so this one must NOT show once the "My students" filter applies, demonstrating the

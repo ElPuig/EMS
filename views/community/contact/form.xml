@@ -272,9 +272,10 @@
                 <field name="website" position="attributes">     
                      <attribute name="invisible">contact_type not in ('provider', 'company')</attribute>
                 </field>
-                <!-- Issue #835: a collaborating company's VAT number, printed on the FCT certificate. -->
+                <!-- The company's VAT number: a collaborating company's is printed on the FCT
+                     certificate (issue #835), a provider's identifies it (issue #988). -->
                 <field name="website" position="after">
-                    <field name="vat" string="VAT number" invisible="contact_type != 'company' or parent_id"/>
+                    <field name="vat" string="VAT number" invisible="contact_type not in ('company', 'provider') or parent_id"/>
                 </field>
 
                 <field name="category_id" position="attributes">     
@@ -371,9 +372,16 @@
                         </group>
                         <group string="Identification">
                             <field name="document_id" invisible="read_only_user"/>
+                            <!-- Issue #1005: seen like the DNI/NIE, changed only by those who change the
+                                 record number (the server checks it too). -->
+                            <field name="previous_document_id" invisible="read_only_user"
+                                   readonly="is_tutor_readonly"/>
                             <field name="passport_id" invisible="read_only_user"/>
                             <field name="student_id" readonly="read_only_user or is_tutor_readonly"
                                    required="not id and contact_type == 'student'"/>
+                            <!-- Issue #1004: shown to everyone who reads the student, like the IDALU. -->
+                            <field name="record_number" options="{'enable_formatting': false}"
+                                   readonly="read_only_user or is_tutor_readonly"/>
                             <field name="medical_id" invisible="read_only_user"/>
                             <field name="nuss" invisible="read_only_user"/>
                             <field name="car_plate" invisible="read_only_user"/>
@@ -735,6 +743,7 @@
                                 <field name="email" widget="email" required="contact_type == 'applicant'"
                                        help="The student's own personal address. It can't be the centre's corporate account, which EMS manages itself (Corporate email)."/>
                                 <field name="document_id"/>
+                                <field name="previous_document_id" readonly="read_only_user or is_tutor_readonly"/>
                                 <field name="birth_date"/>
                                 <field name="phone"/>
                                 <field name="mobile"/>

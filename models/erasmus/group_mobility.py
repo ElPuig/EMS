@@ -498,6 +498,7 @@ class EmsErasmusGroupMobility(models.Model):
 
     @api.model
     def _cron_close_enrolments(self):
+        self = self.with_env(self.env['res.company']._ems_centre_env())  # Issue #999: its history in the centre language
         self.sudo().search([('state', '=', 'enrolment'), ('enrolment_close', '<=', self.env[
             'ems.erasmus.call']._ems_now())])._ems_close_enrolment()
 

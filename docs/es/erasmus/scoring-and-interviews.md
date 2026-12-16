@@ -12,7 +12,7 @@ Puntúa las solicitudes admitidas con los criterios del artículo 12 de la convo
 
 ## 1. Cerrar la convocatoria: EMS congela los datos
 
-Cuando termine el plazo de solicitud, haz clic en **Acciones > Cerrar las solicitudes** en la convocatoria. En ese momento, EMS guarda para cada solicitud presentada:
+Cuando termina el plazo de solicitud, EMS cierra solo las solicitudes (dentro de la hora siguiente a la fecha de cierre). En ese momento, EMS guarda para cada solicitud presentada:
 
 - **A. Nota media del expediente:** todos los módulos del ciclo que cursa el alumno, de todos sus cursos. Los cursos anteriores cuentan con la nota final; los módulos de este curso, con la nota provisional de los resultados de aprendizaje evaluados hasta el momento. Un módulo repetido cuenta una sola vez, con la nota más reciente. Los módulos convalidados y los que aún no tienen nada evaluado quedan fuera. La media se pondera por las horas de cada módulo.
 - **F. Amonestaciones:** los avisos del alumno en este ciclo hasta la fecha de cierre. EMS solo tiene los avisos registrados desde que se usa.
@@ -21,7 +21,7 @@ Los avisos posteriores no modifican la F. La media, en cambio, la puedes volver 
 
 Estos valores los verás en la pestaña **Baremación** de cada solicitud, con la lista de módulos usados.
 
-Cada criterio muestra los puntos sobre el máximo (*36 / 40*), y la fecha está en **Puntuación fijada el**.
+Cada criterio muestra los puntos sobre el máximo (*36 / 40*), y la fecha está en **Media y amonestaciones tomadas el**.
 
 ![Los puntos de cada criterio sobre el máximo](../../assets/erasmus/puntuacio-sobre-maxim.png)
 
@@ -31,17 +31,17 @@ Un alumno que se ha incorporado al centro este curso solo tiene los módulos de 
 
 ## 2. Comprobar los criterios C, D y E
 
-EMS calcula los criterios C, D y E a partir de lo que declara el alumno y de los documentos que validéis. Solo tenéis que rellenar una **Corrección** cuando lo que calcula EMS no es correcto. En la pestaña **Baremación** de cada solicitud admitida, el bloque **Comprobado por el equipo Erasmus** muestra lo que tiene EMS y, debajo de cada criterio, su **Corrección**:
+EMS calcula los criterios C, D y E a partir de lo que declara el alumno y de los documentos que validéis. Solo tenéis que rellenar **Corregir** cuando lo que calcula EMS no es correcto. En la pestaña **Baremación** de cada solicitud admitida, el bloque **Comprobado por el equipo Erasmus** muestra lo que tiene EMS y, debajo de cada criterio, su **Corregir**:
 
 | Criterio | Qué usa EMS | Puntos |
 |---|---|---|
 | C. Idiomas | **Certificado de idioma declarado**: el nivel que el alumno ha elegido en el formulario. Cuenta cuando marcáis *Válido* el documento **Certificados oficiales de idiomas**. *Ninguno* cuenta 0. | B1 2,5; B2 5; C1 7,5; C2 10 |
 | D. Menos oportunidades | **Declara menos oportunidades** (solo lo ve el equipo Erasmus). Si el alumno no declara nada, 0. Si lo declara, 10 cuando marcáis *Válido* la acreditación. | 10 o 0 |
-| E. Primera movilidad | **Primera movilidad según el EMS**, calculada al cerrar la convocatoria con las **Participaciones Erasmus+ en EMS** del alumno: en una modalidad de GM cuenta cualquier movilidad Erasmus+ anterior como alumno; en una de GS, solo una de educación superior (las de GM no cuentan). | 5 o 0 |
+| E. Primera movilidad | **EMS dice: primera movilidad**, calculada al cerrar la convocatoria con las **Participaciones Erasmus+ en EMS** del alumno: en una modalidad de GM cuenta cualquier movilidad Erasmus+ anterior como alumno; en una de GS, solo una de educación superior (las de GM no cuentan). | 5 o 0 |
 
 ![Los criterios C, D y E tal como los calcula EMS, cada uno con su corrección](../../assets/erasmus/barem-comprovat-equip.png)
 
-Rellenad una **Corrección** solo para las excepciones. Por ejemplo:
+Rellenad **Corregir** solo para las excepciones. Por ejemplo:
 
 - El certificado es de un nivel distinto del declarado: elegid el nivel correcto.
 - El alumno ha declarado menos oportunidades, pero la acreditación no ha llegado a tiempo (por ejemplo, una beca todavía en trámite): decidid **Sí** o **No**.
@@ -61,7 +61,7 @@ Un criterio que EMS todavía no puede calcular (un nivel declarado con el certif
 
 **Varias parejas de evaluadores o varios días:** usa **Programar las entrevistas** una vez por bloque (el mismo día, lugar y pareja de evaluadores, con las franjas una detrás de otra), con solo las personas de ese bloque en la lista.
 
-Si alguna franja acaba después del **Plazo de entrevistas/evaluación** de la convocatoria, el formulario te avisa con el nombre de las personas afectadas: las personas evaluadoras no podrían enviar su puntuación. Prográmalas antes o amplía el plazo. Es solo un aviso: **Programar las entrevistas** sigue disponible.
+Si alguna franja acaba después del **Plazo de entrevistas** de la convocatoria, el formulario te avisa con el nombre de las personas afectadas: las personas evaluadoras no podrían enviar su puntuación. Prográmalas antes o amplía el plazo. Es solo un aviso: **Programar las entrevistas** sigue disponible.
 
 Una entrevista solo se puede enviar a partir de su hora de inicio (ni las personas evaluadoras ni el equipo Erasmus pueden enviarla antes), y nunca si no tiene fecha de entrevista.
 
@@ -69,13 +69,13 @@ Una entrevista solo se puede enviar a partir de su hora de inicio (ni las person
 
 1. Rellena la **Fecha de la entrevista** y el **Lugar de la entrevista**.
 2. En la lista, añade las **dos personas evaluadoras** (cualquier miembro del personal). Cada una recibe una tarea en EMS y ve la entrevista en **Erasmus+ > Mi participación > Entrevistas por puntuar**. Solo ven su entrevista: ni la puntuación de la otra persona evaluadora ni el resto de la solicitud.
-3. Haz clic en **Acciones > Enviar la convocatoria a la entrevista**. El alumno recibe un correo con la fecha y el lugar. Se debe enviar como mínimo 24 horas antes de la entrevista.
+3. Haz clic en **Acciones > Enviar la citación a la entrevista**. El alumno recibe un correo con la fecha y el lugar. Se debe enviar como mínimo 24 horas antes de la entrevista.
 
 Cada persona evaluadora hace las preguntas fijas que muestra el formulario (una por criterio general, tres para la conversación en inglés), puntúa los 7 criterios de la rúbrica (anexo 4) con 0, 1, 3 o 5 (los descriptores aparecen en el **?** de cada criterio) y la envía. La puntuación de la entrevista es la media de las dos. Si por una causa justificada solo la ha podido valorar una persona, escríbelo en **Motivo de una sola valoración**.
 
 En la lista de la pestaña **Entrevista**, las partes general y de inglés de una persona evaluadora salen vacías mientras no ha enviado su puntuación, y no cuentan para la media.
 
-En la convocatoria, el **Plazo de entrevistas/evaluación** fija hasta cuándo las personas evaluadoras pueden reabrir y cambiar su valoración. Después, solo el equipo Erasmus puede reabrir una entrevista, desde el botón **Entrevistas** de la convocatoria, escribiendo una **Nota de rectificación**.
+En la convocatoria, el **Plazo de entrevistas** fija hasta cuándo las personas evaluadoras pueden reabrir y cambiar su valoración. Después, solo el equipo Erasmus puede reabrir una entrevista, desde el botón **Entrevistas** de la convocatoria, escribiendo una **Nota de rectificación**.
 
 Si un alumno no se presenta a la entrevista, escribe el motivo y haz clic en **Acciones > Excluir**.
 
@@ -84,6 +84,8 @@ Si un alumno no se presenta a la entrevista, escribe el motivo y haz clic en **A
 Haz clic en **Clasificación** en la convocatoria: las solicitudes admitidas, agrupadas por modalidad y por orden, con la puntuación de cada criterio. **Erasmus+ > Convocatorias > Clasificación** muestra todas las convocatorias agrupadas, solo con lo que tienen todas: posición, solicitante, total, resultado y situación actual.
 
 ![La clasificación de una convocatoria, agrupada por modalidad](../../assets/erasmus/classificacio-convocatoria.png)
+
+**Una puntuación incompleta se ve en gris**, con lo que aún falta en la columna **Falta** (por ejemplo *Expediente, entrevista*; solo la ve el equipo Erasmus). Su posición aún no es la definitiva. La lista de solicitudes hace lo mismo, y en el formulario el total dice, por ejemplo, *15 / 100 (incompleta)*.
 
  **Resultado** marca el corte: en verde las solicitudes que entran en las plazas de la modalidad (*Seleccionada*) y, después, las de *Reserva*.
 

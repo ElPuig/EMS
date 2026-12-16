@@ -54,7 +54,7 @@ Click **Actions > Submit** once every criterion is scored. The task is marked as
 
 You cannot submit it before the interview's start time: until then, **Submit** and **Submit and next** tell you it has not started yet. From that time on you can submit it, with no need to wait for the next day: score during the interview, submit it when it ends and move on to the next one with **Submit and next** the same morning. An interview with no date cannot be submitted: tell the Erasmus team.
 
-Until the call's **interview/evaluation deadline** you can **Reopen** it and change it. After the deadline it can no longer be changed: if there is a mistake, tell the Erasmus team.
+Until the call's **interview deadline** you can **Reopen** it and change it. After the deadline it can no longer be changed: if there is a mistake, tell the Erasmus team.
 
 ---
 

@@ -23,7 +23,7 @@ Cada solicitante debe tener su **documento de identidad** (DNI, NIE o pasaporte)
 
 | Resolución | Cuándo | Qué muestra |
 |---|---|---|
-| Lista de admitidos | Después de cerrar la convocatoria y de admitir o excluir todas las solicitudes | Admitidas y excluidas |
+| Lista de admitidos | Después de cerrar la convocatoria y de admitir o excluir todas las solicitudes | Admitidas y excluidas (sin posición ni puntuación) |
 | Resolución provisional | Cuando todas las solicitudes admitidas tienen la puntuación completa y no queda ningún sorteo pendiente | Posición, puntuación y resultado provisional |
 | Resolución definitiva | Cuando ha pasado el plazo de reclamaciones y todas están respondidas | Posición, puntuación y resultado final: seleccionada, reserva o no seleccionada |
 | Rectificación | Cuando hay que corregir una resolución ya publicada | La clasificación corregida |
@@ -32,8 +32,8 @@ Cada una necesita la anterior publicada. Una resolución publicada no se puede m
 
 ## 3. Preparar y publicar una resolución
 
-1. En la convocatoria, abre la pestaña **Resoluciones** (o **Erasmus+ > Convocatorias > Resoluciones**) y añade una nueva: elige su **Tipo**.
-2. Haz clic en **Acciones > Preparar líneas**. EMS congela la lista tal como están ahora las solicitudes. Si falta algo (una solicitud sin decidir, una puntuación incompleta, un documento de identidad), EMS te indica de quién se trata. Mientras sea un borrador, puedes volver a prepararla tantas veces como haga falta.
+1. Cuando el camino de la convocatoria llega a la lista (admitidos, provisional o definitiva), su botón te la abre **ya preparada**: EMS la crea si aún no existe y congela la lista tal como están ahora las solicitudes. Si falta algo (una solicitud sin decidir, una puntuación incompleta, un documento de identidad), EMS te indica de quién se trata. Una rectificación se crea desde **Erasmus+ > Convocatorias > Resoluciones**, eligiendo su **Tipo**.
+2. Si las solicitudes cambian antes de publicarla, vuelve a hacer clic en el botón del camino, o en **Acciones > Actualizar la lista** de la lista: mientras sea un borrador, puedes volver a prepararla tantas veces como haga falta.
 3. En una rectificación, explica en **Notas para los solicitantes** qué corrige. Las notas se publican con la lista y se envían por correo a todas las personas que aparecen en ella: no escribas nunca el nombre de nadie.
 4. El coordinador o la coordinadora Erasmus revisa la lista y hace clic en **Acciones > Publicar**. EMS guarda quién la ha publicado y cuándo, y la lista publicada muestra esa fecha como fecha de aprobación.
 

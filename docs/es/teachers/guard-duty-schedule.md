@@ -110,6 +110,38 @@ Aquí solo se muestra que la persona falta. El tipo de ausencia, el motivo y el 
 
 ---
 
+## Cambios del día
+
+Cuando los docentes han reorganizado las clases ese día en lugar de enviar una guardia (un intercambio, una clase movida a una hora libre, dos grupos juntos o una reorganización descrita a mano), la tercera pestaña, **Cambios del día** (junto a **Tabla de ausencias** y **Horario de guardias**), las dibuja, y un número junto al nombre dice cuántos cambios hay. Solo cuentan las reorganizaciones en vigor; una que aún espera el aviso a las familias no cuenta todavía, y un docente de guardia enviado a una clase no es una reorganización por sí sola.
+
+![Cambios del día: dos grupos, cada uno con su horario como era a la izquierda y como es ahora a la derecha, con una flecha por cada clase que se mueve](../../assets/teachers/guard-duty-15-memoria-canvis.png)
+
+La pestaña sigue los filtros de arriba: el día, el turno (**Mañana** o **Tarde**) y las áreas marcadas. La línea de arriba resume lo que se ve: cuántas clases se han movido o intercambiado, cuántas horas siguen siendo clase normal en lugar de cubrirlas un docente de guardia y cuántas reorganizaciones se han acordado a mano. Después viene una caja por cada grupo que han tocado las reorganizaciones, una junto a otra si la pantalla es lo bastante ancha:
+
+- A la izquierda, **Horario original**; a la derecha, **Horario nuevo**.
+- Una clase **rosa** es una clase cuyo docente está ausente.
+- Una **flecha** por cada clase que se mueve, de la hora que tenía a la hora a la que va. Cada docente que se mueve tiene su color, y la clase donde acaba la flecha tiene el borde de ese color.
+- Una clase **discontinua** con el texto **Guardia:** es una clase que cubre un docente de guardia ese día.
+- Una hora **gris discontinua** con el texto **Sin clase** es la hora que una clase movida deja sin nadie.
+- Una hora **amarilla con puntos** es una reorganización descrita a mano: muestra lo que se escribió, sin flecha, porque un texto libre no tiene una hora de origen.
+
+Es solo una memoria para leer: las reorganizaciones las decide, y las deshace, quien organiza la ausencia (véase [Organizar una ausencia](#organizar-una-ausencia)).
+
+### El correo sobre una reorganización
+
+Cada docente al que afecta una reorganización (el que se mueve, el que se queda sin clase a su hora habitual o aquel cuya ausencia se resuelve) recibe un aviso cuando entra en vigor, por correo o en Odoo según su preferencia de notificación. El mensaje dice, por este orden:
+
+1. **Tu movimiento**: qué cambia en tu horario (**Antes** y **Ahora**) y tus horas de entrada y de salida si cambian (y si no, que no cambian).
+2. **Todos los movimientos**: la misma imagen que el tablero, dentro del correo, para que veas quién más se mueve y por qué han cambiado las horas.
+3. **Qué gana**: las horas que siguen siendo clase normal en lugar de cubrirlas un docente de guardia.
+4. **Qué cuesta**: cada hora de entrada o de salida que cambia, para todos, y la hora que una clase movida deja sin clase.
+
+![La imagen del correo: el horario como era y como es ahora, con una flecha por cada clase que se mueve](../../assets/teachers/guard-duty-16-correu-reorganitzacio.png)
+
+Cuando se deshace una reorganización, el mensaje solo dice que vuelve el horario habitual.
+
+---
+
 ## Días festivos
 
 Un día festivo del calendario del centro (los de **Ausencias > Configuración > Días festivos**), el horario muestra un aviso con el nombre del festivo. Ese día no se espera a nadie, así que no falta nadie: la **Tabla de ausencias** no aparece, nadie se marca como **Sin fichar** y no se puede cubrir ni organizar nada. En la vista de horario sigue apareciendo el horario habitual, bajo el mismo aviso. El PDF de ese día también lo indica.
@@ -173,7 +205,7 @@ La dirección del horario conserva la semana, el día, el turno, la vista y las 
 
 ## Exportar a PDF
 
-Haz clic en **PDF** en la barra de herramientas para descargar el día y el turno que se están mostrando (no toda la semana) como documento imprimible — el filtro de área que tengas marcado se aplica también al PDF, que usa los mismos tramos de tiempo y las mismas columnas que la pantalla. El PDF imprime la vista que tengas activa en pantalla: el horario si está activo **Horario de guardias**, o la tabla de ausencias si está activo **Tabla de ausencias**.
+Haz clic en **PDF** en la barra de herramientas para descargar el día y el turno que se están mostrando (no toda la semana) como documento imprimible — el filtro de área que tengas marcado se aplica también al PDF, que usa los mismos tramos de tiempo y las mismas columnas que la pantalla. El PDF imprime la vista que tengas activa en pantalla: el horario si está activo **Horario de guardias**, la tabla de ausencias si está activa **Tabla de ausencias**, o los dibujos de los cambios si está activa **Cambios del día**.
 
 ## Vídeos
 

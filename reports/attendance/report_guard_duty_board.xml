@@ -147,11 +147,15 @@
                                     .gdb-break-label { display: block; font-size: 8px; font-style: italic; }
                                     .gdb-missing-tag { border-style: dashed; border-color: #b52a37; color: #b52a37; }
                                     .gdb-cover-partial { border-left-style: dotted !important; border-left-width: 2px !important; }
+                                    /* The "Changes of the day" tab: the groups' pictures two by two. */
+                                    .gdb-changes-group { display: inline-block; width: 49%; margin: 0 0.5% 12px 0; vertical-align: top; page-break-inside: avoid; }
+                                    .gdb-changes-group img { width: 100%; }
                                     .gdb-guard-badge.gdb-cover-partial { border-style: dotted; }
                                 </style>
 
                                 <h1 class="gdb-title">
                                     <t t-if="requested_view == 'table'">Absences Table -</t>
+                                    <t t-elif="requested_view == 'changes'">Changes of the day -</t>
                                     <t t-else="">Guard Duty Schedule -</t>
                                     <t t-if="weekday == '0'">Monday</t>
                                     <t t-elif="weekday == '1'">Tuesday</t>
@@ -162,8 +166,19 @@
                                 </h1>
 
                                 <t t-foreach="shifts" t-as="shift">
-                                    <t t-set="data" t-value="course.get_guard_duty_board_lines(weekday, shift, area_ids=requested_area_ids, day=requested_date)"/>
-                                    <h2 class="gdb-shift-title">
+                                    <t t-if="requested_view == 'changes'">
+                                        <h2 class="gdb-shift-title">
+                                            <t t-if="shift == 'morning'">Morning</t>
+                                            <t t-else="">Afternoon</t>
+                                        </h2>
+                                        <t t-set="images" t-value="course.env['ems.arrangement_diagram']._day_images(requested_date, shift, requested_area_ids) if requested_date else []"/>
+                                        <p t-if="not images">No changes with these filters.</p>
+                                        <div t-else="" class="gdb-changes">
+                                            <div t-foreach="images" t-as="image" class="gdb-changes-group"><img t-att-src="image"/></div>
+                                        </div>
+                                    </t>
+                                    <t t-set="data" t-value="course.get_guard_duty_board_lines(weekday, shift, area_ids=requested_area_ids, day=requested_date) if requested_view != 'changes' else {'lines': [], 'holiday': False}"/>
+                                    <h2 t-if="requested_view != 'changes'" class="gdb-shift-title">
                                         <t t-if="shift == 'morning'">Morning</t>
                                         <t t-else="">Afternoon</t>
                                     </h2>
@@ -290,7 +305,7 @@
                                             </tbody>
                                         </table>
                                     </t>
-                                    <p t-elif="not data['holiday']">No schedule available.</p>
+                                    <p t-elif="not data['holiday'] and requested_view != 'changes'">No schedule available.</p>
                                 </t>
                             </div>
                         </t>

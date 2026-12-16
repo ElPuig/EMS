@@ -1,0 +1,189 @@
+# -*- coding: utf-8 -*-
+
+from markupsafe import Markup
+from pytz import UTC
+
+from odoo import _, api, fields, models
+
+# Where each step is explained, in the reader's language (the user manual of the Erasmus+ team).
+MANUAL_URL = 'https://docs.ems.elpuig.xeill.net/{lang}/erasmus/process-and-deadlines.html#step-{key}'
+MANUAL_LANGS = {'ca': 'ca', 'es': 'es'}
+# The states a step shows once resolved (_ems_resolve_steps).
+STEP_STATES = [('done', "Done"), ('now', "Now"), ('todo', "To do"), ('late', "Late"),
+               ('blocked', "Waiting for others"), ('optional', "Optional"), ('skip', "Not applicable")]
+# Who reads a record's path (the view shows it to them only): counts over applications others
+# must not read by RPC either.
+PATH_READERS = 'ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary'
+STEP_ICONS = {'done': 'fa-check text-success', 'now': 'fa-arrow-right text-primary',
+              'todo': 'fa-circle-o text-muted', 'late': 'fa-exclamation-circle text-danger',
+              'blocked': 'fa-clock-o text-warning', 'optional': 'fa-circle-o text-muted'}
+
+
+class EmsErasmusStepsMixin(models.AbstractModel):
+    """Issue #1000 - a record's path: the steps of its process in blocks, where it is now and what
+    comes next, with one button, for whoever runs it (the applicants already have theirs on the
+    portal, application._ems_portal_progress).
+
+    Why not native: Odoo 18 has no per-record steps with counts and deadlines. The status bar shows
+    the phases only (one value of a selection) and the onboarding panels are per company, not per
+    record. So the model lists its steps (`_ems_steps_by_record`) and this mixin resolves their
+    states and renders them as plain HTML, with no JavaScript; the button is the view's own native
+    button of the current step's action. See docs/en/developers/erasmus/erasmus.md, "The call's path".
+
+    A step is a dict: key, block, label, state ('done', 'pending' or 'skip'), text (what to do
+    now), count, total and count_text, deadline (a stored UTC datetime or False), by (who else has
+    to act, or False), optional (it is never the current step: the process goes on without it) and
+    action (the method of its button, or False)."""
+    _name = 'ems.erasmus.steps.mixin'
+    _description = 'Erasmus+ steps of a process'
+
+    step_key = fields.Char(string="Current step key", compute='_compute_steps', groups=PATH_READERS)
+    step_label = fields.Char(string="Next step", compute='_compute_steps', groups=PATH_READERS)
+    step_state = fields.Selection(string="Current step state", selection=STEP_STATES, compute='_compute_steps', groups=PATH_READERS)
+    step_text = fields.Char(string="What to do now", compute='_compute_steps', groups=PATH_READERS)
+    step_deadline = fields.Datetime(string="Step deadline", compute='_compute_steps', groups=PATH_READERS)
+    step_action = fields.Char(string="Step action", compute='_compute_steps',
+                              help="The method of the current step's button, for whoever can take it.", groups=PATH_READERS)
+    steps_html = fields.Html(string="Steps", compute='_compute_steps', sanitize=False, groups=PATH_READERS)
+
+    @api.depends_context('uid', 'lang')
+    def _compute_steps(self):
+        by_record = self._ems_steps_by_record()
+        can_act = self._ems_steps_can_act()
+        for record in self:
+            steps = record._ems_resolve_steps(by_record.get(record, []))
+            current = next((step for step in steps if step['state'] in ('now', 'late', 'blocked')), None)
+            record.update({
+                'step_key': current and current['key'],
+                'step_label': current and current['label'] or _("Every step is done"),
+                'step_state': current and current['state'],
+                'step_text': current and record._ems_step_text(current),
+                'step_deadline': current and current['deadline'],
+                'step_action': can_act and current and current['state'] != 'blocked' and current['action'],
+                'steps_html': record._ems_render_steps(steps),
+            })
+
+    # --- to implement -------------------------------------------------------------------------
+
+    def _ems_steps_by_record(self):
+        """{record: [step]} for every record of self, in the order of the process."""
+        return {}
+
+    def _ems_step_blocks(self):
+        """[(block key, label)], in the order of the process."""
+        return []
+
+    def _ems_steps_can_act(self):
+        """Whether the current user takes the steps (else they only read them, with no button)."""
+        return False
+
+    # --- shared -------------------------------------------------------------------------------
+
+    def _ems_steps_now(self):
+        return fields.Datetime.now()
+
+    def _ems_resolve_steps(self, steps):
+        """The first pending step is the current one: 'blocked' when it waits for somebody else,
+        'late' when its deadline has passed, 'now' otherwise. The later pending ones are 'todo', or
+        'late' when their deadline has passed, but never take the button: the process's order does.
+        An optional pending step stays 'optional' and is never the current one."""
+        now = self._ems_steps_now()
+        resolved, current_found = [], False
+        for step in steps:
+            state = step['state']
+            late = bool(step.get('deadline')) and step['deadline'] < now
+            if state == 'pending' and step.get('optional'):
+                state = 'optional'
+            elif state == 'pending':
+                if not current_found:
+                    current_found = True
+                    state = 'blocked' if step.get('by') else 'late' if late else 'now'
+                else:
+                    state = 'late' if late else 'todo'
+            resolved.append({**step, 'state': state})
+        return resolved
+
+    def _ems_step_text(self, step):
+        if step['state'] == 'blocked' and step.get('by'):
+            return _("%(text)s Waiting for: %(by)s.", text=step['text'], by=step['by'])
+        return step['text']
+
+    @api.model
+    def _ems_step_manual_url(self, key):
+        lang = MANUAL_LANGS.get((self.env.lang or 'en_US').split('_')[0], 'en')
+        return MANUAL_URL.format(lang=lang, key=key)
+
+    def _ems_render_steps(self, steps):
+        """The steps in blocks (<details>): done blocks folded with a tick, the current one open,
+        the later ones greyed. Skipped steps are left out, and a block with none left too. Each
+        step carries data-step and data-state, for the tours."""
+        format_dt = self.env['ems.datetime_utils'].format_local_datetime
+        # Red is late and up to you; orange waits for somebody else (the legend under the blocks).
+        tooltips = {'late': _("Late: it is up to you"), 'blocked': _("Waiting for somebody else")}
+        blocks = []
+        for block, label in self._ems_step_blocks():
+            shown = [step for step in steps if step['block'] == block and step['state'] != 'skip']
+            if not shown:
+                continue
+            states = {step['state'] for step in shown}
+            is_done = states == {'done'}
+            is_current = bool(states & {'now', 'blocked'}) or (
+                not is_done and 'todo' not in states and 'late' in states)
+            rows = []
+            for step in shown:
+                state = step['state']
+                count = Markup(" <span class='badge text-bg-light border'>{}</span>").format(step['count_text']) \
+                    if step.get('count_text') else ''
+                deadline = ''
+                if step.get('deadline') and state != 'done':
+                    css = 'text-danger' if state == 'late' else 'text-muted'
+                    deadline = Markup(" <small class='{css}' title='{title}'>{text}</small>").format(
+                        css=css, title=tooltips['late'] if state == 'late' else '',
+                        text=_("until %s", format_dt(step['deadline'])))
+                by = Markup(" <small class='text-warning' title='{title}'>{text}</small>").format(
+                    title=tooltips['blocked'], text=_("waiting for %s", step['by'])) \
+                    if state == 'blocked' and step.get('by') else ''
+                help_link = Markup(" <a href='{url}' target='_blank' title='{title}' class='text-muted'>"
+                                   "<i class='fa fa-question-circle'></i></a>").format(
+                    url=self._ems_step_manual_url(step['key']), title=_("How this step works"))
+                optional = Markup(" <small class='text-muted fst-italic'>({})</small>").format(_("optional")) \
+                    if state == 'optional' else ''
+                css = 'fw-bold' if state in ('now', 'blocked') or (state == 'late' and is_current) else \
+                    'text-muted' if state in ('todo', 'optional') else ''
+                rows.append(Markup(
+                    "<li class='{css} py-1' data-step='{key}' data-state='{state}'>"
+                    "<i class='fa fa-fw {icon}' title='{title}'></i> {label}{optional}{count}{deadline}{by}{help}</li>"
+                ).format(css=css, key=step['key'], state=state, icon=STEP_ICONS[state],
+                         title=tooltips.get(state) or dict(STEP_STATES)[state], label=step['label'],
+                         optional=optional, count=count, deadline=deadline, by=by, help=help_link))
+            mark = Markup("<i class='fa fa-check text-success'></i> ") if is_done else ''
+            summary_css = 'text-muted' if not is_done and not is_current else ''
+            blocks.append(Markup(
+                "<details class='mb-1' data-block='{block}'{open}><summary class='fw-bold {css}'>{mark}{label}</summary>"
+                "<ul class='list-unstyled ms-3 mb-1'>{rows}</ul></details>").format(
+                block=block, open=Markup(" open='open'") if is_current else '', css=summary_css, mark=mark,
+                label=label, rows=Markup('').join(rows)))
+        if not blocks:
+            return False
+        legend = Markup(
+            "<p class='small text-muted mt-2 mb-0 o_ems_steps_legend'>"
+            "<i class='fa fa-exclamation-circle text-danger'></i> {late} &#160; "
+            "<i class='fa fa-clock-o text-warning'></i> {blocked}</p>").format(
+            late=_("Red: late, and it is up to you."), blocked=_("Orange: waiting for somebody else."))
+        return Markup("<div class='o_ems_steps'>{}{}</div>").format(Markup('').join(blocks), legend)
+
+    def _ems_sync_step_tasks(self, activity_type, users):
+        """One task per user of `users` for the current step while it is the team's to take (now or
+        late), due on its deadline (today without one), named after it; done when it is not."""
+        utils = self.env['ems.datetime_utils']
+        today = utils.get_local_today()
+        for record in self.sudo():
+            tasks = record.activity_ids.filtered(lambda activity: activity.activity_type_id == activity_type)
+            if record.step_state not in ('now', 'late'):
+                tasks.action_feedback()
+                continue
+            summary = _("Erasmus+: %(record)s: %(step)s", record=record.display_name, step=record.step_label)
+            tasks.filtered(lambda task: task.summary != summary).action_feedback()
+            deadline = record.step_deadline and utils.utc_datetime_to_local(
+                record.step_deadline.replace(tzinfo=UTC)).date() or today
+            record._ems_sync_user_tasks(activity_type, users, deadline, summary=summary)

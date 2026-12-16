@@ -22,11 +22,25 @@
         <field name="perm_unlink" eval="True"/>
     </record>
 
+    <!-- Every contact but the providers (issue #988): those are managed by the secretary's office
+         and the Director (rule_contact_director_provider). The Head of Studies still reads them
+         through rule_contact_teacher. -->
     <record id="rule_contact_head_of_studies" model="ir.rule">
-        <field name="name">Contact: head of studies (full access, issue #448)</field>
+        <field name="name">Contact: head of studies (full access but providers, issues #448, #988)</field>
         <field name="model_id" ref="ems.model_res_partner"/>
         <field name="groups" eval="[(4, ref('ems.group_head_of_studies'))]"/>
-        <field name="domain_force">[]</field>
+        <field name="domain_force">[('contact_type', '!=', 'provider')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_contact_director_provider" model="ir.rule">
+        <field name="name">Contact: director (providers, issue #988)</field>
+        <field name="model_id" ref="ems.model_res_partner"/>
+        <field name="groups" eval="[(4, ref('ems.group_director'))]"/>
+        <field name="domain_force">[('contact_type', '=', 'provider')]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>

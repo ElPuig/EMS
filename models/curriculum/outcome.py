@@ -21,6 +21,15 @@ class EmsOutcome(models.Model):
 	# Used to indent/style the treeview when this outcome's criteria are shown alongside it.
 	level = fields.Integer(string="Level", default=1)
 
+	@api.model_create_multi
+	def create(self, vals_list):
+		outcomes = super().create(vals_list)
+		# The evaluations of the subject not yet published get the new outcome's lines (issue #997).
+		# No import from ..grades here: that package would load before contacts and break the order in
+		# which res.partner's overrides chain (convalidations would never reach the roll-call).
+		self.env['ems.grade_subject']._ems_sync_subject_outcome_lines(outcomes.subject_id)
+		return outcomes
+
 	@api.constrains('code')
 	def _check_code(self):
 		for outcome in self:

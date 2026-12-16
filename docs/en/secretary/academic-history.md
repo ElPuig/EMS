@@ -156,7 +156,7 @@ A cycle the student studied under a **previous curriculum** (the LOE cycles orga
 2. In **Academic document**, upload the PDF of the academic history (*Historial acadèmic*) or of the grades certificate (*Certificat de qualificacions de mòduls i unitats formatives*).
 3. The curriculum, the centre, the years (the certificate does not give them) and a grid with every module and, under it, its units are filled in, with their hours, grade and sitting. Correct any grade or sitting that was not read right.
 4. **Title obtained** is ticked when every module listed is passed, since the document does not say whether the student graduated. With a grades certificate it is never ticked, as it may list only some of the modules. Confirm or correct it and, if you know it, fill in **Title date**.
-5. Check that **Document student** is the student: the academic history is checked against their IDALU and the grades certificate, which carries no IDALU, against their **Document ID** (DNI/NIE). If they do not match, or cannot be checked, the record is not created.
+5. Check that **Document student** is the student: the academic history is checked against their IDALU and the grades certificate, which carries no IDALU, against their **Document ID** (DNI/NIE) or their **Previous DNI/NIE**. If they do not match, or cannot be checked, the record is not created.
 6. Click **Create record**.
 
 ![Previous curriculum record wizard with the review grid read from the PDF: modules, units, grades and sittings](../../assets/secretary/academic-history-previous-curriculum-review.png)

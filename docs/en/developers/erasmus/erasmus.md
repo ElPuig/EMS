@@ -74,6 +74,114 @@ definitive, then *Offers* while an offer waits for an answer and *Places assigne
 when none does: the students may still be choosing their destination, so it doesn't say "Finished"
 (C23, 2026-11-13). A place offered to a reserve later moves it back to *Offers*. Business rules keep reading `state`.
 
+**Closing is automatic (issue #1000).** The scheduled action *EMS: Erasmus+, close the calls and
+update their next step* (`_cron_call_path`, hourly) runs `action_close` as superuser on every
+published call whose `date_close` has passed, and logs it in the call's chatter. Until then, a
+deadline that passed without anybody clicking *Close applications* left the drafts unmarked and the
+average and warnings unsaved (the 2026 student call: deadline 29/11, closed by hand on 06/12). It is
+the one exception to "EMS never changes phase by itself": closing has no decision in it. *Close
+applications* stays in Actions, to close earlier by hand.
+
+### The call's path (issue #1000)
+
+Whoever coordinates opens the call and sees where it is and what comes next, as the applicants
+already do on the portal (`_ems_portal_progress`). The form shows, above everything else:
+
+- **Ara toca / Next step:** the current step, why, its deadline and **one button** (the native
+  button of that step's action, visible only while that step is the current one and only to the
+  Erasmus team; the Head of Studies reads the path without buttons).
+  The path's fields (and the view block) are limited to the Erasmus team, the academic administration the
+  Head of Studies (the Director too) and the Secretary's office (`PATH_READERS`), so another reader of the call can't read its counts by RPC either.
+  The hourly job that closes the calls writes their history and the team's tasks in the centre language.
+- **The steps**, grouped in blocks (`<details>`: done blocks folded with ✓, the current one open,
+  the next ones greyed): each with its count ("3 of 28"), its deadline (red when overdue or waiting
+  for somebody else, saying whom) and a "?" link to its section of the user manual
+  (`process-and-deadlines.html#step-<key>`, anchors in the three languages).
+- The call list has a **Next step** column.
+
+```mermaid
+flowchart LR
+    subgraph prepare[Prepare]
+        publish
+    end
+    subgraph open[Open]
+        announce[announce, optional] -.-> applications[wait for the closing]
+    end
+    subgraph admission[Admission]
+        corrections --> admit --> admission_list
+    end
+    subgraph scoring[Scoring / Rating]
+        average --> interviews --> score
+        panel --> ratings --> merits
+        draw
+    end
+    subgraph resolutions[Resolutions]
+        provisional --> claims --> definitive
+    end
+    subgraph places[Places]
+        free_place --> offers --> destinations
+        offers --> projects
+    end
+    prepare --> open --> admission --> scoring --> resolutions --> places
+```
+
+Students: `average`, `interviews`, `score`, `destinations`. Staff: `panel`, `ratings`, `merits`,
+`projects`. The rest, both.
+
+**Why not native.** Odoo 18 has no per-record steps with counts and deadlines: the status bar only
+shows the phases (one value of a selection), and the onboarding panels (`onboarding` module) are
+per company, not per record. `board_stepper` (EMS's own evaluation boards widget) is for the boards'
+fixed steps, edited by the user. So the path is an abstract model, `ems.erasmus.steps.mixin`
+(`models/erasmus/steps.py`), and the call implements its steps, with no JavaScript: a computed
+HTML field and native buttons.
+
+**How it works.**
+
+- `ems.erasmus.call._ems_steps_by_record()` returns, for every call of the recordset, its list of
+  steps: `key`, `block`, `label`, a raw state (`done`, `pending` or `skip`), the `text` of what to do,
+  `count`/`total` and the `count_text` shown, the `deadline`, `by` (who else has to act, if not the
+  team) and `action` (the method of its button). Its counts come from a fixed number of grouped
+  queries (`_ems_step_data()`: applications by state and scoring flags, plan ratings, resolutions,
+  claims, offers, documents to correct, identity documents missing), the same for one call's form or
+  the whole list (`test_the_list_does_not_query_per_call`).
+- The mixin resolves the states (`_ems_resolve_steps()`): the first pending step is the current one
+  (`now`; `blocked` when it waits for somebody else, `late` when its deadline has passed); the later
+  pending ones are `todo`, or `late` when their deadline has passed, but they never take the button:
+  the order of the process decides. A step marked `optional` (the notice of the open call, sent from
+  Actions) is `optional` while pending and never the current one, so an open call's next step is
+  *Wait for the closing (date)*, blocked by the closing date. `skip` steps are not shown (no
+  corrections step when nothing is to correct, no draw without ties, no free place step without a
+  free place).
+- Colours: red (`late`) is overdue and the team's to take; orange (`blocked`) waits for somebody
+  else. A legend under the blocks and the badges' tooltips say so.
+- The steps are built as superuser (`call.sudo()._ems_call_steps`): they read draws, destinations
+  and the panel, which a reader such as the Secretary cannot, and are only counts and flags of a call
+  they already read. The buttons still check the user (`_ems_check_manager`).
+- Fields: `step_key`, `step_label`, `step_state`, `step_text`, `step_deadline`, `step_action`
+  (empty for whoever is not in the Erasmus team) and `steps_html`, all non-stored.
+- **A task for the current step.** `_cron_call_path` keeps one activity (*Erasmus+ call step*,
+  `ems.mail_activity_erasmus_call_step`) per member of the Erasmus team on each call whose current
+  step is the team's (`now` or `late`, with a button), due on its deadline (today if it has none),
+  with the step in its summary (`mail.thread._ems_sync_user_tasks`, which closes the old ones when
+  the step changes). A step waiting for others (the panel, the applicants) gives no task.
+
+**The buttons.** Each step's action is the one Actions already has, with its `confirm=`, `groups=`
+and `help=`, plus these:
+
+| Step | Button | What it does |
+|---|---|---|
+| `admit` | `action_admit_ready` | `action_admit_bulk` on every *Submitted* application: admits the ready ones, says why the others were not. |
+| `admission_list`, `provisional`, `definitive` | `action_ems_open_admission_list`, `action_ems_open_provisional`, `action_ems_open_definitive` | Opens that list's draft, already prepared: creates it if missing and runs `action_prepare`. Publishing stays on the list, with its confirmation, and only the coordinator does it. The path never publishes. |
+| `applications` | none | Closed by the scheduled action (*Actions > Close applications* closes earlier, with a confirmation). |
+| `announce` | none (optional step) | Sent from Actions while the call is open. |
+
+The call's **Resolutions** tab no longer adds lines by hand: each list is created from its step
+(a rectification, from the Resolutions list). On the admission list the columns *Rank* and *Score*
+are hidden (`column_invisible="parent.kind == 'admission'"`).
+
+**Missing identity documents** are shown on the `admission_list` step (blocked, *by the Secretary*,
+with how many): without them the list cannot be prepared (`_ems_check_can_prepare`).
+
 ### Deadlines from the closing date (issue #767)
 
 Three deadlines after closing are filled in by EMS from `date_close` (`_ems_deadlines()`, the
@@ -105,7 +213,10 @@ sometimes moved on purpose (e.g. the claims one brought forward once every claim
 Publishing tells nobody. `action_announce` opens the `ems.erasmus.call.announce` wizard (Erasmus
 team only), which counts the recipients and calls `_ems_send_announce()`; the hourly cron
 `ir_cron_erasmus_remind_closing` (`_cron_remind_closing()`) sends the reminder. Both go through
-`_ems_announce()`, which tells each recipient the way their audience is reached (issue #802):
+`_ems_announce()`, which tells each recipient the way their audience is reached (issue #802).
+The cron runs as OdooBot, in English, so it (like every Erasmus+ cron that writes in a history:
+expired offers and turns, closed group enrolments, the retention notice) first switches to the
+centre language, `res.company._ems_centre_env()` (issue #999):
 
 | | Notice | Reminder |
 |---|---|---|
@@ -151,8 +262,8 @@ stateDiagram-v2
     submitted --> admitted: Admit (team)
     submitted --> excluded: Exclude (team, with a reason)
     subsanation --> excluded: Exclude
-    admitted --> submitted: Back to review
-    excluded --> submitted: Back to review
+    admitted --> submitted: Undo the admission
+    excluded --> submitted: Undo the exclusion
 ```
 
 - The state only changes through these actions (`write()` refuses a direct change).
@@ -180,16 +291,22 @@ stateDiagram-v2
   has decided `fewer_opportunities_check`, Yes or No, issue #978: a grant still being processed;
   the field is in `STAMPED_FIELDS`, so who and when is kept) and, in a students' call, no conduct block (below). A line is never *Valid* without a file (`_ems_has_files()`: one of the
   participant's, or of the team for a document the team provides), from the button or from the
-  list's own field (`write()` in `document_review.py`). Admitting a staff application whose employee
-  file has no DNI/NIE nor passport (`_ems_identity_document()`) still admits it, but warns the team
-  (sticky notification and a chatter note): only the Secretary fills it in, and the resolution lists
-  cannot be prepared without it. The list's **Admit** (`action_admit_bulk`, a server action bound
+  list's own field (`write()` in `document_review.py`). A staff applicant can't submit
+  (`action_submit`) without a DNI/NIE or passport in their employee file (`_ems_identity_document()`,
+  issue #999): their form and its dialog warn first (`staff_identity_missing`) with a button to My
+  Profile (`action_staff_open_profile`, `res.users.action_get()`), where they write it themselves
+  (EMS's own "Private Information" carve-out, `models/employees/user.py`). If it is removed after
+  submitting, admitting still admits but warns the team (sticky notification and a chatter note),
+  and the call shows `identity_missing_count`, the admitted applications without one (any audience),
+  since the resolution lists cannot be prepared without it. The list's **Admit** (`action_admit_bulk`, a server action bound
   to the list only, since the form has the button) runs the same checks (`_ems_admit_blocker()`, whose reason names each pending
   document with its `file_state` label, plus how to let the fewer opportunities evidence through) on
   every selected application in *submitted*: it admits the ready ones and returns one notification
   with how many were admitted and each blocker of the rest, instead of failing on the first one;
   applications in any other state are only counted. Preparing a resolution with an incomplete score names, per person,
-  what is missing (`_ems_score_missing()`, by the fields' labels). **Exclude** needs the exclusion reason. It also deletes the
+  what is missing (`_ems_score_missing()`: `_ems_score_missing_keys()` named by
+  `_ems_score_missing_labels()`, one or two words each, the same text as the lists' **Missing**
+  column, `score_missing`, issue #999). **Exclude** needs the exclusion reason. It also deletes the
   application's evaluations still to score (interviews, plan ratings) with their to-dos, and, once
   the admission list is published (e.g. not attending the interview), emails the reason
   (`email_template_erasmus_application_excluded`) instead of leaving it for the next list; the
@@ -203,6 +320,11 @@ stateDiagram-v2
   the answer to it, see *Place offers*, whenever EMS keeps it informed about the student: a minor, or
   an adult who authorized sharing with the family, `res.partner._ems_informed_recipients()`, the same
   rule as convalidations); a recipient without one is noted in the chatter.
+- Issue #999: an email of the application's steps (`MAIL_COPY_MODELS`: the application, a resolution
+  line, an offer, a claim) is filed on the application (`model`/`res_id` of the outgoing mail) and
+  not auto-deleted, so Odoo's own `email_outgoing` message stays in its chatter with subject and
+  body: the proof of what was sent and when. Native first: no note of our own; about 240 a year. A
+  mobility's emails (weekly reminders) keep their template's own `auto_delete`.
   Their reply-to is whoever on the team caused the email (`_ems_reply_to()`), else the centre's
   Erasmus+ mailbox, `res.company.erasmus_contact_email` (Settings > Center Data > Erasmus+, the same
   for every call; it defaults to the centre's address, like `google_ws_domain`, so an upgrading
@@ -215,7 +337,7 @@ Two phases, as art. 9 of the rules says:
 - **While the call is open** there are no formal corrections: a submitted application stays
   editable (`_ems_portal_editable()`), the portal shows each line marked *Needs changes* in red with
   its comment, and a new upload puts it back to *Pending review*. Marking a line sends nothing.
-  **Notify the changes** (`action_notify_changes`, in the form's Actions; `action_notify_changes_bulk`,
+  **Tell the student/teacher what to correct** (`action_notify_changes`, in the form's Actions; `action_notify_changes_bulk`,
   a server action bound to the list) sends one email per application
   (`email_template_erasmus_document_needs_change`) with every line marked *Needs changes*
   (`_ems_documents_to_change()`), its comment and the closing date. It needs an open call, a
@@ -598,7 +720,7 @@ it, never the fields directly.
   way to record old participations, 2026-12-11).
 
 On the form, the student's *Checked by the Erasmus team* block shows each declared or worked-out
-value with the team's **Correction** under it, as the staff block does.
+value with the team's **Correct** under it, as the staff block does.
 
 ### Frozen at closing
 
@@ -658,6 +780,11 @@ application in it has a complete score; until then every rank in it is 0. Order:
 tie-breaks of art. 12 - fewer opportunities, first mobility, English part of the interview,
 record average - and finally the draw (`draw_order`, lower first). Applications still
 tied after all of it share the rank and get `needs_draw` (the call's `needs_draw` says some has it).
+
+Issue #999: a half-built score is never passed off as final. The ranking lists and the applications
+list mute (`decoration-muted`) a row whose `score_complete` is false and show `score_missing` (non-stored,
+Erasmus team only, like the criteria: it can name criterion D), e.g. "Record, interview"; the form
+adds "(incomplete)" next to the total.
 A tied set keeps needing a draw until each of its applications has its own drawn position: when a
 correction (a claim upheld) ties someone with a set already drawn, the newcomer's `draw_order` 0
 would otherwise put them first with no draw, so the whole set is flagged again.
@@ -694,7 +821,7 @@ writes only the rubric `_ems_criteria` and their notes). Each model only adds it
 
 The Erasmus team sets the interview's date and place on the application (`interview_date`,
 `interview_place`) and assigns two evaluators (`ems.erasmus.interview`, one per evaluator, any
-internal user). *Send interview call* emails the applicant the date and place
+internal user). *Send the interview notice* emails the applicant the date and place
 (`email_template_erasmus_interview_call`), at least 24 hours ahead (art. 11).
 
 Each evaluator scores annex 4's rubric, 0 (no answer), 1, 3 or 5 per criterion (`RUBRIC`, issue #970), all
@@ -719,7 +846,7 @@ stateDiagram-v2
   other evaluator's, nor anything else of the application. Being assigned adds them to
   `ems.group_erasmus_evaluator` (*Erasmus+ > My participation > Interviews to score*); losing every interview removes it.
   The panel's plan ratings use `ems.group_erasmus_panel` the same way (*Plans to rate*).
-- After the call's `interview_deadline` (label *Interview/evaluation deadline*, shared with the plan ratings) the evaluator can no longer change or reopen; the team
+- After the call's `interview_deadline` (label *Interview deadline*; *Commission's rating deadline* on a staff call) the evaluator can no longer change or reopen; the team
   can still reopen, writing a rectification note (`rectification_note`), posted in the chatter.
 - The application's interview score is the mean of the submitted interviews, complete when every
   assigned interview is submitted and there are two of them, or one with a recorded reason
@@ -766,7 +893,7 @@ published). New application states: `selected`, `reserve`, `not_selected`, `acce
 ```mermaid
 stateDiagram-v2
     [*] --> draft
-    draft --> draft: Prepare lines (freezes them, repeatable)
+    draft --> draft: Update the list (freezes it, repeatable)
     draft --> published: Publish (Commission approval recorded)
     published --> [*]
 ```
@@ -962,7 +1089,7 @@ save.
 | Model | Erasmus team | Head of Studies / Director | Portal |
 |---|---|---|---|
 | `ems.erasmus.resolution` | rwcu (published: read only); publishing: coordinator only | r | via controller (sudo), published only |
-| `ems.erasmus.resolution.line` | r (written by *Prepare lines* only); criterion D hidden from others | r | own lines and the list |
+| `ems.erasmus.resolution.line` | r (written by *Update the list* only); criterion D hidden from others | r | own lines and the list |
 | `ems.erasmus.offer` | r + *Withdraw offer*; created by publishing and the wizard | r | answers their own |
 | `ems.erasmus.claim` | rwcu | r | - |
 
@@ -987,7 +1114,7 @@ what differs:
 | Dissemination | - | Not part of the plan nor of the rubric: the same obligation for everyone, a news item on the website and sharing it at a meeting if needed (two return steps of the checklist) |
 | Identity document of the lists | `res.partner.document_id` / `passport_id` | `hr.employee.identification_id` / `passport_id` (`_ems_identity_document`) |
 | Minimum score | 50 | 0 (set by `create()` and the onchange of `audience`; hidden in the form) |
-| Interview/evaluation deadline (`interview_deadline`) | From `date_close` (`_ems_deadlines()`), like every deadline | The same rule: it is the panel's deadline |
+| Interview deadline (`interview_deadline`) | From `date_close` (`_ems_deadlines()`), like every deadline | The same rule: it is the panel's deadline |
 
 ```mermaid
 erDiagram
@@ -1039,7 +1166,7 @@ application is created. `is_minor` is always false for staff.
 internal user whose employee is a teacher with an active `ems.teaching` in a group of one of the
 call's `staff_level_ids` (*Teachers of*; a new staff call gets every FP level of the catalog,
 `STAFF_LEVELS`: CFGB, CFGM, CFGS, EFPS, PFI; required to publish), and the call's
-`validator_ids` (*Validates the activities*, required to publish). Never the administration staff
+`validator_ids` (*Validate the activity (with a place)*, required to publish). Never the administration staff
 (`asp`) nor a teacher of ESO/BTX only. A new staff call fills `validator_ids` with
 `_ems_staff_validators()`: the Director (`res.company.director_id`) and the Head of Studies that
 `find_head_of_studies()` returns for most of the teachers of those levels (decided with the
@@ -1056,6 +1183,9 @@ the only active project of its kind, fills that project on its mobilities withou
 the call when it can't resolve it, and deletes the staff modalities (references nulled first).
 
 ### Panel and plan ratings
+
+The call's **Plan ratings** button shows `plan_rating_done_count / plan_rating_count` (issue #999:
+an abstention is done too), both from `_compute_step_counts()`'s read_groups.
 
 **Actions > Send plans to the panel** (`action_send_to_panel`, staff call in its *Scoring* phase:
 closed and before the provisional resolution, which freezes the scores; issue #786) creates one

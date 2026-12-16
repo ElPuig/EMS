@@ -254,6 +254,28 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
             with self.subTest(user=outsider.name):
                 self.assertFalse(Course.with_user(outsider)._is_absence_manager(secretary))
 
+    def test_someone_with_a_post_organises_their_own_absence(self):
+        """Issue #952: a Department Chief, Seminar Chief, Head of Studies or Director who is away
+        organises their own covers (nobody else may be there to do it); a teacher without a post
+        still can't, nor can anyone organise it by RPC."""
+        Course = self.env['ems.course']
+        director = create_role_user(self, 'director', 'test_director_own_tabc', name='TABC Director')
+        create_role_employee(self, director)
+        seminar_chief = create_role_user(self, 'department_chief', 'test_seminar_own_tabc', name='TABC Seminar Chief')
+        create_role_employee(self, seminar_chief)
+        for user in (self.department_chief, seminar_chief, self.head_of_studies, director):
+            employee = user.employee_ids[:1]
+            self.assertTrue(employee, user.name)
+            with self.subTest(user=user.name):
+                self.assertTrue(Course.with_user(user)._is_absence_manager(employee))
+        for user in (self.teacher_a_user, self.guard_user):
+            with self.subTest(user=user.name):
+                self.assertFalse(Course.with_user(user)._is_absence_manager(user.employee_ids[:1]))
+        # Organising their own absence is not a licence to check themselves in.
+        chief_employee = self.department_chief.employee_ids[:1]
+        self.assertFalse(Course.with_user(self.department_chief)._can_mark_present(
+            self.day, chief_employee, self.group_a, 8, 9))
+
     def test_the_administrator_manages_any_absence(self):
         """Above Direction, although not a teacher and so nowhere in the hierarchy."""
         self._morning()
@@ -1390,6 +1412,170 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         message = self._messages(self.teacher_b, 'Timetable arrangement')
         self.assertIn('comes in at 08:00 instead of 11:00', message.body, "the change of entry time is spelt out")
         self.assertFalse(self._board_row(self.guard_user)['can_self_assign'])
+
+    def test_the_arrangement_email_opens_with_the_teachers_own_move(self):
+        """Issue #991: each teacher is first told what changes in their own timetable, before and
+        now, and that nothing else does (their entry/exit times, when they stay the same)."""
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+
+        self._apply(self._plans()[0])
+
+        moving = self._messages(self.teacher_b, 'Timetable arrangement').body
+        self.assertIn('Your move', moving)
+        self.assertIn('background-color:#fdeedc', moving, "the message's own sanitizer keeps the box's colour")
+        self.assertIn('You come in at 08:00 instead of 11:00.', moving, "addressed to the reader, not by name")
+        self.assertIn('Before: 11:00-12:00 with ' + self.group_a.name, moving)
+        self.assertIn('Now: 08:00-09:00 with ' + self.group_a.name, moving)
+        absent = self._messages(self.teacher_a, 'Timetable arrangement').body
+        self.assertIn('Before: 08:00-09:00 with ' + self.group_a.name, absent, "the absent teacher teaches the other lesson")
+        self.assertIn('Now: 11:00-12:00 with ' + self.group_a.name, absent)
+
+    def test_the_arrangement_diagram_has_an_arrow_for_each_lesson_that_moves(self):
+        """Issue #991: the group's day before and after, the absent hour in pink, and one arrow per
+        lesson: in a swap, both ways."""
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+        covers, _notice_action = self._apply(self._plans()[0])
+        diagram = self.env['ems.arrangement_diagram']
+
+        days = diagram._build_days(covers)
+
+        (group, rows, arrows), = days
+        self.assertEqual(group, self.group_a)
+        by_hour = {row['slot'][0]: row for row in rows}
+        self.assertTrue(by_hour[8]['before']['absent'], "the absent hour")
+        self.assertEqual(by_hour[8]['after']['teachers'], [self.teacher_b.name])
+        self.assertEqual(by_hour[11]['after']['teachers'], [self.teacher_a.name])
+        self.assertEqual({(rows[start]['slot'][0], rows[end]['slot'][0], teacher) for start, end, teacher in arrows},
+                         {(11, 8, self.teacher_b), (8, 11, self.teacher_a)})
+
+    def test_the_diagram_of_a_moved_lesson_leaves_its_old_hour_without_class(self):
+        """Issue #991: a lesson moved to the hole an absence left is an arrow, and the hour it left
+        has nobody: no class."""
+        cover, _notice_action = self._apply(self._moved_lesson_plan(), keep=[0])
+        diagram = self.env['ems.arrangement_diagram']
+
+        (group, rows, arrows), = diagram._build_days(cover)
+
+        by_hour = {row['slot'][0]: row for row in rows}
+        self.assertEqual(group, self.group_a)
+        self.assertTrue(by_hour[10]['before']['absent'])
+        self.assertEqual((by_hour[10]['after']['kind'], by_hour[10]['after']['teachers']), ('moved', [self.teacher_b.name]))
+        self.assertEqual(by_hour[11]['after']['kind'], 'none')
+        self.assertEqual([(rows[start]['slot'][0], rows[end]['slot'][0], teacher) for start, end, teacher in arrows],
+                         [(11, 10, self.teacher_b)])
+
+    def test_the_diagram_shows_a_guard_without_an_arrow(self):
+        """A guard sent to the class is the same lesson with another teacher: dashed, no move."""
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+        guard = self.Cover.browse(self._assign())
+        diagram = self.env['ems.arrangement_diagram']
+
+        days = diagram._build_days(guard)
+
+        (_group, rows, arrows), = days
+        first = rows[0]
+        self.assertTrue(first['before']['absent'])
+        self.assertEqual((first['after']['kind'], first['after']['teachers']), ('guard', [self.teacher_guard.name]))
+        self.assertEqual(first['after']['subjects'], first['before']['subjects'], "the same lesson")
+        self.assertFalse(arrows)
+        self.assertIsNone(diagram._render_png(days), "nothing moves: no picture")
+
+    def test_the_diagram_shows_a_manual_arrangement_as_its_note_without_an_arrow(self):
+        """Free text has no hour of origin to draw an arrow from."""
+        self._morning()
+        self._schedule_class(self.teacher_c, self.group_b, 'TABC Calendar C (group B)', periods=((8, 9),))
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+        cover, _notice_action = self._arrange('manual', self.teacher_c, note='Groups A and B joined')
+        diagram = self.env['ems.arrangement_diagram']
+
+        (_group, rows, arrows), = diagram._build_days(cover)
+
+        first = rows[0]
+        self.assertEqual((first['after']['kind'], first['after']['note'], first['after']['teachers']),
+                         ('manual', 'Groups A and B joined', [self.teacher_c.name]))
+        self.assertFalse(arrows)
+
+    def test_the_diagram_draws_every_kind_of_hour_of_a_day_with_a_swap_and_a_guard(self):
+        """One day with a swap and a guard in different hours: both appear, only the swap has an arrow."""
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=10)
+        swap, _notice_action = self._apply(self._plans()[0])
+        swapped = int(swap[:1].hour_from)
+        guard_hour = next(hour for hour in (8, 9) if hour != swapped)
+        self._assign(hour_from=guard_hour, hour_to=guard_hour + 1)
+        diagram = self.env['ems.arrangement_diagram']
+
+        (_group, rows, arrows), = diagram._build_days(swap)
+        kinds = {int(row['slot'][0]): row['after']['kind'] for row in rows}
+        self.assertEqual((kinds[swapped], kinds[guard_hour]), ('moved', 'guard'))
+        self.assertTrue(arrows)
+
+    def test_the_arrangement_diagram_is_drawn_as_a_small_png(self):
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+        covers, _notice_action = self._apply(self._plans()[0])
+        diagram = self.env['ems.arrangement_diagram']
+
+        png = diagram._render_png(diagram._build_days(covers))
+
+        self.assertTrue(png.startswith(b'\x89PNG'))
+        self.assertLess(len(png), 200_000, "an email image, not a screenshot")
+
+    def test_the_arrangement_email_says_what_it_gains_and_what_it_costs(self):
+        """Issue #991: under the picture, the hours that stay a normal class and every entry or exit
+        time that changes, for everybody it involves (not only the reader)."""
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+
+        self._apply(self._plans()[0])
+
+        body = self._messages(self.teacher_a, 'Timetable arrangement').body
+        self.assertIn('1 h of normal class instead of a guard teacher.', body)
+        self.assertIn('What it costs:', body)
+        self.assertIn(f'{self.teacher_b.name} comes in at 08:00 instead of 11:00.', body, "the other teacher's cost too")
+        self.assertNotIn('The group has no class', body, "a swap leaves no hour empty")
+
+    def test_the_email_of_a_moved_lesson_costs_the_hour_it_leaves_without_class(self):
+        self._apply(self._moved_lesson_plan(), keep=[0])
+
+        body = self._messages(self.teacher_b, 'Timetable arrangement').body
+
+        self.assertIn('1 h of normal class instead of a guard teacher.', body)
+        self.assertIn('The group has no class at 11:00.', body)
+
+    def test_the_arrangement_diagram_is_a_private_attachment_of_the_message(self):
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+        self._apply(self._plans()[0])
+
+        body = self._messages(self.teacher_b, 'Timetable arrangement').body
+
+        self.assertIn('All the moves', body)
+        self.assertRegex(body, r'/web/image/\d+\?access_token=', "what Odoo's own screens show")
+        self.assertNotIn('src="http', body, "never an absolute link")
+        self.assertEqual(len(self.env['ir.attachment'].search([('name', 'like', 'ems-inline-arrangement-%')])), 1,
+                         "drawn once for the whole decision, not once per teacher")
+
+    def test_an_inline_image_travels_inside_the_email_not_as_a_link(self):
+        attachment = self.env['ir.attachment'].create({
+            'name': 'ems-inline-test.png', 'raw': b'\x89PNG fake', 'mimetype': 'image/png'})
+        token = attachment.generate_access_token()[0]
+        other = self.env['ir.attachment'].create({'name': 'other.png', 'raw': b'\x89PNG other', 'mimetype': 'image/png'})
+        other_token = other.generate_access_token()[0]
+        body = (f'<p>Hi</p><img src="/web/image/{attachment.id}?access_token={token}"/>'
+                f'<img src="/web/image/{other.id}?access_token={other_token}"/>')
+
+        message = self.env['ir.mail_server'].build_email('a@example.com', ['b@example.com'], 'Subject', body, subtype='html')
+
+        parts = {part.get_content_type(): part for part in message.walk()}
+        self.assertEqual(parts['image/png'].get_content(), b'\x89PNG fake')
+        html = parts['text/html'].get_content()
+        self.assertIn(f'src="cid:{parts["image/png"]["Content-ID"].strip("<>")}"', html)
+        self.assertNotIn(f'/web/image/{attachment.id}', html)
+        self.assertIn(f'/web/image/{other.id}', html, "only the images of EMS's private pictures are embedded")
 
     def test_a_guard_who_swaps_is_struck_out_of_the_guard_column(self):
         self._morning()

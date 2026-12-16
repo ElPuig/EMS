@@ -9,6 +9,7 @@ from . import test_accent_insensitive_sorting
 from . import test_access_matrix
 from . import test_contact
 from . import test_contact_group_change_tour
+from . import test_contact_provider
 from . import test_contact_relation_wizard
 from . import test_contact_tour
 from . import test_course_transition
@@ -196,6 +197,7 @@ from . import test_guard_support
 from . import test_guard_board_public_holiday
 from . import test_guard_board_unchecked
 from . import test_guard_board_unchecked_tour
+from . import test_guard_arrangement_memory_tour
 from . import test_absence_coverage_tour
 from . import test_notice_department_chief_tour
 from . import test_guard_duty_board_tour
@@ -340,6 +342,8 @@ from . import test_erasmus_scoring
 from . import test_erasmus_resolution
 from . import test_erasmus_student_call_e2e
 from . import test_erasmus_staff_call_e2e
+from . import test_erasmus_call_steps
+from . import test_erasmus_call_path_tour
 from . import test_erasmus_staff
 from . import test_erasmus_mobility
 from . import test_portal_erasmus
@@ -432,3 +436,4 @@ from . import test_grade_analysis_tour
 from . import test_docs_screenshots_job
 from . import test_native_modules_upgrade
 from . import test_grade_evaluation_access
+from . import test_erasmus_quick_fixes

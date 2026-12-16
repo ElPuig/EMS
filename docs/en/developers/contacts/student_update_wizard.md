@@ -14,7 +14,7 @@ A generic, mappable-columns **CSV bulk-UPDATE** tool for fields on already-enrol
 
 ```mermaid
 flowchart TD
-    A["Step 1: upload CSV"] -->|action_load_columns| B["Step 2: map columns\n(col_student_id + up to 16\noptional col_* fields)"]
+    A["Step 1: upload CSV"] -->|action_load_columns| B["Step 2: map columns\n(col_student_id + up to 17\noptional col_* fields)"]
     B -->|action_update| C["Step 3: result summary\n+ downloadable result CSV"]
 ```
 
@@ -30,6 +30,7 @@ flowchart TD
 | ID doesn't match any student | `not_found` += 1, logged in the result CSV as `IDALU not found` |
 | `student.write(vals)` raises | `errors` += 1, logged as `error: <message>`, **row rolled back** (see below), loop continues |
 | A birth-date value doesn't parse | Logged as an error, but **only that field is skipped** — the rest of the row's mapped fields still get written |
+| A record number isn't all digits (issue #1004) | Same as a birth date: logged as an error, only that field skipped. A **blank** record-number or birth-date cell leaves the student's value untouched, unlike the other columns, where a blank cell clears it |
 | Write succeeds | `updated` += 1; if an IBAN column is mapped and has a value, the bank-account branch runs next |
 
 One row's failure never aborts the batch — same isolation pattern as `student_import_wizard.py`.

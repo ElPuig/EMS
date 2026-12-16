@@ -373,6 +373,18 @@ class TestStudentImportWizard(TransactionCase):
         self.assertEqual(student.document_id, '12345678A')
         self.assertEqual(student.medical_id, 'AB1234567')
 
+    def test_process_row_with_a_dni_and_a_nie_keeps_the_nie_as_previous(self):
+        # Issue #1005: a student who got a DNI may still carry their old NIE in Esfera.
+        row, col_map = self._row_and_col_map({
+            'Grup Classe': 'SOME-CODE', 'Nom': 'Nie', 'Primer Cognom': 'Student', 'Segon Cognom': '',
+            'Identificador de l\'alumne/a': '9000007',
+            'Número de document d\'identitat': 'X9876501W - 98765401C',
+            'Tipus de document d\'identitat': 'NIE - DNI',
+        })
+        self._wizard()._process_row(row, col_map, self._stats())
+        student = self.env['res.partner'].search([('student_id', '=', '9000007')])
+        self.assertEqual((student.document_id, student.previous_document_id), ('98765401C', 'X9876501W'))
+
     def test_process_row_missing_group_adds_note_and_warning(self):
         # Intentional behavior (import anyway, note for later manual placement) - but
         # now also surfaced in stats['warnings'], visible in the result summary a

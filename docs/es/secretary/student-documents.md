@@ -65,7 +65,7 @@ Aprobar un documento de bonificación/exención crea la entrada correspondiente 
 
 ## Qué hace aprobar un DNI, pasaporte o tarjeta sanitaria
 
-La familia escribe el número del documento cuando sube el escaneo. Antes de aprobarlo, comprobad que coincide con la copia, que el formulario muestra bajo los datos (**Previsualización del documento**) cuando es un PDF o una imagen, sin tener que descargarla: mientras el documento está pendiente, podéis corregir el campo **Número del documento** en el formulario. Al aprobarlo, el número se copia a la ficha del alumno (DNI/NIE, pasaporte o tarjeta sanitaria) y sustituye al que había. Un DNI/NIE con la letra de control incorrecta no se acepta, ni en el portal ni aquí.
+La familia escribe el número del documento cuando sube el escaneo. Antes de aprobarlo, comprobad que coincide con la copia, que el formulario muestra bajo los datos (**Previsualización del documento**) cuando es un PDF o una imagen, sin tener que descargarla: mientras el documento está pendiente, podéis corregir el campo **Número del documento** en el formulario. Al aprobarlo, el número se copia a la ficha del alumno (DNI/NIE, pasaporte o tarjeta sanitaria) y sustituye al que había. Cuando un DNI sustituye a un NIE, el NIE se conserva en el campo **DNI/NIE anterior** del alumno. Un DNI/NIE con la letra de control incorrecta no se acepta, ni en el portal ni aquí.
 
 ![Un DNI pendiente con el número que ha escrito la familia, que podéis corregir antes de aprobarlo, y el escaneo debajo](../../assets/secretary/documents-04-numero.png)
 

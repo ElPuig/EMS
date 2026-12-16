@@ -651,3 +651,24 @@
     float: none;
     margin: 0 6px 0 0;
 }
+
+/* Issue #991: the "Changes of the day" tab. Centred like the board's own table;
+   up to two groups side by side, one on a narrow window. A card's lesson and teacher take two
+   lines before being cut (its title shows the whole text). */
+.o_guard_memory { margin: 1rem auto 0; max-width: 1600px; }
+.o_guard_memory_summary { text-align: center; }
+.o_guard_memory_groups { align-items: start; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr)); justify-items: center; }
+.o_guard_memory_group { max-width: 900px; width: 100%; background: #f9f8f8; border: 1px solid #e3ddde; border-radius: 8px; overflow: hidden; padding: 0 12px 12px; }
+.o_guard_memory_group_name { background: #970a2c; border-bottom: 4px solid #ef902a; color: #fff; font-weight: 700; margin: 0 -12px; padding: 0.4rem 12px; }
+.o_guard_memory_heads { color: #970a2c; display: grid; font-size: 0.8rem; font-weight: 700; gap: 80px; grid-template-columns: 1fr 1fr; margin: 0.5rem 0; }
+.o_guard_memory_diagram { position: relative; }
+.o_guard_memory_card { background: #fff; border: 1px solid #e3ddde; border-radius: 8px; display: flex; flex-direction: column; font-size: 0.8rem; justify-content: center; line-height: 1.25; overflow: hidden; padding: 4px 10px; position: absolute; }
+.o_guard_memory_card strong, .o_guard_memory_card span { display: -webkit-box; flex-shrink: 0; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.o_guard_memory_card span { -webkit-line-clamp: 1; }
+.o_guard_memory_card span { color: #4a4a48; }
+.o_guard_memory_card.o_guard_memory_absent { background: #fbd5dc; border: 2px solid #e11d48; }
+.o_guard_memory_card.o_guard_memory_none { background: #eee; border: 1px dashed #9a9a9a; }
+.o_guard_memory_card.o_guard_memory_guard { border: 2px dashed #970a2c; }
+.o_guard_memory_card.o_guard_memory_manual { background: #fff8d6; border: 2px dotted #d4a017; }
+.o_guard_memory_card.o_guard_memory_moved { border-width: 3px; }
+.o_guard_memory_arrows { left: calc(50% - 40px); pointer-events: none; position: absolute; top: 0; }

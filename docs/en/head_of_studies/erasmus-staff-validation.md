@@ -6,7 +6,7 @@
 
 The staff call says that the Direction validates the activity, the host entity or course, the destination and the dates of every selected staff member before the mobility is formalised, taking into account the centre's organisation, the cover of the classes, the project's objectives and the budget.
 
-**Required role:** the people the staff call sets in **Validates the activities**: the Director and the Head of Studies of FP. Only they get the to-do, for every applicant, and another Head of Studies (ESO, Batxillerat) can't validate it.
+**Required role:** the people the staff call sets in **Validate the activity (with a place)**: the Director and the Head of Studies of FP. Only they get the to-do, for every applicant, and another Head of Studies (ESO, Batxillerat) can't validate it.
 
 ---
 

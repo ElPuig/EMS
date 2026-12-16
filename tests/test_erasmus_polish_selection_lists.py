@@ -24,10 +24,12 @@ class TestErasmusSelectionLists(TransactionCase):
 
 
     def test_ranking_has_no_row_colour(self):
+        """Only the grey of an incomplete score (issue #999), which is no judgement."""
         for xmlid in ('view_erasmus_ranking_list', 'view_erasmus_staff_ranking_list',
                       'view_erasmus_ranking_common_list', 'view_erasmus_offer_list'):
             arch = etree.fromstring(self.env.ref(f'ems.{xmlid}').arch_db)
-            self.assertFalse([name for name in arch.keys() if name.startswith('decoration-')], xmlid)
+            self.assertFalse([name for name in arch.keys() if name.startswith('decoration-')
+                              and name != 'decoration-muted'], xmlid)
 
     def test_a_group_never_adds_up_positions_or_points(self):
         """A rank or a score adds up to nothing: Odoo sums an integer or a float in a group's row.

@@ -68,10 +68,7 @@ class EmsErasmusPending(models.AbstractModel):
                 upcoming.append({**item, 'available_from': start and fields.Datetime.to_string(start)})
             else:
                 todo.append(item)
-        # "Continua" opens the form the user's own menu opens.
-        forms = self._ems_staff_forms()
-        for item in todo + waiting + upcoming:
-            item['view_id'] = forms.get(item['res_model'], False)
+        self._ems_set_form_views(todo + waiting + upcoming)
         if is_team:
             team_todo, others_waiting, copies = self._ems_others(erasmus, own, today)
             # Postponing one's copy of a team's task postpones the team's.
@@ -107,17 +104,31 @@ class EmsErasmusPending(models.AbstractModel):
         }
 
     @api.model
-    def _ems_staff_forms(self):
-        """{model: form view id} for a teacher: the forms of "My participation"
-        (views/erasmus/staff/views.xml); the default ones are the team's, Head of Studies' and the
-        administration's, with fields a teacher cannot read."""
-        user = self.env.user
-        if self._ems_is_team() or user.has_group('ems.group_head_of_studies'):
-            return {}
-        return {model: self.env.ref(xmlid).id for model, xmlid in (
+    def _ems_set_form_views(self, items):
+        """"Continua" opens the form the user's own menu opens: one's own staff application or
+        mobility, and a staff call for whoever only reads it as a teacher, in the forms of "My
+        participation" (views/erasmus/staff/views.xml); the default ones are the team's, with
+        fields a teacher cannot read (e.g. the call's panel). One read per model."""
+        forms = {model: self.env.ref(xmlid).id for model, xmlid in (
             ('ems.erasmus.call', 'ems.view_erasmus_call_staff_form'),
             ('ems.erasmus.application', 'ems.view_erasmus_application_staff_form'),
             ('ems.erasmus.mobility', 'ems.view_erasmus_mobility_staff_form'))}
+        manager = self._ems_is_team() or self.env.user.has_group('ems.group_head_of_studies')
+        ids = {}
+        for item in items:
+            if item['res_model'] in forms:
+                ids.setdefault(item['res_model'], set()).add(item['res_id'])
+        staff = set()
+        for model, record_ids in ids.items():
+            records = self.env[model].browse(record_ids)
+            if model == 'ems.erasmus.call':
+                if not manager:
+                    staff.update((model, record_id) for record_id in record_ids)
+                continue
+            staff.update((model, record.id) for record in records.filtered(
+                lambda record: record.audience == 'staff' and self.env.user in record.partner_id.user_ids))
+        for item in items:
+            item['view_id'] = forms[item['res_model']] if (item['res_model'], item['res_id']) in staff else False
 
     @api.model
     def _ems_readable(self, activities):

@@ -9,7 +9,7 @@ from odoo.tools.sql import table_exists
 
 from .common import create_role_user, next_student_id, shift_ems_clock
 from .test_erasmus import PDF
-from .test_erasmus_mobility import ErasmusMobilityCase
+from .test_erasmus_mobility import ErasmusMobilityCase, ErasmusStaffMobilityCase
 from .test_erasmus_scoring import ErasmusScoringCase
 
 
@@ -391,3 +391,33 @@ class TestErasmusPendingJointReview(ErasmusPendingMixin, ErasmusMobilityCase):
         name = first._ems_documents_to_correct().filtered(lambda line: not line.confidential)[:1].name
         with self.assertRaises(AccessError):
             self.env['ems.erasmus.pending'].with_user(self.secretary_user).action_remind_documents(name)
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusPendingForms(ErasmusPendingMixin, ErasmusStaffMobilityCase):
+    """"Continua" opens the form of the user's own menu: one's own staff application and a staff
+    call read as a teacher in the forms of "My participation"; the team's records in the default
+    ones (the team's)."""
+
+    def setUp(self):
+        super().setUp()
+        self.env['mail.activity'].search([('res_model', 'in', self.env['ems.erasmus.pending']._ems_models())]).unlink()
+
+    def _item(self, user, task):
+        pending = self._pending(user)
+        return next(item for item in [pending['now']] + pending['todo'] if item and item['activity_id'] == task.id)
+
+    def test_a_teacher_continues_in_the_forms_of_my_participation(self):
+        teacher = self.staff_users[0]
+        action = self.env(user=teacher)['ems.erasmus.call'].browse(self.staff_call.id).action_staff_apply()
+        application = self.env['ems.erasmus.application'].browse(
+            action.get('res_id') or action['context']['default_application_id'])
+        on_call = self._task(self.staff_call, teacher, summary='Read the bases')
+        on_application = self._task(application, teacher, summary='Fill in the form')
+        self.assertEqual(self._item(teacher, on_call)['view_id'], self.env.ref('ems.view_erasmus_call_staff_form').id)
+        self.assertEqual(self._item(teacher, on_application)['view_id'],
+                         self.env.ref('ems.view_erasmus_application_staff_form').id)
+
+    def test_the_team_continues_in_its_own_forms(self):
+        task = self._task(self.staff_call, self.erasmus_user, summary='Check the places')
+        self.assertFalse(self._item(self.erasmus_user, task)['view_id'])

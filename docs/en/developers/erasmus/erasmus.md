@@ -481,9 +481,10 @@ flowchart LR
 
 **Only what the user can open.** Odoo shows one's own tasks whatever the record's rules, but
 *Continua* opens the record: tasks on records the user cannot read are left out (`_ems_readable`, one
-`_filtered_access('read')` per model). *Continua* opens the form of the user's own menu: for a teacher
-(not team, Head of Studies or administration) the "My participation" forms of calls, applications and
-mobilities (`_ems_staff_forms`); the default forms read team-only fields such as the call's panel.
+`_filtered_access('read')` per model). *Continua* opens the form of the user's own menu (`_ems_set_form_views`):
+one's own staff application or mobility, whoever the user, and a staff call for a teacher (not team or
+Head of Studies), in the "My participation" forms; the default forms are the team's and read team-only
+fields such as the call's panel.
 
 **One row per record and task.** The call's path gives every team member a copy of its step's task
 (`_ems_sync_step_tasks`): rows group the tasks by record, activity type and summary (`_ems_task_key`),

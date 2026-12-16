@@ -9,7 +9,7 @@
 - For the team, folded at the bottom: "Revisió conjunta" (the individual mobilities' documents not valid yet, by type, with one reminder to the whole batch) and "Activitat recent" (one readable line each: what was done, on which record, who and when).
 - One row per record and task, even when the call's path gives each team member a copy: for a team member, a team's task is in "Per fer" (never "En espera"), and "En espera" only lists what another person or role must do. Postponing a team's task postpones it for the whole team.
 - "Activitat recent" leaves out the tasks the call's path closes on its own when it syncs its steps; only what a person finished shows.
-- Only tasks on records the user can open, and "Continua" opens the form of the user's own menu (a teacher gets the "My participation" forms instead of the team's, which ended in an access error).
+- Only tasks on records the user can open, and "Continua" opens the form of the user's own menu (one's own staff application or mobility, and a staff call read as a teacher, open in the "My participation" forms; the team's form ended in an access error for a teacher).
 - Imperative button labels as in the V13 prototype ("Continua", "Mostra'n més"/"Mostra'n menys"), with source strings of the screen's own so Odoo's native translations of "Continue"/"Show more" no longer take over.
 
 # Changes

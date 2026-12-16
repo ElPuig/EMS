@@ -1,3 +1,4 @@
+import importlib.util
 import re
 from datetime import timedelta
 from unittest.mock import patch
@@ -5,6 +6,7 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
+from odoo.tools import file_path
 
 from .common import next_student_id, previous_course, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
@@ -105,7 +107,14 @@ class TestMinuteBoardSession(TransactionCase):
         with self.assertRaises(UserError):
             minute.with_user(self.tutor_user).action_board_finish_session()
 
-    def test_finishing_records_how_long_it_lasted_unless_a_room_is_booked(self):
+    def _room(self):
+        # A room of its own: a real one may be taken at the hour the suite runs.
+        return self.env['ems.space'].create({
+            'code': 'TMBS-A', 'name': 'Test Board Room', 'reservable': True,
+            'space_type_id': self.env.ref('ems.space_type_classroom').id,
+            'work_location_id': self.env.ref('ems.work_location_main').id})
+
+    def test_finishing_records_how_long_it_lasted(self):
         minute = self._to_board()
         minute.with_user(self.tutor_user).action_board_start_session()
         self._see_everybody(minute)
@@ -113,14 +122,41 @@ class TestMinuteBoardSession(TransactionCase):
         with patch.object(fields.Datetime, 'now', return_value=later):
             minute.with_user(self.tutor_user).action_board_finish_session()
         self.assertEqual(minute.duration, 1.5)
-        # With a room, a longer meeting could clash with the next reservation.
-        self._move('board')
-        # A room of its own: a real one may be taken at the hour the suite runs.
-        room = self.env['ems.space'].create({'code': 'TMBS-A', 'name': 'Test Board Room'})
-        minute.sudo().write({'space_id': room.id, 'duration': 1.0})
+
+    def test_holding_a_board_never_touches_its_room_reservation(self):
+        """Issue #1015: the room is reserved as planned. Starting late, over what comes next in it,
+        and running long neither move the reservation nor fail."""
+        minute = self._to_board()
+        room = self._room()
+        planned = fields.Datetime.now().replace(second=0, microsecond=0) + timedelta(days=3)
+        minute.sudo().write({'space_id': room.id, 'start_datetime': planned, 'duration': 0.5})
+        reservation = minute.space_reservation_ids
+        now = fields.Datetime.now().replace(second=0, microsecond=0)
+        self.env['ems.space_reservation'].create(
+            {'space_id': room.id, 'start_datetime': now + timedelta(minutes=30), 'duration': 1, 'reason': 'Next one'})
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self.assertGreaterEqual(minute.start_datetime, now)
+        self.assertEqual((reservation.start_datetime, reservation.duration), (planned, 0.5))
+        self._see_everybody(minute)
+        later = minute.start_datetime + timedelta(minutes=90)
         with patch.object(fields.Datetime, 'now', return_value=later):
             minute.with_user(self.tutor_user).action_board_finish_session()
-        self.assertEqual(minute.duration, 1.0)
+        self.assertEqual((minute.state, minute.duration), ('to_approve', 1.5))
+        self.assertEqual(minute.space_reservation_ids, reservation)
+        self.assertEqual((reservation.start_datetime, reservation.duration), (planned, 0.5))
+
+    def test_migration_puts_online_boards_back_in_person(self):
+        minute = self._to_board()
+        minute.sudo().modality = 'online'
+        self.env.flush_all()
+        path = file_path('ems/migrations/18.0.0.56.1/post-migrate.py')
+        spec = importlib.util.spec_from_file_location('ems_migration_56_1', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        migration.migrate(self.env.cr, '18.0.0.56.0')
+        self.env.invalidate_all()
+        self.assertEqual(minute.modality, 'in-person')
+        self.assertFalse(minute.space_reservation_ids)
 
     def test_not_finished_once_the_evaluation_left_the_board(self):
         minute = self._to_board()

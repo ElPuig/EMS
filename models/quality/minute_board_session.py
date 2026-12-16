@@ -121,9 +121,7 @@ class EmsMinute(models.Model):
                                   lines="\n".join(lines)))
             if problems:
                 raise UserError("\n\n".join(problems))
-        # With a room, a longer meeting could clash with the next reservation: the planned
-        # duration stays.
-        if self.start_datetime and not self.space_id:
+        if self.start_datetime:
             hours = (fields.Datetime.now() - self.start_datetime).total_seconds() / 3600
             self.duration = max(round(hours * 60), 1) / 60
         sessions.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).write({"state": "ready"})
@@ -140,6 +138,17 @@ class EmsMinute(models.Model):
             "views": [(self.env.ref("ems.view_minute_board_group_form").id, "form")],
             "target": "current",
         }
+
+    # --- the room ----------------------------------------------------------------------------------
+
+    def _ems_sync_space_reservation(self):
+        """A board's reservation is its plan (date, hours and room): the room is held for the team to
+        evaluate, so starting it, finishing it or holding the boards in another order never touches
+        it nor fails on it (issue #1015). It follows the minute only while the board is not started."""
+        if server_flag(self.env, "ems_board_flow"):
+            return
+        super(EmsMinute, self.filtered(
+            lambda minute: not minute.grade_round or minute.state == "draft"))._ems_sync_space_reservation()
 
     # --- following the evaluation -----------------------------------------------------------------
 

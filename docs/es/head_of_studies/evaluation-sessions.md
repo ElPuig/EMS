@@ -40,7 +40,7 @@ Las evaluaciones están en **Planificación y calificación → Evaluaciones →
 2. Elige el **Modo** y selecciona qué quieres abrir: **Por estudio**, **Por nivel** (todos los estudios de un nivel) o **Por grupo** (uno o más grupos, aunque sean de estudios o niveles distintos).
 3. Deja marcada **Notas orientativas permitidas** si el profesorado puede marcar como orientativa la nota de un resultado de aprendizaje en esta evaluación.
 4. Revisa la **Propuesta**: una línea por grupo, con las evaluaciones **Ya creadas** y, en **Evaluación**, la que se creará. Si un grupo no debe crearla ahora, elige **No crear**.
-5. Escribe en **Fecha y hora** cuándo se celebra la junta de evaluación de cada grupo que se crea (es obligatorio) y, si quieres, la **Sala**.
+5. Escribe en **Comienza** y **Finaliza** cuándo empieza y acaba la junta de evaluación de cada grupo que se crea (es obligatorio; el final sale una hora después del inicio y puedes cambiarlo) y, si quieres, la **Sala**.
 6. Pulsa **Crear sesiones**. Hasta entonces no se crea nada ni se envía ningún correo.
 
 ![La propuesta antes de crear las sesiones](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
@@ -55,7 +55,9 @@ EMS crea una sesión por cada materia del grupo (sin las tutorías): las que tie
 
 **Los grupos de refuerzo** vienen con los grupos principales a los que pertenecen: cuando un grupo principal está en la selección, los grupos de refuerzo que lo tienen como «Grupos principales» tienen una línea propia en la propuesta, con la misma evaluación. No necesitan fecha ni aula: un grupo de refuerzo no tiene junta. El profesorado introduce las notas de su asignatura en la evaluación del grupo de refuerzo mientras está abierta. Desde la junta, esas notas se ven con el resto de asignaturas de cada alumno en la evaluación de su grupo principal, cuyo tutor las edita, y «Modificar evaluación» mueve los dos grupos juntos.
 
-Al crearlas, cada equipo docente recibe la **convocatoria** de su junta con esos datos y, si has indicado sala, queda reservada. Si la sala está ocupada, no se crea nada y el mensaje dice de qué grupo es. El [acta de la junta](../tutors/board-minute.md) ya aparece en **Reuniones**, todavía vacía: las notas se ponen como siempre. Un grupo que no tiene a nadie que evaluar en la segunda convocatoria no tiene junta.
+Al crearlas, cada equipo docente recibe la **convocatoria** de su junta con esos datos y, si has indicado sala, queda reservada del inicio al final. Si ya tenías esa sala reservada a tu nombre en esas horas, la junta aprovecha tu reserva; lo que sobra sigue reservado. Si la sala está ocupada por otra persona, no se crea nada y el mensaje dice de qué grupo es. Dos juntas conjuntas (por ejemplo, dos grupos del mismo curso) se ponen una detrás de otra, cada una con sus horas.
+
+La reserva es la sala guardada para que el equipo docente evalúe: el día de la junta, empezarla antes o más tarde, alargarla o cambiar el orden de dos juntas no modifica la reserva ni impide iniciarlas. El acta recoge las horas reales. Si una junta se alarga más de lo reservado, la sala aparece como libre a partir de esa hora. El [acta de la junta](../tutors/board-minute.md) ya aparece en **Reuniones**, todavía vacía: las notas se ponen como siempre. Un grupo que no tiene a nadie que evaluar en la segunda convocatoria no tiene junta.
 
 Al terminar, un mensaje dice cuántos grupos se han creado y cuántos se han dejado fuera, y vuelves a la pantalla donde estabas, con tus filtros.
 
@@ -82,7 +84,7 @@ Solo la jefatura de estudios y la administración pueden hacerlo.
 
 ## Cambiar la fecha o la sala de una junta
 
-En **Modificar la evaluación**, con el estado de destino en **No cambiar**, aparece la lista de **Juntas de evaluación** de los grupos que todavía no han empezado la junta, con la fecha y la sala que tienen. Cambia lo necesario y pulsa **Aplicar**: el equipo docente recibe la **convocatoria actualizada**. Se puede hacer hasta que se inicia la sesión de la junta. Es la única forma de cambiarlas: en el acta son de solo lectura (salvo para el administrador). Un grupo que todavía no tiene fecha (una evaluación creada antes de este cambio) se convoca igual.
+En **Modificar la evaluación**, con el estado de destino en **No cambiar**, aparece la lista de **Juntas de evaluación** de los grupos que todavía no han empezado la junta, con el inicio, el final y la sala que tienen. Cambia lo necesario y pulsa **Aplicar**: si cambian el inicio o la sala, el equipo docente recibe la **convocatoria actualizada** (cambiar solo el final no la vuelve a enviar). Se puede hacer hasta que se inicia la sesión de la junta. Es la única forma de cambiarlas: en el acta son de solo lectura (salvo para el administrador). Un grupo que todavía no tiene fecha (una evaluación creada antes de este cambio) se convoca igual.
 
 ![La fecha y la sala de la junta en Modificar la evaluación](../../assets/head_of_studies/evaluation-sessions-05-junta.png)
 

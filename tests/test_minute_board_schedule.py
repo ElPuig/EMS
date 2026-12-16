@@ -83,6 +83,37 @@ class TestMinuteBoardSchedule(TransactionCase):
         with self.assertRaisesRegex(ValidationError, self.group.name):
             self._create(space_id=self.room.id)
 
+    # --- issue #1015: start and end of each board, and the user's own reservations -----------------
+
+    def test_the_end_sets_how_long_the_room_is_reserved(self):
+        minute = self._create(space_id=self.room.id, end_datetime=self.when + timedelta(minutes=30))
+        self.assertEqual((minute.duration, minute.space_reservation_ids.duration), (0.5, 0.5))
+        called = self.when - timedelta(days=60)
+        minute.call_sent_datetime = called
+        wizard = self._modify()
+        self.assertEqual(wizard.meeting_ids.end_datetime, self.when + timedelta(minutes=30))
+        # A later start keeps the length.
+        wizard.meeting_ids.start_datetime = self.when + timedelta(days=1)
+        self.assertEqual(wizard.meeting_ids.end_datetime, self.when + timedelta(days=1, minutes=30))
+        # Only the end: saved, and the team is not called again.
+        wizard = self._modify()
+        wizard.meeting_ids.end_datetime = self.when + timedelta(minutes=90)
+        self._apply(wizard)
+        self.assertEqual((minute.duration, minute.space_reservation_ids.duration), (1.5, 1.5))
+        self.assertEqual(minute.call_sent_datetime, called)
+
+    def test_the_board_ends_after_it_starts(self):
+        with self.assertRaisesRegex(ValidationError, 'after its start'):
+            self._create(end_datetime=self.when - timedelta(minutes=30))
+
+    def test_the_board_takes_over_the_own_reservation_of_the_room(self):
+        own = self.env['ems.space_reservation'].with_user(self.head_of_studies).create(
+            {'space_id': self.room.id, 'start_datetime': self.when, 'duration': 1, 'reason': 'Evaluation'})
+        minute = self._create(space_id=self.room.id, end_datetime=self.when + timedelta(minutes=30))
+        self.assertEqual(minute.space_reservation_ids.start_datetime, self.when)
+        # The rest stays reserved, for the board that follows.
+        self.assertEqual((own.start_datetime, own.duration), (self.when + timedelta(minutes=30), 0.5))
+
     def test_reaching_the_board_fills_the_scheduled_minute_once(self):
         minute = self._create()
         newcomer = create_role_employee(self, create_role_user(self, 'teacher', 'board_newcomer', name='Board Newcomer'))

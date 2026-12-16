@@ -89,6 +89,8 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_state_wizard_apply
         },
         { trigger: ".modal [name='board_meetings'] .o_data_row:not(.ems_before_target) td[name='start_datetime']", content: "The board's date", run: "click" },
         { trigger: ".modal [name='board_meetings'] .o_selected_row [name='start_datetime'] input", content: "Type it", run: "edit 12/20/2030 10:00:00 && press Tab" },
+        // Issue #1015: the end follows the start, an hour later, and can be changed.
+        { trigger: ".modal [name='board_meetings'] .o_selected_row [name='end_datetime'] input:value(11:00)", content: "The end it gets", run: "edit 12/20/2030 10:30:00 && press Tab" },
         {
             trigger: ".modal footer button[name='action_apply_state']",
             // This is a target="new" dialog (action_grade_evaluation_state_wizard) - the

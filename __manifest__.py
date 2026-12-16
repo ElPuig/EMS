@@ -448,6 +448,7 @@
         'views/erasmus/history/views.xml',
         'views/erasmus/staff/views.xml',
         'views/erasmus/quality/views.xml',
+        'views/erasmus/pending/action.xml',
         'views/erasmus/menu.xml',
 
         'views/sales/product_view.xml',

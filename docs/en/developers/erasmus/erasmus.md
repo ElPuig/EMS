@@ -449,6 +449,48 @@ in the daily summary; a notice that asks for nothing (the tutor's "your student 
 evaluators' list of interviews) is an `ems.info_notice` for that same summary (see
 [`daily_summary.md`](../shared/daily_summary.md)). Students and families keep their emails.
 
+## Pendent (issue #1001)
+
+The first entry of the app: what each person has to do now, with the V13 prototype's look (one
+highlighted task, two groups, five rows each). It keeps no data of its own: `ems.erasmus.pending` is an
+abstract model (no table) whose `get_pending()` builds the screen when it opens, read as the user so the
+record rules decide what they see; the client action `ems.erasmus_pending`
+(`static/src/js/backend/erasmus_pending.js`) only paints it.
+
+```mermaid
+flowchart LR
+    A[mail.activity on ems.erasmus.* records] --> P[ems.erasmus.pending.get_pending]
+    S[The call's path, ems.erasmus.steps.mixin] --> P
+    D[ems.erasmus.application.document] --> P
+    M[mail.message] --> P
+    P --> N[Ara toca: the first own task that can be done]
+    P --> T[Per fer: the rest of one's own]
+    P --> W[En espera: others' tasks, steps waiting for somebody, own postponed]
+    P --> U[Properament: own tasks not available yet, only when Per fer is empty]
+    P --> J[Revisio conjunta and Activitat recent: team only]
+```
+
+| Block | Source | Who |
+|---|---|---|
+| *Ara toca* | One's own first task (`date_deadline`, then id) that can be done now. Another person's overdue task never takes it | Everyone |
+| *Per fer* | The rest of one's own open tasks on `ems.erasmus.*` records; overdue dates in red | Everyone |
+| *En espera* | The team (`_ems_can_manage`) reads everyone's tasks, with who must act (Direction, Secretariat, Head of Studies, Erasmus+ team, Participant, else the person's name), and the calls whose current step is `blocked` (#1000, `_ems_current_steps()`). Everyone reads their own postponed tasks | Team; own postponed for everyone |
+| *Properament* | One's own tasks a model says cannot be done yet: `_ems_pending_available_from()` returns `{id: datetime or False}` (an interview, scored once it starts, #969). Only when *Per fer* is empty ("do not overwhelm") | Everyone |
+| *Revisió conjunta* | The individual mobilities' documents in preparation, not confidential and not valid, by type (one grouped query); *Review* opens those mobilities, *Remind the batch* (`action_remind_documents`) sends each participant who must still hand it in the mobility's own email (`action_notify_documents`). Group mobilities: #1016 | Team |
+| *Activitat recent* | The latest 30 messages of the Erasmus+ records the user reads | Team |
+
+**Postpone ("Ajorna")** is the native due-date change plus a note in the record's history with the
+reason (`mail.activity.action_ems_postpone(until, reason)`, a later day and a reason required). Two
+fields on `mail.activity`, `ems_postponed_until` and `ems_postponed_reason`, say it was postponed and why,
+which the due date alone cannot: a postponed task is in *En espera* until its due date and then back in
+*Per fer* on its own; *Bring back* (`action_ems_recover`) returns it to today. Only an Erasmus+ task, by
+its owner or the team (else `UserError`/`AccessError`); every other app's tasks keep both fields empty.
+
+**Cost.** One search of one's own tasks and, for the team, one of everyone's, both on the indexed
+`res_model`/`user_id` of `mail.activity`; one grouped query per model with `_ems_pending_available_from`;
+the steps of the published and closed calls (`_ems_step_data`, grouped queries per call set); one grouped
+query for the joint review; one bounded search (30) of messages. No loop searches.
+
 ## Portal (`controllers/portal_erasmus.py`)
 
 The call's *Information for applicants* (`description`, shown above the form) and the group
@@ -523,23 +565,27 @@ coordinator alone approves them). The administrator is a member of both.
 
 Menu *Erasmus+*, in sections like the rest of EMS, each shown only to whoever sees one of its entries:
 
-| Section | Entries |
-|---|---|
-| *Calls* | Calls, Applications, Ranking, Resolutions, Claims, Place offers (the order of the process, issue #789) |
-| *Mobilities* | Pending validation, Individual mobilities, Group mobilities |
-| *Projects* | An entry of its own, no submenu (`action_erasmus_project`: the economic list, its pivot and the form; issue #789) |
-| *Financial management* | Grant payments, Services paid by the centre, Project expenses |
-| *Quality* | Indicators, Satisfaction surveys, Low scores, Diffusion actions |
-| *My participation* | Interviews to score, Plans to rate, My group mobilities, Staff calls, My applications, My mobilities |
-| *Configuration* | Host entities, Organisational support rates, Earlier course indicators |
+Issue #1001 cut it from 26 entries to about 13 (V13 prototype: "do not overwhelm"):
 
-Every teacher has the app (right below *Meetings*), at least for *My participation > My
-application*, which opens their portal page `/my/erasmus` (an `ir.actions.act_url`): that is where
+| Section | Entries | Who |
+|---|---|---|
+| *Pending* | An entry of its own, the first (`action_erasmus_pending`, see [Pendent](#pendent-issue-1001)) | Everyone with the app |
+| *Calls* | An entry of its own (`action_erasmus_call`): each call's applications, ranking, resolutions, claims and offers are its smart buttons | Team, Head of Studies / Director |
+| *Mobilities* | Individual mobilities, Group mobilities | Team, Head of Studies / Director |
+| *Projects* | An entry of its own (`action_erasmus_project`: the economic list, its pivot and the form; issue #789); its tabs hold the economy | Team, Secretary, Director |
+| *Payments* | Grant payments, Services paid by the centre, Project expenses: every project's, the ones the Secretary pays | Secretary |
+| *Quality* | Indicators, Satisfaction surveys, Low scores, Diffusion actions | Team |
+| *My participation* | Interviews to score, Plans to rate, My group mobilities, Staff calls, My applications, My mobilities | Teachers |
+| *Configuration* | Host entities, Organisational support rates, Earlier course indicators | Team |
+
+The administrator (`ems.group_academic_admin`) sees every section. Removed entries (Applications,
+Ranking, Resolutions, Claims, Place offers, Pending validation, the *Calls* submenu) are module data
+without `noupdate`, so the upgrade deletes them; their actions stay, opened from the call's buttons.
+
+Every teacher has the app (right below *Meetings*), at least for *My participation*: that is where
 staff apply to the staff call and follow their mobility, the Erasmus+ team included. Opening the app
-runs its first entry, so *My participation* goes after the management sections (the team lands on
-the calls) and *My application* last in it (an interviewer or a panel member lands on their own
-scoring, a teacher with nothing else on their portal page). The personal entries other than *My
-application* only show to whoever has something there. Each one has its own hidden group, managed by EMS (`res.users._ems_sync_erasmus_evaluator_group`,
+runs its first entry, *Pending*, for everyone. The personal entries of *My participation* other than
+the staff calls only show to whoever has something there. Each one has its own hidden group, managed by EMS (`res.users._ems_sync_erasmus_evaluator_group`,
 `_ems_sync_erasmus_group_teacher_group`), so nobody sees an entry with nothing in it: an interviewer
 is in `ems.group_erasmus_evaluator`, a panel member with plans to rate in `ems.group_erasmus_panel`.
 
@@ -1679,8 +1725,8 @@ mobility in preparation or closed.
 
 The mobility's *Grant* tab and its grant columns are only for the team (`groups=`), so the Head of
 Studies and the Director, who read mobilities, never load the grant models. Menus *Erasmus+ >
-Configuration > Host entities* (team), *Erasmus+ > Projects* and *Erasmus+ > Financial management > Grant payments*,
-*Services paid by the centre* and *Project expenses* (team, Secretary and, read-only, the Director; the Secretary sees only those under *Erasmus+*). The project form's tabs follow the same split (mobilities:
+Configuration > Host entities* (team), *Erasmus+ > Projects* (team, Secretary and, read-only, the Director) and *Erasmus+ > Payments > Grant payments*,
+*Services paid by the centre* and *Project expenses* (the Secretary only, issue #1001: the team and the Director read them in each project's tabs). The project form's tabs follow the same split (mobilities:
 team and Head of Studies; services paid by the centre, project expenses and payments: team, Secretary and Director). The
 Secretary also enters services paid by the centre and reads the individual and group mobilities to say whom they are for (issue #791; `rule_erasmus_mobility_staff_all`, `rule_erasmus_group_mobility_head_of_studies`).
 

@@ -91,6 +91,11 @@ class EmsErasmusInterview(models.Model):
             raise UserError(_("The interview starts on %s: it can be submitted from then on.",
                               call._ems_local_format(self.interview_date)))
 
+    def _ems_pending_available_from(self):
+        """"Pendent" (issue #1001): an interview is scored once it starts (#969), so until then its
+        task is coming, not to do; without a date yet, it is coming with no date."""
+        return {interview.id: interview.interview_date or False for interview in self}
+
     def action_submit_next(self):
         """Submit and open the next interview this evaluator still has to score."""
         self.ensure_one()

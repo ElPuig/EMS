@@ -157,7 +157,7 @@ enough information for the organisational support.
   invoices, its participants' (through their provisions) and its group mobilities', the same set
   the figures count (C34, 2026-11-13). A participants' invoice keeps `project_id` empty, since one
   can cover two projects; its `project_label` says *Various* then.
-- *Financial management > Project expenses* (`action_erasmus_expense`; its list has the *Register transfer* header button for the Secretary, who can select several), *Configuration > Organisational
+- *Payments > Project expenses* (`action_erasmus_expense`; its list has the *Register transfer* header button for the Secretary, who can select several), *Configuration > Organisational
   support rates* (`action_erasmus_support_rate`).
 - The mobility's *Grant* tab (issue #790): the economic state as a tag, a **Grant** block (grant,
   *Paid directly by the centre* `provision_amount`, *To transfer* `grant_net`) and a **Payments to the
@@ -258,7 +258,7 @@ percentage, when a payment may be requested and how a payment points at it (`mob
   payments, total)", kept up to date as payments are requested, paid or undone (moved to the next
   payment to pay when its own is paid) and marked done once none is left
   (`group._ems_sync_transfer_task()`, called from `_ask_transfer()` and `_mark_paid()`).
-- The Secretary pays them from *Financial management > Grant payments* (filter and group by group
+- The Secretary pays them from *Payments > Grant payments* (filter and group by group
   mobility), several at once with one receipt, or from a payment's *Register the transfer of the
   whole group*.
 - A teacher gives their account with *My bank account* (`ems.erasmus.bank.wizard`, only for their

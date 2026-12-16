@@ -48,11 +48,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
 
     @api.depends_context('uid', 'lang')
     def _compute_steps(self):
-        by_record = self._ems_steps_by_record()
         can_act = self._ems_steps_can_act()
-        for record in self:
-            steps = record._ems_resolve_steps(by_record.get(record, []))
-            current = next((step for step in steps if step['state'] in ('now', 'late', 'blocked')), None)
+        for record, (steps, current) in self._ems_current_steps().items():
             record.update({
                 'step_key': current and current['key'],
                 'step_label': current and current['label'] or _("Every step is done"),
@@ -81,6 +78,16 @@ class EmsErasmusStepsMixin(models.AbstractModel):
 
     def _ems_steps_now(self):
         return fields.Datetime.now()
+
+    def _ems_current_steps(self):
+        """{record: (its resolved steps, the current one or None)}: the path's form and the
+        "Pendent" screen (issue #1001, a step that waits for somebody else) read the same."""
+        by_record = self._ems_steps_by_record()
+        result = {}
+        for record in self:
+            steps = record._ems_resolve_steps(by_record.get(record, []))
+            result[record] = (steps, next((step for step in steps if step['state'] in ('now', 'late', 'blocked')), None))
+        return result
 
     def _ems_resolve_steps(self, steps):
         """The first pending step is the current one: 'blocked' when it waits for somebody else,

@@ -25,3 +25,4 @@
 ## Call path's current step reused:
 
 - ems.erasmus.steps.mixin._ems_current_steps() returns each record's resolved steps and current one, read by the path's form and by "Pending" (no duplicated logic).
+- User manuals (ca/es/en): "Pendent" for the Erasmus+ team, and for teachers, the Secretary and the management; the Erasmus+ index's menu table brought up to date with the shorter menu.

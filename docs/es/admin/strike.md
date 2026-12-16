@@ -40,7 +40,7 @@ El mismo bloque "Strikes Settings" también tiene la opción **Aviso de posible 
 
 ## Asignar el rol de Convivencia
 
-Los coordinadores de convivencia se asignan como cualquier otro rol, en **Comunidad → Configuración → Profesorado → Roles**, añadiendo un empleado al rol "Coexistence coordinator". A diferencia de la mayoría de roles de coordinación, este no se limita a una sola persona — asigna uno por cada rama de Jefatura de Estudios / Jefatura de Estudios Adjunta según convenga, ya que los correos de escalado se envían al coordinador que comparta la rama del profesor que ha puesto el strike. Consulta el manual [Roles de profesorado y niveles de permisos](teacher-roles.md) para el flujo general de asignación de roles.
+Los coordinadores de convivencia se asignan como cualquier otro rol, en **Comunidad → Configuración → Profesorado → Roles**, añadiendo un empleado al rol "Coexistence coordinator". A diferencia de la mayoría de roles de coordinación, este no se limita a una sola persona — asigna uno por cada rama de Jefatura de Estudios / Jefatura de Estudios Adjunta según convenga, ya que los correos de escalado se envían al coordinador de la rama del alumno: el que depende de la Jefatura de Estudios del departamento que gestiona el grupo del alumno (indicado en cada estudio, en el campo **Gestionado por el departamento**), o de la del tutor cuando ningún departamento lo gestiona. Si ninguno de los dos caminos lleva a un coordinador, lo reciben todos los coordinadores. Consulta el manual [Roles de profesorado y niveles de permisos](teacher-roles.md) para el flujo general de asignación de roles.
 
 ---
 

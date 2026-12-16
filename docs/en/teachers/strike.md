@@ -59,7 +59,7 @@ While a strike is being sent, its **Send** button stays disabled, so clicking it
 - The family may also be notified, subject to the same rule used for attendance notices (minor, or an adult student who has authorized sharing information with their family) — whether that's on every strike or only when the student was kicked out of class depends on a setting configured by the administration.
 - The student's group tutor is always notified.
 - Every one of these emails states whether the student was kicked out of class or not, based on the checkbox you set.
-- If the student reaches a certain number of accumulated strikes (configured by the administration), the coexistence coordinator for your area is notified automatically as well.
+- If the student reaches a certain number of accumulated strikes (configured by the administration), the student's coexistence coordinator is notified automatically as well.
 
 ---
 

@@ -30,7 +30,7 @@ Jefatura de Estudios, Jefatura de Estudios Adjunta, Dirección y los coordinador
 
 ## Correos de escalado (coordinadores de convivencia)
 
-Cada vez que el recuento acumulado de strikes de un alumno es un múltiplo del umbral configurado (3, 6, 9... por defecto), se envía automáticamente un correo al coordinador/a de convivencia que comparte la misma Jefatura de Estudios / Jefatura de Estudios Adjunta ascendente que el profesor que ha puesto ese strike — así la notificación siempre llega al coordinador responsable de la rama del alumno.
+Cada vez que el recuento acumulado de strikes de un alumno es un múltiplo del umbral configurado (3, 6, 9... por defecto), se envía automáticamente un correo al coordinador/a de convivencia de la rama del alumno: el que depende de la Jefatura de Estudios / Jefatura de Estudios Adjunta del departamento que gestiona el grupo del alumno, sea quien sea quien haya puesto el strike, o de la del tutor cuando ningún departamento gestiona el grupo.
 
 El correo incluye el alumno, el recuento total de strikes, el último motivo y el profesor que lo ha puesto, para que tengas todo lo necesario para decidir si conviene intervenir.
 

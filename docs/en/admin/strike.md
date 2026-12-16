@@ -40,7 +40,7 @@ The same "Strikes Settings" block also has a **Possible duplicate warning** opti
 
 ## Assigning the Coexistence Role
 
-Coexistence coordinators are assigned like any other role, under **Community → Configuration → Teachers → Roles**, by adding an employee to the "Coexistence coordinator" role. Unlike most coordination roles, this one is not limited to a single person — assign one per Head of Studies / Deputy Head of Studies branch as needed, since escalation emails are routed to whichever coordinator shares the issuing teacher's branch. See the [Teacher Roles and Permission Levels](teacher-roles.md) manual for the general role-assignment workflow.
+Coexistence coordinators are assigned like any other role, under **Community → Configuration → Teachers → Roles**, by adding an employee to the "Coexistence coordinator" role. Unlike most coordination roles, this one is not limited to a single person — assign one per Head of Studies / Deputy Head of Studies branch as needed, since escalation emails are routed to the coordinator of the student's branch: the one under the Head of Studies of the department that manages the student's group (set in each study's **Managed by the department**), or under the tutor's Head of Studies when no department manages it. When neither leads to a coordinator, every coordinator receives it. See the [Teacher Roles and Permission Levels](teacher-roles.md) manual for the general role-assignment workflow.
 
 ---
 

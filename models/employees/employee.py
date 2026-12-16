@@ -1364,14 +1364,21 @@ class ems_employee(models.AbstractModel):
     def _ems_coexistence_coordinators(self):
         """The Coexistence coordinators (ems.role_coexistence) under the same Head or Deputy Head
         of Studies as this employee (find_head_of_studies()): the ones in charge of their
-        students. Shared by strikes and ex officio withdrawals."""
+        students. Used by the ex officio withdrawals and, through the tutor, by strikes."""
         self.ensure_one()
+        return self._ems_coexistence_coordinators_under(self.sudo().find_head_of_studies())
+
+    @api.model
+    def _ems_coexistence_coordinators_under(self, heads=None):
+        """The Coexistence coordinators (sudo) whose Head or Deputy Head of Studies
+        (find_head_of_studies()) is one of `heads`; every coordinator when `heads` is None."""
         role = self.env.ref("ems.role_coexistence", raise_if_not_found=False)
         if not role:
             return self.env["hr.employee"]
-        head_of_studies = self.sudo().find_head_of_studies()
         coordinators = self.env["hr.employee"].sudo().browse(role.sudo().employee_ids.ids).exists()
-        return coordinators.filtered(lambda coordinator: coordinator.find_head_of_studies() == head_of_studies)
+        if heads is None:
+            return coordinators
+        return coordinators.filtered(lambda coordinator: coordinator.find_head_of_studies().id in heads.ids)
 
     def find_head_of_studies(self):
         # NOTE: role_hos/role_dhos both map to the same global group_head_of_studies

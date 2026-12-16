@@ -8,7 +8,10 @@ from odoo import fields
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase
 
-from .common import create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email, next_student_id
+from .common import (
+    capture_template_emails, create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
+    next_student_id,
+)
 
 
 class TestStrike(TransactionCase):
@@ -362,12 +365,63 @@ class TestStrike(TransactionCase):
         )
         self.assertEqual(sixth_strike.strike_count, 6)
 
-    def test_escalation_recipient_matches_teacher_branch(self):
+    # --- Escalation to Coexistence (issue #1011) ----------------------------------------
+
+    def _escalations(self, sent):
+        """The coordinators' addresses each escalation email went to, in order."""
+        return [email_to for xmlid, _res_id, _recipients, email_to in sent(with_email_to=True)
+                if xmlid == 'ems.mail_strike_escalation']
+
+    def _teacher(self, login, parent):
+        user = create_role_user(self, 'teacher', login, name=f'Test Strike {login}', email=f'{login}@example.com')
+        create_role_employee(self, user, parent_id=parent.id, work_email=f'{login}@example.com')
+        return user
+
+    def _manage_group_from_branch_a(self):
+        """The student's study is managed by a department under hos_a."""
+        self.study.managing_department_id = self.env['hr.department'].create({
+            'name': 'Test Strike Department A', 'manager_id': self.hos_a_employee.id})
+
+    def test_escalation_counts_strikes_issued_by_other_teachers(self):
+        """Three teachers issue one strike each, every one with their own user (who only reads the
+        strikes they issued): the third one still escalates, and so does the sixth."""
+        self.env.company.strike_escalation_threshold = 3
+        self._manage_group_from_branch_a()
+        teachers = [self._teacher(f'test_strike_1011_t{index}', self.hos_a_employee) for index in range(3)]
+        sent = capture_template_emails(self)
+        strikes = self.env['ems.strike']
+        for teacher in teachers * 2:
+            strikes |= self._create_strike(teacher)
+        self.assertEqual(strikes.mapped('strike_count'), [1, 2, 3, 4, 5, 6])
+        self.assertEqual(self._escalations(sent), [self.coexistence_a_employee.email] * 2)
+
+    def test_escalation_goes_to_the_students_coordinator_not_the_teachers(self):
+        """A teacher of branch B (an ESO/BTX teacher teaching in FP) issues the strike: it goes to
+        the coordinator under the Head of Studies of the student's group, branch A."""
         self.env.company.strike_escalation_threshold = 1
-        strike = self._create_strike(self.teacher_a_user)
-        self.assertEqual(strike.teacher_id.find_head_of_studies(), self.hos_a_employee)
-        self.assertEqual(self.coexistence_a_employee.find_head_of_studies(), self.hos_a_employee)
-        self.assertNotEqual(self.coexistence_b_employee.find_head_of_studies(), self.hos_a_employee)
+        self._manage_group_from_branch_a()
+        teacher_b = self._teacher('test_strike_1011_tb', self.hos_b_employee)
+        sent = capture_template_emails(self)
+        self._create_strike(teacher_b)
+        self.assertEqual(self._escalations(sent), [self.coexistence_a_employee.email])
+
+    def test_escalation_falls_back_on_the_tutors_coordinator(self):
+        """No department manages the student's group: the coordinator under the tutor's Head of
+        Studies, whatever the teacher's branch."""
+        self.env.company.strike_escalation_threshold = 1
+        self.tutor_employee.parent_id = self.hos_b_employee
+        sent = capture_template_emails(self)
+        self._create_strike(self.teacher_a_user)
+        self.assertEqual(self._escalations(sent), [self.coexistence_b_employee.email])
+
+    def test_escalation_falls_back_on_every_coordinator(self):
+        """Neither the group nor the tutor lead to a coordinator: every coordinator gets it rather
+        than nobody."""
+        self.env.company.strike_escalation_threshold = 1
+        sent = capture_template_emails(self)
+        self._create_strike(self.teacher_a_user)
+        self.assertCountEqual(self._escalations(sent), [
+            self.coexistence_a_employee.email, self.coexistence_b_employee.email])
 
     def test_strike_count_smart_button(self):
         self._create_strike(self.teacher_a_user)

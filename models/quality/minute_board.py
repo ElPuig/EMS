@@ -500,7 +500,7 @@ class EmsMinute(models.Model):
             start, room, end = schedule[minute.group_id.id]
             if not end or end <= start:
                 raise ValidationError(_("%(group)s: the end of the board must be after its start.", group=minute.group_id.name))
-            hours = (end - start).total_seconds() / 3600
+            hours = self.env["ems.datetime_utils"].hours_between(start, end)
             moved = not minute.call_sent_datetime or (minute.start_datetime, minute.space_id.id) != (start, room.id)
             if not moved and not float_compare(minute.duration, hours, precision_digits=4):
                 continue

@@ -69,7 +69,9 @@ else raises, naming the group.
 alone from the step that starts the session on, so starting early or late, running long, holding two
 boards of a room in the other order or a lesson of the weekly schedule never stop a board. The minute
 records the real start and duration, the reservation the planned ones; past the planned end the room
-shows as free even if the board goes on. A group with no session in the round (a second sitting nobody sits) has no
+shows as free even if the board goes on. The length of a board not started is part of that plan: read
+only in the form and refused by `write()`, like its date and room, for everybody but the
+administrator. Once held it can be corrected in the minute. A group with no session in the round (a second sitting nobody sits) has no
 board.
 
 **Deleting the evaluation** (`_ems_board_cancel`): those already called are emailed that the meeting

@@ -63207,3 +63207,9 @@ msgstr "Cap canvi amb aquests filtres."
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "%(group)s: the end of the board must be after its start."
 msgstr "%(group)s: el final de la junta ha de ser posterior a l'inici."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "The end of an evaluation board not started yet is changed from \"Modify evaluation\"."
+msgstr "El final d'una junta d'avaluació no iniciada es canvia des de \"Modificar avaluació\"."

@@ -126,7 +126,7 @@ class EmsGradeBoardLineMixin(models.AbstractModel):
     def _onchange_end_datetime(self):
         for line in self:
             if line.start_datetime and line.end_datetime and line.end_datetime > line.start_datetime:
-                line.duration = (line.end_datetime - line.start_datetime).total_seconds() / 3600
+                line.duration = self.env["ems.datetime_utils"].hours_between(line.start_datetime, line.end_datetime)
 
     def _ems_typed_boards(self):
         """{group id: (start, room, end)} of the lines with something typed, kept while the list is rebuilt."""
@@ -138,7 +138,7 @@ class EmsGradeBoardLineMixin(models.AbstractModel):
         """A line's values for a board already typed or dated."""
         vals = {"start_datetime": start, "space_id": space.id}
         if start and end and end > start:
-            vals.update(end_datetime=end, duration=(end - start).total_seconds() / 3600)
+            vals.update(end_datetime=end, duration=self.env["ems.datetime_utils"].hours_between(start, end))
         elif start and end:
             # Kept as typed: dating it says what is wrong.
             vals["end_datetime"] = end

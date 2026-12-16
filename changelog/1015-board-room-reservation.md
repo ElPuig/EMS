@@ -3,6 +3,7 @@
 ## Start and end of each evaluation board:
 
 - "Create evaluation" and "Modify evaluation" ask for the start and the end of each board (the end comes one hour after the start). Changing only the end does not send the call again.
+- While a board has not started, its length is read only in the minute, like its date and room.
 - A board takes over the own reservation of the room made by whoever dates it, keeping the rest of it reserved.
 
 # Fixes

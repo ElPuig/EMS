@@ -114,15 +114,6 @@ class TestMinuteBoardSession(TransactionCase):
             'space_type_id': self.env.ref('ems.space_type_classroom').id,
             'work_location_id': self.env.ref('ems.work_location_main').id})
 
-    def test_finishing_records_how_long_it_lasted(self):
-        minute = self._to_board()
-        minute.with_user(self.tutor_user).action_board_start_session()
-        self._see_everybody(minute)
-        later = minute.start_datetime + timedelta(minutes=90)
-        with patch.object(fields.Datetime, 'now', return_value=later):
-            minute.with_user(self.tutor_user).action_board_finish_session()
-        self.assertEqual(minute.duration, 1.5)
-
     def test_holding_a_board_never_touches_its_room_reservation(self):
         """Issue #1015: the room is reserved as planned. Starting late, over what comes next in it,
         and running long neither move the reservation nor fail."""

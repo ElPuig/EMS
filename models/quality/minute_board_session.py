@@ -242,6 +242,10 @@ class EmsMinute(models.Model):
         if ({"start_datetime", "space_id"} & set(vals) and not self.env.su and not server_flag(self.env, "ems_board_flow")
                 and any(self.mapped("board_flow_locked"))):
             raise UserError(_("The date and the room of an evaluation board are changed from \"Modify evaluation\"."))
+        # Its length too while not started: the room's reservation follows it (issue #1015).
+        if ("duration" in vals and not self.env.su and not server_flag(self.env, "ems_board_flow")
+                and any(minute.board_flow_locked and minute.state == "draft" for minute in self)):
+            raise UserError(_("The end of an evaluation board not started yet is changed from \"Modify evaluation\"."))
         return super().write(vals)
 
     def unlink(self):

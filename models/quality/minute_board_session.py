@@ -300,7 +300,49 @@ class EmsGradeSubject(models.Model):
         result = super().write(vals)
         if before:
             self._ems_board_minutes_follow(before, vals["state"])
+            self._ems_reinforcement_follow(before, vals["state"])
         return result
+
+    def _ems_reinforcement_follow(self, before, new_state):
+        """A reinforcement group has no board: its evaluation follows those of its students' main
+        groups (issue #1019). Ready once all of them are, back to the board when one is reopened.
+        Only on crossing that step, so that "Modify evaluation", which moves both groups together,
+        is never undone."""
+        ready = STATE_ORDER.index("ready")
+        forward = STATE_ORDER.index(new_state) == ready
+        backward = STATE_ORDER.index(new_state) < ready
+        crossed = self.filtered(lambda session: session.group_id.group_type != "reinforcement" and (
+            (forward and STATE_ORDER.index(before[session.id]) < ready)
+            or (backward and STATE_ORDER.index(before[session.id]) >= ready)))
+        if not crossed:
+            return
+        linked = self.env["ems.grade_subject_line"].sudo().search([
+            ("student_id.main_group_id", "in", crossed.group_id.ids), ("round", "in", crossed.mapped("round")),
+            ("grade_subject_id.group_id.group_type", "=", "reinforcement"),
+            ("grade_subject_id.state", "=", "board" if forward else "ready")]).grade_subject_id
+        if forward:
+            linked._ems_reinforcement_ready()
+        elif linked:
+            linked.write({"state": "board"})
+
+    def _ems_reinforcement_ready(self):
+        """Move to "ready to publish" these reinforcement sessions whose students' main groups have
+        all finished their boards. Sudo: whoever finishes a board is not their teacher."""
+        sessions = self.sudo()
+        mains = {session: session.grade_outcome_line_ids.student_id.main_group_id for session in sessions}
+        groups = self.env["ems.group"].union(*mains.values())
+        # One grouped query for the whole batch.
+        behind, finished = set(), set()
+        for group, grade_round, state in self.env["ems.grade_subject"].sudo()._read_group(
+                [("group_id", "in", groups.ids), ("round", "in", sessions.mapped("round"))],
+                groupby=["group_id", "round", "state"]):
+            done = STATE_ORDER.index(state) >= STATE_ORDER.index("ready")
+            (finished if done else behind).add((group.id, grade_round))
+        ready = sessions.filtered(lambda session: any((group.id, session.round) in finished for group in mains[session])
+                                  and not any((group.id, session.round) in behind for group in mains[session]))
+        if ready:
+            # Their analysis is not the board's: it was asked for when they reached it.
+            ready.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).write({"state": "ready"})
 
     def _ems_board_minutes_follow(self, before, new_state):
         """Move the board minutes of the sessions that just moved forwards or backwards."""

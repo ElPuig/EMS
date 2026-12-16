@@ -320,6 +320,12 @@ analysis (the Head or Deputy Head of Studies of the tutor's chain and the admini
 last two, `_ems_board_user_may_force`). It stores the real duration (the room's reservation does not follow) and writes the sessions with sudo, after those checks:
 `ems.grade_subject.write()` lets a sudo write change the managed fields.
 
+**Reinforcement groups** (issue #1019) have no board, so their sessions follow those of their
+students' main groups (`ems.grade_subject._ems_reinforcement_follow`, from `write()`): they move to
+*Ready to publish* once every main group of their students with a session of that round has, and go
+back to *Evaluation board* when one of them is reopened. Only crossing that step counts: "Modify
+evaluation", which moves a main group and its reinforcement groups together, is not undone.
+
 **With the tutor away** (issue #957), whoever acts as tutor (`tutor_scope_user_ids`: the Department or
 Seminar Chief, the Head or Deputy Head of Studies above them and the Director; plus the administrator)
 gets the same students' view and steps: the record rules, `can_edit`, the minute's write rules and the

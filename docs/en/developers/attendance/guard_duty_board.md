@@ -1499,7 +1499,7 @@ flowchart TD
     SELF -->|"yes: no post"| NO["cannot"]
     SELF -->|no| GRP{"user in group._absence_manager_users()?<br/>(chiefs of the departments managing the group's study,<br/>of every department/area above them, and the Director)"}
     GRP -->|yes| YES
-    GRP -->|"no, or no group (a guard duty)"| CHAIN{"the teacher's side:<br/>chain of command (tutor_scope_user_ids),<br/>chiefs of their own department (#604),<br/>chiefs of employee.managing_department_ids"}
+    GRP -->|"no, or no group (a guard duty)"| CHAIN{"the teacher's side:<br/>chain of command (tutor_scope_user_ids),<br/>chiefs of their own department (#604),<br/>a transferred management (issue #1007): the new area's manager, not the released one"}
     CHAIN -->|yes| YES
     CHAIN -->|no| NO
 ```
@@ -1519,12 +1519,10 @@ flowchart TD
   for the department the teacher belongs to (issue #604): whoever heads it or leads it as Seminar
   Chief, or heads a department or area it hangs from (`headed_department_ids`/
   `seminar_department_ids`, `child_of`); that is what reaches the management team (e.g. the
-  Secretary), who report to the Director, out of their department's chain. Or the chiefs of the
-  departments named on the employee's form, `hr.employee.managing_department_ids` ("Also managed
-  by the departments", below Manager): for a teacher who in practice works for another department
-  or area than the one they belong to (an ESO/BTX language teacher assigned to the vocational
-  families), whose fixed guard duties would otherwise only be reachable by their nominal chain. It
-  does not touch `parent_id` or who approves their absences.
+  Secretary), who report to the Director, out of their department's chain. With their management
+  transferred to another area (`hr.employee.transferred_area_id`, issue #1007), that area's manager
+  takes the place of their own area's one; their Seminar Chief and Department Chief stay (see
+  [Management transferred to another area](../employees/employee.md#management-transferred-to-another-area)).
 
 Never every holder of those roles centre-wide. The absent teacher themselves only if they hold one of those posts (`ems.group_department_chief`, `group_head_of_studies`, `group_director`, issue #952), who organise their own covers without the hierarchy checks above (the chain of command always includes the teacher); they still cannot check themselves in from the board (`_can_mark_present`). The administrator
 (`base.group_system` or `ems.group_academic_admin`) always can: they sit above Direction although,
@@ -1572,24 +1570,23 @@ board treats a regular guard as free (#709), so a VET chief could take an ESO te
 to the hour of their ESO guard. `ems.course._can_move_teacher(teacher, context=None)` decides it
 from **who is deciding**, whatever group the class is of, so it works both ways:
 
-- The teacher's areas: the top-level department (`_top_level_department()`) of their own
-  department and of each department on `hr.employee.managing_department_ids` ("Also managed by the
-  departments", issue #622). That field is the switch: naming a department of the other area is
-  what lets that area move them too.
+- The teacher's area: `teacher._ems_area()`, the top-level department of their department or the
+  one their management is transferred to (issue #1007). Their own Department and Seminar Chief may
+  always move them.
 - The user's areas (`_organiser_areas()`): those of the departments they chief
   (`headed_department_ids`, `seminar_department_ids`) and of their own department (a Deputy Head of
   Studies may chief none). Direction (`ems.group_director`) and the administrator: every area.
-- Allowed when they share an area, or when the teacher has none (nothing to protect).
+- Allowed when the teacher's area is one of the user's, or when the teacher has none.
 
 ```mermaid
 flowchart TD
     Q["_can_move_teacher(teacher)"] --> ALL{"Direction or administrator?"}
     ALL -->|yes| YES["may move / send"]
-    ALL -->|no| NONE{"teacher has an area?"}
-    NONE -->|no| YES
-    NONE -->|yes| SHARE{"teacher's areas (own department +<br/>Also managed by) ∩ user's areas<br/>(departments chiefed + own department)"}
-    SHARE -->|not empty| YES
-    SHARE -->|empty| NO["cannot"]
+    ALL -->|no| SHARE{"teacher has no area, or their area<br/>is one of the user's?"}
+    SHARE -->|yes| YES
+    SHARE -->|no| OWN{"transferred, and the user chiefs<br/>their department?"}
+    OWN -->|yes| YES
+    OWN -->|no| NO["cannot"]
 ```
 
 Where it applies:

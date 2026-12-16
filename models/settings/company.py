@@ -648,8 +648,8 @@ class ems_company(models.Model):
         self.ensure_one()
         if not self.ems_absence_circuit_area_ids:
             return None
-        return [('employee_type', '=', 'teacher'),
-                ('department_id', 'child_of', self.ems_absence_circuit_area_ids.ids)]
+        return [('employee_type', '=', 'teacher')] + self.env['hr.employee']._ems_area_domain(
+            self.ems_absence_circuit_area_ids)
 
     def _ems_is_corporate_email(self, email):
         """True if `email` belongs to the centre's own Google Workspace domain (or a subdomain

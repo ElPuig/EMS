@@ -46,8 +46,10 @@ class ems_strike(models.Model):
 
     @api.depends("student_id")
     def _compute_strike_count(self):
+        # Issue #1011: every strike of the student, whoever issued it. A teacher only reads their
+        # own (rule_strike_teacher_own), so counting with their rights missed the escalations.
         for strike in self:
-            strike.strike_count = self.search_count([
+            strike.strike_count = self.sudo().search_count([
                 ("student_id", "=", strike.student_id.id), ("id", "<=", strike.id),
             ]) if strike.id else 0
 
@@ -156,12 +158,29 @@ class ems_strike(models.Model):
         threshold = self.env.company.strike_escalation_threshold
         if threshold <= 0 or self.strike_count % threshold != 0:
             return
-        coordinators = self.teacher_id._ems_coexistence_coordinators()
-        if not coordinators:
-            return
+        coordinators = self._escalation_coordinators()
         template = self.env.ref("ems.mail_strike_escalation", raise_if_not_found=True)
         recipients = [
             (employee.email, employee.user_id.lang if employee.user_id else False)
             for employee in coordinators if employee.email
         ]
         self._send_per_recipient(template, recipients)
+
+    def _escalation_coordinators(self):
+        """Issue #1011: the Coexistence coordinators in charge of the student, found from the
+        student and never from whoever issued the strike (a teacher of another area found nobody):
+        the ones under the Head or Deputy Head of Studies of the departments that manage the
+        student's group; failing that, under the student's tutor's; failing that, every
+        coordinator, as the ex officio withdrawals do, so that an escalation is never lost."""
+        self.ensure_one()
+        Employee = self.env["hr.employee"].sudo()
+        strike = self.sudo()
+        heads = Employee
+        for department in strike.group_id.managing_department_ids:
+            manager = department._effective_manager()
+            heads |= manager.find_head_of_studies() if manager else Employee
+        coordinators = Employee._ems_coexistence_coordinators_under(heads)
+        tutor = strike.student_id.tutor_id
+        if not coordinators and tutor:
+            coordinators = tutor._ems_coexistence_coordinators()
+        return coordinators or Employee._ems_coexistence_coordinators_under()

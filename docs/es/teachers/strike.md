@@ -59,7 +59,7 @@ Mientras se envía un strike, su botón **Enviar** queda desactivado, así que s
 - La familia puede ser notificada también, según la misma regla que se usa para los avisos de asistencia (menor de edad, o mayor de edad que ha autorizado compartir información con la familia) — que esto ocurra en cada strike o solo cuando el alumno fue expulsado de clase depende de una opción configurada por la administración.
 - El tutor de grupo del alumno siempre es notificado.
 - Todos estos correos indican si el alumno fue expulsado de clase o no, según la casilla que hayas marcado.
-- Si el alumno alcanza un cierto número de strikes acumulados (configurado por la administración), el coordinador de convivencia de tu rama también es notificado automáticamente.
+- Si el alumno alcanza un cierto número de strikes acumulados (configurado por la administración), el coordinador de convivencia del alumno también es notificado automáticamente.
 
 ---
 

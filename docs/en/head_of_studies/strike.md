@@ -30,7 +30,7 @@ Head of Studies, Deputy Head of Studies, Director and Coexistence coordinators c
 
 ## Escalation Emails (Coexistence Coordinators)
 
-Every time a student's cumulative strike count is a multiple of the configured threshold (3, 6, 9... by default), an email is sent automatically to the coexistence coordinator(s) who share the same ascendant Head of Studies / Deputy Head of Studies as the teacher who issued that strike — so the notification always reaches the coordinator responsible for that student's branch.
+Every time a student's cumulative strike count is a multiple of the configured threshold (3, 6, 9... by default), an email is sent automatically to the coexistence coordinator(s) of the student's branch: the one under the Head of Studies / Deputy Head of Studies of the department that manages the student's group, whoever issued the strike, or under the tutor's when no department manages the group.
 
 The email includes the student, the total strike count, the latest reason and the issuing teacher, so you have everything needed to decide whether to intervene.
 

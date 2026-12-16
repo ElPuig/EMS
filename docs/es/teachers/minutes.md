@@ -120,6 +120,9 @@ Si después cambia cualquier cosa (la fecha, la hora, el lugar o los puntos), **
 la convocatoria** la envía de nuevo, indicando que sustituye a la anterior. La fecha del último envío queda
 en el acta.
 
+Cada persona recibe la convocatoria en un correo propio, unos segundos después de enviarla. Pasa lo mismo
+con el borrador y con el acta aprobada.
+
 ![Desplegable Acciones de un acta en preparación, con Enviar la convocatoria y Empezar la reunión](../../assets/teachers/actes-06-accions.png)
 
 Si ha creado una reunión por error, **Acciones → Borrar** la elimina con todo lo que se ha escrito en ella.

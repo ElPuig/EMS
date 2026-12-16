@@ -24,6 +24,8 @@ Aquesta guia explica què fan en un expedient de baixa d'ofici la direcció (el 
 
 Navega a: **Gestió acadèmica → Baixes d'ofici**. Hi veus tots els expedients del centre, amb el pas en què és cadascun. Com comencen i què fa el tutor ho explica el [manual del tutor](../tutors/ex-officio-withdrawal.md); els passos de Secretaria, el [de Secretaria](../secretary/ex-officio-withdrawal.md).
 
+La llista s'obre amb **Pendent de mi**: els expedients on tens una tasca pendent. Treu aquest filtre per veure la resta (el filtre **Oberta** deixa només els que encara estan en curs). La columna **Estat** diu de qui és el torn mentre l'expedient està en procés (per exemple, *En procés: Secretaria*), i el termini següent es posa en vermell quan ja ha passat. Dins l'expedient, el mateix estat surt al costat dels passos de dalt.
+
 ---
 
 ## Què pot fer la prefectura d'estudis

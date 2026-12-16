@@ -6,33 +6,31 @@
          in the recipient's language (its terms are translated through the .po files) and sent with
          message_notify, so it honours their email/Odoo inbox preference. Each section only shows
          when it has something. See docs/en/developers/shared/daily_summary.md. -->
+    <!-- In the style of EMS's card emails (issue #1023): it goes inside the staff card
+         (ems.mail_layout_staff), whose button opens EMS, so the body has none. Overdue tasks first,
+         in a red callout. -->
     <template id="daily_summary_body">
-        <div style="font-family: Arial, sans-serif; font-size: 14px;">
-            <p>Hello <t t-out="user.name"/>,</p>
-            <p>This is your EMS summary since the previous one.</p>
+        <div>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td style="background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;">DAILY SUMMARY</td></tr></table>
+            <h1 style="margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;">Hello <t t-out="user.name"/></h1>
+            <p style="margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;">This is your EMS summary since the previous one.</p>
 
-            <t t-if="task_groups">
-                <h2 style="font-size: 17px; margin: 24px 0 8px 0; padding-bottom: 4px; border-bottom: 1px solid #dadce0;">Pending tasks</h2>
-                <p>You will find them all in the to-do tray (🕒) at the top of EMS.</p>
-                <p>Only the ones due today or overdue are listed here. To postpone one, open "View all activities" in the to-do tray and press its bell (Snooze): it will be back in your summary on its new due date.</p>
-                <t t-foreach="task_groups" t-as="group">
-                    <h3 style="font-size: 15px; margin: 16px 0 8px 0;">
-                        <t t-if="group['type']" t-out="group['type'].name"/><t t-else="">Other tasks</t> (<t t-out="group['count']"/>)
-                    </h3>
-                    <ul style="margin: 0; padding-left: 20px;">
-                        <li t-foreach="group['activities']" t-as="activity" style="margin-bottom: 4px;">
-                            <a t-attf-href="{{ base_url }}/mail/view?model={{ activity.res_model }}&amp;res_id={{ activity.res_id }}" t-out="activity.res_name or activity.res_model"/>
-                            <t t-if="activity.summary"> - <t t-out="activity.summary"/></t>
-                            <span style="color: #666666;"> (due <t t-out="format_date(activity.date_deadline)"/><t t-if="activity.state == 'overdue'">, overdue</t>)</span>
-                        </li>
-                    </ul>
-                    <p t-if="group['more']" style="color: #666666;">... and <t t-out="group['more']"/> more.</p>
+            <t t-if="tasks">
+                <h2 style="margin:24px 0 8px 0;font-size:17px;line-height:24px;font-weight:700;color:#1c2939;">Pending tasks</h2>
+                <p style="margin:0 0 14px 0;font-size:14px;line-height:22px;color:#596679;">Only the ones due today or overdue are listed here. You will find them all in <a t-attf-href="{{ base_url }}/odoo/action-mail.mail_activity_action_my">My Activities</a>, where you can postpone one with its bell (Snooze): it will be back in your summary on its new due date.</p>
+                <table t-if="tasks['overdue']" role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:separate;margin:0 0 16px 0;background-color:#fff0ee;border:1px solid #f5cbc6;border-radius:6px;"><tr><td style="padding:13px 15px 9px 15px;font-size:14px;line-height:22px;color:#596679;">
+                    <p style="margin:0 0 6px 0;font-size:15px;line-height:22px;font-weight:bold;color:#b33126;">Overdue (<t t-out="tasks['overdue_count']"/>)</p>
+                    <t t-call="ems.daily_summary_task_groups"><t t-set="groups" t-value="tasks['overdue']"/></t>
+                </td></tr></table>
+                <t t-if="tasks['today']">
+                    <p style="margin:0 0 6px 0;font-size:15px;line-height:22px;font-weight:bold;color:#1c2939;">Due today (<t t-out="tasks['today_count']"/>)</p>
+                    <t t-call="ems.daily_summary_task_groups"><t t-set="groups" t-value="tasks['today']"/></t>
                 </t>
             </t>
 
             <t t-if="tutor_days">
-                <h2 style="font-size: 17px; margin: 24px 0 8px 0; padding-bottom: 4px; border-bottom: 1px solid #dadce0;">Your students' attendance issues</h2>
-                <ul>
+                <h2 style="margin:24px 0 8px 0;font-size:17px;line-height:24px;font-weight:700;color:#1c2939;">Your students' attendance issues</h2>
+                <ul style="margin:0 0 12px 0;padding-left:20px;">
                     <li t-foreach="tutor_days" t-as="day">
                         <strong>Date: </strong><t t-out="format_date(day['issue'].issue_date)"/>
                         <ul>
@@ -59,19 +57,35 @@
             </t>
 
             <t t-if="notice_groups">
-                <h2 style="font-size: 17px; margin: 24px 0 8px 0; padding-bottom: 4px; border-bottom: 1px solid #dadce0;">For your information</h2>
+                <h2 style="margin:24px 0 8px 0;font-size:17px;line-height:24px;font-weight:700;color:#1c2939;">For your information</h2>
                 <t t-foreach="notice_groups" t-as="group">
-                    <h3 style="font-size: 15px; margin: 16px 0 8px 0;">
+                    <h3 style="margin:16px 0 6px 0;font-size:15px;line-height:22px;font-weight:bold;color:#1c2939;">
                         <a t-attf-href="{{ base_url }}/mail/view?model={{ group['record']._name }}&amp;res_id={{ group['record'].id }}" t-out="group['record'].display_name"/>
                     </h3>
                     <div t-foreach="group['notices']" t-as="notice" style="margin: 0 0 8px 0;" t-out="notice.body"/>
                 </t>
             </t>
 
-            <p style="margin: 24px 0;">
-                <a t-attf-href="{{ base_url }}/odoo" style="background-color: #4a86e8; color: #ffffff; padding: 8px 16px; text-decoration: none; border-radius: 4px;">Open EMS</a>
-            </p>
-            <p style="color: #666666; font-size: 12px;">You can choose when you receive this summary, and whether by email or in your EMS inbox, in My Profile, Preferences tab.</p>
+            <p style="margin:24px 0 6px 0;font-size:12px;line-height:18px;color:#8894a3;">You can choose when you receive this summary, and whether by email or in your EMS inbox, in My Profile, Preferences tab.</p>
         </div>
+    </template>
+
+    <!-- The tasks of one block (overdue or due today), by type: each with its record (Odoo's
+         access-checked /mail/view), its description and, when overdue, how late. -->
+    <template id="daily_summary_task_groups">
+        <t t-foreach="groups" t-as="group">
+            <p style="margin:8px 0 4px 0;font-size:14px;line-height:22px;font-weight:bold;color:#45566c;">
+                <t t-if="group['type']" t-out="group['type'].name"/><t t-else="">Other tasks</t> (<t t-out="group['count']"/>)
+            </p>
+            <ul style="margin:0 0 8px 0;padding-left:20px;font-size:14px;line-height:22px;color:#596679;">
+                <li t-foreach="group['items']" t-as="item" style="margin-bottom:4px;">
+                    <t t-set="activity" t-value="item['activity']"/>
+                    <a t-attf-href="{{ base_url }}/mail/view?model={{ activity.res_model }}&amp;res_id={{ activity.res_id }}" t-out="activity.res_name or activity.res_model"/>
+                    <t t-if="activity.summary"> - <t t-out="activity.summary"/></t>
+                    <span t-if="item['late']" style="color:#b33126;font-weight:bold;"> (<t t-out="item['late']"/>)</span>
+                </li>
+            </ul>
+            <p t-if="group['more']" style="margin:0 0 8px 0;font-size:14px;line-height:22px;color:#8894a3;">... and <t t-out="group['more']"/> more.</p>
+        </t>
     </template>
 </odoo>

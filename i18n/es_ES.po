@@ -9647,6 +9647,7 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__state
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
+#: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_list
 msgid "State"
 msgstr "Estado"
 
@@ -9672,6 +9673,7 @@ msgstr "Estado / Provincia"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__result_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__preview_result_state
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__state_label
 msgid "Status"
 msgstr "Estado"
 
@@ -30466,17 +30468,7 @@ msgid ""
 msgstr "Sale en el horario de guardias como ausencia pendiente hasta que se resuelve. Los días que un docente no ficha se añaden solos. El jefe de estudios las revisa primero: el docente solo se entera cuando se le pide que la regularice."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "(due"
-msgstr "(fecha límite"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid ", overdue"
-msgstr ", vencida"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "... and"
 msgstr "... y"
 
@@ -30579,12 +30571,7 @@ msgid "Notice text"
 msgstr "Texto del aviso"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "Open EMS"
-msgstr "Abrir EMS"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "Other tasks"
 msgstr "Otras tareas"
 
@@ -30653,13 +30640,6 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "You will find them all in the to-do tray (🕒) at the top of EMS."
-msgstr ""
-"Las encontrarás todas en la bandeja de tareas (🕒) de la parte superior de "
-"EMS."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
 msgid "Your students' attendance issues"
 msgstr "Incidencias de asistencia de tus alumnos"
 
@@ -30670,7 +30650,7 @@ msgid "attendance issues"
 msgstr "incidencias de asistencia"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "more."
 msgstr "más."
 
@@ -31082,11 +31062,6 @@ msgstr "Día festivo:"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid ". Nobody is expected, so nobody is missing."
 msgstr ". No se espera a nadie, así que no falta nadie."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "Only the ones due today or overdue are listed here. To postpone one, open \"View all activities\" in the to-do tray and press its bell (Snooze): it will be back in your summary on its new due date."
-msgstr "Aquí solo aparecen las que vencen hoy o ya han vencido. Para posponer una, abre «Ver todas las actividades» en la bandeja de tareas y pulsa su campana (Posponer): volverá a aparecer en tu resumen el día de su nuevo vencimiento."
 
 #. module: ems
 #. odoo-python
@@ -63225,3 +63200,75 @@ msgstr "Cambios del día -"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid "No changes with these filters."
 msgstr "Ningún cambio con estos filtros."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/ex_officio_withdrawal.py:0
+msgid "%(state)s: %(responsible)s"
+msgstr "%(state)s: %(responsible)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid ""
+", where you can postpone one with its bell (Snooze): it will be back in your"
+" summary on its new due date."
+msgstr ""
+", donde puedes posponer una con su campana (Posponer): volverá a aparecer en"
+" tu resumen el día de su nuevo vencimiento."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "DAILY SUMMARY"
+msgstr "RESUMEN DIARIO"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Due today ("
+msgstr "Vencen hoy ("
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "My Activities"
+msgstr "Mis actividades"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__next_due_overdue
+msgid "Next deadline passed"
+msgstr "Próximo plazo vencido"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid ""
+"Only the ones due today or overdue are listed here. You will find them all "
+"in"
+msgstr ""
+"Aquí solo aparecen las que vencen hoy o ya han vencido. Las encontrarás "
+"todas en"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Overdue ("
+msgstr "Vencidas ("
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_search
+msgid "Waiting on me"
+msgstr "Pendiente de mí"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "due %(date)s, %(days)s days late"
+msgstr "vencía el %(date)s, %(days)s días de retraso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "due %(date)s, 1 day late"
+msgstr "vencía el %(date)s, 1 día de retraso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "pending tasks: %(count)s, %(overdue)s overdue"
+msgstr "tareas pendientes: %(count)s, vencidas: %(overdue)s"

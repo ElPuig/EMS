@@ -79,6 +79,30 @@ class TestExOfficioWithdrawalTour(HttpCase):
                                                      ('email_to', '=', 'eow.tour.student@example.com')]))
         self.assertEqual(case_file.step_ids[1].check_ids.mapped('date'), [today, today])
 
+    def test_secretariat_finds_what_waits_for_it(self):
+        """Issue #1023: the list opens on the case files where the user has a task, the state says
+        whose turn it is and an overdue day is in red. The Secretariat, least privileged role whose
+        turn it can be besides the tutor."""
+        today = shift_ems_clock(self).date()
+        secretary = create_role_user(self, 'secretary', 'test_eow_tour_turn_secretary', name='EOW Turn Secretary')
+        mine = self.env['ems.ex_officio_withdrawal'].create({
+            'student_id': self.student.id, 'first_absence_date': today - timedelta(days=200)})
+        mine.action_start()
+        mine.current_check_ids.done = True
+        mine.action_accept_step()
+        # The Secretariat's step was due yesterday and nobody did it.
+        mine.step_ids[1].due_date = today - timedelta(days=1)
+        other_student = self.env['res.partner'].search([('name', '=', 'EOW Tour Other Student')])
+        theirs = self.env['ems.ex_officio_withdrawal'].create({
+            'student_id': other_student.id, 'first_absence_date': today - timedelta(days=200)})
+        theirs.action_start()
+        theirs.step_ids[0].due_date = today
+        self.env['ems.ex_officio_withdrawal']._cron_ems_due_step_tasks()
+        self.assertIn(secretary, mine.activity_ids.user_id)
+        self.assertTrue(theirs.activity_ids, "The other tutor's step is due today: their task")
+        self.start_tour("/odoo/action-ems.action_ex_officio_withdrawal", "ems_ex_officio_withdrawal_my_turn",
+                        login=secretary.login)
+
     def test_tutor_emails_the_family_from_the_steps_text(self):
         today = shift_ems_clock(self).date()
         case_file = self.env['ems.ex_officio_withdrawal'].create({

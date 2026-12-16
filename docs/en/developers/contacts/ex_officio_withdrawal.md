@@ -99,6 +99,14 @@ The state follows the current step (the first one not done, `current_step_id`): 
 it is Direction's green light, `secretariat` while it is the withdrawal, `in_progress` otherwise
 (`STATE_BY_STEP`, `_ems_move_on()`).
 
+`in_progress` covers steps of different responsibles (the tutor's, Coexistence's and the
+Secretariat's warning and notice, which come before Direction's), so the status bar keeps its five
+states and whose turn it is goes alongside (issue #1023): `state_label` (non-stored) is the state
+followed by the current step's responsible while `in_progress` ("In progress: Secretariat"), the
+state alone otherwise. `next_due_overdue` (non-stored) tells whether the current step's day
+(`next_due_date`) is already behind the company's today (`get_local_today()`, never the browser's
+date), the same day its task is due.
+
 - `ems.ex_officio_withdrawal`: registration number `BO-<course start>-<end>-NNNN` (one
   `ir.sequence` per course, `ems.base.next_course_number()`, shared with convalidations), student,
   group, level and circuit (taken from the student's main group when created), tutor (the
@@ -305,11 +313,17 @@ student has left. Audited 2026-11-04 with one user per role of
 
 ## Screens
 
-- *Academic management > Ex officio withdrawals*: list (open ones by default; the current step by
-  its name, the step's `display_name`) and form, with the Actions dropdown (Start the procedure,
+- *Academic management > Ex officio withdrawals*: list and form. The list opens on **Waiting on
+  me** (`my_turn` filter, `activity_user_id = uid`, Odoo's own activity search): the case files
+  where the user has an open task, the proposal to decide, a step whose day has come or a
+  roll-call to review; a step that can't be done yet has no task, so it doesn't show. *Open* is
+  next to it. Its state column is `state_label` (issue #1023) and the next deadline shows in red
+  once it has passed (`next_due_overdue`). The current step shows by its name (the step's
+  `display_name`). The form with the Actions dropdown (Start the procedure,
   Dismiss, Accept and continue, Process the withdrawal, Close without a withdrawal, Print the case
-  file; a single applicable entry shows as a button of its own). The form has these parts under
-  the header:
+  file; a single applicable entry shows as a button of its own). Next to the status bar, while
+  `in_progress`, a badge with `state_label`, and the next deadline in red once passed. The form
+  has these parts under the header:
   - **The roll-calls to review** (phase 6, above the rest): the attendances to check, a warning
     with *They did come* / *It was a mistake* on each row (for whoever `can_review`; a one-line
     notice for everybody else), and the justified absences, with *Close: the absences are

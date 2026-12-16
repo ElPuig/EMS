@@ -114,16 +114,12 @@ class EmsErasmusPending(models.AbstractModel):
             ('ems.erasmus.application', 'ems.view_erasmus_application_staff_form'),
             ('ems.erasmus.mobility', 'ems.view_erasmus_mobility_staff_form'))}
         manager = self._ems_is_team() or self.env.user.has_group('ems.group_head_of_studies')
-        ids = {}
-        for item in items:
-            if item['res_model'] in forms:
-                ids.setdefault(item['res_model'], set()).add(item['res_id'])
         staff = set()
-        for model, record_ids in ids.items():
-            records = self.env[model].browse(record_ids)
+        for model, records in self._ems_records_by_model(
+                (item['res_model'], item['res_id']) for item in items if item['res_model'] in forms).items():
             if model == 'ems.erasmus.call':
                 if not manager:
-                    staff.update((model, record_id) for record_id in record_ids)
+                    staff.update((model, record_id) for record_id in records.ids)
                 continue
             staff.update((model, record.id) for record in records.filtered(
                 lambda record: record.audience == 'staff' and self.env.user in record.partner_id.user_ids))
@@ -131,16 +127,21 @@ class EmsErasmusPending(models.AbstractModel):
             item['view_id'] = forms[item['res_model']] if (item['res_model'], item['res_id']) in staff else False
 
     @api.model
+    def _ems_records_by_model(self, pairs):
+        """{model: its records} from (model, id) pairs, to read each model once."""
+        ids = {}
+        for model, record_id in pairs:
+            ids.setdefault(model, set()).add(record_id)
+        return {model: self.env[model].browse(sorted(record_ids)) for model, record_ids in ids.items()}
+
+    @api.model
     def _ems_readable(self, activities):
         """The tasks on records the user can read: Odoo shows one their own tasks whatever the
         record's rules, but "Continua" opens the record. One check per model."""
         readable = set()
-        by_model = {}
-        for activity in activities:
-            by_model.setdefault(activity.res_model, set()).add(activity.res_id)
-        for model, ids in by_model.items():
-            records = self.env[model].browse(ids).exists()._filtered_access('read')
-            readable.update((model, record_id) for record_id in records.ids)
+        for model, records in self._ems_records_by_model(
+                (activity.res_model, activity.res_id) for activity in activities).items():
+            readable.update((model, record_id) for record_id in records.exists()._filtered_access('read').ids)
         return activities.filtered(lambda activity: (activity.res_model, activity.res_id) in readable)
 
     @api.model
@@ -195,17 +196,12 @@ class EmsErasmusPending(models.AbstractModel):
         """{activity id: from when it can be done, False if not known yet}, for the models that
         say (`_ems_pending_available_from`, e.g. an interview, scored once it starts). One call
         per model."""
-        result = {}
-        by_model = {}
-        for activity in activities:
-            by_model.setdefault(activity.res_model, []).append(activity)
-        for model, model_activities in by_model.items():
-            Model = self.env[model]
-            if not hasattr(Model, '_ems_pending_available_from'):
-                continue
-            starts = Model.browse([activity.res_id for activity in model_activities]).sudo()._ems_pending_available_from()
-            result.update({activity.id: starts.get(activity.res_id, True) for activity in model_activities})
-        return result
+        starts = {model: records.sudo()._ems_pending_available_from()
+                  for model, records in self._ems_records_by_model(
+                      (activity.res_model, activity.res_id) for activity in activities).items()
+                  if hasattr(records, '_ems_pending_available_from')}
+        return {activity.id: starts[activity.res_model].get(activity.res_id, True)
+                for activity in activities if activity.res_model in starts}
 
     @api.model
     def _ems_waiting_labels(self, users):
@@ -297,12 +293,9 @@ class EmsErasmusPending(models.AbstractModel):
             if len(lines) == RECENT_LIMIT:
                 break
         # A message posted without its record's name (e.g. from the portal): read it, one call per model.
-        missing = {}
-        for line in lines:
-            if not line['subtitle']:
-                missing.setdefault(line['res_model'], set()).add(line['res_id'])
-        names = {(model, record.id): record.display_name for model, ids in missing.items()
-                 for record in self.env[model].browse(ids).exists()}
+        names = {(model, record.id): record.display_name for model, records in self._ems_records_by_model(
+            (line['res_model'], line['res_id']) for line in lines if not line['subtitle']).items()
+                 for record in records.exists()}
         for line in lines:
             line['subtitle'] = line['subtitle'] or names.get((line['res_model'], line['res_id']), '')
         return lines

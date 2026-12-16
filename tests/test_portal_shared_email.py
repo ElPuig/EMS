@@ -211,3 +211,34 @@ class TestPortalSharedEmail(TransactionCase):
         self.assertEqual(self._portal_user(waiting).login, f'stu15@{DOMAIN}')
         self.assertTrue(self._portal_user(waiting)._is_portal())
         self.assertEqual(self._portal_user(untouched).login, 'own16@example.com')
+
+    # --- ex-students reactivated by that migration (18.0.0.56.1, issue #1013) ----
+
+    def test_rearchive_ex_students_reactivated_by_the_portal_fix(self):
+        ex_student, family = self._student('home18@example.com', f'stu18@{DOMAIN}', 'home18@example.com')
+        self._portal_user_with_login(family, 'home18@example.com')
+        ex_student.write({'contact_type': 'withdrawal', 'active': False})
+        # What the #833 fix did: a portal user for the archived ex-student, which reactivates it.
+        self._portal_user_with_login(ex_student, f'stu18@{DOMAIN}')
+        self.assertTrue(ex_student.active)
+        self.assertTrue(self._portal_user(ex_student)._is_portal())
+        current, _family = self._student('own19@example.com', f'stu19@{DOMAIN}', 'parents19@example.com')
+        self._portal_user_with_login(current, 'own19@example.com')
+        no_portal, _family = self._student('own20@example.com', f'stu20@{DOMAIN}', 'parents20@example.com')
+        no_portal.contact_type = 'alumni'
+        self.env.company.write({'google_ws_enabled': True})
+
+        archived, issues = self.env['res.partner']._ems_rearchive_ex_students_with_portal()
+
+        self.assertIn(ex_student, archived)
+        self.assertNotIn(current, archived)
+        self.assertNotIn(no_portal, archived)
+        self.assertFalse(issues)
+        self.assertFalse(ex_student.active)
+        self.assertFalse(self._portal_user(ex_student).active)
+        self.assertFalse(self._portal_user(family).active)
+        # Archiving schedules again the Google suspension the reactivation called off.
+        self.assertTrue(ex_student.google_ws_deactivation_date)
+        self.assertTrue(current.active)
+        self.assertTrue(self._portal_user(current)._is_portal())
+        self.assertTrue(no_portal.active)

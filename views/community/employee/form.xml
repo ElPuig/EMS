@@ -280,7 +280,7 @@
                     <attribute name="readonly">1</attribute>
                     <attribute name="help">Set automatically from the employee's department (Department Chief / Seminar Chief). Edit it from the Departments form instead.</attribute>
                 </field>
-                <!-- Issue #622: right below the Manager it adds to. -->
+                <!-- Issue #1007: right below the Manager, whose area's management it replaces. -->
                 <field name="parent_id" position="after">
                     <field name="transferred_area_id" options="{'no_create': True, 'no_open': True}" />
                 </field>

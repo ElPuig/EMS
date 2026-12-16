@@ -63196,3 +63196,9 @@ msgstr "Usuaris que ja no gestionen"
 #: code:addons/ems/models/employees/absence.py:0
 msgid "The management of this teacher has been transferred to another area: their absences are handled there."
 msgstr "La gestió d'aquest docent s'ha traspassat a una altra àrea: les seves absències es gestionen allà."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/employee.py:0
+msgid "The management can only be transferred to an area (a top-level department)."
+msgstr "La gestió només es pot traspassar a una àrea (un departament de primer nivell)."

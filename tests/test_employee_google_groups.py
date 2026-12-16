@@ -31,6 +31,7 @@ class TestEmployeeGoogleGroups(TransactionCase):
                 'google_group_ids': [(6, 0, [group.id for group in groups])]})
 
         cls.dep_vet = department('VET', [cls.staff, cls.vet])
+        cls.dep_vet.is_top_level = True
         cls.dep_compulsory = department('Compulsory', [cls.staff, cls.compulsory])
         cls.dep_languages = department('Languages', [cls.languages], cls.dep_compulsory)
         cls.dep_computing = department('Computing', [cls.computing], cls.dep_vet)

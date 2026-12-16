@@ -372,6 +372,10 @@ Design points:
   builds the Head of Studies → Department Chief → tutor chain, plus an out-of-scope chief and Head
   of Studies, for any test that needs it.
 
+With an employee's management transferred to another area (`transferred_area_id`, issue #1007), the
+scope takes that area's manager and drops their own area's one (`released_user_ids`), in both the
+compute and the search: see [Management transferred to another area](employee.md#management-transferred-to-another-area).
+
 ## Staff management (issue #391)
 
 Until this issue only `group_academic_admin` could write to `hr.employee`; `group_teacher` (and

@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
 from .common import create_role_employee, create_role_user, mock_outgoing_email
@@ -140,3 +140,42 @@ class TestManagementTransfer(TransactionCase):
         self.vet.manager_id = create_role_employee(self, other)
 
         self.assertEqual(self.teacher.leave_manager_id, other)
+
+    def test_the_previous_head_cannot_withdraw_their_request(self):
+        self._transfer()
+        leave = self._leave()
+
+        with self.assertRaises(AccessError):
+            leave.with_user(self.head).unlink()
+
+        self.assertTrue(leave.exists())
+
+    def test_the_previous_head_can_neither_undo_nor_reopen_a_decision(self):
+        self._transfer()
+        leave = self._leave()
+        leave.with_user(self.deputy).action_refuse()
+
+        for name in ('action_ems_undo', 'action_reset_confirm'):
+            with self.subTest(action=name), self.assertRaises(AccessError):
+                getattr(leave.with_user(self.head), name)()
+
+    def test_only_an_area_can_take_the_management_over(self):
+        with self.assertRaises(ValidationError):
+            self.teacher.transferred_area_id = self.languages
+
+    def test_nobody_is_released_when_the_area_manager_is_also_their_chief_or_the_director(self):
+        self._transfer()
+        head = self.school.manager_id
+        self.languages.seminar_chief_id = head
+        self.assertFalse(self.teacher.released_user_ids)
+        self.languages.seminar_chief_id = False
+        self.env.company.director_id = head
+        self.teacher.invalidate_recordset(['released_user_ids'])
+        self.assertFalse(self.teacher.released_user_ids)
+
+    def test_the_released_search_reads_both_ways(self):
+        self._transfer()
+        Employee = self.env['hr.employee']
+        self.assertIn(self.teacher, Employee.search([('released_user_ids', 'in', self.head.ids)]))
+        self.assertNotIn(self.teacher, Employee.search([('released_user_ids', 'not in', self.head.ids)]))
+        self.assertIn(self.teacher, Employee.search([('released_user_ids', 'not in', self.deputy.ids)]))

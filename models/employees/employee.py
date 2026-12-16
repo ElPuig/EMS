@@ -119,7 +119,7 @@ class ems_employee_base(models.AbstractModel):
     # (e.g. a language teacher of ESO/BTX who only teaches in the vocational families). The area it
     # names manages them in place of their own one; their Department and Seminar Chief stay.
     transferred_area_id = fields.Many2one(
-        string="Management transferred to", comodel_name="hr.department", domain="[('is_top_level', '=', True)]",
+        string="Management transferred to", comodel_name="hr.department", domain="[('is_top_level', '=', True)]", index=True,
         help="For someone who is on the staff of another area than their department's. The manager of that area "
              "acts as their Head of Studies instead of their own area's one, who no longer manages them: absences, "
              "check-in corrections, guards and walkouts. Their Department and Seminar Chief stay.")
@@ -190,9 +190,11 @@ class ems_employee_base(models.AbstractModel):
         employee = self.sudo()
         nobody = self.env['res.users']
         target = employee.transferred_area_id
+        if not target:
+            return nobody
         department = employee.department_id
         area = department._top_level_department()
-        if not target or target == area:
+        if target == area:
             return nobody
         manager = area.manager_id
         if manager == target.manager_id or manager == employee.company_id.director_id or (
@@ -203,6 +205,7 @@ class ems_employee_base(models.AbstractModel):
             return nobody
         return user
 
+    @api.depends('transferred_area_id', 'department_id')
     def _compute_released_user_ids(self):
         for employee in self:
             employee.released_user_ids = employee._ems_released_user()
@@ -213,6 +216,12 @@ class ems_employee_base(models.AbstractModel):
             [('transferred_area_id', '!=', False)])
         released = transferred.filtered(lambda employee: employee._ems_released_user().id in user_ids)
         return [('id', 'not in' if operator in ('not in', '!=') else 'in', released.ids)]
+
+    @api.constrains('transferred_area_id')
+    def _check_transferred_area_id(self):
+        # The field's domain only filters the form; an RPC write could name any department.
+        if any(department and not department.is_top_level for department in self.sudo().mapped('transferred_area_id')):
+            raise ValidationError(_("The management can only be transferred to an area (a top-level department)."))
 
     def _ems_substitution_map(self):
         """`{titular id: their active substitutes}` for the whole centre, in one query: there are

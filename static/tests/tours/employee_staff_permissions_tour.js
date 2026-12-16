@@ -40,6 +40,17 @@ registry.category("web_tour.tours").add("ems_employee_staff_permissions", {
             run: "edit 0000 Staff Perms Teacher Renamed",
         },
         {
+            // Issue #1007: only the areas are offered.
+            trigger: ".o_field_widget[name='transferred_area_id'] input",
+            content: "Transfer the teacher's management to another area",
+            run: "edit Staff Perms",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-item:contains('Staff Perms Area')",
+            content: "Pick the area",
+            run: "click",
+        },
+        {
             trigger: ".o_form_button_save",
             content: "Save the renamed teacher",
             run: "click",

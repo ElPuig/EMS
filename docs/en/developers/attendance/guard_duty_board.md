@@ -1519,12 +1519,10 @@ flowchart TD
   for the department the teacher belongs to (issue #604): whoever heads it or leads it as Seminar
   Chief, or heads a department or area it hangs from (`headed_department_ids`/
   `seminar_department_ids`, `child_of`); that is what reaches the management team (e.g. the
-  Secretary), who report to the Director, out of their department's chain. Or the chiefs of the
-  departments named on the employee's form, `hr.employee.transferred_area_id` ("Also managed
-  by the departments", below Manager): for a teacher who in practice works for another department
-  or area than the one they belong to (an ESO/BTX language teacher assigned to the vocational
-  families), whose fixed guard duties would otherwise only be reachable by their nominal chain. It
-  does not touch `parent_id` or who approves their absences.
+  Secretary), who report to the Director, out of their department's chain. With their management
+  transferred to another area (`hr.employee.transferred_area_id`, issue #1007), that area's manager
+  takes the place of their own area's one; their Seminar Chief and Department Chief stay (see
+  [Management transferred to another area](../employees/employee.md#management-transferred-to-another-area)).
 
 Never every holder of those roles centre-wide. The absent teacher themselves only if they hold one of those posts (`ems.group_department_chief`, `group_head_of_studies`, `group_director`, issue #952), who organise their own covers without the hierarchy checks above (the chain of command always includes the teacher); they still cannot check themselves in from the board (`_can_mark_present`). The administrator
 (`base.group_system` or `ems.group_academic_admin`) always can: they sit above Direction although,

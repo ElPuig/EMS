@@ -761,6 +761,8 @@ class EmsAbsenceLeave(models.Model):
         """A request withdrawn before it was decided (Odoo lets the employee delete it while it
         is pending) will not take place either: the Department Chief and the Seminar Chief are
         told, through message_notify since the request and its chatter are about to go."""
+        if any(leave._ems_is_released() for leave in self):
+            self._ems_raise_released()
         for leave in self.sudo().filtered(lambda leave: leave.state not in ('refuse', 'cancel')):
             partners = leave._ems_notify_partners() - self.env.user.partner_id
             if partners:

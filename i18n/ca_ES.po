@@ -10237,8 +10237,6 @@ msgid "Teacher's access rights."
 msgstr "Drets d'accés del professorat."
 
 #. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__teacher_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__teaching_teacher_ids
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__teacher_names
@@ -59243,6 +59241,8 @@ msgid "Applies to"
 msgstr "Destinatari"
 
 #. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 #: model:ir.model.fields.selection,name:ems.selection__resource_calendar__schedule_audience__teachers
 msgid "Teaching staff"
 msgstr "Professorat"

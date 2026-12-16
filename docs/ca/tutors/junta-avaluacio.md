@@ -38,7 +38,7 @@ Aquesta guia explica com el tutor revisa i ajusta les qualificacions dels alumne
 La vista mostra **un alumne cada vegada** (foto i nom a la part superior) amb **totes les assignatures on està matriculat**, sigui quin sigui el grup on s'imparteix cada assignatura (per exemple, un mòdul de 1r que un alumne de 2n encara ha d'aprovar):
 
 - **Files:** una assignatura per fila (per exemple, *MP 0225: Xarxes locals*).
-- **Professorat:** sota el nom de cada assignatura, en lletra petita i grisa, el professorat que l'ha avaluada (tots, si la comparteixen). És útil per a les assignatures de primer d'un alumne de segon, que avaluen altres professors. Desmarca **Professors** a la capçalera **Assignatura** per amagar-los i fer les files més petites; l'elecció es recorda en aquell ordinador.
+- **Professorat:** sota el nom de cada assignatura, en lletra petita i grisa, el professorat que l'ha avaluada (tots, si la comparteixen). És útil per a les assignatures de primer d'un alumne de segon, que avaluen altres professors. Desmarca **Professorat** a la capçalera **Assignatura** per amagar-los i fer les files més petites; l'elecció es recorda en aquell ordinador.
 - **Columnes de RA:** **RA 1, RA 2… per posició**. Com que cada assignatura té els seus propis resultats d'aprenentatge, les columnes són genèriques; passa el ratolí per sobre d'una cel·la per veure l'acrònim i el pes del RA. Les cel·les **ombrejades amb ratlles** corresponen a assignatures que **no tenen aquell RA** i no es poden editar.
 - **Empresa:** nota de pràctiques en empresa (part externa), quan l'assignatura en té.
 - **Centre**, **Final** i **Comentaris:** les columnes de resum de la nota del mòdul, igual que a la vista de professors (vegeu [Com es calcula la nota](#com-es-calcula-la-nota)).
@@ -57,7 +57,7 @@ A la imatge:
 - **(1)** El grup i l'avaluació, a la barra de dalt.
 - **(2)** **Selector d'alumne**: desplegable per triar directament un alumne del grup (al costat, el comptador *1 / 19* indica en quin ets i quants n'hi ha).
 - **(3)** **Fletxa** per passar a l'alumne següent.
-- **(4)** **Professors**: mostra o amaga, sota cada assignatura, el professorat que l'ha avaluada.
+- **(4)** **Professorat**: mostra o amaga, sota cada assignatura, el professorat que l'ha avaluada.
 
 ---
 

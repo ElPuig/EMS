@@ -61,7 +61,7 @@
                                     <label class="o_grade_tutor_teachers_toggle" title="Show under each subject the teachers who graded it">
                                         <input type="checkbox" class="form-check-input" t-att-checked="state.showTeachers"
                                                t-on-change="(ev) => this.toggleTeachers(ev)"/>
-                                        Teachers
+                                        Teaching staff
                                     </label>
                                     <span class="o_grade_matrix_resizer" t-on-mousedown="(ev) => this.onResizeStart(ev)"/>
                                 </th>

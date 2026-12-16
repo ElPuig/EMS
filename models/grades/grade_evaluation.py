@@ -14,6 +14,13 @@ DEFER_SYNC = "ems_defer_evaluation_sync"
 LISTED_GROUPS = 10
 
 
+def capped_lines(lines):
+    """A message's list of groups, one per line, as text."""
+    if len(lines) > LISTED_GROUPS:
+        lines[LISTED_GROUPS:] = [_("... and %(count)s more group(s).", count=len(lines) - LISTED_GROUPS)]
+    return "\n".join(lines)
+
+
 class EmsGradeEvaluation(models.Model):
     """A group's evaluation of one round (issue #958): its subjects (ems.grade_subject) and its board
     minute hang from it. Nobody creates or edits it by hand: it follows the subjects, and the grades
@@ -113,11 +120,11 @@ class EmsGradeEvaluation(models.Model):
         current = {session.group_id.id: session.round for session in wizard._target_sessions()._origin}
         others = self.filtered(lambda evaluation: current.get(evaluation.group_id.id, evaluation.round) != evaluation.round)
         if others:
-            listed = others[:LISTED_GROUPS].mapped("display_name")
-            if len(others) > LISTED_GROUPS:
-                listed.append("…")
+            rounds = dict(self._fields["round"]._description_selection(self.env))
+            listed = [f"{group.name}: {', '.join(rounds[evaluation.round] for evaluation in found)}"
+                      for group, found in others.grouped("group_id").items()]
             raise UserError(_("Only the evaluation in progress of each group can be modified. Unselect these:\n%(evaluations)s",
-                              evaluations="\n".join(listed)))
+                              evaluations=capped_lines(listed)))
         action = self.env["ir.actions.actions"]._for_xml_id("ems.action_grade_evaluation_state_wizard")
         return {**action, "context": {"default_mode": "group", "default_group_ids": groups.ids}}
 

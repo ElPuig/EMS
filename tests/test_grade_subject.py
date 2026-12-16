@@ -1715,6 +1715,17 @@ class TestGradeSubject(TransactionCase):
             self._modify_selected(first.evaluation_id | second.evaluation_id)
         self._modify_selected(second.evaluation_id)
 
+    def test_selected_evaluation_of_a_group_without_subjects_of_its_own(self):
+        # Its students are graded elsewhere: nothing of its own to change, so it is not refused.
+        tutored_group = self.env['ems.group'].create({'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
+        self.student2.main_group_id = tutored_group
+        session = self._new_session()
+        session.fill_students()
+        evaluation = self.env['ems.grade_evaluation'].search([('group_id', '=', tutored_group.id)])
+        self.assertFalse(evaluation.grade_subject_ids)
+        action = self._modify_selected(evaluation | session.evaluation_id)
+        self.assertIn(tutored_group.id, action['context']['default_group_ids'])
+
     def test_selected_evaluations_only_for_who_manages_them(self):
         evaluation = self._new_session().evaluation_id
         action = self.env.ref('ems.action_grade_evaluation_modify_selected')

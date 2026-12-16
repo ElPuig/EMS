@@ -4,7 +4,7 @@ from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError
 from ..shared.server_flag import SERVER_FLAG
 from .grade_analysis import SKIP_ANALYSIS
-from .grade_evaluation import DEFER_SYNC, LISTED_GROUPS
+from .grade_evaluation import DEFER_SYNC, capped_lines
 from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
 
 class EmsGradeScopeMixin(models.AbstractModel):
@@ -84,9 +84,7 @@ def _usage_lines(uses):
     lines = [f"{group}: " + "; ".join(f"{what} ({', '.join(sorted(subjects))})" if subjects else what
                                       for what, subjects in found.items())
              for group, found in sorted(by_group.items())]
-    if len(lines) > LISTED_GROUPS:
-        lines[LISTED_GROUPS:] = [_("... and %(count)s more group(s).", count=len(lines) - LISTED_GROUPS)]
-    return "\n".join(lines)
+    return capped_lines(lines)
 
 
 # A proposal line left out of the creation.

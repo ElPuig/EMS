@@ -60026,7 +60026,7 @@ msgstr "análisis de la evaluación"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "... and %(count)s more group(s)."
 msgstr "... y más grupos: %(count)s."
 

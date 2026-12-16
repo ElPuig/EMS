@@ -78,6 +78,14 @@ A group's **evaluation** is every session of one round. Its state, orientative g
 
 Only the Head of Studies and the administrator can do it.
 
+### From the evaluation list
+
+You can also choose the groups in the **Evaluation list**: select them and open **Actions → Modify evaluation**. The same wizard opens **By group**, with those groups already chosen. A reinforcement group's row brings its main groups.
+
+Select only each group's evaluation in progress: if you select another one (for instance, the 1st of a group already in its 2nd), EMS says which ones to unselect and does not open the wizard.
+
+![Modifying the evaluation of the groups selected in the list](../../assets/head_of_studies/evaluation-sessions-06-seleccio.png)
+
 ---
 
 ## Changing the date or room of a board

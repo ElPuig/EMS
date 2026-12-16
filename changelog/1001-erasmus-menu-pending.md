@@ -6,7 +6,9 @@
 - Built from the native tasks (mail.activity) of the Erasmus+ records and the call's path (#1000) when the screen opens: an abstract model, no table of copied tasks. The Erasmus+ team reads everyone's tasks; other roles see their own queue.
 - Postpone a task with a later date and a reason (kept in the record's history): it waits in "En espera" and comes back on that date; "Recupera" brings it back before. Two new fields on mail.activity (ems_postponed_until, ems_postponed_reason), left empty by every other app.
 - An evaluator whose interview has not started yet sees it under "Properament" with its date, shown only when there is nothing else to do.
-- For the team, folded at the bottom: "Revisió conjunta" (the individual mobilities' documents not valid yet, by type, with one reminder to the whole batch) and "Activitat recent".
+- For the team, folded at the bottom: "Revisió conjunta" (the individual mobilities' documents not valid yet, by type, with one reminder to the whole batch) and "Activitat recent" (one readable line each: what was done, on which record, who and when).
+- One row per record and task, even when the call's path gives each team member a copy: for a team member, a team's task is in "Per fer" (never "En espera"), and "En espera" only lists what another person or role must do. Postponing a team's task postpones it for the whole team.
+- Imperative button labels as in the V13 prototype ("Continua", "Mostra'n més"/"Mostra'n menys"), with source strings of the screen's own so Odoo's native translations of "Continue"/"Show more" no longer take over.
 
 # Changes
 

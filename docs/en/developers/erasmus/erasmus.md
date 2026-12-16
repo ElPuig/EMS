@@ -464,20 +464,26 @@ flowchart LR
     D[ems.erasmus.application.document] --> P
     M[mail.message] --> P
     P --> N[Ara toca: the first own task that can be done]
-    P --> T[Per fer: the rest of one's own]
-    P --> W[En espera: others' tasks, steps waiting for somebody, own postponed]
+    P --> T[Per fer: the rest of one's own, and for the team the team's tasks another member holds]
+    P --> W[En espera: what another person or role must do, steps waiting for somebody, postponed]
     P --> U[Properament: own tasks not available yet, only when Per fer is empty]
     P --> J[Revisio conjunta and Activitat recent: team only]
 ```
 
 | Block | Source | Who |
 |---|---|---|
-| *Ara toca* | One's own first task (`date_deadline`, then id) that can be done now. Another person's overdue task never takes it | Everyone |
-| *Per fer* | The rest of one's own open tasks on `ems.erasmus.*` records; overdue dates in red | Everyone |
-| *En espera* | The team (`_ems_can_manage`) reads everyone's tasks, with who must act (Direction, Secretariat, Head of Studies, Erasmus+ team, Participant, else the person's name), and the calls whose current step is `blocked` (#1000, `_ems_current_steps()`). Everyone reads their own postponed tasks | Team; own postponed for everyone |
+| *Ara toca* | One's own first task (`date_deadline`, then id) that can be done now; for a team member with none, the first team's task another member holds. Another role's overdue task never takes it | Everyone |
+| *Per fer* | The rest of one's own open tasks on `ems.erasmus.*` records and, for the team, the team's tasks held by other members (any holder in `ems.group_erasmus`: the team's task is every member's to do); overdue dates in red | Everyone; the team's tasks for the team |
+| *En espera* | For the team (`_ems_can_manage`), what another person or role must do (no holder in the team), with who (Direction, Secretariat, Head of Studies, Participant, else the person's name), and the calls whose current step is `blocked` (#1000, `_ems_current_steps()`). Everyone reads their own postponed tasks | Team; own postponed for everyone |
 | *Properament* | One's own tasks a model says cannot be done yet: `_ems_pending_available_from()` returns `{id: datetime or False}` (an interview, scored once it starts, #969). Only when *Per fer* is empty ("do not overwhelm") | Everyone |
 | *Revisió conjunta* | The individual mobilities' documents in preparation, not confidential and not valid, by type (one grouped query); *Review* opens those mobilities, *Remind the batch* (`action_remind_documents`) sends each participant who must still hand it in the mobility's own email (`action_notify_documents`). Group mobilities: #1016 | Team |
-| *Activitat recent* | The latest 30 messages of the Erasmus+ records the user reads | Team |
+| *Activitat recent* | The latest 30 messages of the Erasmus+ records the user reads, one readable line each (`_ems_recent_text`): what was done (a task marked done reads "Done: <task>", from Odoo's `mail.message_activity_done` body, without whom it was assigned to), then record, who and when; text cut at a word (160 characters); the same task done for every member is one line | Team |
+
+**One row per record and task.** The call's path gives every team member a copy of its step's task
+(`_ems_sync_step_tasks`): rows group the tasks by record, activity type and summary (`_ems_task_key`),
+and a task the user holds is never shown again for the other copies. A row carries every copy
+(`activity_ids`), so postponing or bringing back a team's task does it for the whole team, with one
+note in the history.
 
 **Postpone ("Ajorna")** is the native due-date change plus a note in the record's history with the
 reason (`mail.activity.action_ems_postpone(until, reason)`, a later day and a reason required). Two

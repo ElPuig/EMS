@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from markupsafe import Markup
+
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged
@@ -38,6 +40,8 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
     def setUp(self):
         super().setUp()
         shift_ems_clock(self)
+        # Only this test's tasks: the database's own calls give the team theirs (rolled back).
+        self.env['mail.activity'].search([('res_model', 'in', self.env['ems.erasmus.pending']._ems_models())]).unlink()
 
     def test_now_is_the_most_urgent_own_task_and_is_not_repeated(self):
         later = self._task(self.call, self.erasmus_user, days=3, summary='Later')
@@ -81,13 +85,57 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
     def test_waiting_for_names_the_role(self):
         director = create_role_user(self, 'director', 'test_pending_director')
         tasks = {
-            self._task(self.call, director).id: 'Direction',
-            self._task(self.call, self.hos_user).id: 'Head of Studies',
-            self._task(self.call, self.secretary_user).id: 'Secretariat',
-            self._task(self.call, self.evaluator_1).id: self.evaluator_1.name,
+            self._task(self.call, director, summary='Sign').id: 'Direction',
+            self._task(self.call, self.hos_user, summary='Validate').id: 'Head of Studies',
+            self._task(self.call, self.secretary_user, summary='Pay').id: 'Secretariat',
+            self._task(self.call, self.evaluator_1, summary='Score').id: self.evaluator_1.name,
         }
         waiting = {item['activity_id']: item['waiting_for'] for item in self._pending(self.erasmus_user)['waiting']}
         self.assertEqual({key: waiting.get(key) for key in tasks}, tasks)
+
+    # One row per record and task (the call's path gives each team member a copy)
+
+    def _team_task(self, users, summary, record=None):
+        return self.env['mail.activity'].union(*[self._task(record or self.call, user, summary=summary) for user in users])
+
+    def test_a_team_task_held_by_two_members_is_one_row_and_not_waiting(self):
+        """Rules a and b: the user's own copy is Ara toca or Per fer once, never "En espera"
+        again for the other member's copy."""
+        technician = create_role_user(self, 'erasmus', 'test_pending_technician')
+        tasks = self._team_task(self.erasmus_user | technician, 'Admission list')
+        pending = self._pending(self.erasmus_user)
+        rows = [item for item in [pending['now']] + pending['todo'] + pending['waiting']
+                if item and item['title'] == 'Admission list']
+        self.assertEqual(len(rows), 1)
+        self.assertNotIn(rows[0], pending['waiting'])
+        self.assertEqual(set(rows[0]['activity_ids']), set(tasks.ids), "Postponing it postpones the team's.")
+
+    def test_a_team_task_held_by_other_members_is_to_do_once(self):
+        """Rules a and c: for a team member, a team's task another member holds is to do, in one
+        row however many members hold it."""
+        technicians = create_role_user(self, 'erasmus', 'test_pending_technician_1') | create_role_user(
+            self, 'erasmus', 'test_pending_technician_2')
+        tasks = self._team_task(technicians, 'Admit or exclude the applications')
+        pending = self._pending(self.erasmus_user)
+        rows = [item for item in [pending['now']] + pending['todo'] if item and item['activity_id'] in tasks.ids]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(set(rows[0]['activity_ids']), set(tasks.ids))
+        self.assertFalse(set(self._ids(pending['waiting'])) & set(tasks.ids))
+
+    def test_waiting_is_one_row_for_another_role_held_by_several(self):
+        """Rule c: only what another person or role does waits, once, saying who."""
+        tasks = self._team_task(self.secretary_user | self.hos_user, 'Sign the agreement')
+        waiting = [item for item in self._pending(self.erasmus_user)['waiting'] if item['activity_id'] in tasks.ids]
+        self.assertEqual(len(waiting), 1)
+        self.assertEqual(waiting[0]['waiting_for'], 'Secretariat, Head of Studies')
+
+    def test_postponing_a_team_task_notes_it_once(self):
+        technician = create_role_user(self, 'erasmus', 'test_pending_technician')
+        tasks = self._team_task(self.erasmus_user | technician, 'Admission list')
+        before = len(self.call.message_ids)
+        tasks.with_user(self.erasmus_user).action_ems_postpone(str(self._today() + timedelta(days=3)), 'Waiting')
+        self.assertEqual(len(self.call.message_ids), before + 1)
+        self.assertEqual(set(tasks.mapped('ems_postponed_reason')), {'Waiting'})
 
     def test_only_erasmus_tasks(self):
         """A task on a record of another area is not Erasmus+ work."""
@@ -238,6 +286,21 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         self.assertEqual(pending['upcoming'], [])
 
     # Only for the team: recent activity
+    def test_recent_activity_reads_as_a_line(self):
+        """What was done, on which record, who and when: a team's task marked done is one line
+        "Done: <step>", without the raw history text."""
+        technician = create_role_user(self, 'erasmus', 'test_pending_technician')
+        self._team_task(self.erasmus_user | technician, f'Erasmus+: {self.call.display_name}: Admission list'
+                        ).with_user(self.erasmus_user).action_feedback()
+        self.call.message_post(body=Markup('<p>: ' + 'word ' * 60 + '</p>'))
+        recent = self._pending(self.erasmus_user)['recent']
+        done = [item for item in recent if item['body'] == 'Done: Admission list' and item['res_id'] == self.call.id]
+        self.assertEqual(len(done), 1)
+        self.assertEqual((done[0]['subtitle'], done[0]['author']), (self.call.display_name, self.erasmus_user.name))
+        long_line = next(item['body'] for item in recent if item['body'].startswith('word'))
+        self.assertTrue(long_line.endswith('word…'))
+        self.assertLessEqual(len(long_line), 160)
+
 
     def test_recent_activity_only_for_the_team(self):
         self.call.message_post(body='Bases checked by the coordinator')

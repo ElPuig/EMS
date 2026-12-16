@@ -2869,12 +2869,10 @@ msgid "Confirm Enrollment"
 msgstr "Confirmar matrícula"
 
 #. module: ems
-#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_working_schedules_import_wizard
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_change_notice_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_external_record_wizard_form
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Continue"
 msgstr "Continuar"
 
@@ -63391,13 +63389,13 @@ msgstr "Explica por qué se aplaza."
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "Show less"
+msgid "See less"
 msgstr "Mostrar menos"
 
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "Show more"
+msgid "See more"
 msgstr "Mostrar más"
 
 #. module: ems
@@ -63431,3 +63429,15 @@ msgstr "En espera"
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Your turn"
 msgstr "Ahora toca"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+msgid "Carry on"
+msgstr "Continuar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Done: %s"
+msgstr "Hecho: %s"

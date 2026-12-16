@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 
+import textwrap
+
+import lxml.html
 from pytz import UTC
 
 from odoo import _, api, fields, models
@@ -9,6 +12,8 @@ from odoo.tools.misc import format_date
 
 # How many entries of the recent activity the team reads (the V13 prototype's "Activitat recent").
 RECENT_LIMIT = 30
+# The longest line of it, cut at a word.
+RECENT_LENGTH = 160
 
 
 class EmsErasmusPending(models.AbstractModel):
@@ -40,8 +45,9 @@ class EmsErasmusPending(models.AbstractModel):
 
     @api.model
     def get_pending(self):
-        """{'now': the one task to do now or False, 'todo': the rest of one's own, 'waiting':
-        what waits for somebody else (the team reads everyone's) or was postponed, 'upcoming':
+        """{'now': the one task to do now or False, 'todo': the rest of one's own and, for the team,
+        the team's tasks another member holds, 'waiting': what another person or role must do (the
+        team reads everyone's) or was postponed, 'upcoming':
         one's tasks that cannot be done yet, only when there is nothing to do, 'joint_review' and
         'recent': the team's only}. Every list comes whole: the screen shows five."""
         today = self.env['ems.datetime_utils'].get_local_today()
@@ -52,31 +58,32 @@ class EmsErasmusPending(models.AbstractModel):
         own = Activity.search([('user_id', '=', self.env.uid), ('res_model', 'in', erasmus)],
                               order='date_deadline, id')
         available_from = self._ems_available_from(own)
-        todo, waiting, upcoming = [], [], []
+        todo, team_todo, waiting, upcoming = [], [], [], []
         for activity in own:
             item = self._ems_activity_item(activity, today)
             start = available_from.get(activity.id, True)
-            if activity.ems_postponed_until and activity.date_deadline > today:
-                waiting.append({**item, 'postponed_until': str(activity.date_deadline),
-                                'postpone_reason': activity.ems_postponed_reason})
+            if self._ems_is_postponed(activity, today):
+                waiting.append(self._ems_postponed_item(item, activity))
             elif start is not True and (not start or start > now):
                 upcoming.append({**item, 'available_from': start and fields.Datetime.to_string(start)})
             else:
                 todo.append(item)
         if is_team:
-            others = Activity.search([('user_id', 'not in', (False, self.env.uid)), ('res_model', 'in', erasmus)],
-                                     order='date_deadline, id')
-            labels = self._ems_waiting_labels(others.user_id)
-            waiting += [{**self._ems_activity_item(activity, today), 'waiting_for': labels[activity.user_id]}
-                        for activity in others]
-            waiting += self._ems_waiting_steps()
+            team_todo, others_waiting, copies = self._ems_others(erasmus, own, today)
+            # Postponing one's copy of a team's task postpones the team's.
+            for item in todo + waiting + upcoming:
+                item['activity_ids'] += copies.get(item['activity_id'], [])
+            waiting += others_waiting + self._ems_waiting_steps()
             waiting.sort(key=lambda item: (item['date'] or '9999', item['key']))
+        # Ara toca is one's own task first; the team's tasks held by another member come after.
+        queue = todo + team_todo
+        rest = sorted(queue[1:], key=lambda item: (item['date'], item['key']))
         return {
-            'now': todo[0] if todo else False,
-            'todo': todo[1:],
+            'now': queue[0] if queue else False,
+            'todo': rest,
             'waiting': waiting,
             # "Do not overwhelm": what comes only to whoever has nothing to do now.
-            'upcoming': upcoming if not todo else [],
+            'upcoming': upcoming if not queue else [],
             'joint_review': self._ems_joint_review() if is_team else [],
             'recent': self._ems_recent(erasmus) if is_team else [],
         }
@@ -88,12 +95,59 @@ class EmsErasmusPending(models.AbstractModel):
         # daily summary; here the record is the row's second line already.
         prefix = f"Erasmus+: {activity.res_name}: "
         return {
-            'key': f'activity-{activity.id}', 'activity_id': activity.id,
+            'key': f'activity-{activity.id}', 'activity_id': activity.id, 'activity_ids': [activity.id],
             'title': title[len(prefix):] if title.startswith(prefix) else title,
             'subtitle': activity.res_name, 'res_model': activity.res_model, 'res_id': activity.res_id,
             'date': str(activity.date_deadline), 'late': activity.date_deadline < today,
             'waiting_for': False, 'postponed_until': False, 'postpone_reason': False,
         }
+
+    @api.model
+    def _ems_task_key(self, activity):
+        """The same task of the same record: a path's step is one task per team member
+        (steps._ems_sync_step_tasks), but one row."""
+        return activity.res_model, activity.res_id, activity.activity_type_id.id, activity.summary or ''
+
+    @api.model
+    def _ems_is_postponed(self, activity, today):
+        return bool(activity.ems_postponed_until) and activity.date_deadline > today
+
+    @api.model
+    def _ems_postponed_item(self, item, activity):
+        return {**item, 'postponed_until': str(activity.date_deadline),
+                'postpone_reason': activity.ems_postponed_reason}
+
+    @api.model
+    def _ems_others(self, erasmus, own, today):
+        """For the team, the others' tasks, one row per record and task whoever holds it, and none
+        the user already has: ([to do], [waiting], {own task id: its copies' ids}). A task of the
+        team itself, held by another member, is the user's to do too; only what another person or
+        role must do waits."""
+        own_keys = {self._ems_task_key(activity): activity.id for activity in own}
+        others = self.env['mail.activity'].search(
+            [('user_id', 'not in', (False, self.env.uid)), ('res_model', 'in', erasmus)], order='date_deadline, id')
+        groups, copies = {}, {}
+        for activity in others:
+            key = self._ems_task_key(activity)
+            if key in own_keys:
+                copies.setdefault(own_keys[key], []).append(activity.id)
+            else:
+                groups.setdefault(key, []).append(activity)
+        team = self.env['ems.erasmus.call']._ems_erasmus_team()
+        labels = self._ems_waiting_labels(others.user_id)
+        todo, waiting = [], []
+        for activities in groups.values():
+            first = activities[0]
+            item = {**self._ems_activity_item(first, today), 'activity_ids': [activity.id for activity in activities]}
+            users = [activity.user_id for activity in activities]
+            if self._ems_is_postponed(first, today):
+                waiting.append(self._ems_postponed_item(item, first))
+            elif any(user in team for user in users):
+                todo.append(item)
+            else:
+                who = list(dict.fromkeys(labels[user] for user in users))
+                waiting.append({**item, 'waiting_for': ', '.join(who)})
+        return todo, waiting, copies
 
     @api.model
     def _ems_available_from(self, activities):
@@ -179,16 +233,49 @@ class EmsErasmusPending(models.AbstractModel):
 
     @api.model
     def _ems_recent(self, erasmus):
-        """The latest messages of the Erasmus+ records the user reads, newest first."""
-        messages = self.env['mail.message'].search(
-            [('model', 'in', erasmus), ('message_type', 'in', ('comment', 'notification')), ('body', '!=', False)],
-            order='id desc', limit=RECENT_LIMIT)
-        return [{
-            'id': message.id, 'date': fields.Datetime.to_string(message.date),
-            'author': message.author_id.name or '', 'subtitle': message.record_name or '',
-            'body': html2plaintext(message.body or '').strip(),
-            'res_model': message.model, 'res_id': message.res_id,
-        } for message in messages]
+        """The latest messages of the Erasmus+ records the user reads, newest first, one readable
+        line each: what was done, on which record, who and when. A team's task marked done for
+        every member is one line."""
+        lines, seen = [], set()
+        for message in self.env['mail.message'].search(
+                [('model', 'in', erasmus), ('message_type', 'in', ('comment', 'notification')), ('body', '!=', False)],
+                order='id desc', limit=RECENT_LIMIT * 3):
+            what = self._ems_recent_text(message)
+            date = fields.Datetime.to_string(message.date)
+            author = message.author_id.name or ''
+            key = (message.model, message.res_id, what, author, date[:16])
+            if not what or key in seen:
+                continue
+            seen.add(key)
+            lines.append({'id': message.id, 'date': date, 'author': author, 'body': what,
+                          'subtitle': message.record_name or '', 'res_model': message.model, 'res_id': message.res_id})
+            if len(lines) == RECENT_LIMIT:
+                break
+        # A message posted without its record's name (e.g. from the portal): read it, one call per model.
+        missing = {}
+        for line in lines:
+            if not line['subtitle']:
+                missing.setdefault(line['res_model'], set()).add(line['res_id'])
+        names = {(model, record.id): record.display_name for model, ids in missing.items()
+                 for record in self.env[model].browse(ids).exists()}
+        for line in lines:
+            line['subtitle'] = line['subtitle'] or names.get((line['res_model'], line['res_id']), '')
+        return lines
+
+    @api.model
+    def _ems_recent_text(self, message):
+        """What the message says, on one line and cut at a word. A task marked done (Odoo's
+        mail.message_activity_done) says "Done: <task>", without whom it was assigned to; a path's
+        task without its "Erasmus+: <record>: " prefix, since the line names the record."""
+        if message.mail_activity_type_id:
+            summary = next(iter(lxml.html.fromstring(message.body).xpath(
+                '(//p)[1]/span[preceding-sibling::span[1][normalize-space()=":"]]')), None)
+            task = summary is not None and summary.text_content().strip() or message.mail_activity_type_id.name
+            prefix = f"Erasmus+: {message.record_name}: "
+            text = _("Done: %s", task[len(prefix):] if task.startswith(prefix) else task)
+        else:
+            text = html2plaintext(message.body).lstrip(' :')
+        return textwrap.shorten(' '.join(text.split()), width=RECENT_LENGTH, placeholder='…')
 
 
 class MailActivity(models.Model):
@@ -210,8 +297,13 @@ class MailActivity(models.Model):
             raise AccessError(_("Only whoever has the task, or the Erasmus+ team, can postpone it."))
 
     def _ems_note(self, body):
-        """A note in each task's record history, by the user, whoever can write on the record."""
+        """A note in each task's record history, by the user, whoever can write on the record: one
+        for the copies of a team's task (Pendent's row holds them all)."""
+        pending = self.env['ems.erasmus.pending']
+        tasks = {}
         for activity in self.sudo():
+            tasks.setdefault(pending._ems_task_key(activity), activity)
+        for activity in tasks.values():
             self.env[activity.res_model].browse(activity.res_id).sudo().message_post(
                 body=body(activity), subtype_xmlid='mail.mt_note', author_id=self.env.user.partner_id.id)
 

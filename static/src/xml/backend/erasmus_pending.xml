@@ -25,7 +25,7 @@
                         </p>
                         <div class="o_ems_ep_hero_tools">
                             <button type="button" class="btn o_ems_ep_primary" t-on-click="() => this.open(now)">
-                                Continue <i class="fa fa-arrow-right ms-2"/>
+                                Carry on <i class="fa fa-arrow-right ms-2"/>
                             </button>
                             <Dropdown position="'bottom-start'">
                                 <button type="button" class="btn o_ems_ep_more_actions">More actions <i class="fa fa-plus ms-1"/></button>
@@ -73,8 +73,8 @@
                             </Dropdown>
                         </div>
                         <button t-if="hasMore('todo')" type="button" class="btn btn-link o_ems_ep_toggle" t-on-click="() => this.toggle('todo')">
-                            <t t-if="state.expanded.todo">Show less <i class="fa fa-minus ms-1"/></t>
-                            <t t-else="">Show more <i class="fa fa-plus ms-1"/></t>
+                            <t t-if="state.expanded.todo">See less <i class="fa fa-minus ms-1"/></t>
+                            <t t-else="">See more <i class="fa fa-plus ms-1"/></t>
                         </button>
                     </section>
 
@@ -100,8 +100,8 @@
                             <div t-else="" class="o_ems_ep_row_side o_ems_ep_who" t-esc="item.waiting_for"/>
                         </div>
                         <button t-if="hasMore('waiting')" type="button" class="btn btn-link o_ems_ep_toggle" t-on-click="() => this.toggle('waiting')">
-                            <t t-if="state.expanded.waiting">Show less <i class="fa fa-minus ms-1"/></t>
-                            <t t-else="">Show more <i class="fa fa-plus ms-1"/></t>
+                            <t t-if="state.expanded.waiting">See less <i class="fa fa-minus ms-1"/></t>
+                            <t t-else="">See more <i class="fa fa-plus ms-1"/></t>
                         </button>
                     </section>
                 </div>
@@ -118,11 +118,14 @@
                 </details>
                 <details t-if="state.data.recent.length" class="o_ems_ep_fold o_ems_ep_recent">
                     <summary>Recent activity <i class="fa fa-plus ms-1"/></summary>
-                    <p t-foreach="state.data.recent" t-as="message" t-key="message.id" class="o_ems_ep_recent_line">
-                        <span class="text-muted"><t t-esc="formatMoment(message.date)"/> · <t t-esc="message.author"/> · </span>
-                        <a href="#" t-on-click.prevent="() => this.open(message)" t-esc="message.subtitle"/>:
-                        <t t-esc="message.body"/>
-                    </p>
+                    <div t-foreach="state.data.recent" t-as="message" t-key="message.id" class="o_ems_ep_recent_line">
+                        <div class="o_ems_ep_recent_what" t-esc="message.body"/>
+                        <div class="o_ems_ep_row_sub">
+                            <a href="#" t-on-click.prevent="() => this.open(message)" t-esc="message.subtitle"/>
+                            <t t-if="message.author"> · <t t-esc="message.author"/></t>
+                            · <t t-esc="formatMoment(message.date)"/>
+                        </div>
+                    </div>
                 </details>
             </div>
         </div>

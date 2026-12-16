@@ -94,14 +94,14 @@ export class ErasmusPending extends Component {
         this.dialog.add(ErasmusPostponeDialog, {
             item,
             onConfirm: async (until, reason) => {
-                await this.orm.call("mail.activity", "action_ems_postpone", [[item.activity_id], until, reason]);
+                await this.orm.call("mail.activity", "action_ems_postpone", [item.activity_ids, until, reason]);
                 await this.load();
             },
         });
     }
 
     async recover(item) {
-        await this.orm.call("mail.activity", "action_ems_recover", [[item.activity_id]]);
+        await this.orm.call("mail.activity", "action_ems_recover", [item.activity_ids]);
         await this.load();
     }
 

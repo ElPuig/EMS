@@ -63225,3 +63225,10 @@ msgstr "Cambios del día -"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid "No changes with these filters."
 msgstr "Ningún cambio con estos filtros."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Open the student's form in a new tab"
+msgstr "Abre la ficha del alumno/a en una pestaña nueva"

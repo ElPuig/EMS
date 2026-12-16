@@ -3,7 +3,7 @@
 import { registry } from "@web/core/registry";
 import {
     clickGradeMatrixCell, editGradeMatrixCell, pressInGradeMatrixCell, typeInGradeMatrixCell,
-    openEvaluation, typedWhileSavingSteps,
+    openEvaluation, studentLinkSteps, typedWhileSavingSteps,
 } from "@ems/../tests/tours/grade_matrix_helpers";
 
 // The students' view of an evaluation ("Planning and Grading > Grades > Evaluation") is a
@@ -365,5 +365,16 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_keyboard", {
             trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Applied",
         },
+    ],
+});
+
+// Issue #1012: the student's photo and name open their form in EMS.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_student_link", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        { trigger: ".o_grade_tutor_name:contains('Alpha')", content: "The first student is shown" },
+        ...studentLinkSteps(".o_grade_tutor_student:has(.o_grade_tutor_avatar)", "Alpha"),
     ],
 });

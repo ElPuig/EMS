@@ -69,6 +69,8 @@ To move from one student to another:
 
 The **counter** (*1 / 19*) tells you which student you are on and how many there are in the group.
 
+To look up the student's details during the board, click their **photo** or their **name** at the top: their form opens in a new browser tab, and the evaluation stays as it was in this one.
+
 ---
 
 ## Selecting the group

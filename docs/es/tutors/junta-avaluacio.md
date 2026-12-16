@@ -69,6 +69,8 @@ Para moverte de un alumno a otro:
 
 El **contador** (*1 / 19*) te indica en qué alumno estás y cuántos hay en el grupo.
 
+Para consultar los datos del alumno durante la junta, haz clic en su **foto** o en su **nombre**, en la parte superior: su ficha se abre en una pestaña nueva del navegador y la evaluación se queda como estaba en esta.
+
 ---
 
 ## Seleccionar el grupo

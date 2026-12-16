@@ -158,3 +158,22 @@ export function typedWhileSavingSteps(firstCell, secondCell) {
         { trigger: `${secondCell} span:contains('8')`, content: "And the one typed meanwhile" },
     ];
 }
+
+// Issue #1012: a student's photo and name in a grade matrix link to their form, in a new tab. A tour
+// can't follow a new tab, so it checks the link opens one and then loads its address in this same
+// one: the form must open, as the role running the tour, on the student named.
+export function studentLinkSteps(link, name) {
+    return [
+        {
+            trigger: `${link}[target='_blank'][href*='/odoo/action-ems.action_student_kanban/']`,
+            content: "The student's photo and name open their form in a new tab",
+            run() {
+                window.location.href = this.anchor.getAttribute("href");
+            },
+        },
+        {
+            trigger: `.o_form_view .o_breadcrumb .active:contains('${name}')`,
+            content: "The student's form opened",
+        },
+    ];
+}

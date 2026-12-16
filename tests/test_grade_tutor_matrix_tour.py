@@ -103,6 +103,11 @@ class TestGradeTutorMatrixTour(HttpCase):
             ('outcome_id', '=', self.outcome.id)])
         self.assertEqual((second.is_pdac, second.score), (True, 1))
 
+    def test_grade_tutor_matrix_student_link_tour(self):
+        # Issue #1012: the student's photo and name open their form, as the group's tutor.
+        self._to_board()
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_student_link", login="test_tutor_grade_tutor_matrix_tour")
+
     def test_grade_tutor_matrix_group_switch_tour(self):
         """Issue #954: switching group applies the pending grades of the group being left."""
         group_b = self.env['ems.group'].create({

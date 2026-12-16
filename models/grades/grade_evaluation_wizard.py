@@ -4,7 +4,7 @@ from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError
 from ..shared.server_flag import SERVER_FLAG
 from .grade_analysis import SKIP_ANALYSIS
-from .grade_evaluation import DEFER_SYNC
+from .grade_evaluation import DEFER_SYNC, LISTED_GROUPS
 from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
 
 class EmsGradeScopeMixin(models.AbstractModel):
@@ -71,8 +71,6 @@ def _evaluation_labels(env, evaluations):
                      for number, states in sorted(evaluations.items()))
 
 
-# Groups listed before the rest are only counted: a whole level has dozens.
-LISTED_GROUPS = 10
 
 
 def _usage_lines(uses):

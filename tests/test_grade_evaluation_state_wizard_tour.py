@@ -38,6 +38,11 @@ class TestGradeEvaluationStateWizardTour(HttpCase):
 
         self.assertEqual(self.grade_subject.state, 'board')
 
+    def test_grade_evaluation_modify_selected_tour(self):
+        self.start_tour("/odoo/action-ems.action_grade_evaluation_list",
+                        "ems_grade_evaluation_modify_selected", login="tour_hos_state_wizard")
+        self.assertEqual(self.grade_subject.state, 'board')
+
     def test_grade_subject_state_publish_tour(self):
         self.grade_subject.state = 'ready'
         self.start_tour("/odoo/action-ems.action_grade_evaluation_list",

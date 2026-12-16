@@ -59782,6 +59782,7 @@ msgstr "Escribe aquí..."
 #: model:ir.actions.act_window,name:ems.action_grade_evaluation_state_wizard
 #: model:ir.ui.menu,name:ems.menu_grade_evaluation_state_wizard
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+#: model:ir.actions.server,name:ems.action_grade_evaluation_modify_selected
 msgid "Modify evaluation"
 msgstr "Modificar la evaluación"
 
@@ -59877,6 +59878,7 @@ msgstr "Notas orientativas que pasarán a definitivas: %(count)s. Todavía se pu
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "Only the Head of Studies or an administrator can modify an evaluation."
 msgstr "Solo el jefe de estudios o un administrador pueden modificar una evaluación."
 
@@ -63225,3 +63227,9 @@ msgstr "Cambios del día -"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid "No changes with these filters."
 msgstr "Ningún cambio con estos filtros."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "Only the evaluation in progress of each group can be modified. Unselect these:\n%(evaluations)s"
+msgstr "Solo se puede modificar la evaluación en curso de cada grupo. Desmarca estas:\n%(evaluations)s"

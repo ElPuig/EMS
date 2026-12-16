@@ -299,10 +299,11 @@ flowchart TD
 |---|---|
 | Manager of the new area | Acts as their Head of Studies everywhere |
 | Their Department and Seminar Chief | Unchanged |
-| Manager of their own area (`released_user_ids`) | Out of the tutor scope; no guards or detected absences; cannot approve, refuse, create or change their requests. Still reads them, like any officer |
+| Manager of their own area (`released_user_ids`) | Out of the tutor scope; no guards or detected absences; cannot approve, refuse, create, change or withdraw their requests. Still reads them, like any officer |
 | Director, administrator | Unchanged |
 
 Nobody is released when the released manager would also be the new area's manager, the Director,
-an administrator, or the employee's own Department or Seminar Chief. Writing the field hands the
+an administrator, or the employee's own Department or Seminar Chief. Only an area (a top-level
+department) can be chosen, also by RPC (`_check_transferred_area_id`). Writing the field hands the
 open tasks on their requests, detected absences and check-in corrections to whoever decides now
 (`_ems_hand_over_tasks`). Google Workspace groups add the new area's to the department's.

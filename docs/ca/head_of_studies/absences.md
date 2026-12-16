@@ -38,7 +38,7 @@ El responsable d'àrea també és qui aprova la seva pròpia absència: valides 
 
 ### Docents que gestiona una altra àrea
 
-Alguns docents pertanyen a un departament d'una àrea però són de la plantilla d'una altra, per exemple un professor d'idiomes d'ESO / BTX que només fa classe a FP. Obre la fitxa del docent (**Comunitat Educativa > Professors**) i tria aquesta àrea a **Gestió traspassada a**, sota **Gestor**.
+Alguns docents pertanyen a un departament d'una àrea, però són de la plantilla d'una altra, per exemple un professor d'idiomes d'ESO / BTX que només fa classe a FP. Obre la fitxa del docent (**Comunitat Educativa > Professors**) i tria aquesta àrea a **Gestió traspassada a**, sota **Gestor**.
 
 ![Fitxa del docent amb el camp Gestió traspassada a sota Gestor](../../assets/head_of_studies/hos-staff-management-transfer.png)
 

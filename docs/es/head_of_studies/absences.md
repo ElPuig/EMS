@@ -38,7 +38,7 @@ El responsable de área también es quien aprueba su propia ausencia: validas tu
 
 ### Docentes que gestiona otra área
 
-Algunos docentes pertenecen a un departamento de un área pero son de la plantilla de otra, por ejemplo un profesor de idiomas de ESO / BTX que solo da clase en FP. Abre la ficha del docente (**Comunidad Educativa > Profesores**) y elige esa área en **Gestión traspasada a**, debajo de **Gestor**.
+Algunos docentes pertenecen a un departamento de un área, pero son de la plantilla de otra, por ejemplo un profesor de idiomas de ESO / BTX que solo da clase en FP. Abre la ficha del docente (**Comunidad Educativa > Profesores**) y elige esa área en **Gestión traspasada a**, debajo de **Gestor**.
 
 ![Ficha del docente con el campo Gestión traspasada a debajo de Gestor](../../assets/head_of_studies/hos-staff-management-transfer.png)
 

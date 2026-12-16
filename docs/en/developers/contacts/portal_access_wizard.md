@@ -169,6 +169,8 @@ flowchart TD
 
 **Existing installations** (migration `18.0.0.49.3/post-migrate.py`): `_ems_students_sharing_email_with_family()` finds every student or ex-student sharing the email, and `_ems_fix_shared_email_portals()` moves the login of those holding the shared one to `student_email`, grants the family members they kept out (only the ones acting for the student, `_ems_notification_recipients`), and grants the students left without a user (same conditions as after the Google account). Failures (e.g. two family members with one email, where the login is already the other's) are logged, not raised. A clean installation has no such data, so `post_init_hook` needs nothing.
 
+**Ex-students reactivated by that migration** (issue #1013, migration `18.0.0.56.1/post-migrate.py`): granting a portal user to an archived ex-student also reactivates the contact (Odoo's `res.users.create()` copies the user's `active` to its partner), so the 49.3 migration brought archived withdrawals and alumni back as active contacts, without their ribbon. `_ems_rearchive_ex_students_with_portal()` finds every active ex-student (`alumni`, `withdrawal`, `expelled`) with an active portal user, which no real flow produces (a returning ex-student becomes an applicant) except a graduate kept for an open Erasmus+ mobility (issue #687), who is left out, and applies the usual exit through `_ems_retire_graduate()`: portal revoked, family included, and contact archived, which schedules again the Google suspension the reactivation had cancelled. A clean installation never ran 49.3, so `post_init_hook` needs nothing.
+
 ---
 
 ## `action_apply()` — the wizard's main entry

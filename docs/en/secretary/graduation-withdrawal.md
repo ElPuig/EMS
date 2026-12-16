@@ -100,14 +100,14 @@ A withdrawal from an earlier course is not undone: the student enrolls again thr
 
 The account is not touched the day the student leaves — it keeps working for 30 days, then is suspended, and 30 days after that it is deleted for good (mailbox and Drive files included).
 
-On the student's record, at the top:
+In the **Actions** menu of the student's record:
 
-- **Cancel scheduled deactivation** — keeps the account even though the student has left. EMS emails the student (personal and corporate address) that the account will not be deactivated; unarchiving the student before the date does the same.
+- **Postpone deactivation** — keeps the account working until a later date. Choose the new date (30 days after the scheduled one is proposed; to keep it for the whole school year, choose the end of the year). EMS emails the student (personal and corporate address) the new dates. When the new date arrives the account is suspended, unless you postpone it again.
 - **Suspend Google account** — suspends it straight away, without waiting out the 30 days. This also starts the 30-day countdown to deletion.
 - **Delete Google account** — deletes it for good, without waiting. Asks for confirmation first; it cannot be undone.
 - **Reactivate Google account** — brings a suspended account back and calls off its deletion.
 
-Bringing the student back (unarchiving the record) does the same automatically: it calls off whichever step was scheduled, or reactivates the account if it was already suspended. If the account had already been deleted, a new one is created with fresh credentials.
+Bringing the student back (**Undo withdrawal**, or enrolling them again) does the same automatically: it calls off whichever step was scheduled, and EMS emails the student that the account will not be deactivated, or it reactivates the account if it was already suspended. If the account had already been deleted, a new one is created with fresh credentials. Unarchiving the record alone does not bring the student back: the deactivation stays scheduled.
 
 To see every student with something pending, go to **Educational Community → Students → Student list** and use the **Google suspension pending** or **Google deletion pending** filters. Both dates are available as optional columns in the list view (the toggle at the right end of the header row), so you can sort by them; **Group By → Google suspension date** groups them by month.
 

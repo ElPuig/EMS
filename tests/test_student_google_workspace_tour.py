@@ -9,7 +9,7 @@ from odoo.addons.queue_job.job import Job
 
 from .common import (
     cancel_google_account_creation, create_level_study_group, create_role_employee, create_role_user,
-    force_user_language_to_english, next_student_id,
+    next_student_id,
 )
 
 
@@ -43,10 +43,10 @@ class TestStudentGoogleWorkspaceTour(HttpCase):
         return self.env['res.partner'].create(base)
 
     def test_student_google_workspace_lifecycle_tour(self):
-        # The tour asserts on literal English banner text, which only renders for the
-        # real 'admin' login if admin's own language is en_US - not guaranteed on every
-        # dev box. See CLAUDE.md's "Tour tests and language" convention.
-        force_user_language_to_english(self, self.env.ref('base.user_admin'))
+        # Logged in as the secretary, the least-privileged role managing the account's
+        # lifecycle (create_role_user sets en_US for the English banner text).
+        secretary = create_role_user(self, 'secretary', 'test_gw_lifecycle_tour_secretary',
+                                     email='secretary.lifecycle@example.com')
         self.env.company.write({
             'google_ws_enabled': True,
             'google_ws_dry_run': True,
@@ -67,9 +67,10 @@ class TestStudentGoogleWorkspaceTour(HttpCase):
 
         # To observe this tour in a real browser during development:
         #   self.start_tour("/odoo", "ems_student_google_workspace_lifecycle",
-        #                   login="admin", watch=True)
+        #                   login=secretary.login, watch=True)
         self.start_tour(
-            "/odoo", "ems_student_google_workspace_lifecycle", login="admin")
+            "/odoo", "ems_student_google_workspace_lifecycle", login=secretary.login)
+        self.assertEqual(scheduled.google_ws_deactivation_date, date.today() + relativedelta(days=60))
 
     def test_student_google_password_reset_tour(self):
         # Issue #478: logged in as the TAC team, the least-privileged role allowed to reset.

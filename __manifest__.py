@@ -156,6 +156,7 @@
             'views/community/contact/update_wizard.xml',            
             'views/community/contact/portal_access_wizard.xml',
             'views/community/contact/google_credentials_download.xml',
+            'views/community/contact/google_deactivation_postpone_wizard.xml',
             'views/community/contact/student_card_print.xml',
             'views/community/contact/native_action_bindings.xml',
             'views/community/contact/exit_wizards.xml',

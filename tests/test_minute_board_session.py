@@ -136,16 +136,82 @@ class TestMinuteBoardSession(TransactionCase):
         self.assertEqual(minute.space_reservation_ids, reservation)
         self.assertEqual((reservation.start_datetime, reservation.duration), (planned, 0.5))
 
-    def test_migration_puts_online_boards_back_in_person(self):
-        minute = self._to_board()
-        minute.sudo().modality = 'online'
+    # --- issue #1019: a reinforcement group follows the boards of its students' main groups ---------
+
+    def _reinforced(self):
+        """A reinforcement group of two main groups with a student each, everything in the board.
+        Returns its session and the second main group's."""
+        other = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id, 'tutor_id': self.tutor.id})
+        student = self.env['res.partner'].create({
+            'name': 'Second Student', 'contact_type': 'student', 'student_id': next_student_id(), 'main_group_id': other.id})
+        reinforcement = self.env['ems.group'].create({
+            'name': 'T1019 Reinforcement', 'group_type': 'reinforcement', 'acronym': 'TR',
+            'parent_group_ids': [(6, 0, (self.group | other).ids)]})
+        sessions = self.env['ems.grade_subject']
+        for group in (other, reinforcement):
+            for enrolled in (student if group == other else student | self.student):
+                self.env['ems.enrollment'].create({'student_id': enrolled.id, 'group_id': group.id, 'subject_id': self.subject.id})
+            session = self.env['ems.grade_subject'].create(
+                {'group_id': group.id, 'subject_id': self.subject.id, 'round': '1', 'teacher_id': self.teacher.id})
+            session.fill_students()
+            sessions |= session
+        write_grade_analysis(sessions)
+        (sessions | self.grade_subject).with_user(self.head_of_studies).write({'state': 'board'})
+        return sessions[1], sessions[0]
+
+    def _hold(self, session):
+        minute = session._ems_board_minutes()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
+        minute.with_user(self.tutor_user).action_board_finish_session()
+
+    def test_the_reinforcement_is_ready_once_all_its_students_boards_are(self):
+        reinforcement, second = self._reinforced()
+        self._hold(self.grade_subject)
+        self.assertEqual((self.grade_subject.state, reinforcement.state), ('ready', 'board'))
+        self._hold(second)
+        self.assertEqual(reinforcement.state, 'ready')
+        # One of them reopened: back to the board, and forwards again with it.
+        second.with_user(self.head_of_studies).write({'state': 'board'})
+        self.assertEqual(reinforcement.state, 'board')
+        second.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.assertEqual(reinforcement.state, 'ready')
+
+    def test_the_migration_moves_a_reinforcement_left_in_the_board(self):
+        reinforcement, second = self._reinforced()
+        # As before this fix: the boards finished, the reinforcement behind.
         self.env.flush_all()
+        self.env.cr.execute("UPDATE ems_grade_subject SET state = 'ready' WHERE id IN %s",
+                            [(self.grade_subject.id, second.id)])
+        self.env.invalidate_all()
+        self._migrate()
+        self.assertEqual(reinforcement.state, 'ready')
+
+    def test_modify_evaluation_of_a_main_group_moves_its_reinforcement(self):
+        """The way out by hand: the reinforcement group is not listed, its main group takes it along."""
+        reinforcement, second = self._reinforced()
+        self._hold(self.grade_subject)
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self.head_of_studies).create(
+            {'mode': 'group', 'group_ids': [(6, 0, self.group.ids)]})
+        wizard.target_state = 'ready'
+        self.assertIn('T1019 Reinforcement', wizard.summary)
+        wizard.action_apply_state()
+        self.assertEqual((reinforcement.state, second.state), ('ready', 'board'))
+
+    def _migrate(self):
         path = file_path('ems/migrations/18.0.0.56.1/post-migrate.py')
         spec = importlib.util.spec_from_file_location('ems_migration_56_1', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)
         migration.migrate(self.env.cr, '18.0.0.56.0')
         self.env.invalidate_all()
+
+    def test_migration_puts_online_boards_back_in_person(self):
+        minute = self._to_board()
+        minute.sudo().modality = 'online'
+        self.env.flush_all()
+        self._migrate()
         self.assertEqual(minute.modality, 'in-person')
         self.assertFalse(minute.space_reservation_ids)
 

@@ -9,6 +9,7 @@ from odoo.addons.ems.models.shared.google_workspace_mixin import (
     GW_DELETION_DELAY_DAYS,
     HttpError,
 )
+from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
@@ -364,6 +365,14 @@ class TestStudentGoogleWorkspace(TransactionCase):
             student.unlink()
         suspend.assert_called_once_with(student)
 
+    def test_unlink_suspends_a_returning_applicants_account(self):
+        # An ex-student applying again keeps their account (issue #1013): deleting the
+        # contact must not leave it alive with no record.
+        applicant = self._new_student(contact_type='applicant', student_email='laia@elpuig.xeill.net')
+        with patch.object(type(applicant), 'action_suspend_google_account', autospec=True) as suspend:
+            applicant.unlink()
+        suspend.assert_called_once_with(applicant)
+
     def test_unlink_without_account_does_not_call_suspend(self):
         student = self._new_student()
         with patch.object(type(student), 'action_suspend_google_account', autospec=True) as suspend:
@@ -472,6 +481,37 @@ class TestStudentGoogleWorkspaceLifecycle(TransactionCase):
         student.write({'active': False})
         self.assertEqual(student.google_ws_deactivation_date,
                          self._today() + relativedelta(days=GW_DEACTIVATION_DELAY_DAYS))
+
+    def test_the_dates_are_only_moved_by_ems_own_actions(self):
+        # What the form shows read only, RPC refuses too (issue #1013).
+        student = self._new_student()
+        student.write({'active': False})
+        scheduled = student.google_ws_deactivation_date
+        for role in ('secretary', 'head_of_studies'):
+            user = create_role_user(self, role, f'test_gw_dates_{role}')
+            as_user = student.with_user(user)
+            for values in ({'google_ws_deactivation_date': False},
+                           {'google_ws_deactivation_date': scheduled + relativedelta(days=1)},
+                           {'google_ws_deletion_date': scheduled}):
+                self.env.invalidate_all()
+                with self.assertRaisesRegex(AccessError, 'Postpone deactivation'):
+                    as_user.write(values)
+            # Writing back what is already there changes nothing.
+            as_user.write({'google_ws_deactivation_date': fields.Date.to_string(scheduled)})
+        secretary = self.env['res.users'].search([('login', '=', 'test_gw_dates_secretary')])
+        with self.assertRaisesRegex(AccessError, 'Postpone deactivation'):
+            self.env['res.partner'].with_user(secretary).with_context(ems_gw_dates=True).create(
+                {'name': 'Forged', 'google_ws_deactivation_date': scheduled})
+
+    def test_merging_contacts_keeps_the_scheduled_date(self):
+        source = self._new_student(student_id=next_student_id(), student_email='gw.merge1@elpuig.xeill.net')
+        source.write({'active': False})
+        destination = self._new_student(student_id=next_student_id(), student_email='gw.merge2@elpuig.xeill.net')
+        secretary = create_role_user(self, 'secretary', 'test_gw_merge_secretary')
+        self.env.invalidate_all()
+        self.env['base.partner.merge.automatic.wizard'].with_user(secretary)._update_values(
+            source.with_user(secretary), destination.with_user(secretary))
+        self.assertEqual(destination.google_ws_deactivation_date, source.google_ws_deactivation_date)
 
     # --- postponing (issue #1013) ------------------------------------------
 

@@ -8,6 +8,7 @@ from odoo import models, fields, api, _
 from odoo.exceptions import AccessError, UserError
 
 from ..shared import base
+from ..shared.server_flag import server_flag
 from ..shared.google_workspace_mixin import (
     GW_DEACTIVATION_DELAY_DAYS,
     GW_DELETION_DELAY_DAYS,
@@ -18,6 +19,8 @@ _logger = logging.getLogger(__name__)
 
 # A student who has left the centre: their corporate account is suspended after a grace period.
 EX_STUDENT_TYPES = ('alumni', 'withdrawal', 'expelled')
+# Read only on the form, so only EMS's own actions move them, never a direct write (issue #1013).
+GW_SCHEDULE_FIELDS = ('google_ws_deactivation_date', 'google_ws_deletion_date')
 
 
 class ResPartnerGoogleWorkspace(models.Model):
@@ -357,6 +360,29 @@ class ResPartnerGoogleWorkspace(models.Model):
             partner.message_post(body=_(
                 "Google Workspace: the scheduled suspension of %s has been cancelled.")
                 % partner.student_email)
+
+    def _gw_check_scheduled_dates(self, values):
+        """Refuses a change of the scheduled dates by anything but EMS's own code (sudo) or the
+        contact merge, which carries them over with the user's rights (server_flag)."""
+        if server_flag(self.env, 'ems_gw_dates') or self.env.su:
+            return
+        for name in GW_SCHEDULE_FIELDS:
+            if name not in values:
+                continue
+            new = fields.Date.to_date(values[name]) or False
+            if any(partner[name] != new for partner in self) if self else new:
+                raise AccessError(_("The scheduled dates of a Google account are only changed by EMS itself: "
+                                    'use "Postpone deactivation" on the student\'s form.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for values in vals_list:
+            self.browse()._gw_check_scheduled_dates(values)
+        return super().create(vals_list)
+
+    def write(self, values):
+        self._gw_check_scheduled_dates(values)
+        return super().write(values)
 
     def _gw_postpone_deactivation(self, new_date):
         """Move a pending deactivation to `new_date` (issue #1013): the only way to keep the account
@@ -962,7 +988,7 @@ class ResPartnerGoogleWorkspace(models.Model):
         # once this method returns. Mirrors HrEmployeeGoogleWorkspace.unlink().
         if self.env.company.google_ws_enabled:
             for partner in self.filtered(
-                lambda p: p.contact_type in ('student',) + EX_STUDENT_TYPES
+                lambda p: p.contact_type in ('student', 'applicant') + EX_STUDENT_TYPES
                 and p.student_email and not p.google_ws_suspended
             ):
                 try:

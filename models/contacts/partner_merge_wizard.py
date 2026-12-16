@@ -1,6 +1,8 @@
 from odoo import api, models
 from odoo.tools import SQL
 
+from ..shared.server_flag import SERVER_FLAG
+
 # The contact identifiers the database keeps unique: the Student ID (IDALU, issue #460) and the
 # record number (número d'expedient, issue #1004).
 UNIQUE_IDENTIFIERS = ('student_id', 'record_number')
@@ -30,7 +32,8 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
                 self.env.cr.execute(SQL(
                     "UPDATE res_partner SET %s = NULL WHERE id IN %s", SQL.identifier(field), tuple(holders.ids)))
                 holders.invalidate_recordset([field])
-        super()._update_values(src_partners, dst_partner)
+        # The merge carries the Google accounts' scheduled dates over (issue #1013).
+        super()._update_values(src_partners, dst_partner.with_context(ems_gw_dates=SERVER_FLAG))
         missing = {field: value for field, value in values.items() if value and not dst_partner[field]}
         if missing:
             dst_partner.write(missing)

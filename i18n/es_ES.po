@@ -63422,3 +63422,9 @@ msgstr "vencía el %(date)s, 1 día de retraso"
 #: code:addons/ems/models/shared/daily_summary.py:0
 msgid "pending tasks: %(count)s, %(overdue)s overdue"
 msgstr "tareas pendientes: %(count)s, vencidas: %(overdue)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+msgid "The scheduled dates of a Google account are only changed by EMS itself: use \"Postpone deactivation\" on the student's form."
+msgstr "Las fechas programadas de una cuenta de Google solo las cambia EMS: usa «Aplazar la desactivación» en la ficha del alumno."

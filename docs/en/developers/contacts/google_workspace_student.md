@@ -183,11 +183,16 @@ flowchart LR
 | Unarchived but still an ex-student | **nothing**: the schedule stays, and the cron suspends the account on that date even though the contact is active |
 | Unarchived while suspended | reactivated (queued), deletion schedule cancelled, reactivation email |
 | Unarchived after deletion | recreated from scratch (new credentials; the same address again if it is still free, the next candidate if Google still holds it) |
-| Deleted (`unlink`) | suspended **synchronously**, before the record disappears |
+| Deleted (`unlink`) | suspended **synchronously**, before the record disappears (students, returning applicants and ex-students) |
 
 An account of someone who has left is never kept for good: the only way to keep it is to
 postpone the deactivation, as often as needed (issue #1013). That is what lets the cron treat
 any account of someone who has left with nothing scheduled as forgotten (below).
+
+`google_ws_deactivation_date` and `google_ws_deletion_date` are read only on the form, and
+`create()`/`write()` refuse to change them for anything but EMS's own code (`sudo`) and the
+contact merge, which carries them over with the user's rights (`server_flag`, key
+`ems_gw_dates`): by RPC they cannot be moved or cleared either.
 
 The delays are fixed constants in `models/shared/google_workspace_mixin.py`
 (`GW_DEACTIVATION_DELAY_DAYS`, `GW_DELETION_DELAY_DAYS`, both 30) rather than company

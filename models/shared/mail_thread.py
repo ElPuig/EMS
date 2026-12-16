@@ -102,6 +102,19 @@ class MailThread(models.AbstractModel):
         self[reported_field] = True
         return True
 
+    def _notify_get_recipients_groups(self, message, model_description, msg_vals=None):
+        """`ems_notify_button_url` in the context: the button of the email to internal users goes
+        there instead of to the record. For a notice sent on a record that is not what it is about:
+        the daily summary is sent on its reader's own partner, whose card is no place to send them
+        (issue #1023). Only the link of a message the caller itself sends, so no access depends on it."""
+        groups = super()._notify_get_recipients_groups(message, model_description, msg_vals=msg_vals)
+        url = self.env.context.get('ems_notify_button_url')
+        if url:
+            for name, _match, data in groups:
+                if name == 'user':
+                    data.update(has_button_access=True, button_access={'url': url})
+        return groups
+
     def message_notify(self, **kwargs):
         """A direct notice ("you have been sent to cover this class") is answered to the person
         who caused it (issue #607). Odoo's own reply address is the company's catchall mailbox,

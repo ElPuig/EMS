@@ -62,8 +62,60 @@ registry.category("web_tour.tours").add("ems_ex_officio_withdrawal_tutor", {
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row:contains('EOW Tour Student'):contains('In progress')",
-            content: "The case file is listed, in progress",
+            trigger: ".o_list_view .o_searchview_facet:contains('Waiting on me') .o_facet_remove",
+            content: "The list opens on what waits for the user; the tutor's step is not due yet, so remove it",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:contains('EOW Tour Student') .o_data_cell[name='state_label']:contains('In progress: Tutor')",
+            content: "The case file is listed, in progress and the tutor's turn",
+        },
+    ],
+});
+
+// Issue #1023: the Secretariat opens the list on the case files that wait for it, its overdue
+// step's day in red and whose turn it is in the state; another tutor's turn is not listed until the
+// filter is removed. The form says it next to the status bar (see test_ex_officio_withdrawal_tour.py).
+registry.category("web_tour.tours").add("ems_ex_officio_withdrawal_my_turn", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_list_view .o_searchview_facet:contains('Waiting on me')",
+            content: "The list opens on what waits for the secretary",
+        },
+        {
+            trigger: ".o_list_view:not(:has(.o_data_row:contains('EOW Tour Other Student'))) .o_data_row:contains('EOW Tour Student') .o_data_cell[name='state_label']:contains('In progress: Secretariat')",
+            content: "Their case file, the Secretariat's turn; the other tutor's one is not listed",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:contains('EOW Tour Student') .o_data_cell[name='next_due_date'].text-danger",
+            content: "Its day has passed: in red",
+        },
+        {
+            trigger: ".o_list_view .o_searchview_facet:contains('Waiting on me') .o_facet_remove",
+            content: "Remove the filter",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:contains('EOW Tour Other Student') .o_data_cell[name='state_label']:contains('In progress: Tutor')",
+            content: "Now the other case file shows too, the tutor's turn",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:contains('EOW Tour Other Student') .o_data_cell[name='next_due_date']:not(.text-danger)",
+            content: "Its day is today: not in red",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:contains('EOW Tour Student') .o_data_cell[name='student_id']",
+            content: "Open the secretary's case file",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_form_statusbar .o_field_widget[name='state_label']:contains('In progress: Secretariat')",
+            content: "The form says whose turn it is next to the status bar",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='next_due_date'].text-danger",
+            content: "And its overdue day in red",
         },
     ],
 });

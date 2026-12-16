@@ -9651,6 +9651,7 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__state
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
+#: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_list
 msgid "State"
 msgstr "Estat"
 
@@ -9676,6 +9677,7 @@ msgstr "Estat / Província"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__result_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__preview_result_state
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__state_label
 msgid "Status"
 msgstr "Estat"
 
@@ -30452,17 +30454,7 @@ msgid ""
 msgstr "Surt a l'horari de guàrdies com a absència pendent fins que es resol. Els dies que un docent no fitxa s'hi afegeixen sols. El cap d'estudis les revisa primer: el docent només se n'assabenta quan se li demana que la regularitzi."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "(due"
-msgstr "(data límit"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid ", overdue"
-msgstr ", vençuda"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "... and"
 msgstr "... i"
 
@@ -30564,12 +30556,7 @@ msgid "Notice text"
 msgstr "Text de l'avís"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "Open EMS"
-msgstr "Obre l'EMS"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "Other tasks"
 msgstr "Altres tasques"
 
@@ -30638,12 +30625,6 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "You will find them all in the to-do tray (🕒) at the top of EMS."
-msgstr ""
-"Les trobaràs totes a la safata de tasques (🕒) de la part superior de l'EMS."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
 msgid "Your students' attendance issues"
 msgstr "Incidències d'assistència dels teus alumnes"
 
@@ -30654,7 +30635,7 @@ msgid "attendance issues"
 msgstr "incidències d'assistència"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "more."
 msgstr "més."
 
@@ -31064,11 +31045,6 @@ msgstr "Dia festiu:"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid ". Nobody is expected, so nobody is missing."
 msgstr ". No s'espera ningú, així que no falta ningú."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "Only the ones due today or overdue are listed here. To postpone one, open \"View all activities\" in the to-do tray and press its bell (Snooze): it will be back in your summary on its new due date."
-msgstr "Aquí només surten les que vencen avui o ja han vençut. Per ajornar-ne una, obre «View all activities» a la safata de tasques i prem la seva campana (Posposa): tornarà a sortir al resum el dia del nou venciment."
 
 #. module: ems
 #. odoo-python
@@ -63344,3 +63320,74 @@ msgstr "El final d'una junta d'avaluació no iniciada es canvia des de \"Modific
 #: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "Only the evaluation in progress of each group can be modified. Unselect these:\n%(evaluations)s"
 msgstr "Només es pot modificar l'avaluació en curs de cada grup. Desmarca aquestes:\n%(evaluations)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/ex_officio_withdrawal.py:0
+msgid "%(state)s: %(responsible)s"
+msgstr "%(state)s: %(responsible)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid ""
+", where you can postpone one with its bell (Snooze): it will be back in your"
+" summary on its new due date."
+msgstr ""
+", on en pots ajornar una amb la seva campana (Posposa): tornarà a sortir al "
+"resum el dia del nou venciment."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "DAILY SUMMARY"
+msgstr "RESUM DIARI"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Due today ("
+msgstr "Vencen avui ("
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "My Activities"
+msgstr "Les meves activitats"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__next_due_overdue
+msgid "Next deadline passed"
+msgstr "Termini següent vençut"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid ""
+"Only the ones due today or overdue are listed here. You will find them all "
+"in"
+msgstr ""
+"Aquí només surten les que vencen avui o ja han vençut. Les trobaràs totes a"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Overdue ("
+msgstr "Vençudes ("
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_search
+msgid "Waiting on me"
+msgstr "Pendent de mi"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "due %(date)s, %(days)s days late"
+msgstr "vencia el %(date)s, %(days)s dies de retard"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "due %(date)s, 1 day late"
+msgstr "vencia el %(date)s, 1 dia de retard"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "pending tasks: %(count)s, %(overdue)s overdue"
+msgstr "tasques pendents: %(count)s, vençudes: %(overdue)s"

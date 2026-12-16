@@ -36,11 +36,11 @@ Les coses urgents (per exemple, una guàrdia per avui) segueixen arribant al mom
 
 Només surten els apartats que tenen alguna cosa:
 
-- **Tasques pendents:** les tasques de la teva safata d'activitats (🕒) que vencen avui o ja han vençut, agrupades per tipus (per exemple, *Revisar sol·licitud de convalidació*). Per a cada tasca, un enllaç que l'obre a l'EMS, la descripció i la data límit; les vençudes s'indiquen entre parèntesis. Si un tipus té més de 20 tasques, es mostren les 20 més properes a vèncer i quantes en queden.
+- **Tasques pendents:** les tasques de la teva safata d'activitats (🕒) que vencen avui o ja han vençut. Primer surten les **vençudes**, en un requadre vermell, cadascuna amb la data en què vencia i quants dies de retard porta; després, les que **vencen avui**. A cada bloc s'agrupen per tipus (per exemple, *Revisar sol·licitud de convalidació*), amb un enllaç que obre cada tasca a l'EMS i la descripció. Si un tipus té més de 20 tasques, es mostren les 20 més properes a vèncer i quantes en queden. L'enllaç **Les meves activitats** obre totes les teves tasques, on les pots [posposar](#posposar-una-tasca).
 - **Incidències d'assistència dels teus alumnes** (només tutors): les faltes, els retards, etc. registrats des del resum anterior, per dia i per alumne. Vegeu [Informe d'incidències d'assistència dels teus alumnes](../tutors/attendance-issues-report.md).
 - **Per a la teva informació:** avisos que no et demanen fer res, agrupats per l'alumne, l'acord o la convocatòria Erasmus+ de què tracten. Per exemple, que un alumne teu té una [baixa prevista](../tutors/withdrawal-expected.md) i deixa de sortir als teus passis de llista, que no assistirà a un mòdul teu mentre es resol la seva sol·licitud de convalidació, o que se li han convalidat mòduls. També, dels [acords](../quality/actions.md) dels quals ets responsable: que en tens un de nou, cada entrada de seguiment que hi afegeix una altra persona, i els que s'acorden i es fan a la mateixa reunió. I que s'ha obert una [convocatòria Erasmus+ de personal](erasmus-staff-call.md) a la qual et pots presentar, o que està a punt de tancar i no hi has presentat la sol·licitud.
 
-L'assumpte resumeix el que hi ha, per exemple *EMS: resum diari (tasques pendents: 3, avisos: 1)*.
+L'assumpte resumeix el que hi ha, per exemple *EMS: resum diari (tasques pendents: 3, vençudes: 1, avisos: 1)*. El botó **Obre a l'EMS**, al final, obre l'EMS.
 
 ---
 

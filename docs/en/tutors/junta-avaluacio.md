@@ -146,7 +146,7 @@ Once the group has its board minute, the bar at the top has the steps of the ses
 
 1. **Start the session**: the board starts now and the minute opens for writing. **Until you start it, the board is read only**: no grades, comments, students' or group's data, nor the evaluation analysis can be written. The call (date, place and guests) can be prepared.
 2. **By student**: one student at a time. Each student shown while the session is started counts as **seen** (**Students seen**).
-3. **Whole group**: the part of the minute about the group (attendance, agreements, difficulties, statistics, analyses and annexes), on the same screen. Changes are saved when you switch views.
+3. **Whole group**: the part of the minute about the group (attendance, agreements, difficulties, statistics, analyses and annexes), on the same screen. It saves on its own, like the rest: when you stop typing for a moment, and when you switch views or leave.
 4. **Finish the session**: the evaluation moves to **Ready to publish** and the draft of the minute is emailed to everybody convened. From then on you can no longer change grades or the comment for the families.
 
 ![The "Whole group" mode](../../assets/tutors/JuntaAvaluacio-tutors-06.png)

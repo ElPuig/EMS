@@ -2134,6 +2134,32 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self.assertEqual({gap['group_id'] for gap in result['gaps'] if gap['hour_from'] == 12},
                          set((self.group_a | self.group_b).ids), "both groups still need a guard at 12:00")
 
+    def test_the_board_logs_what_it_offered_and_what_was_sent_when_applying_a_plan(self):
+        """Issue #1027: a day's decisions can be followed afterwards: the steps the board showed
+        (the ones left unchecked too), those it sent and what came out of it."""
+        data = self.env['ems.course']._arrangement_plan_data(self._join_plan())
+        offered = [step['payload'] for step in data['steps']]
+        self.Log = self.env['ems.guard_board_log']
+        self.Log.search([]).unlink()
+
+        result = self.Cover.with_user(self.department_chief).board_apply_plan(str(self.day), offered[:1], offered=offered)
+
+        log = self.Log.search([('action', '=', 'board_apply_plan')])
+        self.assertEqual((len(log), log.day, log.create_uid), (1, self.day, self.department_chief))
+        self.assertEqual((log.arguments['steps'], log.arguments['offered']), (offered[:1], offered),
+                         "what was sent and what the board showed, to tell what was left out")
+        self.assertEqual(log.result['cover_ids'], result['cover_ids'])
+
+    def test_a_plan_applied_after_a_reopened_side_is_logged_once(self):
+        """The reopened-side call plans the same way and must not log twice."""
+        data = self.env['ems.course']._arrangement_plan_data(self._join_plan())
+        self.env['ems.guard_board_log'].search([]).unlink()
+
+        self.Cover.with_user(self.department_chief).board_apply_plan(
+            str(self.day), [step['payload'] for step in data['steps']], reopen=[self.group_a.id, 'leave'])
+
+        self.assertEqual(self.env['ems.guard_board_log'].search_count([('action', '=', 'board_apply_plan')]), 1)
+
     def test_a_join_is_withdrawn_like_a_moved_lesson(self):
         covers, _notice_action = self._apply(self._join_plan())
         join = covers.filtered('joined_group_ids')

@@ -1430,6 +1430,43 @@ flowchart LR
   125 queries and 0.5 s cold. A day's memory reads only the lessons of the groups an arrangement
   touched.
 
+### Audit log (issue #1027)
+
+Every board action that changes something is recorded in `ems.guard_board_log`
+(`models/attendance/guard_board_log.py`), so a day's decisions can be followed afterwards (an
+arrangement once ended with a notice for one group of a pair and none for the other, and nothing
+said who had unchecked what). It is invisible to users: no screen, no setting. The administrator
+reads it from a database dump or the shell (`base.group_system`, read only); the rows are written
+with `sudo()` by the decorator, never with a user's own rights.
+
+```mermaid
+flowchart LR
+    UI[Board action] --> M["board_assign / board_arrange / board_apply_plan / board_support /<br/>board_release / board_self_assign / board_self_release /<br/>board_mark_present / ems.notice.board_send_absence_change"]
+    M -->|"@board_audited, once it succeeded"| L[(ems.guard_board_log)]
+    V["@api.autovacuum"] -->|"older than 90 days"| L
+```
+
+| Field | Content |
+|---|---|
+| `create_uid`, `create_date` | who and when |
+| `action` | the method's name |
+| `day` | the board day it was about |
+| `arguments` | the call's arguments by name, as plain JSON (dates as text, records as ids) |
+| `result` | what it returned (`cover_ids`, `gaps`, notice action...) |
+
+- **What a plan application records:** `board_apply_plan(day, steps, reopen, offered)` receives
+  `offered`, every step the board showed for the plan (or the "Only tell the families" rows),
+  checked or not, next to `steps`, the ones sent. Comparing the two shows what was left out. The
+  server does not use `offered` for anything else.
+- **Only successes:** an action that fails rolls back with its whole transaction, and so does its
+  row.
+- **Cost:** one insert of a few KB per action (a few dozen a day), nothing on the board's load.
+  The daily vacuum (`_gc_old_records`, `RETENTION_DAYS = 90`) deletes the older rows, so the table
+  never grows without bound. Odoo's own autovacuum cron runs it: no cron of ours.
+- **Why not the chatter or `mail.tracking`:** an action spans several records (covers, notices, a
+  plan's unchecked steps that created nothing), so there is no one record to hang it from, and
+  the unchecked steps exist only in the call's arguments.
+
 ### Pending actions
 
 `_get_board_absence_management()` lists the day's decisions that belong to no single row, shown

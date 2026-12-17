@@ -100,7 +100,7 @@ class TestPortalTour(HttpCase):
             session.fill_students()
             session.grade_outcome_line_ids.write({'score': 7, 'is_scored': True})
             sessions |= session
-        sessions[0].write({'state': 'published', 'claim_date_from': '2027-01-10', 'claim_date_to': '2027-01-15'})
+        sessions[0].write({'state': 'published', 'claim_date_from': '2099-01-10', 'claim_date_to': '2099-01-15'})
         self.start_tour("/my/calificaciones", "ems_portal_grades_render", login="test_portal_tour_student")
         self.assertNotIn('TPGHID', str(self.student._ems_portal_grade_rounds()))
 

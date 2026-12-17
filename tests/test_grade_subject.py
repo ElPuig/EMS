@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
 from odoo import Command, fields
@@ -9,7 +9,8 @@ from odoo.tests.common import Form, TransactionCase
 from .common import write_grade_analysis, create_head_of_studies_branch, create_level_study, create_role_user, mock_outgoing_email, next_student_id, start_board
 
 # A claims period still ahead: publishing refuses an ended one (issue #916).
-CLAIMS = {'claim_date_from': date.today() + timedelta(days=30), 'claim_date_to': date.today() + timedelta(days=35)}
+NOW = datetime.now().replace(microsecond=0)
+CLAIMS = {'claim_date_from': NOW + timedelta(days=30), 'claim_date_to': NOW + timedelta(days=35)}
 
 
 class TestGradeSubject(TransactionCase):
@@ -1836,26 +1837,26 @@ class TestGradeSubject(TransactionCase):
         self.assertFalse(wizard.claim_date_from or wizard.claim_date_to)
 
     def test_publish_refuses_an_ended_claim_period(self):
-        today = self.env['ems.datetime_utils'].get_local_today()
+        now = fields.Datetime.now()
         session = self._new_session()
-        session.write({'state': 'ready', 'claim_date_from': today - timedelta(days=5),
-                       'claim_date_to': today - timedelta(days=1)})
+        session.write({'state': 'ready', 'claim_date_from': now - timedelta(days=5),
+                       'claim_date_to': now - timedelta(hours=1)})
         with self.assertRaises(UserError):
             session.with_user(self._head_of_studies()).write({'state': 'published'})
         with self.assertRaises(UserError):
             self._dated(self._publish_wizard()).action_apply_state()
-        # Its last day still counts.
+        # Ending later today (issue #1031: the time counts) is not ended.
         wizard = self._publish_wizard()
-        wizard.claim_date_to = today
+        wizard.claim_date_to = now + timedelta(hours=1)
         self._dated(wizard).action_apply_state()
         self.assertEqual(session.state, 'published')
 
     def test_reopening_a_finalised_session_keeps_its_ended_claim_period(self):
         # Undoing "final" must not force the claims to open again.
-        today = self.env['ems.datetime_utils'].get_local_today()
+        now = fields.Datetime.now()
         session = self._new_session()
-        session.write({'state': 'final', 'claim_date_from': today - timedelta(days=5),
-                       'claim_date_to': today - timedelta(days=1)})
+        session.write({'state': 'final', 'claim_date_from': now - timedelta(days=5),
+                       'claim_date_to': now - timedelta(days=1)})
         self._dated(self._publish_wizard()).action_apply_state()
         self.assertEqual(session.state, 'published')
 

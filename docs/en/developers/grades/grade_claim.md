@@ -30,7 +30,7 @@ The Head of Studies of the student's tutor's chain and an administrator answer e
 | `state` | `teacher`, `teacher_denied`, `tutor`, `accepted`, `denied`. |
 | `teacher_*`, `tutor_*` | Each instance's answer: who, when, the denial reason (`ems.grade_claim.denial_reason`) and details. |
 | `escalation_reason`, `escalation_date` | The student's text when taking it to the tutor. |
-| `escalation_deadline` | The end of the claims period, or two school days after the teacher's denial when that is later (`resource.calendar.leaves._ems_nth_school_days`, one holiday search for every claim read). |
+| `escalation_deadline` | Datetime. The end of the claims period, or the last second (company timezone, `ems.datetime_utils.end_of_local_day`) of the second school day after the teacher's denial when that is later (`resource.calendar.leaves._ems_nth_school_days`, one holiday search for every claim read). |
 | `new_score` | The corrected grade of an accepted claim. |
 | `can_answer` | Non-stored, per user: drives the form's Accept/Deny entries. |
 
@@ -44,7 +44,7 @@ them in **Evaluations > Evaluation management > Claim denial reasons**.
 `ems.grade_claim._ems_claimable_items(student, partner)` lists what can be claimed now: published
 sessions of the student's current evaluation (`res.partner._ems_portal_current_round()`: the latest
 round with a published or final session; the earlier ones are history, developer 2026-11-30) inside
-their claims period (company-timezone today), every outcome with a new grade in that round
+their claims period (a moment: now, `fields.Datetime.now()`, between `claim_date_from` and `claim_date_to`, both included), every outcome with a new grade in that round
 (`ems.grade_outcome_line._ems_unchanged_from_earlier_round()` leaves out one carried over with the
 grade of the latest earlier round, passed or not: it was claimable there; graded again with another
 score it is new; developer, 2026-11-30), the final grade once every outcome is evaluated

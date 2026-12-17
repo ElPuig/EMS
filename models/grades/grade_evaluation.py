@@ -43,8 +43,8 @@ class EmsGradeEvaluation(models.Model):
                              help="The state of the subject furthest behind.")
     grade_subject_ids = fields.One2many(string="Subjects", comodel_name="ems.grade_subject", inverse_name="evaluation_id")
     minute_ids = fields.One2many(string="Board minutes", comodel_name="ems.minute", inverse_name="evaluation_id")
-    claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates")
-    claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates")
+    claim_date_from = fields.Datetime(string="Claims from", compute="_compute_claim_dates")
+    claim_date_to = fields.Datetime(string="Claims until", compute="_compute_claim_dates")
     board_readiness = fields.Selection(string="Ready for the board", selection=[("yes", "Yes"), ("no", "No")],
                                        compute="_compute_board_readiness", search="_search_board_readiness",
                                        help="While the evaluation is open: every subject has its grades and its analysis.")

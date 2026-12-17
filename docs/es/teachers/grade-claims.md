@@ -47,7 +47,7 @@ Las reclamaciones se pueden responder mientras la evaluación está publicada. E
 
 ## Segunda instancia: el tutor
 
-Cuando el profesor deniega una reclamación, el alumno la puede llevar al tutor desde el portal, explicando por qué, hasta el final del plazo de reclamaciones (o hasta dos días lectivos después de la denegación, si es más tarde). Entonces el tutor recibe la tarea y la responde de la misma manera: **Aceptar** con la nota corregida o **Denegar** con un motivo. La respuesta del tutor cierra la reclamación.
+Cuando el profesor deniega una reclamación, el alumno la puede llevar al tutor desde el portal, explicando por qué, hasta la hora de cierre del plazo de reclamaciones (o hasta el final del segundo día lectivo después de la denegación, si es más tarde). Entonces el tutor recibe la tarea y la responde de la misma manera: **Aceptar** con la nota corregida o **Denegar** con un motivo. La respuesta del tutor cierra la reclamación.
 
 ---
 

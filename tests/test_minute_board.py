@@ -510,7 +510,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.final_session.unlink()
         session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4', 'teacher_id': self.teacher.id,
-            'claim_date_from': date.today(), 'claim_date_to': date.today()})
+            'claim_date_from': fields.Datetime.now(), 'claim_date_to': fields.Datetime.now()})
         session.fill_students()
         self.assertFalse(session.grade_subject_line_ids)
         # Nobody left to sit it: the second sitting's board does not list the student.

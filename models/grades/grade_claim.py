@@ -84,7 +84,7 @@ class EmsGradeClaim(models.Model):
                                            readonly=True)
     tutor_answer_date = fields.Date(string="Answered on (second instance)", readonly=True)
 
-    escalation_deadline = fields.Date(string="Can be taken to the tutor until", compute="_compute_escalation_deadline")
+    escalation_deadline = fields.Datetime(string="Can be taken to the tutor until", compute="_compute_escalation_deadline")
     can_answer = fields.Boolean(string="Can answer", compute="_compute_can_answer")
 
     @api.depends("grade_subject_id", "student_id", "kind", "outcome_line_id")
@@ -97,12 +97,13 @@ class EmsGradeClaim(models.Model):
 
     @api.depends("teacher_answer_date", "grade_subject_id.claim_date_to")
     def _compute_escalation_deadline(self):
-        # The end of the claims period, or two school days after the teacher's denial when that is
-        # later: a denial on the last day still leaves time to go to the tutor.
+        # The end of the claims period, or the end of the second school day after the teacher's denial
+        # when that is later: a denial on the last day still leaves time to go to the tutor.
         # The holidays are read once for every answered claim (_ems_nth_school_days).
         answered = self.filtered("teacher_answer_date")
-        after_denial = dict(zip(answered.ids, self.env["resource.calendar.leaves"]._ems_nth_school_days(
-            answered.mapped("teacher_answer_date"), ESCALATION_SCHOOL_DAYS))) if answered else {}
+        datetime_utils = self.env["ems.datetime_utils"]
+        after_denial = dict(zip(answered.ids, map(datetime_utils.end_of_local_day, self.env["resource.calendar.leaves"]._ems_nth_school_days(
+            answered.mapped("teacher_answer_date"), ESCALATION_SCHOOL_DAYS)))) if answered else {}
         for claim in self:
             deadline = claim.grade_subject_id.claim_date_to
             if claim.id in after_denial:
@@ -171,13 +172,13 @@ class EmsGradeClaim(models.Model):
         has no rights on the grades; scoped to that student."""
         if not student or not partner._ems_can_file_requests_for(student):
             return []
-        today = self.env["ems.datetime_utils"].get_local_today()
+        now = fields.Datetime.now()
         subject_lines = self.env["ems.grade_subject_line"].sudo().search([
             ("student_id", "=", student.id),
             ("grade_subject_id.round", "=", student._ems_portal_current_round()),
             ("evaluation_state", "=", "published"),
-            ("grade_subject_id.claim_date_from", "<=", today),
-            ("grade_subject_id.claim_date_to", ">=", today),
+            ("grade_subject_id.claim_date_from", "<=", now),
+            ("grade_subject_id.claim_date_to", ">=", now),
             ("is_convalidated", "=", False),
         ])
         if not subject_lines:
@@ -245,7 +246,7 @@ class EmsGradeClaim(models.Model):
         if not partner._ems_can_file_requests_for(claim.student_id):
             raise AccessError(_("You cannot take this claim to the tutor."))
         today = self.env["ems.datetime_utils"].get_local_today()
-        if claim.state != "teacher_denied" or claim.grade_subject_id.state != "published" or today > claim.escalation_deadline \
+        if claim.state != "teacher_denied" or claim.grade_subject_id.state != "published" or fields.Datetime.now() > claim.escalation_deadline \
                 or claim.round != claim.student_id._ems_portal_current_round():
             raise UserError(_("This claim can no longer be taken to the tutor."))
         if not reason:

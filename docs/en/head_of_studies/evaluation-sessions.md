@@ -156,7 +156,7 @@ Before publishing, the evaluation moves from **Evaluation board** to **Ready to 
 
 When the target state is **Published**:
 
-- Fill in **Claims from** and **Claims until**: the days students may claim a grade. Both are required and the period must not have ended. If the sessions already share one, it is filled in; what you enter replaces whatever they had.
+- Fill in **Claims from** and **Claims until**: the moment the claims open and the moment they close (date and time, e.g. Sunday 12:00). Both are required and the period must not have ended. If you type only a day, the time is 00:00, so for "until" write the time too (23:59 keeps that day open until its end). If the sessions already share one, it is filled in; what you enter replaces whatever they had.
 - If any of them has **no learning outcome graded at all**, a warning lists them (a whole module may have been forgotten). You can publish them anyway.
 - Tick **Announce the publication** to email every student, and the family of the minors, that the grades are in the portal. They get one email per evaluation, with the claims period and a button to the portal; the email never carries the grades.
 

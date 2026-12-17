@@ -1615,7 +1615,11 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         fixture = self._grading_fixture()
         students, second_round, sessions = fixture['students'], fixture['second_round'], fixture['sessions']
         today = self.env['ems.datetime_utils'].get_local_today()
-        sessions.write({'claim_date_from': today + timedelta(days=30), 'claim_date_to': today + timedelta(days=34)})
+        utils = self.env['ems.datetime_utils']
+        # Issue #1031: the period has a time (the centre's, stored in UTC): from 08:00 to 12:00.
+        claims = {'claim_date_from': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(today + timedelta(days=30), 8.0)),
+                  'claim_date_to': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(today + timedelta(days=34), 12.0))}
+        sessions.write(claims)
         # A provisional outcome column (RA3 ticked).
         second_round.provisional_outcome_ids = second_round.grade_outcome_line_ids.outcome_id.filtered(
             lambda outcome: outcome.acronym == 'RA3')
@@ -1689,8 +1693,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # The evaluation in progress of two groups in the board stage, about to be published.
         board = second_round | self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '2',
-            'teacher_id': self.teacher_employee.id, 'claim_date_from': today + timedelta(days=30),
-            'claim_date_to': today + timedelta(days=34)})
+            'teacher_id': self.teacher_employee.id, **claims})
         board.filtered(lambda session: session.group_id == other_group).fill_students()
         sessions = fixture['first_round'] | second_round | board | sessions.exists()
         # Issue #951: moving to the board with analyses missing, "Force next step" instead of Apply.

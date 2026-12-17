@@ -57684,13 +57684,13 @@ msgstr "Segunda convocatoria"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__claim_date_from
-msgid "First day students may claim a grade of this session once it is published."
-msgstr "Primer día en que el alumnado puede reclamar una nota de esta sesión una vez publicada."
+msgid "Moment from which students may claim a grade of this session once it is published."
+msgstr "Momento a partir del cual el alumnado puede reclamar una nota de esta sesión una vez publicada."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__claim_date_to
-msgid "Last day students may claim a grade of this session."
-msgstr "Último día en que el alumnado puede reclamar una nota de esta sesión."
+msgid "Last moment students may claim a grade of this session."
+msgstr "Último momento en que el alumnado puede reclamar una nota de esta sesión."
 
 #. module: ems
 #. odoo-javascript
@@ -59413,11 +59413,11 @@ msgstr "Indique el plazo de reclamaciones."
 #. odoo-python
 #: code:addons/ems/models/grades/grade_subject.py:0
 msgid ""
-"The claims period of %(session)s has already ended: it must end today or "
-"later to publish the grades."
+"The claims period of %(session)s has already ended: it must end later than now to "
+"publish the grades."
 msgstr ""
 "El plazo de reclamaciones de %(session)s ya ha terminado: para publicar las "
-"notas debe terminar hoy o más adelante."
+"notas debe terminar más tarde que ahora."
 
 #. module: ems
 #. odoo-python
@@ -63428,3 +63428,13 @@ msgstr "tareas pendientes: %(count)s, vencidas: %(overdue)s"
 #: code:addons/ems/models/contacts/google_workspace_integration.py:0
 msgid "The scheduled dates of a Google account are only changed by EMS itself: use \"Postpone deactivation\" on the student's form."
 msgstr "Las fechas programadas de una cuenta de Google solo las cambia EMS: usa «Aplazar la desactivación» en la ficha del alumno."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_from
+msgid "Moment from which students may claim. Without a time, the day starts at 00:00."
+msgstr "Momento a partir del cual el alumnado puede reclamar. Sin hora, el día empieza a las 00:00."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_to
+msgid "Last moment students may claim. Without a time, the day ends at 00:00, so the day itself is not included: write 23:59 to keep it open the whole day."
+msgstr "Último momento en que el alumnado puede reclamar. Sin hora, el día termina a las 00:00, así que el propio día no está incluido: escriba 23:59 para mantenerlo abierto todo el día."

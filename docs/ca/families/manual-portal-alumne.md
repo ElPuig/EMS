@@ -125,7 +125,7 @@ Sota la taula, el **Comentari del tutor** és el comentari general del tutor per
 
 ![La pàgina Qualificacions del portal](../../assets/families/qualificacions-portal.png)
 
-A sobre de cada taula hi ha el **termini de reclamacions** d'aquella avaluació.
+A sobre de cada taula hi ha el **termini de reclamacions** d'aquella avaluació, amb la data i l'hora en què es tanca.
 
 El botó **Descarrega el PDF (no oficial)** us dona totes les avaluacions en un PDF, cadascuna en una pàgina amb les seves reclamacions. No és un document oficial.
 

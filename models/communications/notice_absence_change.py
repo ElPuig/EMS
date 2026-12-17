@@ -8,6 +8,7 @@ from odoo.tools import format_date
 from odoo.addons.ems.models.shared.mail_thread import STAFF_MAIL_LAYOUT
 
 from ..attendance.absence_coverage import BREAK_CHANGES, CHANGE_SIDES, COMMUNICATED_NOTICE_STATES
+from ..attendance.guard_board_log import board_audited
 
 # The order the changes of one notice are told in: the start of the day, its breaks, its end.
 SIDE_ORDER = {'entry': 0, 'break': 1, 'leave': 2}
@@ -174,6 +175,7 @@ class EmsNoticeAbsenceChange(models.Model):
         return subjects[change_type], sentences[change_type]
 
     @api.model
+    @board_audited
     def board_send_absence_change(self, day, group_id, change_type, hour=0.0, hour_to=0.0):
         """Sends the notice of one timetable change the board offers, as a correction when that
         side was already told (issues #652, #659: the "Change proposal" dialog): choosing it is the

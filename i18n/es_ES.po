@@ -1141,6 +1141,7 @@ msgstr "Acrónimo"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__action
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_step__action
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_wizard__mode
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__action
 msgid "Action"
 msgstr "Acción"
 
@@ -14953,6 +14954,7 @@ msgstr "Previsualizar"
 #: code:addons/ems/models/erasmus/export.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__outcome
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__result_id
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__result
 msgid "Result"
 msgstr "Resultado"
 
@@ -22263,6 +22265,7 @@ msgstr "sesión(es) del horario personalizado de este alumno ya no están en el 
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__day
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__date
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__day
 msgid "Day"
 msgstr "Día"
 
@@ -63461,3 +63464,13 @@ msgstr ""
 "antes y las de más de 30 días se envían a la papelera. La cuenta de "
 "servicio debe ser miembro de la unidad compartida (Gestor de "
 "contenido)."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__arguments
+msgid "Arguments"
+msgstr "Argumentos"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_guard_board_log
+msgid "Guard duty board log"
+msgstr "Registro del tablero de guardias"

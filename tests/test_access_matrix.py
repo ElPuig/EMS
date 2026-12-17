@@ -118,6 +118,8 @@ ACCESS_MATRIX = {
     'ems.student_walkout.reject.wizard': {'teacher': 'rwcu', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.student_walkout.rejection_reason': {
         'teacher': 'r', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu', 'settings_admin': 'rwcu'},
+    # Read from a database dump or the shell (issue #1027): the system administrator only reads it, the board writes it with sudo().
+    'ems.guard_board_log': {'teacher': '', 'head_of_studies': '', 'secretary': ''},
     'ems.info_notice': {'teacher': '', 'secretary': '', 'head_of_studies': '', 'settings_admin': 'r'},
     'ems.criteria': {'teacher': 'r', 'secretary': 'r'},
     # Issue #683: the applications have record rules and a write() guard, tested in test_erasmus.py.

@@ -64,11 +64,18 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
 
     def test_the_erasmus_prefix_is_left_out_only_in_pending(self):
         """Every other Erasmus+ task is named "Erasmus+: <what>" for the daily summary and "My
-        activities": "Pendent" shows only "<What>", capitalised, and the task keeps its name."""
+        activities": "Pendent" shows only "<What>", capitalised, in its rows and in the lines of
+        "Activitat recent" (the task done, the notes of "Ajorna" and "Recupera"), and the task keeps its name."""
         task = self._task(self.call, self.erasmus_user, summary='Erasmus+: review the corrections of Anna')
         row = next(item for item in self._pending(self.erasmus_user)['todo'] + [self._pending(self.erasmus_user)['now']]
                    if item['activity_id'] == task.id)
         self.assertEqual(row['title'], 'Review the corrections of Anna')
+        # The notes "Ajorna" and "Recupera" leave show in "Activitat recent": the same name.
+        task.with_user(self.erasmus_user).action_ems_postpone(self._today() + timedelta(days=3), 'Waiting for Anna')
+        task.with_user(self.erasmus_user).action_ems_recover()
+        notes = [item['body'] for item in self._pending(self.erasmus_user)['recent'] if item['body'].startswith('Task ')]
+        self.assertTrue(notes[1].startswith('Task "Review the corrections of Anna" postponed until '), notes)
+        self.assertEqual(notes[0], 'Task "Review the corrections of Anna" brought back.')
         self.assertEqual(task.summary, 'Erasmus+: review the corrections of Anna')
         task.with_user(self.erasmus_user).action_feedback()
         self.assertIn('Done: Review the corrections of Anna',

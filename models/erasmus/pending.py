@@ -343,6 +343,13 @@ class MailActivity(models.Model):
                 activity.user_id != self.env.user for activity in self):
             raise AccessError(_("Only whoever has the task, or the Erasmus+ team, can postpone it."))
 
+    @api.model
+    def _ems_task_name(self, activity):
+        """The task as "Pendent" names it (no "Erasmus+:"), for the notes its buttons leave: they show
+        in "Activitat recent" next to the rows."""
+        return self.env['ems.erasmus.pending']._ems_task_title(
+            activity.summary or activity.activity_type_id.name, activity.res_name)
+
     def _ems_note(self, body):
         """A note in each task's record history, by the user, whoever can write on the record: one
         for the copies of a team's task (Pendent's row holds them all)."""
@@ -363,13 +370,12 @@ class MailActivity(models.Model):
         if not reason:
             raise UserError(_("Say why it is postponed."))
         self._ems_note(lambda activity: _("Task \"%(task)s\" postponed until %(date)s: %(reason)s",
-                                          task=activity.summary or activity.activity_type_id.name,
+                                          task=self._ems_task_name(activity),
                                           date=format_date(self.env, until), reason=reason))
         self.sudo().write({'date_deadline': until, 'ems_postponed_until': until, 'ems_postponed_reason': reason})
 
     def action_ems_recover(self):
         self._ems_check_postpone()
-        self._ems_note(lambda activity: _("Task \"%s\" brought back.",
-                                          activity.summary or activity.activity_type_id.name))
+        self._ems_note(lambda activity: _("Task \"%s\" brought back.", self._ems_task_name(activity)))
         self.sudo().write({'date_deadline': self.env['ems.datetime_utils'].get_local_today(),
                            'ems_postponed_until': False, 'ems_postponed_reason': False})

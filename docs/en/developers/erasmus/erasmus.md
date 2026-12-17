@@ -494,7 +494,8 @@ note in the history.
 
 **Task names.** EMS names its Erasmus+ tasks "Erasmus+: <what>" (a path's step, "Erasmus+: <record>:
 <step>") so they stand out in the daily summary and "My activities". "Pending" shows them without that
-prefix, in the rows and in "Recent activity"'s "Done: ..." lines (`_ems_task_title`, capitalised), since
+prefix, in the rows and in "Recent activity"'s lines ("Done: ...", and the notes "Ajorna" and "Recupera"
+leave, `mail.activity._ems_task_name`) (`_ems_task_title`, capitalised), since
 everything there is Erasmus+ and the row names the record; the stored name is not changed.
 
 **Postpone ("Ajorna")** is the native due-date change plus a note in the record's history with the

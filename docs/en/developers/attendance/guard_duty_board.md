@@ -1439,6 +1439,13 @@ said who had unchecked what). It is invisible to users: no screen, no setting. T
 reads it from a database dump or the shell (`base.group_system`, read only); the rows are written
 with `sudo()` by the decorator, never with a user's own rights.
 
+Why a model of its own and not what Odoo or OCA already offer: `ir.logging` keeps one text line per
+server log record, with no structured arguments to query; the OCA `auditlog` module (not installed
+here, and not among EMS's OCA repositories) records the create/write/unlink of a model's rows, and
+what is missing here is not what changed but what the board offered and what the user left unchecked,
+which only exists in the RPC's arguments. A `fields.Json` row written by the decorator is the
+smallest thing that keeps that.
+
 ```mermaid
 flowchart LR
     UI[Board action] --> M["board_assign / board_arrange / board_apply_plan / board_support /<br/>board_release / board_self_assign / board_self_release /<br/>board_mark_present / ems.notice.board_send_absence_change"]

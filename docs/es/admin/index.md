@@ -19,6 +19,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Tipos de certificado y circuitos de aprobación](certificate-types.md) — Qué certificados se pueden pedir, qué documentación exigen, quién puede adjuntarla y quién hace cada paso hasta que se expiden.
 - [Idioma del centro](centre-language.md) — El idioma en el que EMS escribe por su cuenta y que reciben los usuarios nuevos.
 - [Carpeta de las actas en Drive](minutes-drive.md) — Guardar una copia del PDF de cada acta en una carpeta de una unidad compartida.
+- [Carpeta de copias de seguridad en Drive](backup-drive.md) — Subir la copia de seguridad de cada despliegue a una carpeta de una unidad compartida.
 - [Compresión de los ficheros subidos](uploaded-files-compression.md) — Los PDF y las imágenes se hacen más ligeros automáticamente tras subirlos.
 - [Aspecto de los correos de EMS](email-appearance.md) — Cómo son los correos que envía EMS y dónde se cambian sus colores.
 - [Grupos de trabajo](workgroups.md) — Agrupaciones libres de empleados (equipos de proyecto, comisiones).

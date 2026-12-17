@@ -50,8 +50,8 @@ class EmsGradeSubject(models.Model):
     allowed_subject_ids = fields.Many2many(related="group_id.study_id.subject_ids", store=False)
     round = fields.Selection(string="Round", selection=grade_round_selection, default="1", required=True)
     state = fields.Selection(string="State", selection=grade_state_selection, default="open", required=True, tracking=True)
-    claim_date_from = fields.Date(string="Claims from", help="First day students may claim a grade of this session once it is published.")
-    claim_date_to = fields.Date(string="Claims until", help="Last day students may claim a grade of this session.")
+    claim_date_from = fields.Datetime(string="Claims from", help="Moment from which students may claim a grade of this session once it is published.")
+    claim_date_to = fields.Datetime(string="Claims until", help="Last moment students may claim a grade of this session.")
     allow_provisional = fields.Boolean(string="Orientative grades allowed", default=True, help="Teachers may mark a learning outcome's grade as orientative.")
     provisional_outcome_ids = fields.Many2many(string="Orientative outcomes", comodel_name="ems.outcome",
                                                relation="ems_grade_subject_provisional_outcome_rel",
@@ -704,7 +704,7 @@ class EmsGradeSubject(models.Model):
         not an ended one (going back from final does not: it would force the claims open again)."""
         order = STATE_ORDER
         labels = dict(self._fields["state"]._description_selection(self.env))
-        today = self.env["ems.datetime_utils"].get_local_today()
+        now = fields.Datetime.now()
         for session in self:
             if session.state == new_state:
                 continue
@@ -714,8 +714,8 @@ class EmsGradeSubject(models.Model):
             if new_state == "published" and not (session.claim_date_from and session.claim_date_to):
                 raise UserError(_("%(session)s has no claims period: set it before publishing the grades.",
                                   session=session.display_name))
-            if new_state == "published" and order.index(session.state) < order.index(new_state) and session.claim_date_to < today:
-                raise UserError(_("The claims period of %(session)s has already ended: it must end today or later to publish the grades.",
+            if new_state == "published" and order.index(session.state) < order.index(new_state) and session.claim_date_to < now:
+                raise UserError(_("The claims period of %(session)s has already ended: it must end later than now to publish the grades.",
                                   session=session.display_name))
         if new_state == "final":
             # Grade claims are answered while the grades are published (issue #879).

@@ -125,7 +125,7 @@ Bajo la tabla, el **Comentario del tutor** es el comentario general del tutor pa
 
 ![La página Calificaciones del portal](../../assets/families/qualificacions-portal.png)
 
-Encima de cada tabla está el **plazo de reclamaciones** de esa evaluación.
+Encima de cada tabla está el **plazo de reclamaciones** de esa evaluación, con la fecha y la hora en que se cierra.
 
 El botón **Descargar PDF (no oficial)** os da todas las evaluaciones en un PDF, cada una en una página con sus reclamaciones. No es un documento oficial.
 

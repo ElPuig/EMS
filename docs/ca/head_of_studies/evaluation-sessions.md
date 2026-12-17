@@ -156,7 +156,7 @@ Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per p
 
 Quan l'estat destí és **Publicada**:
 
-- Omple **Reclamacions des de** i **Reclamacions fins a**: els dies en què l'alumnat pot reclamar una nota. Totes dues són obligatòries i el termini no pot haver acabat. Si les sessions ja en tenen un de comú, surt omplert; el que hi posis substitueix el que tinguessin.
+- Omple **Reclamacions des de** i **Reclamacions fins a**: el moment en què s'obren les reclamacions i el moment en què es tanquen (data i hora, p. ex. diumenge a les 12:00). Totes dues són obligatòries i el termini no pot haver acabat. Si només escriviu un dia, l'hora és les 00:00; per tant, a «fins a» poseu-hi també l'hora (23:59 manté aquell dia obert fins al final). Si les sessions ja en tenen un de comú, surt omplert; el que hi posis substitueix el que tinguessin.
 - Si alguna **no té cap resultat d'aprenentatge amb nota**, un avís les llista (potser s'ha oblidat un mòdul sencer). Les pots publicar igualment.
 - Marca **Anuncia la publicació** per enviar un correu a cada alumne, i a la família dels menors d'edat, per avisar que les notes ja són al portal. Reben un correu per avaluació, amb el termini de reclamacions i un botó per anar al portal; el correu mai no porta les notes.
 

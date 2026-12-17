@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from lxml import html
 
+from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
 from .test_grade_claim import build_claim_fixture
@@ -43,7 +46,7 @@ class TestGradeClaimTour(HttpCase):
         claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_matches'), '')
         second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
-            'claim_date_from': self.today, 'claim_date_to': self.today})
+            'claim_date_from': fields.Datetime.now() - timedelta(hours=1), 'claim_date_to': fields.Datetime.now() + timedelta(hours=1)})
         second.fill_students()
         second.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome2).write(
             {'score': 6, 'is_scored': True})

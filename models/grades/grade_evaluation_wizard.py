@@ -313,8 +313,11 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     # Issue #917: the board needs every analysis unless forced; finalising always does.
     analysis_warning = fields.Text(string="Missing analyses", compute="_compute_analysis_warning")
     # Asked when publishing (issue #916): the claims open then, so that is when the dates are known.
-    claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False)
-    claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
+    claim_date_from = fields.Datetime(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False,
+                                      help="Moment from which students may claim. Without a time, the day starts at 00:00.")
+    claim_date_to = fields.Datetime(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False,
+                                    help="Last moment students may claim. Without a time, the day ends at 00:00, so the day itself "
+                                         "is not included: write 23:59 to keep it open the whole day.")
 
     # When and where each group's board is held (issues #958, #976), while it has not started.
     meeting_ids = fields.One2many(string="Boards", comodel_name="ems.grade_evaluation_state_wizard.meeting", inverse_name="wizard_id",

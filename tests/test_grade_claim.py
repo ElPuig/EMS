@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
@@ -43,7 +44,7 @@ def build_claim_fixture(cls):
     cls.env['ems.enrollment'].create({'student_id': cls.student.id, 'group_id': cls.group.id, 'subject_id': cls.subject.id})
     cls.grade_subject = cls.env['ems.grade_subject'].create({
         'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': '1', 'teacher_id': cls.teacher.id,
-        'claim_date_from': cls.today - timedelta(days=1), 'claim_date_to': cls.today + timedelta(days=3)})
+        'claim_date_from': fields.Datetime.now() - timedelta(days=1), 'claim_date_to': fields.Datetime.now() + timedelta(days=3)})
     cls.grade_subject.fill_students()
     cls.line1 = cls.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == cls.outcome1)
     cls.line2 = cls.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == cls.outcome2)
@@ -71,8 +72,20 @@ class TestGradeClaim(TransactionCase):
         items = self.Claim._ems_claimable_items(self.student, self.student)
         # RA1 graded; RA2 not graded, and no final grade until every outcome is evaluated.
         self.assertEqual([(kind, line) for __, kind, line, __ in items], [('outcome', self.line1)])
-        self.grade_subject.claim_date_to = self.today - timedelta(days=1)
+        self.grade_subject.claim_date_to = fields.Datetime.now() - timedelta(days=1)
         self.assertEqual(self.Claim._ems_claimable_items(self.student, self.student), [])
+
+    def test_the_claims_period_ends_at_its_time(self):
+        """Issue #1031: the period is a moment, not a day: the hour it ends (or starts) counts."""
+        self._publish()
+        now = fields.Datetime.now()
+        claimable = lambda: bool(self.Claim._ems_claimable_items(self.student, self.student))
+        self.grade_subject.claim_date_to = now + timedelta(minutes=5)
+        self.assertTrue(claimable())
+        self.grade_subject.claim_date_to = now - timedelta(minutes=5)
+        self.assertFalse(claimable())
+        self.grade_subject.write({'claim_date_from': now + timedelta(minutes=5), 'claim_date_to': now + timedelta(days=1)})
+        self.assertFalse(claimable())
 
     def test_final_grade_claimable_once_every_outcome_is_evaluated(self):
         self.line2.write({'score': 6, 'is_scored': True})
@@ -121,7 +134,7 @@ class TestGradeClaim(TransactionCase):
         self.grade_subject.state = 'final'
         second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
-            'claim_date_from': self.today - timedelta(days=1), 'claim_date_to': self.today + timedelta(days=3)})
+            'claim_date_from': fields.Datetime.now() - timedelta(days=1), 'claim_date_to': fields.Datetime.now() + timedelta(days=3)})
         second.fill_students()
         second.state = 'published'
         self.assertEqual(self.Claim._ems_claimable_items(self.student, self.student), [])
@@ -151,7 +164,7 @@ class TestGradeClaim(TransactionCase):
         claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_matches'), '')
         second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
-            'claim_date_from': self.today, 'claim_date_to': self.today})
+            'claim_date_from': fields.Datetime.now() - timedelta(hours=1), 'claim_date_to': fields.Datetime.now() + timedelta(hours=1)})
         second.fill_students()
         # RA1 comes over with its 4 (graded in the 1st evaluation); RA2 is graded now.
         second.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome2).write(
@@ -196,9 +209,11 @@ class TestGradeClaim(TransactionCase):
         claim = self._file()
         self.assertEqual(claim.escalation_deadline, self.grade_subject.claim_date_to)
         claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_matches'), '')
-        self.grade_subject.claim_date_to = self.today
+        self.grade_subject.claim_date_to = fields.Datetime.now()
         claim.invalidate_recordset(['escalation_deadline'])
-        expected = self.env['resource.calendar.leaves']._ems_nth_school_day(self.today, 2)
+        # The last second of the second school day after the denial, in the centre's timezone.
+        expected = self.env['ems.datetime_utils'].end_of_local_day(
+            self.env['resource.calendar.leaves']._ems_nth_school_day(self.today, 2))
         self.assertEqual(claim.escalation_deadline, expected)
 
     def test_other_denial_reason_needs_details(self):

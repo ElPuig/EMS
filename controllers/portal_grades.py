@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import _, http
+from odoo import _, fields, http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import content_disposition, request
 from odoo.addons.portal.controllers.portal import CustomerPortal
@@ -29,7 +29,7 @@ class EmsPortalGradesController(CustomerPortal):
             'claimable': Claim._ems_claimable_items(student, partner) if student else [],
             'can_claim': bool(student) and partner._ems_can_file_requests_for(student),
             'claims': student._ems_portal_grade_claims() if student else Claim.browse(),
-            'today': request.env['ems.datetime_utils'].get_local_today(),
+            'now': fields.Datetime.now(),
             'claim_done': 'claimed' if kwargs.get('claimed') else ('escalated' if kwargs.get('escalated') else False),
             'claim_error': kwargs.get('error'),
         })

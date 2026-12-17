@@ -45,6 +45,9 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     step_action = fields.Char(string="Step action", compute='_compute_steps',
                               help="The method of the current step's button, for whoever can take it.", groups=PATH_READERS)
     steps_html = fields.Html(string="Steps", compute='_compute_steps', sanitize=False, groups=PATH_READERS)
+    steps_rail_html = fields.Html(string="Path", compute='_compute_steps', sanitize=False, groups=PATH_READERS,
+                                  help="The blocks of the path in a row (issue #1002): the past ones ticked, the "
+                                       "current one highlighted.")
 
     @api.depends_context('uid', 'lang')
     def _compute_steps(self):
@@ -58,6 +61,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                 'step_deadline': current and current['deadline'],
                 'step_action': can_act and current and current['state'] != 'blocked' and current['action'],
                 'steps_html': record._ems_render_steps(steps),
+                'steps_rail_html': record._ems_render_rail(steps, current),
             })
 
     # --- to implement -------------------------------------------------------------------------
@@ -178,6 +182,27 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             "<i class='fa fa-clock-o text-warning'></i> {blocked}</p>").format(
             late=_("Red: late, and it is up to you."), blocked=_("Orange: waiting for somebody else."))
         return Markup("<div class='o_ems_steps'>{}{}</div>").format(Markup('').join(blocks), legend)
+
+    def _ems_render_rail(self, steps, current):
+        """Issue #1002: the blocks in a row, as the V13 prototype's mobility (Destinació, Estada...):
+        the ones before the current step's ticked, its own highlighted (aria-current), the later ones
+        numbered. With no current step every block is ticked. Each block carries data-block and
+        data-state ('past', 'now' or 'next'), for the tours."""
+        blocks = self._ems_step_blocks()
+        if not blocks:
+            return False
+        keys = [key for key, _label in blocks]
+        index = keys.index(current['block']) if current and current['block'] in keys else len(keys)
+        items = []
+        for position, (key, label) in enumerate(blocks):
+            state = 'past' if position < index else 'now' if position == index else 'next'
+            mark = Markup("<i class='fa fa-check'></i>") if state == 'past' else position + 1
+            items.append(Markup(
+                "<li class='o_ems_rail_{state}' data-block='{key}' data-state='{state}'{current}>"
+                "<span class='o_ems_rail_mark'>{mark}</span><span class='o_ems_rail_label'>{label}</span></li>").format(
+                state=state, key=key, current=Markup(" aria-current='step'") if state == 'now' else '', mark=mark,
+                label=label))
+        return Markup("<ol class='o_ems_rail'>{}</ol>").format(Markup('').join(items))
 
     def _ems_sync_step_tasks(self, activity_type, users):
         """One task per user of `users` for the current step while it is the team's to take (now or

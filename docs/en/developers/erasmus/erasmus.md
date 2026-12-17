@@ -1502,12 +1502,53 @@ wizard, never on its own.
 - **Actions per state.** Every Erasmus+ form offers, in each state, only the actions that do something there, so the Actions dropdown shows a lone one as a plain button (`static/src/js/backend/actions_dropdown.js`). On the team's mobility the conditions read `phase`: closing only on `return`, cancelling until the stay ends, the record export from `preparing` on, the final payment on `return`/`done`, the pending-documents notice on `preparing`/`return`. The teacher's application offers only *Fill in the form* while `staff_editable` (its dialog has *Save and submit*, the highlighted button); *Submit* alone only sends requested corrections.
 - **Renouncing** (teacher or portal) is allowed until the stay starts: `_ems_can_renounce()` (`state` open and `phase` in `choosing`/`preparing`), checked again in `action_renounce` and `action_staff_renounce`.
 - **Application status bar.** `ems_statusbar_path` with `status_path` from `STATUS_PATHS` (`models/erasmus/application.py`): the way an application of that state went and what is still ahead, e.g. `draft,submitted,excluded`; the teacher's view of a call shows its `phase`.
-- **Current step.** `step_note` (non-stored) on the mobility, shown on top of the team's form: the destination choice (choice not open, turn and its deadline, turn missed, choosing among what is left), the proposal waiting for the Direction or the team, then what the record lacks (commitment letter, documents by who handles them, documents to review, the EU Survey). The teacher's mobility shows `staff_next_step`, the same "what to do now" box as their application (`ems.erasmus.application._ems_staff_next()`, built on `_ems_portal_progress()`).
-- **Warnings that block nothing.** `grant_missing` on a mobility with a destination and no grant; on a group mobility `grant_missing` (names), `pocket_negative` (share of the collective invoices above the grant) and `start_warning` (no host entity, start date still ahead) before *The stay starts*; *Request the pocket money* asks for confirmation that the collective invoices are in when the centre pays them. On a project, a missing grant replaces the "committed above the grant" warning, and missing support rates for the call year are one line instead of one per participant.
+- **Current step.** The team's mobility shows its path (see "The mobility's path" below). The teacher's mobility shows `staff_next_step`, the same "what to do now" box as their application (`ems.erasmus.application._ems_staff_next()`, built on `_ems_portal_progress()`).
+- **Warnings that block nothing.** On a group mobility `grant_missing` (names), `pocket_negative` (share of the collective invoices above the grant) and `start_warning` (no host entity, start date still ahead) before *The stay starts*; *Request the pocket money* asks for confirmation that the collective invoices are in when the centre pays them. On a project, a missing grant replaces the "committed above the grant" warning, and missing support rates for the call year are one line instead of one per participant.
 - The application's `exclusion_reason` is shown on top of the form and as a list column.
 - The resolution's lines show `exclusion_reason` on excluded lines to the Erasmus team (issue #792, 4.4); the
   published list and its PDF never show it, as the call's rules ask (no names; each applicant reads their own
   reason in the result email and on the portal).
+
+### The mobility's path (issue #1002)
+
+The team's form of an individual mobility (`view_erasmus_mobility_form`, `models/erasmus/mobility_path.py`) has the V13 prototype's shape, the same for every mobility: a blue banner (`path_eyebrow`: the level's acronym, "Minor", or "Staff"; the participant; `path_subtitle`: place and dates, or "Destination pending"), the path's six blocks in a row (`steps_rail_html`), the "Ara toca" card with the current step, who has it and its one button, the step's work open under it (only the fields that step needs), and folded below it the record (the former tabs), the summary and every step (`steps_html`). The Actions dropdown keeps every action ("More actions").
+
+It uses `ems.erasmus.steps.mixin` as the call does (#1000): `_ems_mobility_steps()` lists the steps, the mixin resolves which is current (the first pending one), its state (`now`, `late`, or `blocked` when `by` names somebody else) and renders the blocks. The rail (`_ems_render_rail`) is the mixin's too: the blocks before the current step's ticked, its own highlighted, the later ones numbered.
+
+```mermaid
+flowchart LR
+    D[Destination<br/>turn or own proposal<br/>staff: proposal, Direction] --> S[Stay<br/>host entity, dates, project<br/>grant]
+    S --> R[Record<br/>review, team uploads,<br/>signatures, participant,<br/>commitment, checklist]
+    R --> P[Departure<br/>advance, its transfer,<br/>start of the stay]
+    P --> F[Follow-up<br/>the stay, weekly<br/>self-assessments]
+    F --> T[Return<br/>documents, EU Survey,<br/>satisfaction, refund,<br/>final payment, close]
+```
+
+| Step | Done when | Who | Button |
+|---|---|---|---|
+| `turn` | a destination is set | the participant (their turn, or choosing what is left); the team when the turn was missed | *Recover the turn* (dialog with the reason) |
+| `proposal` (students) | the own destination is validated | team | *Validate the proposal* (rejecting, with its reason, in the card) |
+| `propose`, `direction` (staff) | the Direction validated the activity | participant, then the Direction (`can_validate`) | *Validate the proposal*, for whoever can |
+| `host` | host entity, dates and project set | team | *Confirm the host entity* |
+| `grant` | grant amount set | team | *Confirm the amounts* |
+| `<stage>_review` | no document handed in waits for review | team | *Review the documents* (one after the other) |
+| `<stage>_team`, `<stage>_signatures`, `<stage>_hand_in` | the team uploaded, every signature ticked, the participant handed in | team; the signers named by `signatures_missing`; the participant | none |
+| `commitment`, `checklist` | letter signed (family too, for a minor); required checklist ticked | participant / family; team | none |
+| `prefinancing`, `transfer` | advance requested; transferred | team; the Secretary | *Request the advance* |
+| `leave`, `stay` | the stay started; the stay ended | the dates | none |
+| `eu_survey`, `satisfaction` | EU Survey validated; satisfaction answered or closed | participant, then team; participant | *Validate the EU Survey* |
+| `refund` | `refund_pending` is 0 | team records what arrives | *Record a refund* |
+| `final_payment`, `close` | final payment requested or nothing left; closed | team | *Request the final payment*, *Close the mobility* |
+
+`<stage>` is `preparation` (block Record) or `return`. A document step only appears while it has something; a cancelled mobility keeps only what it did, and its refund.
+
+- **Refunds.** `refund_pending` = what was transferred minus what the participant receives (all of it, for a cancelled mobility) minus `recovered_amount`. *Record a refund* adds to `recovered_amount` (never above what is owed) and leaves a note with what is still owed; closing is refused while something is owed.
+- **Recovering a turn.** Clears `turn_missed`: the participant goes back to the queue in their rank order (`_ems_advance_choice`) and gets the turn now only if nobody else holds one, so two turns never run at once. The reason stays in the history.
+- **Review in series** (`ems.erasmus.mobility.review.wizard`): the documents handed in of the stage on the path, not waiting for a signature, in order; *Valid, next*, *Ask for a correction* (the comment is required, the participant reads it) and *Skip*. A new file from the participant puts the document back to review and only the newest counts (`_ems_add_files`).
+- **Tasks.** `_cron_mobility_path` (hourly) gives the Erasmus team a task of type `mail_activity_erasmus_mobility_step` for each open mobility whose current step is theirs, done once it is not (`_ems_sync_step_tasks`). The Direction's validation and the staff member's documents keep their own tasks. "Pendent" lists in *En espera* the mobilities whose current step waits for somebody else (`_ems_waiting_steps`).
+- **Cost.** One read of the documents, signatures, payments and surveys of the mobilities shown, whatever their number (`_ems_steps_by_record` prefetches them); then Python per mobility. Tested: two mobilities cost at most a few queries more than one.
+- **Short host entity form** (`view_partner_erasmus_host_form`): name, OID, address, email, phone, website, contact people and notes, from Host entities and from the mobility's host field. The contact form keeps everything else.
+- **Why not native.** Odoo has no per-record path of steps with who has each one (see the mixin's docstring); the status bar shows one selection value. The banner, rail and card are the form's own HTML with the SCSS in `erasmus_path.scss`; the colours are shared with "Pendent" in `erasmus_colors.scss`.
 
 ### Destination choice (students, art. 15)
 

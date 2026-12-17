@@ -451,9 +451,9 @@
                            decoration-warning="econ_state in ('committed', 'partial')"
                            decoration-success="econ_state == 'paid'"/>
                 </div>
-                <field name="prefinancing_percent" position="after">
+                <xpath expr="//page[@name='grant']//field[@name='prefinancing_percent']" position="after">
                     <field name="recovered_amount" invisible="state != 'cancelled' and not recovered_amount"/>
-                </field>
+                </xpath>
                 <field name="provision_ids" position="after">
                     <details class="mt-3 o_ems_erasmus_support_type">
                         <summary class="text-muted">Organisational support (for the centre)</summary>

@@ -15,29 +15,26 @@ class TestErasmusMobilityWarnings(ErasmusMobilityCase):
     """Issue #787 - the mobility says which step it is at and who has it, and what is missing."""
 
     def test_the_step_and_who_has_it(self):
-        """5.3, 8.1: the destination choice, then what the record still needs."""
+        """5.3, 8.1 (issue #1002, the path instead of a sentence): the destination choice, then
+        what the record still needs."""
         first, _second = self._accepted()
         mobility = first.with_context(lang='en_US')
         first.call_id.choice_open = False
-        self.assertEqual(mobility.step_note, "Waiting for the destination choice to open.")
+        self.assertEqual((mobility.step_key, mobility.step_state), ('turn', 'blocked'))
+        self.assertIn("The destination choice is not open yet", mobility.step_text)
         first.sudo().turn_deadline = '2030-01-10 17:00:00'
-        self.assertIn("Their turn to choose the destination, until 10/01/2030", mobility.step_note)
+        mobility.invalidate_recordset()
+        self.assertIn("It is their turn to choose the destination", mobility.step_text)
         first.sudo().write({'turn_deadline': False, 'turn_missed': True})
-        self.assertIn("Missed their turn", mobility.step_note)
+        mobility.invalidate_recordset()
+        self.assertEqual((mobility.step_label, mobility.step_action),
+                         ("Recover the turn", 'action_open_recover_turn_wizard'))
         first.sudo().write({'state': 'preparing', 'turn_missed': False})
-        if first.document_ids.filtered(lambda line: line.todo_state in ('missing', 'needs_change')):
-            self.assertIn("Pending:", mobility.step_note)
+        mobility.invalidate_recordset()
+        self.assertEqual(mobility.steps_rail_html.count("data-state='past'"), 1, "Past the destination.")
         first.sudo().state = 'cancelled'
-        self.assertFalse(mobility.step_note)
-
-    def test_grant_missing_once_there_is_a_destination(self):
-        """5.12: nothing calculates the grant, so its absence is said once there is a destination."""
-        first, _second = self._accepted()
-        self.assertFalse(first.grant_missing, "No destination yet.")
-        first.sudo().write({'country_id': self.env.ref('base.ie').id, 'grant_amount': 0})
-        self.assertTrue(first.grant_missing)
-        first.sudo().grant_amount = 1200
-        self.assertFalse(first.grant_missing)
+        mobility.invalidate_recordset()
+        self.assertFalse(mobility.step_key)
 
 
 @tagged('post_install', '-at_install')

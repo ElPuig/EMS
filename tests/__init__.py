@@ -441,3 +441,4 @@ from . import test_grade_evaluation_access
 from . import test_erasmus_quick_fixes
 from . import test_erasmus_menu
 from . import test_erasmus_pending
+from . import test_erasmus_mobility_path

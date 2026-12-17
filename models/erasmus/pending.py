@@ -210,19 +210,23 @@ class EmsErasmusPending(models.AbstractModel):
 
     @api.model
     def _ems_waiting_steps(self):
-        """The calls whose path waits for somebody else (#1000): the closing date, the panel, the
-        selected people's answers."""
+        """The calls (#1000) and mobilities (#1002) whose path waits for somebody else: the closing
+        date, the panel, the selected people's answers; a signature, the Direction, the family."""
         items = []
         utils = self.env['ems.datetime_utils']
-        calls = self.env['ems.erasmus.call'].search([('state', 'in', ('published', 'closed'))])
-        for call, (_steps, current) in calls._ems_current_steps().items():
+        # Imported here: this module loads before the mobility's (models/erasmus/__init__.py).
+        from .mobility import OPEN_STATES
+        current_steps = {
+            **self.env['ems.erasmus.call'].search([('state', 'in', ('published', 'closed'))])._ems_current_steps(),
+            **self.env['ems.erasmus.mobility'].search([('state', 'in', OPEN_STATES)])._ems_current_steps()}
+        for record, (_steps, current) in current_steps.items():
             if not current or current['state'] != 'blocked':
                 continue
             deadline = current.get('deadline')
             items.append({
-                'key': f"step-{call.id}-{current['key']}", 'activity_id': False,
-                'title': current['label'], 'subtitle': call.display_name,
-                'res_model': call._name, 'res_id': call.id,
+                'key': f"step-{record._name}-{record.id}-{current['key']}", 'activity_id': False,
+                'title': current['label'], 'subtitle': record.display_name,
+                'res_model': record._name, 'res_id': record.id,
                 'date': deadline and str(utils.utc_datetime_to_local(UTC.localize(deadline)).date()) or False,
                 'late': False, 'waiting_for': current['by'], 'postponed_until': False, 'postpone_reason': False,
             })

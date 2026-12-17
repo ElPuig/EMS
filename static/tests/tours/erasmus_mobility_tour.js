@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord, pathBlock } from "@ems/../tests/tours/erasmus_path_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #687 - Erasmus+ mobility preparation. Every tour runs against records seeded by
@@ -68,6 +69,7 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_team", {
             content: "Open the mobility",
             run: "click",
         },
+        openRecord(),
         {
             trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row button[name='action_mark_valid']",
             content: "Mark the uploaded document as valid",
@@ -127,15 +129,13 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_director", {
             content: "Open the staff mobility",
             run: "click",
         },
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook a[name='proposal']",
             content: "The proposal is shown",
         },
         ...clickAction("action_validate_proposal", "Validate the proposal"),
-        {
-            trigger: ".o_form_view .o_statusbar_status button[data-value='preparing'].o_arrow_button_current",
-            content: "The mobility is in preparation",
-        },
+        pathBlock("destination", "past", "The destination is done: the mobility is in preparation"),
     ],
 });
 

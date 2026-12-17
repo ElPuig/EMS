@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { pathBlock } from "@ems/../tests/tours/erasmus_path_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #786 - the actions at the right moment, asking for their data. Records seeded by
@@ -57,9 +58,6 @@ registry.category("web_tour.tours").add("ems_erasmus_actions_destination", {
             content: "Set it",
             run: "click",
         },
-        {
-            trigger: ".o_form_view .o_statusbar_status button[data-value='preparing'].o_arrow_button_current",
-            content: "The mobility is in preparation",
-        },
+        pathBlock("destination", "past", "The destination is done: the mobility is in preparation"),
     ],
 });

@@ -1,0 +1,197 @@
+// Issue #1002: an individual (and group) mobility's form with the V13 prototype's look ("Bruna
+// Vidal", "Jan Costa Martí", "Lió · SMX2"): a blue banner, the path's blocks in a row, the "Ara
+// toca" card in the programme's blue with its one yellow button and the step's work open under it,
+// and the rest folded. The colours are in erasmus_colors.scss.
+.o_ems_erasmus_path {
+    .o_form_sheet_bg {
+        background: $ems-ep-background;
+    }
+
+    .o_form_sheet {
+        max-width: 960px;
+        margin: 0 auto;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .o_ems_path_banner {
+        position: relative;
+        overflow: hidden;
+        background: $ems-ep-blue url("/ems/static/src/img/erasmus/banner_art.svg") no-repeat right bottom / auto 100%;
+        color: #fff;
+        border-radius: 20px;
+        padding: 28px 30px;
+        margin-bottom: 16px;
+
+        h1, h1 .o_field_widget, h1 span {
+            color: #fff;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+    }
+
+    .o_ems_path_eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .o_ems_path_subtitle {
+        font-size: 1.05rem;
+    }
+
+    .o_ems_rail {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        list-style: none;
+        margin: 0 0 16px;
+        padding: 14px 24px;
+        background: #fff;
+        border: 1px solid $ems-ep-line;
+        border-radius: 16px;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: $ems-ep-muted;
+            font-weight: 600;
+        }
+
+        .o_ems_rail_mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eef2fa;
+            font-size: 0.85rem;
+        }
+
+        .o_ems_rail_past .o_ems_rail_mark {
+            background: #e3f5ec;
+            color: #1e7a4c;
+        }
+
+        .o_ems_rail_now {
+            color: $ems-ep-blue;
+
+            .o_ems_rail_mark {
+                background: $ems-ep-blue;
+                color: #fff;
+            }
+        }
+    }
+
+    .o_ems_path_card {
+        background: #fff;
+        border: 1px solid $ems-ep-line;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 16px;
+    }
+
+    .o_ems_path_now {
+        background: $ems-ep-blue;
+        color: #fff;
+        padding: 24px;
+
+        .o_ems_path_now_eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .o_ems_path_now_title, .o_ems_path_now_title span {
+            display: block;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .o_ems_path_now_text, .o_ems_path_now_text .o_field_widget {
+            color: #fff;
+        }
+
+        .o_ems_path_late {
+            color: #ffd6d6;
+        }
+
+        .o_ems_path_waiting {
+            color: $ems-ep-yellow;
+        }
+
+        .o_ems_path_now_buttons {
+            margin-top: 16px;
+        }
+
+        .o_ems_path_primary {
+            background: $ems-ep-yellow;
+            border-color: $ems-ep-yellow;
+            color: $ems-ep-ink;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 10px 20px;
+
+            &:hover {
+                background: darken($ems-ep-yellow, 6%);
+                color: $ems-ep-ink;
+            }
+        }
+    }
+
+    .o_ems_path_work {
+        padding: 16px 24px;
+
+        .o_ems_path_documents {
+            margin-bottom: 8px;
+        }
+    }
+
+    .o_ems_path_fold {
+        background: #fff;
+        border: 1px solid $ems-ep-line;
+        border-radius: 16px;
+        padding: 14px 24px;
+        margin-bottom: 12px;
+
+        > summary {
+            color: $ems-ep-blue;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    }
+
+    .o_ems_path_work .o_ems_path_fold {
+        border: 0;
+        padding: 8px 0 0;
+        margin: 0;
+    }
+
+    @media (max-width: 767.98px) {
+        .o_ems_path_banner {
+            padding: 20px;
+            background-size: auto 45%;
+        }
+
+        .o_ems_rail {
+            padding: 10px;
+            gap: 2px;
+
+            .o_ems_rail_label {
+                display: none;
+            }
+
+            .o_ems_rail_now .o_ems_rail_label {
+                display: inline;
+            }
+        }
+    }
+}

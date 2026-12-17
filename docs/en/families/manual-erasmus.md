@@ -14,7 +14,7 @@ Apply for an Erasmus+ internship abroad and follow your application from the stu
 
 ## 1. Open the Erasmus+ page
 
-In the portal, click the **Erasmus+** card, or **Erasmus+** in the top menu. Both only appear when there is a call you can apply to, or when you have already applied.
+In the portal, click the **Erasmus+** card, or **Erasmus+** in the top menu (inside **Participation** when **Student walkouts** is there too). Both only appear when there is a call you can apply to, or when you have already applied.
 
 Your applications come first, under **My applications**; then the calls you can apply to now, under **Open calls**. The calls not open yet or already closed are folded under **Other calls**. Each call shows its dates and a link to **Read the call**. Read it before applying: it explains the requirements, the documents and how the places are awarded.
 

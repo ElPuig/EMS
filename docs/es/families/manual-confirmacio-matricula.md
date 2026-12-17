@@ -34,7 +34,7 @@ Para iniciar el trámite, haced clic en el enlace **mi matrícula** del correo, 
 
 ## Paso 1 — Acceso al portal y al apartado Matrícula
 
-Una vez que habéis iniciado sesión, llegaréis a la página de inicio del portal (*Mi cuenta*). Desde el menú superior o desde las tarjetas centrales, haced clic en **Matrícula y autorizaciones**.
+Una vez que habéis iniciado sesión, llegaréis a la página de inicio del portal (*Mi cuenta*). Abrid el menú **Trámites** y haced clic en **Matrícula y autorizaciones** (1), o bien haced clic en la tarjeta del mismo nombre.
 
 ![Página de inicio del portal con el acceso al apartado Matrícula](../../assets/families/Matricula-confirmacio-00.png)
 
@@ -119,7 +119,7 @@ En la parte inferior de la sección de detalles debéis indicar cómo queréis p
 
 ## Paso 6 — Registrar la cuenta bancaria (IBAN)
 
-Para dar de alta la cuenta bancaria, id al apartado **Documentación** del menú superior. En la sección **Cuenta bancaria (IBAN)** rellenad el formulario **Actualizar cuenta bancaria**:
+Para dar de alta la cuenta bancaria, id al apartado **Documentación** del menú **Trámites**. En la sección **Cuenta bancaria (IBAN)** rellenad el formulario **Actualizar cuenta bancaria**:
 
 * **IBAN** de la cuenta.
 * **Titular de la cuenta** (nombre completo).

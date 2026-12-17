@@ -97,8 +97,8 @@ class TestDocsScreenshotsFamilies(DocsScreenshotMixin, HttpCase):
         self._capture(
             url, '#wrapwrap', 'documentacio-01-seleccio-alumne.png', login=login,
             wait_for='#documentation_content',
-            click='.ems-custom-navbar .dropdown-toggle',
-            wait_after='.ems-custom-navbar .dropdown-menu.show',
+            click='.ems-portal-student-selector .dropdown-toggle',
+            wait_after='.ems-portal-student-selector .dropdown-menu.show',
             max_height=260,
         )
         self._capture(
@@ -273,6 +273,25 @@ class TestDocsScreenshotsFamilies(DocsScreenshotMixin, HttpCase):
             wait_for='.o_portal_wrap, .o_portal', max_height=680,
         )
 
+    def test_capture_portal_menu(self):
+        """manual-portal-alumne: the header menu (issue #1037) of a family with two children, on a
+        computer with the Paperwork group open, and on a phone with the ☰ menu open."""
+        login = 'doc_shot_family'
+        self.family.selected_student_id = self.student
+        self._capture(
+            '/my', '#wrapwrap', 'manual-portal-alumne-03-menu.png', login=login,
+            wait_for='.o_portal_my_home', max_height=300, beyond_viewport=False,
+            click="[data-ems-menu='paperwork']", wait_after='.ems-custom-navbar .dropdown-menu.show',
+            marks=[("[data-ems-menu='paperwork']", '1', 'text-right'),
+                   ('.ems-portal-student-selector > .nav-link', '2', 'left'),
+                   ('#top_menu li.o_no_autohide_item > a', '3', 'right')],
+        )
+        self._capture(
+            '/my', '#wrapwrap', 'manual-portal-alumne-04-mobil.png', login=login,
+            wait_for='.o_portal_my_home', max_height=640, beyond_viewport=False, viewport_width=390,
+            click='.ems-portal-menu-mobile > a', wait_after='.ems-portal-menu-mobile .dropdown-menu.show',
+        )
+
     def _enrollment_fixture(self, student, study, course, terms, fee, extras, subjects):
         order = self.env['sale.order'].create({
             'partner_id': student.id, 'ems_course_id': course.id, 'ems_study_id': study.id})
@@ -291,8 +310,9 @@ class TestDocsScreenshotsFamilies(DocsScreenshotMixin, HttpCase):
         # Step 1: the portal home, and the Enrollment page with no proposal yet.
         self._capture(
             '/my', '#wrapwrap', 'Matricula-confirmacio-00.png', login=family_login,
-            wait_for='.o_portal_my_home', max_height=460,
-            marks=[(".ems-custom-navbar a[href='/my/gestion-matriculas']", '1', 'text-right')],
+            wait_for='.o_portal_my_home', max_height=460, beyond_viewport=False,
+            click="[data-ems-menu='paperwork']", wait_after='.ems-custom-navbar .dropdown-menu.show',
+            marks=[(".ems-custom-navbar .dropdown-menu.show a[href='/my/gestion-matriculas']", '1', 'right')],
         )
         self._capture(url, '#enrollment_content, #wrapwrap main', 'Matricula-confirmacio-01.png',
                       login=family_login, wait_for='#wrapwrap main', max_height=300)

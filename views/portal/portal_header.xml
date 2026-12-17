@@ -1,113 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- The portal header's menu (issue #1037, docs/en/developers/contacts/portal_menu.md): the daily
+         entries in the open and the rest grouped by topic, with only what applies to the user and
+         to the selected child (res.partner._ems_portal_menu). Below 992 px it folds into a ☰
+         dropdown; the child selector and the user menu stay at the right at every width. -->
     <template id="ems_portal_custom_header_menu" inherit_id="portal.frontend_layout">
+        <xpath expr="//t[@t-cache='res_company']/nav" position="before">
+            <!-- Built once, for the desktop menu and the mobile one. -->
+            <t t-set="_ems_menu" t-value="[] if request.env.user._is_public() else request.env.user.partner_id._ems_portal_menu(request.httprequest.path)"/>
+        </xpath>
         <xpath expr="//t[@t-cache='res_company']" position="attributes">
-            <!-- The menu depends on who the user may see and act for (_ems_portal_all_students,
-                 _ems_portal_is_view_only), which changes without any write when a child turns 18. -->
-            <attribute name="t-cache">res_company, request.env.user.id, request.env.user.partner_id.selected_student_id.id, request.httprequest.path, tuple(request.env.user.partner_id._ems_portal_all_students().ids), request.env.user.partner_id._ems_portal_is_view_only(), request.env.user.partner_id._ems_convalidation_portal_visible(), request.env.user.partner_id._ems_certificate_portal_visible(), request.env.user.partner_id._ems_erasmus_portal_visible(), request.env.user.partner_id._ems_walkout_portal_visible()</attribute>
+            <!-- What the menu shows changes without any write (a child turning 18, a call being
+                 published), so the key holds every input: the selector's children, the selected
+                 one, the visible entries and the path (the active entry). -->
+            <attribute name="t-cache">res_company, request.env.user.id, request.env.user.partner_id.selected_student_id.id, request.httprequest.path, tuple(request.env.user.partner_id._ems_portal_all_students().ids), request.env.user.partner_id._ems_portal_menu_keys()</attribute>
         </xpath>
         <xpath expr="//a[hasclass('navbar-brand')]" position="after">
-
             <t t-if="not request.env.user._is_public()">
-                <ul class="nav navbar-nav me-auto ms-4 d-none d-md-flex flex-row ems-custom-navbar">
-
-                    <li class="nav-item">
-                        <a href="/my/home" class="nav-link">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/my/asistencia" class="nav-link">Attendance</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/my/calificaciones" class="nav-link">Grades</a>
-                    </li>
-                    <!-- Hidden to whoever may only consult: a minor on his own account, or a family
-                         looking at its adult child (res.partner._ems_portal_is_view_only,
-                         controllers/portal_view_only.py). -->
-                    <t t-if="not request.env.user.partner_id._ems_portal_is_view_only()">
-                        <li class="nav-item">
-                            <a href="/my/gestion-matriculas" class="nav-link">Enrollment and authorizations</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/my/documentacion" class="nav-link">Documentation</a>
-                        </li>
-                    </t>
-                    <!-- Own rule, see portal_main.xml (issue #529). -->
-                    <li t-if="request.env.user.partner_id._ems_convalidation_portal_visible()" class="nav-item">
-                        <a href="/my/convalidaciones" class="nav-link">Convalidations</a>
-                    </li>
-                    <!-- Issue #835: same rule as the portal's Certificates card (portal_main.xml). -->
-                    <li t-if="request.env.user.partner_id._ems_certificate_portal_visible()" class="nav-item">
-                        <a href="/my/certificats" class="nav-link">Certificates</a>
-                    </li>
-                    <!-- Same rule as the portal's Erasmus+ card (portal_main.xml). -->
-                    <li t-if="request.env.user.partner_id._ems_erasmus_portal_visible()" class="nav-item">
-                        <a href="/my/erasmus" class="nav-link">Erasmus+</a>
-                    </li>
-                    <!-- Issue #800: same rule as the portal's Student walkouts card (portal_main.xml). -->
-                    <li t-if="request.env.user.partner_id._ems_walkout_portal_visible()" class="nav-item">
-                        <a href="/my/vagues" class="nav-link">Student walkouts</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/my/comunicaciones" class="nav-link">Communications</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/my/account" class="nav-link">Profile</a>
-                    </li>
-
-                    <!-- The selector lists every child (issue #1036); each page shows only the selected one. -->
-                    <t t-set="_portal_students" t-value="request.env.user.partner_id._ems_portal_all_students()"/>
-                    <t t-if="len(_portal_students) > 1">
-                        <t t-set="_current_student" t-value="request.env.user.partner_id.get_portal_student()"/>
-                        <li class="nav-item dropdown ms-3 d-flex align-items-center">
-                            <a class="nav-link dropdown-toggle" href="#" role="button"
-                               data-bs-toggle="dropdown" aria-expanded="false">
-                                <t t-esc="_current_student.name"/>
-                            </a>
+                <ul class="nav navbar-nav me-auto ms-4 d-none d-lg-flex flex-row ems-custom-navbar">
+                    <t t-foreach="_ems_menu" t-as="_item">
+                        <li t-if="_item['children']" class="nav-item dropdown">
+                            <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                               t-att-data-ems-menu="_item['key']"
+                               t-attf-class="nav-link dropdown-toggle #{'active' if _item['active'] else ''}"
+                               t-esc="_item['label']"/>
                             <ul class="dropdown-menu">
-                                <t t-foreach="_portal_students" t-as="_s">
-                                    <li>
-                                        <form t-attf-action="/my/select-student/#{_s.id}" method="post" class="d-contents">
-                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                            <input type="hidden" name="next" t-att-value="request.httprequest.path"/>
-                                            <button type="submit" class="dropdown-item">
-                                                <t t-esc="_s.name"/>
-                                            </button>
-                                        </form>
-                                    </li>
-                                </t>
+                                <li t-foreach="_item['children']" t-as="_child">
+                                    <a t-att-href="_child['url']" t-att-aria-current="'page' if _child['active'] else None"
+                                       t-attf-class="dropdown-item #{'active' if _child['active'] else ''}"
+                                       t-esc="_child['label']"/>
+                                </li>
                             </ul>
                         </li>
+                        <li t-else="" class="nav-item">
+                            <a t-att-href="_item['url']" t-att-aria-current="'page' if _item['active'] else None"
+                               t-attf-class="nav-link #{'active' if _item['active'] else ''}"
+                               t-esc="_item['label']"/>
+                        </li>
                     </t>
-
                 </ul>
-
-                <script type="text/javascript">
-                    //<![CDATA[
-                    document.addEventListener("DOMContentLoaded", function() {
-                        var path = window.location.pathname;
-                        var links = document.querySelectorAll('.ems-custom-navbar .nav-link');
-
-                        links.forEach(function(link) {
-                            var href = link.getAttribute('href');
-                            if (!href) return;
-
-                            // 1. Lógica exclusiva para Home
-                            if (href === '/my/home' && (path === '/my' || path === '/my/' || path === '/my/home')) {
-                                link.classList.add('active');
-                            }
-                            // 2. Lógica para Enrollment (incluyendo presupuestos y pedidos)
-                            else if (href === '/my/gestion-matriculas' && (path.includes('gestion-matriculas') || path.includes('quotes') || path.includes('orders'))) {
-                                link.classList.add('active');
-                            }
-                            // 3. Lógica para el resto de apartados
-                            else if (href !== '/my/home' && href !== '/my/gestion-matriculas' && path.includes(href)) {
-                                link.classList.add('active');
-                            }
-                        });
-                    });
-                    //]]>
-                </script>
             </t>
+        </xpath>
+        <xpath expr="//ul[@id='top_menu']/t[1]" position="before">
+            <!-- The selector lists every child (issue #1036); each page shows only the selected one. -->
+            <t t-if="not request.env.user._is_public()">
+                <t t-set="_portal_students" t-value="request.env.user.partner_id._ems_portal_all_students()"/>
+                <li t-if="len(_portal_students) > 1" class="nav-item dropdown d-flex align-items-center me-2 ems-portal-student-selector">
+                    <t t-set="_current_student" t-value="request.env.user.partner_id.get_portal_student()"/>
+                    <a class="nav-link dropdown-toggle text-truncate" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" t-att-title="_current_student.name">
+                        <i class="fa fa-graduation-cap me-1" role="img" aria-label="Student" title="Student"/><t t-esc="_current_student.name"/>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <t t-foreach="_portal_students" t-as="_s">
+                            <li>
+                                <form t-attf-action="/my/select-student/#{_s.id}" method="post" class="d-contents">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="next" t-att-value="request.httprequest.path"/>
+                                    <button type="submit" t-attf-class="dropdown-item #{'active' if _s == _current_student else ''}">
+                                        <t t-esc="_s.name"/>
+                                    </button>
+                                </form>
+                            </li>
+                        </t>
+                    </ul>
+                </li>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-call='portal.user_dropdown']" position="inside">
+            <!-- Below 992 px the user menu is an icon, so the selector and ☰ still fit. -->
+            <t t-set="_icon" t-value="True"/>
+            <t t-set="_icon_wrap_class" t-value="'d-inline d-lg-none'"/>
+            <t t-set="_user_name_class" t-value="'d-none d-lg-inline'"/>
+        </xpath>
+        <xpath expr="//ul[@id='top_menu']" position="inside">
+            <li t-if="not request.env.user._is_public()" class="nav-item dropdown d-lg-none ems-portal-menu-mobile">
+                <a href="#" class="nav-link" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                   aria-label="Menu" title="Menu">
+                    <i class="fa fa-bars fa-lg"/>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <t t-foreach="_ems_menu" t-as="_item">
+                        <t t-if="_item['children']">
+                            <h6 class="dropdown-header" t-esc="_item['label']"/>
+                            <a t-foreach="_item['children']" t-as="_child" t-att-href="_child['url']"
+                               t-attf-class="dropdown-item ps-4 #{'active' if _child['active'] else ''}"
+                               t-esc="_child['label']"/>
+                        </t>
+                        <a t-else="" t-att-href="_item['url']"
+                           t-attf-class="dropdown-item #{'active' if _item['active'] else ''}"
+                           t-esc="_item['label']"/>
+                    </t>
+                </div>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- Profile lives in the user menu (issue #1037). For portal users it replaces the native
+         "My Account", which led to the portal home like Home and the logo do. -->
+    <template id="ems_portal_user_dropdown_profile" inherit_id="portal.user_dropdown">
+        <xpath expr="//a[@href='/my/home']" position="attributes">
+            <attribute name="t-if">not user_id.share</attribute>
+        </xpath>
+        <xpath expr="//*[@id='o_logout_divider']" position="before">
+            <a t-if="user_id.share" href="/my/account" role="menuitem" class="dropdown-item ps-3">
+                <i class="fa fa-fw fa-user me-1 small text-primary text-primary-emphasis"/> Profile
+            </a>
         </xpath>
     </template>
 </odoo>

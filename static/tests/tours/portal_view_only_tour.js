@@ -45,5 +45,20 @@ registry.category("web_tour.tours").add("ems_portal_view_only", {
             trigger: "#communications_content",
             content: "The communications page rendered",
         },
+        {
+            // Issue #1037: Paperwork is down to Convalidations, so the header shows it as a plain
+            // link instead of a group, and with a single child there is no selector.
+            trigger: "body:not(:has(.ems-portal-student-selector)):not(:has([data-ems-menu])) .ems-custom-navbar > li > a[href='/my/convalidaciones']",
+            content: "Open Convalidations from the header, a plain link",
+            run: "click",
+        },
+        {
+            trigger: "#convalidation_content",
+            content: "The convalidations page rendered",
+        },
+        {
+            trigger: ".ems-custom-navbar a[href='/my/convalidaciones'].active",
+            content: "The header marks the page shown",
+        },
     ],
 });

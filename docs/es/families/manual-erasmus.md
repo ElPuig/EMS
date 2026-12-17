@@ -14,7 +14,7 @@ Solicita unas prácticas Erasmus+ en el extranjero y sigue tu solicitud desde el
 
 ## 1. Abrir la página Erasmus+
 
-En el portal, haz clic en la tarjeta **Erasmus+** o en **Erasmus+** en el menú de arriba. Las dos solo aparecen cuando hay una convocatoria a la que puedes presentarte o cuando ya has presentado una solicitud.
+En el portal, haz clic en la tarjeta **Erasmus+** o en **Erasmus+** en el menú de arriba (dentro de **Participación** cuando también hay **Inasistencias colectivas**). Las dos solo aparecen cuando hay una convocatoria a la que puedes presentarte o cuando ya has presentado una solicitud.
 
 Primero salen tus solicitudes, en **Mis solicitudes**, y después las convocatorias a las que te puedes presentar ahora, en **Convocatorias abiertas**. Las que aún no se han abierto o ya se han cerrado quedan plegadas en **Otras convocatorias**. Cada convocatoria muestra las fechas y un enlace para **Leer la convocatoria**. Léela antes de solicitar: encontrarás los requisitos, los documentos y cómo se adjudican las plazas.
 

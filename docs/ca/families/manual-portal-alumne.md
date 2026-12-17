@@ -84,10 +84,17 @@ Aquest missatge us confirmarà de manera oficial que el procés de registre s'ha
 Un cop registrats, entrareu directament al tauler principal o pàgina d'inici (*Dashboard*) del portal de l'alumne. 
 
 La interfície web està optimitzada i dissenyada per facilitar una navegació neta i intuïtiva:
-* **Menú superior:** Teniu un accés permanent a totes les àrees de gestió del centre.
+* **Menú superior:** a la vista hi ha **Inici**, **Assistència**, **Qualificacions** i **Comunicacions**. La resta d'apartats s'agrupen en dos menús desplegables: **Tràmits** (1), amb **Matrícula i autoritzacions**, **Documentació**, **Convalidacions** i **Certificats**, i **Participació**, amb **Erasmus+** i **Inassistències col·lectives**. Només hi surt el que us afecta: quan d'un grup només n'hi ha un apartat, apareix directament amb el seu nom, i quan no n'hi ha cap, el grup no surt.
+* **El vostre nom, a dalt a la dreta (3):** dona accés al **Perfil** i a **Tancar sessió**.
 * **Targetes centralitzades:** Disposeu de botons visuals per accedir a cadascun dels serveis clau (**Assistència**, **Qualificacions**, **Matrícula i autoritzacions**, **Convalidacions**, **Documentació**, **Comunicacions** i **Perfil**).
 * **Perfil de l'usuari:** A la part dreta tindreu sempre visible la informació bàsica del perfil actiu de l'alumne juntament amb la seva fotografia identificativa de l'expedient.
-* **Diversos fills al centre:** al menú superior hi ha el nom del fill que esteu consultant; feu-hi clic per triar-ne un altre. Totes les pàgines, i el mateix menú, mostren només la informació d'aquest fill. Els enllaços dels correus del centre sobre un dels vostres fills obren el portal directament en aquest fill.
+* **Diversos fills al centre:** a la dreta de la capçalera hi ha el nom del fill que esteu consultant (2); feu-hi clic per triar-ne un altre. Totes les pàgines, i el mateix menú, mostren només la informació d'aquest fill. Els enllaços dels correus del centre sobre un dels vostres fills obren el portal directament en aquest fill.
+
+![Capçalera del portal amb el menú Tràmits obert, el selector de fill i el nom de l'usuari](../../assets/families/manual-portal-alumne-03-menu.png)
+
+Al mòbil, el menú es plega al botó ☰ de la dreta, amb els mateixos apartats agrupats. El selector de fill i el vostre usuari (la icona de persona) continuen a la vista.
+
+![Menú del portal al mòbil, obert des del botó ☰](../../assets/families/manual-portal-alumne-04-mobil.png)
 
 ![Capçalera del portal amb el selector d'alumne obert](../../assets/families/documentacio-01-seleccio-alumne.png)
 
@@ -99,7 +106,7 @@ La interfície web està optimitzada i dissenyada per facilitar una navegació n
 
 Durant el curs poden arribar autoritzacions noves: una visita a un museu, una sortida acordada en una reunió de tutoria, un formulari publicat pel Departament d'Educació. Rebreu un correu amb la llista i un enllaç al portal.
 
-Obriu **Matrícula i autoritzacions** des del menú superior. Les autoritzacions apareixen en un bloc propi, tant si la matrícula d'aquell curs ja està confirmada com si no.
+Obriu **Matrícula i autoritzacions** des del menú **Tràmits**. Les autoritzacions apareixen en un bloc propi, tant si la matrícula d'aquell curs ja està confirmada com si no.
 
 ![Bloc d'autoritzacions al portal](../../assets/families/authorizations-portal.png)
 

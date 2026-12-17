@@ -84,10 +84,17 @@ Este mensaje os confirmará de manera oficial que el proceso de registro se ha c
 Una vez registrados, entraréis directamente en el panel principal o página de inicio (*Dashboard*) del portal del alumno.
 
 La interfaz web está optimizada y diseñada para facilitar una navegación limpia e intuitiva:
-* **Menú superior:** Tenéis un acceso permanente a todas las áreas de gestión del centro.
+* **Menú superior:** a la vista están **Inicio**, **Asistencia**, **Calificaciones** y **Comunicaciones**. El resto de apartados se agrupan en dos menús desplegables: **Trámites** (1), con **Matrícula y autorizaciones**, **Documentación**, **Convalidaciones** y **Certificados**, y **Participación**, con **Erasmus+** e **Inasistencias colectivas**. Solo aparece lo que os afecta: cuando de un grupo solo hay un apartado, aparece directamente con su nombre, y cuando no hay ninguno, el grupo no sale.
+* **Vuestro nombre, arriba a la derecha (3):** da acceso al **Perfil** y a **Cerrar sesión**.
 * **Tarjetas centralizadas:** Disponéis de botones visuales para acceder a cada uno de los servicios clave (**Asistencia**, **Calificaciones**, **Matrícula y autorizaciones**, **Convalidaciones**, **Documentación**, **Comunicaciones** y **Perfil**).
 * **Perfil del usuario:** En la parte derecha tendréis siempre visible la información básica del perfil activo del alumno junto con su fotografía identificativa del expediente.
-* **Varios hijos en el centro:** en el menú superior aparece el nombre del hijo que estáis consultando; haced clic en él para elegir otro. Todas las páginas, y el propio menú, muestran solo la información de ese hijo. Los enlaces de los correos del centro sobre uno de vuestros hijos abren el portal directamente en ese hijo.
+* **Varios hijos en el centro:** a la derecha de la cabecera aparece el nombre del hijo que estáis consultando (2); haced clic en él para elegir otro. Todas las páginas, y el propio menú, muestran solo la información de ese hijo. Los enlaces de los correos del centro sobre uno de vuestros hijos abren el portal directamente en ese hijo.
+
+![Cabecera del portal con el menú Trámites abierto, el selector de hijo y el nombre del usuario](../../assets/families/manual-portal-alumne-03-menu.png)
+
+En el móvil, el menú se pliega en el botón ☰ de la derecha, con los mismos apartados agrupados. El selector de hijo y vuestro usuario (el icono de persona) siguen a la vista.
+
+![Menú del portal en el móvil, abierto desde el botón ☰](../../assets/families/manual-portal-alumne-04-mobil.png)
 
 ![Cabecera del portal con el selector de alumno abierto](../../assets/families/documentacio-01-seleccio-alumne.png)
 
@@ -99,7 +106,7 @@ La interfaz web está optimizada y diseñada para facilitar una navegación limp
 
 Durante el curso pueden llegar autorizaciones nuevas: una visita a un museo, una salida acordada en una reunión de tutoría, un formulario publicado por el Departament d'Educació. Recibiréis un correo con la lista y un enlace al portal.
 
-Abrid **Matrícula y autorizaciones** desde el menú superior. Las autorizaciones aparecen en un bloque propio, tanto si la matrícula de ese curso ya está confirmada como si no.
+Abrid **Matrícula y autorizaciones** desde el menú **Trámites**. Las autorizaciones aparecen en un bloque propio, tanto si la matrícula de ese curso ya está confirmada como si no.
 
 ![Bloque de autorizaciones en el portal](../../assets/families/authorizations-portal.png)
 

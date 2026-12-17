@@ -18,7 +18,7 @@ class EMSPortalController(CustomerPortal):
     # -------------------------------------------------------------
     @http.route('/my/select-student/<int:student_id>', type='http', auth='user', methods=['POST'], website=True)
     def select_student(self, student_id, **post):
-        request.env.user.partner_id._ems_portal_select_student(student_id)
+        request.env['res.partner']._ems_portal_viewer_selects(student_id)
         next_url = post.get('next', '/my/home')
         if not next_url.startswith('/my/'):
             next_url = '/my/home'

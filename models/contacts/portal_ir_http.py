@@ -15,6 +15,4 @@ class IrHttp(models.AbstractModel):
         super()._frontend_pre_dispatch()
         student_id = request.httprequest.args.get('ems_student', '')
         if student_id.isdigit():
-            viewer = request.env['res.partner']._ems_portal_viewer()
-            if viewer:
-                viewer._ems_portal_select_student(int(student_id))
+            request.env['res.partner']._ems_portal_viewer_selects(int(student_id))

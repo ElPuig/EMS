@@ -151,9 +151,7 @@ class EmsPortalCertificateController(CustomerPortal):
         if certificate is None:
             return request.redirect('/my')
         # Issue #1036: a family with several children lands on this one's (the header, the menu).
-        viewer = request.env['res.partner']._ems_portal_viewer()
-        if viewer:
-            viewer._ems_portal_select_student(certificate.student_id.id)
+        request.env['res.partner']._ems_portal_viewer_selects(certificate.student_id.id)
         current_study = certificate.study_id or certificate.student_id.sudo().main_group_id.study_id
         return request.render('ems.portal_certificate', self._ems_certificate_values(
             certificate=certificate,

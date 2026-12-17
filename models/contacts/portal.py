@@ -88,10 +88,17 @@ class ems_contact_portal(models.Model):
             return self.selected_student_id
         return students[:1]
 
+    @api.model
+    def _ems_portal_viewer_selects(self, student_id):
+        """The family browsing the portal now chooses `student_id`: the header's selector, a link
+        carrying ?ems_student=<id> (_ems_portal_url) and the page of a record of one child (a
+        certificate). Ignored for anybody else. Returns whether it is now the selected one."""
+        viewer = self._ems_portal_viewer()
+        return bool(viewer) and viewer._ems_portal_select_student(student_id)
+
     def _ems_portal_select_student(self, student_id):
-        """Choose the child this family sees on the portal (the header's selector, and a link to
-        the portal carrying ?ems_student=<id>, see _ems_portal_url). Ignored unless it is one of
-        its children. Returns whether it is now the selected one."""
+        """Choose the child this family sees on the portal. Ignored unless it is one of its
+        children. Returns whether it is now the selected one."""
         self.ensure_one()
         if self.contact_type != 'family':
             return False

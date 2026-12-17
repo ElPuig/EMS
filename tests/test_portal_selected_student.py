@@ -4,7 +4,7 @@ import os
 from lxml import etree
 
 from odoo.addons.website.tools import MockRequest
-from odoo.tests.common import HttpCase, TransactionCase, tagged
+from odoo.tests.common import TransactionCase, tagged
 
 from .common import mock_outgoing_email
 from .test_student_walkout import create_walkout_fixtures, open_walkout
@@ -130,12 +130,17 @@ class TestPortalSelectedStudent(TransactionCase):
         partner_ids = next(leaf[2] for leaf in domain if isinstance(leaf, (list, tuple)) and leaf[0] == 'partner_id')
         self.assertTrue({self.subdelegate.id, self.classmate.id} <= set(partner_ids))
 
-    def test_only_its_own_children_can_be_selected(self):
+    def test_the_family_browsing_selects_only_its_own_children(self):
+        """The selector, a link with ?ems_student=<id> and a certificate's page all go through
+        _ems_portal_viewer_selects (the link end to end: TestStudentWalkoutTour)."""
+        Partner = self.env['res.partner']
         self._select(self.subdelegate)
-        self.assertFalse(self.family._ems_portal_select_student(self.delegate.id), "Not its child.")
-        self.assertFalse(self.classmate._ems_portal_select_student(self.classmate.id), "Not a family.")
-        self.assertEqual(self.family.selected_student_id, self.subdelegate)
-        self.assertTrue(self.family._ems_portal_select_student(self.classmate.id))
+        with self._on_the_portal(self.delegate.user_ids):
+            self.assertFalse(Partner._ems_portal_viewer_selects(self.classmate.id), "Not a family.")
+        with self._on_the_portal():
+            self.assertFalse(Partner._ems_portal_viewer_selects(self.delegate.id), "Not its child.")
+            self.assertEqual(self.family.selected_student_id, self.subdelegate)
+            self.assertTrue(Partner._ems_portal_viewer_selects(self.classmate.id))
         self.assertEqual(self.family.selected_student_id, self.classmate)
 
     def test_an_email_link_carries_the_student(self):
@@ -161,24 +166,3 @@ class TestPortalSelectedStudent(TransactionCase):
         self.assertEqual(found, ALL_STUDENTS_CALLERS,
                          "A new caller of _ems_portal_all_students: a page must read get_portal_students(), "
                          "which shows only the selected child (issue #1036).")
-
-
-@tagged('post_install', '-at_install')
-class TestPortalSelectedStudentLink(HttpCase):
-    """Issue #1036: opening a portal link with ?ems_student=<id> (the emails) selects that child."""
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        mock_outgoing_email(cls)
-        create_walkout_fixtures(cls, 'PSL')
-
-    def test_the_link_selects_its_child(self):
-        self.family.selected_student_id = self.subdelegate
-        self.authenticate(self.family_user.login, self.family_user.login)
-        self.url_open(f'/my/home?ems_student={self.classmate.id}')
-        self.family.invalidate_recordset()
-        self.assertEqual(self.family.selected_student_id, self.classmate)
-        self.url_open(f'/my/home?ems_student={self.delegate.id}')
-        self.family.invalidate_recordset()
-        self.assertEqual(self.family.selected_student_id, self.classmate, "Not its child: ignored.")

@@ -18,9 +18,9 @@
                 </div>
 
                 <!-- A family whose children are all adult and did not authorize sharing with it
-                     (res.partner.get_portal_students) keeps its account but has nobody to see. -->
+                     (res.partner._ems_portal_all_students) keeps its account but has nobody to see. -->
                 <t t-set="_ems_partner" t-value="request.env.user.partner_id"/>
-                <div t-if="_ems_partner.contact_type == 'family' and not _ems_partner.get_portal_students()"
+                <div t-if="_ems_partner.contact_type == 'family' and not _ems_partner._ems_portal_all_students()"
                      class="alert alert-info mt-3 ems-portal-no-students" role="alert">
                     There is no student whose information you can consult. A student of legal age must authorize sharing his information with the family before you can consult it again.
                 </div>

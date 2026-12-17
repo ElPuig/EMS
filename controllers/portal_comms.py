@@ -13,7 +13,6 @@ class EMSPortalCommsController(CustomerPortal):
     def portal_communications(self, page=1, **kw):
         """ Historial de comunicaciones del alumno """
         partner = request.env.user.partner_id
-        students = partner.get_portal_students()
         partner = partner.get_portal_student()
 
         MESSAGES_PER_PAGE = 10
@@ -92,7 +91,6 @@ class EMSPortalCommsController(CustomerPortal):
             'total_communications': total,
             'page_name': 'comunicaciones',
             'student': partner,
-            'students': students,
             'viewing_as_family': partner != request.env.user.partner_id,
             'inner_circle_ids': partner.get_portal_inner_circle_ids(),
         })

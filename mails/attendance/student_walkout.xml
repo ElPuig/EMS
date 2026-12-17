@@ -23,7 +23,7 @@
                             on <strong t-out="format_date(object.walkout_id.walkout_date)"/>, because of: «<t t-out="(object.walkout_id.notes or '').strip().rstrip('.')"/>».
                         </p>
                         <p>
-                            On the school portal (<a t-attf-href="{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}">student walkouts</a>)
+                            On the school portal (<a t-attf-href="{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}">student walkouts</a>)
                             you will find the document that supports it and you can vote whether the group walks out (an
                             anonymous vote), until
                             <strong t-out="object.walkout_id.format_local_datetime(object.walkout_id.vote_until)"/>.
@@ -65,7 +65,7 @@
                             absence.
                         </p>
                         <p>
-                            The minute is on the school portal (<a t-attf-href="{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}">student walkouts</a>).
+                            The minute is on the school portal (<a t-attf-href="{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}">student walkouts</a>).
                         </p>
                         <p>
                             Kind regards,<br/>
@@ -103,7 +103,7 @@
                         </p>
                         <p>
                             <strong>What you have to do:</strong> go to the school portal
-                            (<a t-attf-href="{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}">student walkouts</a>)
+                            (<a t-attf-href="{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}">student walkouts</a>)
                             before <strong t-out="object.walkout_id.format_local_datetime(object.walkout_id.join_until)"/> and answer
                             whether you join it or not. You can change your answer until then. If you cannot use the portal, ask
                             your group's tutor before that moment.
@@ -159,7 +159,7 @@
                             if you are a minor, by yourself if you are an adult.
                         </p>
                         <p>
-                            The minute is on the school portal (<a t-attf-href="{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}">student walkouts</a>).
+                            The minute is on the school portal (<a t-attf-href="{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}">student walkouts</a>).
                         </p>
                         <p>
                             Kind regards,<br/>
@@ -224,7 +224,7 @@
                         <p>
                             The school only informs you: it is a collective decision of the students that nobody can revoke,
                             and the classes of that day do not count as absences. As they are a minor, we ask you to acknowledge receipt of this notice
-                            on the school portal (<a t-attf-href="{{ object.get_base_url() }}/my/vagues">student walkouts</a>)
+                            on the school portal (<a t-attf-href="{{ object.student_id._ems_portal_url('/my/vagues') }}">student walkouts</a>)
                             until <strong t-out="object.walkout_id.format_local_datetime(object.walkout_id.join_until)"/>, and to say whether
                             you agree or not. If you agree, we will not tell you of any class they do not attend that day; if you do not agree, or do not answer, we will tell you of each class they do not attend, for information only.
                         </p>

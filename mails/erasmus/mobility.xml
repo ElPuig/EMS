@@ -20,14 +20,14 @@
                         </p>
                         <p t-if="object.turn_deadline">
                             Choose it on the school portal
-                            (<a t-attf-href="{{ object.get_base_url() }}/my/erasmus">Erasmus+</a>)
+                            (<a t-attf-href="{{ object.partner_id._ems_portal_url('/my/erasmus') }}">Erasmus+</a>)
                             before <strong t-out="object._ems_local_format(object.turn_deadline)"/>.
                             Without an answer by then, the turn passes to the next person and you will choose among
                             the destinations left at the end.
                         </p>
                         <p t-else="">
                             Everyone else has already chosen: choose it on the school portal
-                            (<a t-attf-href="{{ object.get_base_url() }}/my/erasmus">Erasmus+</a>) as soon as you can.
+                            (<a t-attf-href="{{ object.partner_id._ems_portal_url('/my/erasmus') }}">Erasmus+</a>) as soon as you can.
                         </p>
                         <p>
                             Kind regards,<br/>
@@ -131,7 +131,7 @@
                         </p>
                         <p t-else="">
                             You can choose one of the centre's destinations on the school portal
-                            (<a t-attf-href="{{ object.get_base_url() }}/my/erasmus">Erasmus+</a>) when your turn comes.
+                            (<a t-attf-href="{{ object.partner_id._ems_portal_url('/my/erasmus') }}">Erasmus+</a>) when your turn comes.
                         </p>
                         <p>
                             Kind regards,<br/>
@@ -204,7 +204,7 @@
                         </p>
                         <p>
                             You will find it on the school portal
-                            (<a t-attf-href="{{ object.get_base_url() }}/my/erasmus">Erasmus+</a>). Until it is signed,
+                            (<a t-attf-href="{{ object.partner_id._ems_portal_url('/my/erasmus') }}">Erasmus+</a>). Until it is signed,
                             you will receive this reminder every week.
                         </p>
                         <p>

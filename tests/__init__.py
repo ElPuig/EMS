@@ -440,3 +440,4 @@ from . import test_docs_screenshots_job
 from . import test_native_modules_upgrade
 from . import test_grade_evaluation_access
 from . import test_erasmus_quick_fixes
+from . import test_portal_selected_student

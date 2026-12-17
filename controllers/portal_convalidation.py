@@ -52,7 +52,6 @@ class EmsPortalConvalidationController(CustomerPortal):
             'can_request': bool(student),
             # A minor reading his own page: why he cannot file a request himself.
             'minor_without_family': not student and not viewed.is_adult and not viewed._ems_family_contacts(),
-            'students': partner.get_portal_students(),
             'viewing_as_family': viewed != partner,
             'period_open': company._ems_convalidation_period_open(),
             'period_next_change': company._ems_convalidation_period_next_change(),

@@ -48,8 +48,9 @@ family is still granted.
 
 ## Who sees and who acts on the portal
 
-**Who sees.** `res.partner.get_portal_students()` is the single point every portal page reads a
-family's students from. It leaves out an adult child who has not authorized sharing with the
+**Who sees.** `res.partner._ems_portal_all_students()` is every child a family may see on the
+portal; each page shows only the one selected in the header (`get_portal_students()`, see
+`portal_selected_student.md`). It leaves out an adult child who has not authorized sharing with the
 family (`auth_share`, the accepted *share* authorization for the course in force). Nothing is
 revoked: the family keeps its portal user, loses the child from the portal the day they turn 18
 (`is_adult` is computed from `birth_date` on every read, so no cron is involved), and sees them

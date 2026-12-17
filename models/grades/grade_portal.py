@@ -15,7 +15,7 @@ class ResPartner(models.Model):
     _inherit = "res.partner"
 
     def _ems_grades_portal_url(self):
-        return f"{self.get_base_url()}/my/calificaciones"
+        return self._ems_portal_url("/my/calificaciones")
 
     def _ems_portal_current_round(self):
         """The student's current evaluation on the portal (issue #879): the latest round with a

@@ -2,9 +2,9 @@
 <odoo>
     <template id="ems_portal_custom_header_menu" inherit_id="portal.frontend_layout">
         <xpath expr="//t[@t-cache='res_company']" position="attributes">
-            <!-- The menu depends on who the user may see and act for (get_portal_students,
+            <!-- The menu depends on who the user may see and act for (_ems_portal_all_students,
                  _ems_portal_is_view_only), which changes without any write when a child turns 18. -->
-            <attribute name="t-cache">res_company, request.env.user.id, request.env.user.partner_id.selected_student_id.id, request.httprequest.path, tuple(request.env.user.partner_id.get_portal_students().ids), request.env.user.partner_id._ems_portal_is_view_only(), request.env.user.partner_id._ems_convalidation_portal_visible(), request.env.user.partner_id._ems_certificate_portal_visible(), request.env.user.partner_id._ems_erasmus_portal_visible(), request.env.user.partner_id._ems_walkout_portal_visible()</attribute>
+            <attribute name="t-cache">res_company, request.env.user.id, request.env.user.partner_id.selected_student_id.id, request.httprequest.path, tuple(request.env.user.partner_id._ems_portal_all_students().ids), request.env.user.partner_id._ems_portal_is_view_only(), request.env.user.partner_id._ems_convalidation_portal_visible(), request.env.user.partner_id._ems_certificate_portal_visible(), request.env.user.partner_id._ems_erasmus_portal_visible(), request.env.user.partner_id._ems_walkout_portal_visible()</attribute>
         </xpath>
         <xpath expr="//a[hasclass('navbar-brand')]" position="after">
 
@@ -54,7 +54,8 @@
                         <a href="/my/account" class="nav-link">Profile</a>
                     </li>
 
-                    <t t-set="_portal_students" t-value="request.env.user.partner_id.get_portal_students()"/>
+                    <!-- The selector lists every child (issue #1036); each page shows only the selected one. -->
+                    <t t-set="_portal_students" t-value="request.env.user.partner_id._ems_portal_all_students()"/>
                     <t t-if="len(_portal_students) > 1">
                         <t t-set="_current_student" t-value="request.env.user.partner_id.get_portal_student()"/>
                         <li class="nav-item dropdown ms-3 d-flex align-items-center">

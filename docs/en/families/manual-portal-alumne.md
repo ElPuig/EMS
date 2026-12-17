@@ -87,6 +87,9 @@ The web interface is optimized and designed to provide clean and intuitive navig
 * **Top menu:** You have permanent access to all the school's management areas.
 * **Centralized cards:** You have visual buttons to access each of the key services (**Attendance**, **Grades**, **Enrollment and authorizations**, **Convalidations**, **Documentation**, **Communications** and **Profile**).
 * **User profile:** On the right side you will always see the basic information of the active student profile along with their ID photo from the record.
+* **Several children at the school:** the top menu shows the name of the child you are viewing; click it to choose another one. Every page, and the menu itself, shows only that child's information. The links in the school's emails about one of your children open the portal directly on that child.
+
+![Portal header with the student selector open](../../assets/families/documentacio-01-seleccio-alumne.png)
 
 ![Main dashboard and service cards of the student portal](../../assets/families/manual-portal-alumne-02.png)
 

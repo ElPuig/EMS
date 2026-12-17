@@ -86,9 +86,10 @@ class ResPartner(models.Model):
 
     def _ems_portal_siblings(self, student):
         """The other children this portal partner answers for (_ems_portal_can_act_for), which a
-        family contact added for `student` may also be linked to."""
+        family contact added for `student` may also be linked to. Every child, not only the one
+        selected on the portal: the answer is about the family as a whole."""
         self.ensure_one()
-        return (self.get_portal_students() - student).filtered(lambda child: self._ems_portal_can_act_for(child))
+        return (self._ems_portal_all_students() - student).filtered(lambda child: self._ems_portal_can_act_for(child))
 
     @api.model
     def _ems_document_key(self, value):

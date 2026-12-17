@@ -18,11 +18,13 @@ Ve a **Ajustes → Gestión del EMS → «Configuración de asistencia del alumn
 - Los alumnos de cualquier otro nivel no tienen ni el botón ni la declaración.
 - Si dejas la lista vacía, todo queda desactivado.
 
+![El ajuste que elige los niveles que guardan el móvil](../../assets/admin/phone-storage-03-setting.png)
+
 ---
 
 ## La declaración de no traer móvil
 
-Es un formulario de autorización de tipo **No trae móvil** (**Gestión académica → Configuración → Autorizaciones → Formularios de autorización**). El texto del centro ya viene preparado. Lo responde la familia si el alumno es menor, o el propio alumno si es mayor de edad.
+Es un formulario de autorización de tipo **No lleva móvil** (**Gestión académica → Configuración → Autorizaciones → Formularios de autorización**). El texto del centro ya viene preparado. Lo responde la familia si el alumno es menor, o el propio alumno si es mayor de edad.
 
 - Un alumno con la declaración aceptada no tiene nada que guardar: al pasar lista, el botón de móvil le aparece desactivado.
 - Los niveles de arriba deciden a quién se le pide, así que no hace falta rellenar los niveles del propio formulario.

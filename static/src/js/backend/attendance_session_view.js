@@ -362,7 +362,7 @@ class AttendanceSessionView extends Component {
             phonePending:         _t("Phone: not handled yet today. Click to say whether it is stored in the closet."),
             phoneStored:          _t("Phone stored in the closet"),
             phoneNotStored:       _t("Phone not stored in the closet"),
-            phoneAuthorized:      _t("The family of this student declared that they do not bring a phone: there is nothing to store."),
+            phoneAuthorized:      _t("A signed declaration states that this student does not bring a phone: there is nothing to store."),
             phoneAbsent:          _t("Only a student who is present can have the phone handled."),
             phoneOptionStored:    _t("Stored in the closet"),
             phoneOptionNotStored: _t("Not stored (the student says they bring no phone)"),

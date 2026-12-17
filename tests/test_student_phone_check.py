@@ -214,7 +214,9 @@ class TestStudentPhoneCheck(TransactionCase):
         self.assertTrue(sent)
         body = ''.join(part.get_payload(decode=True).decode() for message in sent for part in message.walk()
                        if part.get_content_type() == 'text/html')
-        self.assertIn('closet', body)
+        # Rendered in each recipient's language: the closet is the armari (ca), the armario (es), the closet (en).
+        self.assertTrue(any(word in body for word in ('armari', 'armario', 'closet')), body[:200])
+        self.assertEqual(len(sent), 2, 'the student and the family')
 
     # --- corrections --------------------------------------------------------------------------
 

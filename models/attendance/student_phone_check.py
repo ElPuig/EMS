@@ -97,7 +97,7 @@ class EmsStudentPhoneCheck(models.Model):
         if line.student_group_id.level_id not in self.env.company.phone_storage_level_ids:
             raise UserError(_("The students of this level do not store their phones."))
         if student.auth_phone:
-            raise UserError(_("The family of this student has declared that they do not bring a phone."))
+            raise UserError(_("A signed declaration states that this student does not bring a phone."))
 
     # --- the issue the tutor, the student and the family are told through ----------------------
 

@@ -18,6 +18,8 @@ Go to **Settings → EMS Management → "Student's Attendance Settings"** and ch
 - Students of any other level get neither the button nor the declaration.
 - Leaving the list empty turns the whole thing off.
 
+![The setting that chooses the levels that store their phones](../../assets/admin/phone-storage-03-setting.png)
+
 ---
 
 ## The declaration of not bringing a phone

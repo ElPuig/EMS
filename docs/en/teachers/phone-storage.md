@@ -33,6 +33,8 @@ Above the list, a summary says how many are done, for example *Phones: 24 of 27 
 
 Hovering over a green or amber button shows who marked it and at what time.
 
+![The roll-call with the phone button of each student: not handled yet, stored, not stored, and faded (declaration signed, or absent)](../../assets/teachers/phone-storage-01-passlist.png)
+
 ---
 
 ## Marking the phones
@@ -42,6 +44,8 @@ You normally do it only if you are the first teacher with the group that day, or
 1. Take the attendance as usual. Only students who are **present** can be marked.
 2. Touch the phone button of a student. Two buttons appear next to it: **Stored** and **Not stored**.
 3. Choose one. The phone button takes its colour.
+
+![The two buttons a touch on the phone button opens: stored (green tick) and not stored (amber cross)](../../assets/teachers/phone-storage-02-options.png)
 
 If a student is absent, or arrives late, the phone is handled by the teacher whose class they join.
 

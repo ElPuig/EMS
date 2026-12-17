@@ -27,7 +27,7 @@ erDiagram
     ems_attendance_session_line ||--o{ ems_attendance_issue_status : "kind = phone"
 ```
 
-### `ems.student_phone_check` (`_inherit = ['ems.base']`)
+### `ems.student_phone_check` (plain `models.Model`: no chatter, one light row per student and day)
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -74,7 +74,7 @@ flowchart TD
     C -->|ok| D{"Mark already there\nfor this student and day?"}
     D -->|no| E["create the mark"]
     D -->|yes, same state| N["nothing changes"]
-    D -->|yes, other state| F["write the mark\n(chatter line: who, when, from, to)"]
+    D -->|yes, other state| F["write the mark\n(teacher and time of the last mark)"]
     E --> G{"state"}
     F --> G
     G -->|not_stored| H["create the issue (kind phone):\ntutor summary + student and family\nafter the usual delay"]
@@ -84,7 +84,7 @@ flowchart TD
 
 **Checks of `set_state()`** (what the interface hides, the server refuses; see "What a user cannot do through the interface" in the project rules):
 
-1. The user may take the roll-call of that line's session: a teacher of the class (or their substitute), a chief above them (`tutor_scope_user_ids`), today's class on guard duty, a class they were sent to cover, or an administrator. `ems.attendance_session._check_may_take_class()` already encodes exactly this rule but as a creation constraint, so its test is extracted into one method (`_ems_user_may_take_class()`) that both it and `set_state()` call: the rule lives once.
+1. The user has write access to the roll-call lines (a teacher; a secretary only reads them) and may take the roll-call of that line's session: a teacher of the class (or their substitute), a chief above them (`tutor_scope_user_ids`), any teacher on today's class (guard duty), a class they were sent to cover, or an administrator. `ems.attendance_session._check_may_take_class()` already encodes exactly this rule but as a creation constraint, so its test is extracted into one method (`_ems_user_may_take_class()`) that both it and `set_state()` call: the rule lives once. It judges `env.user`, never a context key.
 2. The line is on the roll-call (`active`) and the student **was present**: a `miss`, `justified` or off-roll-call line is refused. A student who arrives late is marked by whoever teaches the class they arrive to.
 3. The line's date is today (the company's day); a past day is never edited from here.
 4. The line's level is one of `phone_storage_level_ids` (otherwise nothing is handled for it, same as for any other student the rule does not cover).
@@ -113,7 +113,7 @@ A correction made before the delay ends cancels the emails; made after, a rectif
 
 | Role | Reads | Marks |
 |------|-------|-------|
-| Teacher, Tutor, Department Chief, Secretary, Head of Studies / Deputy / Director | Yes (ACL read; the mark is what every teacher of the student's day sees on the roll-call anyway) | No: only through `set_state()`, for a class they may take (check 1) |
+| Teacher, Tutor, Department Chief, Secretary, Head of Studies / Deputy / Director | Yes (ACL read; the mark is what every teacher of the student's day sees on the roll-call anyway) | Only teachers (and above them in the hierarchy), through `set_state()`, for a class they may take (check 1); a secretary is refused |
 | Administrator | Yes, plus create/write/unlink to repair data | Always |
 
 `ir.model.access` gives read access only to the roles above; creation and changes go through the method (`sudo()` after the checks). `phone_state` on the line is computed with `sudo()`, so a user who can see the line never depends on this ACL. The model's row goes in `ACCESS_MATRIX` (`tests/test_access_matrix.py`).
@@ -149,8 +149,8 @@ A correction made before the delay ends cancels the emails; made after, a rectif
 
 ---
 
-## Decisions still open
+## Decisions
 
-- The exact look of the floating buttons (the pattern the developer remembers is looked for first; otherwise two round buttons beside the main one, checked with a screenshot).
-- The wording of the three emails and of the line in the tutor's summary, validated one by one with the developer.
-- Whether the official reason's "notify the family at once" flag may be changed by the centre (data file re-applied on upgrade vs. a record the centre owns); see [strike.md](../coexistence/strike.md).
+- The floating buttons are two round buttons beside the main one (green *stored*, amber *not stored*); the project had no ready-made pattern to reuse.
+- `notify_family_now` on the phone strike reason is seeded once (`post_init_hook` and the `18.0.0.58.0` migration), never from the reasons' data file, which is re-applied on every upgrade: the centre may switch it off for that reason from the strike reason form.
+- A day with a phone issue is listed in the tutor's summary on its own line, after the day's attendance issues, and never as a whole-day absence.

@@ -129,7 +129,7 @@ Issue #463. When a teacher marks a student's phone as *not stored* (see [student
 | Recipients (`send_to`) | Built like an attendance issue's: the student's email plus the family's when the student is a minor or has `auth_share`. One shared builder, not a copy (`collect_issue_status_data()` is split so both kinds use it) |
 | Student / family emails | `mail_phone_not_stored_student`, `mail_phone_not_stored_family` (chosen by `issue_kind` in `send_notification()`) |
 | Correction | `mail_phone_not_stored_rectification`: says the phone is now recorded as stored. Sent only if the first email already went out; before that the issue is deleted and its queued job cancelled by `unlink()` |
-| Tutor's summary | Its own line ("phone not stored in the closet"). `_tutor_report_key()` includes `issue_kind`, so a phone issue is never joined to consecutive classes of an attendance issue, and `_tutor_report_whole_day()` ignores it (a phone issue never makes a day "whole-day absent") |
+| Tutor's summary | Its own line ("phone not stored in the closet"). `_tutor_report_key()` includes `issue_kind`, so a phone issue is never joined to consecutive classes of an attendance issue, the phone issues are sorted after the attendance ones so they never cut a run of consecutive classes, and `_tutor_report_whole_day()` returns nothing for a day that has one (a day with a phone issue is listed line by line, never as "whole-day absent") |
 | Daily issues list | Same list and views; the kind shows in the status column |
 
 A phone issue is never created for a student with `auth_phone`, nor for an absent one (checked in `ems.student_phone_check.set_state()`).

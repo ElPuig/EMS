@@ -18,6 +18,8 @@ Ves a **Configuració → Gestió de l'EMS → «Configuració d'assistència de
 - Els alumnes de qualsevol altre nivell no tenen ni el botó ni la declaració.
 - Si deixes la llista buida, tot plegat queda desactivat.
 
+![El paràmetre que tria els nivells que guarden el mòbil](../../assets/admin/phone-storage-03-setting.png)
+
 ---
 
 ## La declaració de no portar mòbil

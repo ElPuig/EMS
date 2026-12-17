@@ -33,6 +33,8 @@ Encima de la lista, un resumen indica cuántos hay hechos, por ejemplo *Móviles
 
 Si pasas el ratón por encima de un botón verde o ámbar, verás quién lo ha marcado y a qué hora.
 
+![El pase de lista con el botón de móvil de cada alumno: pendiente, guardado, no guardado y atenuado (declaración firmada, o ausente)](../../assets/teachers/phone-storage-01-passlist.png)
+
 ---
 
 ## Marcar los móviles
@@ -42,6 +44,8 @@ Normalmente, solo hace falta que lo hagas si eres el primer profesor que tiene a
 1. Pasa lista como siempre. Solo se pueden marcar los alumnos **presentes**.
 2. Toca el botón de móvil de un alumno. A su lado aparecen dos botones: **Guardado** y **No guardado**.
 3. Elige uno. El botón de móvil toma el color correspondiente.
+
+![Los dos botones que abre tocar el botón de móvil: guardado (marca verde) y no guardado (cruz ámbar)](../../assets/teachers/phone-storage-02-options.png)
 
 Si un alumno está ausente, o llega tarde, el móvil lo gestiona el profesor de la clase a la que se incorpora.
 

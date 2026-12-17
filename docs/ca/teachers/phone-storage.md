@@ -33,6 +33,8 @@ A sobre de la llista, un resum indica quants n'hi ha fets, per exemple *Mòbils:
 
 Si passes el ratolí per sobre d'un botó verd o ambre, veuràs qui l'ha marcat i a quina hora.
 
+![El pas de llista amb el botó de mòbil de cada alumne: pendent, guardat, no guardat i esmorteït (declaració signada, o absent)](../../assets/teachers/phone-storage-01-passlist.png)
+
 ---
 
 ## Marcar els mòbils
@@ -42,6 +44,8 @@ Normalment, només cal que ho facis si ets el primer professor que té el grup a
 1. Passa llista com sempre. Només es poden marcar els alumnes **presents**.
 2. Toca el botó de mòbil d'un alumne. Al seu costat apareixen dos botons: **Guardat** i **No guardat**.
 3. Tria'n un. El botó de mòbil agafa el color corresponent.
+
+![Els dos botons que obre tocar el botó de mòbil: guardat (marca verda) i no guardat (creu ambre)](../../assets/teachers/phone-storage-02-options.png)
 
 Si un alumne és absent, o arriba tard, el mòbil el gestiona el professor de la classe on s'incorpora.
 

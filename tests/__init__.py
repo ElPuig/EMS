@@ -141,6 +141,7 @@ from . import test_grade_import_wizard_tour
 from . import test_employee_google_workspace
 from . import test_employee_google_groups
 from . import test_google_group
+from . import test_backup_drive
 from . import test_google_group_tour
 from . import test_employee_google_workspace_tour
 from . import test_employee_google_password_reset_tour
@@ -194,6 +195,7 @@ from . import test_guard_duty_board
 from . import test_employee_substitution
 from . import test_employee_substitution_tour
 from . import test_absence_coverage
+from . import test_guard_board_log
 from . import test_guard_support
 from . import test_guard_board_public_holiday
 from . import test_guard_board_unchecked

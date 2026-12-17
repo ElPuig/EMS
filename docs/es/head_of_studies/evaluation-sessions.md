@@ -156,7 +156,7 @@ Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista par
 
 Cuando el estado destino es **Publicada**:
 
-- Rellena **Reclamaciones desde** y **Reclamaciones hasta**: los días en que el alumnado puede reclamar una nota. Las dos son obligatorias y el plazo no puede haber terminado. Si las sesiones ya tienen uno común, aparece rellenado; lo que pongas sustituye al que tuvieran.
+- Rellena **Reclamaciones desde** y **Reclamaciones hasta**: el momento en que se abren las reclamaciones y el momento en que se cierran (fecha y hora, p. ej. domingo a las 12:00). Las dos son obligatorias y el plazo no puede haber terminado. Si solo escribes un día, la hora es las 00:00; por tanto, en «hasta» escribe también la hora (23:59 mantiene ese día abierto hasta el final). Si las sesiones ya tienen uno común, aparece rellenado; lo que pongas sustituye al que tuvieran.
 - Si alguna **no tiene ningún resultado de aprendizaje con nota**, un aviso las lista (quizá se ha olvidado un módulo entero). Puedes publicarlas igualmente.
 - Marca **Anunciar la publicación** para enviar un correo a cada alumno, y a la familia de los menores de edad, avisando de que las notas ya están en el portal. Reciben un correo por evaluación, con el plazo de reclamaciones y un botón para ir al portal; el correo nunca lleva las notas.
 

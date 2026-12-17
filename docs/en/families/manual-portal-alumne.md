@@ -125,7 +125,7 @@ Under the table, the **Tutor's comment** is the tutor's general comment for that
 
 ![The Grades page of the portal](../../assets/families/qualificacions-portal.png)
 
-Above each table you will find the **claims period** of that evaluation.
+Above each table you will find the **claims period** of that evaluation, with the date and time it closes.
 
 The **Download PDF (non-official)** button gives you every evaluation in a PDF, each one on its own page with its claims. It is not an official document.
 

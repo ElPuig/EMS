@@ -127,10 +127,10 @@
                                 <t t-else=""><t t-out="answer[2].name"/><t t-if="answer[3]">. <t t-out="answer[3]"/></t></t>
                             </div>
                         </t>
-                        <form t-if="current and can_claim and claim.state == 'teacher_denied' and claim.grade_subject_id.state == 'published' and claim.escalation_deadline and today &lt;= claim.escalation_deadline"
+                        <form t-if="current and can_claim and claim.state == 'teacher_denied' and claim.grade_subject_id.state == 'published' and claim.escalation_deadline and now &lt;= claim.escalation_deadline"
                               t-attf-action="/my/calificaciones/reclamar/{{ claim.id }}/tutor" method="post" class="mt-2 o_ems_grade_claim_escalate">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <label class="form-label" t-attf-for="escalate_{{ claim.id }}">If the grade still does not match, you can take the claim to the tutor until <t t-out="claim.escalation_deadline" t-options="{'widget': 'date'}"/>:</label>
+                            <label class="form-label" t-attf-for="escalate_{{ claim.id }}">If the grade still does not match, you can take the claim to the tutor until <t t-out="request.env['ems.datetime_utils'].format_local_datetime(claim.escalation_deadline)"/>:</label>
                             <textarea t-attf-id="escalate_{{ claim.id }}" name="reason" class="form-control form-control-sm mb-2" rows="2" required="required"/>
                             <button type="submit" class="btn btn-sm btn-outline-primary">Take it to the tutor</button>
                         </form>

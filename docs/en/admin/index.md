@@ -19,6 +19,7 @@ This section contains the manuals for **administrators**.
 - [Certificate types and approval circuits](certificate-types.md) — Which certificates can be requested, which documentation they require, who may attach it and who does each step until they are issued.
 - [Centre Language](centre-language.md) — The language EMS writes in by itself and that new users get.
 - [Minutes folder in Drive](minutes-drive.md) — Keeping a copy of every minute's PDF in a shared drive folder.
+- [Backups folder in Drive](backup-drive.md) — Uploading the backup of every deploy to a shared drive folder.
 - [Compression of uploaded files](uploaded-files-compression.md) — PDF files and images are made lighter automatically after they are uploaded.
 - [Appearance of EMS emails](email-appearance.md) — What every email EMS sends looks like, and where its colours are changed.
 - [Workgroups](workgroups.md) — Free-form employee groupings (project teams, committees).

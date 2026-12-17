@@ -12,7 +12,7 @@
                 <h4 class="mb-1" t-out="grade_round['label']"/>
                 <t t-set="claim_subject" t-value="[subject for subject in grade_round['subjects'] if subject['published'] and subject['claim_to']][:1]"/>
                 <p t-if="claim_subject" class="text-muted small mb-2">
-                    Claims period: <span t-out="claim_subject[0]['claim_from']" t-options="{'widget': 'date'}"/> - <span t-out="claim_subject[0]['claim_to']" t-options="{'widget': 'date'}"/>
+                    Claims period: <span t-out="claim_subject[0]['claim_from']"/> - <span t-out="claim_subject[0]['claim_to']"/>
                 </p>
                 <t t-set="columns" t-value="grade_round['outcome_columns']"/>
                 <table class="table table-sm table-bordered o_ems_grades_table">

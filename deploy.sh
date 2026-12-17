@@ -56,6 +56,28 @@ backup_database() {
     find "$BACKUP_DIR" -name "ems_*.zip" -mtime +$BACKUP_RETENTION_DAYS -delete
 }
 
+# Uploads the backup taken above to the backups folder of the shared drive (issue #962). Run after
+# the upgrade, never before: until update.sh pulls the new code the running one may predate the
+# upload method. A failure only warns: the local copy exists and a deploy that worked must not
+# end red because Drive was unreachable. Not configured or dry-run: the method itself skips.
+upload_backup_to_drive() {
+    echo ">> Uploading the backup to Drive..."
+    if ! EMS_BACKUP_FILE="$BACKUP_FILE" odoo shell -c /etc/odoo/odoo.conf -d ems --no-http <<'PY'
+import logging
+import os
+import sys
+try:
+    file_id = env['google.workspace.mixin']._gw_upload_backup(os.environ['EMS_BACKUP_FILE'])
+    print(f"BACKUP_DRIVE_FILE={file_id}")
+except Exception:
+    logging.getLogger('deploy').exception("Backup upload to Drive failed")
+    sys.exit(1)
+PY
+    then
+        echo ">> WARNING: the backup could not be uploaded to Drive - the local copy $BACKUP_FILE is intact." >&2
+    fi
+}
+
 # If the real upgrade fails (e.g. production data drifted since the
 # /deploy-check dry-run on the PR), restore the pre-deploy backup - code
 # AND database together, not just the database. update.sh already pulled
@@ -122,5 +144,7 @@ fi
 # environment declaration") - idempotent, re-declared on every deploy in case install.sh's own
 # initial answer was ever wrong.
 sudo -u odoo psql -d ems -c "INSERT INTO ir_config_parameter (key, value) VALUES ('ems.environment_type', 'production') ON CONFLICT (key) DO UPDATE SET value = 'production';"
+
+upload_backup_to_drive
 
 echo ">> Deployment completed for $1"

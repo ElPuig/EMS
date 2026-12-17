@@ -1,6 +1,6 @@
 import math
 from pytz import UTC
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo # requires Python >= 3.9
 
 from odoo import _, api, models
@@ -79,6 +79,14 @@ class EmsDatetimeUtils(models.AbstractModel):
         if target_local <= now_local:
             target_local += timedelta(days=1)
         return self.datetime_to_odoo(self.local_datetime_to_utc(target_local))
+
+    def start_of_local_day(self, day):
+        """The first second of a company's day, as a stored (naive UTC) datetime."""
+        return self._ems_utc_from_wall(datetime.combine(day, time.min))
+
+    def end_of_local_day(self, day):
+        """The last second of a company's day, as a stored (naive UTC) datetime."""
+        return self._ems_utc_from_wall(datetime.combine(day, time(23, 59, 59)))
 
     def format_local_datetime(self, value):
         """A stored (naive UTC) datetime as the centre reads it, for emails and messages."""

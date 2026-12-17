@@ -1141,6 +1141,7 @@ msgstr "Acrónimo"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__action
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_step__action
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_wizard__mode
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__action
 msgid "Action"
 msgstr "Acción"
 
@@ -14953,6 +14954,7 @@ msgstr "Previsualizar"
 #: code:addons/ems/models/erasmus/export.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__outcome
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__result_id
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__result
 msgid "Result"
 msgstr "Resultado"
 
@@ -22263,6 +22265,7 @@ msgstr "sesión(es) del horario personalizado de este alumno ya no están en el 
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__day
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__date
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__day
 msgid "Day"
 msgstr "Día"
 
@@ -57684,13 +57687,13 @@ msgstr "Segunda convocatoria"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__claim_date_from
-msgid "First day students may claim a grade of this session once it is published."
-msgstr "Primer día en que el alumnado puede reclamar una nota de esta sesión una vez publicada."
+msgid "Moment from which students may claim a grade of this session once it is published."
+msgstr "Momento a partir del cual el alumnado puede reclamar una nota de esta sesión una vez publicada."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__claim_date_to
-msgid "Last day students may claim a grade of this session."
-msgstr "Último día en que el alumnado puede reclamar una nota de esta sesión."
+msgid "Last moment students may claim a grade of this session."
+msgstr "Último momento en que el alumnado puede reclamar una nota de esta sesión."
 
 #. module: ems
 #. odoo-javascript
@@ -57908,7 +57911,7 @@ msgid ""
 "        <t t-set=\"answer_details\" t-value=\"object.teacher_details if ctx.get('ems_claim_instance') == 'teacher' else object.tutor_details\"/>\n"
 "        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">It has been <strong>denied</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
 "        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
-"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If the grade still does not match the calculation, you can take the claim to the tutor from the portal until <strong t-out=\"object.escalation_deadline\" t-options=\"{'widget': 'date'}\"/>.</p>\n"
+"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If the grade still does not match the calculation, you can take the claim to the tutor from the portal until <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
 "    </t>\n"
 "</div>\n"
 "                \n"
@@ -57926,7 +57929,7 @@ msgstr ""
 "        <t t-set=\"answer_details\" t-value=\"object.teacher_details if ctx.get('ems_claim_instance') == 'teacher' else object.tutor_details\"/>\n"
 "        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Se ha <strong>denegado</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
 "        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
-"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si la nota sigue sin cuadrar con el cálculo, podéis llevar la reclamación al tutor desde el portal hasta el <strong t-out=\"object.escalation_deadline\" t-options=\"{'widget': 'date'}\"/>.</p>\n"
+"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si la nota sigue sin cuadrar con el cálculo, podéis llevar la reclamación al tutor desde el portal hasta el <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
 "    </t>\n"
 "</div>\n"
 "                \n"
@@ -59413,11 +59416,11 @@ msgstr "Indique el plazo de reclamaciones."
 #. odoo-python
 #: code:addons/ems/models/grades/grade_subject.py:0
 msgid ""
-"The claims period of %(session)s has already ended: it must end today or "
-"later to publish the grades."
+"The claims period of %(session)s has already ended: it must end later than now to "
+"publish the grades."
 msgstr ""
 "El plazo de reclamaciones de %(session)s ya ha terminado: para publicar las "
-"notas debe terminar hoy o más adelante."
+"notas debe terminar más tarde que ahora."
 
 #. module: ems
 #. odoo-python
@@ -63428,3 +63431,56 @@ msgstr "tareas pendientes: %(count)s, vencidas: %(overdue)s"
 #: code:addons/ems/models/contacts/google_workspace_integration.py:0
 msgid "The scheduled dates of a Google account are only changed by EMS itself: use \"Postpone deactivation\" on the student's form."
 msgstr "Las fechas programadas de una cuenta de Google solo las cambia EMS: usa «Aplazar la desactivación» en la ficha del alumno."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_drive_folder_url
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_drive_folder_url
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backups folder in Drive"
+msgstr "Carpeta de copias de seguridad en Drive"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_drive_folder_url
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_drive_folder_url
+msgid ""
+"Shared drive folder where every pre-deploy backup is uploaded; the "
+"ones older than 30 days are sent to the bin."
+msgstr ""
+"Carpeta de una unidad compartida donde se sube la copia de seguridad "
+"de cada despliegue; las de más de 30 días se envían a la papelera."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid ""
+"Link to a folder of a shared drive with restricted access: the backups"
+" hold all the centre's personal data. After every successful deploy "
+"the backup taken before it is uploaded there, and the ones older than "
+"30 days are sent to the bin. The service account must be a member of "
+"the shared drive (Content manager)."
+msgstr ""
+"Enlace a una carpeta de una unidad compartida con acceso restringido: "
+"las copias de seguridad contienen todos los datos personales del "
+"centro. Tras cada despliegue correcto se sube allí la copia hecha "
+"antes y las de más de 30 días se envían a la papelera. La cuenta de "
+"servicio debe ser miembro de la unidad compartida (Gestor de "
+"contenido)."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__arguments
+msgid "Arguments"
+msgstr "Argumentos"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_guard_board_log
+msgid "Guard duty board log"
+msgstr "Registro del tablero de guardias"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_from
+msgid "Moment from which students may claim. Without a time, the day starts at 00:00."
+msgstr "Momento a partir del cual el alumnado puede reclamar. Sin hora, el día empieza a las 00:00."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_to
+msgid "Last moment students may claim. Without a time, the day ends at 00:00, so the day itself is not included: write 23:59 to keep it open the whole day."
+msgstr "Último momento en que el alumnado puede reclamar. Sin hora, el día termina a las 00:00, así que el propio día no está incluido: escriba 23:59 para mantenerlo abierto todo el día."

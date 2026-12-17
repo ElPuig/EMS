@@ -47,7 +47,7 @@ Claims can be answered while the evaluation is published. The Head of Studies ca
 
 ## Second instance: the tutor
 
-When the teacher denies a claim, the student can take it to the tutor from the portal, explaining why, until the end of the claims period (or two school days after the denial, if that is later). The tutor then gets the task and answers it the same way: **Accept** with the corrected grade or **Deny** with a reason. The tutor's answer closes the claim.
+When the teacher denies a claim, the student can take it to the tutor from the portal, explaining why, until the closing time of the claims period (or the end of the second school day after the denial, if that is later). The tutor then gets the task and answers it the same way: **Accept** with the corrected grade or **Deny** with a reason. The tutor's answer closes the claim.
 
 ---
 

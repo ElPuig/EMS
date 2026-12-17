@@ -154,7 +154,7 @@ registry.category("web_tour.tours").add("ems_grade_subject_state_publish", {
         {
             trigger: ".modal .o_field_widget[name='claim_date_to'] input",
             content: "Claims until",
-            run: "edit 01/15/2099",
+            run: "edit 01/15/2099 12:00:00",
         },
         {
             trigger: ".modal footer button[name='action_apply_state']",

@@ -64,7 +64,7 @@ class TestStudentPhoneCheckTour(HttpCase):
             'start_time': 0.0, 'end_time': 23.0, 'space_id': space.id,
             'student_ids': [(6, 0, [student.id for student in cls.students.values()])],
         })
-        cls.session = cls.env['ems.attendance_session_header'].create({
+        cls.roll_call = cls.env['ems.attendance_session_header'].create({
             'attendance_schedule_id': cls.schedule.id, 'date': cls.today, 'mode': 'scheduled',
             'session_teacher_id': cls.teacher.id,
         })

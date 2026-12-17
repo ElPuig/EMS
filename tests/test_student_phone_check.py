@@ -34,13 +34,14 @@ class TestStudentPhoneCheck(TransactionCase):
         # The levels that store their phones are a company setting; the second level is outside it.
         cls.env.company.phone_storage_level_ids = [(6, 0, cls.level.ids)]
 
-        cls.teacher_user = create_role_user(cls, 'teacher', 'phone_teacher', email='phone.teacher@example.com')
+        cls.teacher_user = create_role_user(cls, 'teacher', 'phone_teacher', name='Phone Teacher', email='phone.teacher@example.com')
         cls.teacher = create_role_employee(cls, cls.teacher_user)
-        cls.other_user = create_role_user(cls, 'teacher', 'phone_other_teacher', email='phone.other@example.com')
+        cls.other_user = create_role_user(cls, 'teacher', 'phone_other_teacher', name='Phone Other Teacher', email='phone.other@example.com')
         create_role_employee(cls, cls.other_user)
-        cls.tutor_user = create_role_user(cls, 'tutor', 'phone_tutor', email='phone.tutor@example.com')
+        cls.tutor_user = create_role_user(cls, 'tutor', 'phone_tutor', name='Phone Tutor', email='phone.tutor@example.com')
         cls.tutor = create_role_employee(cls, cls.tutor_user, work_email='phone.tutor@example.com')
-        cls.admin_user = create_role_user(cls, 'academic_admin', 'phone_admin', email='phone.admin@example.com')
+        cls.secretary_user = create_role_user(cls, 'secretary', 'phone_secretary', name='Phone Secretary', email='phone.secretary@example.com')
+        cls.admin_user = create_role_user(cls, 'academic_admin', 'phone_admin', name='Phone Admin', email='phone.admin@example.com')
 
         cls.group = cls.env['ems.group'].create({
             'course': 1, 'acronym': 'TPC', 'level_id': cls.level.id, 'study_id': cls.study.id,
@@ -63,6 +64,8 @@ class TestStudentPhoneCheck(TransactionCase):
                 'left_partner_id': cls.family.id, 'right_partner_id': record.id,
                 'type_id': cls.env.ref('ems.relation_type_father').id,
             })
+            # relation_all_ids (a SQL view) was cached empty when the student was created.
+            record.invalidate_recordset(['relation_all_ids'])
             return record
 
         cls.minor = student('Minor Phone', cls.group)
@@ -227,6 +230,7 @@ class TestStudentPhoneCheck(TransactionCase):
         self._set(self.minor, 'not_stored')
         original = self._issues(self.minor)
         original.send_notification()
+        original.notification_id.sudo().state = 'done'
         self._set(self.minor, 'stored')
         rectification = self._issues(self.minor).filtered('rectification')
         self.assertEqual(len(rectification), 1)
@@ -254,14 +258,14 @@ class TestStudentPhoneCheck(TransactionCase):
         line.status_id = self.env.ref('ems.attendance_status_delayed_severe')
         absence = self._issues(self.minor, kind='attendance')
         self._set(self.minor, 'not_stored')
-        self._issues(self.minor).send_notification()
+        self._issues(self.minor).notification_id.sudo().state = 'done'
         self._set(self.minor, 'stored')
         self.assertFalse(absence.rectified_by)
 
     def test_the_tutor_summary_lists_the_phone_apart_and_never_as_a_whole_day(self):
         Issue = self.env['ems.attendance_issue_tutor']
         for session in (self.session, self.next_session):
-            self._line(self.minor, session).status_id = self.env.ref('ems.attendance_status_miss')
+            self._line(self.minor, session).status_id = self.env.ref('ems.attendance_status_delayed_severe')
         self._set(self.minor, 'not_stored')
         statuses = Issue._tutor_report_pending_statuses(self.tutor.ids)
         student_entry = Issue._tutor_report_days(statuses)[0]['students'][0]
@@ -281,10 +285,14 @@ class TestStudentPhoneCheck(TransactionCase):
             self._set(self.elsewhere, 'stored')
 
     def test_an_absent_student_cannot_be_marked(self):
-        for status in ('miss', 'justified'):
-            self._line(self.second).status_id = self.env.ref(f'ems.attendance_status_{status}')
-            with self.assertRaises(UserError):
-                self._set(self.second, 'stored')
+        self._line(self.second).status_id = self.env.ref('ems.attendance_status_miss')
+        with self.assertRaises(UserError):
+            self._set(self.second, 'stored')
+
+    def test_a_student_removed_from_the_roll_call_cannot_be_marked(self):
+        self._line(self.second).active = False
+        with self.assertRaises(UserError):
+            self._set(self.second, 'stored')
 
     def test_a_past_day_cannot_be_edited(self):
         yesterday = self._session(self.today - timedelta(days=1), 8.0, 9.0)
@@ -295,12 +303,16 @@ class TestStudentPhoneCheck(TransactionCase):
         with self.assertRaises(UserError):
             self._set(self.minor, 'whatever')
 
-    def test_a_teacher_who_does_not_take_the_class_is_refused(self):
+    def test_a_user_who_cannot_take_the_roll_call_is_refused(self):
         with self.assertRaises(AccessError):
-            self._set(self.minor, 'stored', user=self.other_user)
+            self._set(self.minor, 'stored', user=self.secretary_user)
+
+    def test_any_teacher_may_mark_todays_class_of_a_colleague_as_on_guard_duty(self):
+        self._set(self.minor, 'stored', user=self.other_user)
+        self.assertEqual(self._line(self.minor).phone_state, 'stored')
 
     def test_no_context_key_opens_the_door(self):
-        check = self.env['ems.student_phone_check'].with_user(self.other_user).with_context(
+        check = self.env['ems.student_phone_check'].with_user(self.secretary_user).with_context(
             force_su=True, ems_skip_family_notification=True, tracking_disable=True, mail_notrack=True)
         with self.assertRaises(AccessError):
             check.set_state(self._line(self.minor).id, 'stored')

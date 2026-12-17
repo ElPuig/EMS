@@ -114,13 +114,14 @@ class ems_strike(models.Model):
         The family entry is additionally gated by strike_family_notification_mode
         (res.company): 'all' notifies the family on every strike (subject to the
         minor/auth_share rule above), 'kicked_out' only when this strike's kicked_out is
-        True. The student and tutor notifications are never affected by this setting."""
+        True; a reason flagged notify_family_now (issue #463) notifies it whatever the mode. The student and tutor notifications are never affected by this setting."""
         self.ensure_one()
         student = self.student_id
         by_kind = {"student": [], "family": [], "tutor": []}
         if student.student_email:
             by_kind["student"].append((student.student_email, student.lang))
-        notify_family = self.kicked_out or self.env.company.strike_family_notification_mode == "all"
+        notify_family = (self.kicked_out or self.reason_id.notify_family_now
+                         or self.env.company.strike_family_notification_mode == "all")
         if notify_family and (not student.is_adult or student.auth_share):
             for relation in student.relation_all_ids:
                 partner = relation.other_partner_id

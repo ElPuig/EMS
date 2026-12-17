@@ -242,6 +242,102 @@
     padding-right: 12px;
 }
 
+/* Phone column (issue #463): the phone button and the two floating buttons it opens. */
+.ems-av-th-phone,
+.ems-av-td-phone {
+    white-space: nowrap;
+    padding-right: 4px;
+    text-align: center;
+    position: relative;
+}
+.ems-av-phone-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px 0;
+    padding: 4px 12px;
+    border-radius: 14px;
+    background: #fdeedc;
+    color: #7a3f06;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.ems-av-phone-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #970a2c;
+    background: #fff;
+    color: #970a2c;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s, border-color 0.15s, background 0.15s, opacity 0.15s;
+}
+.ems-av-phone-btn:hover:not(:disabled) {
+    background: #fdeedc;
+}
+.ems-av-phone-btn--stored {
+    background: #28a745;
+    border-color: #28a745;
+    color: #fff;
+}
+.ems-av-phone-btn--stored:hover:not(:disabled) {
+    background: #218838;
+}
+.ems-av-phone-btn--not_stored {
+    background: #f0a30a;
+    border-color: #f0a30a;
+    color: #fff;
+}
+.ems-av-phone-btn--not_stored:hover:not(:disabled) {
+    background: #d48f08;
+}
+/* Nothing to store (the family declared they bring no phone) or not in class: faded, explains itself on hover. */
+.ems-av-phone-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+.ems-av-phone-options {
+    position: absolute;
+    top: 50%;
+    right: calc(100% - 4px);
+    transform: translateY(-50%);
+    display: flex;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    z-index: 20;
+}
+.ems-av-phone-option {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s;
+}
+.ems-av-phone-option:hover {
+    transform: scale(1.12);
+}
+.ems-av-phone-option--stored {
+    background: #28a745;
+}
+.ems-av-phone-option--not_stored {
+    background: #f0a30a;
+}
+.ems-av-phone-option--chosen {
+    border-color: #2f2f2f;
+}
+
 /* Strike column */
 .ems-av-th-strike,
 .ems-av-td-strike {

@@ -61,6 +61,14 @@ class ems_company(models.Model):
         ('email', "When the group receives the email within its schedule"),
     ], default='email', required=True)
     walkout_count_days_off = fields.Boolean(string="Student walkout counts the days without class", default=False)
+    # Issue #463: the levels whose students store their phones in the phone closet. Empty = nobody does.
+    # Everything about phone storage (the roll-call button, the "does not bring a phone" declaration)
+    # follows this one list.
+    phone_storage_level_ids = fields.Many2many(
+        string="Levels that store their phones", comodel_name='ems.level',
+        relation='res_company_phone_storage_level_rel', column1='company_id', column2='level_id',
+        help="The students of these levels store their phones in the phone closet at the start of the day, "
+             "and are asked for the declaration of not bringing a phone. Leave it empty to turn it off.")
     # Minutes; 0 disables the possible-duplicate warning (ems.strike.get_duplicate_warning).
     strike_duplicate_window = fields.Integer(default=1)
     # NOTE: defaults to 'all' so an installation upgrading into this version keeps today's
@@ -357,6 +365,14 @@ class ems_company(models.Model):
         if lang:
             self.env['ir.default'].sudo().set('res.partner', 'lang', lang)
             self.env['ems.group'].sudo().search([])._mark_public_schedule_dirty()
+
+    @api.model
+    def _ems_seed_phone_storage_levels(self):
+        """Issue #463: a new installation, and the upgrade that brings the feature, start with the levels
+        that store their phones at the centre (ESO and the middle-grade cycles); from then on the centre
+        sets them in Settings."""
+        levels = self.env.ref('ems.level_eso', raise_if_not_found=False) | self.env.ref('ems.level_cfgm', raise_if_not_found=False)
+        self.search([]).write({'phone_storage_level_ids': [(6, 0, levels.ids)]})
 
     @api.model
     def _ems_seed_centre_lang(self):

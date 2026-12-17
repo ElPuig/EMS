@@ -163,6 +163,10 @@
                                 <field name="attendance_issue_tutor_default" widget="float_time" />
                             </setting>
 
+                            <setting string="Levels that store their phones" help="The students of these levels store their phones in the phone closet at the start of the day: the roll-call shows the phone button for them and they are asked for the declaration of not bringing a phone. Leave it empty to turn it off." id="phone_storage_level_ids">
+                                <field name="phone_storage_level_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </setting>
+
                             <setting string="Justify absences when taking the roll-call" help="If marked, teachers can mark a student as justified directly when taking the roll-call. Otherwise, only the student's tutor can justify an absence, by registering a justification." id="attendance_manual_justified">
                                 <field name="attendance_manual_justified"/>
                             </setting>

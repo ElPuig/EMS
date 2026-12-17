@@ -130,6 +130,9 @@ class TestStrike(TransactionCase):
             'right_partner_id': cls.minor_student.id,
             'type_id': cls.relation_type_family.id,
         })
+        # relation_all_ids (a SQL view) was cached empty when the student was created: without this,
+        # only the first test of the class (which runs before anything invalidates it) misses the family.
+        cls.minor_student.invalidate_recordset(['relation_all_ids'])
 
     def _create_strike(self, user, **values):
         vals = {'student_id': self.minor_student.id, 'reason_id': self.reason_other.id}

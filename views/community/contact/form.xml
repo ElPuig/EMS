@@ -480,6 +480,14 @@
                                 <span class="badge text-bg-secondary" invisible="auth_leave == True">No</span>
                             </div>
                         </group>
+                        <group>
+                            <span class="o_form_label" title="The family certifies that the student does not bring a phone to the centre.">Does not bring a phone</span>
+                            <div class="o_row">
+                                <field name="auth_phone" invisible="1"/>
+                                <span class="badge text-bg-success" invisible="auth_phone == False">Yes</span>
+                                <span class="badge text-bg-secondary" invisible="auth_phone == True">No</span>
+                            </div>
+                        </group>
                     </group>
                 </xpath>
 

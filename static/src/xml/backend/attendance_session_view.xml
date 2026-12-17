@@ -141,6 +141,9 @@
                             <span><t t-esc="strings.continuationBanner"/></span>
                             <button class="ems-av-continuation-close" t-on-click="dismissContinuationBanner">&#x2715;</button>
                         </div>
+                        <div t-if="phoneSummary" class="ems-av-phone-summary">
+                            <i class="fa fa-mobile"/> <span t-esc="phoneSummary"/>
+                        </div>
                         <table class="ems-av-table">
                             <thead>
                                 <tr class="ems-av-col-headers">
@@ -151,6 +154,7 @@
                                         </th>
                                     </t>
                                     <th class="ems-av-th-preview"></th>
+                                    <th t-if="showPhone" class="ems-av-th-phone"></th>
                                     <th class="ems-av-th-strike"></th>
                                     <th class="ems-av-th-notes"></th>
                                     <th class="ems-av-th-remove"></th>
@@ -206,6 +210,29 @@
                                             <span class="ems-av-notes-preview"
                                                   t-if="line.notes"
                                                   t-esc="line.notes"/>
+                                        </td>
+                                        <td t-if="showPhone" class="ems-av-td-phone">
+                                            <button t-if="line.phone_state !== 'not_applicable'" class="ems-av-phone-btn"
+                                                    t-att-class="'ems-av-phone-btn--' + line.phone_state"
+                                                    t-att-title="phoneTitle(line)"
+                                                    t-att-disabled="phoneDisabled(line)"
+                                                    t-on-click.stop="() => this.onPhoneClick(line)">
+                                                <i class="fa fa-mobile"/>
+                                            </button>
+                                            <div t-if="state.phoneOpenLineId === line.id" class="ems-av-phone-options">
+                                                <button class="ems-av-phone-option ems-av-phone-option--stored"
+                                                        t-att-class="{'ems-av-phone-option--chosen': line.phone_state === 'stored'}"
+                                                        t-att-title="strings.phoneOptionStored"
+                                                        t-on-click.stop="() => this.onPhoneChoose(line, 'stored')">
+                                                    <i class="fa fa-check"/>
+                                                </button>
+                                                <button class="ems-av-phone-option ems-av-phone-option--not_stored"
+                                                        t-att-class="{'ems-av-phone-option--chosen': line.phone_state === 'not_stored'}"
+                                                        t-att-title="strings.phoneOptionNotStored"
+                                                        t-on-click.stop="() => this.onPhoneChoose(line, 'not_stored')">
+                                                    <i class="fa fa-times"/>
+                                                </button>
+                                            </div>
                                         </td>
                                         <td class="ems-av-td-strike">
                                             <button class="ems-av-strike-btn"

@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState, onWillStart, useRef } from "@odoo/owl";
+import { Component, useState, onWillStart, useRef, useExternalListener } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -93,12 +93,17 @@ class AttendanceSessionView extends Component {
             editingStrikeStudentId: null,
             editingStrikeStudentName: "",
             strikeSending: false,
+            phoneOpenLineId: null,  // the line whose floating "stored / not stored" buttons are open (issue #463)
+            phoneSending: {},
             sortField: 'lastname',  // 'lastname' | 'name'
             sortDir:   'asc',       // 'asc' | 'desc'
             viewMode: 'current',    // 'current' | 'manual' | 'guard'
             showContinuationBanner: false,
             multipleCurrentSessions: false,
         });
+
+        // Any click outside the phone buttons closes the floating ones (the buttons stop their own).
+        useExternalListener(window, "click", () => { this.state.phoneOpenLineId = null; });
 
         onWillStart(async () => {
             await Promise.all([this._loadStatuses(), this._loadStrikeReasons(), syncServerClock(this.orm)]);
@@ -126,6 +131,8 @@ class AttendanceSessionView extends Component {
     async _loadStatuses() {
         // Issue #811: a justified line can be switched between these; the ordinary absence stays locked.
         this.justifiedOverride = await this.orm.call("ems.attendance_session_line", "get_justified_override_statuses", []);
+        // Issue #463: a student with one of these cannot have the phone handled (they are not in class).
+        this.phoneAbsentStatuses = await this.orm.call("ems.student_phone_check", "absent_status_ids", []);
         const records = await this.orm.searchRead(
             "ems.attendance_status", [], ["id", "name", "roll_call_selectable", "category"], { order: "sequence" }
         );
@@ -216,7 +223,7 @@ class AttendanceSessionView extends Component {
         const lines = await this.orm.searchRead(
             "ems.attendance_session_line",
             [["attendance_session_id", "=", sessionId]],
-            ["id", "student_id", "status_id", "notes", "attendance_justification_id", "attendance_prevision_id", "strike_ids", "active", "not_expected_reason", "roll_call_label", "came_despite_justification"],
+            ["id", "student_id", "status_id", "notes", "attendance_justification_id", "attendance_prevision_id", "strike_ids", "active", "not_expected_reason", "roll_call_label", "came_despite_justification", "phone_state", "phone_note"],
             // Removed (archived) lines are still listed, greyed out, so they can be restored.
             { context: { active_test: false } },
         );
@@ -352,6 +359,14 @@ class AttendanceSessionView extends Component {
             cancel:            _t("Cancel"),
             save:              _t("Save"),
             addStrike:            _t("Issue a strike"),
+            phonePending:         _t("Phone: not handled yet today. Click to say whether it is stored in the closet."),
+            phoneStored:          _t("Phone stored in the closet"),
+            phoneNotStored:       _t("Phone not stored in the closet"),
+            phoneAuthorized:      _t("The family of this student declared that they do not bring a phone: there is nothing to store."),
+            phoneAbsent:          _t("Only a student who is present can have the phone handled."),
+            phoneOptionStored:    _t("Stored in the closet"),
+            phoneOptionNotStored: _t("Not stored (the student says they bring no phone)"),
+            phoneSummary:         (done, total) => sprintf(_t("Phones: %s of %s handled"), done, total),
             strikeCount:          (count) => sprintf(_t("%s strike(s) issued this session — click to add another"), count),
             strikeNotesPlaceholder: _t("Details (optional)..."),
             strikeAttentionNotice: _t("Attention notice"),
@@ -555,6 +570,57 @@ class AttendanceSessionView extends Component {
         if (line) line.notes = notes || false;
         this.notesDialog.el.close();
         this.state.editingLineId = null;
+    }
+
+    // ── Phone closet (issue #463) ────────────────────────────────────────────
+
+    isAbsent(line) {
+        return this.phoneAbsentStatuses.includes(line.status_id);
+    }
+
+    /** Whether the phone column is drawn at all: some student of this roll-call stores their phone. */
+    get showPhone() {
+        return this.state.lines.some(line => line.phone_state !== "not_applicable");
+    }
+
+    /** "Phones: N of M handled": the students who are present and have a phone to handle. */
+    get phoneSummary() {
+        const lines = this.state.lines.filter(line => line.active && !this.isAbsent(line)
+            && ["pending", "stored", "not_stored"].includes(line.phone_state));
+        if (!lines.length) return false;
+        const done = lines.filter(line => line.phone_state !== "pending").length;
+        return this.strings.phoneSummary(done, lines.length);
+    }
+
+    phoneTitle(line) {
+        const strings = this.strings;
+        if (line.phone_state === "authorized") return strings.phoneAuthorized;
+        if (!line.active || this.isAbsent(line)) return strings.phoneAbsent;
+        const base = { pending: strings.phonePending, stored: strings.phoneStored, not_stored: strings.phoneNotStored }[line.phone_state];
+        return line.phone_note ? `${base} (${line.phone_note})` : base;
+    }
+
+    phoneDisabled(line) {
+        return line.phone_state === "authorized" || !line.active || this.isAbsent(line) || !!this.state.phoneSending[line.id];
+    }
+
+    onPhoneClick(line) {
+        if (this.phoneDisabled(line)) return;
+        this.state.phoneOpenLineId = this.state.phoneOpenLineId === line.id ? null : line.id;
+    }
+
+    async onPhoneChoose(line, phoneState) {
+        if (this.state.phoneSending[line.id]) return;
+        this.state.phoneSending[line.id] = true;
+        this.state.phoneOpenLineId = null;
+        try {
+            await this.orm.call("ems.student_phone_check", "set_state", [line.id, phoneState]);
+            // The server tells the final state and who marked it: read the line's two fields again.
+            const [fresh] = await this.orm.read("ems.attendance_session_line", [line.id], ["phone_state", "phone_note"]);
+            Object.assign(line, fresh);
+        } finally {
+            this.state.phoneSending[line.id] = false;
+        }
     }
 
     onStrikeClick(lineId, studentId, studentName) {

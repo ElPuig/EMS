@@ -13,9 +13,12 @@
                     <field name="circuit" optional="show"/>
                     <field name="first_absence_date"/>
                     <field name="current_step_id" optional="show"/>
-                    <field name="next_due_date" optional="show"/>
+                    <field name="next_due_overdue" column_invisible="1"/>
+                    <field name="next_due_date" optional="show" decoration-danger="next_due_overdue"/>
                     <field name="origin" optional="hide"/>
-                    <field name="state" widget="badge"
+                    <field name="state" column_invisible="1"/>
+                    <!-- Issue #1023: the state, and whose turn it is while in progress. -->
+                    <field name="state_label" string="State" widget="badge"
                            decoration-info="state == 'proposal'"
                            decoration-warning="state in ('in_progress', 'direction', 'secretariat')"
                            decoration-success="state == 'done'"/>
@@ -30,6 +33,9 @@
                 <search>
                     <field name="student_id"/>
                     <field name="group_id"/>
+                    <!-- Issue #1023: the case files where the user has a task (the proposal to
+                         decide, a step whose day has come, a roll-call to review); the default. -->
+                    <filter name="my_turn" string="Waiting on me" domain="[('activity_user_id', '=', uid)]"/>
                     <filter name="open" string="Open" domain="[('state', 'not in', ('done', 'cancelled'))]"/>
                     <filter name="proposals" string="Proposals" domain="[('state', '=', 'proposal')]"/>
                     <separator/>
@@ -69,6 +75,10 @@
                                     class="btn-primary" invisible="not can_accept_step or not current_step_open or current_step_code == 'withdrawal' or attendance_pending"
                                     help="Closes the current step, once what it asks for is ticked, and hands the case file over to the next one."/>
                         </div>
+                        <!-- Issue #1023: "In progress" spans several responsibles: whose turn it is,
+                             next to the status bar. -->
+                        <field name="state_label" widget="badge" decoration-warning="1"
+                               class="ms-auto me-2 align-self-center" invisible="state != 'in_progress'"/>
                         <field name="state" widget="statusbar" statusbar_visible="proposal,in_progress,direction,secretariat,done"/>
                     </header>
                     <sheet>
@@ -98,7 +108,8 @@
                                 <field name="course_id"/>
                                 <!-- Fourth, so it is at the height of the level it comes from. -->
                                 <field name="circuit" invisible="not id"/>
-                                <field name="next_due_date" invisible="not next_due_date"/>
+                                <field name="next_due_overdue" invisible="1"/>
+                                <field name="next_due_date" invisible="not next_due_date" decoration-danger="next_due_overdue"/>
                             </group>
                         </group>
                         <group string="Cancellation" invisible="state != 'cancelled'">
@@ -282,7 +293,7 @@
             <field name="res_model">ems.ex_officio_withdrawal</field>
             <field name="view_mode">list,form</field>
             <field name="search_view_id" ref="view_ex_officio_withdrawal_search"/>
-            <field name="context">{'search_default_open': 1}</field>
+            <field name="context">{'search_default_my_turn': 1}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">No ex officio withdrawal case files</p>
                 <p>EMS proposes one when a student misses 5 school days in a row; their tutor can also request it from the student's form.</p>

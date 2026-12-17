@@ -5,6 +5,7 @@ from datetime import date
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_compare
 
 from ..grades.grade_subject import SECOND_SITTING, grade_round_selection
 from ..shared import base
@@ -486,8 +487,9 @@ class EmsMinute(models.Model):
 
     @api.model
     def _ems_book_boards(self, sessions, schedule):
-        """Date and room of the boards of these sessions' evaluations, given as {group id: (start,
-        room)}, and the call queued of those that change (issues #958, #976). A board with no minute
+        """Date, room and end of the boards of these sessions' evaluations, given as {group id:
+        (start, room, end)}, and the call queued of those whose date or room change (issues #958,
+        #976, #1015). The user's own reservation of the room is taken over. A board with no minute
         yet gets one. Returns how many changed."""
         sessions = sessions.filtered(lambda session: session.group_id.id in schedule)
         if not sessions:
@@ -495,10 +497,14 @@ class EmsMinute(models.Model):
         self._ems_create_board_minutes(sessions)
         booked = 0
         for minute in sessions._ems_board_minutes([("state", "=", "draft")]).with_context(self.env.context):
-            start, room = schedule[minute.group_id.id]
-            if minute.call_sent_datetime and (minute.start_datetime, minute.space_id.id) == (start, room.id):
+            start, room, end = schedule[minute.group_id.id]
+            if not end or end <= start:
+                raise ValidationError(_("%(group)s: the end of the board must be after its start.", group=minute.group_id.name))
+            hours = self.env["ems.datetime_utils"].hours_between(start, end)
+            moved = not minute.call_sent_datetime or (minute.start_datetime, minute.space_id.id) != (start, room.id)
+            if not moved and not float_compare(minute.duration, hours, precision_digits=4):
                 continue
-            vals = {"start_datetime": start}
+            vals = {"start_datetime": start, "duration": hours, "absorb_own_reservation": True}
             # An empty room removes the one given before, never one set by hand on a board not dated.
             if room or minute.call_sent_datetime or minute._ems_board_unfilled():
                 vals["space_id"] = room.id
@@ -506,6 +512,9 @@ class EmsMinute(models.Model):
                 minute.write(vals)
             except ValidationError as error:
                 raise ValidationError(f"{minute.group_id.name}: {error.args[0]}") from error
+            if not moved:
+                booked += 1
+                continue
             # One job each: rendering and queueing the emails takes a moment.
             minute.with_delay(description=_("Send the call of the evaluation board"))._ems_board_send_call()
             booked += 1

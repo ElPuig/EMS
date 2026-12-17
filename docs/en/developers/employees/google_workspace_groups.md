@@ -25,7 +25,7 @@ but it does not work for this service account (see below).
 flowchart TD
     A[Account created by EMS] --> M[google_ws_groups_managed]
     D[Own department] --> W[Desired groups]
-    O[Also managed by the departments] --> W
+    O[Area management is transferred to] --> W
     T["Departments taught for<br/>teaching -> group -> study.managing_department_id"] --> W
     W --> P["each with the departments above it<br/>(parent_path) -> google_group_ids"]
     M --> S[_gw_sync_groups: add what is missing,<br/>remove what EMS added and is no longer desired]
@@ -80,7 +80,7 @@ is empty or the integration is disabled.
 | Trigger | Where |
 |---|---|
 | Account created, suspended, reactivated | `google_workspace_integration.py` |
-| Employee's department or "also managed by" | `google_workspace_groups.py` (`write`) |
+| Employee's department or "management transferred to" | `google_workspace_groups.py` (`write`) |
 | Teaching added, moved or removed | `teaching.py` |
 | Study's managing department | `study.py` |
 | Group's study or main groups | `group.py` |

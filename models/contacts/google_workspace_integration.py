@@ -2,10 +2,13 @@
 import base64
 import logging
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import models, fields, api, _
 from odoo.exceptions import AccessError, UserError
 
 from ..shared import base
+from ..shared.server_flag import server_flag
 from ..shared.google_workspace_mixin import (
     GW_DEACTIVATION_DELAY_DAYS,
     GW_DELETION_DELAY_DAYS,
@@ -13,6 +16,11 @@ from ..shared.google_workspace_mixin import (
 )
 
 _logger = logging.getLogger(__name__)
+
+# A student who has left the centre: their corporate account is suspended after a grace period.
+EX_STUDENT_TYPES = ('alumni', 'withdrawal', 'expelled')
+# Read only on the form, so only EMS's own actions move them, never a direct write (issue #1013).
+GW_SCHEDULE_FIELDS = ('google_ws_deactivation_date', 'google_ws_deletion_date')
 
 
 class ResPartnerGoogleWorkspace(models.Model):
@@ -312,8 +320,10 @@ class ResPartnerGoogleWorkspace(models.Model):
         """
         if not self.env.company.google_ws_enabled:
             return
+        # An applicant too: an ex-student coming back applies again with their old account,
+        # which must not outlive them if they are archived instead of enrolled (issue #1013).
         for partner in self.filtered(
-            lambda p: p.contact_type in ('student', 'alumni', 'withdrawal', 'expelled')
+            lambda p: p.contact_type in ('student', 'applicant') + EX_STUDENT_TYPES
             and p.student_email and not p.google_ws_suspended
             and not p.google_ws_deactivation_date
         ):
@@ -351,9 +361,58 @@ class ResPartnerGoogleWorkspace(models.Model):
                 "Google Workspace: the scheduled suspension of %s has been cancelled.")
                 % partner.student_email)
 
-    def action_cancel_scheduled_deactivation(self):
-        """Header button: keep the account even though the student is no longer here."""
-        self._gw_cancel_scheduled_deactivation()
+    def _gw_check_scheduled_dates(self, values):
+        """Refuses a change of the scheduled dates by anything but EMS's own code (sudo) or the
+        contact merge, which carries them over with the user's rights (server_flag)."""
+        if server_flag(self.env, 'ems_gw_dates') or self.env.su:
+            return
+        for name in GW_SCHEDULE_FIELDS:
+            if name not in values:
+                continue
+            new = fields.Date.to_date(values[name]) or False
+            if any(partner[name] != new for partner in self) if self else new:
+                raise AccessError(_("The scheduled dates of a Google account are only changed by EMS itself: "
+                                    'use "Postpone deactivation" on the student\'s form.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for values in vals_list:
+            self.browse()._gw_check_scheduled_dates(values)
+        return super().create(vals_list)
+
+    def write(self, values):
+        self._gw_check_scheduled_dates(values)
+        return super().write(values)
+
+    def _gw_postpone_deactivation(self, new_date):
+        """Move a pending deactivation to `new_date` (issue #1013): the only way to keep the account
+        of someone who has left is to postpone it, as often as needed, so it never lives on
+        without anyone having decided it lately. The student is told the new dates."""
+        for partner in self:
+            previous = partner.google_ws_deactivation_date
+            partner.sudo().google_ws_deactivation_date = new_date
+            if self.env.company.google_ws_enabled:
+                self._gw()._gw_send_lifecycle_warning(
+                    partner, 'ems.mail_template_google_deactivation_postponed_student',
+                    partner._gw_lifecycle_recipients(),
+                    extra_context={'gw_previous_date': previous, 'gw_deletion_date': new_date
+                                   + relativedelta(days=GW_DELETION_DELAY_DAYS)})
+            partner.message_post(body=_(
+                "Google Workspace: the suspension of %(email)s has been postponed from "
+                "%(previous)s to %(date)s.") % {
+                    'email': partner.student_email, 'previous': previous, 'date': new_date})
+
+    def action_postpone_google_deactivation(self):
+        """Actions dropdown: postpone the scheduled deactivation (the wizard asks for the date)."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Postpone deactivation"),
+            'res_model': 'ems.google_deactivation_postpone_wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_partner_id': self.id},
+        }
 
     @api.model
     def _gw_cron_process_lifecycle(self):
@@ -361,26 +420,44 @@ class ResPartnerGoogleWorkspace(models.Model):
 
         Two independent stages - suspension after the first grace period, deletion after
         the second - both of which only enqueue the existing job, so a slow or failing
-        Directory API call never blocks the cron. Every candidate is archived by
-        definition, hence active_test=False. Students suspended before this feature
-        existed have no google_ws_deletion_date and are therefore never deleted.
+        Directory API call never blocks the cron. Candidates are mostly archived, hence
+        active_test=False (see _gw_gone_domain). A third, earlier step is the safety net
+        below. Students suspended before this feature existed have no
+        google_ws_deletion_date and are therefore never deleted.
         """
         if not self.env.company.google_ws_enabled:
             return
         today = fields.Date.context_today(self)
         partners = self.with_context(active_test=False)
-        partners.search([
-            ('active', '=', False),
+        gone = partners._gw_gone_domain()
+        # Safety net (issue #1013): an account of someone who has left with nothing scheduled
+        # (a path that archived or reactivated them without going through the exit) gets the
+        # usual grace period, warning included, instead of living on unnoticed.
+        partners.search(gone + [
+            ('student_email', '!=', False),
+            ('google_ws_suspended', '=', False),
+            ('google_ws_deleted', '=', False),
+            ('google_ws_deactivation_date', '=', False),
+        ])._gw_schedule_deactivation()
+        partners.search(gone + [
             ('google_ws_deactivation_date', '<=', today),
             ('google_ws_suspended', '=', False),
             ('student_email', '!=', False),
         ])._gw_enqueue_suspend()
-        partners.search([
-            ('active', '=', False),
+        partners.search(gone + [
             ('google_ws_deletion_date', '<=', today),
             ('google_ws_suspended', '=', True),
             ('google_ws_deleted', '=', False),
         ])._gw_enqueue_delete()
+
+    @api.model
+    def _gw_gone_domain(self):
+        """Contacts no longer at the centre, whose corporate account the lifecycle cron
+        suspends and deletes: the archived ones and the ex-students still active (issue #1013),
+        except a graduate kept active for an open Erasmus+ mobility (issue #687)."""
+        kept = self._ems_erasmus_open_mobility_partners()
+        return ['|', ('active', '=', False),
+                '&', ('contact_type', 'in', EX_STUDENT_TYPES), ('id', 'not in', kept.ids)]
 
     def _gw_enqueue_delete(self):
         """Enqueue the permanent deletion of already-suspended accounts (deduplicated)."""
@@ -400,7 +477,7 @@ class ResPartnerGoogleWorkspace(models.Model):
         if not self.env.company.google_ws_enabled:
             return
         for rec in self.filtered(
-            lambda r: r.contact_type in ('student', 'alumni', 'withdrawal', 'expelled')
+            lambda r: r.contact_type in ('student', 'applicant') + EX_STUDENT_TYPES
             and r.student_email and not r.google_ws_suspended
         ):
             rec.with_delay(
@@ -672,7 +749,7 @@ class ResPartnerGoogleWorkspace(models.Model):
         company = self.env.company
         if not company.google_ws_enabled:
             return
-        if self.contact_type not in ('student', 'alumni', 'withdrawal', 'expelled') or not self.student_email:
+        if self.contact_type not in ('student', 'applicant') + EX_STUDENT_TYPES or not self.student_email:
             return
         if self.google_ws_suspended:
             return
@@ -911,7 +988,7 @@ class ResPartnerGoogleWorkspace(models.Model):
         # once this method returns. Mirrors HrEmployeeGoogleWorkspace.unlink().
         if self.env.company.google_ws_enabled:
             for partner in self.filtered(
-                lambda p: p.contact_type in ('student', 'alumni', 'withdrawal', 'expelled')
+                lambda p: p.contact_type in ('student', 'applicant') + EX_STUDENT_TYPES
                 and p.student_email and not p.google_ws_suspended
             ):
                 try:

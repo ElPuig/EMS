@@ -288,6 +288,29 @@ class TestExOfficioWithdrawal(TransactionCase):
         self.assertIn(self.secretary_user, task.user_id)
         self.assertTrue(self.post_student.withdrawal_expected, "The green light marks an expected withdrawal")
 
+    def test_the_state_says_whose_turn_it_is(self):
+        """Issue #1023: "In progress" covers the tutor's step and the Secretariat's warning, so it
+        is followed by the current step's responsible; the other states already say it."""
+        case_file = self._open(self.post_student, date(2041, 12, 17))
+        self.assertEqual(case_file.state_label, 'Proposal')
+        case_file.action_start()
+        self.assertEqual(case_file.state_label, 'In progress: Tutor')
+        self._accept(case_file, self.tutor_user, date(2042, 1, 8))
+        self.assertEqual(case_file.state_label, 'In progress: Secretariat')
+        self._accept(case_file, self.secretary_user, date(2042, 1, 15))
+        self.assertEqual(case_file.state_label, 'Pending Direction')
+
+    def test_the_next_deadline_is_overdue_from_the_day_after(self):
+        """Issue #1023: overdue once the company's today is past the current step's day, the same
+        day its task becomes overdue."""
+        case_file = self._open(self.post_student, date(2041, 12, 17))
+        case_file.action_start()
+        self.assertEqual(case_file.next_due_date, date(2042, 1, 8))
+        for day, overdue in ((date(2042, 1, 7), False), (date(2042, 1, 8), False), (date(2042, 1, 9), True)):
+            case_file.invalidate_recordset(['next_due_overdue'])
+            with self._on(day):
+                self.assertEqual(case_file.next_due_overdue, overdue, day)
+
     def test_compulsory_coexistence_step_goes_to_the_tutors_branch_coordinator(self):
         case_file = self._open(self.comp_student, date(2041, 3, 4))
         case_file.action_start()

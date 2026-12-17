@@ -40,7 +40,7 @@ Evaluations are under **Planning and Grading → Evaluations → Evaluation list
 2. Choose the **Mode** and select what to open: **By study**, **By level** (every study of a level) or **By group** (one or more groups, even of different studies or levels).
 3. Leave **Orientative grades allowed** ticked if teachers may mark a learning outcome's grade as orientative in this evaluation.
 4. Review the **Proposal**: one line per group, with the evaluations **Already created** and, under **Evaluation**, the one that will be created. If a group must not create it now, choose **Don't create**.
-5. Type under **Date and time** when the evaluation board of each group being created is held (required) and, if you want, the **Room**.
+5. Type under **Starts** and **Ends** when the evaluation board of each group being created begins and ends (required; the end comes one hour after the start and you can change it) and, if you want, the **Room**.
 6. Press **Create sessions**. Nothing is created, and no email sent, until then.
 
 ![The proposal before creating the sessions](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
@@ -53,9 +53,11 @@ How the proposal is made:
 
 EMS creates one session per subject of the group (tutorships aside): those with enrolled students and those of its study taught to it, even with nobody enrolled. Groups with no enrolled student are not in the proposal. The fourth evaluation is the **second sitting**: its sessions only include, for each module, the students who have not passed it in the continuous evaluation (the 1st, 2nd and 3rd evaluations) with definitive grades (anyone with an orientative grade sits it too), and a module nobody has pending gets no session. A student with every outcome passed and only the work placement failed does not sit it: what they repeat is the placement.
 
-**Reinforcement groups** come with the main groups they belong to: when a main group is in the selection, the reinforcement groups listed as its "Main groups" get their own line in the proposal, with the same evaluation. They need no date or room: a reinforcement group has no board. Its teachers enter the grades of their subject in the evaluation of the reinforcement group while it is open. From the board on, those grades show with the rest of each student's subjects in the evaluation of their main group, whose tutor edits them, and "Modify evaluation" moves both groups together.
+**Reinforcement groups** come with the main groups they belong to: when a main group is in the selection, the reinforcement groups listed as its "Main groups" get their own line in the proposal, with the same evaluation. They need no date or room: a reinforcement group has no board. Its teachers enter the grades of their subject in the evaluation of the reinforcement group while it is open. From the board on, those grades show with the rest of each student's subjects in the evaluation of their main group, whose tutor edits them, and "Modify evaluation" moves both groups together. When boards are finished from the tutors' view, the reinforcement group moves to **Ready to publish** by itself once the boards of all its students' main groups have finished, and goes back to **Evaluation board** if one of them is reopened.
 
-On creation, each teaching team receives the **call** of its board with these details and, if you gave a room, it is booked. If the room is taken, nothing is created and the message says which group it is. The [board minute](../tutors/board-minute.md) already shows under **Meetings**, still empty: grades are entered as always. A group with nobody to evaluate in the second sitting has no board.
+On creation, each teaching team receives the **call** of its board with these details and, if you gave a room, it is booked from the start to the end. If you already had that room booked for yourself in those hours, the board takes your reservation over; what is left of it stays yours. If someone else holds the room, nothing is created and the message says which group it is. Two joint boards (two groups of the same course, for instance) go one after the other, each with its own hours.
+
+The reservation is the room kept for the teaching team to evaluate: on the day, starting a board earlier or later, running long or holding two boards in the other order neither changes the reservation nor stops a board from starting. The minute records the real times. If a board runs beyond what is reserved, the room shows as free from then on. The [board minute](../tutors/board-minute.md) already shows under **Meetings**, still empty: grades are entered as always. A group with nobody to evaluate in the second sitting has no board.
 
 When it ends, a message says how many groups were created and how many were left out, and you are back on the screen you were on, with your filters.
 
@@ -78,11 +80,19 @@ A group's **evaluation** is every session of one round. Its state, orientative g
 
 Only the Head of Studies and the administrator can do it.
 
+### From the evaluation list
+
+You can also choose the groups in the **Evaluation list**: select them and open **Actions → Modify evaluation**. The same wizard opens **By group**, with those groups already chosen. A reinforcement group's row brings its main groups.
+
+Select only each group's evaluation in progress: if you select another one (for instance, the 1st of a group already in its 2nd), EMS says which ones to unselect and does not open the wizard.
+
+![Modifying the evaluation of the groups selected in the list](../../assets/head_of_studies/evaluation-sessions-06-seleccio.png)
+
 ---
 
 ## Changing the date or room of a board
 
-In **Modify evaluation**, with the target state left at **Don't change**, the **Evaluation boards** list shows the groups whose board has not started yet, with their date and room. Change what you need and press **Apply**: the teaching team receives the **updated call**. This can be done until the board's session is started. This is the only way to change them: in the minute they are read only (except for the administrator). A group with no date yet (an evaluation created before this change) is called the same way.
+In **Modify evaluation**, with the target state left at **Don't change**, the **Evaluation boards** list shows the groups whose board has not started yet, with their start, end and room. Change what you need and press **Apply**: if the start or the room change, the teaching team receives the **updated call** (changing only the end does not send it again). This can be done until the board's session is started. This is the only way to change them: in the minute they are read only (except for the administrator). A group with no date yet (an evaluation created before this change) is called the same way.
 
 ![The board's date and room in Modify evaluation](../../assets/head_of_studies/evaluation-sessions-05-junta.png)
 

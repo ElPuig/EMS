@@ -1,5 +1,7 @@
 from datetime import date
+from unittest.mock import patch
 
+from odoo.exceptions import UserError
 from odoo.tests.common import HttpCase, tagged
 
 from .common import (create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
@@ -103,6 +105,11 @@ class TestGradeTutorMatrixTour(HttpCase):
             ('outcome_id', '=', self.outcome.id)])
         self.assertEqual((second.is_pdac, second.score), (True, 1))
 
+    def test_grade_tutor_matrix_student_link_tour(self):
+        # Issue #1012: the student's photo and name open their form, as the group's tutor.
+        self._to_board()
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_student_link", login="test_tutor_grade_tutor_matrix_tour")
+
     def test_grade_tutor_matrix_group_switch_tour(self):
         """Issue #954: switching group applies the pending grades of the group being left."""
         group_b = self.env['ems.group'].create({
@@ -153,21 +160,33 @@ class TestGradeTutorMatrixTour(HttpCase):
         self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_minute_breadcrumb", login="test_tutor_grade_tutor_matrix_tour")
 
+    def test_grade_tutor_matrix_teachers_tour(self):
+        """Issue #1014: who graded each subject under its name, also a module of another group whose
+        session the tutor cannot read; and the checkbox that hides them."""
+        self._closed_elsewhere(self.env['hr.employee'].create({
+            'name': 'Other Group Teacher (Grade Tutor Matrix Tour)', 'employee_type': 'teacher'}))
+        self._to_board()
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_teachers", login="test_tutor_grade_tutor_matrix_tour")
+
     def test_grade_tutor_matrix_reload_tour(self):
         self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_reload", login="test_tutor_grade_tutor_matrix_tour")
 
-    def test_grade_tutor_matrix_closed_elsewhere_tour(self):
-        """Issue #958: a module another group has already closed is shown, read only."""
+    def _closed_elsewhere(self, teacher=None):
+        """A module the first student takes with another group, which has already closed it."""
         group_b = self.env['ems.group'].create({'course': 2, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})
         subject = self.env['ems.subject'].create({
             'code': 'TGTM002', 'acronym': 'ZZZ', 'name': 'Zzz closed elsewhere', 'study_ids': [(4, self.study.id)]})
         self.env['ems.outcome'].create({'code': 'TGTM002_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
         self.env['ems.enrollment'].create({'student_id': self.student_first.id, 'group_id': group_b.id, 'subject_id': subject.id})
         closed = self.env['ems.grade_subject'].create({
-            'group_id': group_b.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
+            'group_id': group_b.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': (teacher or self.teacher_employee).id})
         closed.fill_students()
         closed.sudo().state = 'ready'
+
+    def test_grade_tutor_matrix_closed_elsewhere_tour(self):
+        """Issue #958: a module another group has already closed is shown, read only."""
+        self._closed_elsewhere()
         self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_closed_elsewhere", login="test_tutor_grade_tutor_matrix_tour")
 
@@ -197,6 +216,26 @@ class TestGradeTutorMatrixTour(HttpCase):
                                  name='Grade Tutor Matrix Tour Chief')
         self.tutor_employee.parent_id = create_role_employee(self, chief, name='Grade Tutor Matrix Tour Chief')
         self._board_session("test_chief_grade_tutor_matrix_tour")
+
+    def test_board_group_save_refused_and_retried_tour(self):
+        """Issue #1022: the whole group's automatic save says when it is refused."""
+        self._to_board()
+        minute = self.grade_subject._ems_board_minutes()
+        Minute = type(self.env['ems.minute'])
+        write = Minute.write
+        refused = []
+
+        def refuse_once(records, vals):
+            if 'board_difficulty_ids' in vals and not refused:
+                refused.append(True)
+                raise UserError('Refused by the test')
+            return write(records, vals)
+
+        with patch.object(Minute, 'write', refuse_once):
+            self.start_tour("/odoo", "ems_grade_tutor_matrix_board_group_save_failed",
+                            login="test_tutor_grade_tutor_matrix_tour")
+        self.assertTrue(refused)
+        self.assertIn('Saved by hand', minute.board_difficulty_ids.mapped('tests'))
 
     def _board_session(self, login):
         self._to_board(start=False)

@@ -41,7 +41,7 @@ class HrEmployeeGoogleGroups(models.Model):
 
     def write(self, vals):
         result = super().write(vals)
-        if vals.keys() & {'department_id', 'managing_department_ids'}:
+        if vals.keys() & {'department_id', 'transferred_area_id'}:
             self._gw_enqueue_managed_groups()
         return result
 
@@ -168,12 +168,12 @@ class HrEmployeeGoogleGroups(models.Model):
 
     def _gw_desired_groups(self):
         """The groups a managed account belongs to: those of the employee's department, of the
-        departments also managing them and of the departments last taught for (refreshed by
+        area managing them instead and of the departments last taught for (refreshed by
         '_gw_sync_groups'), each with the departments above it. Another source of members (e.g.
         tutors) would be added here."""
         self.ensure_one()
         employee = self.sudo()
-        departments = (employee.department_id | employee.managing_department_ids
+        departments = (employee.department_id | employee.transferred_area_id
                        | employee.google_ws_taught_department_ids)
         return departments._ems_with_ancestors().google_group_ids.filtered('active')
 

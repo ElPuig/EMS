@@ -118,6 +118,14 @@ class TestGradeMatrixTour(HttpCase):
             (self.student_second, self.outcome1): 4, (self.student_second, self.outcome2): 5,
         })
 
+    def test_grade_matrix_student_link_tour(self):
+        # Issue #1012: the student's photo and name open their form, as a teacher of the group.
+        user = create_role_user(self, 'teacher', 'tour_teacher_grade_student_link')
+        employee = create_role_employee(self, user)
+        self.env['ems.teaching'].create({
+            'teacher_id': employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        self.start_tour("/odoo", "ems_grade_matrix_student_link", login="tour_teacher_grade_student_link")
+
     def test_grade_matrix_ra_order_tour(self):
         subject = self.env['ems.subject'].create({
             'code': 'TGMX003', 'acronym': 'TGMO', 'name': 'Order Subject (Grade Matrix Tour)',

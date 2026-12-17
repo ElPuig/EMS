@@ -37,7 +37,7 @@ flowchart LR
 | `end_datetime` | Computed and stored, so the overlap search runs in SQL. |
 | `reason` | Free text. |
 | `user_id` | Who reserved it (defaults to the current user). |
-| `minute_id` | Set when a meeting made it (`ondelete='cascade'`); the reservation follows the minute. |
+| `minute_id` | Set when a meeting made it (`ondelete='cascade'`); the reservation follows the minute (an [evaluation board](../quality/evaluation_board_minute.md)'s only until the board starts). |
 | `available_space_ids` | Computed, not stored: the spaces free for the span typed so far. The form's `space_id` has `domain="[('id', 'in', available_space_ids)]"`. |
 
 ## The reservation wizard (`ems.space_reservation_wizard`)

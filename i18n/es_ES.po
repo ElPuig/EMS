@@ -2457,6 +2457,7 @@ msgstr "Puede cancelarse"
 msgid "Can edit"
 msgstr "Puede editar"
 
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_apply.js:0
@@ -3075,6 +3076,7 @@ msgstr "Crear sesiones"
 msgid "Create your first Authorization Template!"
 msgstr "¡Crea tu primera plantilla de autorización!"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_uid
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__create_uid
@@ -3270,6 +3272,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 msgid "Created by"
 msgstr "Creado por"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_date
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__create_date
@@ -3606,9 +3609,6 @@ msgstr "Fecha"
 #: model:ir.model.fields,field_description:ems.field_ems_strike__date model_terms:ir.ui.view,arch_db:ems.report_authorization_certificate
 #: model:ir.model.fields,field_description:ems.field_ems_minute__start_datetime
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
-#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__start_datetime
-#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__start_datetime
-#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__start_datetime
 msgid "Date and time"
 msgstr "Fecha y hora"
 
@@ -3800,6 +3800,7 @@ msgstr "Desactivar la foto de perfil"
 msgid "Disabled"
 msgstr "Desactivado"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__display_name
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__display_name
@@ -5480,6 +5481,7 @@ msgstr "IBAN"
 msgid "IBAN data"
 msgstr "Datos IBAN"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__id
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__id
@@ -6282,6 +6284,7 @@ msgstr "Familia numerosa (General)"
 msgid "Large Family (Special)"
 msgstr "Familia numerosa (Especial)"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_uid
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__write_uid
@@ -6477,6 +6480,7 @@ msgstr "Familia numerosa (Especial)"
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_date
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__write_date
@@ -9647,6 +9651,7 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__state
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
+#: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_list
 msgid "State"
 msgstr "Estado"
 
@@ -9672,6 +9677,7 @@ msgstr "Estado / Provincia"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__result_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__preview_result_state
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__state_label
 msgid "Status"
 msgstr "Estado"
 
@@ -9746,6 +9752,7 @@ msgstr "Calle"
 msgid "Street 2"
 msgstr "Calle 2"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__partner_id
 #. module: ems
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__student_id model:ir.model.fields,field_description:ems.field_ems_attendance_justification__student_id model:ir.model.fields,field_description:ems.field_ems_attendance_report_wizard__student_id model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__student_id model:ir.model.fields,field_description:ems.field_ems_authorization__partner_id model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__student_id model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__student_id model:ir.model.fields,field_description:ems.field_ems_enrollment__student_id model:ir.model.fields,field_description:ems.field_ems_enrollment_view__student_id model:ir.model.fields,field_description:ems.field_ems_grade_outcome__student_id model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__student_id model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__student_id model:ir.model.fields,field_description:ems.field_ems_graduation_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__student_id model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__student_id model:ir.model.fields,field_description:ems.field_ems_notice_line__student_id model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_strike__student_id model:ir.model.fields,field_description:ems.field_ems_student_benefit__student_id model:ir.model.fields,field_description:ems.field_ems_student_year_record__student_id model:ir.model.fields,field_description:ems.field_ems_tracking__student_id model:ir.model.fields,field_description:ems.field_ems_withdrawal_wizard_line__student_id model:ir.model.fields.selection,name:ems.selection__ems_notice_line__recipient_type__student model:ir.model.fields.selection,name:ems.selection__res_partner__contact_type__student model:res.partner.category,name:ems.partner_category_student model:res.partner.relation.type,name_inverse:ems.relation_type_tutor model_terms:ir.ui.view,arch_db:ems.attendance_report_session model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.report_authorization_certificate model_terms:ir.ui.view,arch_db:ems.report_google_credentials model_terms:ir.ui.view,arch_db:ems.view_attendance_report_analysis_search model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_contact_form model_terms:ir.ui.view,arch_db:ems.view_contact_list_tutor model_terms:ir.ui.view,arch_db:ems.view_contact_relation_wizard_form model_terms:ir.ui.view,arch_db:ems.view_ems_authorization_search model_terms:ir.ui.view,arch_db:ems.view_enrollment_collection_list model_terms:ir.ui.view,arch_db:ems.view_enrollment_search model_terms:ir.ui.view,arch_db:ems.view_order_form_inherit_ems_enrollment model_terms:ir.ui.view,arch_db:ems.view_order_tree_inherit_ems_enrollment model_terms:ir.ui.view,arch_db:ems.view_portal_access_wizard_form model_terms:ir.ui.view,arch_db:ems.view_sales_order_filter_inherit_ems_enrollment model_terms:ir.ui.view,arch_db:ems.view_student_document_list model_terms:ir.ui.view,arch_db:ems.view_student_document_search model_terms:ir.ui.view,arch_db:ems.view_student_list_no_destination model_terms:ir.ui.view,arch_db:ems.view_student_search model_terms:ir.ui.view,arch_db:ems.view_student_search_no_destination model_terms:ir.ui.view,arch_db:ems.view_student_search_tutor
@@ -16911,7 +16918,6 @@ msgid "Google account deleted"
 msgstr "Cuenta de Google eliminada"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model_terms:ir.ui.view,arch_db:ems.view_employee_form
 msgid "Cancel scheduled deactivation"
 msgstr "Cancelar la desactivación programada"
@@ -16966,6 +16972,7 @@ msgid ""
 "archived. Until then the account keeps working; unarchiving cancels it."
 msgstr "Fecha en la que se suspenderá la cuenta corporativa, fijada al archivar al empleado. Hasta entonces la cuenta sigue funcionando; desarchivarlo la anula."
 
+#: model:ir.model.fields,help:ems.field_ems_google_deactivation_postpone_wizard__current_date
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_partner__google_ws_deactivation_date
 #: model:ir.model.fields,help:ems.field_res_users__google_ws_deactivation_date
@@ -20735,11 +20742,17 @@ msgstr "o escriba su código y pulse Intro"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__duration
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__duration
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__duration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__duration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__duration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__duration
 msgid "Duration"
 msgstr "Duración"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__date_end
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__end_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__end_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__end_datetime
 msgid "Ends"
 msgstr "Finaliza"
 
@@ -20755,6 +20768,9 @@ msgstr "Indique el final o la duración, lo que le resulte más fácil: cada uno
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__start_datetime
 msgid "Starts"
 msgstr "Comienza"
 
@@ -21851,8 +21867,8 @@ msgstr "Ausencias detectadas"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_absence_pending__employee_id
-msgid "Only the teachers below you in the hierarchy, teaching in your area, teaching a group your department manages or also managed by your department."
-msgstr "Solo los docentes que tienes por debajo en la jerarquía, que dan clase en tu área, que dan clase a un grupo que gestiona tu departamento o que también gestiona tu departamento."
+msgid "Only the teachers below you in the hierarchy, teaching in your area, teaching a group your department manages or whose management is transferred to your area."
+msgstr "Solo los docentes que tienes por debajo en la jerarquía, que dan clase en tu área, que dan clase a un grupo que gestiona tu departamento o que tienen la gestión traspasada a tu área."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_absence_pending__state__linked
@@ -25703,32 +25719,6 @@ msgstr "Los departamentos cuyos jefes pueden organizar las ausencias de las clas
 #: code:addons/ems/models/attendance/guard_duty_board.py:0
 msgid "Only the chiefs of the department that manages %(group)s (%(department)s), the department chief of %(teacher)s, or someone above them, can manage this absence."
 msgstr "Solo los jefes del departamento que gestiona %(group)s (%(department)s), el jefe de departamento de %(teacher)s, o alguien por encima, pueden gestionar esta ausencia."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_hr_employee__managing_department_ids
-#: model:ir.model.fields,field_description:ems.field_hr_employee_base__managing_department_ids
-#: model:ir.model.fields,field_description:ems.field_hr_employee_public__managing_department_ids
-msgid "Also managed by the departments"
-msgstr "También gestionado por los departamentos"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_hr_employee__managing_department_ids
-#: model:ir.model.fields,help:ems.field_hr_employee_base__managing_department_ids
-#: model:ir.model.fields,help:ems.field_hr_employee_public__managing_department_ids
-msgid ""
-"The chiefs of these departments, and whoever is above them, can also "
-"organise this employee's guards and absences (covering their classes and "
-"guard duties, entering a detected absence), besides the Manager above and "
-"their own chain of command. For someone who in practice works for another "
-"department or area than the one they belong to. It does not change who "
-"approves their absences."
-msgstr ""
-"Los jefes de estos departamentos, y quienes tienen por encima, también "
-"pueden organizar las guardias y las ausencias de esta persona (cubrir sus "
-"clases y sus guardias, introducir una ausencia detectada), además del gestor"
-" de arriba y de su cadena de mando. Para quien en la práctica trabaja para "
-"otro departamento o área que no es el suyo. No cambia quién aprueba sus "
-"ausencias."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_absence_document_return_wizard__kind__atri_document
@@ -30466,17 +30456,7 @@ msgid ""
 msgstr "Sale en el horario de guardias como ausencia pendiente hasta que se resuelve. Los días que un docente no ficha se añaden solos. El jefe de estudios las revisa primero: el docente solo se entera cuando se le pide que la regularice."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "(due"
-msgstr "(fecha límite"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid ", overdue"
-msgstr ", vencida"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "... and"
 msgstr "... y"
 
@@ -30579,12 +30559,7 @@ msgid "Notice text"
 msgstr "Texto del aviso"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "Open EMS"
-msgstr "Abrir EMS"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "Other tasks"
 msgstr "Otras tareas"
 
@@ -30653,13 +30628,6 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "You will find them all in the to-do tray (🕒) at the top of EMS."
-msgstr ""
-"Las encontrarás todas en la bandeja de tareas (🕒) de la parte superior de "
-"EMS."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
 msgid "Your students' attendance issues"
 msgstr "Incidencias de asistencia de tus alumnos"
 
@@ -30670,7 +30638,7 @@ msgid "attendance issues"
 msgstr "incidencias de asistencia"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "more."
 msgstr "más."
 
@@ -31082,11 +31050,6 @@ msgstr "Día festivo:"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid ". Nobody is expected, so nobody is missing."
 msgstr ". No se espera a nadie, así que no falta nadie."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "Only the ones due today or overdue are listed here. To postpone one, open \"View all activities\" in the to-do tray and press its bell (Snooze): it will be back in your summary on its new due date."
-msgstr "Aquí solo aparecen las que vencen hoy o ya han vencido. Para posponer una, abre «Ver todas las actividades» en la bandeja de tareas y pulsa su campana (Posponer): volverá a aparecer en tu resumen el día de su nuevo vencimiento."
 
 #. module: ems
 #. odoo-python
@@ -59275,6 +59238,8 @@ msgid "Applies to"
 msgstr "Destinatario"
 
 #. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 #: model:ir.model.fields.selection,name:ems.selection__resource_calendar__schedule_audience__teachers
 msgid "Teaching staff"
 msgstr "Profesorado"
@@ -59782,6 +59747,7 @@ msgstr "Escribe aquí..."
 #: model:ir.actions.act_window,name:ems.action_grade_evaluation_state_wizard
 #: model:ir.ui.menu,name:ems.menu_grade_evaluation_state_wizard
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+#: model:ir.actions.server,name:ems.action_grade_evaluation_modify_selected
 msgid "Modify evaluation"
 msgstr "Modificar la evaluación"
 
@@ -59877,6 +59843,7 @@ msgstr "Notas orientativas que pasarán a definitivas: %(count)s. Todavía se pu
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "Only the Head of Studies or an administrator can modify an evaluation."
 msgstr "Solo el jefe de estudios o un administrador pueden modificar una evaluación."
 
@@ -60024,7 +59991,7 @@ msgstr "análisis de la evaluación"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "... and %(count)s more group(s)."
 msgstr "... y más grupos: %(count)s."
 
@@ -63225,3 +63192,239 @@ msgstr "Cambios del día -"
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
 msgid "No changes with these filters."
 msgstr "Ningún cambio con estos filtros."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__transferred_area_id
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__transferred_area_id
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__transferred_area_id
+msgid "Management transferred to"
+msgstr "Gestión traspasada a"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__transferred_area_id
+#: model:ir.model.fields,help:ems.field_hr_employee_base__transferred_area_id
+#: model:ir.model.fields,help:ems.field_hr_employee_public__transferred_area_id
+msgid "For someone who is on the staff of another area than their department's. The manager of that area acts as their Head of Studies instead of their own area's one, who no longer manages them: absences, check-in corrections, guards and walkouts. Their Department and Seminar Chief stay."
+msgstr "Para quien forma parte de la plantilla de un área distinta a la de su departamento. El responsable de esa área hace de jefe de estudios de esta persona en lugar del responsable de su área, que deja de gestionarla: ausencias, correcciones de fichaje, guardias y huelgas. Su jefe de departamento y de seminario se mantienen."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__released_user_ids
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__released_user_ids
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__released_user_ids
+msgid "Users no longer managing"
+msgstr "Usuarios que ya no gestionan"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence.py:0
+msgid "The management of this teacher has been transferred to another area: their absences are handled there."
+msgstr "La gestión de este docente se ha traspasado a otra área: sus ausencias se gestionan allí."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/employee.py:0
+msgid "The management can only be transferred to an area (a top-level department)."
+msgstr "La gestión solo se puede traspasar a un área (un departamento de primer nivel)."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Open the student's form in a new tab"
+msgstr "Abre la ficha del alumno/a en una pestaña nueva"
+
+#. module: ems
+#: model:mail.template,body_html:ems.mail_template_google_deactivation_postponed_student
+msgid ""
+"\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#fff0ee;border:1px solid #f5cbc6;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#b33126;\">DEACTIVATION POSTPONED</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">Your account will be deactivated later</h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hello <t t-out=\"object.firstname or object.name or ''\"/>, the deactivation of your school corporate Google Workspace account has been postponed: you can keep using it until the new date.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:21px 21px 18px 21px;border-bottom:1px solid #e8ebf0;background-color:#fafbfc;border-radius:9px 9px 0 0;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Corporate account</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.student_email or ''\"/></p></td></tr><tr><td style=\"padding:18px 21px 20px 21px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Deactivation</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><span style=\"text-decoration:line-through;color:#8894a3;font-weight:normal;\"><t t-out=\"format_date(ctx.get('gw_previous_date'))\"/></span> <t t-out=\"format_date(object.google_ws_deactivation_date)\"/></p></td><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Permanent deletion</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/></p></td></tr></table><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;margin-top:16px;background-color:#fff0ee;border-left:3px solid #d9534f;border-radius:4px;\"><tr><td style=\"padding:13px 15px 15px 15px;font-size:14px;line-height:22px;color:#6b2620;\">You can use your account as usual until the day before <t t-out=\"format_date(object.google_ws_deactivation_date)\"/>. From <t t-out=\"format_date(object.google_ws_deactivation_date)\"/> you will no longer be able to access it, and on <t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/> it will be deleted for good: after that date your email and your Drive files <strong>cannot be recovered</strong>. Download everything you want to keep before then.</td></tr></table></td></tr></table>\n"
+"    <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If you enrol again at the school before those dates, the account is kept and nothing is lost.</p>\n"
+msgstr ""
+"\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#fff0ee;border:1px solid #f5cbc6;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#b33126;\">DESACTIVACIÓN APLAZADA</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">Tu cuenta se desactivará más adelante</h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, <t t-out=\"object.firstname or object.name or ''\"/>. Se ha aplazado la desactivación de tu cuenta corporativa de Google Workspace del centro: puedes seguir usándola hasta la nueva fecha.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:21px 21px 18px 21px;border-bottom:1px solid #e8ebf0;background-color:#fafbfc;border-radius:9px 9px 0 0;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Cuenta corporativa</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.student_email or ''\"/></p></td></tr><tr><td style=\"padding:18px 21px 20px 21px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Desactivación</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><span style=\"text-decoration:line-through;color:#8894a3;font-weight:normal;\"><t t-out=\"format_date(ctx.get('gw_previous_date'))\"/></span> <t t-out=\"format_date(object.google_ws_deactivation_date)\"/></p></td><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Eliminación definitiva</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/></p></td></tr></table><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;margin-top:16px;background-color:#fff0ee;border-left:3px solid #d9534f;border-radius:4px;\"><tr><td style=\"padding:13px 15px 15px 15px;font-size:14px;line-height:22px;color:#6b2620;\">Puedes usar la cuenta con normalidad hasta el día antes del <t t-out=\"format_date(object.google_ws_deactivation_date)\"/>. A partir del <t t-out=\"format_date(object.google_ws_deactivation_date)\"/> ya no podrás acceder a ella, y el <t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/> se eliminará definitivamente: a partir de esa fecha tu correo y tus archivos de Drive <strong>no se podrán recuperar</strong>. Descarga antes todo lo que quieras conservar.</td></tr></table></td></tr></table>\n"
+"    <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si vuelves a matricularte en el centro antes de esas fechas, la cuenta se conserva y no se pierde nada.</p>\n"
+
+#. module: ems
+#: model:mail.template,name:ems.mail_template_google_deactivation_postponed_student
+msgid "Google Workspace - Account deactivation postponed (students)"
+msgstr "Google Workspace - Desactivación de cuenta aplazada (alumnado)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+msgid ""
+"Google Workspace: the suspension of %(email)s has been postponed from "
+"%(previous)s to %(date)s."
+msgstr ""
+"Google Workspace: la suspensión de %(email)s se ha aplazado del %(previous)s"
+" al %(date)s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__new_date
+msgid "New deactivation date"
+msgstr "Nueva fecha de desactivación"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_google_deactivation_postpone_wizard
+msgid "Postpone a Google account deactivation"
+msgstr "Aplazar la desactivación de una cuenta de Google"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
+msgid "Postpone deactivation"
+msgstr "Aplazar la desactivación"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__current_date
+msgid "Scheduled deactivation"
+msgstr "Desactivación programada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
+msgid ""
+"The corporate Google account keeps working until the new date, when it is suspended. The student\n"
+"                        is told the new date by email. It can be postponed again as often as needed."
+msgstr ""
+"La cuenta corporativa de Google sigue funcionando hasta la nueva fecha, "
+"cuando se suspende. El alumno recibe la nueva fecha por correo. Se puede "
+"volver a aplazar tantas veces como haga falta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_deactivation_postpone_wizard.py:0
+msgid "The new date must be later than the scheduled deactivation."
+msgstr "La nueva fecha debe ser posterior a la desactivación programada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_deactivation_postpone_wizard.py:0
+msgid "This student's Google account has no deactivation scheduled."
+msgstr ""
+"La cuenta de Google de este alumno no tiene ninguna desactivación "
+"programada."
+
+#. module: ems
+#: model:mail.template,subject:ems.mail_template_google_deactivation_postponed_student
+msgid ""
+"Your corporate account @{{ object.env.company.google_ws_domain }} will be "
+"deactivated later"
+msgstr ""
+"Tu cuenta corporativa @{{ object.env.company.google_ws_domain }} se "
+"desactivará más adelante"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject__teacher_names
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__teacher_names
+msgid "Teachers' names"
+msgstr "Nombres del profesorado"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Show under each subject the teachers who graded it"
+msgstr "Muestra bajo cada asignatura el profesorado que la ha evaluado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "%(group)s: the end of the board must be after its start."
+msgstr "%(group)s: el final de la junta debe ser posterior al inicio."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "The end of an evaluation board not started yet is changed from \"Modify evaluation\"."
+msgstr "El final de una junta de evaluación no iniciada se cambia desde \"Modificar la evaluación\"."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "Only the evaluation in progress of each group can be modified. Unselect these:\n%(evaluations)s"
+msgstr "Solo se puede modificar la evaluación en curso de cada grupo. Desmarca estas:\n%(evaluations)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/ex_officio_withdrawal.py:0
+msgid "%(state)s: %(responsible)s"
+msgstr "%(state)s: %(responsible)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid ""
+", where you can postpone one with its bell (Snooze): it will be back in your"
+" summary on its new due date."
+msgstr ""
+", donde puedes posponer una con su campana (Posponer): volverá a aparecer en"
+" tu resumen el día de su nuevo vencimiento."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "DAILY SUMMARY"
+msgstr "RESUMEN DIARIO"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Due today ("
+msgstr "Vencen hoy ("
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "My Activities"
+msgstr "Mis actividades"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__next_due_overdue
+msgid "Next deadline passed"
+msgstr "Próximo plazo vencido"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid ""
+"Only the ones due today or overdue are listed here. You will find them all "
+"in"
+msgstr ""
+"Aquí solo aparecen las que vencen hoy o ya han vencido. Las encontrarás "
+"todas en"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Overdue ("
+msgstr "Vencidas ("
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_search
+msgid "Waiting on me"
+msgstr "Pendiente de mí"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "due %(date)s, %(days)s days late"
+msgstr "vencía el %(date)s, %(days)s días de retraso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "due %(date)s, 1 day late"
+msgstr "vencía el %(date)s, 1 día de retraso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "pending tasks: %(count)s, %(overdue)s overdue"
+msgstr "tareas pendientes: %(count)s, vencidas: %(overdue)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+msgid "The scheduled dates of a Google account are only changed by EMS itself: use \"Postpone deactivation\" on the student's form."
+msgstr "Las fechas programadas de una cuenta de Google solo las cambia EMS: usa «Aplazar la desactivación» en la ficha del alumno."

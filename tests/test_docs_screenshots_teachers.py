@@ -1099,42 +1099,56 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             marks=[(".o_field_widget[name='ems_digest_moment']", '1', 'right'),
                    (".o_field_widget[name='notification_type']", '2', 'right')],
         )
-        # 2. The email itself. A few pending tasks of different kinds on invented records, the
-        # summary rendered exactly as the cron would send it (models/shared/daily_summary.py), then
-        # shown in the browser in place of the backend, under its subject line, to capture it.
+        # 2. The email itself, as it reaches the inbox: a few pending tasks of different kinds on
+        # invented records (two overdue, one due today, one not due yet and so left out) and a
+        # notice, sent the way the scheduled job sends it (models/shared/daily_summary.py), with
+        # the card layout. Its HTML is shown in an iframe, under its subject line, so the backend's
+        # own styles don't touch it.
+        mock_outgoing_email(self)
+        self.teacher_user.notification_type = 'email'
         def records(names):
             return self.env['res.partner'].create([{'name': name} for name in names])
         today = self.env['ems.datetime_utils'].get_local_today()
         tasks = (
-            ('ems.mail_activity_convalidation_review', records(
-                ['Laia Serra Puig', 'Marc Vidal Roca', 'Nora Ferrer Soler']),
-             "Sol·licitud de convalidació"),
+            ('ems.mail_activity_convalidation_review', records(['Laia Serra Puig', 'Marc Vidal Roca']),
+             "Sol·licitud de convalidació", -3),
             ('ems.mail_activity_absence_document_validate', records(['Jordi Exemple Mas']),
-             "Validar el justificant"),
+             "Validar el justificant", -1),
             ('ems.mail_activity_attendance_correction', records(['Anna Exemple Font']),
-             "Correcció de fitxatge"),
+             "Correcció de fitxatge", 0),
+            ('ems.mail_activity_attendance_correction', records(['Nora Ferrer Soler']),
+             "Correcció de fitxatge", 2),
         )
-        for offset, (activity_type, partners, summary) in enumerate(tasks):
+        for activity_type, partners, summary, offset in tasks:
             for partner in partners:
                 partner.activity_schedule(activity_type, user_id=self.teacher_user.id, summary=summary,
-                                          date_deadline=today + timedelta(days=offset - 1))
+                                          date_deadline=today + timedelta(days=offset))
         # And a notice for their information (issue #644), about an invented student.
         student = self.env['res.partner'].create({'name': 'Pol Exemple Riera', 'contact_type': 'student',
                                                   'student_id': next_student_id()})
         self.env['ems.info_notice']._ems_queue(self.teacher_user, student, lambda _user: Markup("<p>{}</p>").format(
             "La tutora ha demanat la baixa de Pol Exemple Riera. Mentre es tramita, ja no apareix com a esperat "
             "als teus passis de llista (surt en gris, «no ha d'assistir»)."))
-        content = self.teacher_user._ems_daily_summary_content()
-        subject, body = content['subject'], content['body']
+        message = self.teacher_user.with_context(mail_notify_force_send=False)._ems_send_daily_summary()
+        mail = self.env['mail.mail'].search([('mail_message_id', '=', message.id)], limit=1)
         page = (
-            '<div id="ems-digest" style="background:#fff;padding:24px;max-width:760px;">'
+            '<div id="ems-digest" style="background:#fff;padding:16px;width:680px;">'
             '<div style="font-family:Arial,sans-serif;font-size:16px;font-weight:bold;'
-            'padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #dadce0;">%s</div>%s</div>'
-        ) % (subject, body)
+            'padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #dadce0;">%s</div>'
+            '<iframe id="ems-digest-mail" style="border:0;width:100%%;"></iframe></div>'
+        ) % message.subject
+        load = (
+            'document.body.innerHTML = %s;'
+            'var frame = document.getElementById("ems-digest-mail");'
+            'frame.onload = function () {'
+            '  frame.style.height = frame.contentDocument.documentElement.scrollHeight + "px";'
+            '  frame.classList.add("ems-ready"); };'
+            'frame.srcdoc = %s;'
+        ) % (json.dumps(page), json.dumps(mail.body_html))
         self._capture(
             '/odoo', '#ems-digest', 'resum-diari-02-correu.png',
             login='doc_shot_teacher', wait_for='.o_main_navbar',
-            run='document.body.innerHTML = %s;' % json.dumps(page), wait_after='#ems-digest',
+            run=load, wait_after='#ems-digest-mail.ems-ready',
         )
 
     def test_capture_daily_summary_snooze(self):
@@ -1661,7 +1675,8 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'group_id': third_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         scheduled.fill_students()
         start = datetime.combine(today + timedelta(days=25), datetime.min.time()).replace(hour=9)
-        self.env['ems.minute']._ems_book_boards(scheduled, {third_group.id: (start, self.env['ems.space'])})
+        self.env['ems.minute']._ems_book_boards(
+            scheduled, {third_group.id: (start, self.env['ems.space'], start + timedelta(hours=1))})
         reschedule_action = Action.create({
             'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
             'view_mode': 'form', 'target': 'new',

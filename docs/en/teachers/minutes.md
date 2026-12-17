@@ -119,6 +119,9 @@ email only gives its name.
 If anything changes afterwards (the date, the time, the place or the items), **Actions → Send the call
 again** sends it once more, saying it replaces the earlier one. The minute keeps the date it was last sent.
 
+Each person receives the call in an email of their own, a few seconds after sending it. The same happens
+with the draft and the approved minute.
+
 ![Actions dropdown of a minute being prepared, with Send the call and Start the meeting](../../assets/teachers/actes-06-accions.png)
 
 If you created a meeting by mistake, **Actions → Delete** removes it with everything written in it. This

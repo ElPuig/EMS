@@ -37,6 +37,12 @@ class TestGradeEvaluationStateWizardTour(HttpCase):
         self.start_tour("/odoo/action-ems.action_grade_evaluation_list", "ems_grade_evaluation_state_wizard_apply", login="tour_hos_state_wizard")
 
         self.assertEqual(self.grade_subject.state, 'board')
+        self.assertEqual(self.grade_subject._ems_board_minutes().duration, 0.5)
+
+    def test_grade_evaluation_modify_selected_tour(self):
+        self.start_tour("/odoo/action-ems.action_grade_evaluation_list",
+                        "ems_grade_evaluation_modify_selected", login="tour_hos_state_wizard")
+        self.assertEqual(self.grade_subject.state, 'board')
 
     def test_grade_subject_state_publish_tour(self):
         self.grade_subject.state = 'ready'
@@ -62,7 +68,7 @@ class TestGradeEvaluationStateWizardTour(HttpCase):
 
     def test_grade_subject_reschedule_board_tour(self):
         self.env['ems.minute']._ems_book_boards(
-            self.grade_subject, {self.group.id: (datetime(2030, 12, 20, 9, 0), self.env['ems.space'])})
+            self.grade_subject, {self.group.id: (datetime(2030, 12, 20, 9, 0), self.env['ems.space'], datetime(2030, 12, 20, 10, 0))})
         self.start_tour("/odoo/action-ems.action_grade_evaluation_list",
                         "ems_grade_subject_reschedule_board", login="tour_hos_state_wizard")
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])

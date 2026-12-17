@@ -67,6 +67,13 @@ class TestGradeReinforcement(TransactionCase):
         self.assertEqual(session.grade_outcome_line_ids.ponderation, 100.0)
         self.assertEqual(sessions.filtered(lambda session: session.group_id == self.main).subject_id, self.own_subject)
 
+    def test_selecting_the_reinforcement_evaluation_brings_its_main_group(self):
+        # Issue #1020: both are moved together.
+        sessions = self._create_evaluation()
+        reinforcement = sessions.evaluation_id.filtered(lambda evaluation: evaluation.group_id == self.reinforcement)
+        action = reinforcement.with_user(self.head).action_modify_selected()
+        self.assertEqual(action['context']['default_group_ids'], self.main.ids)
+
     def test_by_study_reaches_the_reinforcement_too(self):
         wizard = self.env['ems.grade_evaluation_wizard'].with_user(self.head).create(
             {'mode': 'study', 'study_ids': [Command.set(self.study.ids)]})

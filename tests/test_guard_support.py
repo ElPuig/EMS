@@ -78,9 +78,9 @@ class TestGuardSupport(AbsenceCoverageCase):
                 with self.assertRaises(AccessError):
                     self._support(user=outsider)
 
-    def test_also_managed_by_decides_who_sends_and_which_guard(self):
-        """The same rules as sending a guard to cover (issues #622, #721): a teacher also managed by
-        another area's department can be supported by that area's chiefs, who only send their own
+    def test_a_transferred_management_decides_who_sends_and_which_guard(self):
+        """The same rules as sending a guard to cover (issues #622, #721): a teacher transferred to
+        another area can be supported by that area's chiefs, who only send their own
         area's guards."""
         self._two_areas()
         self._morning()
@@ -92,7 +92,10 @@ class TestGuardSupport(AbsenceCoverageCase):
         with self.assertRaises(UserError):
             self._support(guard=self.teacher_guard_2)
 
-        self.teacher_a.managing_department_ids = self.eso_department
+        # role_dhos is unipersonal and the working database already assigns it.
+        self.env.ref('ems.role_dhos').sudo().with_context(ems_syncing_roles=True).employee_ids = [(5, 0, 0)]
+        self.eso.manager_id = self.eso_chief.employee_ids
+        self.teacher_a.transferred_area_id = self.eso
         self.assertEqual([option['teacher_id'] for option in self._options(user=self.eso_chief, guard=self.teacher_guard_2)['options']],
                          [self.teacher_a.id])
         self.assertTrue(self._support(user=self.eso_chief, guard=self.teacher_guard_2))

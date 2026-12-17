@@ -59,7 +59,7 @@ Mentre s'envia un strike, el seu botó **Enviar** queda desactivat, de manera qu
 - La família pot ser notificada també, segons la mateixa regla que s'utilitza per als avisos d'assistència (menor d'edat, o major d'edat que ha autoritzat compartir informació amb la família) — si això passa a cada strike o només quan l'alumne ha estat expulsat de classe depèn d'una opció configurada per l'administració.
 - El tutor de grup de l'alumne sempre és notificat.
 - Tots aquests correus indiquen si l'alumne ha estat expulsat de classe o no, segons la casella que hagis marcat.
-- Si l'alumne arriba a un cert nombre de strikes acumulats (configurat per l'administració), el coordinador de convivència de la teva branca també és notificat automàticament.
+- Si l'alumne arriba a un cert nombre de strikes acumulats (configurat per l'administració), el coordinador de convivència de l'alumne també és notificat automàticament.
 
 ---
 

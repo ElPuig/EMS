@@ -664,9 +664,7 @@ class TestQualityMinute(TransactionCase):
     def test_the_call_goes_to_everybody_convened_with_the_agenda(self):
         first = self._minute()
         minute = self._nfc_minute(attendance_mode='manual', agenda_ids=[(0, 0, {'sequence': 10, 'name': 'Budget for the workshop'})])
-        self.mail_transport.reset_mock()
         minute.action_send_call()
-        self.mail_transport.assert_called_once()
         mail = self.env['mail.mail'].sudo().search([('model', '=', 'ems.minute'), ('res_id', '=', minute.id)])
         self.assertEqual(mail.email_to, 'minute.writer@example.com')
         self.assertIn('Budget for the workshop', mail.body_html)
@@ -737,6 +735,29 @@ class TestQualityMinute(TransactionCase):
                 minute.action_send_call()
         self.mail_transport.assert_not_called()
 
+    def test_the_call_goes_to_each_person_in_a_message_of_their_own(self):
+        """Issue #1009: one message to the whole staff was refused past 50 recipients."""
+        others = self.env['hr.employee']
+        for number in range(2):
+            others |= create_role_employee(self, create_role_user(self, 'teacher', f"minute.staff{number}@example.com",
+                                                                  name=f"Minute Staff {number}"))
+            others[-1].work_email = f"minute.staff{number}@example.com"
+        minute = self._nfc_minute(attendance_mode='manual')
+        minute.sudo().attendee_ids = [(4, employee_id) for employee_id in others.ids]
+        cron = self.env.ref('mail.ir_cron_mail_scheduler_action')
+        triggers = self.env['ir.cron.trigger'].search_count([('cron_id', '=', cron.id)])
+        self.mail_transport.reset_mock()
+        minute.action_send_call()
+        mails = self.env['mail.mail'].sudo().search([('model', '=', 'ems.minute'), ('res_id', '=', minute.id)])
+        self.assertEqual(sorted(mails.mapped('email_to')),
+                         ['minute.staff0@example.com', 'minute.staff1@example.com', 'minute.writer@example.com'])
+        self.assertEqual(len(set(mails.mapped('body_html'))), 1, "the same message for everybody")
+        self.assertEqual(minute.call_recipient_count, 3)
+        self.mail_transport.assert_not_called()
+        self.assertEqual(set(mails.mapped('state')), {'outgoing'}, "queued: the screen does not wait for them")
+        self.assertGreater(self.env['ir.cron.trigger'].search_count([('cron_id', '=', cron.id)]), triggers,
+                           "and the mail queue is woken up, not left for its hourly run")
+
     # --- Draft for the participants (issue #755) ------------------------------------------------
 
     def _held_minute(self):
@@ -762,9 +783,9 @@ class TestQualityMinute(TransactionCase):
         minute = self._held_minute()
         minute.with_user(self.user).action_send_draft()
         mails = self._draft_mails(minute)
-        staff = mails.filtered(lambda mail: 'minute.writer@example.com' in mail.email_to)
-        self.assertEqual(len(staff), 1)
-        self.assertIn('minute.absent@example.com', staff.email_to, "whoever was absent gets it too")
+        staff = mails.filtered(lambda mail: mail.email_to == 'minute.writer@example.com')
+        self.assertEqual(len(staff), 1, "each person in a message of their own (issue #1009)")
+        self.assertTrue(mails.filtered(lambda mail: mail.email_to == 'minute.absent@example.com'), "whoever was absent gets it too")
         self.assertIn(f'/report/pdf/ems.report_minute/{minute.id}', staff.body_html, "the staff get the link to the draft's PDF")
         self.assertFalse(staff.attachment_ids)
         guest = mails.filtered(lambda mail: 'ana.guest@example.com' in mail.email_to)
@@ -781,9 +802,9 @@ class TestQualityMinute(TransactionCase):
         self.assertEqual(wizard.recipient_count, 4)
         wizard.action_confirm()
         self.assertEqual(minute.state, 'to_approve')
-        self.assertEqual(len(self._draft_mails(minute)), 3, "one for the staff, one per guest")
+        self.assertEqual(len(self._draft_mails(minute)), 4, "one per person")
         minute.with_user(self.user).action_send_draft()
-        self.assertEqual(len(self._draft_mails(minute)), 6, "and again while it waits for approval")
+        self.assertEqual(len(self._draft_mails(minute)), 8, "and again while it waits for approval")
 
     def test_sending_for_approval_without_the_draft(self):
         minute = self._held_minute()
@@ -822,8 +843,8 @@ class TestQualityMinute(TransactionCase):
         minute.action_approve()
         mails = self.env['mail.mail'].sudo().search([('model', '=', 'ems.minute'), ('res_id', '=', minute.id),
                                                      ('subject', 'like', 'Approved minute')])
-        staff = mails.filtered(lambda mail: 'minute.writer@example.com' in mail.email_to)
-        self.assertIn('minute.absent@example.com', staff.email_to, "whoever was absent gets it too")
+        staff = mails.filtered(lambda mail: mail.email_to == 'minute.writer@example.com')
+        self.assertTrue(mails.filtered(lambda mail: mail.email_to == 'minute.absent@example.com'), "whoever was absent gets it too")
         self.assertIn(f'/web/content/{minute.pdf_attachment_id.id}', staff.body_html, "the approved PDF, not a new rendering")
         guest = mails.filtered(lambda mail: 'ana.guest@example.com' in mail.email_to)
         self.assertEqual(guest.attachment_ids.mimetype, 'application/pdf')

@@ -36,11 +36,11 @@ Lo urgente (por ejemplo, una guardia para hoy) sigue llegando en el momento.
 
 Solo aparecen los apartados que tienen algo:
 
-- **Tareas pendientes:** las tareas de tu bandeja de actividades (🕒) que vencen hoy o ya han vencido, agrupadas por tipo (por ejemplo, *Revisar solicitud de convalidación*). Para cada tarea, un enlace que la abre en EMS, la descripción y la fecha límite; las vencidas se indican entre paréntesis. Si un tipo tiene más de 20 tareas, se muestran las 20 más próximas a vencer y cuántas quedan.
+- **Tareas pendientes:** las tareas de tu bandeja de actividades (🕒) que vencen hoy o ya han vencido. Primero salen las **vencidas**, en un recuadro rojo, cada una con la fecha en que vencía y cuántos días de retraso lleva; después, las que **vencen hoy**. En cada bloque se agrupan por tipo (por ejemplo, *Revisar solicitud de convalidación*), con un enlace que abre cada tarea en EMS y la descripción. Si un tipo tiene más de 20 tareas, se muestran las 20 más próximas a vencer y cuántas quedan. El enlace **Mis actividades** abre todas tus tareas, donde puedes [posponerlas](#posponer-una-tarea).
 - **Incidencias de asistencia de tus alumnos** (solo tutores): las faltas, los retrasos, etc. registrados desde el resumen anterior, por día y por alumno. Consulta [Informe de incidencias de asistencia de tus alumnos](../tutors/attendance-issues-report.md).
 - **Para tu información:** avisos que no te piden hacer nada, agrupados por el alumno, el acuerdo o la convocatoria Erasmus+ de la que tratan. Por ejemplo, que un alumno tuyo tiene una [baja prevista](../tutors/withdrawal-expected.md) y deja de salir en tus pases de lista, que no asistirá a un módulo tuyo mientras se resuelve su solicitud de convalidación, o que se le han convalidado módulos. También, de los [acuerdos](../quality/actions.md) de los que eres responsable: que tienes uno nuevo, cada entrada de seguimiento que añade otra persona, y los que se acuerdan y se hacen en la misma reunión. Y que se ha abierto una [convocatoria Erasmus+ de personal](erasmus-staff-call.md) a la que te puedes presentar, o que está a punto de cerrarse y no has presentado la solicitud.
 
-El asunto resume lo que hay, por ejemplo *EMS: resumen diario (tareas pendientes: 3, avisos: 1)*.
+El asunto resume lo que hay, por ejemplo *EMS: resumen diario (tareas pendientes: 3, vencidas: 1, avisos: 1)*. El botón **Abrir en EMS**, al final, abre EMS.
 
 ---
 

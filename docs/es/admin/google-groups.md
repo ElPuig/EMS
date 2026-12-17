@@ -31,7 +31,7 @@ En el formulario de cada departamento, en el campo **Grupos de Google**, puede p
 
 ## Qué hace EMS
 
-- **Cuentas nuevas que crea EMS:** entran en los grupos de su departamento, de los departamentos que figuran en «También gestionado por los departamentos» y de los departamentos donde dan clase. Si cambia el departamento o el horario, EMS lo actualiza a los pocos minutos.
+- **Cuentas nuevas que crea EMS:** entran en los grupos de su departamento, del área a la que se ha traspasado su gestión («Gestión traspasada a») y de los departamentos donde dan clase. Si cambia el departamento o el horario, EMS lo actualiza a los pocos minutos.
 - **Personal que ya tenía cuenta:** EMS no lo añade ni lo cambia de grupo.
 - **Suspensión de una cuenta (todo el personal):** se le saca de los grupos dados de alta en EMS. Al reactivarla, vuelve a ellos. Dé de alta también los grupos que no cuelguen de ningún departamento si quiere que se limpien.
 

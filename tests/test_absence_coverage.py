@@ -381,26 +381,6 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
             str(self.day), self.group_a.id, 'late_entry', 9.0)._absence_change_form_action()
         self.assertEqual(self.Notice.browse(action['res_id']).group_ids, self.group_a)
 
-    def test_a_guard_duty_of_a_shared_teacher_is_managed_by_the_departments_named_on_them(self):
-        """A guard duty has no students of its own: only the teacher to go by - their chain of
-        command and the departments named on them as also managing them."""
-        department = self._students_department()
-        Course = self.env['ems.course']
-        self.assertTrue(Course.with_user(self.department_chief)._is_absence_manager(self.teacher_a))
-        self.assertFalse(Course.with_user(self.other_department_chief)._is_absence_manager(self.teacher_a))
-
-        self.teacher_a.managing_department_ids = department.parent_id
-
-        self.assertTrue(Course.with_user(self.other_head_of_studies)._is_absence_manager(self.teacher_a))
-        self.assertFalse(Course.with_user(self.other_department_chief)._is_absence_manager(self.teacher_a),
-                         "the area was named, not this department of it")
-        self.teacher_a.managing_department_ids = department
-        for manager in (self.other_department_chief, self.seminar_chief, self.other_head_of_studies,
-                        self.department_chief):
-            with self.subTest(user=manager.name):
-                self.assertTrue(Course.with_user(manager)._is_absence_manager(self.teacher_a))
-        self.assertFalse(Course.with_user(self.teacher_a_user)._is_absence_manager(self.teacher_a))
-
     def test_existing_studies_start_out_managed_by_the_department_giving_most_of_their_classes(self):
         self._morning()  # one teaching each: teacher_a (cls.department) and teacher_b
         other = self.env['hr.department'].create({'name': 'TABC Another Department'})
@@ -3139,13 +3119,13 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
             with self.subTest(user=user.name, teacher=teacher.name):
                 self.assertEqual(self._can_move(user, teacher), expected)
 
-        # Named as also managed by a department of the other area, both areas organise them, the
-        # other way round too: a VET teacher in an ESO group.
-        self.teacher_b.managing_department_ids = self.department
+        # Transferred to the other area, that one organises them instead of their own.
+        self.teacher_b.transferred_area_id = self.vet
         self.assertTrue(self._can_move(self.department_chief, self.teacher_b))
-        self.assertTrue(self._can_move(self.eso_chief, self.teacher_b))
-        self.teacher_a.managing_department_ids = self.eso_department
+        self.assertFalse(self._can_move(self.eso_deputy, self.teacher_b))
+        self.teacher_a.transferred_area_id = self.eso
         self.assertTrue(self._can_move(self.eso_deputy, self.teacher_a))
+        self.assertTrue(self._can_move(self.department_chief, self.teacher_a), "their Department Chief stays")
 
     def test_no_arrangement_moves_a_teacher_of_another_area(self):
         """_morning's swap (teacher_b's 11:00 lesson to 8:00) changes the day of teacher_b, an ESO
@@ -3161,7 +3141,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         with self.assertRaises(UserError):
             self._arrange('swap', self.teacher_b, lesson=(11.0, 12.0))
 
-        self.teacher_b.managing_department_ids = self.department
+        self.teacher_b.transferred_area_id = self.vet
 
         self.assertTrue(Course.with_user(self.department_chief)._get_arrangement_plans(self.day, self.group_a))
         cover, _notice_action = self._arrange('swap', self.teacher_b, lesson=(11.0, 12.0))
@@ -3196,7 +3176,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
 
     def test_a_guard_of_another_area_is_only_sent_by_their_own_area(self):
         """VET's department chief cannot send teacher_guard_2 (ESO) to cover teacher_a's class; ESO's
-        chief, organising it because teacher_a is also managed by ESO, can - and not a VET guard."""
+        chief, organising it because teacher_a is transferred to ESO, can - and not a VET guard."""
         self._two_areas()
         self._morning()
         self.teacher_guard.department_id = self.department
@@ -3209,7 +3189,10 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         # A guard taking the class themselves decides for themselves.
         self.assertTrue(self._self_assign())
 
-        self.teacher_a.managing_department_ids = self.eso_department
+        # role_dhos is unipersonal and the working database already assigns it.
+        self.env.ref('ems.role_dhos').sudo().with_context(ems_syncing_roles=True).employee_ids = [(5, 0, 0)]
+        self.eso.manager_id = self.eso_chief.employee_ids
+        self.teacher_a.transferred_area_id = self.eso
         candidates = [guard['id'] for guard in self._board_row_data(self.eso_chief)['guard_candidates']]
         self.assertEqual(candidates, [self.teacher_guard_2.id])
         self.assertTrue(self._assign(self.teacher_guard_2, user=self.eso_chief))

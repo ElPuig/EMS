@@ -91,13 +91,9 @@ class EmsErasmusPending(models.AbstractModel):
 
     @api.model
     def _ems_activity_item(self, activity, today):
-        title = activity.summary or activity.activity_type_id.name
-        # A path's task is named "Erasmus+: <record>: <step>" (steps._ems_sync_step_tasks), for the
-        # daily summary; here the record is the row's second line already.
-        prefix = f"Erasmus+: {activity.res_name}: "
         return {
             'key': f'activity-{activity.id}', 'activity_id': activity.id, 'activity_ids': [activity.id],
-            'title': title[len(prefix):] if title.startswith(prefix) else title,
+            'title': self._ems_task_title(activity.summary or activity.activity_type_id.name, activity.res_name),
             'subtitle': activity.res_name, 'res_model': activity.res_model, 'res_id': activity.res_id,
             'date': str(activity.date_deadline), 'late': activity.date_deadline < today,
             'waiting_for': False, 'postponed_until': False, 'postpone_reason': False,
@@ -301,16 +297,29 @@ class EmsErasmusPending(models.AbstractModel):
         return lines
 
     @api.model
+    def _ems_task_title(self, task, record_name):
+        """A task's name as "Pendent" shows it. EMS names Erasmus+ tasks "Erasmus+: <what>" (a path's
+        "Erasmus+: <record>: <step>", steps._ems_sync_step_tasks) so they stand out among other
+        areas' tasks in the daily summary and "My activities"; here everything is Erasmus+ and the
+        row's second line names the record, so both go, and what is left starts with a capital like
+        every other row. Only the shown text: the task keeps its name. The prefix reads the same in
+        every language."""
+        for prefix in (f"Erasmus+: {record_name}: ", "Erasmus+: "):
+            if task.startswith(prefix):
+                task = task[len(prefix):]
+                return task[:1].upper() + task[1:]
+        return task
+
+    @api.model
     def _ems_recent_text(self, message):
         """What the message says, on one line and cut at a word. A task marked done (Odoo's
-        mail.message_activity_done) says "Done: <task>", without whom it was assigned to; a path's
-        task without its "Erasmus+: <record>: " prefix, since the line names the record."""
+        mail.message_activity_done) says "Done: <task>", without whom it was assigned to, and the
+        task named as in the rows (_ems_task_title)."""
         if message.mail_activity_type_id:
             summary = next(iter(lxml.html.fromstring(message.body).xpath(
                 '(//p)[1]/span[preceding-sibling::span[1][normalize-space()=":"]]')), None)
             task = summary is not None and summary.text_content().strip() or message.mail_activity_type_id.name
-            prefix = f"Erasmus+: {message.record_name}: "
-            text = _("Done: %s", task[len(prefix):] if task.startswith(prefix) else task)
+            text = _("Done: %s", self._ems_task_title(task, message.record_name))
         else:
             text = html2plaintext(message.body).lstrip(' :')
         return textwrap.shorten(' '.join(text.split()), width=RECENT_LENGTH, placeholder='…')

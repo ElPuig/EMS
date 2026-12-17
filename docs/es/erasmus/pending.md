@@ -22,7 +22,7 @@
 
 Las tareas del camino de la convocatoria (por ejemplo, **Admitir o excluir las solicitudes** o **Lista de admitidos**) son de todo el equipo: cada miembro tiene una copia, pero **Pendiente** muestra una sola fila. Si la tiene otro miembro del equipo, también la ves en **Por hacer**, nunca en **En espera**: es trabajo del equipo.
 
-Solo salen las tareas de registros que puedes abrir.
+Solo salen las tareas de registros que puedes abrir. Los nombres de las tareas no llevan «Erasmus+:» delante, porque aquí todo es Erasmus+; en el resumen diario y en las actividades de Odoo sí lo llevan.
 
 ## Aplazar una tarea
 

@@ -22,7 +22,7 @@
 
 The tasks of a call's path (for example **Admit or exclude the applications** or **Admission list**) belong to the whole team: each member has a copy, but **Pending** shows a single row. If another team member has it, you also see it under **To do**, never under **Waiting**: it is the team's work.
 
-Only tasks on records you can open are listed.
+Only tasks on records you can open are listed. Task names have no "Erasmus+:" in front, since everything here is Erasmus+; the daily summary and Odoo's activities keep it.
 
 ## Postponing a task
 

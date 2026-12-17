@@ -20,7 +20,7 @@
 
 Les tasques del camí de la convocatòria (per exemple, **Admetre o excloure les sol·licituds** o **Llista d'admesos**) són de tot l'equip: cada membre en té una còpia, però **Pendent** en mostra una sola fila. Si la té un altre membre de l'equip, també la veus a **Per fer**, mai a **En espera**: és feina de l'equip.
 
-Només hi surten les tasques de registres que pots obrir.
+Només hi surten les tasques de registres que pots obrir. Els noms de les tasques no porten «Erasmus+:» al davant, perquè aquí tot és Erasmus+; al resum diari i a les activitats d'Odoo sí que el porten.
 
 ## Ajornar una tasca
 

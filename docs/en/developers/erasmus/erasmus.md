@@ -492,6 +492,11 @@ and a task the user holds is never shown again for the other copies. A row carri
 (`activity_ids`), so postponing or bringing back a team's task does it for the whole team, with one
 note in the history.
 
+**Task names.** EMS names its Erasmus+ tasks "Erasmus+: <what>" (a path's step, "Erasmus+: <record>:
+<step>") so they stand out in the daily summary and "My activities". "Pending" shows them without that
+prefix, in the rows and in "Recent activity"'s "Done: ..." lines (`_ems_task_title`, capitalised), since
+everything there is Erasmus+ and the row names the record; the stored name is not changed.
+
 **Postpone ("Ajorna")** is the native due-date change plus a note in the record's history with the
 reason (`mail.activity.action_ems_postpone(until, reason)`, a later day and a reason required). Two
 fields on `mail.activity`, `ems_postponed_until` and `ems_postponed_reason`, say it was postponed and why,

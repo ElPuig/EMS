@@ -63,6 +63,14 @@ class TestDocsScreenshotsErasmusPending(DocsScreenshotMixin, HttpCase):
         cls.env['ems.erasmus.call']._cron_call_path()
         # The cron also syncs the database's own calls: their tasks stay out of the shot.
         cls.env['mail.activity'].search([('res_model', '=', 'ems.erasmus.call'), ('res_id', 'not in', fixtures.ids)]).unlink()
+        # Corrections asked for and handed in: EMS gives the team "Erasmus+: review the corrections
+        # of ...", which "Pendent" shows without its "Erasmus+:".
+        line = application.document_ids.filtered(lambda line: line.call_document_id == cls.cv)
+        line.write({'review_comment': "Falta la foto"})
+        line.action_mark_needs_change()
+        cls.call.action_request_subsanation()
+        upload(application, cls.cv)
+        application.action_submit()
         # An interview that has started: EMS gives its evaluator the task to score it.
         other = cls.env['res.partner'].create({
             'name': 'Pau Prova', 'contact_type': 'student', 'student_id': next_student_id(),

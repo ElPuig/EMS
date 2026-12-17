@@ -62,6 +62,18 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         self.assertEqual(self._pending(self.erasmus_user)['now'], {**self._pending(self.erasmus_user)['now'],
                          'activity_id': prefixed.id, 'title': 'Publish the call', 'subtitle': self.call.display_name})
 
+    def test_the_erasmus_prefix_is_left_out_only_in_pending(self):
+        """Every other Erasmus+ task is named "Erasmus+: <what>" for the daily summary and "My
+        activities": "Pendent" shows only "<What>", capitalised, and the task keeps its name."""
+        task = self._task(self.call, self.erasmus_user, summary='Erasmus+: review the corrections of Anna')
+        row = next(item for item in self._pending(self.erasmus_user)['todo'] + [self._pending(self.erasmus_user)['now']]
+                   if item['activity_id'] == task.id)
+        self.assertEqual(row['title'], 'Review the corrections of Anna')
+        self.assertEqual(task.summary, 'Erasmus+: review the corrections of Anna')
+        task.with_user(self.erasmus_user).action_feedback()
+        self.assertIn('Done: Review the corrections of Anna',
+                      [item['body'] for item in self._pending(self.erasmus_user)['recent']])
+
     def test_late_dates_are_marked(self):
         self._task(self.call, self.erasmus_user, days=-5, summary='First')
         overdue = self._task(self.call, self.erasmus_user, days=-1, summary='Second')

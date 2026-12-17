@@ -97,12 +97,12 @@ class TestDocsScreenshotsPhone(DocsScreenshotMixin, HttpCase):
         # The roll-call with every state of the button, and the summary above it.
         self._capture(
             '/odoo/action-ems.action_attendance_passlist', '.ems-av-root', 'phone-storage-01-passlist.png',
-            login='doc_shot_phone_teacher', wait_for='.ems-av-phone-summary', max_height=520, viewport_width=1100,
+            login='doc_shot_phone_teacher', wait_for='.ems-av-phone-btn--stored', max_height=520, viewport_width=1100,
         )
         # The two floating buttons a touch on a pending phone opens.
         self._capture(
             '/odoo/action-ems.action_attendance_passlist', '.ems-av-root', 'phone-storage-02-options.png',
-            login='doc_shot_phone_teacher', wait_for='.ems-av-phone-summary',
+            login='doc_shot_phone_teacher', wait_for='.ems-av-phone-btn--stored',
             click="mouse:.ems-av-line:has(.ems-av-name[title='Marta Soler']) .ems-av-phone-btn",
             wait_after='.ems-av-phone-options', max_height=520, viewport_width=1100,
         )
@@ -114,4 +114,26 @@ class TestDocsScreenshotsPhone(DocsScreenshotMixin, HttpCase):
             run=['document.querySelector(\'a.tab[data-key="ems"]\').click()',
                  "document.querySelector('#phone_storage_level_ids').scrollIntoView({block: 'center'})"],
             wait_after='#phone_storage_level_ids', beyond_viewport=False,
+        )
+
+    def test_capture_student_form_and_strike_reason(self):
+        """The student's form with the badge of the declaration, and the strike reasons with the
+        option that notifies the family at once."""
+        student = self.students['authorized']
+        self._capture(
+            '/odoo/res.partner/%d' % student.id,
+            '.o_group:has(.o_form_label[title*="porta telèfon"])', 'phone-storage-04-student-badge.png',
+            login='doc_shot_phone_admin', wait_for='.o_form_view',
+            run="""(function () {
+                var links = Array.from(document.querySelectorAll('.o_notebook .nav-link')), i = 0;
+                (function next() {
+                    if (document.querySelector('.o_form_label[title*="porta telèfon"]') || i >= links.length) { return; }
+                    links[i++].click(); setTimeout(next, 400);
+                })();
+            })()""",
+            wait_after='.o_form_label[title*="porta telèfon"]', beyond_viewport=False,
+        )
+        self._capture(
+            '/odoo/action-ems.action_strike_reason_list', '.o_list_table', 'phone-storage-05-strike-reasons.png',
+            login='doc_shot_phone_admin', wait_for='.o_list_renderer .o_data_row',
         )

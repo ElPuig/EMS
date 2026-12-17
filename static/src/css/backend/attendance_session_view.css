@@ -250,18 +250,6 @@
     text-align: center;
     position: relative;
 }
-.ems-av-phone-summary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 8px 0;
-    padding: 4px 12px;
-    border-radius: 14px;
-    background: #fdeedc;
-    color: #7a3f06;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
 .ems-av-phone-btn {
     width: 36px;
     height: 36px;

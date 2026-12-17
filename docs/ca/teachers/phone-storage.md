@@ -29,8 +29,6 @@ A la fila de cada alumne de la llista hi ha un botó de mòbil, al costat del bo
 - **Ambre:** el mòbil no és guardat.
 - **Esvaït i desactivat:** la família de l'alumne ha signat la declaració que l'alumne **no porta mòbil** al centre, així que no hi ha res a guardar. Passa el ratolí per sobre del botó (o toca'l) i l'EMS t'explica el motiu.
 
-A sobre de la llista, un resum indica quants n'hi ha fets, per exemple *Mòbils: 24 de 27 gestionats*. Compta els alumnes presents que no tenen la declaració signada.
-
 Si passes el ratolí per sobre d'un botó verd o ambre, veuràs qui l'ha marcat i a quina hora.
 
 ![El pas de llista amb el botó de mòbil de cada alumne: pendent, guardat, no guardat i esmorteït (declaració signada, o absent)](../../assets/teachers/phone-storage-01-passlist.png)

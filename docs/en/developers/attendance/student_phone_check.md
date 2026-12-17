@@ -125,7 +125,6 @@ A correction made before the delay ends cancels the emails; made after, a rectif
 - The roll-call screen (`attendance_session_view.js` and its template) adds a phone button next to the strike button of every line.
 - `phone_state` decides its look: **pending** highlighted, **stored** green, **not stored** amber, **authorized** translucent and disabled. Its tooltip says who marked it and when, or, for an authorized student, that their family signed the declaration of not bringing a phone.
 - Touching a pending or marked button opens two floating buttons, *stored* and *not stored*. A disabled button opens nothing. The marked one, if any, shows as chosen.
-- Above the table, a summary: *Phones: N of M handled*, counting present students without `auth_phone` whose level is in the setting; if none of the session's students is, neither the summary nor any button is drawn.
 - While a call is running the buttons of that line are disabled, so a double tap sends it once.
 - Dates and clocks follow [timezones.md](../shared/timezones.md): the screen uses `serverNow()`, never the browser's clock.
 

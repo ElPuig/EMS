@@ -64072,12 +64072,6 @@ msgid "Phone: not handled yet today. Click to say whether it is stored in the cl
 msgstr "Telèfon: encara no s'ha gestionat avui. Toca per indicar si s'ha guardat a l'armari."
 
 #. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
-msgid "Phones: %s of %s handled"
-msgstr "Telèfons: %s de %s gestionats"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__attendance_session_line_id
 msgid "Roll-call line"
 msgstr "Línia del pas de llista"

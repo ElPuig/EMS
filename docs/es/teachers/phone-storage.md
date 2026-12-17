@@ -29,8 +29,6 @@ En la fila de cada alumno de la lista hay un botón de móvil, junto al botón d
 - **Ámbar:** el móvil no está guardado.
 - **Difuminado y desactivado:** la familia del alumno ha firmado la declaración de que el alumno **no trae móvil** al centro, así que no hay nada que guardar. Pasa el ratón por encima del botón (o tócalo) y EMS te explica el motivo.
 
-Encima de la lista, un resumen indica cuántos hay hechos, por ejemplo *Móviles: 24 de 27 gestionados*. Cuenta los alumnos presentes que no tienen la declaración firmada.
-
 Si pasas el ratón por encima de un botón verde o ámbar, verás quién lo ha marcado y a qué hora.
 
 ![El pase de lista con el botón de móvil de cada alumno: pendiente, guardado, no guardado y atenuado (declaración firmada, o ausente)](../../assets/teachers/phone-storage-01-passlist.png)

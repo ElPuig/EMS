@@ -141,9 +141,6 @@
                             <span><t t-esc="strings.continuationBanner"/></span>
                             <button class="ems-av-continuation-close" t-on-click="dismissContinuationBanner">&#x2715;</button>
                         </div>
-                        <div t-if="phoneSummary" class="ems-av-phone-summary">
-                            <i class="fa fa-mobile"/> <span t-esc="phoneSummary"/>
-                        </div>
                         <table class="ems-av-table">
                             <thead>
                                 <tr class="ems-av-col-headers">

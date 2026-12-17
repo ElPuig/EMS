@@ -29,8 +29,6 @@ Every student's row in the roll-call has a phone button, next to the strike butt
 - **Amber:** the phone is not stored.
 - **Faded and disabled:** the student's family signed the declaration that the student **does not bring a phone** to the centre, so there is nothing to store. Hover over the button (or touch it) and EMS tells you why.
 
-Above the list, a summary says how many are done, for example *Phones: 24 of 27 handled*. It counts the students who are present and have no signed declaration.
-
 Hovering over a green or amber button shows who marked it and at what time.
 
 ![The roll-call with the phone button of each student: not handled yet, stored, not stored, and faded (declaration signed, or absent)](../../assets/teachers/phone-storage-01-passlist.png)

@@ -7,7 +7,7 @@ import { registry } from "@web/core/registry";
 // the declaration of not bringing a phone). The selectors are the contract of the screen:
 // .ems-av-phone-btn (one per line, with a --stored / --not_stored modifier once marked and the
 // disabled attribute when there is nothing to store), .ems-av-phone-option--<state> (the two
-// floating buttons it opens) and .ems-av-phone-summary ("Phones: N of M handled").
+// floating buttons it opens).
 const line = (name) => `.ems-av-line:has(.ems-av-name:contains('${name}'))`;
 
 registry.category("web_tour.tours").add("ems_student_phone_check", {
@@ -29,10 +29,6 @@ registry.category("web_tour.tours").add("ems_student_phone_check", {
                 select.value = option.value;
                 select.dispatchEvent(new Event("change"));
             },
-        },
-        {
-            trigger: ".ems-av-phone-summary:contains('0 of 2')",
-            content: "Two phones to handle, none done: the authorized student is not counted",
         },
         {
             trigger: `${line("Phone Tour Authorized")} .ems-av-phone-btn[disabled]`,
@@ -57,10 +53,6 @@ registry.category("web_tour.tours").add("ems_student_phone_check", {
         {
             trigger: `${line("Phone Tour Missing")} .ems-av-phone-btn--not_stored`,
             content: "The button turns amber",
-        },
-        {
-            trigger: ".ems-av-phone-summary:contains('2 of 2')",
-            content: "Both handled",
         },
     ],
 });

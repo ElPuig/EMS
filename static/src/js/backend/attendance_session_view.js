@@ -366,7 +366,6 @@ class AttendanceSessionView extends Component {
             phoneAbsent:          _t("Only a student who is present can have the phone handled."),
             phoneOptionStored:    _t("Stored in the closet"),
             phoneOptionNotStored: _t("Not stored (the student says they bring no phone)"),
-            phoneSummary:         (done, total) => sprintf(_t("Phones: %s of %s handled"), done, total),
             strikeCount:          (count) => sprintf(_t("%s strike(s) issued this session — click to add another"), count),
             strikeNotesPlaceholder: _t("Details (optional)..."),
             strikeAttentionNotice: _t("Attention notice"),
@@ -581,15 +580,6 @@ class AttendanceSessionView extends Component {
     /** Whether the phone column is drawn at all: some student of this roll-call stores their phone. */
     get showPhone() {
         return this.state.lines.some(line => line.phone_state !== "not_applicable");
-    }
-
-    /** "Phones: N of M handled": the students who are present and have a phone to handle. */
-    get phoneSummary() {
-        const lines = this.state.lines.filter(line => line.active && !this.isAbsent(line)
-            && ["pending", "stored", "not_stored"].includes(line.phone_state));
-        if (!lines.length) return false;
-        const done = lines.filter(line => line.phone_state !== "pending").length;
-        return this.strings.phoneSummary(done, lines.length);
     }
 
     phoneTitle(line) {

@@ -2,7 +2,7 @@
 
 ## Phone closet management in the roll-call (students of ESO and CFGM by default):
 
-- Every student's row in the roll-call has a phone button next to the strike button. Touching it opens two buttons, "stored" and "not stored". A summary above the list shows how many phones of the present students are already handled.
+- Every student's row in the roll-call has a phone button next to the strike button. Touching it opens two buttons, "stored" and "not stored".
 - The mark belongs to the student and the day, not to the class: the next teacher sees what is done and what is pending, and can correct it.
 - A phone that is not stored is not a strike. It is an issue that travels the attendance issue pipeline: the tutor gets it in the daily summary, and the student and the family (a minor, or an adult who authorized sharing) get an email after the usual delay. Correcting the mark before the emails go out cancels them; afterwards a rectification email is sent.
 - A student caught using a phone is still handled with the strike button and the existing reason for improper use of a mobile device.

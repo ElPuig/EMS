@@ -1529,6 +1529,8 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
     def test_the_arrangement_diagram_is_a_private_attachment_of_the_message(self):
         self._morning()
         self._absence(self.teacher_a, self.day, hour_from=8, hour_to=9)
+        Attachment = self.env['ir.attachment']
+        existing = Attachment.search([('name', 'like', 'ems-inline-arrangement-%')])
         self._apply(self._plans()[0])
 
         body = self._messages(self.teacher_b, 'Timetable arrangement').body
@@ -1536,7 +1538,7 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self.assertIn('All the moves', body)
         self.assertRegex(body, r'/web/image/\d+\?access_token=', "what Odoo's own screens show")
         self.assertNotIn('src="http', body, "never an absolute link")
-        self.assertEqual(len(self.env['ir.attachment'].search([('name', 'like', 'ems-inline-arrangement-%')])), 1,
+        self.assertEqual(len(Attachment.search([('name', 'like', 'ems-inline-arrangement-%')]) - existing), 1,
                          "drawn once for the whole decision, not once per teacher")
 
     def test_an_inline_image_travels_inside_the_email_not_as_a_link(self):

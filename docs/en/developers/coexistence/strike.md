@@ -4,7 +4,7 @@
 
 `ems.strike` lets a teacher flag a disciplinary incident ("strike") against a student, either from the roll-call/attendance-taking view (a button to the left of the notes pencil) or, for an incident outside class (a corridor, the playground), from the **New strike** button of Coexistence → Strikes. Each strike is independent of the attendance session — just student, issuing teacher, date, reason, optional notes, and whether the incident ended with the student being kicked out of the classroom (`kicked_out`, defaults to unmarked).
 
-Every strike notifies the student's own email always, and the group tutor always. Whether the family is also notified (subject to the same minor/`auth_share` rule used for attendance-issue notifications) depends on a configurable setting, `strike_family_notification_mode` (`res.company`): `'all'` notifies the family on every strike, `'kicked_out'` only when that strike's `kicked_out` is `True`. Every time the student's cumulative strike count is a multiple of a configurable threshold (`ems.strike_escalation_threshold`, default 3), the coexistence coordinator(s) in charge of the student are also notified (see Escalation below).
+Every strike notifies the student's own email always, and the group tutor always. Whether the family is also notified (subject to the same minor/`auth_share` rule used for attendance-issue notifications) depends on a configurable setting, `strike_family_notification_mode` (`res.company`): `'all'` notifies the family on every strike, `'kicked_out'` only when that strike's `kicked_out` is `True`. A reason flagged `notify_family_now` notifies the family regardless of that setting and of `kicked_out`. Every time the student's cumulative strike count is a multiple of a configurable threshold (`ems.strike_escalation_threshold`, default 3), the coexistence coordinator(s) in charge of the student are also notified (see Escalation below).
 
 **Module files:** `models/coexistence/strike.py`, `models/coexistence/strike_reason.py`
 
@@ -19,6 +19,7 @@ Every strike notifies the student's own email always, and the group tutor always
 | `name` | `Char` (translate) | Reason label shown in the roll-call dropdown |
 | `sequence` | `Integer` | Ordering; `ems.strike_reason_other` (sequence 1) is the default, generic reason |
 | `active` | `Boolean` | Archivable without deleting historical references |
+| `notify_family_now` | `Boolean` | The family is notified of every strike with this reason at once, whatever `strike_family_notification_mode` says. The minor / `auth_share` rule still applies to who is notified. Shipped on for `ems.strike_reason_device_misuse` (a student caught using a phone, issue #463) |
 
 ### `ems.strike` (`_inherit = ['ems.base']` — gives `mail.thread`/chatter for free)
 

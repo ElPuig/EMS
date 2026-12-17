@@ -109,6 +109,12 @@ Per a cadascuna:
 
 Un cop respostes, la columna **Document** conté un certificat PDF de la vostra resposta. Hi podeu fer clic en qualsevol moment per descarregar-lo o imprimir-lo.
 
+### La declaració de no portar mòbil
+
+El centre demana a la família d'alguns alumnes que certifiqui que **l'alumne no porta mòbil** al centre. Els alumnes que en porten l'han de guardar a l'armari dels mòbils en començar la jornada; si signeu aquesta declaració, l'alumne no té res a guardar i no se li demana.
+
+Signar-la no permet a l'alumne fer servir un mòbil: si fa servir el mòbil a classe, rep igualment un strike i us n'avisem de seguida. Si un alumne sense la declaració no guarda cap mòbil, el tutor i la família reben un correu que ho explica.
+
 ---
 
 ## Consultar les notes

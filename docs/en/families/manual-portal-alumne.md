@@ -109,6 +109,12 @@ For each one:
 
 Once answered, the **Document** column holds a PDF certificate of your answer. Click it at any time to download or print it.
 
+### The declaration of not bringing a phone
+
+The centre asks the family of some students to certify that **the student does not bring a phone** to the centre. Students who bring one must store it in the phone closet at the start of the day; if you sign this declaration, the student has nothing to store and is not asked to.
+
+Signing it does not allow the student to use a phone: a student caught using one in class still gets a strike, and you are notified straight away. If a student without the declaration does not store a phone, the tutor and the family get an email saying so.
+
 ---
 
 ## Checking the grades

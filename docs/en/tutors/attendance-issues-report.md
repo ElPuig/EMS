@@ -32,6 +32,7 @@ Every time a teacher records an attendance issue of one of your students in a ro
 
 - Consecutive classes of the same subject with the same status are one line, for example: *MP 0484: Bases de dades (DAM1A) | from 15:00 to 17:00 | 2 h | Miss*.
 - If a student has the same status in every class of their day (for example, they missed all of them), you get one line with the subjects: *All day | Miss | MP 0484, MP 0485*. It only appears once the roll-call of every class of the student's day has been taken.
+- A **phone not stored** also appears here, on its own line, when a teacher marks that a student who has not signed the declaration of not bringing a phone did not store it in the closet (the student states they bring none). It is not a strike and it is never joined to the classes above. The student and the family are told by email. See [Phones: Storing Them in the Closet](../teachers/phone-storage.md).
 
 ![The attendance issues section of the daily summary: two consecutive classes in one line, and a student who missed the whole day](../../assets/tutors/incidencies-resum-01-correu.png)
 

@@ -4,7 +4,10 @@ import tempfile
 from unittest.mock import MagicMock, patch
 
 from odoo.addons.ems.models.shared.google_workspace_mixin import HttpError
+from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase, tagged
+
+from .common import create_role_user
 
 FOLDER = 'https://drive.google.com/drive/folders/18CzLabbkkD6vkAOkhDAuu1jZiFCNC-0z?usp=drive_link'
 
@@ -70,3 +73,12 @@ class TestBackupDrive(TransactionCase):
         files.list.return_value.execute.side_effect = HttpError(MagicMock(status=500), b'')
         with self.assertLogs('odoo.addons.ems.models.shared.google_workspace_mixin', 'WARNING'):
             self.assertEqual(self.mixin._gw_upload_backup(self.path), 'NEW')
+
+    def test_only_the_administrator_sees_the_backups_folder(self):
+        self._setup()
+        teacher = create_role_user(type(self), 'teacher', login='backup_drive_teacher')
+        company = self.env.company.with_user(teacher)
+        with self.assertRaises(AccessError):
+            company.read(['backup_drive_folder_url'])
+        with self.assertRaises(AccessError):
+            company.write({'backup_drive_folder_url': 'https://drive.google.com/drive/folders/ABCDEFGHIJKL'})

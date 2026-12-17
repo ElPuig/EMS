@@ -234,7 +234,7 @@ class ems_company(models.Model):
         string="Minutes folder in Drive",
         help="Shared drive folder where every minute's PDF is kept up to date, one file per minute named after its code.")
     backup_drive_folder_url = fields.Char(
-        string="Backups folder in Drive",
+        string="Backups folder in Drive", groups='base.group_system',
         help="Shared drive folder where every pre-deploy backup is uploaded; the ones older than 30 days are sent to the bin.")
     google_ws_sa_json           = fields.Text(compute='_compute_google_ws_sa_json',
                                               inverse='_inverse_google_ws_sa_json', store=False)

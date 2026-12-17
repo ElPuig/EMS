@@ -34,6 +34,14 @@ flowchart LR
 
 ## Access
 
-Only the Administrator edits the setting (Settings screen). Nothing else reads it.
+The field carries `groups='base.group_system'` (company and settings): only the Administrator reads or edits
+it, through the Settings screen or by RPC (`TestBackupDrive` checks a teacher gets an `AccessError` on both).
+The upload itself reads it with `sudo()`.
 
 User manual: [`docs/en/admin/backup-drive.md`](../../admin/backup-drive.md).
+
+## Cost
+
+Once per deploy: one upload (streamed, constant memory whatever the filestore size) and one `files.list`
+filtered by folder, name and creation date on Google's side, so it returns only the backups past the
+retention (about one per deploy, in 100-file pages). No database query besides reading the company.

@@ -63397,3 +63397,35 @@ msgstr "tasques pendents: %(count)s, vençudes: %(overdue)s"
 #: code:addons/ems/models/contacts/google_workspace_integration.py:0
 msgid "The scheduled dates of a Google account are only changed by EMS itself: use \"Postpone deactivation\" on the student's form."
 msgstr "Les dates programades d'un compte de Google només les canvia l'EMS: fes servir «Ajorna la desactivació» a la fitxa de l'alumne."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_drive_folder_url
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_drive_folder_url
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backups folder in Drive"
+msgstr "Carpeta de còpies de seguretat a Drive"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_drive_folder_url
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_drive_folder_url
+msgid ""
+"Shared drive folder where every pre-deploy backup is uploaded; the "
+"ones older than 30 days are sent to the bin."
+msgstr ""
+"Carpeta d'una unitat compartida on es puja la còpia de seguretat de "
+"cada desplegament; les de més de 30 dies s'envien a la paperera."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid ""
+"Link to a folder of a shared drive with restricted access: the backups"
+" hold all the centre's personal data. After every successful deploy "
+"the backup taken before it is uploaded there, and the ones older than "
+"30 days are sent to the bin. The service account must be a member of "
+"the shared drive (Content manager)."
+msgstr ""
+"Enllaç a una carpeta d'una unitat compartida amb accés restringit: les"
+" còpies de seguretat contenen totes les dades personals del centre. "
+"Després de cada desplegament correcte, s'hi puja la còpia feta abans "
+"i les de més de 30 dies s'envien a la paperera. El compte de servei ha"
+" de ser membre de la unitat compartida (Gestor de contingut)."

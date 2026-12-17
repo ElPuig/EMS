@@ -346,6 +346,40 @@ class TestStrike(TransactionCase):
         recipients = strike.send_to.split('; ')
         self.assertIn(self.family_partner.email, recipients)
 
+    def test_a_reason_flagged_to_notify_the_family_does_so_whatever_the_mode(self):
+        """Issue #463: 'notify the family at once' on the reason, whatever strike_family_notification_mode
+        and kicked_out say (here the mode would leave the family out)."""
+        self.env.company.strike_family_notification_mode = 'kicked_out'
+        reason = self.env['ems.strike.reason'].create({'name': 'Test Flagged Reason', 'notify_family_now': True})
+        strike = self._create_strike(self.teacher_a_user, reason_id=reason.id, kicked_out=False)
+        self.assertIn(self.family_partner.email, strike.send_to.split('; '))
+
+    def test_a_reason_without_the_flag_keeps_following_the_mode(self):
+        self.env.company.strike_family_notification_mode = 'kicked_out'
+        reason = self.env['ems.strike.reason'].create({'name': 'Test Plain Reason'})
+        self.assertFalse(reason.notify_family_now)
+        strike = self._create_strike(self.teacher_a_user, reason_id=reason.id, kicked_out=False)
+        self.assertNotIn(self.family_partner.email, strike.send_to.split('; '))
+
+    def test_the_flag_never_reaches_the_family_of_an_adult_who_did_not_authorize_sharing(self):
+        self.env.company.strike_family_notification_mode = 'kicked_out'
+        adult = self.env['res.partner'].create({
+            'name': 'Test Adult Student (Strike Flag)', 'contact_type': 'student', 'student_id': next_student_id(),
+            'student_email': 'test_adult_flag_strike@example.com',
+            'birth_date': date(date.today().year - 20, 1, 1), 'main_group_id': self.group_record.id,
+        })
+        self.env['res.partner.relation'].sudo().create({
+            'left_partner_id': self.family_partner.id, 'right_partner_id': adult.id,
+            'type_id': self.relation_type_family.id,
+        })
+        reason = self.env['ems.strike.reason'].create({'name': 'Test Flagged Adult', 'notify_family_now': True})
+        strike = self._create_strike(self.teacher_a_user, student_id=adult.id, reason_id=reason.id)
+        self.assertNotIn(self.family_partner.email, strike.send_to.split('; '))
+
+    def test_the_phone_misuse_reason_ships_flagged(self):
+        self.assertTrue(self.env.ref('ems.strike_reason_device_misuse').notify_family_now)
+        self.assertFalse(self.env.ref('ems.strike_reason_other').notify_family_now)
+
     def test_escalation_fires_at_threshold_and_repeats(self):
         self.env.company.strike_escalation_threshold = 3
         for _i in range(2):

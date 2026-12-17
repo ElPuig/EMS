@@ -113,11 +113,10 @@ A correction made before the delay ends cancels the emails; made after, a rectif
 
 | Role | Reads | Marks |
 |------|-------|-------|
-| Teacher | Marks of the students of the roll-calls they may take | Through `set_state()`, only for a class they may take (check 1) |
-| Tutor | Marks of their students | No (they see the issue in their summary) |
-| Head of Studies / Deputy / Director / Administrator | All | Administrator: always; others as any teacher of that class |
+| Teacher, Tutor, Department Chief, Secretary, Head of Studies / Deputy / Director | Yes (ACL read; the mark is what every teacher of the student's day sees on the roll-call anyway) | No: only through `set_state()`, for a class they may take (check 1) |
+| Administrator | Yes, plus create/write/unlink to repair data | Always |
 
-`ir.model.access` gives read access only; creation and changes go through the method (`sudo()` after the checks). The model's row goes in `ACCESS_MATRIX` (`tests/test_access_matrix.py`).
+`ir.model.access` gives read access only to the roles above; creation and changes go through the method (`sudo()` after the checks). `phone_state` on the line is computed with `sudo()`, so a user who can see the line never depends on this ACL. The model's row goes in `ACCESS_MATRIX` (`tests/test_access_matrix.py`).
 
 ---
 
@@ -144,7 +143,7 @@ A correction made before the delay ends cancels the emails; made after, a rectif
 
 - `tests/test_student_phone_check.py` (`TransactionCase`): every check above, as the role (`with_user`) and with a forged context; the issue created, cancelled and rectified; `phone_state` of every case; the batch (query count does not grow with the number of lines).
 - `tests/test_access_matrix.py`: the model's row.
-- `tests/test_contact.py`: `auth_phone` follows an accepted/rejected authorization and the course in force. `tests/test_authorization.py`: the phone form is only asked of students of the configured levels.
+- `tests/test_authorization_phone.py`: `auth_phone` follows an accepted / rejected / other-course authorization, and the phone form is only asked of students of the configured levels. `tests/test_strike.py`: the strike reason flag.
 - `static/tests/tours/student_phone_check_tour.js` + `tests/test_student_phone_check_tour.py`: logged in as a teacher (least-privileged role): marks stored and not stored, sees an authorized student's disabled button, a second session of the day showing the mark.
 - Time-dependent fixtures use `shift_ems_clock()`.
 

@@ -120,6 +120,16 @@ class TestPortalSelectedStudent(TransactionCase):
             self.assertEqual(self.family.get_portal_student(student_id=self.classmate.id), self.classmate)
             self.assertEqual(self.family._ems_portal_all_students(), self.subdelegate | self.classmate)
 
+    def test_the_record_rule_covers_every_child(self):
+        """rule_ems_authorization_portal is a right, and Odoo caches a rule's domain per user: it must
+        not follow the selection, or switching child would keep the first one's domain."""
+        self._select(self.subdelegate)
+        self.env.registry.clear_cache()
+        with self._on_the_portal():
+            domain = self.env['ir.rule'].with_user(self.family_user)._compute_domain('ems.authorization', 'read')
+        partner_ids = next(leaf[2] for leaf in domain if isinstance(leaf, (list, tuple)) and leaf[0] == 'partner_id')
+        self.assertTrue({self.subdelegate.id, self.classmate.id} <= set(partner_ids))
+
     def test_only_its_own_children_can_be_selected(self):
         self._select(self.subdelegate)
         self.assertFalse(self.family._ems_portal_select_student(self.delegate.id), "Not its child.")

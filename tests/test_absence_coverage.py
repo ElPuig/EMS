@@ -2120,6 +2120,20 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         message = self._messages(self.teacher_b, 'Timetable arrangement')
         self.assertIn(f"groups joined with {self.group_a.name}", message.body)
 
+    def test_applying_only_the_join_of_a_join_plan_leaves_no_class_unaccounted_for(self):
+        """Issue #1027: whoever applies the join without its notice must never end with a class that
+        nobody teaches and that neither a notice to the families nor the guard board accounts for:
+        the 12:00 class of group_a and group_b (teacher_a is away) is reported in the gaps the board
+        asks a guard for."""
+        data = self.env['ems.course']._arrangement_plan_data(self._join_plan())
+        self.assertEqual([step['kind'] for step in data['steps']], ['join', 'notice'])
+
+        result = self.Cover.with_user(self.department_chief).board_apply_plan(str(self.day), [data['steps'][0]['payload']])
+
+        self.assertEqual(self.Notice.search_count([('absence_group_id', 'in', (self.group_a | self.group_b).ids)]), 0)
+        self.assertEqual({gap['group_id'] for gap in result['gaps'] if gap['hour_from'] == 12},
+                         set((self.group_a | self.group_b).ids), "both groups still need a guard at 12:00")
+
     def test_a_join_is_withdrawn_like_a_moved_lesson(self):
         covers, _notice_action = self._apply(self._join_plan())
         join = covers.filtered('joined_group_ids')

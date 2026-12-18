@@ -662,6 +662,8 @@
 .o_guard_memory_group_name { background: #970a2c; border-bottom: 4px solid #ef902a; color: #fff; font-weight: 700; margin: 0 -12px; padding: 0.4rem 12px; }
 .o_guard_memory_heads { color: #970a2c; display: grid; font-size: 0.8rem; font-weight: 700; gap: 80px; grid-template-columns: 1fr 1fr; margin: 0.5rem 0; }
 .o_guard_memory_diagram { position: relative; }
+.o_guard_memory_notes { font-size: 0.85rem; margin: 0.6rem 0 0; }
+.o_guard_memory_note_guard { color: #970a2c; }
 .o_guard_memory_card { background: #fff; border: 1px solid #e3ddde; border-radius: 8px; display: flex; flex-direction: column; font-size: 0.8rem; justify-content: center; line-height: 1.25; overflow: hidden; padding: 4px 10px; position: absolute; }
 .o_guard_memory_card strong, .o_guard_memory_card span { display: -webkit-box; flex-shrink: 0; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .o_guard_memory_card span { -webkit-line-clamp: 1; }

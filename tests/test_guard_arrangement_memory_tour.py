@@ -60,6 +60,9 @@ class TestGuardArrangementMemoryTour(HttpCase):
         self.assertEqual([group['name'] for group in memory['groups']], [self.group.name])
         self.assertEqual(len(memory['groups'][0]['arrows']), 2)
         self.assertEqual(memory['summary']['moves'], 1)
+        # Issue #1033: and the guard and the permission of the same group.
+        self._guard(10, 11)
+        self._notice(self.group, [['late_entry', 9.0]])
 
         self.start_tour("/odoo", "ems_guard_arrangement_memory", login=self.viewer_user.login)
 
@@ -112,6 +115,58 @@ class TestGuardArrangementMemoryTour(HttpCase):
         lines = diagram._wrap(text, font, 276 * 2)
         self.assertEqual(len(lines), 2)
         self.assertEqual(' '.join(lines), text)
+
+    def _notice(self, group, changes, state='sent'):
+        return self.env['ems.notice'].with_context(mail_notrack=True).create({
+            'subject': 'Tour Memory Notice', 'message': 'x', 'group_ids': [(6, 0, group.ids)],
+            'absence_date': self.today, 'absence_group_id': group.id, 'absence_changes': changes,
+            'state': state,
+        })
+
+    def _guard(self, hour_from=8, hour_to=9):
+        guard = self.env['hr.employee'].create({'name': 'Tour Memory Guard', 'employee_type': 'teacher'})
+        return self.env['ems.absence_cover'].create({
+            'date': self.today, 'hour_from': hour_from, 'hour_to': hour_to, 'absent_employee_id': self.absent.id,
+            'group_id': self.group.id, 'cover_type': 'guard', 'guard_employee_id': guard.id,
+        })
+
+    def test_a_group_with_only_a_guard_or_a_permission_is_in_the_memory(self):
+        """Issue #1033: no arrangement needed - the assigned guard and the permission told to the
+        families (the latest sent notice per side, never a draft or a back-to-usual one) are shown."""
+        diagram = self.env['ems.arrangement_diagram']
+        self._guard()
+        self._notice(self.group, [['late_entry', 9.0]], state='draft')
+        memory = diagram._day_memory(self.today)
+        self.assertEqual([note['kind'] for note in memory['groups'][0]['notes']], ['guard'], "a draft told nobody")
+        self.assertEqual((memory['groups'][0]['rows'], memory['groups'][0]['arrows']), ([], []))
+
+        self._notice(self.group, [['late_entry', 9.0]])
+        self._notice(self.group, [['early_leave', 11.0]])
+        memory = diagram._day_memory(self.today)
+        notes = memory['groups'][0]['notes']
+        self.assertEqual([note['kind'] for note in notes], ['permission', 'permission', 'guard'])
+        self.assertEqual(notes[0]['text'], 'Starts at 09:00')
+        self.assertEqual(notes[1]['text'], 'Leaves at 11:00')
+        self.assertEqual((memory['summary']['permissions'], memory['summary']['guards']), (2, 1))
+
+        self._notice(self.group, [['normal_entry', 0.0]])
+        self.assertEqual([note['text'] for note in diagram._day_memory(self.today)['groups'][0]['notes'] if note['kind'] == 'permission'],
+                         ['Leaves at 11:00'], "the rectification to the usual timetable replaces the entry")
+
+    def test_the_notes_follow_the_boards_shift_and_the_pdf_prints_them(self):
+        self._guard(10, 11)
+        self._notice(self.group, [['late_entry', 9.0]])
+        self._swap()
+        diagram = self.env['ems.arrangement_diagram']
+        self.assertTrue(diagram._day_memory(self.today, 'morning'))
+        self.assertFalse(diagram._day_memory(self.today, 'afternoon'))
+        # One group with its arrangement picture and its notes.
+        memory = diagram._day_memory(self.today)
+        self.assertEqual(len(memory['groups']), 1)
+        self.assertTrue(memory['groups'][0]['rows'] and memory['groups'][0]['notes'])
+        images = diagram._day_images(self.today, 'morning')
+        self.assertEqual([(group['name'], bool(group['image']), len(group['notes'])) for group in images],
+                         [(self.group.name, True, 2)])
 
     def test_a_day_without_arrangements_has_no_memory(self):
         self.assertFalse(self.env['ems.arrangement_diagram']._day_memory(self.today))

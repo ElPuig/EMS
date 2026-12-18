@@ -462,6 +462,7 @@
                 <t t-foreach="props.memory.groups" t-as="group" t-key="group.id">
                     <div class="o_guard_memory_group">
                         <div class="o_guard_memory_group_name" t-esc="group.name"/>
+                        <t t-if="group.rows.length">
                         <div class="o_guard_memory_heads">
                             <span t-esc="labels.original"/>
                             <span t-esc="labels.current"/>
@@ -488,6 +489,13 @@
                                 </t>
                             </svg>
                         </div>
+                        </t>
+                        <!-- Issue #1033: the guards assigned to the group and the permissions its families were told. -->
+                        <ul t-if="group.notes.length" class="o_guard_memory_notes list-unstyled">
+                            <li t-foreach="group.notes" t-as="note" t-key="note_index" t-att-class="'o_guard_memory_note o_guard_memory_note_' + note.kind">
+                                <i t-att-class="'fa me-1 ' + (note.kind === 'guard' ? 'fa-shield' : 'fa-clock-o')"/><t t-esc="note.text"/>
+                            </li>
+                        </ul>
                     </div>
                 </t>
             </div>

@@ -63484,3 +63484,21 @@ msgstr "Momento a partir del cual el alumnado puede reclamar. Sin hora, el día 
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_to
 msgid "Last moment students may claim. Without a time, the day ends at 00:00, so the day itself is not included: write 23:59 to keep it open the whole day."
 msgstr "Último momento en que el alumnado puede reclamar. Sin hora, el día termina a las 00:00, así que el propio día no está incluido: escriba 23:59 para mantenerlo abierto todo el día."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Timetable changes told to the families: %(permissions)s"
+msgstr "Cambios de horario comunicados a las familias: %(permissions)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Guards assigned to groups: %(guards)s"
+msgstr "Guardias asignadas a grupos: %(guards)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/arrangement_diagram.py:0
+msgid "Guard %(hours)s: %(teacher)s"
+msgstr "Guardia %(hours)s: %(teacher)s"

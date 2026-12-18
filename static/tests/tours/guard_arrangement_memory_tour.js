@@ -9,7 +9,7 @@ registry.category("web_tour.tours").add("ems_guard_arrangement_memory", {
     url: "/odoo/action-ems.action_guard_duty_board",
     steps: () => [
         {
-            trigger: ".o_guard_board_view_tabs .nav-item:nth-child(3) .o_guard_board_changes_count:contains('1')",
+            trigger: ".o_guard_board_view_tabs .nav-item:nth-child(3) .o_guard_board_changes_count:contains('3')",
             content: "The third tab counts the day's changes",
         },
         {
@@ -35,6 +35,14 @@ registry.category("web_tour.tours").add("ems_guard_arrangement_memory", {
         {
             trigger: ".o_guard_memory_arrows path:nth-of-type(2)",
             content: "with one arrow per lesson that moves: both ways in a swap",
+        },
+        {
+            trigger: ".o_guard_memory_group .o_guard_memory_note_permission .fa-clock-o",
+            content: "Issue #1033: the permission the families were told is under the group",
+        },
+        {
+            trigger: ".o_guard_memory_group .o_guard_memory_note_guard .fa-shield",
+            content: "and so is the guard teacher assigned to it",
         },
     ],
 });

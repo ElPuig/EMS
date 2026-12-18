@@ -25,7 +25,7 @@ export class GuardArrangementMemory extends Component {
     }
 
     get summary() {
-        const { moves, manual, hours } = this.props.memory.summary;
+        const { moves, manual, hours, permissions, guards } = this.props.memory.summary;
         const parts = [];
         if (moves) {
             parts.push(_t("Lessons moved or swapped: %(moves)s", { moves }));
@@ -33,6 +33,12 @@ export class GuardArrangementMemory extends Component {
         }
         if (manual) {
             parts.push(_t("Arrangements agreed by hand: %(manual)s", { manual }));
+        }
+        if (permissions) {
+            parts.push(_t("Timetable changes told to the families: %(permissions)s", { permissions }));
+        }
+        if (guards) {
+            parts.push(_t("Guards assigned to groups: %(guards)s", { guards }));
         }
         return parts.join(" · ");
     }

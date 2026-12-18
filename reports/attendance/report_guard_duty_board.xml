@@ -150,6 +150,8 @@
                                     /* The "Changes of the day" tab: the groups' pictures two by two. */
                                     .gdb-changes-group { display: inline-block; width: 49%; margin: 0 0.5% 12px 0; vertical-align: top; page-break-inside: avoid; }
                                     .gdb-changes-group img { width: 100%; }
+                                    .gdb-changes-name { background: #970a2c; border-bottom: 4px solid #ef902a; color: #fff; font-weight: 700; padding: 6px 12px; }
+                                    .gdb-changes-notes { font-size: 11px; margin: 4px 0 0; padding-left: 18px; }
                                     .gdb-guard-badge.gdb-cover-partial { border-style: dotted; }
                                 </style>
 
@@ -174,7 +176,13 @@
                                         <t t-set="images" t-value="course.env['ems.arrangement_diagram']._day_images(requested_date, shift, requested_area_ids) if requested_date else []"/>
                                         <p t-if="not images">No changes with these filters.</p>
                                         <div t-else="" class="gdb-changes">
-                                            <div t-foreach="images" t-as="image" class="gdb-changes-group"><img t-att-src="image"/></div>
+                                            <div t-foreach="images" t-as="group" class="gdb-changes-group">
+                                                <img t-if="group['image']" t-att-src="group['image']"/>
+                                                <div t-else="" class="gdb-changes-name" t-esc="group['name']"/>
+                                                <ul class="gdb-changes-notes">
+                                                    <li t-foreach="group['notes']" t-as="note"><t t-esc="note['text']"/></li>
+                                                </ul>
+                                            </div>
                                         </div>
                                     </t>
                                     <t t-set="data" t-value="course.get_guard_duty_board_lines(weekday, shift, area_ids=requested_area_ids, day=requested_date) if requested_view != 'changes' else {'lines': [], 'holiday': False}"/>

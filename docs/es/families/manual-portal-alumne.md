@@ -147,7 +147,7 @@ Podéis reclamar cada resultado de aprendizaje evaluado en esa evaluación y, cu
 
 El profesor la responde y recibís un correo con la respuesta. La fila de la reclamación muestra cada respuesta con quién la ha dado. Si la deniega y la nota sigue sin cuadrar, la fila de la reclamación muestra un cuadro para **llevarla al tutor**, hasta la fecha que indica: explicad por qué y pulsad **Llevarla al tutor**. El tutor no cambia la nota: o bien pide al profesor que lo vuelva a revisar (y el profesor la acepta o la deniega), o bien la deniega. Si acaba denegada y la nota sigue sin cuadrar, la fila muestra un segundo cuadro para **llevarla al jefe de estudios**, que puede poner la nota que decida tras hablar con el profesor: explicad por qué y pulsad **Llevarla al jefe de estudios**. La respuesta del jefe de estudios cierra la reclamación. Si el profesor no puede responder (por ejemplo, por una baja laboral), la reclamación se puede **aplazar a la siguiente evaluación**: recibís un correo, la nota queda marcada como orientativa (con un asterisco) mientras tanto y la reclamación se responde en la siguiente evaluación. Cuando se publica una nueva evaluación, las reclamaciones quedan bajo su evaluación, en **Evaluaciones anteriores**.
 
-Las reclamaciones de un alumno menor de edad las presenta la familia; un alumno mayor de edad las presenta él mismo, y también su familia si ha autorizado compartir con ella la información.
+Cada alumno presenta sus reclamaciones, tenga la edad que tenga; la familia de un menor también las puede presentar, y la de un alumno mayor de edad solo si ha autorizado compartir con ella la información.
 
 ---
 

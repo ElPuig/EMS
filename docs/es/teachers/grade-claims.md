@@ -4,7 +4,7 @@
 
 # Reclamaciones de notas: responderlas
 
-Cuando una evaluación está **publicada**, el alumnado (o la familia de un menor de edad) puede reclamar una nota desde el portal durante el plazo de reclamaciones. Reclamar no es pedir más nota: el alumno reclama una nota cuando **no cuadra con el cálculo que has compartido** (una nota que no se ha tenido en cuenta, algo que se ha olvidado) y explica qué no cuadra.
+Cuando una evaluación está **publicada**, el alumnado (o su familia, si es menor de edad) puede reclamar una nota desde el portal durante el plazo de reclamaciones. Reclamar no es pedir más nota: el alumno reclama una nota cuando **no cuadra con el cálculo que has compartido** (una nota que no se ha tenido en cuenta, algo que se ha olvidado) y explica qué no cuadra.
 
 Una reclamación pasa por hasta tres instancias:
 

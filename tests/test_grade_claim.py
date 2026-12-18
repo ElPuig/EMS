@@ -107,13 +107,18 @@ class TestGradeClaim(TransactionCase):
         kinds = [kind for __, kind, __, __ in self.Claim._ems_claimable_items(self.student, self.student)]
         self.assertEqual(kinds, ['outcome', 'outcome', 'final'])
 
-    def test_a_minor_without_family_cannot_claim(self):
-        # The convalidations' rule: a minor never files it himself, only his family.
+    def test_a_minor_files_his_own_claim(self):
+        # Unlike convalidations, a minor student files his own grade claims (developer, 2026-12-18).
         self.student.birth_date = self.today - timedelta(days=365 * 15)
         self._publish()
-        self.assertEqual(self.Claim._ems_claimable_items(self.student, self.student), [])
-        with self.assertRaises(UserError):
-            self._file()
+        self.assertTrue(self.Claim._ems_claimable_items(self.student, self.student))
+        self.assertEqual(self._file().state, 'teacher')
+
+    def test_a_stranger_cannot_claim_for_a_minor(self):
+        self.student.birth_date = self.today - timedelta(days=365 * 15)
+        self._publish()
+        other = self.env['res.partner'].create({'name': 'Other'})
+        self.assertEqual(self.Claim._ems_claimable_items(self.student, other), [])
 
     def test_filing_gives_the_teacher_a_quiet_task_and_once_per_grade(self):
         self._publish()

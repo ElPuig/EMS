@@ -67,9 +67,9 @@ their claims period (a moment: now, `fields.Datetime.now()`, between `claim_date
 grade of the latest earlier round, passed or not: it was claimable there; graded again with another
 score it is new; developer, 2026-11-30), the final grade once every outcome is evaluated
 (`has_final`) unless it is the earlier round's same one, convalidated subjects aside and nothing already claimed. Three searches in
-all (subject lines, existing claims, outcome lines indexed by session). Who may file follows the
-convalidations' rule, `res.partner._ems_can_file_requests_for`: a minor never files it himself, only
-his family; an adult files it himself, and his family when he authorized sharing.
+all (subject lines, existing claims, outcome lines indexed by session). Who may file is `res.partner._ems_can_file_grade_claims_for`: the student himself, minor or not (unlike
+convalidations and certificates, `_ems_can_file_requests_for`, where a minor never files himself;
+developer, 2026-12-18), plus that rule for his family: the family of a minor, and the family of an adult who authorized sharing.
 
 `ems_file_from_portal()` and `ems_escalate_from_portal()` re-check everything server-side (the destination is decided by the state:
 `ESCALATION_TARGET`; escalating too only in the current evaluation);

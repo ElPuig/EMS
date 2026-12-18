@@ -347,9 +347,9 @@ class EmsGradeClaim(models.Model):
         round (not one carried over unchanged from an earlier round, passed or not), the module's final
         grade once every outcome is evaluated (unless it is the same one an earlier round had), and
         nothing already claimed in the round. Empty when `partner` may not file for `student`
-        (res.partner._ems_can_file_requests_for: the convalidations' rule). sudo: the portal user
+        (res.partner._ems_can_file_grade_claims_for: the student himself, minor or not, and whoever files for him). sudo: the portal user
         has no rights on the grades; scoped to that student."""
-        if not student or not partner._ems_can_file_requests_for(student):
+        if not student or not partner._ems_can_file_grade_claims_for(student):
             return []
         now = fields.Datetime.now()
         subject_lines = self.env["ems.grade_subject_line"].sudo().search([
@@ -424,7 +424,7 @@ class EmsGradeClaim(models.Model):
         self.ensure_one()
         claim = self.sudo()
         reason = (reason or "").strip()
-        if not partner._ems_can_file_requests_for(claim.student_id):
+        if not partner._ems_can_file_grade_claims_for(claim.student_id):
             raise AccessError(_("You cannot take this claim any further."))
         today = self.env["ems.datetime_utils"].get_local_today()
         target = ESCALATION_TARGET.get(claim.state)

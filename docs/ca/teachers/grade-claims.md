@@ -4,7 +4,7 @@
 
 # Reclamacions de notes: respondre-les
 
-Quan una avaluació està **publicada**, l'alumnat (o la família d'un menor d'edat) pot reclamar una nota des del portal durant el termini de reclamacions. Reclamar no és demanar més nota: l'alumne reclama una nota quan **no quadra amb el càlcul que has compartit** (una nota que no s'ha tingut en compte, alguna cosa que s'ha oblidat) i explica què no quadra.
+Quan una avaluació està **publicada**, l'alumnat (o la seva família, si és menor d'edat) pot reclamar una nota des del portal durant el termini de reclamacions. Reclamar no és demanar més nota: l'alumne reclama una nota quan **no quadra amb el càlcul que has compartit** (una nota que no s'ha tingut en compte, alguna cosa que s'ha oblidat) i explica què no quadra.
 
 Una reclamació passa per fins a tres instàncies:
 

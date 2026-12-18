@@ -10,6 +10,9 @@
 - After the teacher's final denial or the tutor's denial, the student can take the claim to the Head of Studies, who can set any grade after talking to the teacher (a tick box and a note are required). The teachers of the subject get a notice of the change in their daily summary.
 - The Head of Studies no longer answers the teacher's and the tutor's instances, except for a teacher on sick leave.
 
+## Minor students can file their own grade claims:
+- A student files their own grade claims from the portal whatever their age. Their family keeps filing them as before; convalidations and certificates are unchanged.
+
 # Internal changes:
 ## Orientative mark per student:
 - New fields on the outcome grade for the per-student mark, which clients can never write (server-only flag), carried over by `_ems_carried_grades()`.

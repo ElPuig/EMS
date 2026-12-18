@@ -4,7 +4,7 @@
 
 # Grade claims: answering them
 
-When an evaluation is **published**, students (or the family of a minor) can claim a grade from the portal during the claims period. A claim is not a request for a higher grade: the student claims a grade when it **does not match the calculation you shared** (a mark that was left out, something that was not taken into account) and explains what does not match.
+When an evaluation is **published**, students (or their family, for a minor) can claim a grade from the portal during the claims period. A claim is not a request for a higher grade: the student claims a grade when it **does not match the calculation you shared** (a mark that was left out, something that was not taken into account) and explains what does not match.
 
 A claim goes through up to three instances:
 

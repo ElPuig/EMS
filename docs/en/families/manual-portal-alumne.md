@@ -147,7 +147,7 @@ You can claim each learning outcome graded in that evaluation and, once every ou
 
 The teacher answers it, and you receive an email with the answer. The claim's row shows each answer with who gave it. If the teacher denies it and the grade still does not match, the claim's row shows a box to **take it to the tutor**, until the date it says: explain why and press **Take it to the tutor**. The tutor does not change the grade: they either ask the teacher to review it again (and the teacher accepts it or denies it) or deny it. If it ends denied and the grade still does not match, the row shows a second box to **take it to the Head of Studies**, who can set any grade after talking to the teacher: explain why and press **Take it to the Head of Studies**. The Head of Studies' answer closes the claim. If the teacher cannot answer (for example, a sick leave), the claim can be **deferred to the next evaluation**: you receive an email, the grade is marked as orientative (with an asterisk) meanwhile and the claim is answered in the next evaluation. Once a new evaluation is published, the claims stay under their evaluation in **Previous evaluations**.
 
-A minor's claims are filed by the family; an adult student files them himself, and his family too if he authorized sharing his information with it.
+A student files their own claims, whatever their age; the family of a minor can file them too, and the family of an adult student only if they authorized sharing their information with it.
 
 ---
 

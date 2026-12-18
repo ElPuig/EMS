@@ -266,6 +266,9 @@ admin, who sees every slot, the session's teacher is the slot's own first templa
 of the caller - `teacher_ids` is required on the template, so there always is one), returning whether the new session is a
 same-day continuation (mirroring `_auto_populate_lines`' own check, so the client can decide
 whether to show a "continuing from period 1" hint before the roll-call even loads).
+The client then reloads its lists and selects the new session in one go (`_loadAll(startedSessionId)`),
+loading its lines once and before the list is shown: a second load with the list already on screen
+would undo on screen a status marked meanwhile.
 
 ### What the guard path may write (issues #884, #940)
 

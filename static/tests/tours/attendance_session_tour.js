@@ -45,6 +45,7 @@ function orderStep(name, order) {
 // `sequence`, right after "Attended" in column 2) - deliberately not column 2, since that's
 // the default every freshly auto-populated line already has, so clicking it wouldn't prove a
 // real change.
+let lineLoads = 0;
 registry.category("web_tour.tours").add("ems_attendance_session_continuation", {
     test: true,
     url: "/odoo/action-ems.action_attendance_passlist",
@@ -67,11 +68,26 @@ registry.category("web_tour.tours").add("ems_attendance_session_continuation", {
         {
             trigger: ".ems-av-start-btn",
             content: "Start the first period's session",
-            run: "click",
+            run(helpers) {
+                const { rpcBus } = odoo.loader.modules.get("@web/core/network/rpc");
+                rpcBus.addEventListener("RPC:REQUEST", ({ detail }) => {
+                    const { model, method } = detail.data.params;
+                    if (model === "ems.attendance_session_line" && method === "search_read") {
+                        lineLoads++;
+                    }
+                });
+                return helpers.click();
+            },
         },
         {
+            // Issue #1042: a second load, with the list already on screen, undid whatever was marked meanwhile.
             trigger: ".ems-av-name:contains('Zoe Aguilar')",
-            content: "Both seeded students are loaded",
+            content: "Both seeded students are loaded, only once",
+            run() {
+                if (lineLoads !== 1) {
+                    throw new Error(`The students were loaded ${lineLoads} times`);
+                }
+            },
         },
         {
             trigger: ".ems-av-line:has(.ems-av-name:contains('Zoe Aguilar')) .ems-av-td-status:nth-child(3) .ems-av-status-btn",

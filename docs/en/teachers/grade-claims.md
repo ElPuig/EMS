@@ -91,6 +91,10 @@ When the next evaluation of the same group and subject is created, the deferred 
 
 Deferring is only possible if the evaluation allows orientative grades. In an evaluation that does not (for example, the second sitting), the Head of Studies answers the claim for the absent teacher. The Department Chiefs and Seminar Chiefs do not deal with these claims.
 
+The same applies when the **tutor** of the student is on sick leave without a substitute and the claim waits for the tutor: the claim form shows a notice and the Head of Studies answers in their place (asks the teacher to review it again, or denies it).
+
+The Head of Studies does not need to look for these claims: when the leave is validated (or starts, or ends) the answering task appears in, or disappears from, their daily summary within the hour, even if the claim was filed before. In the list of claims, the filter **Waiting for someone on sick leave** shows them all.
+
 ---
 
 ## What the student receives

@@ -91,6 +91,10 @@ Quan es crea l'avaluació següent del mateix grup i mòdul, les reclamacions aj
 
 Només es pot ajornar si l'avaluació permet notes orientatives. En una avaluació que no ho permet (per exemple, la segona convocatòria), el cap d'estudis respon la reclamació pel professor absent. Els caps de departament i de seminari no gestionen aquestes reclamacions.
 
+El mateix passa quan el **tutor** de l'alumne és de baixa laboral sense substitut i la reclamació espera el tutor: la fitxa mostra un avís i el cap d'estudis respon en el seu lloc (demana al professor que la revisi de nou, o la denega).
+
+El cap d'estudis no ha de cercar aquestes reclamacions: quan la baixa es valida (o comença, o acaba), la tasca de resposta apareix al seu resum diari, o en desapareix, en menys d'una hora, encara que la reclamació s'hagués presentat abans. A la llista de reclamacions, el filtre **Esperant algú de baixa laboral** les mostra totes.
+
 ---
 
 ## Què rep l'alumne

@@ -48,7 +48,11 @@
                         <div class="alert alert-warning" role="alert" invisible="not teacher_unavailable or state not in ('teacher', 'teacher_return')">
                             The teacher is on sick leave and has no substitute. The Head of Studies answers for them; if the evaluation allows orientative grades, the claim can be deferred to the next evaluation.
                         </div>
+                        <div class="alert alert-warning" role="alert" invisible="not answerer_unavailable or state != 'tutor'">
+                            The tutor is on sick leave and has no substitute. The Head of Studies answers for them.
+                        </div>
                         <field name="teacher_unavailable" invisible="1"/>
+                        <field name="answerer_unavailable" invisible="1"/>
                         <div class="oe_title">
                             <h1><field name="display_name" readonly="1"/></h1>
                         </div>
@@ -120,6 +124,7 @@
                     <field name="subject_id"/>
                     <filter name="pending" string="Pending" domain="[('state', 'in', ('teacher', 'tutor', 'teacher_return', 'head'))]"/>
                     <filter name="deferred" string="Deferred" domain="[('state', '=', 'deferred')]"/>
+                    <filter name="waiting_on_leave" string="Waiting for someone on sick leave" domain="[('answerer_unavailable', '=', True)]"/>
                     <filter name="answered" string="Answered" domain="[('state', 'not in', ('teacher', 'tutor', 'teacher_return', 'head', 'deferred'))]"/>
                     <separator/>
                     <filter name="my_tasks" string="My tasks" domain="[('activity_user_id', '=', uid)]"/>

@@ -5,6 +5,7 @@ from lxml import html
 from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
+from .common import force_user_language_to_english
 from .test_grade_claim import build_claim_fixture, create_sick_leave
 
 
@@ -92,6 +93,13 @@ class TestGradeClaimTour(HttpCase):
         create_sick_leave(self, self.teacher)
         self.start_tour("/odoo", "ems_grade_claim_defer", login="test_hos_tgc")
         self.assertEqual((claim.state, self.line1.is_provisional), ('deferred', True))
+
+    def test_head_of_studies_finds_the_claims_waiting_on_leave_tour(self):
+        claim = self._claim_at('tutor')
+        create_sick_leave(self, self.tutor)
+        force_user_language_to_english(self, self.head_of_studies)
+        self.assertTrue(claim.answerer_unavailable)
+        self.start_tour("/odoo", "ems_grade_claim_waiting_on_leave", login="test_hos_tgc")
 
     def test_portal_offers_the_next_instance(self):
         """After the teacher's denial the student can take the claim to the tutor; after the tutor's denial,

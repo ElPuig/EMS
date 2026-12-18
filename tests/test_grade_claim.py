@@ -464,6 +464,71 @@ class TestGradeClaimCircuit(TransactionCase):
         claim.with_user(self.head_of_studies).ems_accept(6)
         self.assertEqual(self.line1.score, 6)
 
+    def _open_tasks(self, claim):
+        return claim.activity_ids.filtered(lambda activity: not activity.date_done)
+
+    def test_a_leave_validated_after_filing_gives_the_head_of_studies_the_task(self):
+        # Issue #1038: the task is first created when the claim is filed, so a leave that starts later
+        # reaches the Head of Studies through the scheduled action, and a task keeps its due date.
+        claim = self._claim()
+        self.assertEqual(self._open_tasks(claim).user_id, self.teacher_user)
+        self.Claim._cron_ems_sync_answer_tasks()
+        self.assertEqual(self._open_tasks(claim).user_id, self.teacher_user)
+        self._sick_leave(self.teacher)
+        self.Claim._cron_ems_sync_answer_tasks()
+        owners = self._open_tasks(claim).user_id
+        self.assertTrue({self.teacher_user, self.head_of_studies} <= set(owners))
+        self.assertNotIn(self.other_head_of_studies, owners)
+        deadlines = self._open_tasks(claim).mapped('date_deadline')
+        self.Claim._cron_ems_sync_answer_tasks()
+        self.assertEqual(self._open_tasks(claim).mapped('date_deadline'), deadlines)
+        self.assertIn(claim, self.Claim.search([('answerer_unavailable', '=', True)]))
+        self.assertNotIn(claim, self.Claim.search([('answerer_unavailable', '!=', True)]))
+
+    def test_the_head_of_studies_loses_the_task_when_the_leave_ends(self):
+        claim = self._claim()
+        self._sick_leave(self.teacher)
+        self.Claim._cron_ems_sync_answer_tasks()
+        self.assertIn(self.head_of_studies, self._open_tasks(claim).user_id)
+        self.env.cr.execute("UPDATE hr_leave SET state = 'refuse' WHERE employee_id = %s", [self.teacher.id])
+        self.env.invalidate_all()
+        self.Claim._cron_ems_sync_answer_tasks()
+        self.assertEqual(self._open_tasks(claim).user_id, self.teacher_user)
+        self.assertFalse(self.Claim.search([('answerer_unavailable', '=', True)]))
+
+    def test_a_tutor_on_sick_leave_is_answered_for_by_the_head_of_studies(self):
+        claim = self._to_tutor()
+        self.assertFalse(claim.answerer_unavailable)
+        self.assertEqual(self._open_tasks(claim).user_id, self.tutor_user)
+        self._sick_leave(self.tutor)
+        claim.invalidate_recordset()
+        self.assertTrue(claim.answerer_unavailable)
+        # The teacher's instance is not what the tutor's leave touches.
+        self.assertFalse(claim.teacher_unavailable)
+        self.Claim._cron_ems_sync_answer_tasks()
+        owners = self._open_tasks(claim).user_id
+        self.assertTrue({self.tutor_user, self.head_of_studies} <= set(owners))
+        self.assertNotIn(self.other_head_of_studies, owners)
+        self.assertTrue(claim.with_user(self.head_of_studies).can_answer)
+        self.assertFalse(claim.with_user(self.other_head_of_studies).can_answer)
+        # The filter works for every role, and each one only gets what their record rules let them read.
+        for user, found in ((self.head_of_studies, claim), (self.tutor_user, claim), (self.teacher_user, claim),
+                            (self.other_head_of_studies, self.Claim)):
+            self.assertEqual(self.Claim.with_user(user).search([('answerer_unavailable', '=', True)]), found, user.login)
+        claim.with_user(self.head_of_studies).ems_request_review('Please check it again')
+        self.assertEqual(claim.state, 'teacher_return')
+        self.assertEqual(self._open_tasks(claim).user_id, self.teacher_user)
+
+    def test_a_substitute_of_the_tutor_answers_instead_of_the_head_of_studies(self):
+        claim = self._to_tutor()
+        self._sick_leave(self.tutor)
+        substitute = create_role_employee(self, create_role_user(self, 'tutor', 'test_claim_tutor_substitute', name='Claim Tutor Substitute'))
+        substitute.sudo().substitute_of_id = self.tutor
+        self.Claim._cron_ems_sync_answer_tasks()
+        claim.invalidate_recordset()
+        self.assertFalse(claim.answerer_unavailable)
+        self.assertEqual(self._open_tasks(claim).user_id, self.tutor_user | substitute.user_id)
+
     def test_a_deferred_claim_is_answered_in_the_next_evaluation(self):
         claim = self._claim()
         self._sick_leave(self.teacher)

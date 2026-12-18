@@ -51,6 +51,7 @@ deferring for a teacher who is on sick leave. Both are the Head of Studies above
 | `target_session_id`, `deferred_*` | A deferred claim, reactivated into the next evaluation's session, which is where it is answered. |
 | `can_answer`, `can_defer`, `can_mark_provisional`, `provisional_marked` | Non-stored, per user: they drive the form's Actions entries. |
 | `grade_is_provisional`, `teacher_unavailable` | Non-stored: whether the claimed grade is orientative, and whether nobody can answer for the session's teachers today. |
+| `answerer_unavailable` | Non-stored and searchable (the list's "Waiting for someone on sick leave" filter): the pending instance waits for the session's teachers (`teacher`, `teacher_return`) or for the student's tutor (`tutor`) and nobody can answer for them today (issue #1038). Never true in `head`. |
 
 `ems.grade_claim.denial_reason` inherits `ems.reason.catalog` (sequence, active) and adds
 `requires_details` ("Others" asks for a text), as the student walkout's rejection reasons. Seeded in
@@ -92,7 +93,7 @@ methods `ems_accept()`/`ems_deny()`/`ems_request_review()` check `_ems_check_can
 | State | Who answers | What |
 |---|---|---|
 | `teacher`, `teacher_return` | The teachers of the subject in the group (`teaching_user_ids`: the session's teacher, co-teachers and their substitutes). The Head of Studies above the tutor too, **only while the teacher is unavailable**. | Accept with a corrected grade, or deny (the `teacher` one leaves `teacher_denied`, the `teacher_return` one `teacher_denied_final`). |
-| `tutor` | The student's tutor (`user_acts_as_tutor(student.tutor_id)`, so their chiefs too). | Deny (`tutor_denied`) or ask the teacher to review it again (`teacher_return`, with `review_message`). `ems_accept()` refuses: the tutor does not change grades. |
+| `tutor` | The student's tutor (`user_acts_as_tutor(student.tutor_id)`, so their chiefs too). The Heads of Studies get the task too **while the tutor is unavailable** (see `answerer_unavailable`). | Deny (`tutor_denied`) or ask the teacher to review it again (`teacher_return`, with `review_message`). `ems_accept()` refuses: the tutor does not change grades. |
 | `head` | The Head of Studies in the tutor's chain, administrator. | Accept with **any** grade: needs `head_talk_note` and either `head_talked_teacher` or an unavailable teacher; the session's teachers get a notice in their daily summary (`ems.info_notice`). Or deny. |
 
 An administrator answers every state.
@@ -128,7 +129,15 @@ left to block the evaluation.
 - **Reactivation**: `fill_students()` calls `ems.grade_claim._ems_reactivate_deferred(session)`: the deferred claims of the same group and
   subject from an earlier round go back to `teacher` with `target_session_id` set. They are answered in that session while it is not
   final, and the correction is written in **its** line (the one the earlier grade was carried to); answering clears the student's mark.
-- While the teacher is unavailable, the Heads of Studies above the tutor also get the answering task (the daily summary lists it).
+- While the teacher (or, in the `tutor` instance, the tutor) is unavailable, the Heads of Studies above the tutor also get the answering task
+  (the daily summary lists it). Unavailable means a **validated** sick leave covering today and no active substitute
+  (`_ems_unavailable_employees()`); `_ems_waiting_on_leave_ids()` applies it to a set of claims with one `hr.leave` search.
+- **The task follows the leaves (issue #1038).** The task is created when the claim is filed or changes instance, so a leave validated, started
+  or ended later changes who answers without touching the claim. The scheduled action `EMS: Grade claims answering tasks`
+  (`ems.grade_claim._cron_ems_sync_answer_tasks()`, hourly) compares, for every pending claim, the owners of its open task with
+  `_ems_answer_users()` and syncs only the ones that differ, so a task keeps its due date. Cost: one search of the pending claims (tens
+  at a time, only during a claims period), one `hr.leave` search, one substitution map and one activity read per hour; nothing is written when
+  no leave changed. No hook on `hr.leave` on purpose: the absence model is touched by many features and an hour is soon enough for a summary.
 
 ## Notifications
 

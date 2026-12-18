@@ -63934,3 +63934,28 @@ msgstr "No podeu marcar aquesta nota."
 #: code:addons/ems/models/grades/grade_claim.py:0
 msgid "You cannot take this claim any further."
 msgstr "No podeu portar aquesta reclamació a la instància següent."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__answerer_unavailable
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+msgid "Waiting for someone on sick leave"
+msgstr "Esperant algú de baixa laboral"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_claim__answerer_unavailable
+msgid ""
+"The teacher (or the tutor) the claim waits for is on sick leave and has no "
+"substitute: the Head of Studies answers for them."
+msgstr "El professor (o el tutor) que espera la reclamació és de baixa laboral i no té substitut: el cap d'estudis respon per ell."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid ""
+"The tutor is on sick leave and has no substitute. The Head of Studies "
+"answers for them."
+msgstr "El tutor és de baixa laboral i no té substitut. El cap d'estudis respon per ell."
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_grade_claim_answer_tasks_ir_actions_server
+msgid "EMS: Grade claims answering tasks"
+msgstr "EMS: Tasques de resposta de les reclamacions de notes"

@@ -153,3 +153,31 @@ registry.category("web_tour.tours").add("ems_grade_claim_defer", {
         },
     ],
 });
+
+// Issue #1038: the Head of Studies finds the claims waiting for someone on sick leave with a filter, and
+// the form of one waiting for the tutor says the Head of Studies answers in their place.
+registry.category("web_tour.tours").add("ems_grade_claim_waiting_on_leave", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_claim",
+    steps: () => [
+        {
+            trigger: ".o_searchview_dropdown_toggler",
+            content: "Open the filters",
+            run: "click",
+        },
+        {
+            trigger: ".o_filter_menu .dropdown-item:contains('Waiting for someone on sick leave')",
+            content: "Only the claims waiting for someone on sick leave",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view .o_data_row td[name='student_id']:contains('Claim Student')",
+            content: "The claim waiting for the tutor on sick leave is listed",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .alert-warning:contains('tutor is on sick leave')",
+            content: "The form says the Head of Studies answers for the tutor",
+        },
+    ],
+});

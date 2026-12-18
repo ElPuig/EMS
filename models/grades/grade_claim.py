@@ -127,6 +127,9 @@ class EmsGradeClaim(models.Model):
                                           help="The claimed grade is not final yet: the student sees it as orientative.")
     teacher_unavailable = fields.Boolean(string="Teacher on sick leave", compute="_compute_teacher_unavailable",
                                          help="Nobody can answer for the teachers of the session today: they are on sick leave and have no substitute.")
+    answerer_unavailable = fields.Boolean(string="Waiting for someone on sick leave", compute="_compute_answerer_unavailable",
+                                          search="_search_answerer_unavailable",
+                                          help="The teacher (or the tutor) the claim waits for is on sick leave and has no substitute: the Head of Studies answers for them.")
     can_defer = fields.Boolean(string="Can defer", compute="_compute_can_defer")
     provisional_marked = fields.Boolean(string="Marked orientative for this student", compute="_compute_provisional_marked")
     can_mark_provisional = fields.Boolean(string="Can mark orientative", compute="_compute_can_mark_provisional")
@@ -174,6 +177,16 @@ class EmsGradeClaim(models.Model):
         for claim in self:
             claim.teacher_unavailable = claim._ems_session().id in unavailable
 
+    @api.depends("state", "grade_subject_id", "target_session_id", "student_id.tutor_id")
+    def _compute_answerer_unavailable(self):
+        waiting = self._ems_waiting_on_leave_ids()
+        for claim in self:
+            claim.answerer_unavailable = claim.id in waiting
+
+    def _search_answerer_unavailable(self, operator, value):
+        waiting = self.sudo().search([("state", "in", PENDING_STATES)])._ems_waiting_on_leave_ids()
+        return [("id", "in" if (operator == "=") == bool(value) else "not in", list(waiting))]
+
     @api.depends_context("uid")
     @api.depends("state", "grade_subject_id.allow_provisional", "target_session_id")
     def _compute_can_defer(self):
@@ -215,23 +228,40 @@ class EmsGradeClaim(models.Model):
 
     # --- the teacher on sick leave -----------------------------------------------------------------
 
-    def _ems_unavailable_session_ids(self):
-        """The ids of the sessions of these claims whose teachers cannot answer today: every teacher is on
-        a validated sick leave and none has a substitute (issue #1041; whoever acts for a teacher is
-        already among the session's teaching users, #748). A session with no teacher at all counts too.
-        One search for the leaves of every teacher."""
-        sessions = self.env["ems.grade_subject"].sudo().concat(*[claim._ems_session() for claim in self])
-        if not sessions:
-            return set()
+    def _ems_unavailable_employees(self, employees):
+        """The employees among `employees` nobody acts for today: they are on a validated sick leave and
+        have no substitute (whoever acts for a teacher is already among the session's teaching users,
+        #748). One search for the leaves of all of them."""
+        if not employees:
+            return employees
         today = self.env["ems.datetime_utils"].get_local_today()
-        teachers = sessions.teaching_teacher_ids
         on_leave = self.env["hr.leave"].sudo().search([
-            ("employee_id", "in", teachers.ids), ("holiday_status_id", "=", self.env.ref("ems.leave_type_sick_leave").id),
+            ("employee_id", "in", employees.ids), ("holiday_status_id", "=", self.env.ref("ems.leave_type_sick_leave").id),
             ("state", "in", ("validate", "validate1")), ("request_date_from", "<=", today), ("request_date_to", ">=", today),
         ]).employee_id
         substitutes_of = self.env["hr.employee"]._ems_substitution_map()
-        return {session.id for session in sessions
-                if not any(teacher not in on_leave or teacher._ems_substitutes(substitutes_of) for teacher in session.teaching_teacher_ids)}
+        return on_leave.filtered(lambda employee: not employee._ems_substitutes(substitutes_of))
+
+    def _ems_unavailable_session_ids(self):
+        """The ids of the sessions of these claims whose teachers cannot answer today: every teacher is
+        unavailable (issue #1041). A session with no teacher at all counts too."""
+        sessions = self.env["ems.grade_subject"].sudo().concat(*[claim._ems_session() for claim in self])
+        unavailable = self._ems_unavailable_employees(sessions.teaching_teacher_ids)
+        return {session.id for session in sessions if all(teacher in unavailable for teacher in session.teaching_teacher_ids)}
+
+    def _ems_waiting_on_leave_ids(self):
+        """The ids of these claims whose pending instance nobody can answer today (issue #1038): the
+        session's teachers when it waits for them, the student's tutor when it waits for the tutor, all of
+        them on sick leave without a substitute. The Heads of Studies answer for them. One search for the
+        leaves of every teacher and tutor involved."""
+        claims = self.sudo().filtered(lambda claim: claim.state in PENDING_STATES)
+        by_teacher = claims.filtered(lambda claim: claim.state in TEACHER_STATES)
+        by_tutor = claims - by_teacher - claims.filtered(lambda claim: claim.state == "head")
+        sessions = self.env["ems.grade_subject"].sudo().concat(*[claim._ems_session() for claim in by_teacher])
+        unavailable = self._ems_unavailable_employees(sessions.teaching_teacher_ids | by_tutor.student_id.tutor_id)
+        return {claim.id for claim in by_teacher
+                if all(teacher in unavailable for teacher in claim._ems_session().teaching_teacher_ids)} \
+            | {claim.id for claim in by_tutor if claim.student_id.tutor_id in unavailable}
 
     def _ems_may_defer(self, unavailable=None):
         """Whether the user may defer this claim now: it waits for a teacher who is on sick leave without a
@@ -445,28 +475,45 @@ class EmsGradeClaim(models.Model):
         self.ensure_one()
         return self.student_id.tutor_id.sudo().tutor_scope_user_ids.filtered(lambda user: user.has_group("ems.group_head_of_studies"))
 
-    def _ems_answer_users(self):
-        """Who gets the answering task: the session's teachers (and, when they are on sick leave, the
-        Heads of Studies, who answer for them) in the first instance, the student's tutor in the second,
-        the Heads of Studies in the third. Administrators find it in the claims' list."""
+    def _ems_answer_users(self, waiting=None):
+        """Who gets the answering task: the session's teachers in the first instance, the student's tutor
+        in the second (and, when they are on sick leave without a substitute, the Heads of Studies, who
+        answer for them), the Heads of Studies in the third. Administrators find it in the claims' list.
+        `waiting`: _ems_waiting_on_leave_ids() when already computed for several claims."""
         self.ensure_one()
         if self.state in TEACHER_STATES:
             users = self._ems_session().sudo().teaching_user_ids
-            return users | self._ems_head_users() if self._ems_session().id in self._ems_unavailable_session_ids() else users
-        if self.state == "tutor":
-            return self.student_id.tutor_id.sudo().user_id
-        if self.state == "head":
+        elif self.state == "tutor":
+            users = self.student_id.tutor_id.sudo().acting_user_ids
+        elif self.state == "head":
             return self._ems_head_users()
-        return self.env["res.users"]
+        else:
+            return self.env["res.users"]
+        if waiting is None:
+            waiting = self._ems_waiting_on_leave_ids()
+        return users | self._ems_head_users() if self.id in waiting else users
 
-    def _ems_sync_answer_task(self):
+    @api.model
+    def _cron_ems_sync_answer_tasks(self):
+        """Keeps the answering tasks in step with the sick leaves (issue #1038): a leave that starts, is
+        validated or ends after a claim was filed changes who answers it, and nothing else touches the
+        claim. Only the claims whose task owners differ are updated, so a task keeps its due date."""
+        claims = self.sudo().search([("state", "in", PENDING_STATES)])
+        waiting = claims._ems_waiting_on_leave_ids()
+        task_type = self.env.ref(ANSWER_TASK)
+        for claim in claims:
+            owners = claim.activity_ids.filtered(lambda activity: activity.activity_type_id == task_type).user_id
+            if owners != claim._ems_answer_users(waiting):
+                claim._ems_sync_answer_task(waiting)
+
+    def _ems_sync_answer_task(self, waiting=None):
         # A quiet task (the daily summary tells its owner), due the day the instance reaches them:
         # Odoo's activity counter only counts what is due today or overdue, and a claim is to be
         # answered at once, not at the end of the claims period. Called when the claim is filed,
         # taken further or answered, so "today" is that day.
         today = self.env["ems.datetime_utils"].get_local_today()
         for claim in self.sudo():
-            claim._ems_sync_user_tasks(self.env.ref(ANSWER_TASK), claim._ems_answer_users(), today,
+            claim._ems_sync_user_tasks(self.env.ref(ANSWER_TASK), claim._ems_answer_users(waiting), today,
                                        done=claim.state not in PENDING_STATES)
 
     def _ems_target_outcome_line(self):

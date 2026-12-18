@@ -982,8 +982,10 @@ class EmsStudentWalkout(models.Model):
         or Deputy Head of Studies, Director), any Head of Studies when the group has no tutor, or an
         administrator."""
         self.ensure_one()
-        if self.get_user_is_top_admin():
-            return True
+        return self.get_user_is_top_admin() or self._ems_user_in_group_tutor_chain()
+
+    def _ems_user_in_group_tutor_chain(self):
+        """The group's tutor or the chain above them; any Head of Studies when the group has no tutor."""
         tutors = self.group_ids.tutor_id
         if not tutors:
             return self.env.user.has_group('ems.group_head_of_studies')
@@ -1067,14 +1069,16 @@ class EmsStudentWalkout(models.Model):
 
     def _ems_user_may_validate(self):
         """A Head of Studies, Deputy Head of Studies or Director above every student who joins (tutor
-        scope, the same rule as justifying them; above the students of the proposal when nobody
-        joins), or an administrator."""
+        scope, the same rule as justifying them); when nobody joins, above the group's tutor (issue
+        #1039: a student who left the group has no tutor and must not block it), or an administrator."""
         self.ensure_one()
         if self.get_user_is_top_admin():
             return True
-        return self.env.user.has_group('ems.group_head_of_studies') and \
-            self.env['ems.attendance_justification']._user_may_justify(
-                self.joining_student_ids or self.line_ids.student_id)
+        if not self.env.user.has_group('ems.group_head_of_studies'):
+            return False
+        if not self.joining_student_ids:
+            return self._ems_user_in_group_tutor_chain()
+        return self.env['ems.attendance_justification']._user_may_justify(self.joining_student_ids)
 
     def _ems_validation_error(self):
         """Why this walkout cannot be validated by the current user, or False when it can."""

@@ -1092,6 +1092,15 @@ class TestStudentWalkout(TransactionCase):
         walkout.with_user(admin).action_validate()
         self.assertEqual(walkout.state, 'validated')
 
+    def test_a_student_without_tutor_does_not_block_a_call_nobody_joined(self):
+        """Issue #1039: found on real data: a student of the proposal who left the group (no tutor)
+        made `_user_may_justify` fail for everybody; with nobody joining, the group's tutor chain decides."""
+        walkout = self._closed_walkout()
+        self.offline.sudo().write({'main_group_id': False, 'transferred_group_id': False})
+        self.assertFalse(self.offline.tutor_id)
+        self.assertFalse(walkout.with_user(self.head_of_studies)._ems_validation_error())
+        self.assertTrue(walkout.with_user(self.head_of_studies).can_validate)
+
     def test_a_call_the_group_does_not_support_cannot_be_validated_even_if_joined(self):
         walkout = open_walkout(self)
         self._vote(walkout, self.delegate, 'yes')

@@ -27,3 +27,5 @@ from . import staff_backend, staff_wizards
 from . import mobility_wizards
 # The mobility's path (issue #1002): after satisfaction and economy, whose fields it reads.
 from . import mobility_path
+# What a change on the path comes from, after every model it extends.
+from . import step_sources

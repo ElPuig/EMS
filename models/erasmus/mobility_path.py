@@ -19,7 +19,7 @@ class EmsErasmusMobility(models.Model):
     somebody. It replaces the free sentence of issue #787 (`step_note`). See
     docs/en/developers/erasmus/erasmus.md, "The mobility's path"."""
     _name = 'ems.erasmus.mobility'
-    _inherit = ['ems.erasmus.mobility', 'ems.erasmus.steps.mixin']
+    _inherit = ['ems.erasmus.mobility', 'ems.erasmus.steps.mixin', 'ems.erasmus.step.source']
 
     # The staff member's own "What to do now" (staff_next_step, issue #810) already has the label.
     step_text = fields.Char(string="What the step needs")
@@ -68,8 +68,11 @@ class EmsErasmusMobility(models.Model):
 
     def _ems_step_blocks(self):
         # "Mobility stay" and "Return home": the plain "Stay" and "Return" are buttons elsewhere ("Queda't").
+        # A cancelled mobility never comes back: what is left of its last block is the refund.
+        cancelled = len(self) == 1 and self.state == 'cancelled'
         return [('destination', _("Destination")), ('stay', _("Mobility stay")), ('record', _("Record")),
-                ('departure', _("Departure")), ('followup', _("Follow-up")), ('return', _("Return home"))]
+                ('departure', _("Departure")), ('followup', _("Follow-up")),
+                ('return', _("Refund") if cancelled else _("Return home"))]
 
     def _ems_steps_by_record(self):
         # Read as superuser: the payments, signatures and surveys are the team's and the Secretary's,
@@ -78,8 +81,10 @@ class EmsErasmusMobility(models.Model):
         mobilities.mapped('document_ids.signature_ids')
         mobilities.mapped('payment_ids')
         mobilities.mapped('satisfaction_ids')
-        # Whether the reader validates a proposal is theirs, not the superuser's.
-        return {mobility: mobility.sudo()._ems_mobility_steps(mobility.can_validate) for mobility in self}
+        # Whether the reader validates a proposal is theirs, not the superuser's: the superuser (who
+        # syncs the team's tasks) may validate anything, and the Direction's step looked the team's.
+        return {mobility: mobility.sudo()._ems_mobility_steps(not self.env.su and mobility.can_validate)
+                for mobility in self}
 
     def _ems_mobility_steps(self, can_validate):
         """The steps of this mobility, in the order of its process (see the developer doc).
@@ -90,10 +95,12 @@ class EmsErasmusMobility(models.Model):
         steps = []
 
         def add(key, block, label, done, text, skip=False, count_text=None, deadline=False, by=False, action=False):
+            # A cancelled mobility keeps only what it did before leaving (the stay, agreed or not,
+            # never took place as planned), and the refund it may owe.
+            if cancelled and key != 'refund':
+                skip = skip or not done or block in ('stay', 'followup', 'return')
             steps.append({'key': key, 'block': block, 'label': label, 'text': text,
-                          # A cancelled mobility keeps only what it did, and the refund it may owe.
-                          'state': 'skip' if skip or (cancelled and not done and key != 'refund') else
-                          'done' if done else 'pending',
+                          'state': 'skip' if skip else 'done' if done else 'pending',
                           'count': None, 'total': None, 'count_text': count_text, 'deadline': deadline or False,
                           'by': by or False, 'action': action or False, 'optional': False})
 
@@ -150,12 +157,7 @@ class EmsErasmusMobility(models.Model):
                 not self.commitment_pending and not self.commitment_guardian_pending,
                 _("The commitment letter is signed on the portal."),
                 by=_("the participant") if self.commitment_pending else _("the family"))
-        tasks = self.task_ids.filtered(lambda task: task.stage == 'preparation' and task.is_required)
-        if tasks:
-            done = len(tasks.filtered('done'))
-            add('checklist', 'record', _("Checklist before leaving"), done == len(tasks),
-                _("Tick the steps of the checklist before leaving as they are done (Record, below)."),
-                count_text=_("%(count)s of %(total)s", count=done, total=len(tasks)))
+        self._ems_add_checklist_step(add, 'record', 'preparation', _("Checklist before leaving"))
 
         # Departure.
         payments = self.payment_ids
@@ -182,6 +184,7 @@ class EmsErasmusMobility(models.Model):
 
         # Return.
         self._ems_add_document_steps(add, 'return', 'return')
+        self._ems_add_checklist_step(add, 'return', 'return', _("Checklist on return"))
         add('eu_survey', 'return', _("EU Survey"), self.eu_survey_state == 'validated',
             _("The participant has answered the EU Survey: check it and validate it.")
             if self.eu_survey_state == 'done' else _("The participant answers the EU Survey (European Commission) "
@@ -206,36 +209,62 @@ class EmsErasmusMobility(models.Model):
             _("Request the rest of what the participant receives: the Secretary transfers it."),
             skip=not self.grant_net or (self.prefinancing_percent >= 100 and bool(first)),
             action='action_request_final_payment')
+        final = payments.filtered(lambda payment: payment.kind == 'final')
+        add('final_transfer', 'return', _("Transfer of the final payment"),
+            bool(final) and all(payment.state != 'to_pay' for payment in final),
+            _("The Secretary transfers the final payment."), skip=not final, by=_("the Secretary"))
         add('close', 'return', _("Close the mobility"), state == 'done',
             _("Check the summary and close the mobility: it stays as a record."), action='action_close')
         return steps
 
+    def _ems_add_checklist_step(self, add, block, stage, label):
+        """The checklist's required steps of `stage`, which closing the mobility waits for."""
+        tasks = self.task_ids.filtered(lambda task: task.stage == stage and task.is_required)
+        if tasks:
+            done = tasks.filtered('done')
+            add('checklist' if stage == 'preparation' else f'{stage}_checklist', block, label, done == tasks,
+                _("Tick the steps of the checklist as they are done (Record, below)."),
+                count_text=self._ems_progress(done, tasks))
+
     def _ems_add_document_steps(self, add, block, stage):
-        """The documents of `stage`: the team's uploads, the participant's hand-ins, the review and
-        the signatures somebody else gives, each a step only while it has something."""
+        """The documents of `stage`: what the team prepares, what the participant hands in, the
+        signatures somebody else gives and the review. None is done while one of its documents is
+        still to prepare, hand in, sign or check. The review comes first while there is something to
+        review (it is the team's to do now, whatever else is missing), last otherwise."""
         lines = self.document_ids.filtered(lambda line: line.stage == stage and line.is_required)
         if not lines:
             return
         complete = lines.filtered(lambda line: line.file_state == 'complete')
-        unsigned = lines.filtered(lambda line: line.file_state == 'to_review' and line.signatures_missing)
-        review = lines.filtered(lambda line: line.file_state == 'to_review') - unsigned
-        team = lines.filtered(lambda line: line.todo_state == 'waiting_team')
-        participant = lines.filtered(lambda line: line.todo_state in ('missing', 'needs_change', 'not_yet'))
-        total = len(lines)
-        progress = _("%(count)s of %(total)s", count=len(complete), total=total)
-        returning = stage == 'return'
-        add(f'{stage}_review', block, _("Review the return documents") if returning else _("Review the documents"),
-            not review, _("Check each document handed in: valid, or send it back with what to correct."),
-            count_text=_("%s to review", len(review)) if review else progress, action='action_open_review_wizard')
-        add(f'{stage}_team', block, _("Upload the team's documents"), not team,
-            _("Upload the documents the Erasmus team prepares (Record, below): %s.", ", ".join(team.mapped('name'))),
-            skip=not team)
-        add(f'{stage}_signatures', block, _("Signatures"), not unsigned,
-            _("Waiting for the signatures of %s.", ", ".join(unsigned.mapped('name'))),
-            skip=not unsigned, by=", ".join(sorted(set(", ".join(unsigned.mapped('signatures_missing')).split(", ")))))
-        add(f'{stage}_hand_in', block, _("Documents of the participant"), not participant,
-            _("The participant hands in %s on the portal.", ", ".join(participant.mapped('name'))),
-            skip=not participant and len(complete) == total, count_text=progress, by=_("the participant"))
+        review = lines.filtered(lambda line: line.todo_state == 'to_review')
+
+        review_step = {
+            'key': f'{stage}_review', 'block': block, 'done': complete == lines,
+            'label': _("Review the return documents") if stage == 'return' else _("Review the documents"),
+            'text': _("Check each document handed in: valid, or send it back with what to correct."),
+            'count_text': _("%s to review", len(review)) if review else self._ems_progress(complete, lines),
+            'action': 'action_open_review_wizard'}
+        if review:
+            add(**review_step)
+        prepared = lines.filtered(lambda line: line.handled_by != 'participant')
+        to_prepare = prepared.filtered(lambda line: line.todo_state == 'waiting_team' or (
+            line.handled_by == 'team' and line.todo_state == 'needs_change'))
+        add(f'{stage}_team', block, _("Upload the team's documents"), not to_prepare,
+            _("Upload the documents the Erasmus team prepares (Record, below): %s.",
+              ", ".join(to_prepare.mapped('name'))),
+            skip=not prepared, count_text=self._ems_progress(prepared - to_prepare, prepared))
+        own = lines.filtered(lambda line: line.handled_by != 'team')
+        to_hand_in = own.filtered(lambda line: line.file_state in ('missing', 'needs_change'))
+        add(f'{stage}_hand_in', block, _("Documents of the participant"), not to_hand_in,
+            _("The participant hands in %s on the portal.", ", ".join(to_hand_in.mapped('name'))),
+            skip=not own, count_text=self._ems_progress(own - to_hand_in, own), by=_("the participant"))
+        signed = lines.filtered('signature_progress')
+        to_sign = signed.filtered(lambda line: line.signatures_missing and line.file_state != 'complete')
+        signers = sorted({signer for line in to_sign for signer in line.signatures_missing.split(", ")})
+        add(f'{stage}_signatures', block, _("Signatures"), not to_sign,
+            _("Waiting for the signatures of %s.", ", ".join(to_sign.mapped('name'))),
+            skip=not signed, count_text=self._ems_progress(signed - to_sign, signed), by=", ".join(signers))
+        if not review:
+            add(**review_step)
 
     @api.depends_context('uid', 'lang')
     def _compute_path_documents_html(self):
@@ -249,13 +278,13 @@ class EmsErasmusMobility(models.Model):
             if not lines:
                 mobility.path_documents_html = False
                 continue
-            labels = dict(lines._fields['file_state']._description_selection(self.env))
+            labels = dict(lines._fields['todo_state']._description_selection(self.env))
             rows = Markup('').join(Markup(
                 "<li class='d-flex justify-content-between py-1 border-bottom' data-state='{state}'>"
-                "<span>{name}</span><span class='badge {css}'>{label}</span></li>").format(
-                state=line.file_state, name=line.name, label=labels.get(line.file_state, ''),
-                css='text-bg-success' if line.file_state == 'complete' else 'text-bg-warning'
-                if line.file_state in ('to_review', 'needs_change') else 'text-bg-light border')
+                "<span>{name}</span><span class='badge align-self-start flex-shrink-0 ms-2 {css}'>{label}</span></li>").format(
+                state=line.todo_state, name=line.name, label=labels.get(line.todo_state, ''),
+                css='text-bg-success' if line.todo_state == 'complete' else 'text-bg-warning'
+                if line.todo_state in ('to_review', 'needs_change') else 'text-bg-light border')
                 for line in lines)
             mobility.path_documents_html = Markup("<ul class='list-unstyled mb-0 o_ems_path_documents'>{}</ul>").format(
                 rows)
@@ -349,26 +378,51 @@ class EmsErasmusMobility(models.Model):
         after that line (the review's Skip)."""
         self.ensure_one()
         stage = 'return' if self.phase in ('return', 'done') else 'preparation'
-        lines = self.document_ids.filtered(lambda line: line.stage == stage and line.file_state == 'to_review'
-                                           and not line.signatures_missing).sorted(lambda line: (line.sequence,
-                                                                                                 line.id))
+        lines = self.document_ids.filtered(lambda line: line.stage == stage and line.todo_state == 'to_review') \
+            .sorted(lambda line: (line.sequence, line.id))
         if after:
             lines = lines.filtered(lambda line: (line.sequence, line.id) > (after.sequence, after.id))
         return lines
 
     # --- the team's tasks ---------------------------------------------------------------------
 
+    def _ems_step_activities(self, key):
+        """EMS already asks for these: the Direction (or the team, for a student's own destination)
+        to validate a proposal, the team to validate the EU Survey, the Secretary to transfer, and
+        a staff member to hand in what is missing. Only EMS's own to-dos (`automated`)."""
+        activities = super()._ems_step_activities(key)
+        mobility = self.sudo()
+        if key in ('transfer', 'final_transfer'):
+            return mobility.payment_ids.filtered(lambda payment: payment.state == 'to_pay').activity_ids
+        xmlid = {'direction': 'mail.mail_activity_data_todo', 'proposal': 'mail.mail_activity_data_todo',
+                 'eu_survey': 'mail.mail_activity_data_todo', 'preparation_hand_in': 'ems.mail_activity_erasmus_documents',
+                 'return_hand_in': 'ems.mail_activity_erasmus_documents',
+                 'commitment': 'ems.mail_activity_erasmus_documents'}.get(key)
+        if not xmlid:
+            return activities
+        activity_type = self.env.ref(xmlid)
+        return mobility.activity_ids.filtered(lambda activity: activity.activity_type_id == activity_type
+                                              and activity.automated)
+
+    def _ems_sync_path_tasks(self):
+        super()._ems_sync_path_tasks()
+        self._ems_sync_step_tasks(self.env.ref('ems.mail_activity_erasmus_mobility_step'),
+                                  self.env['ems.erasmus.call']._ems_erasmus_team())
+
+    def _ems_step_owners(self):
+        return [self]
+
     @api.model
     def _cron_mobility_path(self):
         """Issue #1002, hourly with the call's: the Erasmus team's task for each open mobility's
-        current step while it is theirs (_ems_sync_step_tasks), done once it is not."""
+        current step while it is theirs (_ems_sync_step_tasks), done once it is not. Every change
+        syncs it at once (ems.erasmus.step.source): this is for what the dates change. A cancelled
+        mobility counts while the participant may owe what was transferred."""
         self = self.with_env(self.env['res.company']._ems_centre_env())
         activity_type = self.env.ref('ems.mail_activity_erasmus_mobility_step')
-        mobilities = self.sudo().search(['|', ('state', 'in', OPEN_STATES),
-                                         ('activity_ids.activity_type_id', '=', activity_type.id)])
-        # The path has no stored dependencies: read it as it is now.
-        mobilities.invalidate_recordset()
-        mobilities._ems_sync_step_tasks(activity_type, self.env['ems.erasmus.call']._ems_erasmus_team())
+        self.sudo().search([
+            '|', '|', ('state', 'in', OPEN_STATES), '&', ('state', '=', 'cancelled'), ('payment_ids.state', '=', 'paid'),
+            ('activity_ids.activity_type_id', '=', activity_type.id)])._ems_sync_path_tasks()
 
     def action_close(self):
         for mobility in self:

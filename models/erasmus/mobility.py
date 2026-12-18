@@ -131,6 +131,7 @@ class EmsErasmusMobility(models.Model):
     _inherit = ['ems.base', 'ems.erasmus.commitment', 'ems.erasmus.eu.survey', 'ems.erasmus.payee']
     _ems_commitment_guardian_template = 'ems.email_template_erasmus_commitment_guardian'
     _order = 'call_id desc, modality_id, rank, id'
+    _rec_names_search = ['partner_id']  # display_name is computed: without it, a search by name filters nothing
     _sql_constraints = [
         ('application_unique', 'unique(application_id)', "An application has only one mobility."),
     ]
@@ -448,12 +449,13 @@ class EmsErasmusMobility(models.Model):
             mobility.provision_amount = sum(mobility.provision_ids.mapped('amount'))
             mobility.grant_net = mobility.grant_amount - mobility.provision_amount
 
-    @api.depends('grant_net', 'payment_ids.amount', 'payment_ids.state')
+    @api.depends('grant_net', 'payment_ids.amount', 'payment_ids.state', 'state')
     def _compute_grant_paid(self):
         for mobility in self:
             mobility.grant_paid = sum(mobility.payment_ids.filtered(lambda payment: payment.state == 'paid')
                                       .mapped('amount'))
-            mobility.grant_to_receive = max(mobility.grant_net - mobility.grant_paid, 0.0)
+            mobility.grant_to_receive = 0.0 if mobility.state == 'cancelled' else \
+                max(mobility.grant_net - mobility.grant_paid, 0.0)
 
     @api.depends('document_ids.is_required', 'document_ids.handled_by', 'document_ids.file_state',
                  'document_ids.prepared_attachment_ids', 'document_ids.review_comment')

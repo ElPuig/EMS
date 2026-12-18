@@ -2,6 +2,7 @@
 
 import { registry } from "@web/core/registry";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #697 - Erasmus+ grants. Records are seeded by tests/test_erasmus_grant_tour.py; the
 // selectors are structural (field names, classes) or fixture names, so the language doesn't matter.
@@ -68,6 +69,7 @@ registry.category("web_tour.tours").add("ems_erasmus_grant_team", {
             content: "Open the first student's mobility",
             run: "click",
         },
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook a[name='grant']",
             content: "Open the grant tab",
@@ -78,7 +80,7 @@ registry.category("web_tour.tours").add("ems_erasmus_grant_team", {
             content: "The share of the invoice is a provision of services",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='grant_amount'] input",
+            trigger: ".o_form_view .o_ems_path_record .o_field_widget[name='grant_amount'] input",
             content: "Set the grant",
             run: "edit 1250",
         },

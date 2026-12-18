@@ -10,6 +10,20 @@
 - The Erasmus team gets a task for each mobility whose current step is theirs (hourly); "Pendent" lists in "En espera" the mobilities waiting for somebody else (the Direction, a signature, the family, the participant).
 - Short host entity form (name, OID, address, contact people, notes), from Host entities and from the mobility.
 
+# Fixes
+
+## Erasmus+ individual mobility path, after the first browser test (issue #1002):
+
+- A cancelled mobility gives the team a task while money is owed; its path no longer ticks the stay and the follow-up, which never happened, and the grant tab shows what is owed instead of "to receive".
+- The Direction's validation, a Secretary's transfer or the EU Survey show once in "Pendent", as that person's task, and the Direction's is never the team's.
+- The team's task follows the mobility's step at once, without waiting for the hourly job.
+- A document step is done only when nothing is missing: the return's are no longer ticked before leaving. The path has the return's checklist and the final payment's transfer too.
+- "Recover the turn" and "Record a refund" show the participant and the amount owed.
+- A document that waits for a signature says "Pending signature", in the backend and on the portal.
+- The host entity step of an own destination shows the entity, contact and commitment the participant proposed.
+- On a phone the banner's drawing no longer covers the dates, nor a long name cuts a document's status.
+- Searching a mobility by its participant's name (e.g. on an invoice) finds it, instead of listing any.
+
 # Internal changes
 
 ## Erasmus+ colours shared by "Pendent" and the mobility forms (issue #1002):

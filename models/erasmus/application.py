@@ -1606,8 +1606,8 @@ class EmsErasmusApplicationDocument(models.Model):
     # not set, it opens later, a return document before the end of the stay), is not.
     todo_state = fields.Selection(string="To do", compute='_compute_todo_state', selection=[
         ('missing', "To hand in"), ('waiting_team', "Waiting for the team"), ('not_yet', "Not yet"),
-        ('to_review', "Pending review"), ('needs_change', "Needs changes"), ('complete', "Complete"),
-        ('optional', "Optional"), ('not_applicable', "Not applicable")])
+        ('to_sign', "Pending signature"), ('to_review', "Pending review"), ('needs_change', "Needs changes"),
+        ('complete', "Complete"), ('optional', "Optional"), ('not_applicable', "Not applicable")])
 
     @api.depends('handled_by')
     def _compute_responsible(self):
@@ -1671,12 +1671,15 @@ class EmsErasmusApplicationDocument(models.Model):
             line.can_mark_needs_change = offered and line.file_state != 'complete'
 
     @api.depends('file_state', 'handled_by', 'prepared_attachment_ids', 'stage', 'open_date', 'mobility_id.state',
-                 'mobility_id.date_end')
+                 'mobility_id.date_end', 'signatures_missing')
     def _compute_todo_state(self):
         today = self.env['ems.datetime_utils'].get_local_today()
         for line in self:
             mobility = line.mobility_id
-            if line.file_state != 'missing' or not mobility:
+            # Nothing to check until every signature is there (issue #1002).
+            if line.file_state == 'to_review' and line.signatures_missing:
+                line.todo_state = 'to_sign'
+            elif line.file_state != 'missing' or not mobility:
                 line.todo_state = line.file_state
             elif line.handled_by == 'team' or (line.handled_by == 'team_to_sign' and not line.prepared_attachment_ids):
                 line.todo_state = 'waiting_team'
@@ -1718,7 +1721,8 @@ class EmsErasmusApplicationDocument(models.Model):
 
     def _ems_file_state_label(self):
         self.ensure_one()
-        return dict(self._fields['file_state']._description_selection(self.env)).get(self.file_state, '')
+        name = 'todo_state' if self.todo_state == 'to_sign' else 'file_state'
+        return dict(self._fields[name]._description_selection(self.env)).get(self[name], '')
 
     def _ems_is_open(self):
         """A mobility document that opens some days before leaving: only once the dates are known

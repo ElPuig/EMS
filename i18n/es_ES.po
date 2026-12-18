@@ -27391,12 +27391,14 @@ msgid "Minutes and records"
 msgstr "Actas y registros"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__previous_approved__na
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__step_state__skip
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_steps_mixin__step_state__skip
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__step_state__skip
+#: code:addons/ems/models/erasmus/steps.py:0
 msgid "Not applicable"
 msgstr "No aplicable"
 
@@ -62701,6 +62703,7 @@ msgstr "antigüedad"
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
 #: code:addons/ems/models/erasmus/mobility_path.py:0
+#: code:addons/ems/models/erasmus/steps.py:0
 msgid "%(count)s of %(total)s"
 msgstr "%(count)s de %(total)s"
 
@@ -63506,6 +63509,7 @@ msgstr "Tarea «%s» recuperada."
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "Until"
 msgstr "Hasta el"
 
@@ -63999,12 +64003,6 @@ msgid "They go back to the queue in their rank order, and get the turn now if no
 msgstr "Vuelve a la cola por orden de clasificación y tiene el turno ahora si nadie más tiene uno."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility_path.py:0
-msgid "Tick the steps of the checklist before leaving as they are done (Record, below)."
-msgstr "Marca los pasos de la lista de comprobación antes de marchar a medida que se hacen (Expediente, abajo)."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__refund_pending
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_refund_wizard__refund_pending
 msgid "To give back"
@@ -64172,6 +64170,42 @@ msgid "the start of the stay"
 msgstr "el inicio de la estancia"
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+msgid "Checklist on return"
+msgstr "Lista de comprobación de la vuelta"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_step_source
+msgid "Erasmus+ record on a path"
+msgstr "Registro Erasmus+ de un camino"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__to_sign
+msgid "Pending signature"
+msgstr "Pendiente de firma"
+
+#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
-msgid "· until"
-msgstr "· hasta el"
+msgid "Proposed by the participant"
+msgstr "Propuesta del participante"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+msgid "The Secretary transfers the final payment."
+msgstr "Secretaría hace la transferencia del pago final."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+msgid "Tick the steps of the checklist as they are done (Record, below)."
+msgstr ""
+"Marca los pasos de la lista de comprobación a medida que se hagan "
+"(Expediente, abajo)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+msgid "Transfer of the final payment"
+msgstr "Transferencia del pago final"

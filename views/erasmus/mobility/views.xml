@@ -171,8 +171,8 @@
                                     <span invisible="step_state != 'blocked'" class="o_ems_path_waiting"><i class="fa fa-clock-o me-1" title="Waiting for somebody else"/></span>
                                     <span invisible="step_state != 'late'" class="o_ems_path_late"><i class="fa fa-exclamation-circle me-1" title="Late: it is up to you"/></span>
                                     <field name="step_text" class="d-inline" nolabel="1"/>
-                                    <span invisible="not step_deadline"> · until
-                                        <field name="step_deadline" class="d-inline" options="{'show_time': False}"/></span>
+                                    <span invisible="not step_deadline" class="o_ems_path_until"> Until
+                                        <field name="step_deadline" class="d-inline" options="{'show_time': False}"/>.</span>
                                 </div>
                                 <div class="o_ems_path_now_buttons" invisible="not step_action" groups="ems.group_erasmus,ems.group_academic_admin">
                                     <button name="action_open_recover_turn_wizard" type="object" string="Recover the turn" class="o_ems_path_primary"
@@ -222,6 +222,19 @@
                                                 class="btn-link p-0" invisible="not can_validate"/>
                                     </group>
                                 </group>
+                                <!-- What they proposed, to copy into the confirmed entity: EMS has none yet for it. -->
+                                <group name="host_proposal" string="Proposed by the participant"
+                                       invisible="step_key != 'host' or proposal_state != 'validated'">
+                                    <group>
+                                        <field name="proposal_host" readonly="1"/>
+                                        <field name="proposal_contact" readonly="1"/>
+                                    </group>
+                                    <group>
+                                        <field name="proposal_attachment_ids" widget="ems_attachments" readonly="1"
+                                               invisible="not proposal_attachment_ids"/>
+                                        <field name="proposal_notes" readonly="1" invisible="not proposal_notes"/>
+                                    </group>
+                                </group>
                                 <group invisible="step_key != 'host'">
                                     <group>
                                         <field name="host_partner_id" options="{'no_quick_create': True}"
@@ -254,7 +267,7 @@
                                 </group>
                                 <group invisible="step_key != 'refund'" groups="ems.group_erasmus,ems.group_academic_admin">
                                     <group>
-                                        <field name="grant_net"/>
+                                        <field name="grant_net" invisible="state == 'cancelled'"/>
                                         <field name="grant_paid"/>
                                         <field name="recovered_amount"/>
                                         <field name="refund_pending" class="fw-bold" decoration-danger="refund_pending"/>
@@ -346,7 +359,7 @@
                                         <field name="review_state" optional="hide"/>
                                         <field name="review_comment" optional="hide" width="240px" placeholder="Write what to correct" class="o_ems_review_comment"/>
                                         <button name="action_mark_valid" type="object" string="Valid" icon="fa-check"
-                                                invisible="file_state != 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                                invisible="todo_state != 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <!-- Only on a file to correct: nothing to correct in a missing or not applicable document. -->
                                         <button name="action_mark_needs_change" type="object" string="Needs changes"
                                                 icon="fa-pencil" invisible="not can_mark_needs_change or not attachment_ids" groups="ems.group_erasmus,ems.group_academic_admin"/>
@@ -461,11 +474,13 @@
                                         <field name="currency_id" invisible="1"/>
                                         <field name="grant_amount"/>
                                         <field name="provision_amount"/>
-                                        <field name="grant_net" class="fw-bold"/>
+                                        <field name="grant_net" class="fw-bold" invisible="state == 'cancelled'"/>
                                     </group>
                                     <group string="Payments to the person" name="payments_block">
                                         <field name="grant_paid"/>
-                                        <field name="grant_to_receive"/>
+                                        <field name="recovered_amount" invisible="not recovered_amount"/>
+                                        <field name="refund_pending" invisible="not refund_pending"/>
+                                        <field name="grant_to_receive" invisible="state == 'cancelled'"/>
                                         <field name="prefinancing_percent"/>
                                     </group>
                                 </group>
@@ -555,6 +570,7 @@
             <field name="model">ems.erasmus.mobility.turn.wizard</field>
             <field name="arch" type="xml">
                 <form string="Recover the turn">
+                    <field name="mobility_id" invisible="1"/>
                     <p>They go back to the queue in their rank order, and get the turn now if nobody else holds one.</p>
                     <group>
                         <field name="partner_id"/>
@@ -573,6 +589,7 @@
             <field name="model">ems.erasmus.mobility.refund.wizard</field>
             <field name="arch" type="xml">
                 <form string="Record a refund">
+                    <field name="mobility_id" invisible="1"/>
                     <group>
                         <field name="partner_id"/>
                         <field name="currency_id" invisible="1"/>

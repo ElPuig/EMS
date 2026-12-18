@@ -3,7 +3,7 @@
 from markupsafe import Markup
 from pytz import UTC
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 
 # Where each step is explained, in the reader's language (the user manual of the Erasmus+ team).
 MANUAL_URL = 'https://docs.ems.elpuig.xeill.net/{lang}/erasmus/process-and-deadlines.html#step-{key}'
@@ -114,6 +114,11 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             resolved.append({**step, 'state': state})
         return resolved
 
+    def _ems_progress(self, done, every):
+        """"5 of 7", a step's count. A method, not a function inside the one listing the steps: `_`
+        finds the reader's language through `self`."""
+        return _("%(count)s of %(total)s", count=len(done), total=len(every))
+
     def _ems_step_text(self, step):
         if step['state'] == 'blocked' and step.get('by'):
             return _("%(text)s Waiting for: %(by)s.", text=step['text'], by=step['by'])
@@ -186,17 +191,22 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     def _ems_render_rail(self, steps, current):
         """Issue #1002: the blocks in a row, as the V13 prototype's mobility (Destinació, Estada...):
         the ones before the current step's ticked, its own highlighted (aria-current), the later ones
-        numbered. With no current step every block is ticked. Each block carries data-block and
-        data-state ('past', 'now' or 'next'), for the tours."""
+        numbered. With no current step every block is ticked, except one with no step that applies
+        (e.g. the stay of a cancelled mobility), which never happened. Each block carries data-block
+        and data-state ('past', 'now', 'next' or 'skip'), for the tours."""
         blocks = self._ems_step_blocks()
         if not blocks:
             return False
         keys = [key for key, _label in blocks]
         index = keys.index(current['block']) if current and current['block'] in keys else len(keys)
+        applies = {step['block'] for step in steps if step['state'] != 'skip'}
         items = []
         for position, (key, label) in enumerate(blocks):
-            state = 'past' if position < index else 'now' if position == index else 'next'
-            mark = Markup("<i class='fa fa-check'></i>") if state == 'past' else position + 1
+            state = 'now' if position == index else 'skip' if key not in applies else \
+                'past' if position < index else 'next'
+            mark = Markup("<i class='fa fa-check'></i>") if state == 'past' else \
+                Markup("<i class='fa fa-minus' title='{}'></i>").format(_("Not applicable")) if state == 'skip' \
+                else position + 1
             items.append(Markup(
                 "<li class='o_ems_rail_{state}' data-block='{key}' data-state='{state}'{current}>"
                 "<span class='o_ems_rail_mark'>{mark}</span><span class='o_ems_rail_label'>{label}</span></li>").format(
@@ -204,14 +214,20 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                 label=label))
         return Markup("<ol class='o_ems_rail'>{}</ol>").format(Markup('').join(items))
 
+    def _ems_step_activities(self, key):
+        """The open tasks that already ask somebody for the step `key` (e.g. the Secretary's, to
+        transfer a payment): the step gives no task of its own, nor a second row in "Pendent"."""
+        return self.env['mail.activity']
+
     def _ems_sync_step_tasks(self, activity_type, users):
         """One task per user of `users` for the current step while it is the team's to take (now or
-        late), due on its deadline (today without one), named after it; done when it is not."""
+        late), due on its deadline (today without one), named after it; done when it is not, or when
+        the step has its own task already (_ems_step_activities)."""
         utils = self.env['ems.datetime_utils']
         today = utils.get_local_today()
         for record in self.sudo():
             tasks = record.activity_ids.filtered(lambda activity: activity.activity_type_id == activity_type)
-            if record.step_state not in ('now', 'late'):
+            if record.step_state not in ('now', 'late') or record._ems_step_activities(record.step_key):
                 tasks.action_feedback()
                 continue
             summary = _("Erasmus+: %(record)s: %(step)s", record=record.display_name, step=record.step_label)
@@ -219,3 +235,60 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             deadline = record.step_deadline and utils.utc_datetime_to_local(
                 record.step_deadline.replace(tzinfo=UTC)).date() or today
             record._ems_sync_user_tasks(activity_type, users, deadline, summary=summary)
+
+    # --- the tasks follow the step at once (issue #1002) ----------------------------------------
+
+    def _ems_sync_path_tasks(self):
+        """The tasks of the current step of `self`, whose path follows its changes at once
+        (ems.erasmus.step.source), as it is now: a path has no stored dependencies."""
+        self.invalidate_recordset()
+
+    def _ems_queue_path_sync(self):
+        """Something on the path changed: its tasks are synced once, when the transaction ends (as
+        Odoo does with its tracking messages), whatever number of writes it makes."""
+        if not self.ids:
+            return
+        precommit, key = self.env.cr.precommit, f'ems.erasmus.steps.{self._name}'
+        if key not in precommit.data:
+            precommit.data[key] = set()
+            precommit.add(self.browse()._ems_run_path_sync)
+        precommit.data[key].update(self.ids)
+
+    def _ems_run_path_sync(self):
+        """By OdooBot in the centre's language, whoever made the change: the path closes and opens
+        its tasks by itself, as in the hourly crons."""
+        ids = self.env.cr.precommit.data.pop(f'ems.erasmus.steps.{self._name}', ())
+        env = self.env(user=SUPERUSER_ID, context={})
+        env['res.company']._ems_centre_env()[self._name].browse(sorted(ids)).exists()._ems_sync_path_tasks()
+
+
+class EmsErasmusStepSource(models.AbstractModel):
+    """Issue #1002 - a record whose changes may move a path to another step (the mobility itself, its
+    documents, signatures, payments, checklist...): each change syncs the path's tasks at once, so
+    "Pendent" never shows the step before. The hourly cron only handles what the dates change."""
+    _name = 'ems.erasmus.step.source'
+    _description = 'Erasmus+ record on a path'
+
+    def _ems_step_owners(self):
+        """The recordsets whose path these records are on."""
+        return [self[name] for name in ('mobility_id', 'group_mobility_id') if name in self._fields]
+
+    def _ems_sync_owners(self):
+        for owners in self.sudo()._ems_step_owners():
+            if hasattr(owners, '_ems_queue_path_sync'):
+                owners._ems_queue_path_sync()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._ems_sync_owners()
+        return records
+
+    def write(self, vals):
+        result = super().write(vals)
+        self._ems_sync_owners()
+        return result
+
+    def unlink(self):
+        self._ems_sync_owners()
+        return super().unlink()

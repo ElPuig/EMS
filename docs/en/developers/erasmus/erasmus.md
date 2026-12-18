@@ -1513,7 +1513,7 @@ wizard, never on its own.
 
 The team's form of an individual mobility (`view_erasmus_mobility_form`, `models/erasmus/mobility_path.py`) has the V13 prototype's shape, the same for every mobility: a blue banner (`path_eyebrow`: the level's acronym, "Minor", or "Staff"; the participant; `path_subtitle`: place and dates, or "Destination pending"), the path's six blocks in a row (`steps_rail_html`), the "Ara toca" card with the current step, who has it and its one button, the step's work open under it (only the fields that step needs), and folded below it the record (the former tabs), the summary and every step (`steps_html`). The Actions dropdown keeps every action ("More actions").
 
-It uses `ems.erasmus.steps.mixin` as the call does (#1000): `_ems_mobility_steps()` lists the steps, the mixin resolves which is current (the first pending one), its state (`now`, `late`, or `blocked` when `by` names somebody else) and renders the blocks. The rail (`_ems_render_rail`) is the mixin's too: the blocks before the current step's ticked, its own highlighted, the later ones numbered.
+It uses `ems.erasmus.steps.mixin` as the call does (#1000): `_ems_mobility_steps()` lists the steps, the mixin resolves which is current (the first pending one), its state (`now`, `late`, or `blocked` when `by` names somebody else) and renders the blocks. The rail (`_ems_render_rail`) is the mixin's too: the blocks before the current step's ticked, its own highlighted, the later ones numbered, and a block with no step that applies (the stay of a cancelled mobility) with a dash, never a tick.
 
 ```mermaid
 flowchart LR
@@ -1531,21 +1531,23 @@ flowchart LR
 | `propose`, `direction` (staff) | the Direction validated the activity | participant, then the Direction (`can_validate`) | *Validate the proposal*, for whoever can |
 | `host` | host entity, dates and project set | team | *Confirm the host entity* |
 | `grant` | grant amount set | team | *Confirm the amounts* |
-| `<stage>_review` | no document handed in waits for review | team | *Review the documents* (one after the other) |
-| `<stage>_team`, `<stage>_signatures`, `<stage>_hand_in` | the team uploaded, every signature ticked, the participant handed in | team; the signers named by `signatures_missing`; the participant | none |
-| `commitment`, `checklist` | letter signed (family too, for a minor); required checklist ticked | participant / family; team | none |
+| `<stage>_review` | every document of the stage is complete; first of its block while there is something to review, last otherwise | team | *Review the documents* (one after the other) |
+| `<stage>_team`, `<stage>_hand_in`, `<stage>_signatures` | the team uploaded theirs, the participant handed in theirs, every signature ticked | team; the signers named by `signatures_missing`; the participant | none |
+| `commitment`, `checklist`, `return_checklist` | letter signed (family too, for a minor); required checklist of the stage ticked | participant / family; team | none |
 | `prefinancing`, `transfer` | advance requested; transferred | team; the Secretary | *Request the advance* |
 | `leave`, `stay` | the stay started; the stay ended | the dates | none |
 | `eu_survey`, `satisfaction` | EU Survey validated; satisfaction answered or closed | participant, then team; participant | *Validate the EU Survey* |
 | `refund` | `refund_pending` is 0 | team records what arrives | *Record a refund* |
-| `final_payment`, `close` | final payment requested or nothing left; closed | team | *Request the final payment*, *Close the mobility* |
+| `final_payment`, `final_transfer`, `close` | final payment requested or nothing left; transferred; closed | team; the Secretary; team | *Request the final payment*, *Close the mobility* |
 
-`<stage>` is `preparation` (block Record) or `return`. A document step only appears while it has something; a cancelled mobility keeps only what it did, and its refund.
+`<stage>` is `preparation` (block Record) or `return`. A document step only appears when the stage has such documents, and its count says how many are there ("5 of 7"): none is done while one is missing, so the return's are pending before leaving. A cancelled mobility keeps only what it did before leaving and its refund, the name of its last block.
 
 - **Refunds.** `refund_pending` = what was transferred minus what the participant receives (all of it, for a cancelled mobility) minus `recovered_amount`. *Record a refund* adds to `recovered_amount` (never above what is owed) and leaves a note with what is still owed; closing is refused while something is owed.
 - **Recovering a turn.** Clears `turn_missed`: the participant goes back to the queue in their rank order (`_ems_advance_choice`) and gets the turn now only if nobody else holds one, so two turns never run at once. The reason stays in the history.
 - **Review in series** (`ems.erasmus.mobility.review.wizard`): the documents handed in of the stage on the path, not waiting for a signature, in order; *Valid, next*, *Ask for a correction* (the comment is required, the participant reads it) and *Skip*. A new file from the participant puts the document back to review and only the newest counts (`_ems_add_files`).
-- **Tasks.** `_cron_mobility_path` (hourly) gives the Erasmus team a task of type `mail_activity_erasmus_mobility_step` for each open mobility whose current step is theirs, done once it is not (`_ems_sync_step_tasks`). The Direction's validation and the staff member's documents keep their own tasks. "Pendent" lists in *En espera* the mobilities whose current step waits for somebody else (`_ems_waiting_steps`).
+- **Tasks.** The Erasmus team has a task of type `mail_activity_erasmus_mobility_step` for each open mobility whose current step is theirs, and for a cancelled one while something is owed (`_ems_sync_step_tasks`). It follows the step at once: the mobility, its documents, signatures, payments, provisions, checklist and surveys inherit `ems.erasmus.step.source` (`step_sources.py`), whose create/write/unlink queue the mobility, and the tasks are synced once when the transaction ends (`cr.precommit`, as Odoo does with its tracking messages). `_cron_mobility_path` (hourly) is for what the dates change. The sync runs as the superuser, so `_ems_steps_by_record` never takes the Direction's step for the team's (`env.su` validates anything).
+- **One row per thing pending.** A step somebody already has a task for (`_ems_step_activities(key)`: the Direction's or the team's validation, the EU Survey's, the Secretary's transfer, a staff member's documents) gives no task of its own, nor a row in *En espera*: "Pendent" shows that task. Every other step that waits for somebody is a row of *En espera* (`_ems_waiting_steps`).
+- **Waiting for a signature.** A document handed in that lacks a signature has `todo_state` `to_sign` ("Pending signature"), not `to_review`: *Valid* is offered only once it can be given. Every list and the portal read it.
 - **Cost.** One read of the documents, signatures, payments and surveys of the mobilities shown, whatever their number (`_ems_steps_by_record` prefetches them); then Python per mobility. Tested: two mobilities cost at most a few queries more than one.
 - **Short host entity form** (`view_partner_erasmus_host_form`): name, OID, address, email, phone, website, contact people and notes, from Host entities and from the mobility's host field. The contact form keeps everything else.
 - **Why not native.** Odoo has no per-record path of steps with who has each one (see the mixin's docstring); the status bar shows one selection value. The banner, rail and card are the form's own HTML with the SCSS in `erasmus_path.scss`; the colours are shared with "Pendent" in `erasmus_colors.scss`.

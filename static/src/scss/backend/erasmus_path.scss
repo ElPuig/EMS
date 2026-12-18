@@ -77,6 +77,10 @@
             color: #1e7a4c;
         }
 
+        .o_ems_rail_skip {
+            opacity: 0.6;
+        }
+
         .o_ems_rail_now {
             color: $ems-ep-blue;
 
@@ -177,8 +181,9 @@
 
     @media (max-width: 767.98px) {
         .o_ems_path_banner {
-            padding: 20px;
-            background-size: auto 45%;
+            // The drawing under the text, never behind the dates.
+            padding: 20px 20px 84px;
+            background-size: auto 72px;
         }
 
         .o_ems_rail {

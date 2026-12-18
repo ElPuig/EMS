@@ -442,13 +442,14 @@
                                         <field name="confidential" column_invisible="1"/>
                                         <field name="handled_by" column_invisible="1"/>
                                         <field name="attachment_ids" widget="ems_attachments"/>
-                                        <field name="file_state" widget="badge" decoration-success="file_state == 'complete'"
-                                               decoration-danger="file_state in ('missing', 'needs_change')"
-                                               decoration-warning="file_state == 'to_review'"/>
+                                        <field name="file_state" column_invisible="1"/>
+                                        <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
+                                               decoration-danger="todo_state in ('missing', 'needs_change')"
+                                               decoration-warning="todo_state == 'to_review'"/>
                                         <field name="review_state" optional="hide"/>
                                         <field name="review_comment" width="240px" placeholder="Write what to correct" class="o_ems_review_comment"/>
                                         <button name="action_mark_valid" type="object" string="Valid" icon="fa-check"
-                                                invisible="file_state != 'to_review' or parent.user_role not in ('team', 'leader')"/>
+                                                invisible="todo_state != 'to_review' or parent.user_role not in ('team', 'leader')"/>
                                         <button name="action_mark_needs_change" type="object" string="Needs changes" icon="fa-pencil"
                                                 invisible="not can_mark_needs_change or parent.user_role not in ('team', 'leader')"/>
                                         <button name="action_mark_needs_change" type="object" string="Reopen" icon="fa-undo"
@@ -602,13 +603,14 @@
                     <field name="confidential" column_invisible="1"/>
                     <field name="prepared_attachment_ids" widget="ems_attachments" readonly="handled_by == 'participant'"/>
                     <field name="attachment_ids" widget="ems_attachments" readonly="handled_by == 'team'"/>
-                    <field name="file_state" widget="badge" decoration-success="file_state == 'complete'"
-                           decoration-danger="file_state in ('missing', 'needs_change')"
-                           decoration-warning="file_state == 'to_review'"/>
+                    <field name="file_state" column_invisible="1"/>
+                    <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
+                           decoration-danger="todo_state in ('missing', 'needs_change')"
+                           decoration-warning="todo_state == 'to_review'"/>
                     <field name="review_state" column_invisible="1"/>
                     <field name="review_comment" optional="show" width="240px" placeholder="Write what to correct" class="o_ems_review_comment"/>
                     <button name="action_mark_valid" type="object" string="Valid" icon="fa-check"
-                            invisible="file_state != 'to_review'"/>
+                            invisible="todo_state != 'to_review'"/>
                     <button name="action_mark_needs_change" type="object" string="Needs changes" icon="fa-pencil"
                             invisible="not can_mark_needs_change"/>
                     <button name="action_mark_needs_change" type="object" string="Reopen" icon="fa-undo"
@@ -712,12 +714,13 @@
                                 <field name="prepared_attachment_ids" widget="ems_attachments"
                                        readonly="handled_by == 'participant'"/>
                                 <field name="attachment_ids" widget="ems_attachments" readonly="handled_by == 'team'"/>
-                                <field name="file_state" widget="badge" decoration-success="file_state == 'complete'"
-                                       decoration-danger="file_state in ('missing', 'needs_change')"
-                                       decoration-warning="file_state == 'to_review'"/>
+                                <field name="file_state" column_invisible="1"/>
+                                <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
+                                       decoration-danger="todo_state in ('missing', 'needs_change')"
+                                       decoration-warning="todo_state == 'to_review'"/>
                                 <field name="review_state" optional="hide"/>
                                 <button name="action_mark_valid" type="object" string="Valid" icon="fa-check"
-                                        invisible="file_state != 'to_review'"/>
+                                        invisible="todo_state != 'to_review'"/>
                                 <button name="action_mark_needs_change" type="object" string="Needs changes"
                                         icon="fa-pencil" invisible="not can_mark_needs_change"/>
                                 <button name="action_mark_needs_change" type="object" string="Reopen"

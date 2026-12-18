@@ -192,8 +192,6 @@ class EmsPortalErasmusController(CustomerPortal):
             # The participant's record, in its four categories.
             'record_categories': request.env['ems.erasmus.application.document']._fields[
                 'file_category']._description_selection(request.env),
-            'file_state_labels': dict(request.env['ems.erasmus.application.document']._fields[
-                'file_state']._description_selection(request.env)),
             'todo_state_labels': dict(request.env['ems.erasmus.application.document']._fields[
                 'todo_state']._description_selection(request.env)),
             'answered': kwargs.get('answered'),

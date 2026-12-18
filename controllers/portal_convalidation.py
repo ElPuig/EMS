@@ -61,6 +61,8 @@ class EmsPortalConvalidationController(CustomerPortal):
             'study': study,
             'requestable_subjects': Convalidation._ems_portal_requestable_subjects(student, study)
             if study else request.env['ems.subject'],
+            # Issue #1035: tells "nothing left to request" from "enrolled in nothing convalidable".
+            'has_enrolled_subjects': bool(Convalidation._ems_enrolled_subjects(student, study)),
             'convalidations': convalidations,
             'attendance_notice': company._ems_convalidation_attendance_notice(),
             'basis_options': selections['basis']['selection'],

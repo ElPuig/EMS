@@ -63452,3 +63452,14 @@ msgstr "Moment a partir del qual l'alumnat pot reclamar. Sense hora, el dia come
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_to
 msgid "Last moment students may claim. Without a time, the day ends at 00:00, so the day itself is not included: write 23:59 to keep it open the whole day."
 msgstr "Darrer moment en què l'alumnat pot reclamar. Sense hora, el dia acaba a les 00:00, de manera que el dia mateix no hi és inclòs: escriviu 23:59 per mantenir-lo obert tot el dia."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_convalidations
+msgid "You are not enrolled in any subject of your study that can be convalidated. Only the subjects you are enrolled in can be requested."
+msgstr "No teniu matrícula de cap mòdul dels vostres estudis que es pugui convalidar. Només es poden sol·licitar els mòduls en què teniu matrícula."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "%(student)s is not enrolled in: %(subjects)s. Only enrolled subjects can be requested."
+msgstr "%(student)s no té matrícula a: %(subjects)s. Només es poden sol·licitar les assignatures en què hi ha matrícula."

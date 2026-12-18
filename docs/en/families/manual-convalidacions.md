@@ -44,7 +44,7 @@ Requests already submitted are not affected: you can keep checking them, answeri
 
 ## Making a request
 
-1. Click **New convalidation request** to open the form, and tick the modules you want to convalidate. For each module ticked, choose whether you **will attend** it or **won't attend** it until the resolution (see [Attendance while it is resolved](#attendance-while-it-is-resolved)).
+1. Click **New convalidation request** to open the form, and tick the modules you want to convalidate. Only the modules you are enrolled in are listed: if one is missing, you are not enrolled in it. For each module ticked, choose whether you **will attend** it or **won't attend** it until the resolution (see [Attendance while it is resolved](#attendance-while-it-is-resolved)).
 2. Choose the **Grounds**. For prior studies, also say **where you passed them**: at this centre, or at another centre or university.
 3. Under **Supporting documents**, attach the documents needed. You can select several files at once. They are mandatory, except for studies passed at this centre: the request can't be submitted without them. Right above the file field, the form tells you which documents to attach for the grounds you chose (and, for prior studies, where you passed them).
 4. If you want, write some comments.

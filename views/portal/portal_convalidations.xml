@@ -161,7 +161,8 @@
                                             </button>
                                         </form>
                                     </t>
-                                    <p t-else="" class="text-muted mb-0">Every subject of your study has already been requested.</p>
+                                    <p t-elif="has_enrolled_subjects" class="text-muted mb-0">Every subject of your study has already been requested.</p>
+                                    <p t-else="" class="text-muted mb-0">You are not enrolled in any subject of your study that can be convalidated. Only the subjects you are enrolled in can be requested.</p>
                                 </div>
                             </div>
                         </div>

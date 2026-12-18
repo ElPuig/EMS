@@ -44,7 +44,7 @@ Les sol·licituds ja presentades no es veuen afectades: les pots continuar consu
 
 ## Fer una sol·licitud
 
-1. Fes clic a **Nova sol·licitud de convalidació** per obrir el formulari, i marca els mòduls que vols convalidar. Per a cada mòdul marcat, tria si **hi assistiràs** o **no hi assistiràs** fins a la resolució (vegeu [L'assistència mentre es resol](#lassistència-mentre-es-resol)).
+1. Fes clic a **Nova sol·licitud de convalidació** per obrir el formulari, i marca els mòduls que vols convalidar. Només hi surten els mòduls en què tens matrícula: si en falta algun, és que no hi tens matrícula. Per a cada mòdul marcat, tria si **hi assistiràs** o **no hi assistiràs** fins a la resolució (vegeu [L'assistència mentre es resol](#lassistència-mentre-es-resol)).
 2. Tria el **Motiu**. Per a estudis previs, indica també **on els vas superar**: en aquest centre, o en un altre centre o a la universitat.
 3. A **Documentació justificativa**, adjunta els documents que calguin. Pots seleccionar diversos fitxers alhora. Són obligatoris, excepte per a estudis superats en aquest centre: sense ells no es pot enviar la sol·licitud. Just a sobre del camp de fitxers, el formulari t'indica quins documents has d'adjuntar segons el motiu triat (i, per a estudis previs, on els vas superar).
 4. Si vols, escriu-hi observacions.

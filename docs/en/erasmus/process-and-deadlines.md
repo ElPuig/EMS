@@ -124,7 +124,7 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 4. Leave **Send the interview calls** ticked so each student gets the date and place by email.
 5. Repeat with the next block.
 
-Each evaluator gets a task per interview and the whole list in their daily summary. The interview score is the mean of the two. To change a single interview, do it in the application's **Interview** tab.
+Each evaluator gets a task per interview and the whole list in their daily summary. The interview score is the mean of the two. To change a single interview, do it in the application's **Interview** tab: the evaluators' tasks take the new date, time and place on their own.
 
 > **Important:** only **admitted** applications can be scheduled, and the interview notice must be sent at least 24 hours ahead. If a student doesn't turn up, write the reason and **exclude** the application.
 

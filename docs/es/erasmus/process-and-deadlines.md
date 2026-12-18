@@ -124,7 +124,7 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 4. Deja marcado **Enviar las convocatorias de entrevista** para que cada alumno reciba la fecha y el lugar por correo.
 5. Repítelo con el bloque siguiente.
 
-Cada persona evaluadora recibe una tarea por entrevista y la lista completa en su resumen diario. La puntuación de la entrevista es la media de las dos. Si hay que cambiar una entrevista concreta, hazlo en la pestaña **Entrevista** de la solicitud.
+Cada persona evaluadora recibe una tarea por entrevista y la lista completa en su resumen diario. La puntuación de la entrevista es la media de las dos. Si hay que cambiar una entrevista concreta, hazlo en la pestaña **Entrevista** de la solicitud: las tareas de las personas evaluadoras cogen solas la nueva fecha, la hora y el lugar.
 
 > **Importante:** solo se pueden programar solicitudes **admitidas**, y hay que enviar la convocatoria como mínimo 24 horas antes. Si un alumno no se presenta, escribe el motivo y **excluye** la solicitud.
 

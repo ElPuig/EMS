@@ -18617,6 +18617,7 @@ msgid "Direction: pending"
 msgstr "Direcció: pendent"
 
 #. module: ems
+#: model:ir.actions.server,name:ems.action_student_walkout_validate_selected
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_tree_ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
@@ -54568,8 +54569,8 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "There is nothing to validate: the vote is not closed, the group did not support the walkout, nobody joined it or it is already validated."
-msgstr "No hi ha res a validar: la votació no s'ha tancat, el grup no hi ha donat suport, ningú no s'hi ha sumat o ja està validada."
+msgid "There is nothing to validate: the vote is not closed, the group did not support the walkout or it is already validated."
+msgstr "No hi ha res a validar: la votació no s'ha tancat, el grup no hi ha donat suport o ja està validada."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_search
@@ -63452,3 +63453,15 @@ msgstr "Moment a partir del qual l'alumnat pot reclamar. Sense hora, el dia come
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_to
 msgid "Last moment students may claim. Without a time, the day ends at 00:00, so the day itself is not included: write 23:59 to keep it open the whole day."
 msgstr "Darrer moment en què l'alumnat pot reclamar. Sense hora, el dia acaba a les 00:00, de manera que el dia mateix no hi és inclòs: escriviu 23:59 per mantenir-lo obert tot el dia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "%s walkout(s) validated."
+msgstr "Validades: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "%(done)s of %(total)s walkout(s) validated"
+msgstr "Validades: %(done)s de %(total)s"

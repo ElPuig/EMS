@@ -47,8 +47,8 @@ class EmsPortalGradesController(CustomerPortal):
             return request.redirect(f'{self._grades_url}?error=claim#claims')
         return request.redirect(f'{self._grades_url}?claimed=1#claims')
 
-    @http.route('/my/calificaciones/reclamar/<int:claim_id>/tutor', type='http', auth='user', methods=['POST'],
-                website=True)
+    @http.route(['/my/calificaciones/reclamar/<int:claim_id>/tutor', '/my/calificaciones/reclamar/<int:claim_id>/jefatura'],
+                type='http', auth='user', methods=['POST'], website=True)
     def portal_grade_claim_escalate(self, claim_id, reason=None, **post):
         partner = request.env.user.partner_id
         student = partner._ems_portal_student_sudo()

@@ -11,7 +11,18 @@ ANSWER_TASK = "ems.mail_activity_grade_claim_answer"
 # The school days a student has, after the teacher's denial, to take the claim to the tutor when
 # the claims period is already over or about to be (developer, issue #879).
 ESCALATION_SCHOOL_DAYS = 2
-PENDING_STATES = ("teacher", "tutor")
+# Issue #1041: the circuit is teacher -> (student) tutor -> (the teacher reviews again, or the tutor denies)
+# -> (student) Head of Studies. The tutor never changes a grade; the Head of Studies does, after talking
+# to the teacher.
+PENDING_STATES = ("teacher", "tutor", "teacher_return", "head")
+TEACHER_STATES = ("teacher", "teacher_return")
+# The instance (the prefix of its answer fields) that answers each pending state, and the state a denial leaves.
+INSTANCE_BY_STATE = {"teacher": "teacher", "teacher_return": "review", "tutor": "tutor", "head": "head"}
+DENIED_STATE = {"teacher": "teacher_denied", "review": "teacher_denied_final", "tutor": "tutor_denied", "head": "denied"}
+# What the student can take further after each denial, and the answer date its deadline counts from.
+ESCALATION_TARGET = {"teacher_denied": "tutor", "teacher_denied_final": "head", "tutor_denied": "head"}
+ESCALATION_BASE = {"teacher_denied": "teacher_answer_date", "teacher_denied_final": "review_answer_date",
+                   "tutor_denied": "tutor_answer_date"}
 
 
 class EmsGradeClaimDenialReason(models.Model):
@@ -64,9 +75,20 @@ class EmsGradeClaim(models.Model):
         ("teacher", "Pending: teacher"),
         ("teacher_denied", "Denied by the teacher"),
         ("tutor", "Pending: tutor"),
+        ("teacher_return", "Pending: teacher (review requested)"),
+        ("teacher_denied_final", "Denied by the teacher after the review"),
+        ("tutor_denied", "Denied by the tutor"),
+        ("head", "Pending: Head of Studies"),
         ("accepted", "Accepted"),
         ("denied", "Denied"),
+        ("deferred", "Deferred to the next evaluation"),
     ], default="teacher", required=True, tracking=True, index=True)
+    # Set when a deferred claim is reactivated: the next evaluation's session, where it is answered and
+    # its grade corrected (the one it started from is closed).
+    target_session_id = fields.Many2one(string="Answered in the evaluation", comodel_name="ems.grade_subject",
+                                        readonly=True, ondelete="set null", index=True)
+    deferred_by_id = fields.Many2one(string="Deferred by", comodel_name="res.users", readonly=True)
+    deferred_date = fields.Date(string="Deferred on", readonly=True)
     new_score = fields.Integer(string="Corrected grade", readonly=True)
 
     teacher_reason_id = fields.Many2one(string="Teacher's reason", comodel_name="ems.grade_claim.denial_reason",
@@ -84,8 +106,30 @@ class EmsGradeClaim(models.Model):
                                            readonly=True)
     tutor_answer_date = fields.Date(string="Answered on (second instance)", readonly=True)
 
-    escalation_deadline = fields.Datetime(string="Can be taken to the tutor until", compute="_compute_escalation_deadline")
+    review_message = fields.Text(string="The tutor's message to the teacher", readonly=True)
+    review_answered_by_id = fields.Many2one(string="Answered by (teacher, after the review)", comodel_name="res.users", readonly=True)
+    review_answer_date = fields.Date(string="Answered on (teacher, after the review)", readonly=True)
+    review_reason_id = fields.Many2one(string="Teacher's reason (after the review)", comodel_name="ems.grade_claim.denial_reason", readonly=True)
+    review_details = fields.Text(string="Teacher's answer (after the review)", readonly=True)
+    head_escalation_reason = fields.Text(string="Why it goes to the Head of Studies", readonly=True)
+    head_escalation_date = fields.Date(string="Taken to the Head of Studies on", readonly=True)
+    head_answered_by_id = fields.Many2one(string="Answered by (third instance)", comodel_name="res.users", readonly=True)
+    head_answer_date = fields.Date(string="Answered on (third instance)", readonly=True)
+    head_reason_id = fields.Many2one(string="Head of Studies' reason", comodel_name="ems.grade_claim.denial_reason", readonly=True)
+    head_details = fields.Text(string="Head of Studies' answer", readonly=True)
+    head_talked_teacher = fields.Boolean(string="Talked to the teacher", readonly=True)
+    head_talk_note = fields.Text(string="About the talk with the teacher", readonly=True,
+                                 help="What was agreed with the teacher, or why it was not possible to talk to them.")
+
+    escalation_deadline = fields.Datetime(string="Can be taken further until", compute="_compute_escalation_deadline")
     can_answer = fields.Boolean(string="Can answer", compute="_compute_can_answer")
+    grade_is_provisional = fields.Boolean(string="Orientative grade", compute="_compute_grade_is_provisional",
+                                          help="The claimed grade is not final yet: the student sees it as orientative.")
+    teacher_unavailable = fields.Boolean(string="Teacher on sick leave", compute="_compute_teacher_unavailable",
+                                         help="Nobody can answer for the teachers of the session today: they are on sick leave and have no substitute.")
+    can_defer = fields.Boolean(string="Can defer", compute="_compute_can_defer")
+    provisional_marked = fields.Boolean(string="Marked orientative for this student", compute="_compute_provisional_marked")
+    can_mark_provisional = fields.Boolean(string="Can mark orientative", compute="_compute_can_mark_provisional")
 
     @api.depends("grade_subject_id", "student_id", "kind", "outcome_line_id")
     def _compute_claim_key(self):
@@ -95,15 +139,17 @@ class EmsGradeClaim(models.Model):
             target = claim.outcome_line_id.outcome_id.id if claim.kind == "outcome" else "final"
             claim.claim_key = f"{claim.grade_subject_id.id}-{claim.student_id.id}-{target}"
 
-    @api.depends("teacher_answer_date", "grade_subject_id.claim_date_to")
+    @api.depends("state", "teacher_answer_date", "review_answer_date", "tutor_answer_date", "grade_subject_id.claim_date_to")
     def _compute_escalation_deadline(self):
-        # The end of the claims period, or the end of the second school day after the teacher's denial
-        # when that is later: a denial on the last day still leaves time to go to the tutor.
-        # The holidays are read once for every answered claim (_ems_nth_school_days).
-        answered = self.filtered("teacher_answer_date")
+        # The end of the claims period, or the end of the second school day after the denial the student
+        # takes further (the teacher's, the teacher's after the review, the tutor's) when that is later:
+        # a denial on the last day still leaves time to go on. The holidays are read once for every
+        # denied claim (_ems_nth_school_days).
+        dates = {claim.id: claim[ESCALATION_BASE[claim.state]] for claim in self if claim.state in ESCALATION_BASE}
+        dates = {claim_id: date for claim_id, date in dates.items() if date}
         datetime_utils = self.env["ems.datetime_utils"]
-        after_denial = dict(zip(answered.ids, map(datetime_utils.end_of_local_day, self.env["resource.calendar.leaves"]._ems_nth_school_days(
-            answered.mapped("teacher_answer_date"), ESCALATION_SCHOOL_DAYS)))) if answered else {}
+        after_denial = dict(zip(dates, map(datetime_utils.end_of_local_day, self.env["resource.calendar.leaves"]._ems_nth_school_days(
+            list(dates.values()), ESCALATION_SCHOOL_DAYS)))) if dates else {}
         for claim in self:
             deadline = claim.grade_subject_id.claim_date_to
             if claim.id in after_denial:
@@ -111,10 +157,40 @@ class EmsGradeClaim(models.Model):
             claim.escalation_deadline = deadline
 
     @api.depends_context("uid")
-    @api.depends("state", "grade_subject_id.teaching_user_ids", "student_id.tutor_id")
+    @api.depends("state", "grade_subject_id.teaching_user_ids", "student_id.tutor_id", "target_session_id")
     def _compute_can_answer(self):
         for claim in self:
             claim.can_answer = claim.state in PENDING_STATES and claim._ems_user_answers()
+
+    @api.depends("kind", "outcome_line_id.is_provisional", "subject_line_id.internal_is_provisional")
+    def _compute_grade_is_provisional(self):
+        for claim in self:
+            claim.grade_is_provisional = claim.outcome_line_id.is_provisional if claim.kind == "outcome" \
+                else claim.subject_line_id.internal_is_provisional
+
+    @api.depends("state", "grade_subject_id", "target_session_id")
+    def _compute_teacher_unavailable(self):
+        unavailable = self._ems_unavailable_session_ids()
+        for claim in self:
+            claim.teacher_unavailable = claim._ems_session().id in unavailable
+
+    @api.depends_context("uid")
+    @api.depends("state", "grade_subject_id.allow_provisional", "target_session_id")
+    def _compute_can_defer(self):
+        unavailable = self._ems_unavailable_session_ids()
+        for claim in self:
+            claim.can_defer = claim._ems_may_defer(unavailable)
+
+    @api.depends("kind", "outcome_line_id.is_provisional_student", "subject_line_id", "target_session_id")
+    def _compute_provisional_marked(self):
+        for claim in self:
+            claim.provisional_marked = any(claim._ems_claim_outcome_lines().mapped("is_provisional_student"))
+
+    @api.depends_context("uid")
+    @api.depends("state", "provisional_marked", "grade_subject_id.allow_provisional", "grade_subject_id.teaching_user_ids", "target_session_id")
+    def _compute_can_mark_provisional(self):
+        for claim in self:
+            claim.can_mark_provisional = bool(claim._ems_markable_lines()) and not claim._ems_mark_error()
 
     def _compute_display_name(self):
         for claim in self:
@@ -127,11 +203,54 @@ class EmsGradeClaim(models.Model):
             if claim.kind == "outcome" and not claim.outcome_line_id:
                 raise ValidationError(_("A claim about a learning outcome needs its grade."))
 
+    @api.model
+    def _ems_pending_states(self):
+        return PENDING_STATES
+
+    def _ems_session(self):
+        """The session whose grade this claim is about now: the next evaluation's once a deferred claim
+        has been reactivated, otherwise the one it was filed in."""
+        self.ensure_one()
+        return self.target_session_id or self.grade_subject_id
+
+    # --- the teacher on sick leave -----------------------------------------------------------------
+
+    def _ems_unavailable_session_ids(self):
+        """The ids of the sessions of these claims whose teachers cannot answer today: every teacher is on
+        a validated sick leave and none has a substitute (issue #1041; whoever acts for a teacher is
+        already among the session's teaching users, #748). A session with no teacher at all counts too.
+        One search for the leaves of every teacher."""
+        sessions = self.env["ems.grade_subject"].sudo().concat(*[claim._ems_session() for claim in self])
+        if not sessions:
+            return set()
+        today = self.env["ems.datetime_utils"].get_local_today()
+        teachers = sessions.teaching_teacher_ids
+        on_leave = self.env["hr.leave"].sudo().search([
+            ("employee_id", "in", teachers.ids), ("holiday_status_id", "=", self.env.ref("ems.leave_type_sick_leave").id),
+            ("state", "in", ("validate", "validate1")), ("request_date_from", "<=", today), ("request_date_to", ">=", today),
+        ]).employee_id
+        substitutes_of = self.env["hr.employee"]._ems_substitution_map()
+        return {session.id for session in sessions
+                if not any(teacher not in on_leave or teacher._ems_substitutes(substitutes_of) for teacher in session.teaching_teacher_ids)}
+
+    def _ems_may_defer(self, unavailable=None):
+        """Whether the user may defer this claim now: it waits for a teacher who is on sick leave without a
+        substitute, the session allows orientative grades (a grade that cannot be left orientative cannot
+        wait for the next evaluation: the Head of Studies resolves it), and the user is the Head of Studies
+        above the tutor, or an administrator."""
+        self.ensure_one()
+        if unavailable is None:
+            unavailable = self._ems_unavailable_session_ids()
+        return self.state in TEACHER_STATES and self._ems_session().id in unavailable \
+            and self.grade_subject_id.allow_provisional and self._ems_user_mediates() and bool(self._ems_markable_lines())
+
     # --- who may do what -------------------------------------------------------------------------
 
     def _ems_user_mediates(self):
         """The Head of Studies in the student's tutor's chain (tutor_scope_user_ids, which reaches
-        the Director too) and an administrator answer either instance (developer, issue #879)."""
+        the Director too) and an administrator: the third instance, and whoever answers for a teacher
+        on sick leave (developer, issue #1041: the studies management is responsible for them, not the
+        department chiefs)."""
         self.ensure_one()
         user = self.env.user
         if user.has_group("ems.group_academic_admin"):
@@ -140,22 +259,82 @@ class EmsGradeClaim(models.Model):
 
     def _ems_user_answers(self):
         self.ensure_one()
-        if self._ems_user_mediates():
+        if self.env.user.has_group("ems.group_academic_admin"):
             return True
-        if self.state == "teacher":
-            return self.env.user in self.grade_subject_id.sudo().teaching_user_ids
+        if self.state in TEACHER_STATES:
+            return self.env.user in self._ems_session().sudo().teaching_user_ids \
+                or (self._ems_user_mediates() and self.id in self._ems_unavailable_claim_ids())
         if self.state == "tutor":
             return base.EmsBase.user_acts_as_tutor(self, self.student_id.tutor_id)
+        if self.state == "head":
+            return self._ems_user_mediates()
         return False
+
+    def _ems_unavailable_claim_ids(self):
+        self.ensure_one()
+        return self.ids if self._ems_session().id in self._ems_unavailable_session_ids() else []
 
     def _ems_check_can_answer(self):
         for claim in self:
             if claim.state not in PENDING_STATES:
                 raise UserError(_("This claim has already been answered."))
-            if claim.grade_subject_id.state != "published":
+            session = claim._ems_session()
+            if claim.target_session_id:
+                if session.state == "final":
+                    raise UserError(_("The grades of the evaluation where this claim is answered are already final."))
+            elif session.state != "published":
                 raise UserError(_("Claims can only be answered while the grades are published."))
             if not claim._ems_user_answers():
                 raise AccessError(_("You cannot answer this claim."))
+
+    # --- the student's grade as orientative ----------------------------------------------------------
+
+    def _ems_claim_outcome_lines(self):
+        """The outcome grades this claim is about, in the session it is answered in (sudo): the claimed
+        outcome's, or every evaluated one for the final grade."""
+        self.ensure_one()
+        claim = self.sudo()
+        domain = [("grade_subject_id", "=", claim._ems_session().id), ("student_id", "=", claim.student_id.id), ("is_scored", "=", True)]
+        if claim.kind == "outcome":
+            domain.append(("outcome_id", "=", claim.outcome_id.id))
+        return self.env["ems.grade_outcome_line"].sudo().search(domain)
+
+    def _ems_markable_lines(self):
+        """Of those, the ones that can be left orientative: a passed grade of an earlier round is locked
+        and a lost continuous assessment (PDAC) is definitive."""
+        self.ensure_one()
+        return self._ems_claim_outcome_lines().filtered(lambda line: not line.is_locked and not line.is_pdac)
+
+    def _ems_mark_error(self):
+        """Why the user cannot mark (or unmark) this claim's grade as orientative, or False."""
+        self.ensure_one()
+        if self.state not in PENDING_STATES:
+            return _("Only a claim that is waiting for an answer can be changed.")
+        if not self._ems_session().allow_provisional:
+            return _("This evaluation does not allow orientative grades.")
+        if not (self._ems_user_answers() or self._ems_user_mediates()):
+            return _("You cannot mark this grade.")
+        return False
+
+    def _ems_set_orientative(self, marked):
+        self.ensure_one()
+        error = self._ems_mark_error()
+        if error:
+            raise UserError(error)
+        lines = self._ems_markable_lines() if marked else self._ems_claim_outcome_lines()
+        if not lines:
+            raise UserError(_("This grade cannot be marked as orientative."))
+        lines._ems_set_student_mark(marked, _("Grade claim: it is corrected in the next evaluation") if marked else False)
+
+    def action_mark_provisional(self):
+        for claim in self:
+            claim._ems_set_orientative(True)
+        return True
+
+    def action_unmark_provisional(self):
+        for claim in self:
+            claim._ems_set_orientative(False)
+        return True
 
     # --- filing (portal) -------------------------------------------------------------------------
 
@@ -239,62 +418,109 @@ class EmsGradeClaim(models.Model):
         raise UserError(_("This grade cannot be claimed now."))
 
     def ems_escalate_from_portal(self, partner, reason):
-        """Take a claim the teacher denied to the tutor, from the portal, until escalation_deadline."""
+        """Take a denied claim further, from the portal, until escalation_deadline: to the tutor after the
+        teacher's denial; to the Head of Studies after the teacher's denial following the review, or the
+        tutor's."""
         self.ensure_one()
         claim = self.sudo()
         reason = (reason or "").strip()
         if not partner._ems_can_file_requests_for(claim.student_id):
-            raise AccessError(_("You cannot take this claim to the tutor."))
+            raise AccessError(_("You cannot take this claim any further."))
         today = self.env["ems.datetime_utils"].get_local_today()
-        if claim.state != "teacher_denied" or claim.grade_subject_id.state != "published" or fields.Datetime.now() > claim.escalation_deadline \
+        target = ESCALATION_TARGET.get(claim.state)
+        if not target or claim.grade_subject_id.state != "published" or fields.Datetime.now() > claim.escalation_deadline \
                 or claim.round != claim.student_id._ems_portal_current_round():
-            raise UserError(_("This claim can no longer be taken to the tutor."))
+            raise UserError(_("This claim can no longer be taken any further."))
         if not reason:
-            raise UserError(_("Explain why you take the claim to the tutor."))
-        claim.write({"state": "tutor", "escalation_reason": reason, "escalation_date": today})
+            raise UserError(_("Explain why you take the claim further."))
+        prefix = "" if target == "tutor" else "head_"
+        claim.write({"state": target, f"{prefix}escalation_reason": reason, f"{prefix}escalation_date": today})
         claim._ems_sync_answer_task()
         return claim
 
     # --- answering (backend) ----------------------------------------------------------------------
 
-    def _ems_answer_users(self):
-        """Who gets the answering task: the session's teachers in the first instance, the student's
-        tutor in the second. Mediators find it in the claims' list."""
+    def _ems_head_users(self):
+        """The Heads of Studies above the student's tutor (the Director too, when they hold the role)."""
         self.ensure_one()
-        if self.state == "teacher":
-            return self.grade_subject_id.sudo().teaching_user_ids
+        return self.student_id.tutor_id.sudo().tutor_scope_user_ids.filtered(lambda user: user.has_group("ems.group_head_of_studies"))
+
+    def _ems_answer_users(self):
+        """Who gets the answering task: the session's teachers (and, when they are on sick leave, the
+        Heads of Studies, who answer for them) in the first instance, the student's tutor in the second,
+        the Heads of Studies in the third. Administrators find it in the claims' list."""
+        self.ensure_one()
+        if self.state in TEACHER_STATES:
+            users = self._ems_session().sudo().teaching_user_ids
+            return users | self._ems_head_users() if self._ems_session().id in self._ems_unavailable_session_ids() else users
         if self.state == "tutor":
             return self.student_id.tutor_id.sudo().user_id
+        if self.state == "head":
+            return self._ems_head_users()
         return self.env["res.users"]
 
     def _ems_sync_answer_task(self):
         # A quiet task (the daily summary tells its owner), due the day the instance reaches them:
         # Odoo's activity counter only counts what is due today or overdue, and a claim is to be
         # answered at once, not at the end of the claims period. Called when the claim is filed,
-        # taken to the tutor or answered, so "today" is that day.
+        # taken further or answered, so "today" is that day.
         today = self.env["ems.datetime_utils"].get_local_today()
         for claim in self.sudo():
             claim._ems_sync_user_tasks(self.env.ref(ANSWER_TASK), claim._ems_answer_users(), today,
                                        done=claim.state not in PENDING_STATES)
 
-    def ems_accept(self, new_score):
+    def _ems_target_outcome_line(self):
+        """The outcome grade an accepted claim corrects: the claimed one, or the one the next evaluation
+        carried over once a deferred claim is answered there."""
+        self.ensure_one()
+        if not self.target_session_id:
+            return self.outcome_line_id
+        line = self._ems_claim_outcome_lines()
+        if not line:
+            raise UserError(_("The next evaluation has no grade of this student for this learning outcome yet."))
+        return line
+
+    def _ems_target_subject_line(self):
+        self.ensure_one()
+        if not self.target_session_id:
+            return self.subject_line_id
+        line = self.env["ems.grade_subject_line"].sudo().search([
+            ("grade_subject_id", "=", self.target_session_id.id), ("student_id", "=", self.student_id.id)], limit=1)
+        if not line:
+            raise UserError(_("The next evaluation has no grade of this student for this subject yet."))
+        return line
+
+    def ems_accept(self, new_score, head_talked=False, head_talk_note=""):
         """Accept the claim and write the corrected grade: the outcome's grade, or, for the final
-        grade, the internal grade overridden (the grade the teacher sets for the centre's part)."""
+        grade, the internal grade overridden (the grade the teacher sets for the centre's part). The
+        tutor does not change grades (issue #1041); the Head of Studies, after talking to the teacher
+        (or failing to, when they are on sick leave), sets whichever grade they decide."""
         self.ensure_one()
         self._ems_check_can_answer()
+        if self.state == "tutor":
+            raise UserError(_("The tutor does not change the grade: ask the teacher to review it again, or deny the claim."))
         if not 0 <= new_score <= 10:
             raise ValidationError(_("The score must be within the range [0, 10]."))
+        head_talk_note = (head_talk_note or "").strip()
+        if self.state == "head" and not (head_talk_note and (head_talked or self._ems_unavailable_claim_ids())):
+            raise UserError(_("Before changing the grade, talk to the teacher and write down what you agreed (or why it was not possible)."))
         claim = self.sudo()
         # The session is published: only an accepted claim opens this one grade (and only it).
         apply_env = claim.with_context(ems_grade_claim_apply=True)
         if claim.kind == "outcome":
-            apply_env.outcome_line_id.write({"score": new_score, "is_scored": True})
+            apply_env._ems_target_outcome_line().write({"score": new_score, "is_scored": True})
         else:
-            apply_env.subject_line_id.write({"is_overridden": True, "internal_score": new_score})
-        instance = claim.state
-        claim.write(dict(claim._ems_answer_vals(instance), state="accepted", new_score=new_score))
+            apply_env._ems_target_subject_line().write({"is_overridden": True, "internal_score": new_score})
+        instance = INSTANCE_BY_STATE[claim.state]
+        vals = dict(claim._ems_answer_vals(instance), state="accepted", new_score=new_score)
+        if instance == "head":
+            vals.update(head_talked_teacher=bool(head_talked), head_talk_note=head_talk_note)
+        claim._ems_close_deferral_mark()
+        claim.write(vals)
         claim._ems_sync_answer_task()
         claim._ems_send_resolution(instance)
+        if instance == "head":
+            claim._ems_notify_teachers_of_change()
         return True
 
     def ems_deny(self, reason, details):
@@ -305,33 +531,116 @@ class EmsGradeClaim(models.Model):
         if reason.requires_details and not (details or "").strip():
             raise UserError(_("Explain the reason for denying the claim."))
         claim = self.sudo()
-        instance = claim.state
+        instance = INSTANCE_BY_STATE[claim.state]
         vals = claim._ems_answer_vals(instance)
-        vals.update({f"{instance}_reason_id": reason.id, f"{instance}_details": details,
-                     "state": "teacher_denied" if instance == "teacher" else "denied"})
+        vals.update({f"{instance}_reason_id": reason.id, f"{instance}_details": details, "state": DENIED_STATE[instance]})
+        claim._ems_close_deferral_mark()
         claim.write(vals)
         claim._ems_sync_answer_task()
         claim._ems_send_resolution(instance)
         return True
 
+    def ems_request_review(self, message):
+        """The tutor asks the teacher to review the grade again, with a message (issue #1041): the claim goes
+        back to the teacher, who accepts it or denies it for good."""
+        self.ensure_one()
+        self._ems_check_can_answer()
+        if self.state != "tutor":
+            raise UserError(_("Only the tutor can ask the teacher to review a grade again."))
+        message = (message or "").strip()
+        if not message:
+            raise UserError(_("Write the message for the teacher: why do you think the grade should be reviewed?"))
+        claim = self.sudo()
+        claim.write(dict(claim._ems_answer_vals("tutor"), state="teacher_return", review_message=message))
+        claim._ems_sync_answer_task()
+        return True
+
+    def _ems_close_deferral_mark(self):
+        """A claim deferred and answered in the next evaluation leaves the grade definitive."""
+        self.ensure_one()
+        if self.target_session_id:
+            self._ems_claim_outcome_lines()._ems_set_student_mark(False)
+
     def _ems_answer_vals(self, instance):
         return {f"{instance}_answered_by_id": self.env.user.id,
                 f"{instance}_answer_date": self.env["ems.datetime_utils"].get_local_today()}
 
+    # --- deferring (the teacher is on sick leave) ---------------------------------------------------
+
+    def action_defer(self):
+        """Leave the claim for the next evaluation (issue #1041): the grade stays orientative for this
+        student ("in progress" in the official records) and the claim waits, without blocking the end of
+        this evaluation. Only for a teacher on sick leave without a substitute, in a session that allows
+        orientative grades; the Head of Studies above the tutor or an administrator."""
+        self.ensure_one()
+        if not self._ems_may_defer():
+            raise UserError(_("This claim cannot be deferred."))
+        claim = self.sudo()
+        claim._ems_claim_outcome_lines().filtered(lambda line: not line.is_locked and not line.is_pdac)._ems_set_student_mark(
+            True, _("Grade claim: it is corrected in the next evaluation"))
+        claim.write({"state": "deferred", "deferred_by_id": self.env.user.id,
+                     "deferred_date": self.env["ems.datetime_utils"].get_local_today()})
+        claim._ems_sync_answer_task()
+        claim._ems_send_resolution("deferred")
+        return True
+
+    @api.model
+    def _ems_reactivate_deferred(self, session):
+        """A new evaluation of a group and subject takes over the claims deferred in an earlier one: they
+        go back to the teacher, who answers them there (issue #1041)."""
+        claims = self.sudo().search([("state", "=", "deferred"), ("group_id", "=", session.group_id.id),
+                                     ("subject_id", "=", session.subject_id.id), ("round", "<", session.round)])
+        if claims:
+            claims.write({"state": "teacher", "target_session_id": session.id})
+            claims._ems_sync_answer_task()
+
+    # --- notifications -----------------------------------------------------------------------------
+
     def _ems_send_resolution(self, instance):
-        """Email the student (and the family while a minor) the answer of one instance: card layout,
-        a button to the portal. Queued, sent by the mail queue."""
+        """Email the student (and the family while a minor) the answer of one instance, or the deferral:
+        card layout, a button to the portal. Queued, sent by the mail queue."""
         template = self.env.ref("ems.email_template_grade_claim_answered").sudo()
         for recipient in self.student_id._ems_informed_recipients().filtered("email"):
             lang = recipient.lang or self.student_id.lang or self.env.lang
             template.with_context(lang=lang, ems_claim_instance=instance).send_mail(
                 self.id, force_send=False, email_values={"email_to": recipient.email})
 
+    def _ems_notify_teachers_of_change(self):
+        """The teachers of the session find in their daily summary that the Head of Studies changed a grade."""
+        self.ensure_one()
+        teachers = self._ems_session().sudo().teaching_user_ids
+        self.env["ems.info_notice"]._ems_queue(teachers, self, lambda user: self.with_context(lang=user.lang or self.env.lang).env._(
+            "The Head of Studies accepted the grade claim of %(student)s in %(subject)s and set the grade to %(score)s.",
+            student=self.student_id.name, subject=self.subject_id.name, score=self.new_score))
+
+    def _ems_portal_answers(self):
+        """What each instance answered, for the student's page: [(who, user name, text)] in order."""
+        self.ensure_one()
+        accepted_by = next((instance for instance in ("head", "review", "tutor", "teacher")
+                            if self[f"{instance}_answered_by_id"]), False) if self.state == "accepted" else False
+        labels = {"teacher": _("Teacher"), "tutor": _("Tutor"), "review": _("Teacher (after the review)"), "head": _("Head of Studies")}
+        answers = []
+        for instance in ("teacher", "tutor", "review", "head"):
+            user = self[f"{instance}_answered_by_id"]
+            if not user:
+                continue
+            if instance == accepted_by:
+                text = _("New grade: %(score)s", score=self.new_score)
+            elif self[f"{instance}_reason_id"]:
+                text = " ".join(filter(None, [self[f"{instance}_reason_id"].name + ".", self[f"{instance}_details"]]))
+            else:
+                text = _("Asked the teacher to review it again: %(message)s", message=self.review_message)
+            answers.append((labels[instance], user.name, text))
+        return answers
+
     def action_accept(self):
         return self._ems_answer_wizard("accept")
 
     def action_deny(self):
         return self._ems_answer_wizard("deny")
+
+    def action_request_review(self):
+        return self._ems_answer_wizard("review")
 
     def _ems_answer_wizard(self, decision):
         self.ensure_one()
@@ -347,23 +656,30 @@ class EmsGradeClaim(models.Model):
 
 class EmsGradeClaimAnswerWizard(models.TransientModel):
     _name = "ems.grade_claim.answer_wizard"
-    _description = "Answer a grade claim: accept it with the corrected grade, or deny it with a reason."
+    _description = "Answer a grade claim: accept it with the corrected grade, deny it with a reason, or (the tutor) ask the teacher to review it again."
 
     claim_id = fields.Many2one(string="Claim", comodel_name="ems.grade_claim", required=True, ondelete="cascade")
     kind = fields.Selection(related="claim_id.kind")
+    claim_state = fields.Selection(related="claim_id.state")
     claimed_score = fields.Integer(related="claim_id.claimed_score")
-    decision = fields.Selection(string="Decision", selection=[("accept", "Accept"), ("deny", "Deny")],
-                                required=True, default="accept")
+    decision = fields.Selection(string="Decision", selection=[
+        ("accept", "Accept"), ("deny", "Deny"), ("review", "Ask the teacher to review it again")], required=True, default="accept")
     new_score = fields.Integer(string="Corrected grade")
     reason_id = fields.Many2one(string="Reason", comodel_name="ems.grade_claim.denial_reason",
                                 default=lambda self: self.env["ems.grade_claim.denial_reason"].default_reason())
     requires_details = fields.Boolean(related="reason_id.requires_details")
     details = fields.Text(string="Details")
+    message = fields.Text(string="Message for the teacher")
+    head_talked = fields.Boolean(string="I have talked to the teacher")
+    head_talk_note = fields.Text(string="About the talk with the teacher",
+                                 help="What was agreed with the teacher, or why it was not possible to talk to them.")
 
     def action_confirm(self):
         self.ensure_one()
         if self.decision == "accept":
-            self.claim_id.ems_accept(self.new_score)
+            self.claim_id.ems_accept(self.new_score, self.head_talked, self.head_talk_note)
+        elif self.decision == "review":
+            self.claim_id.ems_request_review(self.message)
         else:
             self.claim_id.ems_deny(self.reason_id, self.details)
         return {"type": "ir.actions.act_window_close"}

@@ -60,3 +60,96 @@ registry.category("web_tour.tours").add("ems_grade_claim_answer", {
         },
     ],
 });
+
+// Issue #1041: the tutor does not change the grade: asks the teacher to review it again, with a message.
+registry.category("web_tour.tours").add("ems_grade_claim_tutor_review", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_claim",
+    steps: () => [
+        {
+            trigger: ".o_list_view .o_data_row td[name='student_id']:contains('Claim Student')",
+            content: "Open the claim waiting for the tutor",
+            run: "click",
+        },
+        ...clickAction("action_request_review", "Ask the teacher to review it again"),
+        {
+            trigger: ".modal .o_field_widget[name='message'] textarea",
+            content: "The message for the teacher",
+            run: "edit Please check it again, I think the student is right",
+        },
+        {
+            trigger: ".modal button[name='action_confirm']",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_statusbar_status button[data-value='teacher_return'].o_arrow_button_current",
+            content: "Back with the teacher",
+        },
+    ],
+});
+
+// Issue #1041: the Head of Studies, third instance, sets the grade after talking to the teacher.
+registry.category("web_tour.tours").add("ems_grade_claim_head_decides", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_claim",
+    steps: () => [
+        {
+            trigger: ".o_list_view .o_data_row td[name='student_id']:contains('Claim Student')",
+            content: "Open the claim waiting for the Head of Studies",
+            run: "click",
+        },
+        ...clickAction("action_accept", "Accept it"),
+        {
+            trigger: ".modal .o_field_widget[name='new_score'] input",
+            content: "Any grade",
+            run: "edit 8",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='head_talked'] input",
+            content: "They talked to the teacher",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='head_talk_note'] textarea",
+            content: "What was agreed",
+            run: "edit Agreed with the teacher",
+        },
+        {
+            trigger: ".modal button[name='action_confirm']",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_statusbar_status button[data-value='accepted'].o_arrow_button_current",
+            content: "The claim is accepted",
+        },
+    ],
+});
+
+// Issue #1041: the Head of Studies defers the claim of a teacher on sick leave to the next evaluation.
+registry.category("web_tour.tours").add("ems_grade_claim_defer", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_claim",
+    steps: () => [
+        {
+            trigger: ".o_list_view .o_data_row td[name='student_id']:contains('Claim Student')",
+            content: "Open the claim of the teacher on sick leave",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .alert-warning",
+            content: "The form says the teacher is on sick leave",
+        },
+        ...clickAction("action_defer", "Defer it"),
+        {
+            trigger: ".modal-footer .btn-primary",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_statusbar_status button[data-value='deferred'].o_arrow_button_current",
+            content: "The claim waits for the next evaluation",
+        },
+    ],
+});

@@ -14,7 +14,7 @@ Sol·licita unes pràctiques Erasmus+ a l'estranger i segueix la teva sol·licit
 
 ## 1. Obrir la pàgina Erasmus+
 
-Al portal, fes clic a la targeta **Erasmus+** o a **Erasmus+** al menú de dalt (dins de **Participació** quan també hi ha **Inassistències col·lectives**). Totes dues només apareixen quan hi ha una convocatòria a la qual pots presentar-te o quan ja hi has presentat una sol·licitud.
+Al portal, fes clic a la targeta **Erasmus+** o a **Erasmus+** al menú de dalt. Totes dues només apareixen quan hi ha una convocatòria a la qual pots presentar-te o quan ja hi has presentat una sol·licitud.
 
 Primer surten les teves sol·licituds, a **Les meves sol·licituds**, i després les convocatòries a les quals et pots presentar ara, a **Convocatòries obertes**. Les que encara no s'han obert o ja s'han tancat queden plegades a **Altres convocatòries**. Cada convocatòria mostra les dates i un enllaç per **Llegir la convocatòria**. Llegeix-la abans de sol·licitar: hi trobaràs els requisits, els documents i com s'adjudiquen les places.
 

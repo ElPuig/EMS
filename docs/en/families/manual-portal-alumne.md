@@ -84,7 +84,7 @@ This message officially confirms that the registration process has been complete
 Once registered, you will go directly to the main dashboard or home page of the student portal.
 
 The web interface is optimized and designed to provide clean and intuitive navigation:
-* **Top menu:** **Home**, **Attendance**, **Grades** and **Communications** are always in view. The other sections are grouped in two dropdown menus: **Paperwork** (1), with **Enrollment and authorizations**, **Documentation**, **Convalidations** and **Certificates**, and **Participation**, with **Erasmus+** and **Student walkouts**. Only what concerns you appears: when a group has a single section, that section shows directly under its own name, and when it has none, the group is not shown.
+* **Top menu:** it has **Home**, **Attendance**, **Grades**, **Communications**, the **Paperwork** dropdown (1), with **Enrollment and authorizations**, **Documentation**, **Convalidations** and **Certificates**, and **Erasmus+**. Only what concerns you appears: if a single **Paperwork** section applies to you, it shows directly under its own name. **Attendance** opens the student's schedule; when **Student walkouts** concern you too, it is a dropdown with **Schedule** and **Student walkouts**.
 * **Your name, at the top right (3):** gives access to **Profile** and **Logout**.
 * **Centralized cards:** You have visual buttons to access each of the key services (**Attendance**, **Grades**, **Enrollment and authorizations**, **Convalidations**, **Documentation**, **Communications** and **Profile**).
 * **User profile:** On the right side you will always see the basic information of the active student profile along with their ID photo from the record.

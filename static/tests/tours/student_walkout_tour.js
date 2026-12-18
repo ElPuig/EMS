@@ -414,5 +414,20 @@ registry.category("web_tour.tours").add("ems_student_walkout_portal_ratify", {
             trigger: "body:not(:has(.modal.show)) .o_ems_walkout_ratify_answer:contains('Agrees')",
             content: "The answer is shown, the buttons are folded away",
         },
+        {
+            // Issue #1037: the header groups this page under Attendance, next to the schedule.
+            trigger: ".ems-custom-navbar [data-ems-menu='attendance'].active",
+            content: "Open the Attendance group, marked on this page",
+            run: "click",
+        },
+        {
+            trigger: ".ems-custom-navbar .dropdown-menu.show:has(a[href='/my/vagues'].active) a[href='/my/asistencia']",
+            content: "It holds the walkouts and the schedule; open the schedule",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_portal_schedule",
+            content: "The schedule page rendered",
+        },
     ],
 });

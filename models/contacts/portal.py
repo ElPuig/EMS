@@ -13,11 +13,12 @@ from .google_workspace_integration import EX_STUDENT_TYPES
 STUDENT_LIKE_TYPES = ('student', 'applicant', 'alumni', 'withdrawal', 'expelled')
 
 # The portal header's entries, in display order (issue #1037): key, URL, other paths that mark it
-# active, and its group (None: always in the open). res.partner._ems_portal_menu_keys() decides
-# which ones a user sees; a group takes the place of its first entry.
+# active, and its group (None: in the open). res.partner._ems_portal_menu_keys() decides which ones
+# a user sees; a group takes the place of its first entry.
 PORTAL_MENU = (
     ('home', '/my/home', (), None),
-    ('attendance', '/my/asistencia', (), None),
+    ('schedule', '/my/asistencia', (), 'attendance'),
+    ('walkouts', '/my/vagues', (), 'attendance'),
     ('grades', '/my/calificaciones', (), None),
     ('communications', '/my/comunicaciones', (), None),
     # The native quotation and order pages are part of the family's enrollment.
@@ -25,8 +26,7 @@ PORTAL_MENU = (
     ('documentation', '/my/documentacion', (), 'paperwork'),
     ('convalidations', '/my/convalidaciones', (), 'paperwork'),
     ('certificates', '/my/certificats', (), 'paperwork'),
-    ('erasmus', '/my/erasmus', (), 'participation'),
-    ('walkouts', '/my/vagues', (), 'participation'),
+    ('erasmus', '/my/erasmus', (), None),
 )
 
 
@@ -383,11 +383,13 @@ class ems_contact_portal(models.Model):
     def _ems_portal_menu(self, path):
         """The portal header's menu for the page at `path`: a list of items, each a dict with
         key, label, url, active and children (empty for a link). A group with several visible
-        entries is a dropdown, with only one it is that entry, and with none it is left out."""
+        entries is a dropdown, with only one it is that entry, and with none it is left out.
+        Attendance keeps its own name with the schedule alone, as its home card does."""
         self.ensure_one()
         labels = {
             'home': _("Home"),
-            'attendance': _("Attendance"),
+            'schedule': _("Schedule"),
+            'walkouts': _("Student walkouts"),
             'grades': _("Grades"),
             'communications': _("Communications"),
             'enrollment': _("Enrollment and authorizations"),
@@ -395,9 +397,8 @@ class ems_contact_portal(models.Model):
             'convalidations': _("Convalidations"),
             'certificates': _("Certificates"),
             'erasmus': _("Erasmus+"),
-            'walkouts': _("Student walkouts"),
+            'attendance': _("Attendance"),
             'paperwork': _("Paperwork"),
-            'participation': _("Participation"),
         }
         path = (path or '').rstrip('/') or '/my'
         keys = self._ems_portal_menu_keys()
@@ -422,6 +423,8 @@ class ems_contact_portal(models.Model):
             if item['key'] in groups:
                 if len(item['children']) == 1:
                     items[index] = item['children'][0]
+                    if item['key'] == 'attendance':
+                        items[index]['label'] = item['label']
                 else:
                     item['active'] = any(child['active'] for child in item['children'])
         return items

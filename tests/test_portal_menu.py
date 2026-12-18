@@ -10,7 +10,7 @@ from odoo.addons.ems.models.contacts.portal import PORTAL_MENU
 
 from .common import mock_outgoing_email, next_student_id
 
-ALWAYS = ('home', 'attendance', 'grades', 'communications')
+ALWAYS = ('home', 'schedule', 'grades', 'communications')
 
 
 @tagged('post_install', '-at_install')
@@ -87,28 +87,38 @@ class TestPortalMenu(HttpCase):
     # The grouping rule
     # ------------------------------------------------------------------
     def test_a_group_with_several_entries_is_a_dropdown(self):
-        menu = self._menu_with_keys(ALWAYS + ('enrollment', 'documentation', 'erasmus', 'walkouts'))
-        self.assertEqual(self._shape(menu), list(ALWAYS) + [
-            ('paperwork', ('enrollment', 'documentation')), ('participation', ('erasmus', 'walkouts'))])
-        self.assertEqual([item['label'] for item in menu][-2:], ['Paperwork', 'Participation'])
+        menu = self._menu_with_keys(ALWAYS + ('walkouts', 'enrollment', 'documentation', 'erasmus'))
+        self.assertEqual(self._shape(menu), [
+            'home', ('attendance', ('schedule', 'walkouts')), 'grades', 'communications',
+            ('paperwork', ('enrollment', 'documentation')), 'erasmus'])
+        self.assertEqual([item['label'] for item in menu],
+                         ['Home', 'Attendance', 'Grades', 'Communications', 'Paperwork', 'Erasmus+'])
+        self.assertEqual([child['label'] for child in menu[1]['children']], ['Schedule', 'Student walkouts'])
 
     def test_a_group_with_one_entry_is_that_entry(self):
-        menu = self._menu_with_keys(ALWAYS + ('certificates', 'walkouts'))
-        self.assertEqual(self._shape(menu), list(ALWAYS) + ['certificates', 'walkouts'])
-        self.assertEqual(menu[-1]['url'], '/my/vagues')
+        menu = self._menu_with_keys(ALWAYS + ('certificates',))
+        self.assertEqual(self._shape(menu), list(ALWAYS) + ['certificates'])
+        self.assertEqual((menu[-1]['label'], menu[-1]['url']), ('Certificates', '/my/certificats'))
+
+    def test_attendance_keeps_its_name_with_the_schedule_alone(self):
+        """Without walkouts (most students), Attendance is a link to the schedule, named as its home card."""
+        attendance = self._menu_with_keys(ALWAYS, '/my/asistencia')[1]
+        self.assertEqual((attendance['label'], attendance['url'], attendance['active'], attendance['children']),
+                         ('Attendance', '/my/asistencia', True, []))
 
     def test_an_empty_group_is_left_out(self):
         self.assertEqual(self._shape(self._menu_with_keys(ALWAYS)), list(ALWAYS))
 
     def test_the_active_entry(self):
         def active(path):
-            menu = self._menu_with_keys(ALWAYS + ('enrollment', 'documentation'), path)
+            menu = self._menu_with_keys(ALWAYS + ('walkouts', 'enrollment', 'documentation'), path)
             return [item['key'] for item in menu if item['active']], [
                 child['key'] for item in menu for child in item['children'] if child['active']]
 
         self.assertEqual(active('/my'), (['home'], []))
         self.assertEqual(active('/my/home'), (['home'], []))
-        self.assertEqual(active('/my/asistencia'), (['attendance'], []))
+        self.assertEqual(active('/my/asistencia'), (['attendance'], ['schedule']))
+        self.assertEqual(active('/my/vagues/7'), (['attendance'], ['walkouts']))
         self.assertEqual(active('/my/documentacion/upload'), (['paperwork'], ['documentation']))
         # The native quotation and order pages belong to Enrollment and authorizations.
         self.assertEqual(active('/my/orders/7'), (['paperwork'], ['enrollment']))
@@ -152,6 +162,14 @@ class TestPortalMenu(HttpCase):
         self.assertEqual(header.xpath("//*[@data-ems-menu]/@data-ems-menu"), ['paperwork'])
         self.assertEqual(header.xpath("//li[contains(@class, 'ems-portal-menu-mobile')]"
                                       "//*[contains(@class, 'dropdown-header')]/text()"), ['Paperwork'])
+
+    def test_header_groups_walkouts_under_attendance(self):
+        with patch.object(type(self.env['res.partner']), '_ems_walkout_portal_visible', return_value=True):
+            header = self._header(self.adult_user)
+        group = "//a[@data-ems-menu='attendance']/following-sibling::ul//a/@href"
+        self.assertEqual(header.xpath(group), ['/my/asistencia', '/my/vagues'])
+        self.assertEqual(header.xpath("//li[contains(@class, 'ems-portal-menu-mobile')]"
+                                      "//*[contains(@class, 'dropdown-header')]/text()"), ['Attendance', 'Paperwork'])
 
     def test_profile_moves_to_the_user_menu(self):
         header = self._header(self.adult_user)

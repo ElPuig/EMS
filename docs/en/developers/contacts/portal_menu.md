@@ -6,7 +6,7 @@ in the header (see [Portal: one child at a time](portal_selected_student.md)).
 
 ```
 Desktop (≥ 992 px)
-[logo] Home  Attendance  Grades  Communications  Paperwork ▾  Participation ▾     [🎓 Child ▾] [User ▾]
+[logo] Home  Attendance ▾  Grades  Communications  Paperwork ▾  Erasmus+     [🎓 Child ▾] [User ▾]
 
 Mobile (< 992 px)
 [logo]                                                                 [🎓 Child ▾] [👤 ▾] [☰]
@@ -14,7 +14,7 @@ Mobile (< 992 px)
 
 | Piece | Role |
 |---|---|
-| `PORTAL_MENU` (`models/contacts/portal.py`) | Every entry in display order: its key, URL, the extra paths that mark it active, and its group (`None` = always in the open). |
+| `PORTAL_MENU` (`models/contacts/portal.py`) | Every entry in display order: its key, URL, the extra paths that mark it active, and its group (`None` = in the open). |
 | `res.partner._ems_portal_menu_keys()` | The keys of the entries this portal user may see, for the child selected now. The one place that decides it: the header, the home cards and the header's `t-cache` key all read it. |
 | `res.partner._ems_portal_menu(path)` | The header's menu, built from those keys: a list of links and groups, with the labels translated and the entry for `path` marked active. |
 | `views/portal/portal_header.xml` | `ems_portal_custom_header_menu`: the desktop menu, the child selector and the mobile ☰ menu. `ems_portal_user_dropdown_profile`: Profile in the user menu. |
@@ -24,12 +24,13 @@ Mobile (< 992 px)
 
 | Entry | Group | Visible when |
 |---|---|---|
-| Home, Attendance, Grades, Communications | none | always |
+| Home, Grades, Communications | none | always |
+| Schedule | Attendance | always |
+| Student walkouts | Attendance | `_ems_walkout_portal_visible()` |
 | Enrollment and authorizations, Documentation | Paperwork | the user may act for the selected child (`not _ems_portal_is_view_only()`) |
 | Convalidations | Paperwork | `_ems_convalidation_portal_visible()` |
 | Certificates | Paperwork | `_ems_certificate_portal_visible()` |
-| Erasmus+ | Participation | `_ems_erasmus_portal_visible()` |
-| Student walkouts | Participation | `_ems_walkout_portal_visible()` |
+| Erasmus+ | none | `_ems_erasmus_portal_visible()` |
 | Profile | user menu | every portal (share) user; it replaces the native "My Account" link, which led to the home page like Home does |
 
 Every rule reads the selected child (`get_portal_student()`/`get_portal_students()`), so switching
@@ -42,12 +43,15 @@ flowchart TD
     A[_ems_portal_menu path] --> B[_ems_portal_menu_keys]
     B --> C{Entry's group}
     C -- none --> D[Link in the open]
-    C -- Paperwork / Participation --> E{Visible entries in the group}
+    C -- Attendance / Paperwork --> E{Visible entries in the group}
     E -- none --> F[The group is left out]
     E -- one --> G[That entry, as a plain link where the group would be]
     E -- two or more --> H[Dropdown with the group's label]
     D & G & H --> I[active = path starts with the entry's URL or one of its extra paths; a group is active when one of its entries is]
 ```
+
+Attendance is the one group that keeps its own name with a single entry: without walkouts (most
+students) it is a link called Attendance that opens the schedule, like its home card.
 
 A group takes the place of its first entry in `PORTAL_MENU`, so the order never changes between
 users. Home is active only on `/my` and `/my/home`; Enrollment and authorizations is active on the
@@ -87,13 +91,15 @@ every QWeb cache key already.
 
 - `tests/test_portal_menu.py`, `TestPortalMenu`: the keys per user (minor, family of a minor, family
   of an adult who shares, adult student), the grouping rule (a group with one entry becomes a link,
-  an empty group disappears), the active entry, every entry opening exactly when it is shown (each
+  an empty group disappears, Attendance keeps its name), the active entry, every entry opening exactly when it is shown (each
   page refuses on its own whoever it is hidden from), and the rendered header (no Profile in the
   menu, Profile in the user menu, the same entries in the desktop and mobile menus, the cached
   header following the selected child).
 - `tests/test_portal_menu_tour.py`: a family switches from a minor to an adult child and Paperwork
   follows (a dropdown, then a single link), then opens Profile from the user menu; the same family on
   a phone (`browser_size`) uses the ☰ menu.
+- `ems_student_walkout_portal_ratify` (`tests/test_student_walkout_tour.py`): the Attendance group,
+  marked active on the walkouts page, holds the walkouts and the schedule.
 - `TestPortalViewOnlyTour` (a minor on his own account, a family looking at its adult child): no
   selector, no group, Convalidations as a plain link, marked active on its page.
 - `tests/test_portal_view_only.py` keeps checking that the cached header never leaks one user's

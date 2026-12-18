@@ -88,6 +88,10 @@ status for that session — it's saved immediately, no need to click a separate 
   student as **Miss** and the tutor's justification will turn it into a Justified Miss.
 - Use the **sort** dropdown (top-right) to reorder the list by lastname or first name, ascending or
   descending.
+- The number before each student is their position in the list, in the order you have chosen. Students
+  removed from the roll-call have no number, so the last one tells you how many students should be in
+  class. You can also use it to pick someone at random: choose a number and look for it in the list.
+- Click a student's name to open their record in a new tab; the roll-call stays open in its own.
 - Hover over a student's photo to see it enlarged, with their name underneath; it closes when you
   move the mouse away. On a tablet or touch screen, tap the photo to enlarge it and tap it again to
   close it.

@@ -15,6 +15,7 @@ import { usePopover } from "@web/core/popover/popover_hook";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { serverNow, syncServerClock } from "./server_clock";
 import { useAvatarZoom } from "./avatar_zoom";
+import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_link";
 
 class EmsDatePickerPopover extends Component {
     static components = { DateTimePicker };
@@ -423,8 +424,16 @@ class AttendanceSessionView extends Component {
 
     avatarUrl(line) {
         return line.student_id
-            ? `/web/image/res.partner/${line.student_id[0]}/image_128`
+            ? studentAvatarUrl(line.student_id[0])
             : "/web/static/img/placeholder.png";
+    }
+
+    studentUrl(studentId) {
+        return studentFormUrl(studentId);
+    }
+
+    openStudent(ev, studentId) {
+        openStudentForm(ev, studentId);
     }
 
     // ── Event handlers ────────────────────────────────────────────────────────

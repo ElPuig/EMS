@@ -193,6 +193,21 @@ popover animation is disabled; `avatar_zoom.css` animates the photo growing out 
 (disabled under `prefers-reduced-motion`). Covered by the `ems_attendance_session_avatar_zoom`
 tour (hover, leave, tap, tap again; teacher login).
 
+## Order number and link to the student's form (issue #1042)
+
+Each row of the roll-call starts with its position in the list (`.ems-av-order`), computed in the
+template from the loop index: no field and no extra request. Only the students on the roll-call are
+numbered. `_sortedLines()` always puts the removed (archived) ones last, so the numbers have no gaps
+and the last one is the number of students expected in class; changing the sort, removing or restoring
+someone renumbers the list.
+
+The student's name links to their form in the students' action, in a new tab, through the helper shared
+with the grade matrices (`static/src/js/backend/student_link.js`, issue #1012). The photo keeps its own
+click, which enlarges it. Every teacher can read a student's form, so the link also works for a guard
+teacher on a class that is not theirs. Covered by the `ems_attendance_session_continuation` (sorting),
+`ems_attendance_session_remove_line` (removing and restoring) and `ems_attendance_session_guard` (link,
+as a guard teacher) tours.
+
 ## Removing a student from the roll-call (`active`, issue #537)
 
 A line can be removed from a session's roll-call when the student isn't required to attend it

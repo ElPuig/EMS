@@ -204,9 +204,11 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
             created |= Interview.create([{'application_id': application.id, 'evaluator_id': user.id}
                                          for user in missing])
         self._ems_notify_evaluators(created)
-        if self.send_call:
-            applications.action_send_interview_call()
-        return {'type': 'ir.actions.act_window_close'}
+        close = {'type': 'ir.actions.act_window_close'}
+        warning = self.send_call and applications.action_send_interview_call()
+        if warning:
+            warning['params']['next'] = close
+        return warning or close
 
     def _ems_notify_evaluators(self, interviews):
         """One notice per evaluator with the interviews just assigned (date and time, place and

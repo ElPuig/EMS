@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
 from .common import create_role_employee, create_role_user
@@ -12,6 +15,7 @@ class TestErasmusResolutionTour(HttpCase, ErasmusResolutionCase):
     def test_publish_resolution_tour(self):
         self._scored_call()
         self._publish('admission')
+        self.call.claims_deadline = fields.Datetime.now() + timedelta(days=7)
         resolution = self._resolution('provisional')
         self.start_tour('/odoo/action-ems.action_erasmus_resolution', 'ems_erasmus_resolution_publish',
                         login='test_erasmus_team')

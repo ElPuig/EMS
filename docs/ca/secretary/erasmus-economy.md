@@ -30,7 +30,7 @@ Mentre no està pagada, la podeu canviar. Un cop pagada, només la coordinació 
 
 ## Pagar-la
 
-Pagueu-la com una beca o una factura: seleccioneu una o més despeses de la llista i feu clic a **Registra la transferència** (o obriu-ne una i feu servir **Accions > Registra la transferència**). Introduïu la data de la transferència i adjunteu el justificant del banc. Si l'heu registrada per error, **Accions > Desfer la transferència** i escriviu el motiu.
+Pagueu-la com una beca o una factura: seleccioneu una o més despeses de la llista i feu clic a **Registra la transferència** (o obriu-ne una i feu servir **Accions > Registra la transferència**). Introduïu la data de la transferència i adjunteu el justificant del banc. Si l'heu registrada per error, **Accions > Desfer la transferència** i escriviu el motiu. Si seleccioneu pagaments de beques o factures que ja estan pagats, la finestra els deixa fora: el que hi surt i el **Total** són exactament el que registreu. Amb les despeses de projecte, seleccioneu només les que queden per pagar: si no, l'EMS no obre la finestra.
 
 Una despesa compta en el pressupost del projecte des que es registra: pagar-la no la torna a descomptar, només la marca com a pagada.
 

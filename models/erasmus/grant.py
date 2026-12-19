@@ -34,7 +34,11 @@ def _wizard_action(records, model, name):
 
 
 def _transfer_wizard_action(records):
-    return _wizard_action(records, 'ems.erasmus.transfer.wizard', _("Register transfer"))
+    """With only what is still to pay, so the list, the total and what is registered are the same."""
+    to_pay = records.filtered(lambda record: record.state == 'to_pay')
+    if records and not to_pay:
+        raise UserError(_("Everything selected is already paid."))
+    return _wizard_action(to_pay, 'ems.erasmus.transfer.wizard', _("Register transfer"))
 
 
 def _undo_wizard_action(records):

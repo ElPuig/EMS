@@ -897,7 +897,8 @@ class EmsErasmusApplication(models.Model):
         self._ems_set_state('submitted')
 
     def action_send_interview_call(self):
-        """Email the applicant the interview's date and place, at least 24 hours ahead (art. 11)."""
+        """Email the applicant the interview's date and place, at least 24 hours ahead (art. 11). The
+        date is only recorded for those it was sent to; the team is told who has no address."""
         self._ems_check_manager()
         limit = self.call_id._ems_now() + timedelta(hours=24)
         for application in self:
@@ -908,8 +909,13 @@ class EmsErasmusApplication(models.Model):
                 raise UserError(_("Set the interview date of %s first.", application.partner_id.name))
             if application.interview_date < limit:
                 raise UserError(_("The interview call must be sent at least 24 hours before the interview."))
-        self._ems_send('ems.email_template_erasmus_interview_call')
-        self.sudo().write({'interview_call_date': fields.Datetime.now()})
+        sent = self._ems_send('ems.email_template_erasmus_interview_call')
+        sent.sudo().write({'interview_call_date': fields.Datetime.now()})
+        if self - sent:
+            return self._ems_notification(
+                _("The interview notice was not sent to: %s. They have no email address: tell them the day, the time "
+                  "and the place yourself, or add the address and send the notice again.",
+                  ", ".join((self - sent).partner_id.mapped('name'))), 'warning')
 
     @api.depends('mobility_ids.project_id', 'mobility_ids.state')
     def _compute_project_id(self):
@@ -1295,12 +1301,14 @@ class EmsErasmusApplication(models.Model):
         elif state == 'excluded':
             current, failed = 1, True
             reason = (self.sudo().exclusion_reason or '').strip()
-            nxt = (_("Your application has been excluded. Reason: %s", reason) if reason
-                   else _("Your application has been excluded."), False, 'secondary')
+            text = _("Your application has been excluded. Reason: %s", reason) if reason \
+                else _("Your application has been excluded.")
+            nxt = ((f"{text.rstrip('.')}. {_('If you disagree, you can claim.')}", call.claims_deadline, 'warning')
+                   if self._ems_portal_claimable() else (text, False, 'secondary'))
         elif state == 'admitted' and provisional:
             current = 3
             nxt = ((_("Check your provisional result. If you disagree, you can claim."), call.claims_deadline, 'warning')
-                   if call.claims_deadline and call.claims_deadline > call._ems_now()
+                   if self._ems_portal_claimable()
                    else (_("Waiting for the definitive resolution."), False, 'info'))
         elif state == 'admitted':
             current = 2
@@ -1475,7 +1483,7 @@ class EmsErasmusApplication(models.Model):
         return self.env.su or user.has_group('ems.group_erasmus') or user.has_group('ems.group_academic_admin')
 
     def _ems_send(self, xmlid):
-        self._ems_mail(self, xmlid)
+        return self._ems_mail(self, xmlid)
 
     @api.model
     def _ems_mail(self, records, xmlid, family_copy=False):
@@ -1488,10 +1496,13 @@ class EmsErasmusApplication(models.Model):
         Issue #999: an email about the application stays in its history, the proof of what was
         sent and when (a correction request, an exclusion, a list) for a claim or the SEPIE: Odoo's
         own sent email kept (not auto-deleted) and filed on the application, which shows it with
-        its subject and text. Only the application's steps; a mobility's weekly reminders do not."""
+        its subject and text. Only the application's steps; a mobility's weekly reminders do not.
+
+        Returns the records whose email was queued."""
+        sent = records.browse()
         template = self.env.ref(xmlid, raise_if_not_found=False)
         if not template:
-            return
+            return sent
         for record in records:
             partner = record.partner_id
             address = partner._ems_erasmus_email() if partner else False
@@ -1505,8 +1516,10 @@ class EmsErasmusApplication(models.Model):
                     email_values.update({'model': owner._name, 'res_id': owner.id, 'auto_delete': False})
                 template.with_context(lang=partner.lang).sudo().send_mail(
                     record.id, force_send=False, email_values=email_values)
+                sent |= record
             else:
                 owner.sudo().chatter(_("No email sent: the applicant has no email address."))
+        return sent
 
     def _ems_mail_owner(self, record):
         """Where the team reads about `record`: the application, or a group mobility's enrolment."""
@@ -1531,14 +1544,30 @@ class EmsErasmusApplication(models.Model):
         attachment.sudo().unlink()
 
     def _ems_mail_document_list(self, lines):
-        """The files of `lines` as an HTML list, for the emails: only those that count (the newest of a
-        document handed in as one file), and a link as its address, so the applicant can check it."""
+        """The files of `lines` as an HTML list, for the emails."""
+        return self.env['ems.base'].build_html_list(self._ems_mail_document_items(lines))
+
+    def _ems_mail_received_documents(self):
+        """Issue #1046: the receipt's list. A confidential document (evidence of fewer opportunities) is
+        counted, never named: the family may get a copy, and the portal hides it from them."""
+        self.ensure_one()
+        received = self.document_ids.filtered('attachment_ids')
+        confidential = received.filtered('confidential')
+        items = self._ems_mail_document_items(received - confidential)
+        if confidential:
+            items.append(_("1 confidential document") if len(confidential) == 1
+                         else _("%s confidential documents", len(confidential)))
+        return self.env['ems.base'].build_html_list(items)
+
+    def _ems_mail_document_items(self, lines):
+        """Each document with its files: only those that count (the newest of a document handed in as
+        one file), and a link as its address, so the applicant can check it."""
         items = []
         for line in lines:
             files = line._ems_current_files()
             items.append(Markup("{}: {}").format(line.name, ", ".join(files._ems_erasmus_labels()))
                          if files else line.name)
-        return self.env['ems.base'].build_html_list(items)
+        return items
 
 
 class EmsErasmusApplicationDocument(models.Model):

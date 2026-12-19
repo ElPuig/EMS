@@ -30,7 +30,7 @@ Mientras no está pagado, puedes cambiarlo. Una vez pagado, solo la coordinació
 
 ## Pagarlo
 
-Págalo como una beca o una factura: selecciona uno o más gastos de la lista y haz clic en **Registrar la transferencia** (o abre uno y usa **Acciones > Registrar la transferencia**). Introduce la fecha de la transferencia y adjunta el justificante del banco. Si lo registraste por error, **Acciones > Deshacer la transferencia** y escribe el motivo.
+Págalo como una beca o una factura: selecciona uno o más gastos de la lista y haz clic en **Registrar la transferencia** (o abre uno y usa **Acciones > Registrar la transferencia**). Introduce la fecha de la transferencia y adjunta el justificante del banco. Si lo registraste por error, **Acciones > Deshacer la transferencia** y escribe el motivo. Si seleccionas pagos de becas o facturas que ya están pagados, la ventana los deja fuera: lo que aparece en ella y el **Total** son exactamente lo que registras. Con los gastos de proyecto, selecciona solo los que quedan por pagar: si no, EMS no abre la ventana.
 
 Un gasto cuenta en el presupuesto del proyecto desde que se registra: pagarlo no lo vuelve a descontar, solo lo marca como pagado.
 

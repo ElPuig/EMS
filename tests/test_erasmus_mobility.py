@@ -7,7 +7,7 @@ from odoo.http import Request
 from odoo.tests.common import HttpCase, tagged
 
 from .common import create_role_employee, create_role_user
-from .test_erasmus import PDF
+from .test_erasmus import PDF, publish_resolution
 from .test_erasmus_resolution import ErasmusResolutionCase
 from .test_erasmus_staff import ErasmusStaffCase
 
@@ -568,10 +568,8 @@ class ErasmusStaffMobilityCase(ErasmusStaffCase):
             self._rate(application, '1', '1')
             self._complete(application, last=last, seniority='y2' if last == 'older' else 'y5')
         for kind in ('admission', 'provisional', 'definitive'):
-            resolution = self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
-                'call_id': self.staff_call.id, 'kind': kind})
-            resolution.action_prepare()
-            resolution.action_publish()
+            publish_resolution(self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
+                'call_id': self.staff_call.id, 'kind': kind}))
         applications[0].offer_ids.action_accept()
         return applications[0].mobility_ids
 

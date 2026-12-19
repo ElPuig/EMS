@@ -153,8 +153,6 @@ class EmsErasmusGroupMobility(models.Model):
                                            groups=POCKET_READERS)
 
     # Issue #787 (9.17, 9.16): what the team must not miss before paying, on top of the form.
-    grant_missing = fields.Char(string="Participants without a grant", compute='_compute_pocket_warnings',
-                                groups=ECONOMY_READERS)
     pocket_negative = fields.Char(string="Participants with negative pocket money",
                                   compute='_compute_pocket_warnings', groups=ECONOMY_READERS)
 
@@ -171,8 +169,6 @@ class EmsErasmusGroupMobility(models.Model):
     def _compute_pocket_warnings(self):
         for mobility in self:
             active = mobility.sudo().participant_ids.filtered(lambda participant: participant.state == 'active')
-            mobility.grant_missing = ", ".join(active.filtered(
-                lambda participant: not participant.grant_amount).partner_id.mapped('name'))
             mobility.pocket_negative = ", ".join(active.filtered(
                 lambda participant: participant.currency_id.compare_amounts(participant.pocket_amount, 0) < 0
             ).partner_id.mapped('name'))

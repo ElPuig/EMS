@@ -541,9 +541,9 @@
                                         <field name="grade_incident" widget="boolean_toggle" readonly="1" optional="hide"
                                                decoration-danger="grade_incident"/>
                                         <field name="grade_manual" optional="hide" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                        <field name="grade_average_manual" optional="show" groups="ems.group_erasmus,ems.group_academic_admin"
+                                        <field name="grade_average_manual" optional="hide" groups="ems.group_erasmus,ems.group_academic_admin"
                                                invisible="not grade_manual" required="grade_manual"/>
-                                        <field name="grade_manual_reason" optional="show" groups="ems.group_erasmus,ems.group_academic_admin"
+                                        <field name="grade_manual_reason" optional="hide" groups="ems.group_erasmus,ems.group_academic_admin"
                                                invisible="not grade_manual" required="grade_manual"/>
                                         <field name="eligible" optional="hide"/>
                                         <field name="exclusion" optional="hide" groups="ems.group_erasmus,ems.group_academic_admin"/>

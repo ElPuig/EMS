@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 
-from markupsafe import Markup
-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date
@@ -22,11 +20,14 @@ class EmsErasmusMobility(models.Model):
     _inherit = ['ems.erasmus.mobility', 'ems.erasmus.steps.mixin', 'ems.erasmus.step.source',
                 'ems.erasmus.path.documents', 'ems.erasmus.refund']
 
+    _ems_steps_manual_page = 'mobility-preparation'
+
     # The staff member's own "What to do now" (staff_next_step, issue #810) already has the label.
     step_text = fields.Char(string="What the step needs")
     # The banner on top of the form (the prototype's "GM · MENOR", the place and the dates).
-    path_eyebrow = fields.Char(string="Banner label", compute='_compute_path_banner')
-    path_subtitle = fields.Char(string="Banner subtitle", compute='_compute_path_banner')
+    # As superuser: the Secretary reads the banner, not the application it takes the level from.
+    path_eyebrow = fields.Char(string="Banner label", compute='_compute_path_banner', compute_sudo=True)
+    path_subtitle = fields.Char(string="Banner subtitle", compute='_compute_path_banner', compute_sudo=True)
     path_documents_html = fields.Html(string="Documents of the step", compute='_compute_path_documents_html',
                                       sanitize=False)
 
@@ -67,7 +68,7 @@ class EmsErasmusMobility(models.Model):
         # Read as superuser: the payments, signatures and surveys are the team's and the Secretary's,
         # and the path is only counts and names whoever reads the mobility may see.
         mobilities = self.sudo()
-        mobilities.mapped('document_ids.signature_ids')
+        self._ems_prefetch_documents(mobilities.document_ids)
         mobilities.mapped('payment_ids')
         mobilities.mapped('satisfaction_ids')
         # Whether the reader validates a proposal is theirs, not the superuser's: the superuser (who
@@ -158,7 +159,7 @@ class EmsErasmusMobility(models.Model):
         add('leave', 'departure', _("Ready to leave"), phase in ('stay', 'return', 'done'),
             _("Everything is ready: the stay starts on %s.", format_date(self.env, self.date_start))
             if self.date_start else _("Everything is ready."),
-            deadline=False, by=_("the start of the stay"))
+            by=_("the start of the stay"))
 
         # Follow-up during the stay.
         weeks = self._ems_self_assessment_weeks() if not staff else []
@@ -176,7 +177,7 @@ class EmsErasmusMobility(models.Model):
             _("The participant has answered the EU Survey: check it and validate it.")
             if self.eu_survey_state == 'done' else _("The participant answers the EU Survey (European Commission) "
                                                       "and says so on the portal."),
-            deadline=False, by=self.eu_survey_state == 'pending' and _("the participant"),
+            by=self.eu_survey_state == 'pending' and _("the participant"),
             action='action_eu_survey_validate')
         add('satisfaction', 'return', _("Satisfaction survey"),
             self.satisfaction_state in ('answered', 'not_answered'),
@@ -222,19 +223,11 @@ class EmsErasmusMobility(models.Model):
                 'return' if key.startswith('return_') else False
             lines = mobility.document_ids.filtered(lambda line: line.stage == stage and line.is_required) \
                 if stage else mobility.document_ids.browse()
-            if not lines:
-                mobility.path_documents_html = False
-                continue
             labels = dict(lines._fields['todo_state']._description_selection(self.env))
-            rows = Markup('').join(Markup(
-                "<li class='d-flex justify-content-between py-1 border-bottom' data-state='{state}'>"
-                "<span>{name}</span><span class='badge align-self-start flex-shrink-0 ms-2 {css}'>{label}</span></li>").format(
-                state=line.todo_state, name=line.name, label=labels.get(line.todo_state, ''),
-                css='text-bg-success' if line.todo_state == 'complete' else 'text-bg-warning'
-                if line.todo_state in ('to_review', 'needs_change') else 'text-bg-light border')
-                for line in lines)
-            mobility.path_documents_html = Markup("<ul class='list-unstyled mb-0 o_ems_path_documents'>{}</ul>").format(
-                rows)
+            mobility.path_documents_html = mobility._ems_render_rows([(
+                line.name, labels.get(line.todo_state, ''), 'text-bg-success' if line.todo_state == 'complete'
+                else 'text-bg-warning' if line.todo_state in ('to_review', 'needs_change') else 'text-bg-light border',
+                line.todo_state) for line in lines])
 
     # --- the steps' buttons -------------------------------------------------------------------
 
@@ -270,11 +263,14 @@ class EmsErasmusMobility(models.Model):
                 raise UserError(_("The services the centre pays are more than the grant of %s: check the amounts.",
                                   mobility.partner_id.name))
 
+    def _ems_check_turn_missed(self):
+        if not (self.state == 'choosing' and self.turn_missed and not self.free_choice):
+            raise UserError(_("%s has not missed their turn.", self.partner_id.name))
+
     def action_open_recover_turn_wizard(self):
         self.ensure_one()
         self._ems_check_manager()
-        if not (self.state == 'choosing' and self.turn_missed and not self.free_choice):
-            raise UserError(_("%s has not missed their turn.", self.partner_id.name))
+        self._ems_check_turn_missed()
         return staff_wizard(self.env, 'ems.erasmus.mobility.turn.wizard', _("Recover the turn"), mobility_id=self.id)
 
     def _ems_recover_turn(self, reason):
@@ -282,8 +278,7 @@ class EmsErasmusMobility(models.Model):
         their rank order, and get it now if nobody else holds one."""
         self.ensure_one()
         self._ems_check_manager()
-        if not (self.state == 'choosing' and self.turn_missed and not self.free_choice):
-            raise UserError(_("%s has not missed their turn.", self.partner_id.name))
+        self._ems_check_turn_missed()
         self.sudo().write({'turn_missed': False})
         self.chatter(_("Turn recovered: %s", reason))
         self.call_id._ems_advance_choice()

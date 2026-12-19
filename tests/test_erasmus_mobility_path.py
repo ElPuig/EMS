@@ -5,7 +5,7 @@ from lxml import etree
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, tagged
 
-from .common import create_role_user
+from .common import create_role_user, read_form
 from .test_erasmus_mobility import ErasmusMobilityCase, ErasmusStaffMobilityCase
 
 BLOCKS = ['destination', 'stay', 'record', 'departure', 'followup', 'return']
@@ -42,6 +42,15 @@ class TestErasmusMobilityPath(ErasmusMobilityCase):
             'form']['arch']
         for css in ('o_ems_path_banner', 'o_ems_path_card', 'o_ems_path_record', 'o_ems_path_summary'):
             self.assertIn(css, arch)
+
+    def test_every_reader_opens_the_form(self):
+        """The Secretary gets there from a payment or an expense, without the tabs they do not read."""
+        first, _second = self._preparing()
+        secretary = create_role_user(self, 'secretary', 'test_mobility_path_secretary')
+        for user in (self.erasmus_user, self.hos_user, secretary):
+            with self.subTest(login=user.login):
+                self.env.flush_all()
+                self.assertTrue(read_form(self._fresh(first).with_user(user)))
 
     def test_current_step_per_state(self):
         """From the destination to the stay and the record, each step the team's or somebody else's."""

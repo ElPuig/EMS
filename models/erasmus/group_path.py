@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 
-from markupsafe import Markup
-
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
@@ -56,6 +54,8 @@ class EmsErasmusGroupMobility(models.Model):
     _name = 'ems.erasmus.group.mobility'
     _inherit = ['ems.erasmus.group.mobility', 'ems.erasmus.steps.mixin', 'ems.erasmus.step.source',
                 'ems.erasmus.path.documents']
+
+    _ems_steps_manual_page = 'group-mobilities'
 
     # The mixin's fields, read by the group's teachers too.
     step_key = fields.Char(groups=GROUP_PATH_READERS)
@@ -173,8 +173,8 @@ class EmsErasmusGroupMobility(models.Model):
         # Read as superuser, as the individual path: only counts and names whoever reads the group may
         # see. Whose step it is depends on the reader.
         mobilities = self.sudo()
-        mobilities.mapped('participant_ids.document_ids.signature_ids')
-        mobilities.mapped('document_ids.signature_ids')
+        self._ems_prefetch_documents(mobilities.document_ids | mobilities.participant_ids.document_ids)
+        mobilities.mapped('participant_ids.partner_id.bank_ids')
         mobilities.mapped('participant_ids.payment_ids')
         mobilities.mapped('participant_ids.satisfaction_ids')
         mobilities.mapped('invoice_ids')
@@ -458,11 +458,7 @@ class EmsErasmusGroupMobility(models.Model):
                 rows = group._ems_money_rows() if reads_money else []
             else:
                 rows = []
-            mobility.path_people_html = rows and Markup("<ul class='list-unstyled mb-0 o_ems_path_documents'>{}</ul>").format(
-                Markup('').join(Markup(
-                    "<li class='d-flex justify-content-between py-1 border-bottom'><span>{name}</span>"
-                    "<span class='badge align-self-start flex-shrink-0 ms-2 {css}'>{label}</span></li>").format(
-                    name=name, label=label, css=css) for name, label, css in rows))
+            mobility.path_people_html = mobility._ems_render_rows([(*row, False) for row in rows])
 
     def _ems_ranking_rows(self):
         results = dict(self.registration_ids._fields['result']._description_selection(self.env))

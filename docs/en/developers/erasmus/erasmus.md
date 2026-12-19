@@ -96,7 +96,8 @@ already do on the portal (`_ems_portal_progress`). The form shows, above everyth
 - **The steps**, grouped in blocks (`<details>`: done blocks folded with ✓, the current one open,
   the next ones greyed): each with its count ("3 of 28"), its deadline (red when overdue or waiting
   for somebody else, saying whom) and a "?" link to its section of the user manual
-  (`process-and-deadlines.html#step-<key>`, anchors in the three languages).
+  (an anchor `step-<key>` in the three languages, in the manual of `_ems_steps_manual_page`: the call's,
+  the individual mobility's or the group mobility's; `TestErasmusStepManuals` checks they exist).
 - The call list has a **Next step** column.
 
 ```mermaid
@@ -1525,7 +1526,7 @@ wizard, never on its own.
 - **Renouncing** (teacher or portal) is allowed until the stay starts: `_ems_can_renounce()` (`state` open and `phase` in `choosing`/`preparing`), checked again in `action_renounce` and `action_staff_renounce`.
 - **Application status bar.** `ems_statusbar_path` with `status_path` from `STATUS_PATHS` (`models/erasmus/application.py`): the way an application of that state went and what is still ahead, e.g. `draft,submitted,excluded`; the teacher's view of a call shows its `phase`.
 - **Current step.** The team's mobility shows its path (see "The mobility's path" below). The teacher's mobility shows `staff_next_step`, the same "what to do now" box as their application (`ems.erasmus.application._ems_staff_next()`, built on `_ems_portal_progress()`).
-- **Warnings that block nothing.** On a group mobility `grant_missing` (names), `pocket_negative` (share of the collective invoices above the grant) and `start_warning` (no host entity, start date still ahead) before *The stay starts*; *Request the pocket money* asks for confirmation that the collective invoices are in when the centre pays them. On a project, a missing grant replaces the "committed above the grant" warning, and missing support rates for the call year are one line instead of one per participant.
+- **Warnings that block nothing.** On a group mobility `pocket_negative` (names whose share of the collective invoices is above the grant), which the path's expenses step shows; the stay can start before its planned date; *Request the pocket money* asks for confirmation that the collective invoices are in when the centre pays them. On a project, a missing grant replaces the "committed above the grant" warning, and missing support rates for the call year are one line instead of one per participant.
 - The application's `exclusion_reason` is shown on top of the form and as a list column.
 - The resolution's lines show `exclusion_reason` on excluded lines to the Erasmus team (issue #792, 4.4); the
   published list and its PDF never show it, as the call's rules ask (no names; each applicant reads their own
@@ -1571,6 +1572,7 @@ flowchart LR
 - **One row per thing pending.** A step somebody already has a task for (`_ems_step_activities(key)`: the Direction's or the team's validation, the EU Survey's, the Secretary's transfer, a staff member's documents) gives no task of its own, nor a row in *En espera*: "Pendent" shows that task. Every other step that waits for somebody is a row of *En espera* (`_ems_waiting_steps`).
 - **Waiting for a signature.** A document handed in that lacks a signature has `todo_state` `to_sign` ("Pending signature"), not `to_review`: *Valid* is offered only once it can be given. Every list and the portal read it.
 - **Cost.** One read of the documents, signatures, payments and surveys of the mobilities shown, whatever their number (`_ems_steps_by_record` prefetches them); then Python per mobility. Tested: two mobilities cost at most a few queries more than one.
+- **The Secretary** opens the same form from a payment or an expense: the `groups=` of *Record*, *Checklist* and *Self-assessment* leave out what they do not read, and the banner and the kind of project are computed as superuser.
 - **Short host entity form** (`view_partner_erasmus_host_form`): name, OID, address, email, phone, website, contact people and notes, from Host entities and from the mobility's host field. The contact form keeps everything else.
 - **Why not native.** Odoo has no per-record path of steps with who has each one (see the mixin's docstring); the status bar shows one selection value. The banner, rail and card are the form's own HTML with the SCSS in `erasmus_path.scss`; the colours are shared with "Pendent" in `erasmus_colors.scss`.
 

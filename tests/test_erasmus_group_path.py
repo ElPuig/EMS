@@ -8,7 +8,7 @@ from odoo.tests.common import HttpCase, tagged
 from odoo.addons.ems.models.erasmus.grant import _secretary_users
 from odoo.addons.ems.models.erasmus.group_mobility import STATES
 
-from .common import create_role_user
+from .common import create_role_user, read_form
 from .test_erasmus_group_mobility import ErasmusGroupMobilityCase
 from .test_erasmus_pocket_money import IBAN, TEACHER_IBAN, ErasmusPocketMoneyCase
 
@@ -247,21 +247,7 @@ class TestErasmusGroupPath(GroupPathMixin, ErasmusGroupMobilityCase):
         self.assertLessEqual(self.env.cr.sql_log_count - start, base + 2)
 
     def _opens(self, user, record=None):
-        """As the web client does: the form's fields for this user, read with their x2many lists."""
-        record = self._as(user, record)
-        view = record.get_views([(False, 'form')])
-
-        def specification(model, node):
-            fields_spec = {}
-            for field in node.xpath('.//field[not(ancestor::field)]') if node.tag != 'field' else \
-                    node.xpath('./list//field | ./kanban//field'):
-                name = field.get('name')
-                info = view['models'][model]['fields'].get(name) or self.env[model]._fields[name].get_description(self.env)
-                fields_spec[name] = {'fields': specification(info['relation'], field)} \
-                    if info['type'] in ('one2many', 'many2many') else {}
-            return fields_spec
-        values = record.web_read(specification(record._name, etree.fromstring(view['views']['form']['arch'])))
-        self.assertTrue(values)
+        self.assertTrue(read_form(self._as(user, record)))
 
     def test_the_secretary_opens_the_group(self):
         """Their steps are on the same form, without the tabs they cannot read."""

@@ -306,9 +306,10 @@
                                     </group>
                                 </group>
                             </page>
+                            <!-- The Secretary opens a mobility from a payment or an expense, without the tabs they do not read. -->
                             <!-- The participant's record: the call's documents that apply, in the four
                                  categories, and the project's documents about them. -->
-                            <page string="Record" name="documents">
+                            <page string="Record" name="documents" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_teacher">
                                 <!-- Issue #784 (5.6, 8.6): one count, as a bar; red only when something is overdue.
                                      (5.7) The EU Survey once the stay is over. -->
                                 <group>
@@ -428,7 +429,7 @@
                                     </group>
                                 </group>
                             </page>
-                            <page string="Checklist" name="checklist">
+                            <page string="Checklist" name="checklist" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_teacher">
                                 <field name="task_ids">
                                     <list editable="bottom" create="false" delete="false">
                                         <field name="stage"/>
@@ -442,7 +443,7 @@
                                 </field>
                             </page>
                             <!-- Issue #697: what the participant answers every week of the stay, on the portal. -->
-                            <page string="Self-assessment" name="self_assessment" invisible="audience == 'staff' or not self_assessment_progress">
+                            <page string="Self-assessment" name="self_assessment" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_teacher" invisible="audience == 'staff' or not self_assessment_progress">
                                 <group>
                                     <field name="self_assessment_progress"/>
                                 </group>

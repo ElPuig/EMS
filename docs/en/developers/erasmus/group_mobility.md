@@ -117,7 +117,7 @@ flowchart LR
   and `_ems_grade_average` (extracted from the application without changing them).
 - **A student with no evaluated module has no average, never a 0** (`grade_found` false). If they
   are eligible, the enrolment is a **grade incident** (`grade_incident`, stored): not ranked
-  (`rank` 0, no proposed result), counted on the mobility (`grade_incidents`, a red banner) and it
+  (`rank` 0, no proposed result), the path's *Enter the averages missing* step names them, and it
   **blocks both the proposal and the approval** (`_ems_check_selection_ready`). It is resolved
   either by the Erasmus team entering the average by hand (`grade_manual`,
   `grade_average_manual` 0-10, `grade_manual_reason` required, all tracked; the ranking then uses
@@ -281,8 +281,8 @@ destination, the host, the dates, the travel dates, the teachers or the addition
 change afterwards, the acceptance is kept unchanged as an earlier version and both have to accept
 the new letter (see "Commitment letter versions" in [records.md](records.md)); an acceptance while
 the destination or the start date is still to be confirmed is provisional. Until both are done, and
-not provisionally, the participant is not ready to leave (`preparation_complete`), and the mobility
-counts the pending ones (`commitments_pending`). The
+not provisionally, the participant is not ready to leave (`preparation_complete`), and the path's
+*Commitment letters* step names the pending ones. The
 letter says it does not replace the official authorisation to travel abroad, which stays a
 document of the file. Teachers sign no letter.
 
@@ -356,8 +356,7 @@ of the process (`_group_expand_state`), without the empty ones.
   opening each file. The record rules decide what each one sees (the leader, no confidential line).
 - `required_signers` (on the line): the signatures this participant's line requires
   (`signature_ids.is_required`), shown instead of the document type's `signers` in the group lists.
-- `not_ready` lists the active participants not `preparation_complete`; the form shows it in
-  preparation, and **The stay starts** asks for confirmation.
+- **The stay starts** asks for confirmation; the path says what is still pending before.
 - Follow-up files (`ems.erasmus.group.log.attachment_ids`) and the EU Survey evidence are tied to
   their record (`ir.attachment._ems_link_to`) on create/write: uploaded from the form they had no
   res_id, so only the uploader could read them and the others got an access error.

@@ -4882,7 +4882,7 @@ msgstr "Nombre"
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/group_path.py:0
 msgid "Follow-up"
-msgstr "Hacer un seguimiento"
+msgstr "Seguimiento"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_attendance_justification__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_base__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_enrollment__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_grade_subject__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_notice__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_notice_line__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_student_document__message_follower_ids model:ir.model.fields,field_description:ems.field_ems_teaching__message_follower_ids
@@ -18818,15 +18818,19 @@ msgid "Ask the applicant of a convalidation request for more information."
 msgstr "Pedir más información al solicitante de una convalidación."
 
 #. module: ems
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Complete"
+msgstr "Completar"
+
+#. module: ems
+#. odoo-python
 #: code:addons/ems/models/erasmus/export.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__complete
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__complete
 #: code:addons/ems/models/erasmus/quality.py:0
 #: code:addons/ems/models/erasmus/group_path.py:0
 msgid "Complete"
-msgstr "Completar"
+msgstr "Completo"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__completed
@@ -38536,11 +38540,6 @@ msgid "A person takes part once in a mobility."
 msgstr "Una persona participa una sola vez en una movilidad."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid "A place is free: the next reserve is"
-msgstr "Hay una plaza libre: la siguiente reserva es"
-
-#. module: ems
 #: model:ir.model.constraint,message:ems.constraint_ems_erasmus_group_registration_registration_unique
 msgid "A student enrols once in a mobility."
 msgstr "Un alumno se inscribe una sola vez en una movilidad."
@@ -38889,26 +38888,8 @@ msgstr "Docente de una movilidad de grupo Erasmus+"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Erasmus+: answer the EU Survey of %s"
-msgstr "Erasmus+: responder la EU Survey de %s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Erasmus+: close %s"
-msgstr "Erasmus+: cerrar %s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
 msgid "Erasmus+: exception requested for %s in %s"
 msgstr "Erasmus+: excepción solicitada para %s en %s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Erasmus+: propose a substitute in %s"
-msgstr "Erasmus+: proponer una sustitución en %s"
 
 #. module: ems
 #: model:mail.template,subject:ems.email_template_erasmus_group_result
@@ -38920,33 +38901,9 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Erasmus+: review the selection of %s"
-msgstr "Erasmus+: revisar la selección de %s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Erasmus+: review the selection of %s again"
-msgstr "Erasmus+: volver a revisar la selección de %s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
 #: code:addons/ems/models/erasmus/eu_survey.py:0
 msgid "Erasmus+: validate the EU Survey of %s"
 msgstr "Erasmus+: validar la EU Survey de %s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Erasmus+: validate the selection of %s"
-msgstr "Erasmus+: validar la selección de %s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Erasmus+: validate the substitution in %s"
-msgstr "Erasmus+: validar la sustitución en %s"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_document__group_audience__participant
@@ -40045,11 +40002,6 @@ msgid "Average entered by hand"
 msgstr "Media introducida a mano"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__commitments_pending
-msgid "Commitment letters pending"
-msgstr "Cartas de compromiso pendientes"
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_mobility.py:0
 msgid ""
@@ -40085,15 +40037,6 @@ msgid "EMS: Erasmus+, group mobility commitment letter for the family to sign"
 msgstr ""
 "EMS: Erasmus+, carta de compromiso de la movilidad de grupo para firmar por "
 "la familia"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__grade_incidents
-msgid ""
-"Eligible enrolments with no evaluated module: the Erasmus team resolves each"
-" one before the ranking can be closed."
-msgstr ""
-"Inscripciones admisibles sin ningún módulo evaluado: el equipo Erasmus las "
-"resuelve una a una antes de que se pueda cerrar la clasificación."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_registration__grade_incident
@@ -40158,23 +40101,9 @@ msgid "Run on"
 msgstr "Hecho el"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__commitments_pending
-msgid ""
-"Selected students whose letter is not accepted yet, by them or, for a minor,"
-" by their family."
-msgstr ""
-"Alumnos seleccionados cuya carta todavía no se ha aceptado, por ellos o, si "
-"son menores, por su familia."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_draw__tied_count
 msgid "Students tied"
 msgstr "Empatados"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__grade_incidents
-msgid "Students with no grades"
-msgstr "Alumnos sin notas"
 
 #. module: ems
 #. odoo-python
@@ -41021,13 +40950,6 @@ msgid "%(document)s: signature of %(signer)s unticked."
 msgstr "%(document)s: firma de %(signer)s desmarcada."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "A group mobility publishes a provisional and a definitive list only."
-msgstr ""
-"Una movilidad de grupo solo publica una lista provisional y una definitiva."
-
-#. module: ems
 #: model:ir.model.constraint,message:ems.constraint_ems_erasmus_resolution_one_owner
 msgid "A resolution belongs to a call or to a group mobility."
 msgstr ""
@@ -41050,13 +40972,6 @@ msgstr "Póliza de seguro colectiva"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__insurance_collective
 msgid "Covered by the collective policy"
 msgstr "Cubierto por la póliza colectiva"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Erasmus+: say whether the programme of %s was carried out as planned"
-msgstr ""
-"Erasmus+: indica si el programa de %s se ha realizado según lo previsto"
 
 #. module: ems
 #. odoo-python
@@ -42815,12 +42730,6 @@ msgstr "<span class=\"o_stat_text\">Plazas aceptadas</span>"
 #: model:ir.model.constraint,message:ems.constraint_ems_erasmus_claim_one_owner
 msgid "A claim belongs to an application or to a group mobility enrolment."
 msgstr "Una reclamación pertenece a una solicitud o a una inscripción en una movilidad de grupo."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Erasmus+: the substitution in %s was not approved, propose a substitute again"
-msgstr "Erasmus+: la sustitución en %s no se ha aprobado, vuelve a proponer un sustituto"
 
 #. module: ems
 #: model:mail.template,subject:ems.email_template_erasmus_claim_received
@@ -47032,24 +46941,6 @@ msgid "Average used"
 msgstr "Media aplicada"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid "Eligible students with no evaluated module, so with no record average:"
-msgstr ""
-"Alumnos admisibles sin ningún módulo evaluado y, por tanto, sin nota media "
-"del expediente:"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid ""
-"The Erasmus team enters it by hand with its reason, or the coordinator "
-"excludes them with a reason (Selection tab). The ranking cannot be closed "
-"until then."
-msgstr ""
-"El equipo Erasmus la introduce a mano con el motivo, o la coordinación los "
-"excluye con un motivo (pestaña Selección). Hasta entonces no se puede cerrar"
-" la clasificación."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__conduct_reviews
 msgid ""
 "Enrolled students not excluded with as many conduct warnings this course as "
@@ -47064,67 +46955,15 @@ msgid "Exception tasks"
 msgstr "Tareas de la excepción"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__not_ready
-msgid "Not ready to leave"
-msgstr "Todavía no listos para marchar"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid ""
-"Not ready to leave yet (a required document or the commitment letter "
-"pending):"
-msgstr ""
-"Todavía no están listos para marchar (falta un documento obligatorio o la "
-"carta de compromiso):"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__not_ready
-msgid ""
-"Participants with a required document or the commitment letter still "
-"pending."
-msgstr ""
-"Participantes con un documento obligatorio o la carta de compromiso todavía "
-"pendientes."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_mobility.py:0
 msgid "Participants' documents - %s"
 msgstr "Documentos de los participantes - %s"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid ""
-"Selected students who have not accepted the commitment letter on the portal "
-"yet (they or, for a minor, their family):"
-msgstr ""
-"Alumnos seleccionados que todavía no han aceptado la carta de compromiso en "
-"el portal (ellos o, si son menores, su familia):"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__required_signers
 msgid "Signs it"
 msgstr "Quién lo firma"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid ""
-"Students with as many conduct warnings this course as the number that sends "
-"the case to the coexistence team, or more:"
-msgstr ""
-"Alumnos con tantas amonestaciones este curso como el número que lleva el "
-"caso al equipo de convivencia, o más:"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid ""
-"They are not excluded on their own: the coordinator decides, with an "
-"exception and its reason, after hearing the teaching team and the "
-"coexistence team (column \"Conduct to review\")."
-msgstr ""
-"Las amonestaciones no excluyen a nadie por sí solas: lo decide la "
-"coordinación, con una excepción y su motivo, oídos el equipo docente y el "
-"equipo de convivencia (columna «Conducta por revisar»)."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__conduct_reviews
@@ -47177,16 +47016,6 @@ msgid ""
 msgstr ""
 "La estancia empieza ahora: comprueba antes que todos están listos para "
 "marchar (el aviso de arriba dice quién no lo está). ¿Quieres continuar?"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid "More students selected than places (with the exceptions):"
-msgstr "Más alumnos seleccionados que plazas (con las excepciones):"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid "Move someone to reserve with an exception before approving."
-msgstr "Antes de aprobar, pasa a alguien a reserva con una excepción."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application_document__required_signers
@@ -48532,12 +48361,6 @@ msgstr ""
 #: code:addons/ems/models/erasmus/economy.py:0
 msgid "no limit"
 msgstr "sin límite"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pocket_money.py:0
-msgid "%(name)s withdrew from %(group)s after being paid %(paid)s: record what they gave back in the group's \"Given back by the participant\"."
-msgstr "%(name)s se ha retirado de %(group)s después de cobrar %(paid)s: anotad lo que devuelva en «Devuelto por el participante» del grupo."
 
 #. module: ems
 #. odoo-python
@@ -51844,24 +51667,6 @@ msgid ""
 msgstr "Ya no se puede renunciar a la plaza de %s (la estancia ha empezado): habla con el equipo Erasmus+."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "%s documents for the Erasmus team to upload"
-msgstr "%s documentos por subir por el equipo Erasmus"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "%s documents missing from the participant"
-msgstr "faltan %s documentos del participante"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "%s documents to review"
-msgstr "%s documentos por revisar"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "<strong>Excluded:</strong>"
 msgstr "<strong>Excluida:</strong>"
@@ -51878,23 +51683,6 @@ msgstr ""
 "¿Queréis continuar?"
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Back home: check that nothing is left to pay and close the mobility."
-msgstr ""
-"De vuelta: comprobad que no queda nada por pagar y cerrad la movilidad."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid "Before \"The stay starts\":"
-msgstr "Antes de «Empieza la estancia»:"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__start_warning
-msgid "Before the stay starts"
-msgstr "Antes de que empiece la estancia"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_task__staff_can_tick
 msgid "Can tick"
 msgstr "Puede marcar"
@@ -51906,36 +51694,9 @@ msgstr "Puede desmarcar"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Choosing among the destinations left, with no deadline."
-msgstr "Elige entre los destinos que quedan, sin plazo."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__grant_missing
-msgid "Grant amount missing"
-msgstr "Falta el importe de la beca"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid ""
-"Missed their turn: chooses among the destinations left once the others have "
-"chosen."
-msgstr ""
-"Ha perdido el turno: elegirá entre los destinos que queden cuando los demás "
-"hayan elegido."
-
-#. module: ems
-#. odoo-python
 #: code:addons/ems/models/erasmus/staff_backend.py:0
 msgid "Only the Erasmus team can untick this step."
 msgstr "Solo el equipo Erasmus puede desmarcar este paso."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Own proposal waiting for the Erasmus team to validate it."
-msgstr "Propuesta propia pendiente de validar por el equipo Erasmus."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__pocket_negative
@@ -51943,42 +51704,10 @@ msgid "Participants with negative pocket money"
 msgstr "Participantes con dinero de bolsillo negativo"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__grant_missing
-msgid "Participants without a grant"
-msgstr "Participantes sin beca"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid ""
-"Participants without the grant amount (copy it from the Beneficiary Module):"
-msgstr ""
-"Participantes sin el importe de la beca (copiadlo del Beneficiary Module):"
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/mobility.py:0
 msgid "Pending: %s."
 msgstr "Pendiente: %s."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Ready to leave."
-msgstr "Lista para salir."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Stay in progress."
-msgstr "Estancia en curso."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
-msgid ""
-"The grant amount is missing: copy it from the Beneficiary Module (Grant "
-"tab)."
-msgstr ""
-"Falta el importe de la beca: copiadlo del Beneficiary Module (pestaña Beca)."
 
 #. module: ems
 #. odoo-python
@@ -51999,85 +51728,10 @@ msgstr ""
 "apoyo organizativo)."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid ""
-"Their share of the collective invoices is larger than their grant, so their "
-"pocket money is negative:"
-msgstr ""
-"Su parte de las facturas colectivas supera su beca, y el dinero de bolsillo "
-"sale negativo:"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Their turn to choose the destination, until %s."
-msgstr "Turno de elegir el destino hasta el %s."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Waiting for the Direction to validate the proposed activity."
-msgstr "Pendiente de que la dirección valide la actividad propuesta."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Waiting for the destination choice to open."
-msgstr "Esperando a que se abra la elección de destino."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Waiting for the participant to propose the activity."
-msgstr "Esperando a que la persona proponga la actividad."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Waiting for the participant to send a new activity proposal."
-msgstr "Esperando a que la persona envíe una nueva propuesta de actividad."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "Waiting for their turn to choose the destination."
-msgstr "Esperando su turno para elegir el destino."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/staff_backend.py:0
 msgid "You cannot tick this step."
 msgstr "No puedes marcar este paso."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "the EU Survey to validate"
-msgstr "la EU Survey por validar"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "the participant has to answer the EU Survey"
-msgstr "el participante tiene que responder la EU Survey"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/mobility.py:0
-msgid "the participant has to sign the commitment letter"
-msgstr "el participante tiene que firmar la carta de compromiso"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "the stay is planned to start on %s"
-msgstr "la estancia está prevista para el %s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "there is no host entity yet"
-msgstr "todavía no hay entidad de acogida"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_project__kind

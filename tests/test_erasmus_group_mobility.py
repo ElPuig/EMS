@@ -332,7 +332,6 @@ class TestErasmusGroupIncidents(ErasmusGroupMobilityCase):
         self.assertTrue(nogrades.grade_incident)
         self.assertFalse(nogrades.has_average)
         self.assertEqual((nogrades.rank, nogrades.proposed_result), (0, False), "Not ranked last with a 0.")
-        self.assertEqual(self.mobility.grade_incidents, 1)
         with self.assertRaises(UserError):
             self.mobility.with_user(self.leader_user).action_submit_proposal()
         with self.assertRaises(AccessError):
@@ -416,7 +415,7 @@ class TestErasmusGroupCommitment(ErasmusGroupMobilityCase):
                         "The family is told when the file opens.")
         self.assertEqual(family._ems_erasmus_guardian_group_participants(), minor)
         self.assertTrue(family._ems_erasmus_portal_visible())
-        self.assertEqual(self.mobility.commitments_pending, 8)
+        self.assertEqual(len(self.mobility.participant_ids.filtered('commitment_pending')), 8)
         with self.assertRaises(UserError):
             minor.action_sign_commitment(False, '10.0.0.1')
         minor.action_sign_commitment(True, '10.0.0.1')
@@ -454,7 +453,7 @@ class TestErasmusGroupCommitment(ErasmusGroupMobilityCase):
 
     def test_who_is_not_ready_to_leave_and_who_signs_each_line(self):
         minor = self._approved_with_minor()
-        self.assertIn(self.minor.name, self.mobility.not_ready)
+        self.assertFalse(minor.preparation_complete)
         adult = self.mobility.participant_ids.filtered(lambda participant: participant.partner_id == self.students[0])
         agreement = adult.document_ids.filtered(lambda line: line.handled_by == 'team_to_sign')
         self.assertNotIn('guardian', agreement.required_signers.lower(), "An adult signs without the family.")

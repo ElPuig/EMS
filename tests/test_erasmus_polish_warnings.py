@@ -153,30 +153,21 @@ class TestErasmusExclusionReason(ErasmusMobilityCase):
 
 @tagged('post_install', '-at_install')
 class TestErasmusGroupWarnings(ErasmusPocketMoneyCase):
-    """Issue #787 - the group mobility warns before starting the stay (9.5) and before paying the
-    pocket money (9.16, 9.17)."""
+    """Issue #787 - what the group mobility says before paying the pocket money (9.17), and what never
+    blocks the start of the stay (9.5)."""
 
-    def test_grant_and_pocket_money_warnings(self):
+    def test_negative_pocket_money(self):
         participants = self._ready()
-        self.assertFalse(self.mobility.grant_missing)
-        self.students[:1].grant_amount = 0
-        self.assertEqual(self.mobility.grant_missing, self.students[:1].partner_id.name)
-        self.students[:1].grant_amount = 1200
         self.assertFalse(self.mobility.pocket_negative)
         self._collective(1300 * len(participants.filtered(lambda participant: participant.state == 'active')))
         self.mobility.invalidate_recordset()
         self.assertIn(self.students[:1].partner_id.name, self.mobility.pocket_negative,
                       "A student's 1,200 € grant minus a 1,300 € share.")
 
-    def test_start_warning(self):
+    def test_the_stay_may_start_before_its_date(self):
+        """9.5: the date the stay was planned for never blocks it."""
         self._ready()
         today = self.env['ems.datetime_utils'].get_local_today()
         self.mobility.write({'host_partner_id': False, 'date_start': today + timedelta(days=30)})
-        warning = self.mobility.with_context(lang='en_US').start_warning
-        self.assertIn("no host entity", warning)
-        self.assertIn("planned to start", warning)
-        self.mobility.date_start = today
-        self.assertNotIn("planned to start", self.mobility.with_context(lang='en_US').start_warning)
         self.mobility.action_start_stay()
-        self.assertEqual(self.mobility.state, 'stay', "A warning, never a block.")
-        self.assertFalse(self.mobility.start_warning)
+        self.assertEqual(self.mobility.state, 'stay')

@@ -3,6 +3,8 @@
 (group_path.py) share: the steps of their documents, reviewing them one after the other, and what a
 participant has to give back. See docs/en/developers/erasmus/erasmus.md, "The mobility's path"."""
 
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import formatLang
@@ -80,6 +82,25 @@ class EmsErasmusPathDocuments(models.AbstractModel):
             skip=not signed, count_text=self._ems_progress(signed - to_sign, signed), by=", ".join(signers))
         if not review:
             add(**review_step)
+
+    @api.model
+    def _ems_prefetch_documents(self, lines):
+        """What the document steps read of every line, in one go: each path reads only its own lines,
+        so a list of mobilities would fetch their files and signatures mobility by mobility."""
+        lines.mapped('file_state')
+        lines.mapped('signatures_missing')
+
+    @api.model
+    def _ems_render_rows(self, rows):
+        """The lines under the current step, [(name, label, css of its badge, state or False)]."""
+        if not rows:
+            return False
+        return Markup("<ul class='list-unstyled mb-0 o_ems_path_documents'>{}</ul>").format(
+            Markup('').join(Markup(
+                "<li class='d-flex justify-content-between py-1 border-bottom'{state}><span>{name}</span>"
+                "<span class='badge align-self-start flex-shrink-0 ms-2 {css}'>{label}</span></li>").format(
+                name=name, label=label, css=css,
+                state=Markup(" data-state='{}'").format(state) if state else '') for name, label, css, state in rows))
 
     def action_open_review_wizard(self):
         """The documents handed in, one after the other: valid, send it back, or skip it."""

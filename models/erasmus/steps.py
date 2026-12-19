@@ -6,7 +6,7 @@ from pytz import UTC
 from odoo import SUPERUSER_ID, _, api, fields, models
 
 # Where each step is explained, in the reader's language (the user manual of the Erasmus+ team).
-MANUAL_URL = 'https://docs.ems.elpuig.xeill.net/{lang}/erasmus/process-and-deadlines.html#step-{key}'
+MANUAL_URL = 'https://docs.ems.elpuig.xeill.net/{lang}/erasmus/{page}.html#step-{key}'
 MANUAL_LANGS = {'ca': 'ca', 'es': 'es'}
 # The states a step shows once resolved (_ems_resolve_steps).
 STEP_STATES = [('done', "Done"), ('now', "Now"), ('todo', "To do"), ('late', "Late"),
@@ -37,6 +37,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     several: `_ems_step_users`) and parallel (it can be done now, whatever the order says)."""
     _name = 'ems.erasmus.steps.mixin'
     _description = 'Erasmus+ steps of a process'
+    # The manual of the Erasmus+ team with an anchor per step (step-<key>).
+    _ems_steps_manual_page = 'process-and-deadlines'
 
     step_key = fields.Char(string="Current step key", compute='_compute_steps', groups=PATH_READERS)
     step_label = fields.Char(string="Next step", compute='_compute_steps', groups=PATH_READERS)
@@ -149,7 +151,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     @api.model
     def _ems_step_manual_url(self, key):
         lang = MANUAL_LANGS.get((self.env.lang or 'en_US').split('_')[0], 'en')
-        return MANUAL_URL.format(lang=lang, key=key)
+        return MANUAL_URL.format(lang=lang, page=self._ems_steps_manual_page, key=key)
 
     def _ems_render_steps(self, steps):
         """The steps in blocks (<details>): done blocks folded with a tick, the current one open,

@@ -210,7 +210,6 @@ class TestErasmusGroupMobilityEndToEnd(TransactionCase):
         self.assertTrue(registrations['jan'].eligible, "Conduct warnings rule nobody out on their own.")
         self.assertEqual(registrations['jan'].strike_count, 3)
         self.assertEqual((registrations['fiona'].grade_incident, registrations['gil'].grade_incident), (True, True))
-        self.assertEqual(self.mobility.grade_incidents, 2)
         self.assertEqual(registrations['ana'].grade_average, 10.0, "The internship call's average, from EMS.")
 
         # 4. What the leader reads: rank and average, never the conduct data nor the fewer
@@ -257,7 +256,6 @@ class TestErasmusGroupMobilityEndToEnd(TransactionCase):
         registrations['jan'].with_user(self.coordinator).write({
             'result_override': 'excluded',
             'override_reason': "Serious conduct incidents this course, heard the teaching team"})
-        self.assertEqual(self.mobility.grade_incidents, 0)
         # Issue #773: bel's accredited fewer opportunities add a point (9.0), tied with ivet: the
         # accreditation breaks the tie. cai's are not accredited: 8.0.
         self.assertEqual([registrations[name].rank for name in ('ana', 'bel', 'ivet', 'cai')], [1, 2, 3, 4],
@@ -383,7 +381,7 @@ class TestErasmusGroupMobilityEndToEnd(TransactionCase):
         ivet = self._participant('ivet')
         self.assertTrue(self._mails_to('family@example.com'), "The family is told when the file opens.")
         self.assertEqual(self.family._ems_erasmus_guardian_group_participants(), ivet)
-        self.assertEqual(self.mobility.commitments_pending, 4)
+        self.assertEqual(len(self.mobility.participant_ids.filtered('commitment_pending')), 4)
         self.assertIn('still to be confirmed', ivet._ems_commitment_text())
         ivet.with_user(self.portal_users['ivet']).sudo().action_sign_commitment(True, '10.0.0.1')
         ivet.with_user(self.family_user).sudo().action_sign_commitment(True, '10.0.0.2', guardian=True)
@@ -403,7 +401,7 @@ class TestErasmusGroupMobilityEndToEnd(TransactionCase):
             participant = self._participant(name)
             self.assertFalse(participant.commitment_guardian_pending, "An adult signs alone.")
             participant.with_user(self.portal_users[name]).sudo().action_sign_commitment(True, '10.0.0.3')
-        self.assertEqual(self.mobility.commitments_pending, 0)
+        self.assertFalse(self.mobility.participant_ids.filtered('commitment_pending'))
 
         # 10. Renouncing and the reserves: bel renounces; cai (first reserve) is proposed by the
         # leader and approved by the coordinator.

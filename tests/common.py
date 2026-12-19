@@ -1096,6 +1096,23 @@ def view_arch(env, xmlid):
     return etree.fromstring(env[view.model].get_view(view.id)['arch'])
 
 
+def read_form(record):
+    """What the web client reads to open the model's form on `record`, as its environment's user: the
+    fields that user gets, with their x2many lists. Raises whatever would crash the screen."""
+    view = record.get_views([(False, 'form')])
+
+    def specification(model, node):
+        fields_spec = {}
+        for field in node.xpath('.//field[not(ancestor::field)]') if node.tag != 'field' else \
+                node.xpath('./list//field | ./kanban//field'):
+            name = field.get('name')
+            info = view['models'][model]['fields'].get(name) or record.env[model]._fields[name].get_description(record.env)
+            fields_spec[name] = {'fields': specification(info['relation'], field)} \
+                if info['type'] in ('one2many', 'many2many') else {}
+        return fields_spec
+    return record.web_read(specification(record._name, etree.fromstring(view['views']['form']['arch'])))
+
+
 def next_open_monday(env):
     """The first Monday after today (company's calendar), with any public holiday this box's
     calendar has on it removed for the test (rolled back with it): the guard duty board refuses to

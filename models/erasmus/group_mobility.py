@@ -191,12 +191,6 @@ class EmsErasmusGroupMobility(models.Model):
     documents_to_review = fields.Integer(string="Documents to review", compute='_compute_counts')
     is_enrolling = fields.Boolean(string="Accepting enrolments", compute='_compute_is_enrolling')
     needs_draw = fields.Boolean(string="Tie to resolve", compute='_compute_counts')
-    grade_incidents = fields.Integer(string="Students with no grades", compute='_compute_counts',
-                                     help="Eligible enrolments with no evaluated module: the Erasmus team resolves "
-                                          "each one before the ranking can be closed.")
-    commitments_pending = fields.Integer(string="Commitment letters pending", compute='_compute_counts',
-                                         help="Selected students whose letter is not accepted yet, by them or, for a "
-                                              "minor, by their family.")
     draw_ids = fields.One2many(string="Draws", comodel_name='ems.erasmus.group.draw',
                                inverse_name='group_mobility_id', readonly=True)
     conduct_reviews = fields.Integer(
@@ -204,10 +198,6 @@ class EmsErasmusGroupMobility(models.Model):
         groups='ems.group_erasmus,ems.group_academic_admin',
         help="Enrolled students not excluded with as many conduct warnings this course as the number that sends the "
              "case to the coexistence team, or more.")
-    # Issue #787 (9.5): a warning, never a block (a real stay can start before the dates say).
-    start_warning = fields.Char(string="Before the stay starts", compute='_compute_start_warning')
-    not_ready = fields.Char(string="Not ready to leave", compute='_compute_not_ready',
-                            help="Participants with a required document or the commitment letter still pending.")
     next_reserve = fields.Char(string="Next reserve", compute='_compute_counts',
                                help="With a place free, the best-ranked reserve without a substitution proposed.")
     user_role = fields.Selection(string="Your role", selection=[('team', "Erasmus team"), *ROLES[1:]],
@@ -217,9 +207,7 @@ class EmsErasmusGroupMobility(models.Model):
                                      help="The group's collective invoices (travel, accommodation...).")
 
     @api.depends('registration_ids.state', 'registration_ids.result', 'registration_ids.proposed_result',
-                 'registration_ids.needs_draw', 'registration_ids.grade_incident',
-                 'registration_ids.substitution_state', 'participant_ids.state',
-                 'participant_ids.commitment_pending', 'participant_ids.commitment_guardian_pending',
+                 'registration_ids.needs_draw', 'registration_ids.substitution_state', 'participant_ids.state',
                  'participant_ids.document_ids.file_state', 'document_ids.file_state', 'student_places', 'state')
     def _compute_counts(self):
         """Counted as the Erasmus team: an accompanying teacher sees the figures, never the
@@ -234,10 +222,6 @@ class EmsErasmusGroupMobility(models.Model):
             mobility.selected_count = results.count('selected')
             mobility.reserve_count = results.count('reserve')
             mobility.needs_draw = any(registrations.mapped('needs_draw'))
-            mobility.grade_incidents = len(registrations.filtered('grade_incident'))
-            mobility.commitments_pending = len(mobility.participant_ids.filtered(
-                lambda participant: participant.state == 'active' and participant.role == 'student'
-                and (participant.commitment_pending or participant.commitment_guardian_pending)))
             lines, stage = mobility._ems_path_lines(), mobility._ems_path_stage()
             mobility.documents_missing = len(lines.filtered(
                 lambda line: line.stage == stage and line.file_state in MISSING_STATES))
@@ -257,26 +241,6 @@ class EmsErasmusGroupMobility(models.Model):
             mobility.conduct_reviews = len(mobility.sudo().registration_ids.filtered(
                 lambda registration: registration.state == 'enrolled' and registration.conduct_review
                 and registration.result_override != 'excluded'))
-
-    @api.depends('participant_ids.preparation_complete', 'participant_ids.state')
-    def _compute_not_ready(self):
-        """Who is not ready to leave, shown before the stay starts (the 2026-11-05 usage test: it
-        started with commitment letters still pending)."""
-        for mobility in self:
-            participants = mobility.sudo().participant_ids.filtered(
-                lambda participant: participant.state == 'active' and not participant.preparation_complete)
-            mobility.not_ready = ", ".join(participants.partner_id.mapped('name'))
-
-    @api.depends('state', 'host_partner_id', 'date_start')
-    def _compute_start_warning(self):
-        today = self.env['ems.datetime_utils'].get_local_today()
-        for mobility in self:
-            parts = []
-            if mobility.state == 'preparation' and not mobility.host_partner_id:
-                parts.append(_("there is no host entity yet"))
-            if mobility.state == 'preparation' and mobility.date_start and mobility.date_start > today:
-                parts.append(_("the stay is planned to start on %s", mobility.date_start.strftime('%d/%m/%Y')))
-            mobility.start_warning = ", ".join(parts)
 
     @api.depends('resolution_ids.kind', 'resolution_ids.state')
     def _compute_provisional_published(self):

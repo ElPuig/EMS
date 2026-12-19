@@ -200,21 +200,22 @@ class EmsErasmusMobility(models.Model):
     date_start = fields.Date(string="Start", tracking=True)
     date_end = fields.Date(string="End", tracking=True)
     # Issue #772: a student's comes from their modality; a staff member's, from the project assigned.
-    project_kind = fields.Selection(string="Kind of project", selection=PROJECTS, compute='_compute_project_kind')
+    project_kind = fields.Selection(string="Kind of project", selection=PROJECTS, compute='_compute_project_kind',
+                                    compute_sudo=True)
     placement_type = fields.Selection(
         string="Placement type", selection=PLACEMENT_TYPES, compute='_compute_placement_type', store=True,
         readonly=False, tracking=True,
         help="Students: a curricular work placement managed in sBID requires the sBID documents and, in KA131-HED, "
              "the recognition of ECTS credits; an extracurricular stay or a recent graduate's does not.")
     is_short_blended = fields.Boolean(
-        string="Short blended mobility", compute='_compute_is_short_blended',
+        string="Short blended mobility", compute='_compute_is_short_blended', compute_sudo=True,
         help="KA131-HED stay of 30 days or fewer: it has a virtual component.")
     project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', tracking=True,
                                  domain="[('id', 'in', allowed_project_ids)]",
                                  help="The Erasmus+ project the mobility is charged to: CFGM on a KA121-VET project, "
                                       "CFGS on a KA131-HED one; staff, on one of the projects of the call's places.")
     allowed_project_ids = fields.Many2many(string="Possible projects", comodel_name='ems.erasmus.project',
-                                           compute='_compute_allowed_project_ids')
+                                           compute='_compute_allowed_project_ids', compute_sudo=True)
     project_places = fields.Char(string="Places of the project", compute='_compute_project_places',
                                  help="Staff: the places of the assigned project still free in the call.")
     project_places_over = fields.Boolean(string="More mobilities than places", compute='_compute_project_places')

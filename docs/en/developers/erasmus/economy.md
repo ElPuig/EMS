@@ -82,6 +82,9 @@ From then on nothing of it changes, for anyone, EMS's own actions as superuser i
 - its mobilities, groups and group participants: `ems.erasmus.project.member`, the same guard on what
   counts in the project's economy only (`MOBILITY_FIELDS`).
 
+Why not record rules: EMS's own actions write as superuser (transfers, splits, the portal), which skips every
+`ir.rule`, and Odoo has no built-in way to freeze a record's children.
+
 A support rate changed later does not recompute a closed project. `Reopen the project` (team) asks for a
 reason, posted in the history.
 

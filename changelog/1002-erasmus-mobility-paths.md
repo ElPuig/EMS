@@ -19,6 +19,11 @@
 - A participant who leaves after being paid owes it back: the balance is on the path and in the Secretary's tasks until it is 0, and closing the group waits for it. Payments not yet made to them are removed.
 - The lists of group mobilities show the next step of each one.
 
+## Erasmus+ top bar in the programme's colours (issue #1002):
+
+- Inside the Erasmus+ app the top bar is blue with a yellow line, and the section the user is in is
+  marked. Same menus, icons and order; the rest of EMS keeps Odoo's bar.
+
 # Fixes
 
 ## Erasmus+ individual mobility path, after the first browser test (issue #1002):

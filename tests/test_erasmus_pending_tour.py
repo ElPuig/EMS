@@ -58,9 +58,20 @@ class TestErasmusPendingTour(ErasmusPendingTourMixin, HttpCase):
     # Odoo's loader only collects a class's own test methods unless told otherwise.
     allow_inherited_tests_method = True
 
+    def test_navbar_tour(self):
+        self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_navbar', login=self.teacher.login)
+
+    def test_navbar_narrow_tour(self):
+        self.browser_size = '800x700'
+        self.technician.lang = 'ca_ES'  # Longer names than in English, where they all fit.
+        self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_navbar_narrow', login=self.technician.login)
+
 
 @tagged('post_install', '-at_install')
 class TestErasmusPendingTourPhone(ErasmusPendingTourMixin, HttpCase):
     allow_inherited_tests_method = True
     browser_size = '390x844'
     touch_enabled = True
+
+    def test_navbar_phone_tour(self):
+        self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_navbar_phone', login=self.teacher.login)

@@ -457,6 +457,20 @@ done as OdooBot, the paths' tasks synced when a transaction ends, does the same 
 (`_ems_run_path_sync()`, `steps.py`). What goes to one person (an email, a notice, their own to-do) is
 still written in that person's language. A text for the user never names an issue number.
 
+## The top bar (issue #1002)
+
+Inside the Erasmus+ app the top bar is the programme's blue, with a yellow line under it and the section
+the user is in marked, as in the V13 prototype; every other app keeps Odoo's bar. Odoo offers no colour
+per app and doesn't mark the current section (its bar variables apply to the whole backend), so it is a
+small patch of its `NavBar` (`static/src/js/backend/erasmus_navbar.js`): it adds two classes to Odoo's own
+menus, `o_ems_erasmus_bar` while the current app is `ems.menu_erasmus` and `o_ems_section_active` on the
+section, and `static/src/scss/backend/erasmus_navbar.scss` does the rest. Menus, icons and their order are
+untouched.
+
+The section is the one with a menu for the current screen. A screen without a menu of its own (a record
+opened from another one) keeps the section it was opened from; after reloading the page, the one of the
+first screen in the address.
+
 ## Pendent (issue #1001)
 
 The first entry of the app: what each person has to do now, with the V13 prototype's look (one

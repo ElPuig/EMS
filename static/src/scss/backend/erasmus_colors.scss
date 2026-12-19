@@ -1,7 +1,8 @@
-// Issue #1002: the V13 prototype's colours, shared by "Pendent" (erasmus_pending.scss) and the
-// mobility forms (erasmus_path.scss). The bundle compiles its SCSS files together, in name order,
-// so this file comes before both.
+// Issue #1002: the V13 prototype's colours, shared by "Pendent" (erasmus_pending.scss), the top bar
+// (erasmus_navbar.scss) and the mobility forms (erasmus_path.scss). The bundle compiles its SCSS files
+// together, in name order, so this file comes before them.
 $ems-ep-blue: #003399;
+$ems-ep-blue-dark: #002979;
 $ems-ep-yellow: #FFCC00;
 $ems-ep-ink: #1c2434;
 $ems-ep-muted: #5b6577;

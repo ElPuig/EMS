@@ -345,7 +345,8 @@ Group mobilities are part of the Erasmus+ document records ([records.md](records
 
 *Erasmus+ > Mobilities > Group mobilities*: kanban by state and list, with the groups, leader, destination,
 enrolled and selected students, documents missing and to review, a tie to resolve, the EU Survey
-state and the late tasks (Odoo activities). Each card opens the mobility's panel.
+state and the late tasks (Odoo activities). Each card opens the mobility's panel. The columns follow the order
+of the process (`_group_expand_state`), without the empty ones.
 
 ### Screens added in the 2026-11-05 usage test
 

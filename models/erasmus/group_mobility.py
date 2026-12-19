@@ -74,7 +74,7 @@ class EmsErasmusGroupMobility(models.Model):
                                  ondelete='restrict', domain=[('kind', '=', 'ka121_vet')],
                                  help="The KA121-VET project the mobility is charged to.")
     state = fields.Selection(string="State", selection=STATES, required=True, default='draft', tracking=True,
-                             readonly=True, copy=False, index=True)
+                             readonly=True, copy=False, index=True, group_expand='_group_expand_state')
     shift = fields.Selection(string="Shift", selection=[('morning', "Morning"), ('afternoon', "Afternoon")],
                              help="Only to find the groups: the eligible groups are what counts.")
     group_ids = fields.Many2many(string="Eligible groups", comodel_name='ems.group', tracking=True,
@@ -304,6 +304,12 @@ class EmsErasmusGroupMobility(models.Model):
     def _compute_expense_amount(self):
         for mobility in self:
             mobility.expense_amount = sum(mobility.invoice_ids.mapped('amount'))
+
+    @api.model
+    def _group_expand_state(self, states, domain):
+        """Issue #1002: the kanban's columns in the order of the process; Odoo sorts them by the
+        state's technical name. Only those with groups: `group_expand=True` would add the empty ones."""
+        return [state for state, _label in STATES if state in states]
 
     @api.constrains('student_places', 'teacher_places')
     def _check_places(self):

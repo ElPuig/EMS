@@ -6,6 +6,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import HttpCase, tagged
 from odoo.addons.ems.models.erasmus.grant import _secretary_users
+from odoo.addons.ems.models.erasmus.group_mobility import STATES
 
 from .common import create_role_user
 from .test_erasmus_group_mobility import ErasmusGroupMobilityCase
@@ -89,6 +90,20 @@ class TestErasmusGroupPath(GroupPathMixin, ErasmusGroupMobilityCase):
                      'enrolment_close': fields.Datetime.now() + timedelta(days=1)})
         self._as(self.technician_user, draft).action_open_enrolment()
         self.assertEqual(draft.state, 'enrolment')
+
+    def test_the_kanban_columns_follow_the_process(self):
+        """The columns in the order of the process, whatever the order the groups were created in,
+        and no empty ones."""
+        order = [state for state, _label in STATES if state != 'cancelled']
+        mobilities = self.env['ems.erasmus.group.mobility']
+        for state in reversed(order):
+            mobility = self.mobility.copy({'name': f'Test {state}'})
+            mobility.sudo().state = state
+            mobilities |= mobility
+        for orderby, expected in ((False, order), ('state desc', order[::-1])):
+            groups = mobilities.with_user(self.technician_user).web_read_group(
+                [('id', 'in', mobilities.ids)], ['state'], ['state'], orderby=orderby)['groups']
+            self.assertEqual([group['state'] for group in groups], expected)
 
     def test_the_pending_documents_are_the_stages_own(self):
         """Nothing in red before leaving for a document of the way back (the 2026-12-19 browser test),

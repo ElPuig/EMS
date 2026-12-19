@@ -40,6 +40,7 @@
 - The list and the cards of group mobilities show the final dates of the stay once they are set.
 - On a small laptop the list of group mobilities shows the name, the next step, the leader teacher, the dates and the state in full; the rest is one click away.
 - Opening a group's enrolment needs a leader teacher too, and the message says exactly what is missing, the same as the card.
+- The columns of the group mobilities' cards follow the order of the process, from Draft to Closed.
 
 ## Erasmus+ automatic notes in the centre's language (issue #1002):
 

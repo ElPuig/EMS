@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Issue #1002 - the records on a mobility's path: a change of any of them syncs the tasks of its
+"""Issue #1002 - the records on a mobility's path, individual or of a group: a change of any of them syncs the tasks of its
 current step at once (ems.erasmus.step.source, steps.py). Loaded after every model it extends."""
 
 from odoo import models
@@ -21,6 +21,26 @@ class EmsErasmusDocumentSignature(models.Model):
 class EmsErasmusMobilityTask(models.Model):
     _name = 'ems.erasmus.mobility.task'
     _inherit = ['ems.erasmus.mobility.task', 'ems.erasmus.step.source']
+
+
+class EmsErasmusGroupRegistration(models.Model):
+    _name = 'ems.erasmus.group.registration'
+    _inherit = ['ems.erasmus.group.registration', 'ems.erasmus.step.source']
+
+
+class EmsErasmusClaim(models.Model):
+    _name = 'ems.erasmus.claim'
+    _inherit = ['ems.erasmus.claim', 'ems.erasmus.step.source']
+
+
+class EmsErasmusResolution(models.Model):
+    _name = 'ems.erasmus.resolution'
+    _inherit = ['ems.erasmus.resolution', 'ems.erasmus.step.source']
+
+
+class EmsErasmusInvoice(models.Model):
+    _name = 'ems.erasmus.invoice'
+    _inherit = ['ems.erasmus.invoice', 'ems.erasmus.step.source']
 
 
 class EmsErasmusPayment(models.Model):

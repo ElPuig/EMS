@@ -1394,7 +1394,7 @@ class EmsErasmusCall(models.Model):
         calls = self.sudo().search(['|', ('phase', '!=', 'finished'),
                                     ('activity_ids.activity_type_id', '=', activity_type.id)])
         calls.invalidate_recordset()
-        calls._ems_sync_step_tasks(activity_type, self._ems_erasmus_team())
+        calls._ems_sync_step_tasks(activity_type)
 
     def _ems_set_state(self, from_state, to_state):
         self._ems_check_manager()

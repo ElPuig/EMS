@@ -124,6 +124,11 @@
             color: #fff;
         }
 
+        // The date inside its sentence, with the full stop after it.
+        .o_ems_path_until .o_field_widget, .o_ems_path_until .o_field_widget > div {
+            display: inline !important;
+        }
+
         .o_ems_path_late {
             color: #ffd6d6;
         }

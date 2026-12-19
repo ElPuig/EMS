@@ -19,19 +19,14 @@ class EmsErasmusMobility(models.Model):
     somebody. It replaces the free sentence of issue #787 (`step_note`). See
     docs/en/developers/erasmus/erasmus.md, "The mobility's path"."""
     _name = 'ems.erasmus.mobility'
-    _inherit = ['ems.erasmus.mobility', 'ems.erasmus.steps.mixin', 'ems.erasmus.step.source']
+    _inherit = ['ems.erasmus.mobility', 'ems.erasmus.steps.mixin', 'ems.erasmus.step.source',
+                'ems.erasmus.path.documents', 'ems.erasmus.refund']
 
     # The staff member's own "What to do now" (staff_next_step, issue #810) already has the label.
     step_text = fields.Char(string="What the step needs")
     # The banner on top of the form (the prototype's "GM · MENOR", the place and the dates).
     path_eyebrow = fields.Char(string="Banner label", compute='_compute_path_banner')
     path_subtitle = fields.Char(string="Banner subtitle", compute='_compute_path_banner')
-    # What the participant has to give back: more transferred than the grant leaves them, or what
-    # was transferred to a cancelled mobility, minus what they already returned.
-    refund_pending = fields.Monetary(string="To give back", compute='_compute_refund_pending', compute_sudo=True,
-                                     help="What the participant has to return: more was transferred than what they "
-                                          "receive, or the mobility was cancelled after a payment. It goes down with "
-                                          "every refund recorded.")
     path_documents_html = fields.Html(string="Documents of the step", compute='_compute_path_documents_html',
                                       sanitize=False)
 
@@ -51,12 +46,6 @@ class EmsErasmusMobility(models.Model):
             mobility.path_eyebrow = eyebrow
             mobility.path_subtitle = " · ".join(filter(None, [place, dates])) or (
                 _("Cancelled") if mobility.state == 'cancelled' else _("Destination pending"))
-
-    @api.depends('state', 'grant_net', 'grant_paid', 'recovered_amount')
-    def _compute_refund_pending(self):
-        for mobility in self:
-            owed = mobility.grant_paid - (0.0 if mobility.state == 'cancelled' else mobility.grant_net)
-            mobility.refund_pending = max(mobility.currency_id.round(owed - mobility.recovered_amount), 0.0)
 
     # --- the path -----------------------------------------------------------------------------
 
@@ -99,10 +88,8 @@ class EmsErasmusMobility(models.Model):
             # never took place as planned), and the refund it may owe.
             if cancelled and key != 'refund':
                 skip = skip or not done or block in ('stay', 'followup', 'return')
-            steps.append({'key': key, 'block': block, 'label': label, 'text': text,
-                          'state': 'skip' if skip else 'done' if done else 'pending',
-                          'count': None, 'total': None, 'count_text': count_text, 'deadline': deadline or False,
-                          'by': by or False, 'action': action or False, 'optional': False})
+            steps.append(self._ems_step(key, block, label, done, text, skip=skip, count_text=count_text,
+                                        deadline=deadline, by=by, action=action))
 
         # Destination.
         pending_proposal = self.proposal_state == 'pending'
@@ -226,46 +213,6 @@ class EmsErasmusMobility(models.Model):
                 _("Tick the steps of the checklist as they are done (Record, below)."),
                 count_text=self._ems_progress(done, tasks))
 
-    def _ems_add_document_steps(self, add, block, stage):
-        """The documents of `stage`: what the team prepares, what the participant hands in, the
-        signatures somebody else gives and the review. None is done while one of its documents is
-        still to prepare, hand in, sign or check. The review comes first while there is something to
-        review (it is the team's to do now, whatever else is missing), last otherwise."""
-        lines = self.document_ids.filtered(lambda line: line.stage == stage and line.is_required)
-        if not lines:
-            return
-        complete = lines.filtered(lambda line: line.file_state == 'complete')
-        review = lines.filtered(lambda line: line.todo_state == 'to_review')
-
-        review_step = {
-            'key': f'{stage}_review', 'block': block, 'done': complete == lines,
-            'label': _("Review the return documents") if stage == 'return' else _("Review the documents"),
-            'text': _("Check each document handed in: valid, or send it back with what to correct."),
-            'count_text': _("%s to review", len(review)) if review else self._ems_progress(complete, lines),
-            'action': 'action_open_review_wizard'}
-        if review:
-            add(**review_step)
-        prepared = lines.filtered(lambda line: line.handled_by != 'participant')
-        to_prepare = prepared.filtered(lambda line: line.todo_state == 'waiting_team' or (
-            line.handled_by == 'team' and line.todo_state == 'needs_change'))
-        add(f'{stage}_team', block, _("Upload the team's documents"), not to_prepare,
-            _("Upload the documents the Erasmus team prepares (Record, below): %s.",
-              ", ".join(to_prepare.mapped('name'))),
-            skip=not prepared, count_text=self._ems_progress(prepared - to_prepare, prepared))
-        own = lines.filtered(lambda line: line.handled_by != 'team')
-        to_hand_in = own.filtered(lambda line: line.file_state in ('missing', 'needs_change'))
-        add(f'{stage}_hand_in', block, _("Documents of the participant"), not to_hand_in,
-            _("The participant hands in %s on the portal.", ", ".join(to_hand_in.mapped('name'))),
-            skip=not own, count_text=self._ems_progress(own - to_hand_in, own), by=_("the participant"))
-        signed = lines.filtered('signature_progress')
-        to_sign = signed.filtered(lambda line: line.signatures_missing and line.file_state != 'complete')
-        signers = sorted({signer for line in to_sign for signer in line.signatures_missing.split(", ")})
-        add(f'{stage}_signatures', block, _("Signatures"), not to_sign,
-            _("Waiting for the signatures of %s.", ", ".join(to_sign.mapped('name'))),
-            skip=not signed, count_text=self._ems_progress(signed - to_sign, signed), by=", ".join(signers))
-        if not review:
-            add(**review_step)
-
     @api.depends_context('uid', 'lang')
     def _compute_path_documents_html(self):
         """The documents of the current step's stage, in the card, with what each is at."""
@@ -341,48 +288,37 @@ class EmsErasmusMobility(models.Model):
         self.chatter(_("Turn recovered: %s", reason))
         self.call_id._ems_advance_choice()
 
-    def action_open_refund_wizard(self):
-        self.ensure_one()
-        self._ems_check_manager()
-        if not self.refund_pending:
-            raise UserError(_("%s has nothing to give back.", self.partner_id.name))
-        return staff_wizard(self.env, 'ems.erasmus.mobility.refund.wizard', _("Record a refund"),
-                            mobility_id=self.id, amount=self.refund_pending)
+    # --- shared with a group mobility's path (path_shared.py) ----------------------------------
 
-    def _ems_record_refund(self, amount):
-        self.ensure_one()
-        self._ems_check_manager()
-        if self.currency_id.compare_amounts(amount, 0) <= 0:
-            raise UserError(_("Write the amount the participant gave back."))
-        if self.currency_id.compare_amounts(amount, self.refund_pending) > 0:
-            raise UserError(_("%(name)s only has %(amount)s to give back.", name=self.partner_id.name,
-                              amount=formatLang(self.env, self.refund_pending, currency_obj=self.currency_id)))
-        self.sudo().recovered_amount += amount
-        self.chatter(_("Refund recorded: %(amount)s. Still to give back: %(left)s.",
-                       amount=formatLang(self.env, amount, currency_obj=self.currency_id),
-                       left=formatLang(self.env, self.refund_pending, currency_obj=self.currency_id)))
+    def _ems_path_lines(self):
+        return self.document_ids
 
-    def action_open_review_wizard(self):
-        """The documents handed in, one after the other: valid, send it back, or skip it."""
-        self.ensure_one()
-        self._ems_check_manager()
-        lines = self._ems_lines_to_review()
-        if not lines:
-            raise UserError(_("No document of %s is waiting for review.", self.partner_id.name))
-        return staff_wizard(self.env, 'ems.erasmus.mobility.review.wizard', _("Review the documents"),
-                            mobility_id=self.id, line_id=lines[0].id)
+    def _ems_path_stage(self):
+        return 'return' if self.phase in ('return', 'done') else 'preparation'
 
-    def _ems_lines_to_review(self, after=None):
-        """The documents handed in and not checked yet, of the stage on the path now, the ones still
-        to sign out (nothing to check until every signature is there). `after`: the ones that come
-        after that line (the review's Skip)."""
-        self.ensure_one()
-        stage = 'return' if self.phase in ('return', 'done') else 'preparation'
-        lines = self.document_ids.filtered(lambda line: line.stage == stage and line.todo_state == 'to_review') \
-            .sorted(lambda line: (line.sequence, line.id))
-        if after:
-            lines = lines.filtered(lambda line: (line.sequence, line.id) > (after.sequence, after.id))
-        return lines
+    def _ems_check_reviewer(self):
+        self._ems_check_manager()
+
+    def _ems_review_link(self):
+        return {'mobility_id': self.id}
+
+    def _ems_hand_in_step(self, lines, names):
+        return {'label': _("Documents of the participant"), 'by': _("the participant"),
+                'text': _("The participant hands in %s on the portal.", names)}
+
+    def _ems_refund_depends(self):
+        return super()._ems_refund_depends() + ['state', 'grant_net', 'grant_paid']
+
+    def _ems_refund_owed(self):
+        """More transferred than what the grant leaves them, or what was transferred to a cancelled
+        mobility."""
+        return self.grant_paid - (0.0 if self.state == 'cancelled' else self.grant_net)
+
+    def _ems_refund_link(self):
+        return {'mobility_id': self.id}
+
+    def _ems_check_refund_role(self):
+        self._ems_check_manager()
 
     # --- the team's tasks ---------------------------------------------------------------------
 
@@ -406,8 +342,7 @@ class EmsErasmusMobility(models.Model):
 
     def _ems_sync_path_tasks(self):
         super()._ems_sync_path_tasks()
-        self._ems_sync_step_tasks(self.env.ref('ems.mail_activity_erasmus_mobility_step'),
-                                  self.env['ems.erasmus.call']._ems_erasmus_team())
+        self._ems_sync_step_tasks(self.env.ref('ems.mail_activity_erasmus_mobility_step'))
 
     def _ems_step_owners(self):
         return [self]
@@ -451,81 +386,3 @@ class EmsErasmusMobilityTurnWizard(models.TransientModel):
             raise UserError(_("Write the reason first."))
         self.mobility_id._ems_recover_turn(reason)
         return {'type': 'ir.actions.act_window_close'}
-
-
-class EmsErasmusMobilityRefundWizard(models.TransientModel):
-    """Issue #1002: what a participant gave back, recorded as it arrives."""
-    _name = 'ems.erasmus.mobility.refund.wizard'
-    _description = 'Erasmus+ record a refund'
-
-    mobility_id = fields.Many2one(string="Mobility", comodel_name='ems.erasmus.mobility', required=True,
-                                  ondelete='cascade')
-    partner_id = fields.Many2one(string="Participant", related='mobility_id.partner_id')
-    currency_id = fields.Many2one(string="Currency", related='mobility_id.currency_id')
-    refund_pending = fields.Monetary(string="To give back", related='mobility_id.refund_pending')
-    amount = fields.Monetary(string="Amount given back", required=True)
-
-    def action_confirm(self):
-        self.ensure_one()
-        self.mobility_id._ems_record_refund(self.amount)
-        return {'type': 'ir.actions.act_window_close'}
-
-
-class EmsErasmusMobilityReviewWizard(models.TransientModel):
-    """Issue #1002: the documents handed in, reviewed one after the other, as the prototype's
-    "Revisió": valid and the next one, send it back with what to correct, or skip it for now. A new
-    file from the participant is a new version: it puts the document back to review and the earlier
-    one stops counting (`_ems_add_files`)."""
-    _name = 'ems.erasmus.mobility.review.wizard'
-    _description = 'Erasmus+ review a mobility\'s documents'
-
-    mobility_id = fields.Many2one(string="Mobility", comodel_name='ems.erasmus.mobility', required=True,
-                                  ondelete='cascade')
-    line_id = fields.Many2one(string="Document", comodel_name='ems.erasmus.application.document', required=True,
-                              ondelete='cascade')
-    partner_id = fields.Many2one(string="Participant", related='mobility_id.partner_id')
-    description = fields.Text(string="Instructions", related='line_id.description')
-    current_attachment_ids = fields.Many2many(string="Files", related='line_id.current_attachment_ids')
-    responsible = fields.Selection(string="Who", related='line_id.responsible')
-    signature_progress = fields.Char(string="Signatures", related='line_id.signature_progress')
-    comment = fields.Char(string="What to correct", help="The participant reads it on the portal.")
-    position = fields.Char(string="Document under review", compute='_compute_position')
-
-    @api.depends('line_id')
-    def _compute_position(self):
-        for wizard in self:
-            lines = wizard.mobility_id._ems_lines_to_review()
-            wizard.position = _("%(name)s (%(left)s left to review)", name=wizard.line_id.name, left=len(lines))
-
-    def _ems_next(self):
-        """The next document to review after this one, or the dialog closes."""
-        self.ensure_one()
-        lines = self.mobility_id._ems_lines_to_review(after=self.line_id)
-        if not lines:
-            return {'type': 'ir.actions.act_window_close'}
-        return staff_wizard(self.env, self._name, _("Review the documents"), mobility_id=self.mobility_id.id,
-                            line_id=lines[0].id)
-
-    def _ems_check(self):
-        self.ensure_one()
-        self.mobility_id._ems_check_manager()
-        if self.line_id.mobility_id != self.mobility_id or self.line_id.file_state != 'to_review':
-            raise UserError(_("%s is no longer waiting for review.", self.line_id.name))
-
-    def action_valid_next(self):
-        self._ems_check()
-        self.line_id.action_mark_valid()
-        return self._ems_next()
-
-    def action_correction_next(self):
-        self._ems_check()
-        comment = (self.comment or '').strip()
-        if not comment:
-            raise UserError(_("Write what to correct: the participant reads it."))
-        self.line_id.write({'review_comment': comment})
-        self.line_id.action_mark_needs_change()
-        return self._ems_next()
-
-    def action_skip(self):
-        self.ensure_one()
-        return self._ems_next()

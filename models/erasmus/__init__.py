@@ -25,7 +25,10 @@ from . import satisfaction, quality
 # The backend screens of staff calls, after every model they extend.
 from . import staff_backend, staff_wizards
 from . import mobility_wizards
-# The mobility's path (issue #1002): after satisfaction and economy, whose fields it reads.
-from . import mobility_path
+# The paths (issue #1002), after satisfaction and economy, whose fields they read: what both share
+# first.
+from . import path_shared
+from . import mobility_path, group_path
+from . import group_wizard
 # What a change on the path comes from, after every model it extends.
 from . import step_sources

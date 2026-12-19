@@ -53,6 +53,34 @@ erDiagram
 States of the mobility: `draft` → `enrolment` → `selection` → `validation` → `preparation` →
 `stay` → `return` → `done` (or `cancelled`). The participants' files exist from `preparation`.
 
+## The path (issue #1002)
+
+The form shows a group mobility as a path of six blocks, with the same mixin (`ems.erasmus.steps.mixin`), card and styles as the individual mobility's ([erasmus.md](erasmus.md)): banner, rail, "Ara toca" with **one** step and **one** button, the step's work open under it, every step folded, and the record (the tabs) folded below. `group_path.py` holds it. Every other action stays in the **Actions** dropdown.
+
+```mermaid
+flowchart LR
+    E[Enrolment] --> S[Selection] --> R[Record] --> P[Payment] --> M[Stay] --> T[Return]
+```
+
+| Block | Steps (key) | Done by (`role`) |
+|---|---|---|
+| Enrolment | `setup`, `enrol` | team; the students |
+| Selection | `grades`, `fewer_opportunities` (only when there are some), `draw` (only with ties), `proposal`, `provisional`, `claims`, `approve` | team, team, coordinator, leader, coordinator, the claims deadline (or the team, with claims to answer), coordinator |
+| Record | `substitute`, `substitution` (only with a free place), `destination`, `preparation_*` (documents), `commitment` | leader, coordinator, team, see below, the students and their families |
+| Payment | `grants`, `expenses` (only when the centre pays), `accounts`, `pocket_money`, `transfer` | team, team, the participants, team, the Secretary |
+| Stay | `leave`, `back` | leader, once the date arrives |
+| Return | `programme`, `return_*`, `eu_survey`, `satisfaction`, `final_pocket_money`, `final_transfer`, `refund`, `closure`, `close` | leader, see below, its survey user then the team, every participant (teachers too), team, the Secretary, the Secretary or the team, leader, team |
+
+- **Whose step it is.** `_ems_path_roles()` says, for the reader, which roles they hold: whoever holds the step's role sees its button, everybody else "Waiting for: ...". With no user for the leader, the leader's steps are the team's. The team can still do a leader's step from *Actions*.
+- **`parallel` steps** can be done whatever the order (the leader answers the EU Survey while a document is missing, a teacher gives their bank account). When the process waits for somebody else, the card shows the reader's own first parallel step; the rail keeps showing where the process is, so no block is ticked early.
+- **Tasks.** One of type `mail_activity_erasmus_group_step` for each holder (`_ems_step_users`) of the current step and of the parallel ones, synced when the transaction ends as on the individual path, and hourly by `_cron_group_path` for what the dates change. They replace the group's own to-dos, except the leader's exception request. A step with its own task (the Secretary's transfer, a claim) gives none. "Pendent" adds to *En espera* only the steps that wait for nobody of the staff (students, families, dates).
+- **New group** (`ems.erasmus.group.new.wizard`): the lists' *New group* asks for the project, eligible groups, places, teachers, who pays (`travel_paid_by`, no default) and where the averages come from (`grade_source`). With `manual`, closing the enrolment reads no grade: every student is a `grade_incident` until the team writes the average, whose reason is prefilled with `grade_source_note`.
+- **Substitution only by resolution.** Approving the leader's proposal (`action_approve_substitution`) publishes a `rectification` resolution with the corrected list; nobody writes `result` by hand.
+- **Who leaves.** An unpaid payment of a withdrawn participant is deleted, with a note. What was already transferred is theirs to give back: `refund_pending` on the participant (`ems.erasmus.refund`, shared with the individual mobility) and its sum on the group, recorded with the same *Record a refund* dialog. A participant who stays owes nothing when the shares change. The group is not closed while something is owed; a cancelled group keeps only this step.
+- **The Secretary** opens the same form: their tabs and the `groups=` of the enrolments, documents and follow-up leave out what they do not read.
+- **Commitment letters** can only be accepted before leaving, so the step is done once the stay starts even if a date is corrected later.
+- **Cost.** Documents, signatures, payments and surveys are prefetched for the whole list (`_ems_steps_by_record`); tested: 12 groups cost at most two queries more than 2.
+
 ## Enrolment (issue #701)
 
 - The coordinator creates the mobility (*Erasmus+ > Mobilities > Group mobilities*), fills in the groups, the

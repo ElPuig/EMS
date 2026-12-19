@@ -151,6 +151,7 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_host", {
 registry.category("web_tour.tours").add("ems_erasmus_form_headers_group", {
     test: true,
     steps: () => [
+        openRecord(),
         openTab("expenses"),
         {
             trigger: ".o_field_widget[name='travel_paid_by'] input[data-value='centre']:checked",

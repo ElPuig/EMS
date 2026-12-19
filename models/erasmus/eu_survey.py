@@ -28,9 +28,14 @@ class EmsErasmusEuSurvey(models.AbstractModel):
             if record.eu_survey_state != 'pending':
                 raise UserError(_("The EU Survey of %s is already answered.", record._ems_eu_survey_name()))
         self.sudo().write({'eu_survey_state': 'done'})
-        team = self.env['ems.erasmus.call']._ems_erasmus_team()
         for record in self:
             record.sudo().chatter(_("EU Survey answered."))
+        self._ems_ask_eu_survey_validation()
+
+    def _ems_ask_eu_survey_validation(self):
+        """A task for the Erasmus team (a group mobility's is its path's step)."""
+        team = self.env['ems.erasmus.call']._ems_erasmus_team()
+        for record in self:
             record._ems_schedule(team, self.env['ems.base'].ems_elide(_("Erasmus+: validate the EU Survey of %s", record._ems_eu_survey_name())))
 
     def _ems_eu_survey_validate(self):

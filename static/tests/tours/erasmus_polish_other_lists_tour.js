@@ -278,6 +278,7 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_group", {
             content: "Open the group mobility",
             run: "click",
         },
+        openRecord(),
         openTab("selection"),
         {
             trigger: ".o_field_widget[name='registration_ids'] th[data-name='ranking_average']",

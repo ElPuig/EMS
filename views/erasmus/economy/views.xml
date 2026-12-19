@@ -451,9 +451,6 @@
                            decoration-warning="econ_state in ('committed', 'partial')"
                            decoration-success="econ_state == 'paid'"/>
                 </div>
-                <xpath expr="//page[@name='grant']//field[@name='prefinancing_percent']" position="after">
-                    <field name="recovered_amount" invisible="state != 'cancelled' and not recovered_amount"/>
-                </xpath>
                 <field name="provision_ids" position="after">
                     <details class="mt-3 o_ems_erasmus_support_type">
                         <summary class="text-muted">Organisational support (for the centre)</summary>
@@ -483,12 +480,12 @@
                                readonly="user_role != 'team'"/>
                     </group>
                 </group>
-                <field name="expense_amount" position="before">
+                <xpath expr="//group[@name='grant_block']/field[@name='expense_amount']" position="before">
                     <field name="grant_amount"/>
-                </field>
-                <field name="expense_amount" position="after">
+                </xpath>
+                <xpath expr="//group[@name='grant_block']/field[@name='expense_amount']" position="after">
                     <field name="pocket_total" class="fw-bold"/>
-                </field>
+                </xpath>
                 <group name="payments_block" position="inside">
                     <field name="pocket_paid_total"/>
                     <field name="pocket_pending_total"/>

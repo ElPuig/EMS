@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #773. Records seeded by tests/test_erasmus_group_ranking_score_tour.py.
 
@@ -12,6 +13,7 @@ registry.category("web_tour.tours").add("ems_erasmus_group_ranking_score", {
             content: "Open the group mobility",
             run: "click",
         },
+        openRecord(),
         {
             trigger: ".o_form_view a.nav-link[name='selection']",
             content: "The selection",

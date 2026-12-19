@@ -212,18 +212,22 @@ class EmsErasmusPending(models.AbstractModel):
 
     @api.model
     def _ems_waiting_steps(self, shown):
-        """The calls (#1000) and mobilities (#1002) whose path waits for somebody else: the closing
-        date, the panel, the selected people's answers; a signature, the Direction, the family. Not a
-        step somebody's task among the `shown` ones already asks for: one thing pending, one row."""
+        """The calls (#1000) and mobilities, individual and of a group (#1002), whose path waits for
+        somebody else: the closing date, the panel, the selected people's answers; a signature, the
+        Direction, the family. Not a step somebody's task among the `shown` ones already asks for: one
+        thing pending, one row."""
         items = []
         utils = self.env['ems.datetime_utils']
         # Imported here: this module loads before the mobility's (models/erasmus/__init__.py).
         from .mobility import OPEN_STATES
         current_steps = {
             **self.env['ems.erasmus.call'].search([('state', 'in', ('published', 'closed'))])._ems_current_steps(),
-            **self.env['ems.erasmus.mobility'].search([('state', 'in', OPEN_STATES)])._ems_current_steps()}
+            **self.env['ems.erasmus.mobility'].search([('state', 'in', OPEN_STATES)])._ems_current_steps(),
+            **self.env['ems.erasmus.group.mobility'].search(
+                [('state', 'not in', ('done', 'cancelled'))])._ems_current_steps()}
         for record, (_steps, current) in current_steps.items():
-            if not current or current['state'] != 'blocked' or \
+            # A step of somebody of the staff (`role`) is already a row: their own task.
+            if not current or current['state'] != 'blocked' or current.get('role') or \
                     not shown.isdisjoint(record._ems_step_activities(current['key']).ids):
                 continue
             deadline = current.get('deadline')
@@ -239,7 +243,7 @@ class EmsErasmusPending(models.AbstractModel):
     @api.model
     def _ems_joint_review_domain(self):
         """The documents of the individual mobilities in preparation not valid yet, except the
-        confidential ones (the group mobilities' are #1016)."""
+        confidential ones. A group mobility's are reviewed together from its own path."""
         return [('mobility_id.state', '=', 'preparing'), ('stage', '=', 'preparation'),
                 ('confidential', '=', False), ('review_state', '!=', 'valid')]
 

@@ -130,7 +130,11 @@ class EmsErasmusEconomy(models.AbstractModel):
     @api.depends(lambda self: self._ems_economic_depends())
     def _compute_economy(self):
         for mobility in self:
-            mobility.update(economic_figures(*mobility._ems_economic_inputs(), recovered=mobility.recovered_amount))
+            mobility.update(economic_figures(*mobility._ems_economic_inputs(), recovered=mobility._ems_recovered()))
+
+    def _ems_recovered(self):
+        self.ensure_one()
+        return self.recovered_amount
 
     @api.constrains('recovered_amount')
     def _check_recovered_amount(self):
@@ -220,7 +224,13 @@ class EmsErasmusGroupMobility(models.Model):
     def _ems_economic_depends(self):
         return super()._ems_economic_depends() + ['state', 'grant_amount', 'invoice_ids.amount',
                                                   'invoice_ids.state', 'participant_ids.payment_ids.amount',
-                                                  'participant_ids.payment_ids.state']
+                                                  'participant_ids.payment_ids.state',
+                                                  'participant_ids.recovered_amount']
+
+    def _ems_recovered(self):
+        """What each participant gave back (issue #1002), and what was written down for the whole
+        group before that."""
+        return super()._ems_recovered() + sum(self.sudo().participant_ids.mapped('recovered_amount'))
 
     def _ems_economic_inputs(self):
         """Spent: the collective invoices and the participants' pocket money payments (issue #764)."""
@@ -555,7 +565,7 @@ class EmsErasmusProject(models.Model):
                          for mobility in project.mobility_ids]
         mobility_rows += [(group.name, _("Group"), '', states.get(group.econ_state, ''), float(group.grant_amount),
                            float(group.econ_forecast), float(group.econ_committed), float(group.econ_paid),
-                           float(group.econ_pending), float(group.recovered_amount))
+                           float(group.econ_pending), float(group._ems_recovered()))
                           for group in project.group_mobility_ids]
         sheet(_("Grants"), [_("Mobility"), _("Kind"), _("Call"), _("Economic state"), _("Grant"), _("Forecast"),
                             _("Committed"), _("Paid"), _("Pending payment"), _("Given back")], mobility_rows)

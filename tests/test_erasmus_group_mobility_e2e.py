@@ -196,13 +196,16 @@ class TestErasmusGroupMobilityEndToEnd(TransactionCase):
         # jan gets 3 conduct warnings after enrolling: excluded when the enrolment closes.
         self._strikes(self.students['jan'], 3)
 
-        # 3. Closing: EMS freezes and ranks; the leader gets the task.
+        # 3. Closing: EMS freezes and ranks; fiona and gil have no grades, so the team's step comes
+        # first and the leader's proposal after it (issue #1002).
         self.assertEqual(self.mobility.registration_count, 10)
         with self.assertRaises(AccessError):
             self._as(self.leader_user).action_close_enrolment()
         self._as(self.technician).action_close_enrolment()
         self.assertEqual(self.mobility.state, 'selection')
-        self.assertTrue(self.mobility.activity_ids.filtered(lambda activity: activity.user_id == self.leader_user))
+        self.env.cr.flush()
+        self.assertIn(self.technician, self.mobility.activity_ids.user_id)
+        self.assertNotIn(self.leader_user, self.mobility.activity_ids.user_id)
         registrations = self._registrations()
         self.assertTrue(registrations['jan'].eligible, "Conduct warnings rule nobody out on their own.")
         self.assertEqual(registrations['jan'].strike_count, 3)

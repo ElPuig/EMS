@@ -32,8 +32,9 @@ class EmsErasmusStepsMixin(models.AbstractModel):
 
     A step is a dict: key, block, label, state ('done', 'pending' or 'skip'), text (what to do
     now), count, total and count_text, deadline (a stored UTC datetime or False), by (who else has
-    to act, or False), optional (it is never the current step: the process goes on without it) and
-    action (the method of its button, or False)."""
+    to act, or False), optional (it is never the current step: the process goes on without it),
+    action (the method of its button, or False), role (who of the staff does it, for a path shared by
+    several: `_ems_step_users`) and parallel (it can be done now, whatever the order says)."""
     _name = 'ems.erasmus.steps.mixin'
     _description = 'Erasmus+ steps of a process'
 
@@ -53,6 +54,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     def _compute_steps(self):
         can_act = self._ems_steps_can_act()
         for record, (steps, current) in self._ems_current_steps().items():
+            # The rail shows where the process is, the card what the reader has to do.
+            process = next((step for step in steps if step.get('process')), current)
             record.update({
                 'step_key': current and current['key'],
                 'step_label': current and current['label'] or _("Every step is done"),
@@ -61,7 +64,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                 'step_deadline': current and current['deadline'],
                 'step_action': can_act and current and current['state'] != 'blocked' and current['action'],
                 'steps_html': record._ems_render_steps(steps),
-                'steps_rail_html': record._ems_render_rail(steps, current),
+                'steps_rail_html': record._ems_render_rail(steps, process),
             })
 
     # --- to implement -------------------------------------------------------------------------
@@ -73,6 +76,15 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     def _ems_step_blocks(self):
         """[(block key, label)], in the order of the process."""
         return []
+
+    @api.model
+    def _ems_step(self, key, block, label, done, text, skip=False, count_text=None, deadline=False, by=False,
+                  action=False, role=False, parallel=False):
+        """One step of `_ems_steps_by_record`, with everything a step carries."""
+        return {'key': key, 'block': block, 'label': label, 'text': text,
+                'state': 'skip' if skip else 'done' if done else 'pending', 'count': None, 'total': None,
+                'count_text': count_text, 'deadline': deadline or False, 'by': by or False,
+                'action': action or False, 'optional': False, 'role': role, 'parallel': parallel}
 
     def _ems_steps_can_act(self):
         """Whether the current user takes the steps (else they only read them, with no button)."""
@@ -90,7 +102,17 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         result = {}
         for record in self:
             steps = record._ems_resolve_steps(by_record.get(record, []))
-            result[record] = (steps, next((step for step in steps if step['state'] in ('now', 'late', 'blocked')), None))
+            current = next((step for step in steps if step['state'] in ('now', 'late', 'blocked')), None)
+            if current and current['state'] == 'blocked':
+                # Meanwhile, what the reader can already do (issue #1002: e.g. the leader teacher answers
+                # the EU Survey while the Erasmus team waits for a document).
+                own = next((step for step in steps if step.get('parallel') and not step['by']
+                            and step['state'] in ('todo', 'late')), None)
+                if own:
+                    current['process'] = True
+                    own['state'] = 'now' if own['state'] == 'todo' else 'late'
+                    current = own
+            result[record] = (steps, current)
         return result
 
     def _ems_resolve_steps(self, steps):
@@ -219,22 +241,31 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         transfer a payment): the step gives no task of its own, nor a second row in "Pendent"."""
         return self.env['mail.activity']
 
-    def _ems_sync_step_tasks(self, activity_type, users):
-        """One task per user of `users` for the current step while it is the team's to take (now or
-        late), due on its deadline (today without one), named after it; done when it is not, or when
-        the step has its own task already (_ems_step_activities)."""
+    def _ems_step_users(self, step):
+        """Who gets the task of `step` while it is the staff's to take: the Erasmus team, unless the
+        path is shared by several roles (a group mobility's)."""
+        return self.env['ems.erasmus.call']._ems_erasmus_team()
+
+    def _ems_sync_step_tasks(self, activity_type):
+        """One task per user (_ems_step_users) for the current step while it is the staff's to take
+        (now or late), and for the ones that can be done meanwhile (`parallel`): due on its deadline
+        (today without one), named after it; done when it is not, or when the step has its own task
+        already (_ems_step_activities)."""
         utils = self.env['ems.datetime_utils']
         today = utils.get_local_today()
-        for record in self.sudo():
-            tasks = record.activity_ids.filtered(lambda activity: activity.activity_type_id == activity_type)
-            if record.step_state not in ('now', 'late') or record._ems_step_activities(record.step_key):
-                tasks.action_feedback()
-                continue
-            summary = _("Erasmus+: %(record)s: %(step)s", record=record.display_name, step=record.step_label)
-            tasks.filtered(lambda task: task.summary != summary).action_feedback()
-            deadline = record.step_deadline and utils.utc_datetime_to_local(
-                record.step_deadline.replace(tzinfo=UTC)).date() or today
-            record._ems_sync_user_tasks(activity_type, users, deadline, summary=summary)
+        for record, (steps, current) in self.sudo()._ems_current_steps().items():
+            to_give = {}
+            for step in steps:
+                if step['by'] or not (step is current or (step.get('parallel') and step['state'] in ('now', 'todo', 'late'))) \
+                        or record._ems_step_activities(step['key']):
+                    continue
+                to_give[_("Erasmus+: %(record)s: %(step)s", record=record.display_name, step=step['label'])] = step
+            record.activity_ids.filtered(lambda activity: activity.activity_type_id == activity_type
+                                         and activity.summary not in to_give).action_feedback()
+            for summary, step in to_give.items():
+                deadline = step['deadline'] and utils.utc_datetime_to_local(
+                    step['deadline'].replace(tzinfo=UTC)).date() or today
+                record._ems_sync_user_tasks(activity_type, record._ems_step_users(step), deadline, summary=summary)
 
     # --- the tasks follow the step at once (issue #1002) ----------------------------------------
 

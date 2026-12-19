@@ -1,12 +1,14 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #790 - the grant and the subsidy in the order the money flows. Seeded by
 // tests/test_erasmus_polish_grant_names.py (TestErasmusGrantNamesTour).
 registry.category("web_tour.tours").add("ems_erasmus_polish_grant_names_group", {
     test: true,
     steps: () => [
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook a[name='expenses']:contains('Grant and expenses')",
             content: "The money tab says what is inside (9.14)",

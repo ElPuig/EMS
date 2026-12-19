@@ -130,12 +130,12 @@ class TestErasmusStaffSteps(ErasmusStaffMobilityCase):
         own = self.env(user=self.staff_users[0])['ems.erasmus.mobility'].browse(mobility.id).with_context(lang='en_US')
         self.assertEqual(own.staff_next_level, 'warning')
         self.assertIn("proposal", own.staff_next_step)
-        self.assertIn("propose the activity", mobility.with_context(lang='en_US').step_note)
+        self.assertIn("proposes the activity", mobility.with_context(lang='en_US').step_text)
         self._send_proposal(mobility)
         own.invalidate_recordset()
         self.assertIn("waiting for validation", own.staff_next_step)
         mobility.invalidate_recordset()
-        self.assertIn("Direction to validate", mobility.with_context(lang='en_US').step_note)
+        self.assertEqual(mobility.with_context(lang='en_US').step_key, 'direction')
 
 
 @tagged('post_install', '-at_install')

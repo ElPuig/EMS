@@ -10,6 +10,15 @@
 - The Erasmus team gets a task for each mobility whose current step is theirs (hourly); "Pendent" lists in "En espera" the mobilities waiting for somebody else (the Direction, a signature, the family, the participant).
 - Short host entity form (name, OID, address, contact people, notes), from Host entities and from the mobility.
 
+## Erasmus+ group mobility path (issue #1002):
+
+- The group mobility's form has the same shape as the individual one, with six blocks: Enrolment, Selection, Record, Payment, Stay and Return. It replaces the status bar and eleven warnings with one current step and one button; the rest is folded or in Actions.
+- Each step says who does it (Erasmus+ team, coordinator, leader teacher, accompanying teachers, Secretary, students and families): whoever has it sees the button and gets a task, everybody else reads who is awaited.
+- New group dialog: eligible groups, teachers, who pays the journey, and whether the averages come from EMS or are entered by hand with their source.
+- A substitution is only made through a resolution: approving the leader's proposal publishes the corrected list.
+- A participant who leaves after being paid owes it back: the balance is on the path and in the Secretary's tasks until it is 0, and closing the group waits for it. Payments not yet made to them are removed.
+- The lists of group mobilities show the next step of each one.
+
 # Fixes
 
 ## Erasmus+ individual mobility path, after the first browser test (issue #1002):
@@ -30,3 +39,6 @@
 
 - `erasmus_colors.scss` holds the V13 colours; the banner drawing is one SVG file used by both screens.
 - The individual mobility's `grant_missing` warning is gone: the path's "Record the grant" step says it.
+- The documents' review and the refunds are shared by the individual and the group mobility (`path_shared.py`), as are the two dialogs.
+- The group's path tasks replace its separate to-dos. Those already open in production close at the group's next step.
+- The Secretary can read the group's participants, to record a refund.

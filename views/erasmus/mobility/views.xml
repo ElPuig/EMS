@@ -532,6 +532,8 @@
                                     <field name="date_start"/>
                                     <field name="date_end"/>
                                     <field name="project_id" options="{'no_create': True}"/>
+                                    <field name="project_places" invisible="not project_places"
+                                           decoration-danger="project_places_over"/>
                                     <field name="placement_type" invisible="audience != 'student'" required="audience == 'student'"/>
                                     <field name="is_short_blended" invisible="project_kind != 'ka131_hed'"/>
                                 </group>
@@ -590,8 +592,12 @@
             <field name="arch" type="xml">
                 <form string="Record a refund">
                     <field name="mobility_id" invisible="1"/>
+                    <field name="owing_participant_ids" invisible="1"/>
                     <group>
-                        <field name="partner_id"/>
+                        <field name="group_participant_id" string="Participant" invisible="not group_participant_id"
+                               domain="[('id', 'in', owing_participant_ids)]" options="{'no_create': True, 'no_open': True}"
+                               context="{'ems_participant_name_only': True}"/>
+                        <field name="partner_id" invisible="group_participant_id"/>
                         <field name="currency_id" invisible="1"/>
                         <field name="refund_pending"/>
                         <field name="amount"/>
@@ -611,10 +617,11 @@
             <field name="arch" type="xml">
                 <form string="Review the documents">
                     <field name="mobility_id" invisible="1"/>
+                    <field name="group_mobility_id" invisible="1"/>
                     <field name="line_id" invisible="1"/>
                     <h3><field name="position"/></h3>
                     <group>
-                        <field name="partner_id"/>
+                        <field name="partner_id" invisible="not partner_id"/>
                         <field name="responsible"/>
                         <field name="signature_progress" invisible="not signature_progress"/>
                         <field name="current_attachment_ids" widget="ems_attachments" readonly="1"/>

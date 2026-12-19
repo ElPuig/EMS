@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #764 - pocket money of a group mobility's participants. Records are seeded by
@@ -11,6 +12,7 @@ import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 registry.category("web_tour.tours").add("ems_erasmus_pocket_money_team", {
     test: true,
     steps: () => [
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook a[name='expenses']",
             content: "Open the Grant and expenses tab",
@@ -82,6 +84,7 @@ registry.category("web_tour.tours").add("ems_erasmus_pocket_money_secretary", {
 registry.category("web_tour.tours").add("ems_erasmus_pocket_money_leader", {
     test: true,
     steps: () => [
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook a[name='expenses']",
             content: "Open the Grant and expenses tab",

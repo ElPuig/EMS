@@ -645,9 +645,11 @@ class TestErasmusGroupSelection(ErasmusGroupMobilityCase):
         self.mobility.with_user(self.leader_user).action_propose_substitution()
         reserve.with_user(self.coordinator_user).action_reject_substitution()
         self.assertFalse(reserve.substitution_state)
-        tasks = self.mobility.activity_ids.filtered(lambda activity: activity.user_id == self.leader_user)
-        self.assertEqual(len(tasks), 1)
-        self.assertIn('not approved', tasks.summary)
+        self.env.cr.flush()  # The path's tasks follow at the end of the transaction (issue #1002).
+        centre = self.env['res.company']._ems_centre_env()[self.mobility._name].browse(self.mobility.id)
+        propose = next(step for step in centre._ems_current_steps()[centre][0] if step['key'] == 'substitute')
+        self.assertEqual(len(self.mobility.activity_ids.filtered(
+            lambda activity: activity.user_id == self.leader_user and propose['label'] in activity.summary)), 1)
         self.assertFalse(self.mobility.activity_ids.filtered(lambda activity: activity.user_id == self.coordinator_user),
                          "The coordinator's validation task is done.")
 
@@ -751,6 +753,7 @@ class TestErasmusGroupFiles(ErasmusGroupMobilityCase):
         self.mobility.with_user(self.leader_user).action_end_stay()
         self.assertEqual(self.mobility.state, 'return')
         self.assertTrue(self.mobility.eu_survey_deadline)
+        self.env.cr.flush()
         self.assertTrue(self.mobility.activity_ids.filtered(lambda activity: activity.user_id == self.leader_user))
         with self.assertRaises(AccessError):
             self.mobility.with_user(self.companion_user).action_eu_survey_done()
@@ -833,8 +836,11 @@ class TestErasmusGroupSepieDocuments(ErasmusGroupMobilityCase):
         self._approved()
         self.mobility.with_user(self.leader_user).action_start_stay()
         self.mobility.with_user(self.leader_user).action_end_stay()
+        self.env.cr.flush()
+        centre = self.env['res.company']._ems_centre_env()[self.mobility._name].browse(self.mobility.id)
+        programme = next(step for step in centre._ems_current_steps()[centre][0] if step['key'] == 'programme')
         self.assertTrue(self.mobility.activity_ids.filtered(
-            lambda activity: activity.user_id == self.leader_user and 'programme' in activity.summary))
+            lambda activity: activity.user_id == self.leader_user and programme['label'] in activity.summary))
         with self.assertRaises(UserError):
             self.mobility.with_user(self.leader_user).action_propose_closure()
         with self.assertRaises(AccessError):

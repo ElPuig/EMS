@@ -73,7 +73,22 @@ class EmsErasmusGroupParticipant(models.Model):
     def write(self, vals):
         if 'bank_account' in vals:
             vals['bank_account'] = normalize_iban(vals['bank_account'])
-        return super().write(vals)
+        result = super().write(vals)
+        if vals.get('state') == 'withdrawn':
+            self._ems_drop_unpaid_payments()
+        return result
+
+    def _ems_drop_unpaid_payments(self):
+        """Who leaves the group is not paid: what the Secretary has not transferred yet is no longer
+        asked for (issue #1002). What was transferred is to give back (refund_pending)."""
+        payments = self.sudo().payment_ids.filtered(lambda payment: payment.state == 'to_pay')
+        mobilities = payments.group_mobility_id
+        for payment in payments:
+            payment.group_mobility_id.chatter(_("%(name)s no longer takes part: their payment of %(amount)s is "
+                                                "not transferred.", name=payment.partner_id.name, amount=formatLang(
+                                                    self.env, payment.amount, currency_obj=payment.currency_id)))
+        payments.unlink()
+        mobilities._ems_sync_transfer_task()
 
     # ems.erasmus.payee
     def _ems_payee_depends(self):
@@ -293,10 +308,10 @@ class EmsErasmusProject(models.Model):
                     warnings.append(_("The collective invoices of %(group)s are above the grant of %(name)s by "
                                       "%(over)s.", group=group.name, name=participant.partner_id.name,
                                       over=money(-participant.pocket_amount)))
-                if participant.state == 'withdrawn' and participant.pocket_paid > 0:
-                    warnings.append(_("%(name)s withdrew from %(group)s after being paid %(paid)s: record what they "
-                                      "gave back in the group's \"Given back by the participant\".", name=participant.partner_id.name,
-                                      group=group.name, paid=money(participant.pocket_paid)))
+                if participant.state == 'withdrawn' and participant.refund_pending:
+                    warnings.append(_("%(name)s withdrew from %(group)s after being paid and still has %(left)s to "
+                                      "give back.", name=participant.partner_id.name, group=group.name,
+                                      left=money(participant.refund_pending)))
         return warnings
 
 

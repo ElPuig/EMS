@@ -54,7 +54,7 @@
             <field name="model">ems.erasmus.group.registration</field>
             <field name="priority">90</field>
             <field name="arch" type="xml">
-                <list string="Enrolments" create="false" delete="false" editable="bottom" decoration-warning="grade_incident">
+                <list string="Enrolments" js_class="ems_ranking_list" create="false" delete="false" editable="bottom" decoration-warning="grade_incident">
                     <field name="rank" invisible="not rank"/>
                     <field name="partner_id"/>
                     <field name="grade_found" column_invisible="1"/>
@@ -99,18 +99,20 @@
                         <button name="%(action_erasmus_group_new)d" type="action" string="New group" class="btn-primary"
                                 display="always" groups="ems.group_erasmus,ems.group_academic_admin"/>
                     </header>
+                    <!-- Only what tells the groups apart at a glance: the name and the next step must be
+                         readable on a small laptop (1366 px). -->
                     <field name="name"/>
-                    <field name="step_label" string="Next step" optional="show"/>
-                    <field name="group_ids" string="Groups" widget="many2many_tags" optional="show"/>
+                    <field name="step_label" string="Next step"/>
+                    <field name="group_ids" string="Groups" widget="many2many_tags" optional="hide"/>
                     <field name="leader_id"/>
-                    <field name="country_id" optional="show"/>
-                    <field name="date_start_planned" optional="show"/>
-                    <field name="registration_count" optional="show"/>
-                    <field name="selected_count" string="Selected"/>
-                    <field name="documents_missing" string="Docs. pending" optional="show" decoration-danger="documents_missing > 0"/>
-                    <field name="documents_to_review" string="To review" optional="show" decoration-warning="documents_to_review > 0"/>
+                    <field name="country_id" optional="hide"/>
+                    <field name="stay_start" string="Dates" widget="daterange" options="{'end_date_field': 'stay_end'}"/>
+                    <field name="registration_count" optional="hide"/>
+                    <field name="selected_count" string="Selected" optional="hide"/>
+                    <field name="documents_missing" string="Docs. pending" optional="hide" decoration-danger="documents_missing > 0"/>
+                    <field name="documents_to_review" string="To review" optional="hide" decoration-warning="documents_to_review > 0"/>
                     <field name="eu_survey_state" optional="hide"/>
-                    <field name="activity_ids" widget="list_activity" optional="show"/>
+                    <field name="activity_ids" widget="list_activity" optional="hide"/>
                     <field name="project_id" optional="hide"/>
                     <field name="state" widget="badge" decoration-info="state in ('enrolment', 'selection')"
                            decoration-warning="state in ('validation', 'preparation', 'stay', 'return')"
@@ -142,8 +144,8 @@
                             <div class="small" invisible="not country_id">
                                 <i class="fa fa-map-marker me-1" title="Destination"/><field name="city"/> <field name="country_id"/>
                             </div>
-                            <div class="small" invisible="not date_start_planned">
-                                <i class="fa fa-calendar me-1" title="Dates"/><field name="date_start_planned"/> - <field name="date_end_planned"/>
+                            <div class="small" invisible="not stay_start">
+                                <i class="fa fa-calendar me-1" title="Dates"/><field name="stay_start"/> - <field name="stay_end"/>
                             </div>
                             <div class="d-flex flex-wrap gap-1 mt-1">
                                 <span class="badge text-bg-light" title="Enrolled"><i class="fa fa-pencil me-1"/><field name="registration_count"/></span>

@@ -75,6 +75,9 @@ flowchart LR
 - **`parallel` steps** can be done whatever the order (the leader answers the EU Survey while a document is missing, a teacher gives their bank account). When the process waits for somebody else, the card shows the reader's own first parallel step; the rail keeps showing where the process is, so no block is ticked early.
 - **Tasks.** One of type `mail_activity_erasmus_group_step` for each holder (`_ems_step_users`) of the current step and of the parallel ones, synced when the transaction ends as on the individual path, and hourly by `_cron_group_path` for what the dates change. They replace the group's own to-dos, except the leader's exception request. A step with its own task (the Secretary's transfer, a claim) gives none. "Pendent" adds to *En espera* only the steps that wait for nobody of the staff (students, families, dates).
 - **New group** (`ems.erasmus.group.new.wizard`): the lists' *New group* asks for the project, eligible groups, places, teachers, who pays (`travel_paid_by`, no default) and where the averages come from (`grade_source`). With `manual`, closing the enrolment reads no grade: every student is a `grade_incident` until the team writes the average, whose reason is prefilled with `grade_source_note`.
+- **The averages list** (`view_erasmus_group_registration_path_list`, opened from its step) uses the `ems_ranking_list` view class (`static/src/js/backend/ranking_list.js`): saving a row reads the other ones again in one request and refreshes them where they are, because one average moves everybody's position. Odoo alone only refreshes the row saved.
+- **Pending documents** (`documents_missing`, of the group and of each participant) count only the stage the path is checking (`_ems_path_stage()`): a document of the way back is not pending before leaving.
+- **Dates shown** in the banner, the list and the cards: `stay_start`/`stay_end` (stored), the final dates or, until they are set, the planned ones.
 - **Substitution only by resolution.** Approving the leader's proposal (`action_approve_substitution`) publishes a `rectification` resolution with the corrected list; nobody writes `result` by hand.
 - **Who leaves.** An unpaid payment of a withdrawn participant is deleted, with a note. What was already transferred is theirs to give back: `refund_pending` on the participant (`ems.erasmus.refund`, shared with the individual mobility) and its sum on the group, recorded with the same *Record a refund* dialog. A participant who stays owes nothing when the shares change. The group is not closed while something is owed; a cancelled group keeps only this step.
 - **The Secretary** opens the same form: their tabs and the `groups=` of the enrolments, documents and follow-up leave out what they do not read.
@@ -87,7 +90,8 @@ flowchart LR
   enrolment period and the selection criteria (a default text with the agreed rule), the
   information for students (`description`, with the code view of `ems_html_codeview`, see
   erasmus.md's Portal section), and opens the
-  enrolment (`action_open_enrolment`, which refuses without groups, period or criteria). Dates
+  enrolment (`action_open_enrolment`, which refuses without groups, leader teacher, period or criteria: `_ems_setup_missing()`, the
+  same list the path's first step shows). Dates
   and destination may stay empty until they are confirmed.
 - `/my/erasmus` shows a card per group mobility the student can see
   (`res.partner._ems_erasmus_group_mobilities`: enrolling for one of their groups, or one they

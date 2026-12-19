@@ -33,6 +33,14 @@
 - On a phone the banner's drawing no longer covers the dates, nor a long name cuts a document's status.
 - Searching a mobility by its participant's name (e.g. on an invoice) finds it, instead of listing any.
 
+## Erasmus+ group mobility path, after the browser test (issue #1002):
+
+- Entering the averages by hand, the position and the proposal of every student are right as soon as each row is saved, without reloading.
+- The pending documents only count the current stage: nothing in red before leaving for a document of the way back.
+- The list and the cards of group mobilities show the final dates of the stay once they are set.
+- On a small laptop the list of group mobilities shows the name, the next step, the leader teacher, the dates and the state in full; the rest is one click away.
+- Opening a group's enrolment needs a leader teacher too, and the message says exactly what is missing, the same as the card.
+
 # Internal changes
 
 ## Erasmus+ colours shared by "Pendent" and the mobility forms (issue #1002):

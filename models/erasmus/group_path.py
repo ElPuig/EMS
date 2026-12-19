@@ -76,13 +76,11 @@ class EmsErasmusGroupMobility(models.Model):
         string="To give back", compute='_compute_refund_pending', compute_sudo=True,
         help="What participants who left after being paid still have to return.")
 
-    @api.depends('project_id.kind', 'city', 'country_id', 'date_start', 'date_end', 'date_start_planned',
-                 'date_end_planned', 'state')
+    @api.depends('project_id.kind', 'city', 'country_id', 'stay_start', 'stay_end', 'state')
     def _compute_path_banner(self):
         kinds = dict(self.env['ems.erasmus.project']._fields['kind']._description_selection(self.env))
         for mobility in self:
-            start, end = (mobility.date_start, mobility.date_end) if mobility.date_start else \
-                (mobility.date_start_planned, mobility.date_end_planned)
+            start, end = mobility.stay_start, mobility.stay_end
             # The group's teachers do not read the projects: only the programme's name is shown.
             kind = kinds.get(mobility.sudo().project_id.kind, '')
             place = " · ".join(filter(None, [mobility.city, mobility.country_id.name]))
@@ -266,10 +264,7 @@ class EmsErasmusGroupMobility(models.Model):
         return date and self.env['ems.datetime_utils'].time_float_to_utc_datetime(date, 23.99).replace(tzinfo=None)
 
     def _ems_add_enrolment_steps(self, add):
-        missing = [label for value, label in (
-            (self.group_ids, _("the eligible groups")), (self.leader_id, _("the leader teacher")),
-            (self.enrolment_open and self.enrolment_close, _("the enrolment period")),
-            ((self.tie_break or '').strip(), _("the selection criteria"))) if not value]
+        missing = self._ems_setup_missing()
         add('setup', 'enrolment', _("Prepare the group"), self.state != 'draft',
             _("Still to fill in: %s.", ", ".join(missing)) if missing else
             _("Check the group and open the enrolment: the students of the eligible groups see it on the portal."),

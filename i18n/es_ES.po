@@ -25545,6 +25545,8 @@ msgstr "Motivo del rechazo:"
 #: model:ir.model.fields,field_description:ems.field_ems_absence_change_notice_wizard__when
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_kanban
 msgid "Dates"
 msgstr "Fechas"
 
@@ -39300,12 +39302,6 @@ msgid "Propose the next reserve"
 msgstr "Proponer la siguiente reserva"
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Publish the selection criteria before opening the enrolment."
-msgstr "Publica los criterios de selección antes de abrir la inscripción."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_registration__result
 msgid "Published when the coordinator approves the selection."
 msgstr "Se publica cuando la coordinación aprueba la selección."
@@ -39374,8 +39370,10 @@ msgstr "Solicitar la excepción"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__documents_missing
-msgid "Required documents with no file, or needing changes."
-msgstr "Documentos obligatorios sin archivo o que hay que corregir."
+msgid ""
+"Required documents of the current stage (before leaving, or back home) with no "
+"file, or needing changes."
+msgstr "Documentos obligatorios de la fase actual (antes de salir o a la vuelta) sin fichero o que hay que corregir."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_registration__reserve_position
@@ -39396,14 +39394,6 @@ msgstr "Regreso y cierre"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__travel_date_back
 msgid "Return travel"
 msgstr "Viaje de vuelta"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/group_mobility.py:0
-msgid "Say the eligible groups and the enrolment period of %s first."
-msgstr ""
-"Antes, indica los grupos que pueden inscribirse y el periodo de inscripción "
-"de %s."
 
 #. module: ems
 #. odoo-python
@@ -40551,8 +40541,10 @@ msgstr "Documentos obligatorios no completos"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_participant__documents_missing
-msgid "Required documents with no file yet, or needing changes."
-msgstr "Documentos obligatorios aún sin fichero, o que hay que corregir."
+msgid ""
+"Required documents of the current stage (before leaving, or back home) with no "
+"file yet, or needing changes."
+msgstr "Documentos obligatorios de la fase actual (antes de salir o a la vuelta) todavía sin fichero, o que hay que corregir."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_project__keep_until
@@ -65267,18 +65259,19 @@ msgstr "el equipo Erasmus+"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/group_mobility.py:0
 msgid "the eligible groups"
 msgstr "los grupos que pueden inscribirse"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/group_mobility.py:0
 msgid "the enrolment period"
 msgstr "el plazo de inscripción"
 
 #. module: ems
 #. odoo-python
+#: code:addons/ems/models/erasmus/group_mobility.py:0
 #: code:addons/ems/models/erasmus/group_path.py:0
 msgid "the leader teacher"
 msgstr "el docente responsable"
@@ -65291,7 +65284,7 @@ msgstr "los participantes"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/group_mobility.py:0
 msgid "the selection criteria"
 msgstr "los criterios de selección"
 
@@ -65338,3 +65331,24 @@ msgstr "Pendientes: %s"
 #: code:addons/ems/models/erasmus/group_path.py:0
 msgid "Return of the group"
 msgstr "Vuelta del grupo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_mobility.py:0
+msgid "Before opening the enrolment of %(name)s, still to fill in: %(missing)s."
+msgstr "Antes de abrir la inscripción de %(name)s, todavía falta: %(missing)s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__stay_start
+msgid "Stay from"
+msgstr "Estancia desde"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__stay_end
+msgid "Stay until"
+msgstr "Estancia hasta"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__stay_start
+msgid "The final dates of the stay or, until they are set, the planned ones."
+msgstr "Las fechas definitivas de la estancia o, hasta que se fijen, las previstas."

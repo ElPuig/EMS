@@ -43,6 +43,60 @@ registry.category("web_tour.tours").add("ems_erasmus_group_path_leader", {
     ],
 });
 
+// The averages entered by hand, one row after the other: the other rows' positions follow each one.
+const student = (number) => `.o_list_view .o_data_row:contains('Group Test Student ${number}')`;
+
+function writeAverage(number, average) {
+    return [
+        {
+            trigger: `${student(number)} td[name='grade_average_manual']`,
+            content: `Student ${number}`,
+            run: "click",
+        },
+        {
+            trigger: `${student(number)} td[name='grade_average_manual'] input`,
+            content: "Their average",
+            run: `edit ${average}`,
+        },
+    ];
+}
+
+function ranked(number, rank, result) {
+    return {
+        trigger: `${student(number)}:has(td[name='rank']:contains('${rank}')) td[name='proposed_result']:contains('${result}')`,
+        content: `Student ${number}: ${rank}, ${result}`,
+    };
+}
+
+registry.category("web_tour.tours").add("ems_erasmus_group_ranking_list", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_ems_path_primary[name='action_view_registrations']",
+            content: "Open the enrolments",
+            run: "click",
+        },
+        ...writeAverage("00", 8),
+        // Going to another row saves this one, and that row is the one being edited.
+        ...writeAverage("01", 7),
+        ranked("00", 1, "Selected"),
+        ...writeAverage("02", 9),
+        ranked("01", 2, "Selected"),
+        {
+            trigger: ".o_list_view .o_list_button_save",
+            content: "Save the last one",
+            run: "click",
+        },
+        ranked("02", 1, "Selected"),
+        ranked("00", 2, "Selected"),
+        ranked("01", 3, "Reserve"),
+        {
+            trigger: ".o_list_view:not(:has(.o_selected_row))",
+            content: "Saved",
+        },
+    ],
+});
+
 // The Erasmus team: a new group from its dialog, in the kanban and the list.
 registry.category("web_tour.tours").add("ems_erasmus_group_path_new", {
     test: true,

@@ -65,7 +65,7 @@ class EmsErasmusGroupMobility(models.Model):
     _name = 'ems.erasmus.group.mobility'
     _description = 'Erasmus+ group mobility'
     _inherit = ['ems.base', 'ems.erasmus.eu.survey']
-    _order = 'date_start_planned desc, id desc'
+    _order = 'stay_start desc, id desc'
 
     name = fields.Char(string="Name", required=True, tracking=True)
     course_id = fields.Many2one(string="Course", comodel_name='ems.course', ondelete='restrict', tracking=True,
@@ -108,6 +108,9 @@ class EmsErasmusGroupMobility(models.Model):
     date_end_planned = fields.Date(string="Planned end", tracking=True)
     date_start = fields.Date(string="Start", tracking=True, help="The final dates of the stay.")
     date_end = fields.Date(string="End", tracking=True)
+    stay_start = fields.Date(string="Stay from", compute='_compute_stay', store=True,
+                             help="The final dates of the stay or, until they are set, the planned ones.")
+    stay_end = fields.Date(string="Stay until", compute='_compute_stay', store=True)
     travel_date_out = fields.Date(string="Outbound travel", tracking=True)
     travel_date_back = fields.Date(string="Return travel", tracking=True)
     programme = fields.Html(string="Activity programme", help="The group's programme and calendar.")
@@ -183,7 +186,8 @@ class EmsErasmusGroupMobility(models.Model):
     selected_count = fields.Integer(string="Selected students", compute='_compute_counts')
     reserve_count = fields.Integer(string="Reserves", compute='_compute_counts')
     documents_missing = fields.Integer(string="Documents missing", compute='_compute_counts',
-                                       help="Required documents with no file, or needing changes.")
+                                       help="Required documents of the current stage (before leaving, or back home) "
+                                            "with no file, or needing changes.")
     documents_to_review = fields.Integer(string="Documents to review", compute='_compute_counts')
     is_enrolling = fields.Boolean(string="Accepting enrolments", compute='_compute_is_enrolling')
     needs_draw = fields.Boolean(string="Tie to resolve", compute='_compute_counts')
@@ -216,7 +220,7 @@ class EmsErasmusGroupMobility(models.Model):
                  'registration_ids.needs_draw', 'registration_ids.grade_incident',
                  'registration_ids.substitution_state', 'participant_ids.state',
                  'participant_ids.commitment_pending', 'participant_ids.commitment_guardian_pending',
-                 'participant_ids.document_ids.file_state', 'document_ids.file_state', 'student_places')
+                 'participant_ids.document_ids.file_state', 'document_ids.file_state', 'student_places', 'state')
     def _compute_counts(self):
         """Counted as the Erasmus team: an accompanying teacher sees the figures, never the
         enrolments themselves."""
@@ -234,11 +238,17 @@ class EmsErasmusGroupMobility(models.Model):
             mobility.commitments_pending = len(mobility.participant_ids.filtered(
                 lambda participant: participant.state == 'active' and participant.role == 'student'
                 and (participant.commitment_pending or participant.commitment_guardian_pending)))
-            lines = mobility.document_ids | mobility.participant_ids.filtered(
-                lambda participant: participant.state == 'active').document_ids
-            mobility.documents_missing = len(lines.filtered(lambda line: line.file_state in MISSING_STATES))
+            lines, stage = mobility._ems_path_lines(), mobility._ems_path_stage()
+            mobility.documents_missing = len(lines.filtered(
+                lambda line: line.stage == stage and line.file_state in MISSING_STATES))
             mobility.documents_to_review = len(lines.filtered(lambda line: line.file_state == 'to_review'))
             mobility.next_reserve = role in ('team', 'leader') and mobility._ems_next_reserve().partner_id.name
+
+    @api.depends('date_start', 'date_end', 'date_start_planned', 'date_end_planned')
+    def _compute_stay(self):
+        for mobility in self:
+            mobility.stay_start, mobility.stay_end = (mobility.date_start, mobility.date_end) if mobility.date_start \
+                else (mobility.date_start_planned, mobility.date_end_planned)
 
     @api.depends('registration_ids.strike_count', 'registration_ids.result_override', 'registration_ids.state')
     def _compute_conduct_reviews(self):
@@ -483,14 +493,23 @@ class EmsErasmusGroupMobility(models.Model):
         self.ensure_one()
         return partner.contact_type == 'student' and partner.main_group_id in self.sudo().group_ids
 
+    def _ems_setup_missing(self):
+        """What a new group still needs before its enrolment opens: the path's first step and the
+        action's own check read the same list."""
+        self.ensure_one()
+        return [label for value, label in (
+            (self.group_ids, _("the eligible groups")), (self.leader_id, _("the leader teacher")),
+            (self.enrolment_open and self.enrolment_close, _("the enrolment period")),
+            ((self.tie_break or '').strip(), _("the selection criteria"))) if not value]
+
     def action_open_enrolment(self):
         self._ems_check_role('team')
         self._ems_check_state('draft')
         for mobility in self:
-            if not (mobility.group_ids and mobility.enrolment_open and mobility.enrolment_close):
-                raise UserError(_("Say the eligible groups and the enrolment period of %s first.", mobility.name))
-            if not (mobility.tie_break or '').strip():
-                raise UserError(_("Publish the selection criteria before opening the enrolment."))
+            missing = mobility._ems_setup_missing()
+            if missing:
+                raise UserError(_("Before opening the enrolment of %(name)s, still to fill in: %(missing)s.",
+                                  name=mobility.name, missing=", ".join(missing)))
         self._ems_set_state('enrolment')
 
     def action_back_to_draft(self):
@@ -1379,7 +1398,8 @@ class EmsErasmusGroupParticipant(models.Model):
     registration_ids = fields.One2many(string="Enrolment", comodel_name='ems.erasmus.group.registration',
                                        inverse_name='participant_id')
     documents_missing = fields.Integer(string="Documents missing", compute='_compute_documents',
-                                       help="Required documents with no file yet, or needing changes.")
+                                       help="Required documents of the current stage (before leaving, or back home) "
+                                            "with no file yet, or needing changes.")
     documents_valid = fields.Integer(string="Documents complete", compute='_compute_documents')
     record_progress = fields.Char(string="Record", compute='_compute_documents',
                                   help="Required documents complete out of those required.")
@@ -1398,7 +1418,7 @@ class EmsErasmusGroupParticipant(models.Model):
             participant.audience = 'student' if participant.role == 'student' else 'staff'
 
     @api.depends('document_ids.file_state', 'document_ids.is_required', 'commitment_pending',
-                 'commitment_guardian_pending', 'commitment_provisional')
+                 'commitment_guardian_pending', 'commitment_provisional', 'group_mobility_id.state')
     def _compute_documents(self):
         """Ready to leave: every required document before leaving complete (`file_state`, the same as
         the individual mobilities: a document to sign only once the team checked it) and, for a
@@ -1408,7 +1428,9 @@ class EmsErasmusGroupParticipant(models.Model):
             lines = participant.sudo().document_ids
             required = lines.filtered('is_required')
             complete = required.filtered(lambda line: line.file_state == 'complete')
-            participant.documents_missing = len(lines.filtered(lambda line: line.file_state in MISSING_STATES))
+            stage = participant.sudo().group_mobility_id._ems_path_stage()
+            participant.documents_missing = len(lines.filtered(
+                lambda line: line.stage == stage and line.file_state in MISSING_STATES))
             participant.documents_valid = len(lines.filtered(lambda line: line.file_state == 'complete'))
             participant.record_progress = f"{len(complete)} / {len(required)}"
             participant.record_missing = len(required - complete)

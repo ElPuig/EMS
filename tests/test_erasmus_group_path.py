@@ -76,6 +76,45 @@ class TestErasmusGroupPath(GroupPathMixin, ErasmusGroupMobilityCase):
         self.assertEqual(self._step(self.technician_user, draft), ('setup', 'action_open_enrolment', 'now'))
         self.assertIn('the leader teacher', self._as(self.technician_user, draft).step_text)
 
+    def test_opening_the_enrolment_asks_for_what_the_card_says(self):
+        """The action refuses with the same list the path's card shows, the leader teacher included."""
+        draft = self.mobility.copy({'name': 'Test no leader', 'leader_id': False, 'companion_ids': False})
+        draft.enrolment_close = False
+        as_user = self._as(self.technician_user, draft)
+        missing = "the leader teacher, the enrolment period"
+        self.assertIn(missing, as_user.step_text)
+        with self.assertRaisesRegex(UserError, missing):
+            as_user.action_open_enrolment()
+        draft.write({'leader_id': self.leader.id, 'enrolment_open': fields.Datetime.now(),
+                     'enrolment_close': fields.Datetime.now() + timedelta(days=1)})
+        self._as(self.technician_user, draft).action_open_enrolment()
+        self.assertEqual(draft.state, 'enrolment')
+
+    def test_the_pending_documents_are_the_stages_own(self):
+        """Nothing in red before leaving for a document of the way back (the 2026-12-19 browser test),
+        in the group nor in a participant's file."""
+        self._approved()
+        self._complete_documents('preparation')
+        lines = self.mobility._ems_path_lines()
+        self.assertTrue(lines.filtered(lambda line: line.stage == 'return' and line.file_state == 'missing'))
+        self.assertEqual(self._as(self.technician_user).documents_missing, 0)
+        self.assertFalse(any(self.mobility.participant_ids.mapped('documents_missing')))
+        self.mobility.sudo().state = 'return'
+        pending = lines.filtered(lambda line: line.stage == 'return' and line.file_state == 'missing')
+        self.assertEqual(self._as(self.technician_user).documents_missing, len(pending))
+        self.assertEqual(sum(self.mobility.participant_ids.mapped('documents_missing')),
+                         len(pending.filtered('group_participant_id')))
+
+    def test_the_stay_dates_are_the_final_ones_once_set(self):
+        """The list and the cards show the banner's dates: planned until the final ones are set."""
+        start, end = fields.Date.to_date('2027-03-29'), fields.Date.to_date('2027-04-12')
+        draft = self.mobility.copy({'name': 'Test dates', 'date_start': False, 'date_end': False,
+                                    'date_start_planned': start, 'date_end_planned': end})
+        self.assertEqual((draft.stay_start, draft.stay_end), (start, end))
+        start, end = start - timedelta(days=120), end - timedelta(days=120)
+        draft.write({'date_start': start, 'date_end': end})
+        self.assertEqual((draft.stay_start, draft.stay_end), (start, end))
+
     def test_the_small_selection_step_by_step(self):
         """Averages missing, the tie by lot, the proposal sent back with its reason, the provisional
         list, a claim and the final list, each one whoever's it is."""
@@ -420,6 +459,19 @@ class TestErasmusGroupPathTour(GroupPathMixin, HttpCase, ErasmusPocketMoneyCase)
         self.start_tour('/odoo/action-ems.action_erasmus_my_group_mobility', 'ems_erasmus_group_path_leader',
                         login=self.leader_user.login)
         self.assertEqual(self.mobility.state, 'validation')
+
+    def test_ranking_list_tour(self):
+        """Averages entered by hand: saving each row moves the others, with no reload."""
+        self.technician_user.lang = 'en_US'
+        self.mobility.with_user(self.coordinator_user).write({
+            'student_places': 2, 'grade_source': 'manual', 'grade_source_note': 'Final records'})
+        self._enrol(self.students[:3])
+        self._close({})
+        self.start_tour(f'/odoo/ems.erasmus.group.mobility/{self.mobility.id}', 'ems_erasmus_group_ranking_list',
+                        login=self.technician_user.login)
+        registrations = self.mobility.registration_ids.sorted('partner_id')
+        self.assertEqual({registration.partner_id.name[-2:]: registration.rank for registration in registrations},
+                         {'00': 2, '01': 3, '02': 1})
 
     def test_team_tour(self):
         """The new group's dialog and its path, from the kanban and the list."""

@@ -64082,7 +64082,7 @@ msgstr "La secretaría transfiere el anticipo."
 #: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__steps_rail_html
 #: model:ir.model.fields,help:ems.field_ems_erasmus_steps_mixin__steps_rail_html
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__steps_rail_html
-msgid "The blocks of the path in a row (issue #1002): the past ones ticked, the current one highlighted."
+msgid "The blocks of the path in a row: the past ones ticked, the current one highlighted."
 msgstr "Los bloques del camino en fila: los pasados marcados y el actual destacado."
 
 #. module: ems

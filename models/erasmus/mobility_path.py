@@ -353,7 +353,6 @@ class EmsErasmusMobility(models.Model):
         current step while it is theirs (_ems_sync_step_tasks), done once it is not. Every change
         syncs it at once (ems.erasmus.step.source): this is for what the dates change. A cancelled
         mobility counts while the participant may owe what was transferred."""
-        self = self.with_env(self.env['res.company']._ems_centre_env())
         activity_type = self.env.ref('ems.mail_activity_erasmus_mobility_step')
         self.sudo().search([
             '|', '|', ('state', 'in', OPEN_STATES), '&', ('state', '=', 'cancelled'), ('payment_ids.state', '=', 'paid'),

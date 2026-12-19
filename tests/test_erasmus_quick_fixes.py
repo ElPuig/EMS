@@ -1,9 +1,12 @@
+import re
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
+from odoo.addons.base.models.ir_actions import IrActionsServer
 from odoo.tests.common import HttpCase, TransactionCase, tagged
+from odoo.tools import file_open
 
 from .common import create_role_user, mock_outgoing_email
 from .test_erasmus import PDF, create_erasmus_fixtures
@@ -144,8 +147,8 @@ class TestErasmusQuickFixesStudent(ErasmusScoringCase):
 
 @tagged('post_install', '-at_install')
 class TestErasmusQuickFixesCronLanguage(TransactionCase):
-    """Issue #999 - the crons run as OdooBot, in English: what they write in a call's history is in
-    the centre language."""
+    """Issues #999 and #1002 - the crons run as OdooBot, in English: what they write in a record's
+    history is in the centre language (models/erasmus/ir_actions_server.py)."""
 
     @classmethod
     def setUpClass(cls):
@@ -155,15 +158,46 @@ class TestErasmusQuickFixesCronLanguage(TransactionCase):
         cls.student.student_email = 'erasmus.student@school.example.com'
         cls.env.company.ems_lang = 'ca_ES'
 
+    def _run_cron(self, xmlid):
+        """As the scheduler runs it: OdooBot, in its own language."""
+        cron = self.env.ref(xmlid).with_user(self.env.ref('base.user_root')).with_context(lang='en_US')
+        cron.method_direct_trigger()
+
+    def test_every_erasmus_cron_runs_in_the_centre_language(self):
+        """Whichever it is, a new one included, launched by the scheduler or by hand; no other
+        module's is touched."""
+        languages = {}
+
+        def run(action):
+            languages[action.id] = action.env.lang
+
+        crons = self.env['ir.cron'].with_context(active_test=False, lang='en_US').search([])
+        erasmus = crons.filtered(lambda cron: cron.model_id.model.startswith('ems.erasmus.'))
+        other = self.env.ref('base.autovacuum_job').with_context(lang='en_US')
+        self.assertGreaterEqual(len(erasmus), 11)
+        for launch in (lambda cron: cron._callback(cron.name, cron.ir_actions_server_id.id),
+                       lambda cron: cron.method_direct_trigger()):
+            languages.clear()
+            with patch.object(IrActionsServer, 'run', autospec=True, side_effect=run):
+                for cron in erasmus | other:
+                    launch(cron)
+            self.assertEqual({languages[cron.ir_actions_server_id.id] for cron in erasmus}, {'ca_ES'})
+            self.assertNotEqual(languages[other.ir_actions_server_id.id], 'ca_ES')
+
+    def test_no_text_for_the_user_names_an_issue(self):
+        """"issue #772" means nothing to whoever reads it (found in a call's history)."""
+        with file_open('ems/i18n/ca_ES.po') as po:
+            text = re.sub(r'"\n"', '', po.read())
+        self.assertEqual(re.findall(r'^msg(?:id|str) ".*issue #\d+.*$', text, flags=re.MULTILINE), [])
+
     def test_reminder_written_in_the_centre_language(self):
         self.call.with_user(self.erasmus_user)._ems_send_announce()
         close_day = self.call._ems_local_date(self.call.date_close)
         morning = datetime.combine(close_day - timedelta(days=self.call.reminder_days), datetime.min.time())
         utils = self.env['ems.datetime_utils']
-        odoobot = self.env.ref('base.user_root')
         with patch.object(type(utils), 'get_local_datetime',
                           return_value=(morning + timedelta(hours=10)).replace(tzinfo=utils.current_tz())):
-            self.env['ems.erasmus.call'].with_user(odoobot).with_context(lang='en_US')._cron_remind_closing()
+            self._run_cron('ems.ir_cron_erasmus_remind_closing')
         self.assertTrue(self.call.reminder_date)
         bodies = ' '.join(str(body) for body in self.call.message_ids.mapped('body'))
         self.assertIn('Recordatori abans del tancament', bodies)
@@ -171,8 +205,7 @@ class TestErasmusQuickFixesCronLanguage(TransactionCase):
 
     def test_closing_by_the_path_cron_written_in_the_centre_language(self):
         self.call.date_close = fields.Datetime.now() - timedelta(hours=1)
-        odoobot = self.env.ref('base.user_root')
-        self.env['ems.erasmus.call'].with_user(odoobot).with_context(lang='en_US')._cron_call_path()
+        self._run_cron('ems.ir_cron_erasmus_call_path')
         self.assertEqual(self.call.state, 'closed')
         bodies = ' '.join(str(body) for body in self.call.message_ids.mapped('body'))
         self.assertIn('ha tancat les sol·licituds', bodies)

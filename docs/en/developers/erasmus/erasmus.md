@@ -214,9 +214,8 @@ Publishing tells nobody. `action_announce` opens the `ems.erasmus.call.announce`
 team only), which counts the recipients and calls `_ems_send_announce()`; the hourly cron
 `ir_cron_erasmus_remind_closing` (`_cron_remind_closing()`) sends the reminder. Both go through
 `_ems_announce()`, which tells each recipient the way their audience is reached (issue #802).
-The cron runs as OdooBot, in English, so it (like every Erasmus+ cron that writes in a history:
-expired offers and turns, closed group enrolments, the retention notice) first switches to the
-centre language, `res.company._ems_centre_env()` (issue #999):
+Every Erasmus+ cron runs in the centre language (`models/erasmus/ir_actions_server.py`, see "Automatic notes"
+below):
 
 | | Notice | Reminder |
 |---|---|---|
@@ -448,6 +447,15 @@ activity scheduled with `mail_activity_quick_update` (no "assigned to you" email
 in the daily summary; a notice that asks for nothing (the tutor's "your student accepted a place", the
 evaluators' list of interviews) is an `ems.info_notice` for that same summary (see
 [`daily_summary.md`](../shared/daily_summary.md)). Students and families keep their emails.
+
+### Automatic notes
+
+The Erasmus+ scheduled actions run as OdooBot, whose language is English. `models/erasmus/ir_actions_server.py`
+runs all of them, those of any `ems.erasmus.*` model, in the centre language
+(`res.company._ems_centre_env()`), so a `_cron_*` method has nothing to do about it. The other thing
+done as OdooBot, the paths' tasks synced when a transaction ends, does the same in one place too
+(`_ems_run_path_sync()`, `steps.py`). What goes to one person (an email, a notice, their own to-do) is
+still written in that person's language. A text for the user never names an issue number.
 
 ## Pendent (issue #1001)
 

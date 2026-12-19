@@ -64052,7 +64052,7 @@ msgstr "La secretaria transfereix la bestreta."
 #: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__steps_rail_html
 #: model:ir.model.fields,help:ems.field_ems_erasmus_steps_mixin__steps_rail_html
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__steps_rail_html
-msgid "The blocks of the path in a row (issue #1002): the past ones ticked, the current one highlighted."
+msgid "The blocks of the path in a row: the past ones ticked, the current one highlighted."
 msgstr "Els blocs del camí en fila: els passats marcats i l'actual destacat."
 
 #. module: ems

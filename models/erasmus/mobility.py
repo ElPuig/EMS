@@ -685,7 +685,6 @@ class EmsErasmusMobility(models.Model):
     def _cron_expire_turns(self):
         """No answer in the turn: the turn passes to the next one, and this participant chooses
         among the destinations left once the others have chosen (art. 15). The place is kept."""
-        self = self.with_env(self.env['res.company']._ems_centre_env())  # Issue #999: its history in the centre language
         Call = self.env['ems.erasmus.call']
         expired = self.sudo().search([('state', '=', 'choosing'), ('turn_deadline', '<=', Call._ems_now())])
         expired.write({'turn_deadline': False, 'turn_missed': True})

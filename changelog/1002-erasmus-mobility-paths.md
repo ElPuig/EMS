@@ -41,6 +41,11 @@
 - On a small laptop the list of group mobilities shows the name, the next step, the leader teacher, the dates and the state in full; the rest is one click away.
 - Opening a group's enrolment needs a leader teacher too, and the message says exactly what is missing, the same as the card.
 
+## Erasmus+ automatic notes in the centre's language (issue #1002):
+
+- Everything the Erasmus+ scheduled actions write in a record's history is in the centre's language, from one place for all of them; until now some were still in English.
+- No text shown to the user names an issue number any more.
+
 # Internal changes
 
 ## Erasmus+ colours shared by "Pendent" and the mobility forms (issue #1002):

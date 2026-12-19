@@ -624,7 +624,6 @@ class EmsErasmusGroupMobility(models.Model):
         """Issue #1002, hourly with the individual mobilities': what the dates change on each open
         group's path. Every other change syncs it at once (ems.erasmus.step.source). A cancelled group,
         or a closed one, counts while somebody has something to give back."""
-        self = self.with_env(self.env['res.company']._ems_centre_env())
         activity_type = self.env.ref('ems.mail_activity_erasmus_group_step')
         self.sudo().search([
             '|', '|', ('state', 'not in', CLOSED_STATES),

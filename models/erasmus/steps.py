@@ -47,7 +47,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                               help="The method of the current step's button, for whoever can take it.", groups=PATH_READERS)
     steps_html = fields.Html(string="Steps", compute='_compute_steps', sanitize=False, groups=PATH_READERS)
     steps_rail_html = fields.Html(string="Path", compute='_compute_steps', sanitize=False, groups=PATH_READERS,
-                                  help="The blocks of the path in a row (issue #1002): the past ones ticked, the "
+                                  help="The blocks of the path in a row: the past ones ticked, the "
                                        "current one highlighted.")
 
     @api.depends_context('uid', 'lang')

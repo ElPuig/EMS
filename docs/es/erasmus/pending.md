@@ -22,6 +22,8 @@
 
 Las tareas del camino de la convocatoria (por ejemplo, **Admitir o excluir las solicitudes** o **Lista de admitidos**) son de todo el equipo: cada miembro tiene una copia, pero **Pendiente** muestra una sola fila. Si la tiene otro miembro del equipo, también la ves en **Por hacer**, nunca en **En espera**: es trabajo del equipo.
 
+Los pasos de las movilidades individuales y de grupo funcionan igual: los que son del equipo salen en **Ahora toca** o **Por hacer** (por ejemplo, **Confirma la entidad de acogida**), y los que esperan al participante, a la familia, una firma o una fecha, en **En espera**. **Continuar** abre la movilidad en su camino (consulta [Preparar las movilidades](mobility-preparation.md) y [Movilidades de grupo](group-mobilities.md)).
+
 Solo salen las tareas de registros que puedes abrir. Los nombres de las tareas no llevan «Erasmus+:» delante, porque aquí todo es Erasmus+; en el resumen diario y en las actividades de Odoo sí lo llevan.
 
 ## Aplazar una tarea

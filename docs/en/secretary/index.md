@@ -35,7 +35,7 @@ This section contains the manuals for **secretariat staff**.
 - [Approving absences for administrative and services staff](absences.md) — Who approves ASP absences and how it differs from the Head of Studies.
 - [Administration and services staff schedules (winter and summer)](staff-schedules.md) — Summer periods, each ASP member's winter and summer hours, staff templates, and what each person sees on My Profile.
 - [Erasmus+: Pending, your tasks](../teachers/erasmus-pending.md) — The first entry of Erasmus+: the task to do now, your other ones and how to postpone one.
-- [Erasmus+: services paid by the centre, project expenses and projects](erasmus-economy.md) — Registering the invoices the centre pays for participants, registering and paying the Erasmus+ projects' other expenses, and checking each project's budget.
+- [Erasmus+: services paid by the centre, project expenses and projects](erasmus-economy.md) — Registering the invoices the centre pays for participants, registering and paying the Erasmus+ projects' other expenses, recording the participants' refunds, and checking each project's budget.
 - [Transferring a student's tutorship](tutorship-transfer.md) — A student who only attends another group's classes is followed by that group's tutor, while their group and tutor in Esfer@ stay the official ones.
 
 ## Planned Topics

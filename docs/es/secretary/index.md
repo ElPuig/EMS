@@ -35,7 +35,7 @@ Esta sección contiene los manuales para el **personal de secretaría**.
 - [Aprobar las ausencias del personal PAS](absences.md) — Quién aprueba las ausencias del área ASP y en qué se diferencia de jefatura de estudios.
 - [Horarios del personal de administración y servicios (invierno y verano)](staff-schedules.md) — Los periodos de verano, las horas de invierno y de verano de cada persona del PAS, las plantillas y qué ve cada uno en Mi perfil.
 - [Erasmus+: Pendiente, tus tareas](../teachers/erasmus-pending.md) — La primera entrada de Erasmus+: la tarea que toca hacer ahora, las otras que tienes y cómo aplazar una.
-- [Erasmus+: servicios pagados por el centro, gastos y proyectos](erasmus-economy.md) — Registrar las facturas que el centro paga para los participantes, registrar y pagar los otros gastos de los proyectos Erasmus+, y consultar el presupuesto de cada proyecto.
+- [Erasmus+: servicios pagados por el centro, gastos y proyectos](erasmus-economy.md) — Registrar las facturas que el centro paga para los participantes, registrar y pagar los otros gastos de los proyectos Erasmus+, registrar las devoluciones de los participantes y consultar el presupuesto de cada proyecto.
 - [Traspasar la tutoría de un alumno](tutorship-transfer.md) — Un alumno que solo asiste a las clases de otro grupo pasa a ser seguido por el tutor de ese grupo, mientras su grupo y su tutor de Esfer@ siguen siendo los oficiales.
 
 ## Temas previstos

@@ -8,6 +8,19 @@ If you are the **leader teacher** or an **accompanying teacher** of an Erasmus+ 
 
 ---
 
+## The group's path
+
+Opening the mobility shows its path in six blocks (**Enrolment**, **Selection**, **Record**, **Payment**, **Mobility stay** and **Return home**) and the **Your turn** card with the current step. When the step is yours, it has the **button** to do it and you get a task, which you also see in [Pending](erasmus-pending.md). If it is someone else's, the card says who it is waiting for. The tabs this manual mentions are inside **Record**, folded below the path.
+
+![A step of the leader teacher](../../assets/erasmus/mobilitat-grup-responsable.png)
+
+*The screenshot is in Catalan, the centre's working language.*
+
+- **The leader teacher's steps:** send the selection proposal, propose a substitute if a place is free, say that the group has left and that it is back, say how the programme went, answer the EU Survey and propose the closure.
+- **The steps of every teacher who goes:** hand in your documents (**Open my documents**), give your bank account (**My bank account**) and answer the satisfaction survey.
+
+During the stay, **Write in the follow-up** opens a new follow-up entry directly.
+
 ## Leader teacher
 
 - **Selection:** when the enrolment closes, the **Selection** tab shows the ranking EMS calculates: the rank, the record average, the **score** the ranking orders by and whether each student meets the requirements. You see the score but not how it is made up: it adds a point for fewer opportunities and takes points off for conduct warnings, which you never see, nor other confidential data. You cannot change grades or ranks. If you think an exception is needed, add the *Exception requested by the leader* column from the column selector (at the right end of the table's header), write it there and click **Request the exception**. When everything is right, in **Actions**, **Send the proposal to the coordinator**. The coordination publishes the provisional list (students can claim until the claims deadline) and then approves the selection with the definitive list. If a tie remains or a student has no grades, the proposal cannot be sent until the Erasmus team solves it. The coordination's task to answer your request stays pending until it decides, even after you send the proposal.
@@ -15,7 +28,7 @@ If you are the **leader teacher** or an **accompanying teacher** of an Erasmus+ 
 - **Documents:** in the **Documents** tab and in each participant's file you can review the documents (mark them valid or as needing changes) and upload the group's shared documents. A document someone signs is complete only once you mark it valid, after checking its signatures. Confidential documents (for example the European Health Insurance Card) are only for the Erasmus team. The **Pending documents** button shows every participant's documents on one list, grouped by document.
 - **Programme and stay:** write the activity programme and, during the stay, the **follow-up** (attendance, incidents, changes, evidence). Mobility incidents are not conduct warnings.
 - **Grants and pocket money:** the **Grant and expenses** tab shows the group's invoices (flights, accommodation...), each participant's grant, their share of the invoices, their **pocket money** and whether it is already paid. You only read it: the Erasmus team enters it and the Secretary pays it. You never see the bank accounts.
-- **Return:** in **Actions**, **The stay starts** and **Back home**. On return you get two tasks. Say whether the **programme was carried out as planned** (**Return and closure** tab): yes, or no and what changed; the team then uploads the executed group learning agreement, signed by both centres. And answer the **EU Survey** for the whole group: once answered, click **EU Survey answered** (you can attach evidence). At the end, **Propose the closure** (it needs the answer about the programme). Before **The stay starts** (it asks for confirmation), check the warning on top of the mobility: it lists who is not ready to leave yet.
+- **Return:** in **Actions**, **The stay starts** and **Back home**. On return you get two tasks. Say whether the **programme was carried out as planned** (**Return and closure** tab): yes, or no and what changed; the team then uploads the executed group learning agreement, signed by both centres. And answer the **EU Survey** for the whole group: once answered, click **EU Survey answered** (you can attach evidence). At the end, **Propose the closure** (it needs the answer about the programme). Before **The stay starts** (it asks for confirmation), open **Every step**: the **Record** ones say what is still missing before leaving.
 
 ## Your bank account
 

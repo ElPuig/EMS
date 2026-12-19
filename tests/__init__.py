@@ -346,6 +346,7 @@ from . import test_erasmus_call_steps
 from . import test_erasmus_call_path_tour
 from . import test_erasmus_pending_tour
 from . import test_docs_screenshots_erasmus_pending
+from . import test_docs_screenshots_erasmus_paths
 from . import test_erasmus_staff
 from . import test_erasmus_mobility
 from . import test_portal_erasmus
@@ -443,3 +444,4 @@ from . import test_erasmus_quick_fixes
 from . import test_erasmus_menu
 from . import test_erasmus_pending
 from . import test_erasmus_mobility_path
+from . import test_erasmus_step_manuals

@@ -44,6 +44,18 @@ Cada participante de una movilidad de grupo Erasmus+ (alumnos y docentes acompa�
 
 Cada pago muestra el **IBAN** y el **titular** que ha indicado el participante (un alumno que no ha indicado ninguno usa la cuenta de su matrícula). Si registraste una transferencia por error, **Deshacer la transferencia** funciona como en cualquier otro pago y la tarea del grupo vuelve.
 
+## Registrar una devolución de una movilidad de grupo
+
+Si un participante se retira después de haber cobrado, o el grupo se cancela, tiene que devolver el dinero. Recibes una tarea (**Devolución**) en **Erasmus+ > Pendiente**. Cuando llegue el dinero a la cuenta del centro:
+
+1. Haz clic en **Continuar**: se abre la movilidad de grupo, y el paso **Devolución** dice quién tiene que devolver dinero y cuánto.
+2. Haz clic en **Registra una devolución**, elige quién la hace y escribe el importe.
+3. Haz clic en **Registra la devolución**. Si solo ha llegado una parte, la tarea sigue con lo que falta.
+
+![Registrar una devolución](../../assets/erasmus/mobilitat-devolucio.png)
+
+*La captura está en catalán, el idioma de trabajo del centro.*
+
 ## Consultar el presupuesto de un proyecto
 
 **Erasmus+ > Proyectos** muestra la subvención de cada proyecto, lo comprometido, lo pagado y lo disponible. Abre un proyecto para ver su pestaña **Economía**, y usa **Acciones > Descargar la economía (Excel)** para descargar su informe económico (resumen, becas y pagos, gastos, apoyo organizativo y transferencias del SEPIE). Los avisos y el Excel muestran el nombre y la beca de cada participante, porque los pagas.

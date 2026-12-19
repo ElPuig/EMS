@@ -8,6 +8,17 @@ Si ets **docent responsable** o **docent acompanyant** d'una mobilitat de grup E
 
 ---
 
+## El camí del grup
+
+En obrir la mobilitat veus el seu camí en sis blocs (**Inscripció**, **Selecció**, **Expedient**, **Pagament**, **Estada** i **Tornada**) i la targeta **Ara toca** amb el pas d'ara. Quan el pas és teu, hi ha el **botó** per fer-lo i en reps una tasca, que també veus a [Pendent](erasmus-pending.md). Si és d'una altra persona, la targeta diu a qui s'espera. Les pestanyes que s'esmenten en aquest manual són dins d'**Expedient**, plegat sota el camí.
+
+![Un pas del docent responsable](../../assets/erasmus/mobilitat-grup-responsable.png)
+
+- **Passos del docent responsable:** enviar la proposta de selecció, proposar un substitut si queda una plaça lliure, dir que el grup marxa i que ha tornat, explicar com ha anat el programa, respondre l'EU Survey i proposar el tancament.
+- **Passos de tots els docents que hi van:** lliurar els teus documents (**Obre els meus documents**), indicar el teu compte bancari (**El meu compte bancari**) i respondre l'enquesta de satisfacció.
+
+Durant l'estada, **Escriu al seguiment** obre directament una entrada nova del seguiment.
+
 ## Docent responsable
 
 - **Selecció:** quan es tanca la inscripció, a la pestanya **Selecció** veuràs la classificació que fa l'EMS: la posició, la mitjana de l'expedient, la **puntuació** per la qual s'ordena i si l'alumne compleix els requisits. Veus la puntuació, però no com es compon: suma un punt per menys oportunitats i en resta per amonestacions, que no veuràs mai, com tampoc altres dades confidencials. No pots canviar notes ni posicions. Si creus que cal una excepció, afegeix la columna *Excepció demanada pel docent responsable* des del selector de columnes (a l'extrem dret de la capçalera de la taula), escriu-la-hi i fes clic a **Demana l'excepció**. Quan tot estigui bé, a **Accions**, **Envia la proposta a la coordinació**. La coordinació publica la llista provisional (l'alumnat pot reclamar fins al termini de reclamacions) i després aprova la selecció amb la llista definitiva. Si queda un empat o un alumne no té notes, no es pot enviar la proposta fins que l'equip Erasmus no ho resol. La tasca de la coordinació per respondre la teva petició queda pendent fins que decideix, encara que ja hagis enviat la proposta.
@@ -15,7 +26,7 @@ Si ets **docent responsable** o **docent acompanyant** d'una mobilitat de grup E
 - **Documents:** a la pestanya **Documents** i a l'expedient de cada participant pots revisar els documents (marcar-los com a vàlids o que cal corregir) i pujar els documents compartits del grup. Un document que algú signa només queda complet quan el marques com a vàlid després de comprovar-ne les signatures. Els documents confidencials (per exemple la targeta sanitària europea) només els veu l'equip Erasmus. El botó **Documents pendents** mostra els documents de tots els participants en una llista, agrupats per document.
 - **Programa i estada:** escriu el programa d'activitats i, durant l'estada, el **seguiment** (assistència, incidències, canvis, evidències). Les incidències de la mobilitat no són amonestacions.
 - **Beques i diners de butxaca:** la pestanya **Beca i despeses** mostra les factures del grup (vols, allotjament...), la beca de cada participant, la seva part de les factures, els seus **diners de butxaca** i si ja estan pagats. Només ho consultes: l'equip Erasmus ho introdueix i la Secretaria ho paga. Mai no veus els comptes bancaris.
-- **Retorn:** a **Accions**, **Comença l'estada** i **De tornada**. En tornar rebràs dues tasques. Digues si **el programa s'ha fet tal com estava previst** (pestanya **Retorn i tancament**): sí, o no i què ha canviat; després l'equip puja l'acord d'aprenentatge del grup executat, signat pels dos centres. I respon l'**EU Survey** en nom de tot el grup: quan l'hagis resposta, fes clic a **EU Survey resposta** (pots adjuntar-ne una evidència). Al final, **Proposa el tancament** (cal haver respost a la pregunta del programa). Abans de **Comença l'estada** (demana confirmació), revisa l'avís de dalt de la mobilitat: diu qui encara no està a punt per marxar.
+- **Retorn:** a **Accions**, **Comença l'estada** i **De tornada**. En tornar rebràs dues tasques. Digues si **el programa s'ha fet tal com estava previst** (pestanya **Retorn i tancament**): sí, o no i què ha canviat; després l'equip puja l'acord d'aprenentatge del grup executat, signat pels dos centres. I respon l'**EU Survey** en nom de tot el grup: quan l'hagis resposta, fes clic a **EU Survey resposta** (pots adjuntar-ne una evidència). Al final, **Proposa el tancament** (cal haver respost a la pregunta del programa). Abans de **Comença l'estada** (demana confirmació), obre **Tots els passos**: els d'**Expedient** diuen què falta encara per marxar.
 
 ## El teu compte bancari
 

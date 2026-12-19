@@ -36,6 +36,7 @@
 - A document that waits for a signature says "Pending signature", in the backend and on the portal.
 - The host entity step of an own destination shows the entity, contact and commitment the participant proposed.
 - On a phone the banner's drawing no longer covers the dates, nor a long name cuts a document's status.
+- The Secretary can open an individual mobility from a payment or an expense: it used to end in an access error.
 - Searching a mobility by its participant's name (e.g. on an invoice) finds it, instead of listing any.
 
 ## Erasmus+ group mobility path, after the browser test (issue #1002):
@@ -46,6 +47,8 @@
 - On a small laptop the list of group mobilities shows the name, the next step, the leader teacher, the dates and the state in full; the rest is one click away.
 - Opening a group's enrolment needs a leader teacher too, and the message says exactly what is missing, the same as the card.
 - The columns of the group mobilities' cards follow the order of the process, from Draft to Closed.
+- In a group's Selection tab the names and results are no longer cut: the two columns of an average entered by hand are hidden by default (that is done from the step's own list).
+- In Spanish, the path's follow-up block reads "Seguimiento" and a complete document "Completo".
 
 ## Erasmus+ automatic notes in the centre's language (issue #1002):
 
@@ -61,3 +64,10 @@
 - The documents' review and the refunds are shared by the individual and the group mobility (`path_shared.py`), as are the two dialogs.
 - The group's path tasks replace its separate to-dos. Those already open in production close at the group's next step.
 - The Secretary can read the group's participants, to record a refund.
+- The group mobility's old warnings left no reader for `grade_incidents`, `commitments_pending`, `start_warning`, `not_ready` and `grant_missing`: the fields are gone.
+- The lists of mobilities read the files and signatures of all their rows at once, instead of row by row.
+
+## Erasmus+ manuals for the mobilities' paths (issue #1002):
+
+- "How this step works" opens each step in its own manual (individual or group mobility); a test checks that every step has its place in the three languages.
+- The manuals of the Erasmus+ team, the teachers who accompany a group and the Secretary explain the paths, the new group dialog, the documents' review and the refunds, with new screenshots.

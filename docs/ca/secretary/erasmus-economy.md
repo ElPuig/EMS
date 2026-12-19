@@ -44,6 +44,16 @@ Cada participant d'una mobilitat de grup Erasmus+ (alumnes i docents acompanyant
 
 Cada pagament mostra l'**IBAN** i el **titular** que ha indicat el participant (un alumne que no n'ha indicat usa el compte de la seva matrícula). Si heu registrat una transferència per error, **Desfer la transferència** funciona com en qualsevol altre pagament i la tasca del grup torna.
 
+## Registrar una devolució d'una mobilitat de grup
+
+Si un participant es retira després d'haver cobrat, o el grup es cancel·la, ha de retornar els diners. Rebeu una tasca (**Devolució**) a **Erasmus+ > Pendent**. Quan arribin els diners al compte del centre:
+
+1. Feu clic a **Continua**: s'obre la mobilitat de grup, i el pas **Devolució** diu qui ha de retornar diners i quant.
+2. Feu clic a **Registra una devolució**, trieu qui la fa i escriviu-hi l'import.
+3. Feu clic a **Registra la devolució**. Si només n'ha arribat una part, la tasca continua amb el que falta.
+
+![Registrar una devolució](../../assets/erasmus/mobilitat-devolucio.png)
+
 ## Consultar el pressupost d'un projecte
 
 **Erasmus+ > Projectes** mostra la subvenció de cada projecte, el que està compromès, el que s'ha pagat i el que queda disponible. Obriu un projecte per veure'n la pestanya **Economia**, i feu servir **Accions > Descarrega l'economia (Excel)** per descarregar-ne l'informe econòmic (resum, beques i pagaments, despeses, suport organitzatiu i transferències del SEPIE). Els avisos i l'Excel mostren el nom i la beca de cada participant, perquè els pagueu.

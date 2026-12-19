@@ -9,8 +9,8 @@ from .economy import ECONOMY_READERS
 from .grant import _secretary_users
 from .group_mobility import FILE_STATES
 from .payee import FIRST_PAYMENT_KINDS
-from .staff_backend import staff_wizard
 from .steps import PATH_READERS
+from .workflow import staff_wizard
 
 # Who reads a group mobility's path: also its leader and accompanying teachers, whose steps are on it.
 GROUP_PATH_READERS = f'{PATH_READERS},ems.group_erasmus_group_teacher'
@@ -334,13 +334,19 @@ class EmsErasmusGroupMobility(models.Model):
         payments = participants.payment_ids
         first = payments.filtered(lambda payment: payment.kind in FIRST_PAYMENT_KINDS)
         centre_pays = self.travel_paid_by == 'centre'
-        add('expenses', 'payment', _("Enter the group's expenses"),
-            opened and not self.pocket_negative and bool(self.invoice_ids or first),
+        # Issue #1017: the Secretary is only asked to pay an invoice once the team has reviewed it.
+        to_review = self.invoice_ids.filtered(lambda invoice: invoice.state == 'to_review')
+        add('expenses', 'payment', _("Review the group's expenses") if to_review and not self.pocket_negative
+            else _("Enter the group's expenses"),
+            opened and not self.pocket_negative and not to_review and bool(self.invoice_ids or first),
             _("The share of the expenses is more than the grant of %s: check the amounts.", self.pocket_negative)
             if self.pocket_negative else
+            _("Check %s and request the payment: the Secretary pays it.", ", ".join(to_review.mapped('name')))
+            if to_review else
             _("Add the invoices the centre pays for the group (journey, accommodation): they are split among everyone."),
             skip=not centre_pays, count_text=self.expense_amount and money(self.expense_amount) or None,
-            action='action_view_grants' if self.pocket_negative else 'action_add_expense')
+            action='action_view_grants' if self.pocket_negative else 'action_review_invoices' if to_review
+            else 'action_add_expense')
         to_ask = participants.filtered('can_request_prefinancing')
         no_account = self._ems_without_account() if opened else participants.browse()
         teachers = no_account.employee_id.user_id
@@ -537,6 +543,11 @@ class EmsErasmusGroupMobility(models.Model):
         return {'type': 'ir.actions.act_window', 'name': _("Claims - %s", self.name), 'res_model': 'ems.erasmus.claim',
                 'view_mode': 'list,form', 'domain': [('group_mobility_id', '=', self.id)]}
 
+    def action_review_invoices(self):
+        self.ensure_one()
+        self._ems_check_role('team')
+        return self.env['ems.erasmus.invoice']._ems_open_to_review([('group_mobility_id', '=', self.id)])
+
     def action_add_expense(self):
         self.ensure_one()
         self._ems_check_role('team')
@@ -604,6 +615,8 @@ class EmsErasmusGroupMobility(models.Model):
         if key in ('transfer', 'final_transfer'):
             return mobility.participant_ids.payment_ids.activity_ids | mobility.invoice_ids.filtered(
                 lambda invoice: invoice.state == 'to_pay').activity_ids
+        if key == 'expenses':
+            return mobility.invoice_ids.filtered(lambda invoice: invoice.state == 'to_review').activity_ids
         if key == 'claims':
             return mobility.claim_ids.activity_ids
         return activities

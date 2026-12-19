@@ -41,36 +41,109 @@
             <field name="name">ems.erasmus.project.form</field>
             <field name="model">ems.erasmus.project</field>
             <field name="arch" type="xml">
-                <form string="Project">
+                <!-- Issue #1017: the mobility's form (#1002) for a project: its path, the step that asks for
+                     something with its one button, and the rest folded. A new one only asks what it is. -->
+                <form string="Project" class="o_ems_erasmus_path">
                     <header>
                         <div name="ems_actions" string="Actions">
                             <button name="action_export" type="object" string="Download the project archive (ZIP)"
                                     class="btn-primary" invisible="not id"
                                     groups="ems.group_erasmus,ems.group_secretary,ems.group_academic_admin"
                                     help="Every document of the project as a ZIP in its five categories, with every participant's record, an index of what is missing and the files' hashes."/>
+                            <button name="action_open_balance_wizard" type="object" string="Record the balance"
+                                    invisible="not id or final_payment_date or closed_date" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                            <button name="action_add_interim_report" type="object" string="Add an interim report"
+                                    invisible="not id or closed_date" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                            <button name="action_open_reopen_wizard" type="object" string="Reopen the project"
+                                    invisible="not closed_date" groups="ems.group_erasmus,ems.group_academic_admin"/>
                         </div>
                     </header>
                     <sheet>
                         <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
-                        <div class="oe_title">
-                            <label for="name"/>
-                            <h1><field name="name" placeholder="e.g. 2026-1-ES01-KA121-VET-000123456"/></h1>
+                        <field name="active" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="closed_date" invisible="1"/>
+                        <div class="o_ems_path_banner" invisible="not id">
+                            <field name="path_eyebrow" class="o_ems_path_eyebrow" nolabel="1"/>
+                            <h1><field name="display_name" nolabel="1"/></h1>
+                            <field name="path_subtitle" class="o_ems_path_subtitle" nolabel="1"/>
                         </div>
-                        <group>
+                        <div class="alert alert-info" role="status" invisible="not closed_date">
+                            This project is closed: it is archived, read-only and ready for an audit. Its downloads are in Actions.
+                        </div>
+                        <field name="steps_rail_html" nolabel="1" class="o_ems_path_rail d-block" invisible="not id" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <field name="step_key" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <field name="step_action" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <field name="step_state" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <div class="o_ems_path_card" name="path_card" invisible="not id or not step_key" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary">
+                            <div class="o_ems_path_now">
+                                <div class="o_ems_path_now_eyebrow"><i class="fa fa-magic me-2"/>Your turn</div>
+                                <field name="step_label" class="o_ems_path_now_title" nolabel="1"/>
+                                <div class="o_ems_path_now_text">
+                                    <span invisible="step_state != 'blocked'" class="o_ems_path_waiting"><i class="fa fa-clock-o me-1" title="Waiting for somebody else"/></span>
+                                    <field name="step_text" class="d-inline" nolabel="1"/>
+                                </div>
+                                <div class="o_ems_path_now_buttons" invisible="not step_action" groups="ems.group_erasmus,ems.group_academic_admin">
+                                    <button name="action_ems_confirm_budget" type="object" string="Save the grant" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_ems_confirm_budget'"/>
+                                    <button name="action_add_agreement" type="object" string="Add the agreement" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_add_agreement'"/>
+                                    <button name="action_review_invoices" type="object" string="Review the invoices" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_review_invoices'"/>
+                                    <button name="action_settle_refund" type="object" string="Settle the next one" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_settle_refund'"/>
+                                    <button name="action_open_low_surveys" type="object" string="See the surveys" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_open_low_surveys'"/>
+                                    <button name="action_add_final_report" type="object" string="Add the final report" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_add_final_report'"/>
+                                    <button name="action_close" type="object" string="Close the project" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_close'"
+                                            confirm="The project is archived and nothing of it can be changed. Continue?"/>
+                                </div>
+                            </div>
+                            <div class="o_ems_path_work" name="path_work">
+                                <details class="o_ems_path_fold o_ems_path_all_steps">
+                                    <summary>Every step</summary>
+                                    <field name="steps_html" nolabel="1" class="d-block mt-2"/>
+                                </details>
+                            </div>
+                        </div>
+                        <!-- A new project: what it is. Its path starts once it is saved. -->
+                        <div invisible="id" class="o_ems_path_fold" name="new_project">
+                            <div class="oe_title">
+                                <label for="name"/>
+                                <h1><field name="name" placeholder="e.g. 2026-1-ES01-KA121-VET-000123456"/></h1>
+                            </div>
                             <group>
-                                <field name="code" placeholder="e.g. 2026-VET"/>
-                                <field name="kind"/>
-                                <field name="date_start"/>
-                                <field name="date_end"/>
-                                <field name="active" invisible="1"/>
+                                <group>
+                                    <field name="code" placeholder="e.g. 2026-VET"/>
+                                    <field name="kind"/>
+                                </group>
+                                <group>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                </group>
                             </group>
-                            <group>
-                                <field name="currency_id" invisible="1"/>
-                                <field name="budget"/>
-                                <field name="final_payment_date"/>
-                            </group>
-                        </group>
+                        </div>
+                        <details class="o_ems_path_fold o_ems_path_record" invisible="not id">
+                            <summary>Record</summary>
                         <notebook>
+                            <page string="Project" name="project">
+                                <group>
+                                    <group>
+                                        <field name="name" readonly="closed_date"/>
+                                        <field name="code" readonly="closed_date"/>
+                                        <field name="kind" readonly="closed_date"/>
+                                    </group>
+                                    <group name="project_dates">
+                                        <field name="date_start" readonly="closed_date"/>
+                                        <field name="date_end" readonly="closed_date"/>
+                                        <field name="budget" readonly="closed_date"/>
+                                        <field name="final_payment_date" readonly="closed_date"/>
+                                        <field name="closed_by_id" invisible="not closed_date"/>
+                                    </group>
+                                </group>
+                            </page>
                             <page string="Documentation" name="documents">
                                 <!-- Issue #783 (10.10): what goes in the table, and the participants'
                                      records as one bar instead of three loose numbers. -->
@@ -89,11 +162,12 @@
                                     <i class="fa fa-info-circle me-2 mt-1" title="What goes here"/>
                                     <div>The project's agreements, reports and dissemination. Each participant's documents are already in their record.</div>
                                 </div>
-                                <field name="document_ids" context="{'default_project_id': id}">
+                                <field name="document_ids" context="{'default_project_id': id}" readonly="closed_date">
                                     <list editable="bottom">
                                         <field name="project_id" column_invisible="1"/>
                                         <field name="category"/>
                                         <field name="name"/>
+                                        <field name="document_type" optional="show"/>
                                         <field name="date"/>
                                         <field name="attachment_ids" widget="ems_attachments"/>
                                         <field name="mobility_ids" widget="many2many_tags" optional="show"
@@ -162,7 +236,9 @@
                                         <field name="project_label" string="Project" optional="hide"/>
                                         <field name="currency_id" column_invisible="1"/>
                                         <field name="amount" sum="Total"/>
-                                        <field name="state" widget="badge"/>
+                                        <field name="state" widget="badge" decoration-info="state == 'to_review'"
+                                               decoration-warning="state == 'to_pay'" decoration-success="state == 'paid'"/>
+                                        <field name="transfer_reference" optional="show"/>
                                     </list>
                                 </field>
                             </page>
@@ -175,6 +251,7 @@
                                         <field name="amount" sum="Total"/>
                                         <field name="state" widget="badge"/>
                                         <field name="paid_date"/>
+                                        <field name="transfer_reference" optional="show"/>
                                     </list>
                                 </field>
                             </page>
@@ -197,8 +274,73 @@
                                 </field>
                             </page>
                         </notebook>
+                        </details>
                     </sheet>
                     <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Issue #1017: a document the path asks for (the agreement, a report), in a dialog. -->
+        <record id="view_erasmus_project_document_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.project.document.form</field>
+            <field name="model">ems.erasmus.project.document</field>
+            <field name="arch" type="xml">
+                <form string="Project document">
+                    <sheet>
+                        <group>
+                            <field name="project_id" invisible="1"/>
+                            <field name="document_type" readonly="1" force_save="1"/>
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="attachment_ids" widget="ems_attachments" required="1"/>
+                            <field name="category"/>
+                            <field name="notes"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_project_balance_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.project.balance.wizard.form</field>
+            <field name="model">ems.erasmus.project.balance.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Record the balance">
+                    <p class="text-muted">What SEPIE answered to the final report. The balance is the difference with what it had already transferred.</p>
+                    <group>
+                        <field name="project_id" readonly="1" force_save="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="final_grant"/>
+                        <field name="received_amount"/>
+                        <field name="balance" class="fw-bold" decoration-danger="balance &lt; 0"/>
+                        <field name="date"/>
+                    </group>
+                    <div class="alert alert-warning" role="status" invisible="balance &gt;= 0">
+                        SEPIE had transferred more than the final grant: the centre gives the difference back.
+                    </div>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Record the balance" class="btn-primary"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_project_reason_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.project.reason.wizard.form</field>
+            <field name="model">ems.erasmus.project.reason.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Reason">
+                    <group>
+                        <field name="expense_id" readonly="1" force_save="1" invisible="not expense_id"/>
+                        <field name="project_id" readonly="1" force_save="1" invisible="not project_id"/>
+                        <field name="reason" placeholder="e.g. Typed by mistake"/>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
                 </form>
             </field>
         </record>

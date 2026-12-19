@@ -113,9 +113,10 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_project", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view .oe_title + .o_group:not(:has(.o_field_widget[name='keep_until']))",
+            trigger: ".o_form_view .o_ems_path_card:not(:has(.o_field_widget[name='keep_until']))",
             content: "No retention on top of the project",
         },
+        openRecord(),
         openTab("documents"),
         {
             trigger: ".o_notebook .tab-pane.active .fa-info-circle",

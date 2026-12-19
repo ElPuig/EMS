@@ -352,6 +352,8 @@
                                             invisible="step_action != 'action_open_my_file'"/>
                                     <button name="action_view_grants" type="object" string="Enter the grants" class="o_ems_path_primary"
                                             invisible="step_action != 'action_view_grants'"/>
+                                    <button name="action_review_invoices" type="object" string="Review the expenses" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_review_invoices'"/>
                                     <button name="action_add_expense" type="object" string="Add an expense" class="o_ems_path_primary"
                                             invisible="step_action != 'action_add_expense'"/>
                                     <button name="action_my_bank_account" type="object" string="My bank account" class="o_ems_path_primary"

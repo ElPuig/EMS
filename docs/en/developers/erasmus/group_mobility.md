@@ -339,7 +339,8 @@ Group mobilities are part of the Erasmus+ document records ([records.md](records
   the EU Survey validated.
 - Collective expenses are ordinary `ems.erasmus.invoice` records (*Services paid by the centre*) linked to the group
   mobility (`group_mobility_id`, `covers = 'group'`, issue #791), charged to its project and never split into provisions:
-  they lower each participant's pocket money (`invoice_share`).
+  they lower each participant's pocket money (`invoice_share`). The path's expenses step waits until the team has
+  reviewed them all (`action_review_invoices`, issue #1017).
 
 ## Coordinator overview
 

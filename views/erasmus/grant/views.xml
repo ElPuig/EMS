@@ -19,8 +19,9 @@
                     <field name="currency_id" column_invisible="1"/>
                     <field name="amount" sum="Total"/>
                     <field name="unassigned_amount" optional="show" decoration-danger="unassigned_amount != 0"/>
-                    <field name="state" widget="badge" decoration-warning="state == 'to_pay'"
-                           decoration-success="state == 'paid'"/>
+                    <field name="state" widget="badge" decoration-info="state == 'to_review'"
+                           decoration-warning="state == 'to_pay'" decoration-success="state == 'paid'"/>
+                    <field name="transfer_reference" optional="hide"/>
                 </list>
             </field>
         </record>
@@ -33,7 +34,8 @@
                     <field name="name"/>
                     <field name="supplier_id"/>
                     <field name="provision_ids" string="Participant" filter_domain="[('provision_ids.partner_id', 'ilike', self)]"/>
-                    <filter name="to_pay" string="To pay" domain="[('state', '=', 'to_pay')]"/>
+                    <filter name="to_review" string="To review" domain="[('state', '=', 'to_review')]"/>
+                    <filter name="to_pay" string="Payment requested" domain="[('state', '=', 'to_pay')]"/>
                     <filter name="paid" string="Paid" domain="[('state', '=', 'paid')]"/>
                     <group expand="0" string="Group By">
                         <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
@@ -50,6 +52,10 @@
                 <form string="Service paid by the centre">
                     <header>
                         <div name="ems_actions" string="Actions">
+                            <button name="action_review" type="object" string="Review and request the payment"
+                                    class="btn-primary" invisible="not can_review or not id"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    confirm="The amount and who it is for are right, and the Secretary is asked to pay it. Nothing is paid yet. Continue?"/>
                             <button name="action_register_transfer" type="object" string="Register transfer"
                                     class="btn-primary" invisible="state != 'to_pay' or not id"
                                     groups="ems.group_secretary,ems.group_academic_admin"/>
@@ -59,6 +65,10 @@
                         <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>
+                        <field name="can_review" invisible="1"/>
+                        <div class="alert alert-info" role="status" invisible="state != 'to_review' or not id">
+                            The Erasmus team checks it and requests its payment (Actions); the Secretary pays it afterwards.
+                        </div>
                         <div class="oe_title">
                             <label for="name"/>
                             <h1><field name="name" placeholder="e.g. F-2027/0123"/></h1>
@@ -77,7 +87,10 @@
                                 <field name="unassigned_amount" decoration-danger="unassigned_amount != 0"/>
                                 <field name="document" filename="document_filename"/>
                                 <field name="document_filename" invisible="1"/>
+                                <field name="reviewed_by_id" invisible="not reviewed_by_id"/>
+                                <field name="review_date" invisible="not review_date"/>
                                 <field name="paid_date" invisible="state != 'paid'"/>
+                                <field name="transfer_reference" invisible="not transfer_reference"/>
                                 <field name="receipt_ids" widget="ems_attachments" invisible="not receipt_ids"/>
                             </group>
                         </group>
@@ -97,6 +110,7 @@
                         <field name="provision_ids" invisible="covers != 'participants'">
                             <list editable="bottom" create="false" delete="false">
                                 <field name="partner_id"/>
+                                <field name="project_id"/>
                                 <field name="currency_id" column_invisible="1"/>
                                 <field name="amount" sum="Total"/>
                             </list>
@@ -121,6 +135,7 @@
                             <field name="total"/>
                         </group>
                         <group>
+                            <field name="reference" placeholder="e.g. TR-2027-0123"/>
                             <field name="receipt" filename="receipt_filename"/>
                             <field name="receipt_filename" invisible="1"/>
                         </group>
@@ -239,6 +254,7 @@
                     <field name="state" widget="badge" decoration-warning="state == 'to_pay'"
                            decoration-success="state == 'paid'"/>
                     <field name="paid_date" optional="show"/>
+                    <field name="transfer_reference" optional="hide"/>
                     <field name="receipt_ids" string="Receipt" widget="ems_attachments" optional="show"/>
                 </list>
             </field>
@@ -302,6 +318,7 @@
                                 <field name="request_date"/>
                                 <field name="paid_date"/>
                                 <field name="paid_by_id"/>
+                                <field name="transfer_reference"/>
                                 <field name="receipt_ids" widget="ems_attachments"/>
                             </group>
                         </group>

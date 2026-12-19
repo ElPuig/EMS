@@ -1646,8 +1646,8 @@ keeps the validated activity and the email says so.
   the email: they only have the portal, where a to-do would never show.
 - `preparation_complete` / `return_complete`: every required line of the stage valid and every
   step done. **Close** (`action_close`, audit D-5) needs both, the mobility assigned to a project,
-  the EU Survey validated and nothing left to pay (`_ems_left_to_pay()`: no payment nor invoice of
-  the mobility `to_pay`, and no part of `grant_net` not requested yet, the final payment included).
+  the EU Survey validated and nothing left to pay (`_ems_left_to_pay()`: every payment and invoice of
+  the mobility `paid`, and no part of `grant_net` not requested yet, the final payment included).
   Closing frees a graduate's portal, so it waits for the last payment. A group mobility's closing is
   unchanged.
 - **EU Survey** (audit D-8, mixin `ems.erasmus.eu.survey`, shared with the group mobilities):
@@ -1717,7 +1717,7 @@ erDiagram
 | Model | Purpose |
 |---|---|
 | `ems.erasmus.provision` | Part of a grant the centre pays directly: concept (travel, accommodation, course fees, other), description, amount, the invoice it comes from (optional). Added by hand on the mobility's *Grant* tab, or created by an invoice. |
-| `ems.erasmus.invoice` | A supplier's invoice the centre paid for some participants: number, supplier, date, concept, project, amount, file, `mobility_ids`. Creating it, or changing its amount or participants, splits it again into equal shares (`_ems_split()`: rounded down to the cent, the remainder on the first share); a share can then be edited by hand, and `unassigned_amount` shows what is left. Changing only the concept or description updates the shares in place. |
+| `ems.erasmus.invoice` | A supplier's invoice the centre paid for some participants: number, supplier, date, concept, project, amount, file, `mobility_ids`. Creating it, or changing its amount or participants, splits it again into equal shares (`_ems_split()`: rounded down to the cent, the remainder on the first share); a share can then be edited by hand, and `unassigned_amount` shows what is left. Changing only the concept or description updates the shares in place. `state`: to review → payment requested (`action_review`, the Erasmus team) → paid (the Secretary); see [economy.md](economy.md). |
 | `ems.erasmus.payment` | An amount the Secretary transfers: `kind` prefinancing, final or single; amount; `state` to pay / paid, who and when, `receipt_ids` (the transfer receipts); the participant's IBAN and holder (`bank_account`, `bank_holder`: their first `res.partner.bank`, read with sudo). |
 | `ems.erasmus.transfer.wizard` | *Register transfer*: the Secretary picks the grant payments or the invoices one bank transfer pays (several at once, e.g. a batch of grants or a travel agency's invoice), its date and its receipt; one `ir.attachment` is created and linked to every one of them, which become paid. |
 | `ems.erasmus.project.document` | A file of a project that no other EMS record holds (the grant agreement, budget follow-up, exceptional costs, dissemination, the final report...), in one of the project's five categories (`category`), optionally about some participants, whose records then show it (see [records.md](records.md)). |

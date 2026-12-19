@@ -4,7 +4,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .mobility import host_place_vals
-from .staff_backend import staff_wizard
+from .workflow import staff_wizard
 
 
 class EmsErasmusMobility(models.Model):

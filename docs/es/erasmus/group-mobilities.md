@@ -55,7 +55,7 @@ Cada paso tiene una persona: solo ella ve el botón y recibe la tarea, y los dem
 | <a id="step-preparation_review"></a><a id="step-preparation_team"></a><a id="step-preparation_hand_in"></a><a id="step-preparation_signatures"></a>**Documentos de antes de salir** | El equipo, los participantes y quien firma | **Revisa los documentos** uno tras otro, sube los del equipo y espera los demás. |
 | <a id="step-commitment"></a>**Cartas de compromiso** | El alumnado y las familias | El paso dice de quién faltan. |
 | <a id="step-grants"></a>**Registrar las becas** | El equipo | **Poner las becas**: una lista con todos los participantes. |
-| <a id="step-expenses"></a>**Poner los gastos del grupo** | El equipo | Solo si paga el centro. Si la parte de alguien supera su beca, el paso dice su nombre. |
+| <a id="step-expenses"></a>**Poner los gastos del grupo** | El equipo | Solo si paga el centro. Si la parte de alguien supera su beca, el paso dice su nombre. Las facturas que haya por revisar se revisan ahí una por una: revisar una solicita su pago a la Secretaría. |
 | <a id="step-accounts"></a>**Cuentas bancarias** | Los participantes | Quién falta por indicar la cuenta. |
 | <a id="step-pocket_money"></a><a id="step-transfer"></a>**Solicitar el dinero de bolsillo** y **La secretaría paga** | El equipo y la Secretaría | Un solo pago para todo el grupo. |
 | <a id="step-leave"></a><a id="step-back"></a>**El grupo sale** y **Vuelta del grupo** | El docente responsable | Lo dice cuando llega el día. Durante la estancia, los docentes escriben el seguimiento. |

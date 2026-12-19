@@ -1116,9 +1116,9 @@ class EmsErasmusMobility(models.Model):
         self.partner_id._ems_erasmus_release_graduate()
 
     def _ems_left_to_pay(self):
-        """Also an invoice of this mobility still to pay."""
+        """Also an invoice of this mobility not paid yet."""
         return super()._ems_left_to_pay() or bool(self.env['ems.erasmus.invoice'].sudo().search_count(
-            [('mobility_ids', 'in', self.ids), ('state', '=', 'to_pay')], limit=1))
+            [('mobility_ids', 'in', self.ids), ('state', '!=', 'paid')], limit=1))
 
     def action_cancel(self):
         """The team cancels the mobility (e.g. travel documents not handed in on time, art. 17)."""

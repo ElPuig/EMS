@@ -175,6 +175,9 @@ sequenceDiagram
 | Audit export (with confidential documents, a reason required) | no | yes | no | yes | no |
 | See the exports log | all | all | own | all | no |
 
+A project's economy in Excel is logged too (`scope = economy`, `_ems_log_economy()`, also posted on the
+project), although it has no ZIP: see [economy.md](economy.md).
+
 Each export is a log line (`ems.erasmus.export`: requester, date, scope, audit flag, reason, files,
 documents missing, SHA-256 of the ZIP), created only as oneself (create and read rights, no write or
 unlink). The ZIP is downloaded once, by its requester; a record export is also posted in the

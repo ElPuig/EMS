@@ -297,14 +297,15 @@ class EmsErasmusStepsMixin(models.AbstractModel):
 
 class EmsErasmusStepSource(models.AbstractModel):
     """Issue #1002 - a record whose changes may move a path to another step (the mobility itself, its
-    documents, signatures, payments, checklist...): each change syncs the path's tasks at once, so
-    "Pendent" never shows the step before. The hourly cron only handles what the dates change."""
+    documents, signatures, payments, checklist, a project's expenses...): each change syncs the path's
+    tasks at once, so "Pendent" never shows the step before. The hourly cron only handles what the dates
+    change."""
     _name = 'ems.erasmus.step.source'
     _description = 'Erasmus+ record on a path'
 
     def _ems_step_owners(self):
         """The recordsets whose path these records are on."""
-        return [self[name] for name in ('mobility_id', 'group_mobility_id') if name in self._fields]
+        return [self[name] for name in ('mobility_id', 'group_mobility_id', 'project_id') if name in self._fields]
 
     def _ems_sync_owners(self):
         for owners in self.sudo()._ems_step_owners():

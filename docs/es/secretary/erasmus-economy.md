@@ -17,7 +17,7 @@ Cuando te llega la factura del vuelo, el alojamiento o el curso de alguien, reg�
 1. Ve a **Erasmus+ > Gestión económica > Servicios pagados por el centro** y haz clic en **Nuevo**.
 2. Rellena el **número de factura**, el **proveedor**, el **concepto**, el **importe** y el **proyecto**, y adjunta la factura.
 3. Responde **Para quién es**: *Participantes* (elígelos; el importe se reparte a partes iguales entre ellos) o *Una movilidad de grupo* (elígela; el importe se reparte entre sus participantes a través del dinero de bolsillo). Mientras no hay nadie elegido, un aviso sugiere registrarla como gasto del proyecto: hazlo solo si no es de nadie.
-4. Guárdala y págala como cualquier pago de beca (consulta más abajo). No puedes borrarla: si es un error, díselo a la coordinación Erasmus. Su historial, en la parte de abajo de la ficha, muestra cada cambio, como una transferencia deshecha con el motivo.
+4. Guárdala. Queda *Por revisar*: el equipo Erasmus comprueba el importe y para quién es, y solicita su pago. Cuando lo hace, pasa a *Pago solicitado*, recibes la tarea y puedes pagarla como cualquier pago de beca (consulta más abajo). Si después cambias el importe, el proveedor, el proyecto o para quién es, el equipo la tiene que volver a revisar. No puedes borrarla: si es un error, díselo a la coordinación Erasmus. Su historial, en la parte de abajo de la ficha, muestra cada cambio, como una transferencia deshecha con el motivo.
 
 ## Registrar un gasto del proyecto
 
@@ -26,11 +26,16 @@ Cuando te llega la factura del vuelo, el alojamiento o el curso de alguien, reg�
 3. Adjunta la **factura o el justificante**, y el **proveedor** si lo hay. Un gasto sin justificante sale como aviso en el proyecto. Vincular el gasto a una movilidad lo hace la coordinación Erasmus.
 4. Guarda. EMS le da una referencia (DESP-año-número) y te añade una tarea pendiente para pagarlo.
 
-Mientras no está pagado, puedes cambiarlo. Una vez pagado, solo la coordinación Erasmus puede corregirlo, y el motivo queda en su historial. Si la corrige al alza, la diferencia aparece como un gasto nuevo para que lo pagues.
+Mientras no está pagado, puedes cambiarlo. Una vez pagado, solo la coordinación Erasmus puede corregirlo, y el motivo queda en su historial. Si la corrige al alza, la diferencia aparece como un gasto nuevo para que lo pagues. Si la corrige a la baja, el pago queda como lo registraste: la coordinación anota si el dinero vuelve o si se acepta como coste. Un gasto ya regularizado no admite deshacer su transferencia.
 
 ## Pagarlo
 
-Págalo como una beca o una factura: selecciona uno o más gastos de la lista y haz clic en **Registrar la transferencia** (o abre uno y usa **Acciones > Registrar la transferencia**). Introduce la fecha de la transferencia y adjunta el justificante del banco. Si lo registraste por error, **Acciones > Deshacer la transferencia** y escribe el motivo.
+Págalo como una beca o una factura: selecciona uno o más gastos de la lista y haz clic en **Registrar la transferencia** (o abre uno y usa **Acciones > Registrar la transferencia**). Introduce la fecha de la transferencia y la **referencia** del banco, que es obligatoria, y adjunta el justificante. La referencia queda en el pago y en el Excel del proyecto. Si lo registraste por error, **Acciones > Deshacer la transferencia** y escribe el motivo.
+
+![Registrar una transferencia con su referencia](../../assets/erasmus/transferencia-referencia.png)
+
+*La captura está en catalán, el idioma de trabajo del centro.*
+
 
 Un gasto cuenta en el presupuesto del proyecto desde que se registra: pagarlo no lo vuelve a descontar, solo lo marca como pagado.
 
@@ -40,7 +45,7 @@ Cada participante de una movilidad de grupo Erasmus+ (alumnos y docentes acompa�
 
 1. Ve a **Erasmus+ > Gestión económica > Pagos de becas**. Para ver a qué grupo pertenece cada pago, añade la columna **Movilidad de grupo** desde el selector de columnas, o agrupa la lista por ella.
 2. Selecciona los pagos del grupo y haz clic en **Registrar la transferencia**, o abre uno y usa **Acciones > Registrar la transferencia de todo el grupo**.
-3. Introduce la fecha de la transferencia y adjunta el justificante del banco. La tarea se da por hecha cuando no queda nada del grupo por pagar; si solo pagas una parte, sigue con el número y el importe que faltan.
+3. Introduce la fecha de la transferencia y la referencia del banco, y adjunta el justificante. La tarea se da por hecha cuando no queda nada del grupo por pagar; si solo pagas una parte, sigue con el número y el importe que faltan.
 
 Cada pago muestra el **IBAN** y el **titular** que ha indicado el participante (un alumno que no ha indicado ninguno usa la cuenta de su matrícula). Si registraste una transferencia por error, **Deshacer la transferencia** funciona como en cualquier otro pago y la tarea del grupo vuelve.
 
@@ -58,7 +63,7 @@ Si un participante se retira después de haber cobrado, o el grupo se cancela, t
 
 ## Consultar el presupuesto de un proyecto
 
-**Erasmus+ > Proyectos** muestra la subvención de cada proyecto, lo comprometido, lo pagado y lo disponible. Abre un proyecto para ver su pestaña **Economía**, y usa **Acciones > Descargar la economía (Excel)** para descargar su informe económico (resumen, becas y pagos, gastos, apoyo organizativo y transferencias del SEPIE). Los avisos y el Excel muestran el nombre y la beca de cada participante, porque los pagas.
+**Erasmus+ > Proyectos** muestra la subvención de cada proyecto, lo comprometido, lo pagado y lo disponible. Abre un proyecto para ver en qué paso está y sus cifras: concedido, comprometido, disponible, previsto, pagado y pendiente. Cuando el paso es **La secretaría paga**, lista lo que tienes que transferir. Lo demás está en el **Expediente**, plegado debajo, con la pestaña **Economía**. Usa **Acciones > Descargar la economía (Excel)** para descargar su informe económico (resumen, becas y pagos, gastos, apoyo organizativo y transferencias del SEPIE). Los avisos y el Excel muestran el nombre y la beca de cada participante, porque los pagas. Cada descarga queda registrada. Un proyecto cerrado es solo de lectura: no se puede pagar ni deshacer nada en él.
 
 ---
 

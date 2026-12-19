@@ -140,6 +140,7 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_projects", {
             content: "Open it",
             run: "click",
         },
+        openRecord(),
         openTab("mobilities"),
         {
             trigger: `.o_field_widget[name='mobility_ids'] .o_data_row:contains('${STUDENT}')`,

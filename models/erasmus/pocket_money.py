@@ -50,7 +50,7 @@ class EmsErasmusGroupParticipant(models.Model):
     def _compute_pocket(self):
         shares = defaultdict(float)
         for group in self.sudo().group_mobility_id:
-            active = group.participant_ids.filtered(lambda participant: participant.state == 'active')
+            active = group.participant_ids.filtered(lambda participant: participant.state == 'active').sorted('id')
             for invoice in group.invoice_ids:
                 for participant, share in zip(active, split_amount(invoice.amount, len(active), invoice.currency_id)):
                     shares[participant.id] += share
@@ -273,7 +273,7 @@ class EmsErasmusGroupMobility(models.Model):
         for mobility in self.sudo():
             participants = mobility.participant_ids.filtered(lambda participant: participant.state == 'active')
             if any(participant._ems_left_to_pay() for participant in participants) or \
-                    mobility.invoice_ids.filtered(lambda invoice: invoice.state == 'to_pay'):
+                    mobility.invoice_ids.filtered(lambda invoice: invoice.state != 'paid'):
                 raise UserError(_("Request and pay every participant's pocket money and every collective invoice of "
                                   "%s first.", mobility.name))
         return super().action_close()

@@ -20,6 +20,10 @@ AGREEMENT_NUMBER = re.compile(r'^(\d{4})-.*-(VET|HED)-')
 # Issue #788 (10.8): the kind the agreement number names, e.g. KA121-VET in "2026-1-ES01-KA121-VET-000123456".
 AGREEMENT_KIND = re.compile(r'-(KA121-VET|KA131-HED)-')
 
+# Issue #1017: the documents the project's path asks for.
+DOCUMENT_TYPES = [('agreement', "Grant agreement"), ('interim_report', "Interim report"),
+                  ('final_report', "Final report")]
+
 
 class EmsErasmusProject(models.Model):
     """Issue #687 - an Erasmus+ project the centre runs (its grant agreement), to which the Erasmus
@@ -159,6 +163,9 @@ class EmsErasmusProjectDocument(models.Model):
     project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', required=True,
                                  ondelete='restrict', index=True)
     category = fields.Selection(string="Category", selection=PROJECT_CATEGORIES, required=True, default='01_Projecte')
+    document_type = fields.Selection(string="Type", selection=DOCUMENT_TYPES,
+                                     help="The agreement and the reports the project's path asks for; empty for any "
+                                          "other document.")
     name = fields.Char(string="Name", required=True)
     date = fields.Date(string="Date", default=lambda self: self.env['ems.datetime_utils'].get_local_today())
     attachment_ids = fields.Many2many(string="Files", comodel_name='ir.attachment',

@@ -31,7 +31,17 @@ class ErasmusEconomyMixin:
     def _pay(self, records, user):
         action = records.with_user(user).action_register_transfer()
         self.env['ems.erasmus.transfer.wizard'].with_user(user).with_context(action['context']).create({
-            'receipt': base64.b64encode(PDF), 'receipt_filename': 'receipt.pdf'}).action_confirm()
+            'receipt': base64.b64encode(PDF), 'receipt_filename': 'receipt.pdf',
+            'reference': 'TR-TEST-1'}).action_confirm()
+
+    def _wizard(self, action, user, **vals):
+        """The dialog `action` opens, filled in and confirmed by `user`."""
+        wizard = self.env[action['res_model']].with_user(user).with_context(action['context']).create(vals)
+        wizard.action_confirm()
+        return wizard
+
+    def _cancel_expense(self, expense, reason='Typed by mistake'):
+        self._wizard(expense.with_user(self.erasmus_user).action_cancel(), self.erasmus_user, reason=reason)
 
 
 @tagged('post_install', '-at_install')
@@ -264,14 +274,14 @@ class TestErasmusEconomy(ErasmusEconomyMixin, ErasmusGrantCase):
         self._undo(expense, self.secretary_user, reason='Wrong expense')
         self.assertEqual((expense.state, self.project.paid_amount, self.project.available_amount), ('to_pay', 0, 9700))
         self.assertIn('Wrong expense', expense.message_ids[0].body)
-        expense.with_user(self.erasmus_user).action_cancel()
+        self._cancel_expense(expense)
         expense.with_user(self.erasmus_user).action_restore()
         self.assertEqual((expense.state, self.project.available_amount), ('to_pay', 9700))
         self.assertTrue(expense.activity_ids, "Restored, it is a task for the Secretary again.")
 
     def test_a_cancelled_expense_counts_nothing(self):
         expense = self._expense(self.project, 300)
-        expense.with_user(self.erasmus_user).action_cancel()
+        self._cancel_expense(expense)
         self.assertEqual(self.project.available_amount, 10000)
         with self.assertRaises(UserError):
             expense.with_user(self.secretary_user).action_register_transfer()
@@ -420,6 +430,7 @@ class TestErasmusGroupEconomy(ErasmusEconomyMixin, ErasmusGroupMobilityCase):
         invoice = self.env['ems.erasmus.invoice'].create({
             'name': 'F-GROUP-1', 'amount': 4000, 'project_id': self.project.id,
             'group_mobility_id': self.mobility.id})
+        invoice.action_review()
         self.assertEqual(self.project.committed_amount, total, "A collective invoice is part of the grants.")
         self._pay(invoice, self.secretary_user)
         self.assertEqual((self.mobility.econ_paid, self.mobility.econ_state), (4000, 'partial'))

@@ -21,7 +21,7 @@ Aquesta secció conté els manuals per a l'**equip Erasmus+**: la coordinació E
 | [Preparar les mobilitats](mobility-preparation.md) | El camí de cada mobilitat pas a pas, els projectes del centre, destinacions triades per torns, destinacions pròpies, entitats d'acollida, documents amb qui els signa i els terminis, la carta de compromís signada a l'EMS, la signatura electrònica dels convenis, la llista de passos, les devolucions i el tancament de cada mobilitat |
 | [Mobilitats de grup](group-mobilities.md) | Crear una mobilitat de grup i el seu camí pas a pas, la inscripció de l'alumnat des del portal, la classificació, l'aprovació de la selecció, les renúncies, els expedients i el tancament |
 | [Qualitat Erasmus+](quality.md) | Els indicadors d'interès i de satisfacció, l'enquesta de satisfacció dels participants, les puntuacions baixes i les seves accions de millora |
-| [Gestió econòmica dels projectes](economy.md) | Els projectes i les seves xifres, la subvenció de cada projecte, les transferències del SEPIE, els compromisos i els pagaments, els serveis pagats pel centre, les despeses del projecte, el suport organitzatiu i l'exportació a Excel |
+| [Gestió econòmica dels projectes](economy.md) | El camí de cada projecte fins al tancament, les seves xifres, la subvenció de cada projecte, les transferències del SEPIE, els compromisos i els pagaments, els serveis pagats pel centre, les despeses del projecte, el suport organitzatiu i l'exportació a Excel |
 
 ---
 

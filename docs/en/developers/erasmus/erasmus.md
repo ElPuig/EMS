@@ -1363,7 +1363,7 @@ works it out again (`write()`). EMS knows nothing from before it: there the decl
 correction decide.
 
 **Calls with the old bands.** A staff call published before issue #1003 has `mobility_bands` (readonly, set
-by `migrations/18.0.0.57.3/post-migrate.py`, never copied): its criterion 2 still comes from
+by `migrations/18.0.0.58.0/post-migrate.py`, never copied): its criterion 2 still comes from
 `last_staff_mobility` else `declared_last_staff_mobility` (never / older 1, two courses ago 0.5, recent 0),
 as its rules say, and its form shows that pair instead. `_ems_staff_mobility()` is the one place that
 chooses.

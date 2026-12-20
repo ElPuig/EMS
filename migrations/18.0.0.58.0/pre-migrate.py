@@ -1,9 +1,17 @@
 # -*- coding: utf-8 -*-
+
+
+def migrate(cr, version):
+    _drop_old_translations_1017(cr)
+    _reload_erasmus_email_translations(cr)
+    _drop_old_translations_1003(cr)
+
+
 # Issue #1017: texts of existing fields that say something else now. An upgrade fills in a missing
 # translation but never replaces one, so the old ones go before the new ones load.
 
 
-def _drop_old_translations(cr):
+def _drop_old_translations_1017(cr):
     """An invoice's "To pay" is "Payment requested"; the grant's and the pending amount's help changed."""
     cr.execute("""
         UPDATE ir_model_fields_selection option SET name = option.name - ARRAY['ca_ES', 'es_ES']
@@ -38,6 +46,20 @@ def _reload_erasmus_email_translations(cr):
         """, (TEMPLATES,))
 
 
-def migrate(cr, version):
-    _drop_old_translations(cr)
-    _reload_erasmus_email_translations(cr)
+# Issue #1003: texts of existing fields that say something else now. An upgrade fills in a missing
+# translation but never replaces one, so the old ones go before the new ones load.
+
+
+def _drop_old_translations_1003(cr):
+    """Criterion 2 of a staff call is the first mobility, and a merit's old "Justification" its notes."""
+    cr.execute("""
+        UPDATE ir_model_fields SET field_description = field_description - ARRAY['ca_ES', 'es_ES']
+         WHERE (model IN ('ems.erasmus.application', 'ems.erasmus.resolution.line') AND name = 'score_last_mobility')
+            OR (model = 'ems.erasmus.application.merit' AND name = 'description')
+    """)
+    cr.execute("""
+        UPDATE ir_model_fields SET help = help - ARRAY['ca_ES', 'es_ES']
+         WHERE (model = 'ems.erasmus.application'
+                AND name IN ('first_mobility', 'first_mobility_ems', 'merits_checked', 'declared_never_staff_mobility'))
+            OR (model = 'ems.erasmus.application.merit' AND name = 'description')
+    """)

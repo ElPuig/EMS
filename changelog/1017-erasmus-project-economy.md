@@ -42,7 +42,7 @@
 ## Erasmus+ closed projects guarded on the server (issue #1017):
 
 - One mixin refuses to add, change or delete any record of a closed project, also from EMS's own actions.
-- A migration (`18.0.0.57.2/pre-migrate.py`) drops the old translations of three texts that changed.
+- A migration (`18.0.0.58.0/pre-migrate.py`) drops the old translations of three texts that changed.
 
 # Related with
 

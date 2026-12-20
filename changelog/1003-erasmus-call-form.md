@@ -26,7 +26,7 @@
 
 ## Erasmus+ call form migration (issue #1003):
 
-- `18.0.0.57.3` marks the staff calls already published so that they keep their bands, turns each merit's justification into its title, and drops the old translations of the texts that changed.
+- `18.0.0.58.0` marks the staff calls already published so that they keep their bands, turns each merit's justification into its title, and drops the old translations of the texts that changed.
 
 # Related with
 

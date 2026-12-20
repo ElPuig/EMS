@@ -124,7 +124,7 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 4. Deixa marcat **Envia les convocatòries d'entrevista** perquè cada alumne rebi la data i el lloc per correu.
 5. Repeteix-ho amb el bloc següent.
 
-Cada persona avaluadora rep una tasca per entrevista i la llista completa al seu resum diari. La puntuació de l'entrevista és la mitjana de les dues. Si cal canviar una entrevista concreta, fes-ho a la pestanya **Entrevista** de la sol·licitud: les tasques de les persones avaluadores agafen soles la nova data, l'hora i el lloc.
+Cada persona avaluadora rep una tasca per entrevista i la llista completa al seu resum diari. La puntuació de l'entrevista és la mitjana de les dues. Si cal canviar una entrevista concreta, fes-ho a la pestanya **Entrevista** de la sol·licitud: les tasques de les persones avaluadores agafen només la nova data, l'hora i el lloc.
 
 > **Important:** només es poden programar sol·licituds **admeses**, i cal enviar la convocatòria com a mínim 24 hores abans. Si un alumne no es presenta, escriu-ne el motiu i **exclou** la sol·licitud.
 

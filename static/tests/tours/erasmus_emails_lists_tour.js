@@ -117,6 +117,11 @@ registry.category("web_tour.tours").add("ems_erasmus_transfer_only_to_pay", {
             content: "and it is the total",
         },
         {
+            trigger: ".modal .o_field_widget[name='reference'] input",
+            content: "The bank's reference",
+            run: "edit TR-TOUR-1",
+        },
+        {
             trigger: ".modal-footer button[name='action_confirm']",
             content: "Mark it as paid",
             run: "click",

@@ -279,8 +279,8 @@ class TestErasmusTransferTotal(ErasmusGrantCase):
 
     def _open(self, records):
         action = records.with_user(self.secretary_user).action_register_transfer()
-        return self.env['ems.erasmus.transfer.wizard'].with_user(self.secretary_user).with_context(
-            action['context']).create({'receipt': base64.b64encode(PDF), 'receipt_filename': 'receipt.pdf'})
+        return self.env['ems.erasmus.transfer.wizard'].with_user(self.secretary_user).with_context(action['context']).create(
+            {'receipt': base64.b64encode(PDF), 'receipt_filename': 'receipt.pdf', 'reference': 'TR-TEST-1'})
 
     def _check(self, paid, to_pay):
         """`paid`, already paid, selected with `to_pay`: only the second is listed, added and registered."""

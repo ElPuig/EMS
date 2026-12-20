@@ -41,8 +41,8 @@ registry.category("web_tour.tours").add("ems_guard_arrangement_memory", {
             content: "Issue #1033: a guard teacher assigned to the group is a card of the new timetable",
         },
         {
-            trigger: ".o_guard_memory_group .o_guard_memory_mark_leave:contains('11:00')",
-            content: "and leaving earlier is a mark below the timetable",
+            trigger: ".o_guard_memory_group .o_guard_memory_after.o_guard_memory_skipped:contains('Leaves at 11:00')",
+            content: "and leaving earlier takes the place of the lessons the group does not have",
         },
     ],
 });

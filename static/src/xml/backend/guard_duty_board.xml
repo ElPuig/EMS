@@ -466,11 +466,6 @@
                             <span t-esc="labels.original"/>
                             <span t-esc="labels.current"/>
                         </div>
-                        <!-- Issue #1033: the permissions the families were told: coming in later above the
-                             new timetable, leaving earlier below it. -->
-                        <div t-if="group.entry" class="o_guard_memory_mark o_guard_memory_mark_entry">
-                            <i class="fa fa-sign-in me-1"/><t t-esc="group.entry"/>
-                        </div>
                         <div class="o_guard_memory_diagram" t-att-style="'height:' + height(group) + 'px'">
                             <t t-foreach="group.rows" t-as="row" t-key="row_index">
                                 <div t-att-class="'o_guard_memory_card o_guard_memory_before' + (row.before.state ? ' o_guard_memory_' + row.before.state : '')"
@@ -479,7 +474,10 @@
                                     <strong t-esc="row.before.title"/>
                                     <span t-esc="row.before.who"/>
                                 </div>
-                                <div t-att-class="'o_guard_memory_card o_guard_memory_after' + (row.after.state ? ' o_guard_memory_' + row.after.state : '')"
+                                <!-- Issue #1033: a lesson the group does not have because it comes in later or leaves
+                                     earlier is not drawn; the permission told to the families takes the place of the
+                                     first of them, with an arrow to where the day starts (or ends). -->
+                                <div t-if="row.after.state !== 'skipped' or row.after.title" t-att-class="'o_guard_memory_card o_guard_memory_after' + (row.after.state ? ' o_guard_memory_' + row.after.state : '')"
                                      t-att-style="cardStyle(row.after, 1, row_index)"
                                      t-att-title="row.after.title + ' - ' + row.after.who">
                                     <strong t-esc="row.after.title"/>
@@ -492,9 +490,6 @@
                                     <polygon t-att-points="arrowHead(arrow)" t-att-fill="arrow.colour"/>
                                 </t>
                             </svg>
-                        </div>
-                        <div t-if="group.leave" class="o_guard_memory_mark o_guard_memory_mark_leave">
-                            <i class="fa fa-sign-out me-1"/><t t-esc="group.leave"/>
                         </div>
                     </div>
                 </t>

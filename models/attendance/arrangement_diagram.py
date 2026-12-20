@@ -206,6 +206,11 @@ class EmsArrangementDiagram(models.AbstractModel):
                 colours.setdefault(teacher.id, PALETTE[len(colours) % len(PALETTE)])
         return colours
 
+    def _slot_hours(self, slot):
+        """`08:00-09:00`: when a lesson starts and ends, the title of its card."""
+        course = self.env['ems.course']
+        return f"{course._format_report_time(slot[0])}-{course._format_report_time(slot[1])}"
+
     def _cell_labels(self, cell, hour, subjects, absent=False):
         """`(title, who)` of one hour of the diagram, the same words in the picture of the email
         and on the guard duty board."""
@@ -231,7 +236,6 @@ class EmsArrangementDiagram(models.AbstractModel):
         covers, permissions, days = self._build_day(day, shift, area_ids)
         if not days:
             return False
-        course = self.env['ems.course']
         colours = self._colours(days)
         arrangements = covers.filtered(lambda cover: cover.cover_type == 'arrangement')
         moves = arrangements.filtered(lambda cover: cover.arrangement_type in ('swap', 'move'))
@@ -240,7 +244,7 @@ class EmsArrangementDiagram(models.AbstractModel):
             arrival = {end: colours[teacher.id] for _start, end, teacher in arrows}
             cells = []
             for row, data in enumerate(rows):
-                hour = course._format_report_time(data['slot'][0])
+                hour = self._slot_hours(data['slot'])
                 before, after = data['before'], data['after']
                 subjects = after['subjects'] or before['subjects']
                 cells.append({
@@ -324,11 +328,10 @@ class EmsArrangementDiagram(models.AbstractModel):
 
     def _layout(self, fonts, rows):
         """Per row, the wrapped `(title lines, who lines)` of both cards and the height they need."""
-        course = self.env['ems.course']
         room = (CARD_WIDTH - 24) * SCALE
         layout = []
         for data in rows:
-            hour = course._format_report_time(data['slot'][0])
+            hour = self._slot_hours(data['slot'])
             before, after = data['before'], data['after']
             sides = []
             for cell, subjects, absent in ((before, before['subjects'], before.get('absent')),

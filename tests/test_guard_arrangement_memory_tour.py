@@ -155,7 +155,7 @@ class TestGuardArrangementMemoryTour(HttpCase):
         self._notice(self.group, [['early_leave', 10.0]])
         memory, group, states = day()
         self.assertEqual(states, ['skipped', 'guard', 'skipped'])
-        self.assertEqual([row['after']['title'] for row in group['rows']], ['↓ Starts at 09:00', '09:00 · Tour Memory Subject', '↑ Leaves at 10:00'])
+        self.assertEqual([row['after']['title'] for row in group['rows']], ['↓ Starts at 09:00', '09:00-10:00 · Tour Memory Subject', '↑ Leaves at 10:00'])
         self.assertEqual([row['before']['state'] for row in group['rows']], ['absent', 'absent', 'absent'])
         self.assertEqual((memory['summary']['permissions'], memory['summary']['guards']), (2, 1))
 

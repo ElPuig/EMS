@@ -1,0 +1,98 @@
+from odoo.tests.common import tagged
+
+from .common import create_role_user
+from .test_erasmus_scoring import ErasmusScoringCase
+
+# Issue #1001: the Erasmus+ bar, by role (English names, the source language).
+TEAM_BAR = ['Pending', 'Calls', 'Mobilities', 'Projects', 'Quality', 'Configuration']
+REMOVED = ('menu_erasmus_calls', 'menu_erasmus_applications', 'menu_erasmus_ranking', 'menu_erasmus_resolutions',
+           'menu_erasmus_claims', 'menu_erasmus_offers', 'menu_erasmus_mobilities_to_validate')
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusMenu(ErasmusScoringCase):
+    """Issue #1001 - a shorter menu: from 26 entries to about 13. Classificació, Resolucions,
+    Reclamacions and Ofertes are opened from the call; Gestió econòmica is in each project, and
+    only Secretaria keeps the lists of every project's payments ("Payments")."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.director_user = create_role_user(cls, 'director', 'test_menu_director')
+        cls.admin_user = create_role_user(cls, 'academic_admin', 'test_menu_admin')
+
+    def _visible(self, user):
+        return set(self.env['ir.ui.menu'].with_user(user)._visible_menu_ids())
+
+    def _bar(self, user, parent='ems.menu_erasmus'):
+        """The names of `parent`'s entries `user` sees, in the order the bar shows them."""
+        visible = self._visible(user)
+        menus = self.env.ref(parent).with_context(**{'ir.ui.menu.full_list': True}).child_id
+        menus = menus.filtered(lambda menu: menu.id in visible).sorted(lambda menu: (menu.sequence, menu.id))
+        return menus.with_context(lang='en_US').mapped('name')
+
+    def _leaves(self, user):
+        """Every entry `user` can open under Erasmus+ (an entry with an action)."""
+        visible = self._visible(user)
+        menus = self.env['ir.ui.menu'].with_context(**{'ir.ui.menu.full_list': True}).search(
+            [('id', 'child_of', self.env.ref('ems.menu_erasmus').id), ('action', '!=', False)])
+        return menus.filtered(lambda menu: menu.id in visible)
+
+    def test_the_team_bar(self):
+        self.assertEqual(self._bar(self.erasmus_user), TEAM_BAR)
+        self.assertEqual(self._bar(self.erasmus_user, 'ems.menu_erasmus_section_mobilities'),
+                         ['Individual mobilities', 'Group mobilities'])
+        self.assertEqual(self._bar(self.erasmus_user, 'ems.menu_erasmus_section_quality'),
+                         ['Indicators', 'Satisfaction surveys', 'Low scores', 'Diffusion actions'])
+        self.assertEqual(self._bar(self.erasmus_user, 'ems.menu_erasmus_section_config'),
+                         ['Host entities', 'Organisational support rates', 'Earlier course indicators'])
+        self.assertLessEqual(len(self._leaves(self.erasmus_user)), 13)
+
+    def test_pending_opens_the_pending_screen(self):
+        pending = self.env.ref('ems.menu_erasmus_pending')
+        self.assertEqual(pending.parent_id, self.env.ref('ems.menu_erasmus'))
+        self.assertEqual(pending.action, self.env.ref('ems.action_erasmus_pending'))
+        self.assertEqual(pending.action.tag, 'ems.erasmus_pending')
+        for user in (self.erasmus_user, self.hos_user, self.director_user, self.secretary_user, self.teacher_user,
+                     self.admin_user):
+            self.assertEqual(self._bar(user)[0], 'Pending', user.login)
+
+    def test_calls_open_the_list_of_calls(self):
+        """Its applications, ranking, resolutions, claims and offers are the call's buttons."""
+        calls = self.env.ref('ems.menu_erasmus_section_calls')
+        self.assertEqual(calls.action, self.env.ref('ems.action_erasmus_call'))
+        for xmlid in REMOVED:
+            self.assertFalse(self.env.ref(f'ems.{xmlid}', raise_if_not_found=False), xmlid)
+
+    def test_head_of_studies_reaches_through_the_call(self):
+        """They used Applications, Ranking and Resolutions from the menu: now from the call."""
+        self.assertEqual(self._bar(self.hos_user)[:3], ['Pending', 'Calls', 'Mobilities'])
+        self.assertFalse({'Quality', 'Configuration', 'Payments'} & set(self._bar(self.hos_user)))
+        arch = self.env['ems.erasmus.call'].with_user(self.hos_user).get_views([(False, 'form')])['views']['form']['arch']
+        for button in ('action_view_applications', 'action_view_ranking', 'action_view_resolutions'):
+            self.assertIn(f'name="{button}"', arch, button)
+
+    def test_payments_only_for_the_secretariat(self):
+        self.assertEqual(self._bar(self.secretary_user), ['Pending', 'Projects', 'Payments'])
+        self.assertEqual(self._bar(self.secretary_user, 'ems.menu_erasmus_section_finances'),
+                         ['Grant payments', 'Services paid by the centre', 'Project expenses'])
+        for user in (self.erasmus_user, self.director_user, self.hos_user):
+            self.assertNotIn('Payments', self._bar(user), user.login)
+        self.assertIn('Payments', self._bar(self.admin_user), "The administrator is above everyone.")
+
+    def test_direction(self):
+        bar = self._bar(self.director_user)
+        self.assertIn('Projects', bar)
+        self.assertFalse({'Quality', 'Configuration', 'Payments'} & set(bar))
+
+    def test_my_participation_only_for_the_teachers(self):
+        self.assertEqual(self._bar(self.teacher_user), ['Pending', 'My participation'])
+        self.assertEqual(self._bar(self.teacher_user, 'ems.menu_erasmus_section_mine'),
+                         ['Staff calls', 'My applications', 'My mobilities'])
+        self.assertNotIn('My participation', self._bar(self.erasmus_user))
+        self.assertNotIn('My participation', self._bar(self.secretary_user))
+
+    def test_configuration_only_for_the_coordination(self):
+        for user in (self.hos_user, self.director_user, self.secretary_user, self.teacher_user):
+            self.assertNotIn('Configuration', self._bar(user), user.login)
+        self.assertIn('Configuration', self._bar(self.admin_user))

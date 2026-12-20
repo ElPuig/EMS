@@ -34,6 +34,7 @@ This section contains the manuals for **teachers**.
 | [Plannings: checking your subjects' grading ponderations](planning.md) | Check where the internal/work-placement split and the per-learning-outcome weighting of the subjects you teach comes from |
 | [A Student's Public and Private Notes](student-notes.md) | Where every teacher reads a student's public notes, and who can read and write the private tutoring ones |
 | [The Presence Dot on the Teachers Screen](staff-presence.md) | What the green, yellow and grey dot next to each colleague's name means, and what it is based on |
+| [Pending: your Erasmus+ tasks](erasmus-pending.md) | The first entry of Erasmus+: the task to do now, your other ones and how to postpone one |
 | [Scoring an Erasmus+ interview](erasmus-interviews.md) | How to score, with the rubric of the call, the Erasmus+ interviews the Erasmus team assigns you |
 | [Applying for an Erasmus+ staff mobility](erasmus-staff-call.md) | How to apply for a job shadowing, a course or a teaching assignment, follow your application and prepare your mobility |
 | [Rating Erasmus+ mobility plans](erasmus-plan-ratings.md) | How the panel of the staff call rates the mobility plans with the rubric of the call |

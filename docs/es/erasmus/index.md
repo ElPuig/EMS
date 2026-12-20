@@ -12,6 +12,7 @@ Esta sección contiene los manuales para el **equipo Erasmus+**: la coordinació
 
 | Manual | Descripción |
 |--------|------------|
+| [Pendiente: qué toca hacer ahora](pending.md) | La primera entrada de Erasmus+: la tarea que toca ahora, las que tienes por hacer, lo que espera a otra persona, aplazar una tarea, la revisión conjunta de los documentos y la actividad reciente |
 | [Las fases y los plazos, paso a paso](process-and-deadlines.md) | Qué hace EMS solo y qué tienes que hacer tú en cada fase, qué pasa cuando llega cada plazo, cómo organizar las entrevistas con dos personas y el certificado de idioma del personal |
 | [Convocatorias y solicitudes](calls-and-applications.md) | Crear y publicar una convocatoria, revisar los documentos, pedir subsanaciones y admitir o excluir solicitudes |
 | [Baremación y entrevistas](scoring-and-interviews.md) | Los criterios de la convocatoria, las entrevistas con dos personas evaluadoras y la clasificación de cada modalidad |
@@ -27,15 +28,17 @@ Esta sección contiene los manuales para el **equipo Erasmus+**: la coordinació
 ## El menú Erasmus+
 
 | Menú | Encontraréis |
-|------|--------------|
-| **Convocatorias** | Convocatorias, Solicitudes, Clasificación, Resoluciones, Reclamaciones y Ofertas de plaza |
+|------|-------------|
+| **Pendiente** | Lo que toca hacer ahora: véase [Pendiente: qué toca hacer ahora](pending.md) |
+| **Convocatorias** | Las convocatorias; desde cada convocatoria se abren las solicitudes, la clasificación, las resoluciones, las reclamaciones y las ofertas de plaza |
 | **Movilidades** | Movilidades individuales y Movilidades de grupo |
-| **Proyectos** | Los proyectos Erasmus+ del centro con sus cifras económicas y la comparación por convocatoria |
-| **Gestión económica** | Pagos de becas, Servicios pagados por el centro y Gastos del proyecto |
+| **Proyectos** | Los proyectos Erasmus+ del centro con las cifras económicas y la comparación por convocatoria |
+| **Pagos** | Solo para Secretaría: Pagos de becas, Servicios pagados por el centro y Gastos del proyecto |
 | **Calidad** | Indicadores, Encuestas de satisfacción, Puntuaciones bajas y Acciones de difusión |
+| **Mi participación** | Lo que haces como participante: véase el párrafo siguiente |
 | **Configuración** | Entidades de acogida, Tarifas de apoyo organizativo e Indicadores de cursos anteriores |
 
-Cada persona solo ve los menús que le tocan: Secretaría, por ejemplo, solo ve **Proyectos** y **Gestión económica**. Todo el profesorado tiene la aplicación **Erasmus+**, justo debajo de **Reuniones**, con la sección **Mi participación**: allí están **Convocatorias de personal**, **Mis solicitudes** y **Mis movilidades** (para presentarte a la convocatoria de personal, seguir la solicitud y preparar la movilidad, véase [Solicitar una movilidad Erasmus+ de personal](../teachers/erasmus-staff-call.md)), y las entradas personales (**Entrevistas por puntuar**, **Planes por valorar**, **Mis movilidades de grupo**), que solo ve quien tiene algo en ellas: quien hace entrevistas ve **Entrevistas por puntuar**, y quien es de la comisión, **Planes por valorar**. Así, si eres del equipo Erasmus y también te presentas a la convocatoria de personal, lo que haces como participante está en **Mi participación** y la gestión, en el resto de secciones.
+Cada persona solo ve los menús que le tocan: Secretaría, por ejemplo, solo ve **Pendiente**, **Proyectos** y **Pagos**; el equipo y la dirección consultan los pagos y los gastos en las pestañas de cada proyecto. Todo el profesorado tiene la aplicación **Erasmus+**, justo debajo de **Reuniones**, con la sección **Mi participación**: allí están **Convocatorias de personal**, **Mis solicitudes** y **Mis movilidades** (para presentarte a la convocatoria de personal, seguir la solicitud y preparar la movilidad, véase [Solicitar una movilidad Erasmus+ de personal](../teachers/erasmus-staff-call.md)), y las entradas personales (**Entrevistas por puntuar**, **Planes por valorar**, **Mis movilidades de grupo**), que solo ve quien tiene algo en ellas: quien hace entrevistas ve **Entrevistas por puntuar**, y quien es de la comisión, **Planes por valorar**. Así, si eres del equipo Erasmus y también te presentas a la convocatoria de personal, lo que haces como participante está en **Mi participación** y la gestión, en el resto de secciones.
 
 **Desde la convocatoria:** el formulario de cada convocatoria tiene un botón para cada paso del proceso (**Solicitudes**, **Clasificación**, **Entrevistas** o **Valoraciones de planes**, **Resoluciones**, **Reclamaciones**, **Ofertas de plaza** y **Movilidades**), y cada uno muestra cuántos hay y solo los registros de esa convocatoria. La **Clasificación** sigue a mano después de la resolución definitiva. Las entrevistas y las valoraciones de los planes de la comisión solo se abren de esta manera.
 

@@ -6,6 +6,7 @@ from . import commitment, eu_survey
 from . import payee
 # steps, the mixin of the call's path (issue #1000), before the call.
 from . import steps
+from . import pending
 # evaluation first: the models below inherit it (and call imports application, which imports plan_rating).
 from . import (evaluation, call, application, interview, plan_rating, partner, resolution, offer, claim,
                mobility, self_assessment, project, grant, export)

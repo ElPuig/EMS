@@ -3,33 +3,9 @@ from odoo.tests.common import HttpCase, tagged
 from .test_erasmus_satisfaction import ErasmusSatisfactionCase
 
 
-def children(env, xmlid):
-    """The names of a menu's entries, in the order the bar shows them."""
-    menus = env.ref(xmlid).with_context(**{'ir.ui.menu.full_list': True}).child_id
-    return menus.sorted(lambda menu: (menu.sequence, menu.id)).with_context(lang='en_US').mapped('name')
-
-
 @tagged('post_install', '-at_install')
 class TestErasmusPolishMenus(ErasmusSatisfactionCase):
     """Issue #789 - the Erasmus+ menus."""
-
-    def test_menus_in_the_order_of_the_process(self):
-        """1.1, 1.4, 10.1, 11.1, 1.7, 13.1, 8.15."""
-        self.assertEqual(children(self.env, 'ems.menu_erasmus_section_calls'),
-                         ['Calls', 'Applications', 'Ranking', 'Resolutions', 'Claims', 'Place offers'])
-        bar = children(self.env, 'ems.menu_erasmus')
-        self.assertEqual(bar[bar.index('Mobilities') + 1:bar.index('Financial management') + 1],
-                         ['Projects', 'Financial management'])
-        projects = self.env.ref('ems.menu_erasmus_projects')
-        self.assertEqual(projects.action, self.env.ref('ems.action_erasmus_project'))
-        self.assertEqual(children(self.env, 'ems.menu_erasmus_section_finances'),
-                         ['Grant payments', 'Services paid by the centre', 'Project expenses'])
-        self.assertFalse(self.env.ref('ems.action_erasmus_economy_panel', raise_if_not_found=False))
-        self.assertEqual(children(self.env, 'ems.menu_erasmus_section_config')[-1], 'Earlier course indicators')
-        self.assertNotIn('Earlier courses', children(self.env, 'ems.menu_erasmus_section_quality'))
-        mine = children(self.env, 'ems.menu_erasmus_section_mine')
-        self.assertIn('Interviews to score', mine)
-        self.assertIn('Plans to rate', mine)
 
     def test_projects_open_on_the_economic_figures(self):
         """10.1: list with the panel's amounts, the comparison by call, then the project."""

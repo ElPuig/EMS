@@ -347,6 +347,8 @@ from . import test_erasmus_student_call_e2e
 from . import test_erasmus_staff_call_e2e
 from . import test_erasmus_call_steps
 from . import test_erasmus_call_path_tour
+from . import test_erasmus_pending_tour
+from . import test_docs_screenshots_erasmus_pending
 from . import test_erasmus_staff
 from . import test_erasmus_mobility
 from . import test_portal_erasmus
@@ -444,3 +446,5 @@ from . import test_student_phone_check
 from . import test_authorization_phone
 from . import test_student_phone_check_tour
 from . import test_docs_screenshots_phone
+from . import test_erasmus_menu
+from . import test_erasmus_pending

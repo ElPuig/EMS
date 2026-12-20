@@ -1,0 +1,230 @@
+// Issue #1001: "Pendent", with the V13 prototype's look (EMS/prototipos/V13 in the Erasmus+
+// coordination repo): every section 900 px wide at most, background #F3F7FD, the "Ara toca" card in
+// the programme's blue #003399 and its one button in #FFCC00. Two columns on a computer, one under
+// the other on a phone.
+$ems-ep-blue: #003399;
+$ems-ep-yellow: #FFCC00;
+$ems-ep-ink: #1c2434;
+$ems-ep-muted: #5b6577;
+
+.o_ems_erasmus_pending {
+    background: #F3F7FD;
+    overflow: auto;
+    height: 100%;
+    padding: 32px 16px 48px;
+
+    .o_ems_ep_wrap {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .o_ems_ep_hero {
+        position: relative;
+        overflow: hidden;
+        background: $ems-ep-blue;
+        color: #fff;
+        border-radius: 20px;
+        padding: 28px 30px;
+        margin-bottom: 16px;
+
+        > *:not(.o_ems_ep_art) {
+            position: relative;
+        }
+    }
+
+    .o_ems_ep_art {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 55%;
+        height: 100%;
+        opacity: 0.95;
+    }
+
+    .o_ems_ep_eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .o_ems_ep_now_title {
+        color: #fff;
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 6px;
+        max-width: 60%;
+    }
+
+    .o_ems_ep_now_sub {
+        font-size: 1.05rem;
+        margin-bottom: 18px;
+        max-width: 60%;
+    }
+
+    .o_ems_ep_hero .o_ems_ep_late {
+        color: #ffd6d6;
+        font-weight: 700;
+    }
+
+    .o_ems_ep_hero_tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .o_ems_ep_primary {
+        background: $ems-ep-yellow;
+        color: $ems-ep-ink;
+        font-weight: 700;
+        border-radius: 10px;
+        padding: 10px 20px;
+
+        &:hover {
+            background: darken($ems-ep-yellow, 6%);
+            color: $ems-ep-ink;
+        }
+    }
+
+    .o_ems_ep_more_actions {
+        color: #fff;
+        font-weight: 600;
+
+        .fa {
+            color: $ems-ep-yellow;
+        }
+    }
+
+    .o_ems_ep_queues {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+    }
+
+    .o_ems_ep_card {
+        background: #fff;
+        border: 1px solid #e1e8f5;
+        border-radius: 16px;
+        padding: 18px 18px 10px;
+
+        h2 {
+            color: $ems-ep-blue;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding-bottom: 10px;
+            margin: 0;
+            border-bottom: 1px solid #e1e8f5;
+        }
+    }
+
+    .o_ems_ep_row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #e9eef7;
+    }
+
+    .o_ems_ep_row_text {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .o_ems_ep_row_title {
+        display: block;
+        color: $ems-ep-ink;
+        font-weight: 600;
+    }
+
+    .o_ems_ep_row_sub {
+        color: $ems-ep-muted;
+        font-size: 0.9rem;
+    }
+
+    .o_ems_ep_row_side {
+        text-align: right;
+        font-weight: 600;
+        white-space: nowrap;
+
+        &.o_ems_ep_late {
+            color: #b3261e;
+        }
+
+        &.o_ems_ep_who {
+            color: #3b4f7a;
+            white-space: normal;
+            max-width: 40%;
+        }
+    }
+
+    .o_ems_ep_dots {
+        color: $ems-ep-blue;
+        font-weight: 700;
+        padding: 0 4px;
+        text-decoration: none;
+    }
+
+    .o_ems_ep_toggle,
+    .o_ems_ep_fold summary {
+        color: $ems-ep-blue;
+        font-weight: 700;
+        padding: 10px 0;
+        text-decoration: none;
+    }
+
+    .o_ems_ep_empty {
+        color: $ems-ep-muted;
+        padding: 12px 0;
+        margin: 0;
+    }
+
+    .o_ems_ep_fold {
+        margin-top: 24px;
+        border-bottom: 1px solid #dfe6f2;
+        padding-bottom: 8px;
+
+        summary {
+            list-style: none;
+            cursor: pointer;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+        }
+    }
+
+    .o_ems_ep_recent_line {
+        margin: 8px 0;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 767.98px) {
+        padding: 12px 10px 32px;
+
+        .o_ems_ep_queues {
+            grid-template-columns: 1fr;
+        }
+
+        .o_ems_ep_hero {
+            padding: 20px;
+        }
+
+        .o_ems_ep_now_title {
+            font-size: 1.5rem;
+            max-width: 100%;
+        }
+
+        .o_ems_ep_now_sub {
+            max-width: 100%;
+        }
+
+        .o_ems_ep_art {
+            width: 35%;
+            height: 45%;
+            opacity: 0.35;
+        }
+    }
+}

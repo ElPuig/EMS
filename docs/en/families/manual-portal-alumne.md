@@ -16,11 +16,10 @@ This guide explains in detail the steps students (or their families) must follow
 4. [Step 3 — Confirmation email](#step-3--confirmation-email)
 5. [Step 4 — Portal access](#step-4--portal-access)
 6. [Step 5 — Answering an authorization](#step-5--answering-an-authorization)
-7. [Checking the grades](#checking-the-grades)
-8. [Claiming a grade](#claiming-a-grade)
-9. [Signing in afterwards: personal email or school account](#signing-in-afterwards-personal-email-or-school-account)
-10. [Students under 18](#students-under-18)
-11. [When the student turns 18](#when-the-student-turns-18)
+7. [Grades and claims](#grades-and-claims)
+8. [Signing in afterwards: personal email or school account](#signing-in-afterwards-personal-email-or-school-account)
+9. [Students under 18](#students-under-18)
+10. [When the student turns 18](#when-the-student-turns-18)
 
 ---
 
@@ -33,11 +32,9 @@ Currently, the portal allows the following tasks:
 * **Enrollment and authorizations:** Manage the enrollment process, review payments or fees, and answer and sign the school authorizations digitally — both the ones that come with the enrollment and the ones the school sends during the course.
 * **Convalidations:** Request the convalidation of vocational training modules and follow the resolution. See [Requesting convalidations](manual-convalidacions.md).
 * **Documentation:** Upload, store and consult all the official documents requested by the school.
+* **Grades:** Check the grades of each evaluation once the school publishes them, download them as a non-official PDF and claim one. See [Checking your grades and claiming one](manual-notes.md).
 * **Communications:** Receive messages, circulars and notices sent by the management team, tutors or the secretariat immediately.
 * **Profile:** Keep the personal, contact and account security data up to date.
-
-**Features available soon.** We are developing new modules to improve the tool. The following area will be activated very soon:
-* **Grades:** Check the grades of each evaluation once the school publishes them, and download them as a non-official PDF.
 
 ---
 
@@ -67,7 +64,6 @@ In this form, complete the following actions following the numbered indicators i
 5. **Sign up (5):** Finally, click the maroon **Sign up** button to validate and save your access data.
 
 ![Credentials setup form and password definition](../../assets/families/manual-portal-alumne-01.png)
-
 
 ---
 
@@ -127,43 +123,9 @@ Signing it does not allow the student to use a phone: a student caught using one
 
 ---
 
-## Checking the grades
+## Grades and claims
 
-The **Grades** card shows the student's grades once the school **publishes** an evaluation; when it does, you may receive an email saying so, with a button to the portal. It shows nothing before: the grades are still being prepared by the teaching team.
-
-The page has two blocks: **Current evaluation**, the last one published, with its table and its claims; and **Previous evaluations**, each one with its table and the claims resolved in it. Each table has one row per module:
-
-* **Grade:** the module's grade, **green** when passed and **red** when failed. In **yellow with an asterisk** (`*`) it is an **orientative** grade: some learning outcomes have not been evaluated yet, so it may change. **Pending** means it has no grade yet, and **CV** that the module is convalidated.
-* **RA1, RA2…:** the grade of each **learning outcome** (RA) of the module. Hover over a cell to see the outcome's name. An asterisk (`*`) marks an orientative grade, **Pending** an outcome with no grade yet, **PDAC** an outcome whose right to continuous assessment was lost (it counts as a 1 and is explained in the comments), **Did not sit** an outcome of the second sitting that was not sat (with none sat, the module grade says so too), a tick (`✓`) one already passed in an earlier evaluation and a `↺` a grade from an earlier evaluation that has not been evaluated again. The cells in **grey** are outcomes the module does not have. Once the evaluation is **finalised**, a **padlock** next to a grade (of an outcome or of the module) means it is passed for good and will not change; grades without it can still be recovered.
-* **Comments:** the teacher's comment for the module, if any.
-
-Under the table, the **Tutor's comment** is the tutor's general comment for that evaluation, when there is one.
-
-![The Grades page of the portal](../../assets/families/qualificacions-portal.png)
-
-Above each table you will find the **claims period** of that evaluation, with the date and time it closes.
-
-The **Download PDF (non-official)** button gives you every evaluation in a PDF, each one on its own page with its claims. It is not an official document.
-
-Families see the grades of the student they have selected, also when they can only consult them (see [When the student turns 18](#when-the-student-turns-18)).
-
----
-
-## Claiming a grade
-
-During the **claims period** of the current evaluation, its block lets you claim a grade. The earlier evaluations can no longer be claimed. Claiming is not asking for a higher grade: claim a grade when it **does not match the calculation the teacher shared** (a mark that was left out, something that was not taken into account, a mistake when adding up).
-
-You can claim each learning outcome graded in that evaluation and, once every outcome is evaluated, the module's final grade, once each. A grade that comes unchanged from an earlier evaluation (marked ✓ or ↺ in the table) is claimed in that evaluation and cannot be claimed again; if the teacher grades the outcome again with another score, it is a new grade and can be claimed.
-
-1. Under **Grade claims**, in the **Current evaluation** block, choose the **Grade**.
-2. Explain **what does not match the shared calculation**.
-3. Press **Send the claim**.
-
-![The current evaluation's claims block in the portal](../../assets/families/reclamacions-portal.png)
-
-The teacher answers it, and you receive an email with the answer. The claim's row shows each answer with who gave it. If the teacher denies it and the grade still does not match, the claim's row shows a box to **take it to the tutor**, until the date it says: explain why and press **Take it to the tutor**. The tutor does not change the grade: they either ask the teacher to review it again (and the teacher accepts it or denies it) or deny it. If it ends denied and the grade still does not match, the row shows a second box to **take it to the Head of Studies**, who can set any grade after talking to the teacher: explain why and press **Take it to the Head of Studies**. The Head of Studies' answer closes the claim. If the teacher cannot answer (for example, a sick leave), the claim can be **deferred to the next evaluation**: you receive an email, the grade is marked as orientative (with an asterisk) meanwhile and the claim is answered in the next evaluation. Once a new evaluation is published, the claims stay under their evaluation in **Previous evaluations**.
-
-A student files their own claims, whatever their age; the family of a minor can file them too, and the family of an adult student only if they authorized sharing their information with it.
+Grades and claims have their own manual: [Checking your grades and claiming one](manual-notes.md).
 
 ---
 

@@ -15,6 +15,7 @@ import { usePopover } from "@web/core/popover/popover_hook";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { serverNow, syncServerClock } from "./server_clock";
 import { useAvatarZoom } from "./avatar_zoom";
+import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_link";
 
 class EmsDatePickerPopover extends Component {
     static components = { DateTimePicker };
@@ -153,7 +154,10 @@ class AttendanceSessionView extends Component {
         );
     }
 
-    async _loadAll() {
+    // startedSessionId: a session just started, to show whatever the lists offer (in Guard mode they no
+    // longer include it). Its lines are loaded here and only once: loading them again with the list
+    // already on screen undid whatever the teacher had marked meanwhile (issue #1042).
+    async _loadAll(startedSessionId = null) {
         this.state.loading = true;
         try {
             const now = this._nowAsFloat();
@@ -162,7 +166,11 @@ class AttendanceSessionView extends Component {
             } else {
                 await this._loadAllNormal(now);
             }
-            await this._autoSelect(now);
+            if (startedSessionId) {
+                await this._selectSession(startedSessionId);
+            } else {
+                await this._autoSelect(now);
+            }
         } finally {
             this.state.loading = false;
         }
@@ -296,6 +304,11 @@ class AttendanceSessionView extends Component {
         }
     }
 
+    async _selectSession(sessionId) {
+        this.state.selected = `session_${sessionId}`;
+        await this._loadLines(sessionId);
+    }
+
     async _autoSelect(now) {
         const sessions = this.filteredSessions;
         const planned = this.filteredPlanned;
@@ -321,8 +334,7 @@ class AttendanceSessionView extends Component {
         const targetSchedule = !targetSession && (bestSchedule || (planned.length ? planned[0] : null));
 
         if (targetSession) {
-            this.state.selected = `session_${targetSession.id}`;
-            await this._loadLines(targetSession.id);
+            await this._selectSession(targetSession.id);
         } else if (targetSchedule) {
             this.state.selected = `schedule_${targetSchedule.id}`;
             this.state.lines = [];
@@ -437,8 +449,16 @@ class AttendanceSessionView extends Component {
 
     avatarUrl(line) {
         return line.student_id
-            ? `/web/image/res.partner/${line.student_id[0]}/image_128`
+            ? studentAvatarUrl(line.student_id[0])
             : "/web/static/img/placeholder.png";
+    }
+
+    studentUrl(studentId) {
+        return studentFormUrl(studentId);
+    }
+
+    openStudent(ev, studentId) {
+        openStudentForm(ev, studentId);
     }
 
     // ── Event handlers ────────────────────────────────────────────────────────
@@ -702,9 +722,7 @@ class AttendanceSessionView extends Component {
                 "ems.attendance_session_header", "create_scheduled_session",
                 [this.state.date, scheduleId]
             );
-            await this._loadAll();
-            this.state.selected = "session_" + newId;
-            await this._loadLines(newId);
+            await this._loadAll(newId);
             this.state.showContinuationBanner = is_continuation;
         } finally {
             this.state.loading = false;

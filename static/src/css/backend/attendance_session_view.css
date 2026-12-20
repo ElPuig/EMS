@@ -378,6 +378,18 @@
 }
 
 /* --- Student cell contents --------------------------------- */
+/* Position in the list; keeps its width when empty (removed students) so the photos stay aligned */
+.ems-av-order {
+    display: inline-block;
+    min-width: 1.5em;
+    margin-right: 8px;
+    vertical-align: middle;
+    text-align: right;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    color: #6c757d;
+}
+
 .ems-av-avatar {
     width: 44px;
     height: 44px;
@@ -400,6 +412,11 @@
     font-weight: 500;
     color: #212529;
     margin-left: 10px;
+}
+/* The name links to the student's form: plain text until hovered */
+a.ems-av-name:hover {
+    color: inherit;
+    text-decoration: underline;
 }
 
 .ems-av-notes-preview {

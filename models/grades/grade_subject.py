@@ -6,6 +6,8 @@ from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 from odoo.osv import expression
 from ..shared import base
+from ..shared.server_flag import SERVER_FLAG
+from .grade_outcome_line import STUDENT_MARK_FLAG
 from psycopg2 import IntegrityError
 
 # The three evaluations of the continuous evaluation (the course's first sitting) and the second
@@ -322,6 +324,8 @@ class EmsGradeSubject(models.Model):
             session.grade_outcome_line_ids = [(5, 0, 0)]
             session.grade_subject_line_ids = [(5, 0, 0)]
             session._ems_add_students_lines(students)
+            # A claim deferred in an earlier evaluation waits for this one (issue #1041).
+            self.env["ems.grade_claim"]._ems_reactivate_deferred(session)
 
     def _ems_add_students_lines(self, students):
         """Add the grade lines (subject + per-outcome) of 'students' to this session, carrying
@@ -345,7 +349,7 @@ class EmsGradeSubject(models.Model):
             # sudo and past write(): whoever creates the sessions does not grade them.
             super(EmsGradeSubject, self.sudo()).write({"provisional_outcome_ids": [
                 Command.link(outcome_id) for outcome_id in {
-                    outcome_id for (_student, outcome_id), (_score, provisional, _pdac) in carried.items() if provisional}]})
+                    outcome_id for (_student, outcome_id), (_score, provisional, _pdac, _marked) in carried.items() if provisional}]})
         placements = self._ems_carried_placements(students)[self.id]
 
         outcome_cmds = self._ems_outcome_line_cmds([(student, outcome) for student in students for outcome in outcomes], carried)
@@ -361,7 +365,9 @@ class EmsGradeSubject(models.Model):
                 "is_convalidated": convalidation_grade is not None,
                 "convalidation_grade": convalidation_grade or 0,
             }))
-        self.write({"grade_subject_line_ids": subject_cmds, "grade_outcome_line_ids": outcome_cmds})
+        # The carried per-student orientative marks go in with the lines (issue #1041).
+        self.with_context(**{STUDENT_MARK_FLAG: SERVER_FLAG}).write(
+            {"grade_subject_line_ids": subject_cmds, "grade_outcome_line_ids": outcome_cmds})
 
     def _ems_outcomes_to_grade(self):
         """The outcomes this session is graded on: the planning's; if there is no planning yet, the subject's."""
@@ -375,7 +381,7 @@ class EmsGradeSubject(models.Model):
         for student, outcome in pairs:
             vals = {"student_id": student.id, "outcome_id": outcome.id, "is_auto_generated": True}
             if (student.id, outcome.id) in carried:
-                vals["score"], _provisional, vals["is_pdac"] = carried[(student.id, outcome.id)]
+                vals["score"], _provisional, vals["is_pdac"], vals["is_provisional_student"] = carried[(student.id, outcome.id)]
                 vals["is_scored"] = True
             cmds.append((0, 0, vals))
         return cmds
@@ -403,7 +409,8 @@ class EmsGradeSubject(models.Model):
                        if (student.id, outcome.id) not in existing]
             if missing:
                 carried = session._ems_carried_grades(students)[session.id]
-                session.write({"grade_outcome_line_ids": session._ems_outcome_line_cmds(missing, carried)})
+                session.with_context(**{STUDENT_MARK_FLAG: SERVER_FLAG}).write(
+                    {"grade_outcome_line_ids": session._ems_outcome_line_cmds(missing, carried)})
 
     def _ems_carried_grades(self, students):
         """{session id: {(student id, outcome id): (score, provisional, PDAC)}}, what a new grade line of
@@ -427,7 +434,9 @@ class EmsGradeSubject(models.Model):
         for session in self:
             lines = OutcomeLine.browse(by_pair.get((session.group_id.id, session.subject_id.id), [])).with_prefetch(
                 earlier._prefetch_ids).filtered(lambda line: line.grade_subject_id.round < session.round)
-            carried = {(student_id, outcome_id): (line.score, line.is_provisional, line.is_pdac)
+            # The column's mark (what ticks the next column) apart from the student's own (issue #1041).
+            carried = {(student_id, outcome_id): (line.score, line.is_provisional and line.outcome_id in line.grade_subject_id.provisional_outcome_ids,
+                                                  line.is_pdac, line.is_provisional_student)
                        for (student_id, __, outcome_id), line in lines._ems_latest_grades().items()}
             if session.round == SECOND_SITTING:
                 # A failed outcome is graded again from scratch: one the student does not sit stays
@@ -719,8 +728,10 @@ class EmsGradeSubject(models.Model):
                                   session=session.display_name))
         if new_state == "final":
             # Grade claims are answered while the grades are published (issue #879).
+            # Also those deferred from an earlier evaluation that wait for this one (issue #1041).
             pending = self.env["ems.grade_claim"].sudo().search_count([
-                ("grade_subject_id", "in", self.ids), ("state", "in", ("teacher", "tutor"))])
+                ("state", "in", self.env["ems.grade_claim"]._ems_pending_states()),
+                "|", ("grade_subject_id", "in", self.ids), ("target_session_id", "in", self.ids)])
             if pending:
                 raise UserError(_("%(count)s grade claim(s) of these sessions are still unanswered: answer them before finalising.",
                                   count=pending))

@@ -161,9 +161,9 @@ Podeu reclamar cada resultat d'aprenentatge avaluat en aquella avaluació i, qua
 
 ![El bloc de reclamacions de l'avaluació actual al portal](../../assets/families/reclamacions-portal.png)
 
-El professor la respon i rebeu un correu amb la resposta. La fila de la reclamació mostra cada resposta amb qui l'ha donada. Si la denega i la nota continua sense quadrar, la fila de la reclamació mostra un quadre per **portar-la al tutor**, fins a la data que hi diu: expliqueu per què i premeu **Porta-la al tutor**. La resposta del tutor tanca la reclamació. Quan es publica una nova avaluació, les reclamacions queden sota la seva avaluació, a **Avaluacions anteriors**.
+El professor la respon i rebeu un correu amb la resposta. La fila de la reclamació mostra cada resposta amb qui l'ha donada. Si la denega i la nota continua sense quadrar, la fila de la reclamació mostra un quadre per **portar-la al tutor**, fins a la data que hi diu: expliqueu per què i premeu **Porta-la al tutor**. El tutor no canvia la nota: o bé demana al professor que ho torni a revisar (i el professor l'accepta o la denega), o bé la denega. Si acaba denegada i la nota continua sense quadrar, la fila mostra un segon quadre per **portar-la al cap d'estudis**, que pot posar la nota que decideixi després de parlar amb el professor: expliqueu per què i premeu **Porta-la al cap d'estudis**. La resposta del cap d'estudis tanca la reclamació. Si el professor no pot respondre (per exemple, per una baixa laboral), la reclamació es pot **ajornar a l'avaluació següent**: rebeu un correu, la nota queda marcada com a orientativa (amb un asterisc) mentrestant i la reclamació es respon a l'avaluació següent. Quan es publica una nova avaluació, les reclamacions queden sota la seva avaluació, a **Avaluacions anteriors**.
 
-Les reclamacions d'un alumne menor d'edat les presenta la família; un alumne major d'edat les presenta ell mateix, i també la seva família si ha autoritzat compartir-hi la informació.
+Cada alumne presenta les seves reclamacions, tingui l'edat que tingui; la família d'un menor també les pot presentar, i la d'un alumne major d'edat només si ha autoritzat compartir-hi la informació.
 
 ---
 

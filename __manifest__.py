@@ -540,6 +540,7 @@
         'data/main/ir.cron-preenrollment_period.csv',
         'data/main/ir.cron-ex_officio_withdrawal.csv',
         'data/main/ir.cron-student_walkout.csv',
+        'data/main/ir.cron-grade_claim.csv',
         'data/main/product.category.csv',
         'data/main/ems.strike.reason.csv',
         'data/main/ems.convalidation.info_reason.csv',

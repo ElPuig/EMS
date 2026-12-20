@@ -375,7 +375,7 @@
         <field name="name">Grade claim: own sessions and tutorship chain</field>
         <field name="model_id" ref="ems.model_ems_grade_claim"/>
         <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
-        <field name="domain_force">['|', ('grade_subject_id.teaching_user_ids', '=', user.id), ('student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
+        <field name="domain_force">['|', '|', ('grade_subject_id.teaching_user_ids', '=', user.id), ('target_session_id.teaching_user_ids', '=', user.id), ('student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>

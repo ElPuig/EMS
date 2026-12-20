@@ -51,6 +51,20 @@ def build_claim_fixture(cls):
     cls.line1.write({'score': 4, 'is_scored': True})
 
 
+def create_sick_leave(cls, employee):
+    """A validated sick leave of `employee` that covers today (issue #1041). Approved straight in the
+    table: the leave's own checks (working days, public holidays) depend on whatever day the suite runs
+    on, and what is tested is the claim's reading of it."""
+    today = cls.env['ems.datetime_utils'].get_local_today()
+    leave = cls.env['hr.leave'].sudo().with_context(mail_activity_quick_update=True).create({
+        'employee_id': employee.id, 'holiday_status_id': cls.env.ref('ems.leave_type_sick_leave').id,
+        'request_date_from': today - timedelta(days=3), 'request_date_to': today + timedelta(days=3),
+        'ems_submitted': True, 'ems_responsible_declaration': True})
+    cls.env.cr.execute("UPDATE hr_leave SET state = 'validate', request_date_from = %s, request_date_to = %s WHERE id = %s",
+                       [today - timedelta(days=3), today + timedelta(days=3), leave.id])
+    cls.env.invalidate_all()
+
+
 class TestGradeClaim(TransactionCase):
     """Issue #879: grade claims from the portal, answered by the teacher, then the tutor."""
 
@@ -93,13 +107,18 @@ class TestGradeClaim(TransactionCase):
         kinds = [kind for __, kind, __, __ in self.Claim._ems_claimable_items(self.student, self.student)]
         self.assertEqual(kinds, ['outcome', 'outcome', 'final'])
 
-    def test_a_minor_without_family_cannot_claim(self):
-        # The convalidations' rule: a minor never files it himself, only his family.
+    def test_a_minor_files_his_own_claim(self):
+        # Unlike convalidations, a minor student files his own grade claims (developer, 2026-12-18).
         self.student.birth_date = self.today - timedelta(days=365 * 15)
         self._publish()
-        self.assertEqual(self.Claim._ems_claimable_items(self.student, self.student), [])
-        with self.assertRaises(UserError):
-            self._file()
+        self.assertTrue(self.Claim._ems_claimable_items(self.student, self.student))
+        self.assertEqual(self._file().state, 'teacher')
+
+    def test_a_stranger_cannot_claim_for_a_minor(self):
+        self.student.birth_date = self.today - timedelta(days=365 * 15)
+        self._publish()
+        other = self.env['res.partner'].create({'name': 'Other'})
+        self.assertEqual(self.Claim._ems_claimable_items(self.student, other), [])
 
     def test_filing_gives_the_teacher_a_quiet_task_and_once_per_grade(self):
         self._publish()
@@ -152,7 +171,7 @@ class TestGradeClaim(TransactionCase):
         with self.assertRaises(AccessError):
             claim.with_user(self.teacher_user).ems_deny(reason, '')
         claim.with_user(self.tutor_user).ems_deny(reason, '')
-        self.assertEqual(claim.state, 'denied')
+        self.assertEqual(claim.state, 'tutor_denied')
         self.assertEqual(self.line1.score, 4)
 
     def test_only_the_current_evaluation_can_be_claimed(self):
@@ -223,15 +242,14 @@ class TestGradeClaim(TransactionCase):
             claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_other'), ' ')
 
     def test_who_answers(self):
-        # Another teacher cannot; the Head of Studies of the tutor's chain can (either instance);
-        # one from another branch cannot.
+        # Another teacher cannot; the Head of Studies of the tutor's chain cannot either (the teacher is
+        # available), nor one from another branch; an administrator can.
         self._publish()
         claim = self._file()
-        with self.assertRaises(AccessError):
-            claim.with_user(self.other_teacher_user).ems_accept(6)
-        with self.assertRaises(AccessError):
-            claim.with_user(self.other_head_of_studies).ems_accept(6)
-        claim.with_user(self.head_of_studies).ems_accept(7)
+        for user in (self.other_teacher_user, self.other_head_of_studies, self.head_of_studies):
+            with self.assertRaises(AccessError):
+                claim.with_user(user).ems_accept(6)
+        claim.with_user(self.env.ref('base.user_admin')).ems_accept(7)
         self.assertEqual(self.line1.score, 7)
 
     def test_final_grade_claim_overrides_the_internal_grade(self):
@@ -278,3 +296,255 @@ class TestGradeClaim(TransactionCase):
         wizard.action_confirm()
         self.assertEqual(claim.teacher_reason_id, self.env.ref('ems.grade_claim_denial_evidence'))
         self.assertEqual(claim.teacher_answered_by_id, self.teacher_user)
+
+
+class TestGradeClaimCircuit(TransactionCase):
+    """Issue #1041: the tutor reviews (never changes the grade), a third instance, the Head of Studies,
+    does; a claim waiting for a teacher on sick leave is deferred, and the grade of one student can be
+    orientative apart from its column."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        build_claim_fixture(cls)
+        cls.Claim = cls.env['ems.grade_claim']
+        cls.denial = cls.env.ref('ems.grade_claim_denial_matches')
+        cls.admin = cls.env.ref('base.user_admin')
+
+    def _claim(self):
+        self.grade_subject.state = 'published'
+        return self.Claim.ems_file_from_portal(self.student, self.student, f'outcome-{self.line1.id}', 'RA1 left out my project')
+
+    def _to_tutor(self):
+        claim = self._claim()
+        claim.with_user(self.teacher_user).ems_deny(self.denial, '')
+        claim.ems_escalate_from_portal(self.student, 'The sheet says 6')
+        return claim
+
+    def _sick_leave(self, employee):
+        create_sick_leave(self, employee)
+
+    def test_tutor_asks_the_teacher_to_review_and_the_teacher_accepts(self):
+        claim = self._to_tutor()
+        with self.assertRaises(UserError):
+            claim.with_user(self.tutor_user).ems_accept(6)
+        with self.assertRaises(UserError):
+            claim.with_user(self.tutor_user).ems_request_review(' ')
+        claim.with_user(self.tutor_user).ems_request_review('Check it again, I think they are right')
+        self.assertEqual(claim.state, 'teacher_return')
+        self.assertEqual(claim.activity_ids.user_id, self.teacher_user)
+        self.assertEqual(self.line1.score, 4)
+        with self.assertRaises(AccessError):
+            claim.with_user(self.tutor_user).ems_accept(6)
+        claim.with_user(self.teacher_user).ems_accept(6)
+        self.assertEqual((claim.state, self.line1.score, claim.review_answered_by_id), ('accepted', 6, self.teacher_user))
+        self.assertEqual([answer[0] for answer in claim._ems_portal_answers()][-1], 'Teacher (after the review)')
+
+    def test_teacher_denies_again_then_the_head_of_studies_decides(self):
+        claim = self._to_tutor()
+        claim.with_user(self.tutor_user).ems_request_review('Check it again')
+        claim.with_user(self.teacher_user).ems_deny(self.denial, '')
+        self.assertEqual(claim.state, 'teacher_denied_final')
+        claim.invalidate_recordset(['escalation_deadline'])
+        self.assertTrue(claim.escalation_deadline)
+        claim.ems_escalate_from_portal(self.student, 'Still wrong')
+        self.assertEqual(claim.state, 'head')
+        self.assertIn(self.head_of_studies, claim.activity_ids.user_id)
+        for user in (self.teacher_user, self.tutor_user, self.other_head_of_studies):
+            with self.assertRaises(AccessError):
+                claim.with_user(user).ems_accept(8)
+        # They must have talked to the teacher and say so.
+        with self.assertRaises(UserError):
+            claim.with_user(self.head_of_studies).ems_accept(8, False, 'Agreed with the teacher')
+        with self.assertRaises(UserError):
+            claim.with_user(self.head_of_studies).ems_accept(8, True, '')
+        claim.with_user(self.head_of_studies).ems_accept(8, True, 'Agreed with the teacher')
+        self.assertEqual((claim.state, self.line1.score, claim.head_talked_teacher), ('accepted', 8, True))
+        self.assertTrue(self.env['ems.info_notice'].sudo().search([('res_model', '=', 'ems.grade_claim'), ('res_id', '=', claim.id)]))
+
+    def test_the_tutor_denial_goes_to_the_head_of_studies_who_can_deny(self):
+        claim = self._to_tutor()
+        claim.with_user(self.tutor_user).ems_deny(self.denial, '')
+        claim.ems_escalate_from_portal(self.student, 'Still wrong')
+        self.assertEqual(claim.state, 'head')
+        claim.with_user(self.head_of_studies).ems_deny(self.denial, '')
+        self.assertEqual((claim.state, claim.head_reason_id), ('denied', self.denial))
+
+    def test_the_student_cannot_skip_an_instance(self):
+        claim = self._claim()
+        with self.assertRaises(UserError):
+            claim.ems_escalate_from_portal(self.student, 'Straight to the Head of Studies')
+        claim.with_user(self.teacher_user).ems_deny(self.denial, '')
+        claim.ems_escalate_from_portal(self.student, 'To the tutor')
+        with self.assertRaises(UserError):
+            claim.ems_escalate_from_portal(self.student, 'Again')
+
+    def test_orientative_is_shown_and_follows_the_column(self):
+        claim = self._claim()
+        self.assertFalse(claim.grade_is_provisional)
+        self.grade_subject.provisional_outcome_ids = self.outcome1
+        claim.invalidate_recordset()
+        self.assertTrue(claim.grade_is_provisional)
+
+    def test_mark_one_student_orientative_only(self):
+        other = self.env['res.partner'].create({
+            'name': 'Claim Other Student', 'contact_type': 'student', 'student_id': next_student_id(), 'birth_date': '2000-01-01',
+            'main_group_id': self.group.id})
+        self.env['ems.enrollment'].create({'student_id': other.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        self.grade_subject.fill_students()
+        lines = self.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome1)
+        lines.write({'score': 4, 'is_scored': True})
+        mine = lines.filtered(lambda line: line.student_id == self.student)
+        self.grade_subject.state = 'published'
+        claim = self.Claim.ems_file_from_portal(self.student, self.student, f'outcome-{mine.id}', 'RA1 left out my project')
+        # Only who answers it, and only through the claim: a client cannot send the mark.
+        with self.assertRaises(AccessError):
+            claim.with_user(self.other_teacher_user).action_mark_provisional()
+        # Whatever a client sends is dropped, even where it may write (an open session, before the claim).
+        self.grade_subject.state = 'open'
+        mine.with_user(self.teacher_user).write({'is_provisional_student': True})
+        mine.invalidate_recordset()
+        self.assertFalse(mine.is_provisional_student)
+        self.grade_subject.state = 'published'
+        claim.with_user(self.teacher_user).action_mark_provisional()
+        self.assertEqual((mine.is_provisional, (lines - mine).is_provisional, claim.provisional_marked), (True, False, True))
+        self.assertTrue(self.grade_subject.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student).internal_is_provisional)
+        claim.with_user(self.teacher_user).action_unmark_provisional()
+        self.assertFalse(mine.is_provisional)
+
+    def test_cannot_mark_when_the_session_does_not_allow_orientative_grades(self):
+        claim = self._claim()
+        self.grade_subject.allow_provisional = False
+        with self.assertRaises(UserError):
+            claim.with_user(self.teacher_user).action_mark_provisional()
+
+    def test_defer_when_the_teacher_is_on_sick_leave(self):
+        claim = self._claim()
+        self.assertFalse(claim.teacher_unavailable)
+        with self.assertRaises(UserError):
+            claim.with_user(self.head_of_studies).action_defer()
+        self._sick_leave(self.teacher)
+        claim.invalidate_recordset()
+        self.assertTrue(claim.teacher_unavailable)
+        # The Head of Studies above the tutor (not the Department Chief, not the tutor, not the teacher) defers or answers.
+        self.assertTrue(claim.with_user(self.head_of_studies).can_defer)
+        for user in (self.department_chief, self.tutor_user, self.teacher_user):
+            self.assertFalse(claim.with_user(user).can_defer)
+        # One from another branch cannot even read it.
+        for user in (self.department_chief, self.tutor_user, self.teacher_user, self.other_head_of_studies):
+            with self.assertRaises(Exception):
+                claim.with_user(user).action_defer()
+        claim.with_user(self.head_of_studies).action_defer()
+        self.assertEqual(claim.state, 'deferred')
+        self.assertTrue(self.line1.is_provisional and self.line1.is_provisional_student)
+        self.assertFalse(claim.activity_ids.filtered(lambda activity: not activity.date_done and activity.user_id == self.teacher_user))
+        # A deferred claim does not hold up the end of the evaluation.
+        write_grade_analysis(self.grade_subject)
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'final'})
+        self.assertEqual(self.grade_subject.state, 'final')
+
+    def test_a_substitute_means_the_teacher_is_not_unavailable(self):
+        claim = self._claim()
+        self._sick_leave(self.teacher)
+        substitute = create_role_employee(self, create_role_user(self, 'teacher', 'test_claim_substitute', name='Claim Substitute'))
+        substitute.sudo().substitute_of_id = self.teacher
+        claim.invalidate_recordset()
+        self.assertFalse(claim.teacher_unavailable)
+
+    def test_the_head_of_studies_answers_for_the_teacher_when_nothing_can_be_deferred(self):
+        claim = self._claim()
+        self.grade_subject.allow_provisional = False
+        self._sick_leave(self.teacher)
+        claim.invalidate_recordset()
+        self.assertTrue(claim.teacher_unavailable)
+        self.assertFalse(claim.with_user(self.head_of_studies).can_defer)
+        self.assertTrue(claim.with_user(self.head_of_studies).can_answer)
+        claim._ems_sync_answer_task()
+        self.assertIn(self.head_of_studies, claim.activity_ids.user_id)
+        claim.with_user(self.head_of_studies).ems_accept(6)
+        self.assertEqual(self.line1.score, 6)
+
+    def _open_tasks(self, claim):
+        return claim.activity_ids.filtered(lambda activity: not activity.date_done)
+
+    def test_a_leave_validated_after_filing_gives_the_head_of_studies_the_task(self):
+        # Issue #1038: the task is first created when the claim is filed, so a leave that starts later
+        # reaches the Head of Studies through the scheduled action, and a task keeps its due date.
+        claim = self._claim()
+        self.assertEqual(self._open_tasks(claim).user_id, self.teacher_user)
+        self.Claim._cron_ems_sync_answer_tasks()
+        self.assertEqual(self._open_tasks(claim).user_id, self.teacher_user)
+        self._sick_leave(self.teacher)
+        self.Claim._cron_ems_sync_answer_tasks()
+        owners = self._open_tasks(claim).user_id
+        self.assertTrue({self.teacher_user, self.head_of_studies} <= set(owners))
+        self.assertNotIn(self.other_head_of_studies, owners)
+        deadlines = self._open_tasks(claim).mapped('date_deadline')
+        self.Claim._cron_ems_sync_answer_tasks()
+        self.assertEqual(self._open_tasks(claim).mapped('date_deadline'), deadlines)
+        self.assertIn(claim, self.Claim.search([('answerer_unavailable', '=', True)]))
+        self.assertNotIn(claim, self.Claim.search([('answerer_unavailable', '!=', True)]))
+
+    def test_the_head_of_studies_loses_the_task_when_the_leave_ends(self):
+        claim = self._claim()
+        self._sick_leave(self.teacher)
+        self.Claim._cron_ems_sync_answer_tasks()
+        self.assertIn(self.head_of_studies, self._open_tasks(claim).user_id)
+        self.env.cr.execute("UPDATE hr_leave SET state = 'refuse' WHERE employee_id = %s", [self.teacher.id])
+        self.env.invalidate_all()
+        self.Claim._cron_ems_sync_answer_tasks()
+        self.assertEqual(self._open_tasks(claim).user_id, self.teacher_user)
+        self.assertFalse(self.Claim.search([('answerer_unavailable', '=', True)]))
+
+    def test_a_tutor_on_sick_leave_is_answered_for_by_the_head_of_studies(self):
+        claim = self._to_tutor()
+        self.assertFalse(claim.answerer_unavailable)
+        self.assertEqual(self._open_tasks(claim).user_id, self.tutor_user)
+        self._sick_leave(self.tutor)
+        claim.invalidate_recordset()
+        self.assertTrue(claim.answerer_unavailable)
+        # The teacher's instance is not what the tutor's leave touches.
+        self.assertFalse(claim.teacher_unavailable)
+        self.Claim._cron_ems_sync_answer_tasks()
+        owners = self._open_tasks(claim).user_id
+        self.assertTrue({self.tutor_user, self.head_of_studies} <= set(owners))
+        self.assertNotIn(self.other_head_of_studies, owners)
+        self.assertTrue(claim.with_user(self.head_of_studies).can_answer)
+        self.assertFalse(claim.with_user(self.other_head_of_studies).can_answer)
+        # The filter works for every role, and each one only gets what their record rules let them read.
+        for user, found in ((self.head_of_studies, claim), (self.tutor_user, claim), (self.teacher_user, claim),
+                            (self.other_head_of_studies, self.Claim)):
+            self.assertEqual(self.Claim.with_user(user).search([('answerer_unavailable', '=', True)]), found, user.login)
+        claim.with_user(self.head_of_studies).ems_request_review('Please check it again')
+        self.assertEqual(claim.state, 'teacher_return')
+        self.assertEqual(self._open_tasks(claim).user_id, self.teacher_user)
+
+    def test_a_substitute_of_the_tutor_answers_instead_of_the_head_of_studies(self):
+        claim = self._to_tutor()
+        self._sick_leave(self.tutor)
+        substitute = create_role_employee(self, create_role_user(self, 'tutor', 'test_claim_tutor_substitute', name='Claim Tutor Substitute'))
+        substitute.sudo().substitute_of_id = self.tutor
+        self.Claim._cron_ems_sync_answer_tasks()
+        claim.invalidate_recordset()
+        self.assertFalse(claim.answerer_unavailable)
+        self.assertEqual(self._open_tasks(claim).user_id, self.tutor_user | substitute.user_id)
+
+    def test_a_deferred_claim_is_answered_in_the_next_evaluation(self):
+        claim = self._claim()
+        self._sick_leave(self.teacher)
+        claim.with_user(self.head_of_studies).action_defer()
+        self.grade_subject.state = 'final'
+        second = self.env['ems.grade_subject'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
+        second.fill_students()
+        self.assertEqual((claim.state, claim.target_session_id), ('teacher', second))
+        second_line = second.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome1)
+        # The grade came over still orientative for this student, and the claim is the teacher's again.
+        self.assertTrue(second_line.is_provisional)
+        self.assertIn(self.teacher_user, claim.activity_ids.user_id)
+        self.assertEqual(self.Claim.with_user(self.teacher_user).search([('id', '=', claim.id)]), claim)
+        claim.with_user(self.teacher_user).ems_accept(7)
+        self.assertEqual((claim.state, second_line.score, self.line1.score), ('accepted', 7, 4))
+        self.assertFalse(second_line.is_provisional)
+        with self.assertRaises(UserError):
+            second.with_user(self.head_of_studies).write({'state': 'final'})

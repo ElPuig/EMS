@@ -305,6 +305,16 @@ class ems_contact_portal(models.Model):
             return self == student or (self.contact_type == 'family' and student in self._ems_portal_all_students())
         return self != student and self in student._ems_family_contacts()
 
+    def _ems_can_file_grade_claims_for(self, student):
+        """Whether this portal partner may file (and follow up) grade claims for the student: the
+        convalidations' rule (_ems_can_file_requests_for) plus the student himself even when he
+        is a minor (developer, 2026-12-18), since a claim only asks a teacher to review a grade.
+        His family keeps filing them as before."""
+        self.ensure_one()
+        if student and self == student and student.contact_type in ('student', 'applicant'):
+            return True
+        return self._ems_can_file_requests_for(student)
+
     def _ems_convalidation_portal_visible(self):
         """Whether the portal shows this partner the Convalidations page for the student he is
         looking at: whoever may request them, and the student himself, who at least reads his

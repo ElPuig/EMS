@@ -12,7 +12,7 @@ class EmsPortalGradesController(CustomerPortal):
     themself, or a family's selected child, view-only included): no student id travels in the URL,
     so nobody can ask for another student's grades. The grades are read through sudo() in
     res.partner._ems_portal_grade_rounds(), scoped to it; who may claim follows the convalidations'
-    rule (res.partner._ems_can_file_requests_for)."""
+    rule (res.partner._ems_can_file_grade_claims_for)."""
 
     _grades_url = '/my/calificaciones'
 
@@ -27,7 +27,7 @@ class EmsPortalGradesController(CustomerPortal):
             'student': student,
             'rounds': student._ems_portal_grade_rounds() if student else [],
             'claimable': Claim._ems_claimable_items(student, partner) if student else [],
-            'can_claim': bool(student) and partner._ems_can_file_requests_for(student),
+            'can_claim': bool(student) and partner._ems_can_file_grade_claims_for(student),
             'claims': student._ems_portal_grade_claims() if student else Claim.browse(),
             'now': fields.Datetime.now(),
             'claim_done': 'claimed' if kwargs.get('claimed') else ('escalated' if kwargs.get('escalated') else False),
@@ -47,8 +47,8 @@ class EmsPortalGradesController(CustomerPortal):
             return request.redirect(f'{self._grades_url}?error=claim#claims')
         return request.redirect(f'{self._grades_url}?claimed=1#claims')
 
-    @http.route('/my/calificaciones/reclamar/<int:claim_id>/tutor', type='http', auth='user', methods=['POST'],
-                website=True)
+    @http.route(['/my/calificaciones/reclamar/<int:claim_id>/tutor', '/my/calificaciones/reclamar/<int:claim_id>/jefatura'],
+                type='http', auth='user', methods=['POST'], website=True)
     def portal_grade_claim_escalate(self, claim_id, reason=None, **post):
         partner = request.env.user.partner_id
         student = partner._ems_portal_student_sudo()

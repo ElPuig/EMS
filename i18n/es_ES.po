@@ -5493,6 +5493,7 @@ msgstr "Jefe de estudios"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__head_of_studies_id
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/grades/grade_claim.py:0
 msgid "Head of Studies"
 msgstr "Jefe de estudios"
 
@@ -9782,6 +9783,7 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
 #: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_list
 #: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__state
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__claim_state
 msgid "State"
 msgstr "Estado"
 
@@ -10358,6 +10360,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ems.selection__ems_staff_walkout_report_line__employee_type__teacher
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+#: code:addons/ems/models/grades/grade_claim.py:0
 msgid "Teacher"
 msgstr "Profesor"
 
@@ -10610,6 +10613,7 @@ msgstr "<strong>El informe puede llegar a ser muy grande.</strong> Añadir estad
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_outcome_line.py:0
+#: code:addons/ems/models/grades/grade_claim.py:0
 msgid "The score must be within the range [0, 10]."
 msgstr "La nota debe estar en el rango [0, 10]."
 
@@ -10877,12 +10881,14 @@ msgid "Tuesday"
 msgstr "Martes"
 
 #. module: ems
+#. odoo-python
 #: model:ems.role,name:ems.role_tutor model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__tutor_id model:ir.model.fields,field_description:ems.field_ems_attendance_justification__tutor_id model:ir.model.fields,field_description:ems.field_ems_attendance_report_group_wizard__tutor_id model:ir.model.fields,field_description:ems.field_ems_attendance_report_student_wizard__tutor_id model:ir.model.fields,field_description:ems.field_ems_group__tutor_id model:ir.model.fields,field_description:ems.field_res_partner__tutor_id model:ir.model.fields,field_description:ems.field_res_users__tutor_id model:res.groups,name:ems.group_tutor model:res.partner.relation.type,name:ems.relation_type_tutor model_terms:ir.ui.view,arch_db:ems.view_student_search_tutor model:ir.model.fields,field_description:ems.field_ems_student_year_record__tutor_id
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__tutor_id
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__tutor_id
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal_step__responsible__tutor
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+#: code:addons/ems/models/grades/grade_claim.py:0
 msgid "Tutor"
 msgstr "Tutor/a"
 
@@ -40479,6 +40485,7 @@ msgstr "Provisional"
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_list
 msgid "Orientative"
 msgstr "Orientativa"
 
@@ -57639,6 +57646,8 @@ msgstr "Solo el jefe de estudios o un administrador pueden crear sesiones de eva
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__grade_is_provisional
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "Orientative grade"
 msgstr "Nota orientativa"
 
@@ -63504,6 +63513,58 @@ msgstr ""
 "                            <t t-if=\"object.company_id.email\"><br/>✉️ <t t-out=\"object.company_id.email\"/></t>\n"
 "                        </p>\n"
 "                    </div>\n"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+msgid ", orientative"
+msgstr ", orientativa"
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_grade_claim_answered
+msgid ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">GRADE CLAIM</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"object.subject_id.name\"/></h1>\n"
+"    <p style=\"margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;\">Hello, the claim about the grade of <t t-if=\"object.kind == 'outcome'\"><strong t-out=\"object.outcome_id.acronym\"/></t><t t-else=\"\">the subject</t> of <strong t-out=\"object.student_id.name\"/> has been answered.</p>\n"
+"    <t t-set=\"instance\" t-value=\"ctx.get('ems_claim_instance')\"/>\n"
+"    <t t-if=\"instance == 'deferred'\">\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">The teacher is not available, so the claim has been <strong>deferred</strong>: it will be answered in the next evaluation. Meanwhile this grade is <strong>orientative</strong>.</p>\n"
+"    </t>\n"
+"    <t t-elif=\"object.state == 'accepted'\">\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">It has been <strong>accepted</strong>: the grade is now <strong t-out=\"object.new_score\"/>.</p>\n"
+"    </t>\n"
+"    <t t-else=\"\">\n"
+"        <t t-set=\"answer_reason\" t-value=\"object[instance + '_reason_id']\"/>\n"
+"        <t t-set=\"answer_details\" t-value=\"object[instance + '_details']\"/>\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">It has been <strong>denied</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
+"        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
+"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If the grade still does not match the calculation, you can take the claim to the tutor from the portal until <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
+"        <p t-if=\"object.state in ('teacher_denied_final', 'tutor_denied')\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If the grade still does not match the calculation, you can take the claim to the Head of Studies from the portal until <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
+"    </t>\n"
+"</div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">RECLAMACIÓN DE NOTA</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"object.subject_id.name\"/></h1>\n"
+"    <p style=\"margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, la reclamación de la nota de <t t-if=\"object.kind == 'outcome'\"><strong t-out=\"object.outcome_id.acronym\"/></t><t t-else=\"\">el módulo</t> of <strong t-out=\"object.student_id.name\"/> ya tiene respuesta.</p>\n"
+"    <t t-set=\"instance\" t-value=\"ctx.get('ems_claim_instance')\"/>\n"
+"    <t t-if=\"instance == 'deferred'\">\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">El profesor no está disponible, de modo que la reclamación se ha <strong>aplazado</strong>: se responderá en la siguiente evaluación. Mientras tanto, esta nota es <strong>orientativa</strong>.</p>\n"
+"    </t>\n"
+"    <t t-elif=\"object.state == 'accepted'\">\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Se ha <strong>aceptado</strong>: ahora la nota es <strong t-out=\"object.new_score\"/>.</p>\n"
+"    </t>\n"
+"    <t t-else=\"\">\n"
+"        <t t-set=\"answer_reason\" t-value=\"object[instance + '_reason_id']\"/>\n"
+"        <t t-set=\"answer_details\" t-value=\"object[instance + '_details']\"/>\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Se ha <strong>denegado</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
+"        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
+"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si la nota sigue sin cuadrar con el cálculo, podéis llevar la reclamación al tutor desde el portal hasta el <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
+"        <p t-if=\"object.state in ('teacher_denied_final', 'tutor_denied')\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si la nota sigue sin cuadrar con el cálculo, podéis llevar la reclamación al jefe de estudios desde el portal hasta el <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
+"    </t>\n"
+"</div>\n"
 "                \n"
 "            "
 
@@ -66938,3 +66999,447 @@ msgstr "<i class=\"fa fa-fw fa-user me-1 small text-primary text-primary-emphasi
 #: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
 msgid "<i class=\"fa fa-graduation-cap me-1\" role=\"img\" aria-label=\"Student\" title=\"Student\"/>"
 msgstr "<i class=\"fa fa-graduation-cap me-1\" role=\"img\" aria-label=\"Alumno\" title=\"Alumno\"/>"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_talk_note
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__head_talk_note
+msgid "About the talk with the teacher"
+msgstr "Sobre la conversación con el profesor"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_claim_answer_wizard
+msgid ""
+"Answer a grade claim: accept it with the corrected grade, deny it with a "
+"reason, or (the tutor) ask the teacher to review it again."
+msgstr ""
+"Responde una reclamación de nota: acéptala con la nota corregida, deniégala "
+"con un motivo o (el tutor) pide al profesor que la vuelva a revisar."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_answered_by_id
+msgid "Answered by (teacher, after the review)"
+msgstr "Respondido por (profesor, tras la revisión)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_answered_by_id
+msgid "Answered by (third instance)"
+msgstr "Respondido por (tercera instancia)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__target_session_id
+msgid "Answered in the evaluation"
+msgstr "Respondida en la evaluación"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_answer_date
+msgid "Answered on (teacher, after the review)"
+msgstr "Fecha de respuesta (profesor, tras la revisión)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_answer_date
+msgid "Answered on (third instance)"
+msgstr "Fecha de respuesta (tercera instancia)"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim_answer_wizard__decision__review
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Ask the teacher to review it again"
+msgstr "Pedir al profesor que lo vuelva a revisar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Asked the teacher to review it again: %(message)s"
+msgstr "Ha pedido al profesor que lo vuelva a revisar: %(message)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"Before changing the grade, talk to the teacher and write down what you "
+"agreed (or why it was not possible)."
+msgstr ""
+"Antes de cambiar la nota, habla con el profesor y escribe lo que habéis "
+"acordado (o por qué no ha sido posible)."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__escalation_deadline
+msgid "Can be taken further until"
+msgstr "Se puede llevar a la siguiente instancia hasta el"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__can_defer
+msgid "Can defer"
+msgstr "Puede aplazar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__can_mark_provisional
+msgid "Can mark orientative"
+msgstr "Puede marcar como orientativa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Defer to the next evaluation"
+msgstr "Aplazar a la siguiente evaluación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+msgid "Deferred"
+msgstr "Aplazadas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__deferred_by_id
+msgid "Deferred by"
+msgstr "Aplazada por"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__deferred_date
+msgid "Deferred on"
+msgstr "Aplazada el"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__deferred
+msgid "Deferred to the next evaluation"
+msgstr "Aplazada a la siguiente evaluación"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__teacher_denied_final
+msgid "Denied by the teacher after the review"
+msgstr "Denegada por el profesor tras la revisión"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__tutor_denied
+msgid "Denied by the tutor"
+msgstr "Denegada por el tutor"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Explain why you take the claim further."
+msgstr "Explicad por qué lleváis la reclamación a la siguiente instancia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Grade claim: it is corrected in the next evaluation"
+msgstr "Reclamación de nota: se corrige en la siguiente evaluación"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_details
+msgid "Head of Studies' answer"
+msgstr "Respuesta del jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_reason_id
+msgid "Head of Studies' reason"
+msgstr "Motivo del jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__head_talked
+msgid "I have talked to the teacher"
+msgstr "He hablado con el profesor"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+msgid ""
+"If the grade still does not match, you can take the claim to the Head of "
+"Studies until"
+msgstr ""
+"Si la nota sigue sin cuadrar, podéis llevar la reclamación al jefe de "
+"estudios hasta el"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Mark the grade as orientative"
+msgstr "Marcar la nota como orientativa"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__provisional_marked
+msgid "Marked orientative for this student"
+msgstr "Marcada como orientativa para este alumno"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__message
+msgid "Message for the teacher"
+msgstr "Mensaje para el profesor"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "New grade: %(score)s"
+msgstr "Nota nueva: %(score)s"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_claim__teacher_unavailable
+msgid ""
+"Nobody can answer for the teachers of the session today: they are on sick "
+"leave and have no substitute."
+msgstr ""
+"Nadie puede responder por los profesores de la sesión hoy: están de baja "
+"laboral y no tienen sustituto."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Only a claim that is waiting for an answer can be changed."
+msgstr "Solo se puede cambiar una reclamación que espera respuesta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Only the tutor can ask the teacher to review a grade again."
+msgstr "Solo el tutor puede pedir al profesor que revise una nota de nuevo."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional_student
+msgid "Orientative for this student"
+msgstr "Orientativa para este alumno"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__head
+msgid "Pending: Head of Studies"
+msgstr "Pendiente: jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__teacher_return
+msgid "Pending: teacher (review requested)"
+msgstr "Pendiente: profesor (revisión pedida)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Remove the orientative mark"
+msgstr "Quitar la marca de orientativa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+msgid "Take it to the Head of Studies"
+msgstr "Llevarla al jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_escalation_date
+msgid "Taken to the Head of Studies on"
+msgstr "Llevada al jefe de estudios el"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_talked_teacher
+msgid "Talked to the teacher"
+msgstr "Ha hablado con el profesor"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Teacher (after the review)"
+msgstr "Profesor (tras la revisión)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__teacher_unavailable
+msgid "Teacher on sick leave"
+msgstr "Profesor de baja laboral"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_details
+msgid "Teacher's answer (after the review)"
+msgstr "Respuesta del profesor (tras la revisión)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_reason_id
+msgid "Teacher's reason (after the review)"
+msgstr "Motivo del profesor (tras la revisión)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"The Head of Studies accepted the grade claim of %(student)s in %(subject)s "
+"and set the grade to %(score)s."
+msgstr ""
+"El jefe de estudios ha aceptado la reclamación de nota de %(student)s en "
+"%(subject)s y ha fijado la nota en %(score)s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+msgid ""
+"The claim will be answered in the next evaluation. Meanwhile the grade is "
+"orientative."
+msgstr ""
+"La reclamación se responderá en la siguiente evaluación. Mientras tanto, la "
+"nota es orientativa."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_claim__grade_is_provisional
+msgid ""
+"The claimed grade is not final yet: the student sees it as orientative."
+msgstr ""
+"La nota reclamada aún no es definitiva: el alumno la ve como orientativa."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid ""
+"The grade stays orientative for this student and the claim waits for the "
+"next evaluation. Defer it?"
+msgstr ""
+"La nota sigue orientativa para este alumno y la reclamación espera a la "
+"siguiente evaluación. ¿Queréis aplazarla?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"The grades of the evaluation where this claim is answered are already final."
+msgstr ""
+"Las notas de la evaluación donde se responde esta reclamación ya son "
+"definitivas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"The next evaluation has no grade of this student for this learning outcome "
+"yet."
+msgstr ""
+"La siguiente evaluación aún no tiene ninguna nota de este alumno para este "
+"resultado de aprendizaje."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "The next evaluation has no grade of this student for this subject yet."
+msgstr ""
+"La siguiente evaluación aún no tiene ninguna nota de este alumno para este "
+"módulo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid ""
+"The teacher is on sick leave and has no substitute. The Head of Studies "
+"answers for them; if the evaluation allows orientative grades, the claim can"
+" be deferred to the next evaluation."
+msgstr ""
+"El profesor está de baja laboral y no tiene sustituto. El jefe de estudios "
+"responde por él; si la evaluación permite notas orientativas, la reclamación"
+" se puede aplazar a la siguiente evaluación."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "The teacher, after the review"
+msgstr "El profesor, tras la revisión"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"The tutor does not change the grade: ask the teacher to review it again, or "
+"deny the claim."
+msgstr ""
+"El tutor no cambia la nota: pide al profesor que lo vuelva a revisar, o "
+"deniega la reclamación."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_message
+msgid "The tutor's message to the teacher"
+msgstr "Mensaje del tutor al profesor"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Third instance: Head of Studies"
+msgstr "Tercera instancia: jefe de estudios"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "This claim can no longer be taken any further."
+msgstr "Esta reclamación ya no se puede llevar a la siguiente instancia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "This claim cannot be deferred."
+msgstr "Esta reclamación no se puede aplazar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "This evaluation does not allow orientative grades."
+msgstr "Esta evaluación no permite notas orientativas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "This grade cannot be marked as orientative."
+msgstr "Esta nota no se puede marcar como orientativa."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_provisional_student
+msgid ""
+"This student's grade is orientative whatever the column says. Set when a "
+"grade claim is deferred; it is corrected in the next evaluation."
+msgstr ""
+"La nota de este alumno es orientativa diga lo que diga la columna. Se marca "
+"al aplazar una reclamación; se corrige en la siguiente evaluación."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_claim__head_talk_note
+#: model:ir.model.fields,help:ems.field_ems_grade_claim_answer_wizard__head_talk_note
+msgid ""
+"What was agreed with the teacher, or why it was not possible to talk to "
+"them."
+msgstr ""
+"Lo que se ha acordado con el profesor, o por qué no ha sido posible hablar "
+"con él."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_escalation_reason
+msgid "Why it goes to the Head of Studies"
+msgstr "Por qué va al jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__provisional_student_note
+msgid "Why it is orientative"
+msgstr "Por qué es orientativa"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"Write the message for the teacher: why do you think the grade should be "
+"reviewed?"
+msgstr ""
+"Escribe el mensaje para el profesor: ¿por qué crees que se debería revisar "
+"la nota?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "You cannot mark this grade."
+msgstr "No podéis marcar esta nota."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "You cannot take this claim any further."
+msgstr "No podéis llevar esta reclamación a la siguiente instancia."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__answerer_unavailable
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+msgid "Waiting for someone on sick leave"
+msgstr "Esperando a alguien de baja laboral"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_claim__answerer_unavailable
+msgid ""
+"The teacher (or the tutor) the claim waits for is on sick leave and has no "
+"substitute: the Head of Studies answers for them."
+msgstr "El profesor (o el tutor) que espera la reclamación está de baja laboral y no tiene sustituto: el jefe de estudios responde por él."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid ""
+"The tutor is on sick leave and has no substitute. The Head of Studies "
+"answers for them."
+msgstr "El tutor está de baja laboral y no tiene sustituto. El jefe de estudios responde por él."
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_grade_claim_answer_tasks_ir_actions_server
+msgid "EMS: Grade claims answering tasks"
+msgstr "EMS: Tareas de respuesta de las reclamaciones de notas"

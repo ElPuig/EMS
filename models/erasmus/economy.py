@@ -445,10 +445,11 @@ class EmsErasmusProject(models.Model):
         rates = self.env['ems.erasmus.support.rate'].sudo().search(
             [('call_year', '=', project.call_year), ('kind', '=', project.kind)])
         people = []
+        # `_origin`: inside a form the records have a NewId, which can't be sorted (issue #1047).
         for mobility in project.mobility_ids.filtered(lambda mobility: mobility.state != 'cancelled'):
             people.append({'name': mobility.partner_id.name, 'type': mobility.support_type,
                            'start': mobility.date_start, 'end': mobility.date_end,
-                           'done': mobility.state == 'done', 'key': (mobility._name, mobility.id)})
+                           'done': mobility.state == 'done', 'key': (mobility._name, mobility._origin.id or 0)})
         for group in project.group_mobility_ids.filtered(lambda group: group.state != 'cancelled'):
             start, end = group.date_start or group.date_start_planned, group.date_end or group.date_end_planned
             if group.state in GROUP_PLANNING_STATES:
@@ -459,7 +460,7 @@ class EmsErasmusProject(models.Model):
                     lambda participant: participant.role == 'student' and participant.state == 'active'
                 ).partner_id.mapped('name')
             people += [{'name': name, 'type': 'student_group', 'start': start, 'end': end, 'group': group.name,
-                        'done': group.state in GROUP_DONE_STATES, 'key': (group._name, group.id, index)}
+                        'done': group.state in GROUP_DONE_STATES, 'key': (group._name, group._origin.id or 0, index)}
                        for index, name in enumerate(names)]
         people.sort(key=lambda person: (person['start'] or fields.Date.to_date('9999-12-31'), person['key']))
         counters = defaultdict(int)

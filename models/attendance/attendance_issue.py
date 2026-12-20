@@ -108,7 +108,8 @@ class EmsAttendanceIssueTutor(models.Model):
         the same status: then the summary only says so, with the subjects."""
         position = {line.id: index for index, line in enumerate(day_lines)}
         runs = []
-        for status in statuses.sorted(lambda status: (status.attendance_session_id.start_time, status.id)):
+        # The phone issues go after the attendance ones, so they never cut a run of consecutive classes.
+        for status in statuses.sorted(lambda status: (status.issue_kind != 'attendance', status.attendance_session_id.start_time, status.id)):
             index = position.get(status.attendance_session_line_id.id)
             previous = runs[-1] if runs else None
             if (previous and index is not None and previous['index'] is not None
@@ -129,7 +130,8 @@ class EmsAttendanceIssueTutor(models.Model):
         """What two issues must share to be joined: the class, what happened and whether it was
         rectified since."""
         return (status.attendance_session_id.attendance_schedule_id.attendance_template_id.id,
-                status.attendance_status_id.id, status.not_expected_reason, bool(status.rectified_by))
+                status.issue_kind, status.attendance_status_id.id, status.not_expected_reason,
+                bool(status.rectified_by))
 
     @api.model
     def _tutor_report_line(self, statuses):
@@ -155,8 +157,9 @@ class EmsAttendanceIssueTutor(models.Model):
         'status' and the 'subjects' (acronyms, in class order), or None. Every roll-call taken
         that day must be one of these issues, and every class of the student's schedule that day
         must have had its roll-call, or a summary sent at noon would call half a day the whole
-        day. Rectified issues, issues with notes and off-the-roll-call ones are listed as usual."""
-        if len(statuses) < 2 or len(statuses.attendance_status_id) != 1 \
+        day. Rectified issues, issues with notes and off-the-roll-call ones are listed as usual, and
+        so is a day with a phone issue: that one is told apart, never part of "the whole day"."""
+        if len(statuses) < 2 or statuses.filtered(lambda status: status.issue_kind != 'attendance') or len(statuses.attendance_status_id) != 1 \
                 or statuses.filtered(lambda status: not status.attendance_status_id or status.rectified_by or status.notes) \
                 or {line.id for line in day_lines if line.active} != set(statuses.attendance_session_line_id.ids):
             return None
@@ -209,6 +212,12 @@ class EmsAttendanceIssueStatus(models.Model):
     notification_status = fields.Selection(string="Notification status", related="notification_id.state")
     exception = fields.Text(string="Exception", related="notification_id.exc_info")
 
+    # Issue #463: what the issue is about. A phone issue (a phone not stored in the closet) has no
+    # attendance status: the student is present, as with not_expected_reason (#844).
+    issue_kind = fields.Selection(string="Kind", selection=[
+        ('attendance', 'Attendance'),
+        ('phone', 'Phone not stored'),
+    ], default='attendance', required=True, index=True)
     send_to = fields.Char(string="Send to", required=True)
     schedule_date = fields.Datetime(string="Scheduled on", related="notification_id.eta")
     subject_id = fields.Many2one(string="Subject", related="attendance_session_id.subject_id")
@@ -238,7 +247,8 @@ class EmsAttendanceIssueStatus(models.Model):
     @api.depends('attendance_session_line_id')
     def _compute_display_name(self):
         for issue_status in self:
-            issue_status.display_name = "%s | %s (%s)" % (issue_status.attendance_session_id.display_name, issue_status.attendance_issue_student_id.student_id.display_name, issue_status.attendance_status_id.name)
+            what = issue_status.attendance_status_id.name or dict(self._fields['issue_kind'].selection)[issue_status.issue_kind]
+            issue_status.display_name = "%s | %s (%s)" % (issue_status.attendance_session_id.display_name, issue_status.attendance_issue_student_id.student_id.display_name, what)
 
     @api.depends('notification_status')
     def _compute_pending(self):
@@ -249,6 +259,19 @@ class EmsAttendanceIssueStatus(models.Model):
         # NOTE: button_cancel source: https://github.com/OCA/queue/blob/18.0/queue_job/models/queue_job.py
         self.notification_id.button_cancelled()
         return super().unlink()
+
+    def _notification_templates(self):
+        """(family, student) templates of this issue: its own wording for a phone issue (issue #463),
+        the attendance one otherwise; a rectification is one template for everybody."""
+        self.ensure_one()
+        prefix = 'ems.mail_phone_not_stored' if self.issue_kind == 'phone' else 'ems.mail_attendance_issue_status'
+        rectification = self.env.ref(
+            'ems.mail_phone_not_stored_rectification' if self.issue_kind == 'phone'
+            else 'ems.mail_attendance_issue_rectification', raise_if_not_found=True)
+        if self.rectification:
+            return rectification, rectification
+        return (self.env.ref(f'{prefix}_family', raise_if_not_found=True),
+                self.env.ref(f'{prefix}_student', raise_if_not_found=True))
 
     def send_notification(self):
         self.ensure_one()
@@ -263,8 +286,7 @@ class EmsAttendanceIssueStatus(models.Model):
         # The student and the family get the same underlying notification, but worded for
         # their own audience (mails/attendance/attendance_issue_status.xml has both). A
         # rectification keeps using the same template for everyone, as before.
-        family_template = self.env.ref('ems.mail_attendance_issue_rectification' if self.rectification else 'ems.mail_attendance_issue_status_family', raise_if_not_found=True)
-        student_template = family_template if self.rectification else self.env.ref('ems.mail_attendance_issue_status_student', raise_if_not_found=True)
+        family_template, student_template = self._notification_templates()
 
         # Build email -> lang/kind maps so each recipient gets the mail in their own language
         # and with the wording that matches who they are.

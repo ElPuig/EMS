@@ -485,6 +485,7 @@
         'mails/communications/communication.xml',        
         'mails/attendance/attendance_issue_status.xml',
         'mails/attendance/attendance_issue_rectification.xml',
+        'mails/attendance/phone_not_stored.xml',
         'mails/coexistence/strike_notification.xml',
         'mails/coexistence/strike_escalation.xml',
         'mails/enrollment/enrollment_send.xml',
@@ -622,6 +623,7 @@
         'data/custom/res.partner.csv',
         'data/custom/crm.team.csv',
         'data/custom/ems.authorization.template.csv',
+        'data/custom/ems.authorization.template-phone.csv',
         'data/custom/ir.sequence-enrollment_number.csv',
         'data/custom/erasmus/ems.erasmus.project.csv',
         'data/custom/erasmus/ems.erasmus.support.rate.csv',
@@ -713,6 +715,7 @@
             # sign_oca 18.0 ships an Odoo 16-style tour (odoo.define + require("web_tour.tour")) that
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
+            'ems/static/tests/tours/student_phone_check_tour.js',
             'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/job_position_tour.js',
             'ems/static/tests/tours/quality_tour.js',

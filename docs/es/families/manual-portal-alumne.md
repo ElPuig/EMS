@@ -109,6 +109,12 @@ Para cada una:
 
 Una vez respondidas, la columna **Documento** contiene un certificado PDF de vuestra respuesta. Podéis hacer clic en cualquier momento para descargarlo o imprimirlo.
 
+### La declaración de no traer móvil
+
+El centro pide a la familia de algunos alumnos que certifique que **el alumno no trae móvil** al centro. Los alumnos que lo traen deben guardarlo en el armario de los móviles al empezar la jornada; si firmáis esta declaración, el alumno no tiene nada que guardar y no se le pide.
+
+Firmarla no permite al alumno usar un móvil: si es sorprendido usando uno en clase, recibe igualmente un strike y os avisamos enseguida. Si un alumno sin la declaración no guarda ningún móvil, el tutor y la familia reciben un correo que lo explica.
+
 ---
 
 ## Consultar las notas

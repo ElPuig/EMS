@@ -77,6 +77,9 @@ def post_init_hook(env):
     env['ems.space_type']._ems_seed_not_reservable()
     # Issue #800: the levels whose groups may call a student walkout, from the law; the centre's from then on.
     env['ems.level']._ems_seed_walkout_levels()
+    # Issue #463: the levels that store their phones, and the strike reason of a phone caught in use.
+    env['res.company']._ems_seed_phone_storage_levels()
+    env['ems.strike.reason']._ems_seed_notify_family_now()
     # Issue #828: a new installation counts a student walkout's hours from the moment of the proposal.
     env['res.company'].search([]).write({'walkout_count_from': 'proposal'})
     # Issue #904: EMS's .po files also rename native 'hr' terms (job positions, work locations), but

@@ -1976,6 +1976,7 @@ msgstr "Quantitat d'adjunts"
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal_review__kind__attendance
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_attendance
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_status__issue_kind__attendance
 msgid "Attendance"
 msgstr "Assistència"
 
@@ -3270,6 +3271,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3466,6 +3468,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3603,6 +3606,7 @@ msgstr "Dades descarregades"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__value_date
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate_type_field__field_type__date
 #: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__date
 msgid "Date"
 msgstr "Data"
 
@@ -3996,6 +4000,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -4091,6 +4096,7 @@ msgstr "Tipus de document"
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__document_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 msgid "Documentation"
 msgstr "Documentació"
 
@@ -5677,6 +5683,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__id
 msgid "ID"
 msgstr "ID"
 
@@ -6478,6 +6485,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6674,6 +6682,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -8160,6 +8169,7 @@ msgstr "Pla de pagament"
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 #: code:addons/ems/static/src/js/backend/grade_input.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__pending
 msgid "Pending"
 msgstr "Pendent"
 
@@ -8207,6 +8217,7 @@ msgstr "Correu personal"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__phone model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__col_phone model:ir.model.fields,field_description:ems.field_res_partner_relation_all__other_partner_phone model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__phone
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__phone_state
 msgid "Phone"
 msgstr "Telèfon"
 
@@ -9653,6 +9664,7 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__state
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
 #: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_list
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__state
 msgid "State"
 msgstr "Estat"
 
@@ -9795,6 +9807,7 @@ msgstr "Carrer 2"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__student_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__student_id
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__student_id
 msgid "Student"
 msgstr "Estudiant"
 
@@ -12801,6 +12814,7 @@ msgstr "Això expulsa immediatament els estudiants seleccionats. Vols continuar?
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__kind
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_search
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__issue_kind
 msgid "Kind"
 msgstr "Tipus"
 
@@ -27353,6 +27367,7 @@ msgstr "Actes i registres"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__step_state__skip
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_steps_mixin__step_state__skip
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__not_applicable
 msgid "Not applicable"
 msgstr "No aplicable"
 
@@ -63452,3 +63467,666 @@ msgstr "Moment a partir del qual l'alumnat pot reclamar. Sense hora, el dia come
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_to
 msgid "Last moment students may claim. Without a time, the day ends at 00:00, so the day itself is not included: write 23:59 to keep it open the whole day."
 msgstr "Darrer moment en què l'alumnat pot reclamar. Sense hora, el dia acaba a les 00:00, de manera que el dia mateix no hi és inclòs: escriviu 23:59 per mantenir-lo obert tot el dia."
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_enrollment_send
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Dear <strong t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            We are writing to inform you that the enrollment proposal for the upcoming academic year\n"
+"                            <strong t-out=\"object.ems_course_id.name\"/> is now available.\n"
+"                        </p>\n"
+"                        <p>To complete the enrollment, please follow these steps:</p>\n"
+"                        <ol>\n"
+"                            <li>Access the school portal: <a t-attf-href=\"{{ object.get_base_url() }}/ca/my/gestion-matriculas\">my enrollment</a></li>\n"
+"                            <li>Respond to the required authorizations.</li>\n"
+"                            <li>Review the enrollment fees.</li>\n"
+"                            <li>Review the possible discounts or exemptions (CFGS).</li>\n"
+"                            <li>Select the payment method.</li>\n"
+"                            <li>Click the <strong>Final Confirmation</strong> button.</li>\n"
+"                        </ol>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/ca/families/manual-confirmacio-matricula.html\">Guide to confirm the enrollment proposal.</a></p>\n"
+"                        <p><strong>Note for higher-level VET (CFGS) students:</strong> <em>Higher-level vocational training fees may qualify for a 50% discount or even a 100% exemption if you meet these requirements; send us the documentation from the student portal <strong>before</strong> confirming the enrollment:</em></p>\n"
+"                        <ul>\n"
+"                            <li>Large family</li>\n"
+"                            <li>Single-parent family</li>\n"
+"                            <li>MEC grant</li>\n"
+"                            <li>Disability &gt; 33%</li>\n"
+"                            <li>Others (Batxillerat honours enrolment, gender-based violence, minimum income, Batxillerat award, VET award, ...)</li>\n"
+"                        </ul>\n"
+"                        <p><em>Note: If you notice any issue or have any questions about the fees, you can send a comment to the Secretariat directly from the portal before confirming.</em></p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.company_id.name\"/>\n"
+"                            <t t-if=\"object.company_id.phone\"><br/>📞 <t t-out=\"object.company_id.phone\"/></t>\n"
+"                            <t t-if=\"object.company_id.email\"><br/>✉️ <t t-out=\"object.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Dear <strong t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            We are writing to inform you that the enrollment proposal for the upcoming academic year\n"
+"                            <strong t-out=\"object.ems_course_id.name\"/> is now available.\n"
+"                        </p>\n"
+"                        <p>To complete the enrollment, please follow these steps:</p>\n"
+"                        <ol>\n"
+"                            <li>Access the school portal: <a t-attf-href=\"{{ object.get_base_url() }}/ca/my/gestion-matriculas\">my enrollment</a></li>\n"
+"                            <li>Respond to the required authorizations.</li>\n"
+"                            <li>Review the enrollment fees.</li>\n"
+"                            <li>Review the possible discounts or exemptions (CFGS).</li>\n"
+"                            <li>Select the payment method.</li>\n"
+"                            <li>Click the <strong>Final Confirmation</strong> button.</li>\n"
+"                        </ol>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/ca/families/manual-confirmacio-matricula.html\">Guide to confirm the enrollment proposal.</a></p>\n"
+"                        <p><strong>Note for higher-level VET (CFGS) students:</strong> <em>Higher-level vocational training fees may qualify for a 50% discount or even a 100% exemption if you meet these requirements; send us the documentation from the student portal <strong>before</strong> confirming the enrollment:</em></p>\n"
+"                        <ul>\n"
+"                            <li>Large family</li>\n"
+"                            <li>Single-parent family</li>\n"
+"                            <li>MEC grant</li>\n"
+"                            <li>Disability &gt; 33%</li>\n"
+"                            <li>Others (Batxillerat honours enrolment, gender-based violence, minimum income, Batxillerat award, VET award, ...)</li>\n"
+"                        </ul>\n"
+"                        <p><em>Note: If you notice any issue or have any questions about the fees, you can send a comment to the Secretariat directly from the portal before confirming.</em></p>\n"
+"                        <p>\n"
+"                            Salutacions cordials,<br/>\n"
+"                            <t t-out=\"object.company_id.name\"/>\n"
+"                            <t t-if=\"object.company_id.phone\"><br/>📞 <t t-out=\"object.company_id.phone\"/></t>\n"
+"                            <t t-if=\"object.company_id.email\"><br/>✉️ <t t-out=\"object.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_convalidation_resolved
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            The convalidation request <strong t-out=\"object.name\"/> of <strong t-out=\"object.student_id.name\"/>\n"
+"                            for <strong t-out=\"object.study_id.name\"/> has been resolved:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <li t-foreach=\"object.line_ids\" t-as=\"line\">\n"
+"                                <t t-out=\"line.subject_id.display_name\"/>:\n"
+"                                <strong t-if=\"line.state == 'granted'\">convalidated</strong>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'grade'\"> (grade <t t-out=\"line.grade\"/>)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'fixed_five'\"> (5)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'without_grade'\"> (CV)</t>\n"
+"                                <strong t-if=\"line.state != 'granted'\">rejected</strong>\n"
+"                                <t t-if=\"line.state != 'granted' and line._ems_rejection_text()\">: <t t-out=\"line._ems_rejection_text()\"/></t>\n"
+"                                <t t-if=\"line.resolution_notes\"> (<t t-out=\"line.resolution_notes\"/>)</t>\n"
+"                            </li>\n"
+"                        </ul>\n"
+"                        <p t-if=\"object.resolution_notes\" t-out=\"object.resolution_notes\"/>\n"
+"                        <p t-if=\"object.resolution_pdf_id\">The official resolution is attached.</p>\n"
+"                        <p>\n"
+"                            You can check it on the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
+"                        </p>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-convalidacions.html\">Requesting convalidations from the portal.</a></p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            The convalidation request <strong t-out=\"object.name\"/> of <strong t-out=\"object.student_id.name\"/>\n"
+"                            for <strong t-out=\"object.study_id.name\"/> has been resolved:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <li t-foreach=\"object.line_ids\" t-as=\"line\">\n"
+"                                <t t-out=\"line.subject_id.display_name\"/>:\n"
+"                                <strong t-if=\"line.state == 'granted'\">convalidated</strong>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'grade'\"> (grade <t t-out=\"line.grade\"/>)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'fixed_five'\"> (5)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'without_grade'\"> (CV)</t>\n"
+"                                <strong t-if=\"line.state != 'granted'\">rejected</strong>\n"
+"                                <t t-if=\"line.state != 'granted' and line._ems_rejection_text()\">: <t t-out=\"line._ems_rejection_text()\"/></t>\n"
+"                                <t t-if=\"line.resolution_notes\"> (<t t-out=\"line.resolution_notes\"/>)</t>\n"
+"                            </li>\n"
+"                        </ul>\n"
+"                        <p t-if=\"object.resolution_notes\" t-out=\"object.resolution_notes\"/>\n"
+"                        <p t-if=\"object.resolution_pdf_id\">The official resolution is attached.</p>\n"
+"                        <p>\n"
+"                            You can check it on the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
+"                        </p>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-convalidacions.html\">Requesting convalidations from the portal.</a></p>\n"
+"                        <p>\n"
+"                            Salutacions cordials,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_authorization_send
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            There are new authorizations to answer for\n"
+"                            <strong t-out=\"object.name\"/>, academic year\n"
+"                            <strong t-out=\"ctx.get('course_name')\"/>:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <li t-foreach=\"ctx.get('authorization_names', [])\" t-as=\"authorization_name\">\n"
+"                                <t t-out=\"authorization_name\"/>\n"
+"                            </li>\n"
+"                        </ul>\n"
+"                        <p>\n"
+"                            You can answer them from the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/gestion-matriculas\">Enrollment and authorizations</a>.\n"
+"                        </p>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-portal-alumne.html\">Student portal guide.</a></p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            There are new authorizations to answer for\n"
+"                            <strong t-out=\"object.name\"/>, academic year\n"
+"                            <strong t-out=\"ctx.get('course_name')\"/>:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <li t-foreach=\"ctx.get('authorization_names', [])\" t-as=\"authorization_name\">\n"
+"                                <t t-out=\"authorization_name\"/>\n"
+"                            </li>\n"
+"                        </ul>\n"
+"                        <p>\n"
+"                            You can answer them from the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/gestion-matriculas\">Enrollment and authorizations</a>.\n"
+"                        </p>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-portal-alumne.html\">Student portal guide.</a></p>\n"
+"                        <p>\n"
+"                            Salutacions cordials,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_contact_data_request
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            To keep in touch with you without problems during the academic year\n"
+"                            <strong t-out=\"ctx.get('course_name')\"/>, please review and complete the\n"
+"                            contact details of <strong t-out=\"object.name\"/> and of their family.\n"
+"                        </p>\n"
+"                        <t t-if=\"ctx.get('rejection_reason')\">\n"
+"                            <p>The details you sent need a correction:</p>\n"
+"                            <p style=\"background:#eef4fb; border-left:4px solid #4a86e8; padding:8px;\" t-out=\"ctx.get('rejection_reason')\"/>\n"
+"                        </t>\n"
+"                        <t t-if=\"ctx.get('missing_fields')\">\n"
+"                            <p>These details are still missing:</p>\n"
+"                            <ul>\n"
+"                                <li t-foreach=\"ctx.get('missing_fields')\" t-as=\"missing\"><t t-out=\"missing\"/></li>\n"
+"                            </ul>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            You can do it from the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/dades-contacte\">Contact details</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            To keep in touch with you without problems during the academic year\n"
+"                            <strong t-out=\"ctx.get('course_name')\"/>, please review and complete the\n"
+"                            contact details of <strong t-out=\"object.name\"/> and of their family.\n"
+"                        </p>\n"
+"                        <t t-if=\"ctx.get('rejection_reason')\">\n"
+"                            <p>The details you sent need a correction:</p>\n"
+"                            <p style=\"background:#eef4fb; border-left:4px solid #4a86e8; padding:8px;\" t-out=\"ctx.get('rejection_reason')\"/>\n"
+"                        </t>\n"
+"                        <t t-if=\"ctx.get('missing_fields')\">\n"
+"                            <p>These details are still missing:</p>\n"
+"                            <ul>\n"
+"                                <li t-foreach=\"ctx.get('missing_fields')\" t-as=\"missing\"><t t-out=\"missing\"/></li>\n"
+"                            </ul>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            You can do it from the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/dades-contacte\">Contact details</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Salutacions cordials,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_convalidation_info_request
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            To resolve the convalidation request of <strong t-out=\"object.student_id.name\"/>\n"
+"                            for <strong t-out=\"object.study_id.name\"/> we need some more information:\n"
+"                        </p>\n"
+"                        <p style=\"white-space: pre-line;\" t-out=\"ctx.get('ems_info_request')\"/>\n"
+"                        <p>\n"
+"                            You can answer and attach the documents on the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            To resolve the convalidation request of <strong t-out=\"object.student_id.name\"/>\n"
+"                            for <strong t-out=\"object.study_id.name\"/> we need some more information:\n"
+"                        </p>\n"
+"                        <p style=\"white-space: pre-line;\" t-out=\"ctx.get('ems_info_request')\"/>\n"
+"                        <p>\n"
+"                            You can answer and attach the documents on the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Salutacions cordials,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.mail_phone_not_stored_student
+msgid ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Dear <t t-out=\"object.attendance_issue_student_id.student_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            This is an automated email, only for your information: you have not stored a phone in the\n"
+"                            phone closet today, because you state that you do not bring one.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Date:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>\n"
+"                            It is not a sanction. If you do bring a phone, you must store it in the closet at the start\n"
+"                            of the day. Your family is told too.\n"
+"                        </p>\n"
+"                        <p>If you need further information, you can contact with <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> just replaying to this email.</p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola <t t-out=\"object.attendance_issue_student_id.student_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            Aquest és un correu automàtic, només informatiu: avui no has guardat cap telèfon a l'armari\n"
+"                            de telèfons, perquè declares que no en portes.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Data:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>\n"
+"                            No és cap sanció. Si portes telèfon, l'has de guardar a l'armari a l'inici de la jornada.\n"
+"                            La teva família també n'és informada.\n"
+"                        </p>\n"
+"                        <p>Si necessiteu més informació, podeu contactar amb <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> responent a aquest correu.</p>\n"
+"                        <p>\n"
+"                            Salutacions cordials,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.mail_phone_not_stored_family
+msgid ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Dear family,</p>\n"
+"                        <p>\n"
+"                            This is an automated email, only for your information:\n"
+"                            <strong t-out=\"object.attendance_issue_student_id.student_id.name\"/> has not stored a phone\n"
+"                            in the phone closet today, because they state that they do not bring one.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Student:</strong> <span t-field=\"object.attendance_issue_student_id.student_id\"/></li>\n"
+"                                <li><strong>Date:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>\n"
+"                            It is not a sanction and you do not need to do anything. If they do bring a phone, please\n"
+"                            remind them that it must be stored in the closet at the start of the day.\n"
+"                        </p>\n"
+"                        <p>If you need further information, you can contact with <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> just replaying to this email.</p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Benvolguda família,</p>\n"
+"                        <p>\n"
+"                            Aquest és un correu automàtic, només informatiu:\n"
+"                            <strong t-out=\"object.attendance_issue_student_id.student_id.name\"/> avui no ha guardat cap telèfon\n"
+"                            a l'armari de telèfons, perquè declara que no en porta.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Alumne:</strong> <span t-field=\"object.attendance_issue_student_id.student_id\"/></li>\n"
+"                                <li><strong>Data:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>\n"
+"                            No és cap sanció i no heu de fer res. Si en porta, recordeu-li, si us plau, que l'ha de\n"
+"                            guardar a l'armari a l'inici de la jornada.\n"
+"                        </p>\n"
+"                        <p>Si necessiteu més informació, podeu contactar amb <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> responent a aquest correu.</p>\n"
+"                        <p>\n"
+"                            Salutacions cordials,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.mail_phone_not_stored_rectification
+msgid ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            We're sorry, but you recently received an email saying that the phone of\n"
+"                            <strong t-out=\"object.attendance_issue_student_id.student_id.name\"/> was not stored in the\n"
+"                            phone closet. That was a mistake: the phone is recorded as stored.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Student:</strong> <span t-field=\"object.attendance_issue_student_id.student_id\"/></li>\n"
+"                                <li><strong>Date:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>If you need further information, you can contact with <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> just replaying to this email.</p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            Disculpeu, però fa poc heu rebut un correu que deia que el telèfon de\n"
+"                            <strong t-out=\"object.attendance_issue_student_id.student_id.name\"/> no s'havia guardat a l'armari\n"
+"                            de telèfons. Era un error: el telèfon consta com a guardat.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Alumne:</strong> <span t-field=\"object.attendance_issue_student_id.student_id\"/></li>\n"
+"                                <li><strong>Data:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>Si necessiteu més informació, podeu contactar amb <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> responent a aquest correu.</p>\n"
+"                        <p>\n"
+"                            Salutacions cordials,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+msgid ""
+"<span class=\"badge text-bg-success\" invisible=\"auth_phone == False\">Yes</span>\n"
+"                                <span class=\"badge text-bg-secondary\" invisible=\"auth_phone == True\">No</span>"
+msgstr ""
+"<span class=\"badge text-bg-success\" invisible=\"auth_phone == False\">Sí</span>\n"
+"                                <span class=\"badge text-bg-secondary\" invisible=\"auth_phone == True\">No</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+msgid "<span class=\"o_form_label\" title=\"The family certifies that the student does not bring a phone to the centre.\">Does not bring a phone</span>"
+msgstr "<span class=\"o_form_label\" title=\"La família certifica que l'alumne no porta telèfon al centre.\">No porta mòbil</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "A phone is either stored or not stored."
+msgstr "Un telèfon o està guardat o no ho està."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "A signed declaration states that this student does not bring a phone."
+msgstr "Hi ha una declaració signada que aquest alumne no porta telèfon."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "A signed declaration states that this student does not bring a phone: there is nothing to store."
+msgstr "Hi ha una declaració signada que aquest alumne no porta telèfon: no hi ha res per guardar."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_strike_reason__notify_family_now
+msgid "A strike with this reason always notifies the family immediately, whether or not the student was kicked out of class and whatever the general family notification setting says."
+msgstr "Un strike amb aquest motiu avisa sempre la família de seguida, tant si l'alumne ha estat expulsat de classe com si no, i sigui quin sigui el paràmetre general d'avís a les famílies."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_student_phone_check_student_date_unique
+msgid "A student has one phone mark per day."
+msgstr "Un alumne només té una marca de telèfon per dia."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_partner__auth_phone model:ir.model.fields,field_description:ems.field_res_users__auth_phone model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__authorized model:ir.model.fields.selection,name:ems.selection__ems_authorization_template__auth_type__phone
+msgid "Does not bring a phone"
+msgstr "No porta mòbil"
+
+#. module: ems
+#: model:mail.template,name:ems.mail_phone_not_stored_family
+msgid "Email notification for families: phone not stored"
+msgstr "Notificació per correu per a famílies: telèfon no guardat"
+
+#. module: ems
+#: model:mail.template,name:ems.mail_phone_not_stored_student
+msgid "Email notification for students: phone not stored"
+msgstr "Notificació per correu per a alumnes: telèfon no guardat"
+
+#. module: ems
+#: model:mail.template,name:ems.mail_phone_not_stored_rectification
+msgid "Email notification: phone not stored (rectification)"
+msgstr "Notificació per correu: telèfon no guardat (rectificació)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__phone_storage_level_ids model:ir.model.fields,field_description:ems.field_res_config_settings__phone_storage_level_ids model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Levels that store their phones"
+msgstr "Nivells que guarden els telèfons"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__marked_at
+msgid "Marked at"
+msgstr "Data i hora de la marca"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__teacher_id
+msgid "Marked by"
+msgstr "Marcat per"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Marked by %(teacher)s at %(time)s"
+msgstr "Marcat per %(teacher)s a les %(time)s"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__not_stored model:ir.model.fields.selection,name:ems.selection__ems_student_phone_check__state__not_stored
+msgid "Not stored"
+msgstr "No guardat"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Not stored (the student says they bring no phone)"
+msgstr "No guardat (l'alumne diu que no en porta)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_strike_reason__notify_family_now
+msgid "Notify the family at once"
+msgstr "Avís immediat a la família"
+
+#. module: ems
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0 code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Only a student who is present can have the phone handled."
+msgstr "Només es pot gestionar el telèfon d'un alumne present."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__phone_note
+msgid "Phone mark"
+msgstr "Marca del telèfon"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_status__issue_kind__phone
+msgid "Phone not stored"
+msgstr "Telèfon no guardat"
+
+#. module: ems
+#: model:mail.template,subject:ems.mail_phone_not_stored_rectification
+msgid "Phone not stored (rectification): {{object.attendance_issue_student_id.student_id.display_name}}"
+msgstr "Telèfon no guardat (rectificació): {{object.attendance_issue_student_id.student_id.display_name}}"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Phone not stored in the closet"
+msgstr "Telèfon no guardat a l'armari"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Phone not stored in the closet (the student states they bring none)"
+msgstr "Telèfon no guardat a l'armari (l'alumne declara que no en porta)"
+
+#. module: ems
+#: model:mail.template,subject:ems.mail_phone_not_stored_family model:mail.template,subject:ems.mail_phone_not_stored_student
+msgid "Phone not stored: {{object.attendance_issue_student_id.student_id.display_name}}"
+msgstr "Telèfon no guardat: {{object.attendance_issue_student_id.student_id.display_name}}"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Phone stored in the closet"
+msgstr "Telèfon guardat a l'armari"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Phone: not handled yet today. Click to say whether it is stored in the closet."
+msgstr "Telèfon: encara no s'ha gestionat avui. Toca per indicar si s'ha guardat a l'armari."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__attendance_session_line_id
+msgid "Roll-call line"
+msgstr "Línia del pas de llista"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__stored model:ir.model.fields.selection,name:ems.selection__ems_student_phone_check__state__stored
+msgid "Stored"
+msgstr "Guardat"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Stored in the closet"
+msgstr "Guardat a l'armari"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_student_phone_check
+msgid "Student phone check: whether a student's phone is stored in the closet today."
+msgstr "Comprovació del telèfon de l'alumne: si el telèfon d'un alumne és a l'armari avui."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_partner__auth_phone model:ir.model.fields,help:ems.field_res_users__auth_phone
+msgid "The family certifies that the student does not bring a phone to the centre."
+msgstr "La família certifica que l'alumne no porta telèfon al centre."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "The phone can only be handled on the day of the class."
+msgstr "El telèfon només es pot gestionar el dia de la classe."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__phone_storage_level_ids model:ir.model.fields,help:ems.field_res_config_settings__phone_storage_level_ids
+msgid "The students of these levels store their phones in the phone closet at the start of the day, and are asked for the declaration of not bringing a phone. Leave it empty to turn it off."
+msgstr "Els alumnes d'aquests nivells guarden el telèfon a l'armari de telèfons a l'inici de la jornada i se'ls demana la declaració de no portar telèfon. Deixeu-ho buit per desactivar-ho."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "The students of these levels store their phones in the phone closet at the start of the day: the roll-call shows the phone button for them and they are asked for the declaration of not bringing a phone. Leave it empty to turn it off."
+msgstr "Els alumnes d'aquests nivells guarden el telèfon a l'armari de telèfons a l'inici de la jornada: el pas de llista els mostra el botó del telèfon i se'ls demana la declaració de no portar telèfon. Deixeu-ho buit per desactivar-ho."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "The students of this level do not store their phones."
+msgstr "Els alumnes d'aquest nivell no guarden el telèfon."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "This roll-call line no longer exists."
+msgstr "Aquesta línia del pas de llista ja no existeix."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "This student is not on the roll-call."
+msgstr "Aquest alumne no és a la llista de la classe."

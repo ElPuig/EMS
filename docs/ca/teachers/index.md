@@ -18,6 +18,7 @@ Aquesta secció conté els manuals per als **professors**.
 | [Avaluació: Introduir qualificacions per RAs](qualificacions.md) | Introduir les qualificacions de cada avaluació per preparar la junta d'avaluació |
 | [Reclamacions de notes: respondre-les](grade-claims.md) | Acceptar o denegar les reclamacions que l'alumnat presenta des del portal contra una nota publicada |
 | [Strikes: notificar una incidència disciplinària](strike.md) | Posar un strike des de la vista de passar llista quan cal deixar constància del comportament d'un alumne |
+| [Mòbils: guardar-los a l'armari](phone-storage.md) | Marcar a la pantalla de passar llista si el mòbil de cada alumne és guardat o no, i què passa a continuació |
 | [Certificats de FCT: completar la formació (coordinació d'FP)](certificates.md) | Completar l'empresa, el període, les hores i el conveni de les sol·licituds de certificat de FCT i passar-les a secretaria |
 | [El teu horari setmanal](working-schedules.md) | Consultar les teves assignatures, grups, aules, patis i reunions al teu horari setmanal |
 | [Horari de guàrdies](guard-duty-schedule.md) | Consultar on és cada docent, i qui està de guàrdia, a cada franja horària de la setmana |

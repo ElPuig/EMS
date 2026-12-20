@@ -45,7 +45,7 @@
                                     </li>
                                     <t t-else="">
                                     <li t-foreach="student['lines']" t-as="line" t-att-style="'text-decoration: line-through;' if line['status'].rectified_by else ''">
-                                        <t t-out="line['label']"/> | from <t t-out="line['start']"/> to <t t-out="line['end']"/> | <t t-out="line['hours']"/> | <t t-set="status" t-value="line['status']"/><span t-if="status.attendance_status_id" t-field="status.attendance_status_id"/><t t-elif="status.not_expected_reason == 'walkout'">Student walkout, the family has not said it agrees (told for information)</t><t t-else="">Not required to attend (removed from the roll-call)</t>
+                                        <t t-out="line['label']"/> | from <t t-out="line['start']"/> to <t t-out="line['end']"/> | <t t-out="line['hours']"/> | <t t-set="status" t-value="line['status']"/><span t-if="status.attendance_status_id" t-field="status.attendance_status_id"/><t t-elif="status.issue_kind == 'phone'">Phone not stored in the closet (the student states they bring none)</t><t t-elif="status.not_expected_reason == 'walkout'">Student walkout, the family has not said it agrees (told for information)</t><t t-else="">Not required to attend (removed from the roll-call)</t>
                                         <t t-if="line['notes']"> | <t t-out="line['notes']"/></t>
                                     </li>
                                     </t>

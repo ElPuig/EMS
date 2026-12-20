@@ -50,6 +50,10 @@ ACCESS_MATRIX = {
     # Issue #795: tutors pick a reason; the administrator and the Heads of Studies maintain them.
     'ems.attendance_justification_reason': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.attendance_status': {'teacher': 'r'},
+    # Issue #463: the day's phone mark of a student. Teachers only read it; every write goes through
+    # set_state(), which checks the class and the student and writes with sudo().
+    'ems.student_phone_check': {
+        'teacher': 'r', 'department_chief': 'r', 'secretary': 'r', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.content': {'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.

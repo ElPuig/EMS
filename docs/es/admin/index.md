@@ -30,6 +30,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Gestionar la cuenta de Google de un alumno](student-google-account.md) — Crear, suspender o restablecer la contraseña de la cuenta de Google de un alumno y descargar sus credenciales (administración y coordinación TAC).
 - [Configurar el carné de estudiante](student-card-settings.md) — Subir el sello del centro y cambiar el color de cada nivel en el carné.
 - [Strikes: gestionar motivos y umbral de escalado](strike.md) — Configurar la lista de motivos de strike y el umbral de escalado de convivencia.
+- [Móviles: configurar el guardado en el armario](phone-storage.md) — Los niveles que guardan los móviles, la declaración de no traer móvil y el motivo de strike.
 - [Estados de asistencia: gestionar las opciones del pasar lista](attendance-status.md) — Añadir, reordenar o retirar los estados que los profesores pueden elegir en la vista de pasar lista.
 - [Motivos de justificación](attendance-justification-reasons.md) — Los motivos que eligen los tutores al justificar faltas: orden, motivo por defecto, detalles y motivos de día completo.
 - [Horarios de los docentes y marcos horarios](working-schedules.md) — Configurar las plantillas de horario, el marco predeterminado, y editar/importar el horario semanal de un docente.

@@ -132,8 +132,21 @@ class EmsErasmusEvaluation(models.AbstractModel):
     def _ems_schedule_activity(self):
         self.ensure_one()
         self.sudo().with_context(mail_activity_quick_update=True).activity_schedule(
-            'mail.mail_activity_data_todo', user_id=self.evaluator_id.id, date_deadline=self._ems_activity_date(),
-            summary=self._ems_activity_summary())
+            'mail.mail_activity_data_todo', user_id=self.evaluator_id.id, **self._ems_activity_values())
+
+    def _ems_activity_values(self):
+        """The due date and text of the evaluator's task, in the evaluator's language."""
+        self.ensure_one()
+        evaluation = self.with_context(lang=self.evaluator_id.lang or self.env.lang)
+        return {'date_deadline': evaluation._ems_activity_date(), 'summary': evaluation._ems_activity_summary()}
+
+    def _ems_refresh_activities(self):
+        """The open tasks of these evaluations follow a change of date or place. Only the ones EMS
+        scheduled (`automated`): a task someone added by hand keeps its own date and text."""
+        for evaluation in self.sudo():
+            activities = evaluation.activity_ids.filtered('automated')
+            if activities:
+                activities.write(evaluation._ems_activity_values())
 
     def _ems_activity_date(self):
         """The due date of the evaluator's task: the day of the deadline in the company's timezone."""

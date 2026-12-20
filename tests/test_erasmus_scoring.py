@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
 from odoo import Command, fields
@@ -347,6 +347,49 @@ class TestErasmusInterview(ErasmusScoringCase):
         score_interview(interview.with_user(self.evaluator_1), 5, 5)
         self.assertFalse(interview.activity_ids)
 
+    def test_the_task_follows_the_interview(self):
+        """Issue #1043: the task is the evaluator's reminder on the day, so moving the interview
+        moves it, with its time and place, for both evaluators."""
+        application = self._admitted()
+        application.write({'interview_date': datetime(2030, 1, 14, 9, 25), 'interview_place': 'Room 12'})
+        interviews = self._interview(application, self.evaluator_1) | self._interview(application, self.evaluator_2)
+        self.assertEqual(interviews.activity_ids.mapped('date_deadline'), [date(2030, 1, 14)] * 2)
+        application.interview_date = datetime(2030, 1, 21, 11, 5)
+        self.assertEqual(interviews.activity_ids.mapped('date_deadline'), [date(2030, 1, 21)] * 2)
+        application.interview_place = 'Room 7'
+        for activity in interviews.activity_ids:
+            self.assertTrue(activity.summary.endswith('(12:05 - Room 7)'), activity.summary)
+            self.assertIn(application.partner_id.name, activity.summary)
+        application.write({'interview_date': False, 'interview_place': False})
+        self.call.interview_deadline = datetime(2030, 2, 1, 12, 0)
+        self.assertEqual(interviews.activity_ids.mapped('date_deadline'), [date(2030, 2, 1)] * 2,
+                         "With no date yet, the call's deadline.")
+        self.assertTrue(interviews.activity_ids[0].summary.endswith(application.partner_id.name))
+
+    def test_moving_the_interview_leaves_other_tasks_alone(self):
+        application = self._admitted()
+        interview = self._interview(application, self.evaluator_1)
+        score_interview(interview.with_user(self.evaluator_1), 5, 5)
+        pending = self._interview(application, self.evaluator_2)
+        own = pending.activity_schedule('mail.mail_activity_data_todo', user_id=self.evaluator_2.id,
+                                        date_deadline=date(2030, 1, 2), summary='Print the rubric')
+        own.automated = False  # added by hand
+        application.interview_date = datetime(2030, 1, 14, 9, 25)
+        self.assertFalse(interview.activity_ids, "A submitted interview gets no task back.")
+        self.assertEqual((own.date_deadline, own.summary), (date(2030, 1, 2), 'Print the rubric'))
+        self.assertEqual((pending.activity_ids - own).date_deadline, date(2030, 1, 14))
+
+    def test_the_task_is_in_the_evaluators_language(self):
+        self.env['res.lang']._activate_lang('ca_ES')
+        self.evaluator_1.lang = 'ca_ES'
+        self.evaluator_2.lang = 'en_US'
+        application = self._admitted()
+        catalan = self._interview(application, self.evaluator_1)
+        english = self._interview(application, self.evaluator_2)
+        application.interview_date = datetime(2030, 1, 14, 9, 25)
+        self.assertTrue(catalan.activity_ids.summary.startswith('Puntuar'))
+        self.assertTrue(english.activity_ids.summary.startswith('Score'))
+
     def test_submit_needs_every_criterion(self):
         interview = self._interview(self._admitted(), self.evaluator_1).with_user(self.evaluator_1)
         interview.write({name: '3' for name in GENERAL})
@@ -469,6 +512,13 @@ class TestErasmusInterview(ErasmusScoringCase):
         self.assertIn('Room 12', own_notice.body)
         self.assertIn(first.partner_id.name, own_notice.body)
         self.assertIn(second.partner_id.name, own_notice.body)
+        # Issue #1043: the list comes once; the summary brings each interview back on its day.
+        self.assertIn('on the day of each interview', own_notice.body)
+        notices.sent_date = fields.Datetime.now()
+        self.assertFalse(self.evaluator_1._ems_daily_summary_content(), "Nothing until the day of the interviews.")
+        with patch.object(fields.Datetime, 'now', return_value=dates[-1]):  # the second one may be past midnight
+            body = self.evaluator_1._ems_daily_summary_content()['body']
+        self.assertEqual(str(body).count('Room 12'), 2)
         wizard = self.env['ems.erasmus.interview.schedule'].with_context(active_id=self.call.id).create({
             'date_start': start, 'place': 'Room 12'})
         self.assertFalse(wizard.line_ids, "Who already has an interview date is not proposed again.")

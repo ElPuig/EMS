@@ -42772,8 +42772,8 @@ msgstr "Erasmus+: hemos recibido tu reclamación - {{ (object.call_id or object.
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/interview.py:0
-msgid "Erasmus+: you have %(count)s interviews to score in %(call)s. Each one is a task in Erasmus+ > My evaluations."
-msgstr "Erasmus+: tienes %(count)s entrevistas por puntuar en %(call)s. Cada una es una tarea en Erasmus+ > Mis evaluaciones."
+msgid "Erasmus+: you have %(count)s interviews to score in %(call)s. EMS will remind you on the day of each interview. Until then, you will find them in Erasmus+ > My participation > Interviews to score."
+msgstr "Erasmus+: tienes %(count)s entrevistas por puntuar en %(call)s. EMS te lo recordará el día de cada entrevista. Hasta entonces, las encontrarás en Erasmus+ > Mi participación > Entrevistas por puntuar."
 
 #. module: ems
 #: model:mail.template,subject:ems.email_template_erasmus_claim_resolved

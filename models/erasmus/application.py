@@ -669,6 +669,9 @@ class EmsErasmusApplication(models.Model):
         if 'modality_id' in vals:
             # Issue #687: a corrected modality brings its documents; issue #788, its project if only one fits.
             self.mobility_ids._ems_sync_open_requirements()._ems_fill_project()
+        if {'interview_date', 'interview_place'} & set(vals):
+            # Issue #1043: the evaluators' tasks are their reminder on the day of the interview.
+            self.interview_ids._ems_refresh_activities()
         return result
 
     @api.depends_context('uid')

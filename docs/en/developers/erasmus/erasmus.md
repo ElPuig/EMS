@@ -941,6 +941,12 @@ The Erasmus team sets the interview's date and place on the application (`interv
 internal user). *Send the interview notice* emails the applicant the date and place
 (`email_template_erasmus_interview_call`), at least 24 hours ahead (art. 11).
 
+Each evaluator's task is due on the day of the interview and says its time and place, so the daily
+summary reminds them that day; the list they get when the interviews are scheduled is a notice, sent
+once. Changing `interview_date` or `interview_place` refreshes the open tasks
+(`ems.erasmus.evaluation._ems_refresh_activities()`, also used when the call's `interview_deadline`
+moves), in each evaluator's language; a task added by hand is left alone (issue #1043).
+
 Each evaluator scores annex 4's rubric, 0 (no answer), 1, 3 or 5 per criterion (`RUBRIC`, issue #970), all
 required to submit. Every interview asks the same questions so the scores compare: the form shows one
 fixed question above each general criterion and the English conversation's three questions once above

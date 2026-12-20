@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from markupsafe import Markup
+from pytz import UTC
 
 from odoo import _, api, Command, fields, models
 from odoo.exceptions import UserError
@@ -78,7 +79,13 @@ class EmsErasmusInterview(models.Model):
         return self.interview_date or super()._ems_activity_deadline()
 
     def _ems_activity_summary(self):
-        return self.env['ems.base'].ems_elide(_("Score the Erasmus+ interview of %s", self.partner_id.name))
+        """With the time and the place (issue #1043): the daily summary shows this text on the day."""
+        summary = self.env['ems.base'].ems_elide(_("Score the Erasmus+ interview of %s", self.partner_id.name))
+        if not self.interview_date:
+            return summary
+        local = self.env['ems.datetime_utils'].utc_datetime_to_local(UTC.localize(self.interview_date))
+        details = " - ".join(filter(None, [local.strftime('%H:%M'), self.interview_place]))
+        return f"{summary} ({details})"
 
     def _ems_check_submit_time(self):
         """Issue #969: an interview is submitted once it has started, never before, whoever submits
@@ -215,15 +222,17 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
 
     def _ems_notify_evaluators(self, interviews):
         """One notice per evaluator with the interviews just assigned (date and time, place and
-        applicant, in their language), in their next daily summary (ems.info_notice) next to the
-        scoring tasks: not urgent, so never an email on the spot."""
+        applicant, in their language), in their next daily summary (ems.info_notice): not urgent,
+        so never an email on the spot. It is sent once; the scoring tasks bring each interview back
+        on its day, and the notice says so (issue #1043)."""
         Call = self.env['ems.erasmus.call']
         for evaluator in interviews.evaluator_id:
             own = interviews.filtered(lambda interview: interview.evaluator_id == evaluator).sorted('interview_date')
             env = self.with_context(lang=evaluator.lang or self.env.lang).env
             body = Markup("<p>{}</p>{}").format(
-                env._("Erasmus+: you have %(count)s interviews to score in %(call)s. Each one is a task in "
-                      "Erasmus+ > My evaluations.", count=len(own), call=self.call_id.name),
+                env._("Erasmus+: you have %(count)s interviews to score in %(call)s. EMS will remind you on the day "
+                      "of each interview. Until then, you will find them in Erasmus+ > My participation > "
+                      "Interviews to score.", count=len(own), call=self.call_id.name),
                 self.env['ems.base'].build_html_list([
                     f"{Call._ems_local_format(interview.interview_date)} - {interview.interview_place} - "
                     f"{interview.partner_id.name}" for interview in own]))

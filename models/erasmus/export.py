@@ -241,6 +241,11 @@ class EmsErasmusExport(models.Model):
                 entries.append({**entry, 'category': '03_Economia', 'document': invoice.name, 'status': _("Complete")})
         for expense in project.expense_ids:
             entries += self._ems_expense_entries(expense)
+        for share in project.partner_share_ids:
+            files = self._ems_files(f"03_Economia/{safe_name(_('Partners'))}/{safe_name(share.name)}",
+                                    share.attachment_ids | share.payment_ids.receipt_ids, versions=False)
+            entries += [{**entry, 'category': '03_Economia', 'document': share.name, 'status': _("Complete")}
+                        for entry in files] or [self._ems_pending('03_Economia', share.name, _("No file"))]
         return entries
 
     def _ems_expense_entries(self, expense):

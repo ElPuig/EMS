@@ -13,6 +13,8 @@ from . import (evaluation, call, application, interview, plan_rating, partner, r
 from . import group_mobility
 # economy after group_mobility: it adds the economic figures to both kinds of mobility (issue #762).
 from . import economy
+# The partners and the money cards (issue #1048), on the economy's figures.
+from . import project_money
 # pocket_money after economy: the group participants' pocket money payments (issue #764).
 from . import pocket_money
 # document_review after group_mobility: it extends the documents of both kinds of mobility.

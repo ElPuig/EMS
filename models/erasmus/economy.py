@@ -37,6 +37,10 @@ RECONCILIATION_KINDS = [('refund', "Refund: the money is back in the centre"),
                         ('adjustment', "Adjustment: the difference is accepted as a cost")]
 INCOME_KINDS = [('prefinancing', "Prefinancing"), ('further', "Further prefinancing"), ('balance', "Balance"),
                 ('other', "Other")]
+# Issue #1048: the projects an expense can be charged to. The support of a closed one is still spent.
+EXPENSE_PROJECT_DOMAIN = (
+    "['|', ('active', '=', True), '&', ('closed_date', '!=', False), ('support_balance', '>', 0)]"
+    " if category == 'organisational_support' else [('active', '=', True)]")
 # The kinds of mobility the funding rules give an organisational support rate to (accompanying
 # teachers never generate it). The last two are only chosen by hand on the mobility.
 SUPPORT_TYPES = [('student_short', "Students: short-term individual mobility"),
@@ -300,8 +304,24 @@ class EmsErasmusProject(models.Model):
         help="Committed, with no payment requested yet (e.g. the final payment of a mobility under way).")
     available_amount = fields.Monetary(string="Available", compute='_compute_economy', store=True,
                                        groups=ECONOMY_READERS,
-                                       help="The current grant minus what is committed. It is not the money received: "
+                                       help="The centre's part minus what is committed. It is not the money received: "
                                             "a grant can still be pending to be transferred.")
+    # Issue #1048: whose the grant is, what is left for grants and what there is in the account.
+    partner_amount = fields.Monetary(string="Partners' part", compute='_compute_economy', store=True, groups=ECONOMY_READERS)
+    centre_amount = fields.Monetary(string="Centre's part", compute='_compute_economy', store=True, groups=ECONOMY_READERS,
+                                    help="The current grant minus the partners' part.")
+    partner_paid_amount = fields.Monetary(string="Paid to the partners", compute='_compute_economy', store=True,
+                                          groups=ECONOMY_READERS, help="It is no expense: it is neither committed nor paid.")
+    grants_committed_amount = fields.Monetary(string="Grants committed", compute='_compute_economy', store=True,
+                                              groups=ECONOMY_READERS)
+    grants_paid_amount = fields.Monetary(string="Grants paid", compute='_compute_economy', store=True, groups=ECONOMY_READERS)
+    grants_available_amount = fields.Monetary(
+        string="Available for grants", compute='_compute_economy', store=True, groups=ECONOMY_READERS,
+        help="The centre's part minus the grants and the other expenses committed, and minus the organisational support "
+             "expected (or the support spent, if more).")
+    account_amount = fields.Monetary(
+        string="In the account", compute='_compute_economy', store=True, groups=ECONOMY_READERS,
+        help="Received from SEPIE minus what has been paid: to the partners, grants, invoices and expenses.")
     other_expense_amount = fields.Monetary(
         string="Other expenses", compute='_compute_economy', store=True, groups=ECONOMY_READERS,
         help="The project's expenses and the invoices of no mobility: not part of any mobility's grant.")
@@ -317,10 +337,10 @@ class EmsErasmusProject(models.Model):
                                               "negative), for a particularity of the agreement.")
     support_adjustment_reason = fields.Text(string="Reason for the correction", tracking=True,
                                             groups=ECONOMY_READERS)
-    support_expense_amount = fields.Monetary(string="Organisational support expenses", compute='_compute_economy',
+    support_expense_amount = fields.Monetary(string="Organisational support spent", compute='_compute_economy',
                                              store=True, groups=ECONOMY_READERS)
     support_balance = fields.Monetary(
-        string="Generated minus spent", compute='_compute_economy', store=True, groups=ECONOMY_READERS,
+        string="Organisational support left", compute='_compute_economy', store=True, groups=ECONOMY_READERS,
         help="An internal indicator, not a certification of funds available or recognised by SEPIE. The "
              "organisational support is part of the grant awarded: it is never added to it.")
     legacy_committed = fields.Monetary(string="Committed before EMS", groups=ECONOMY_READERS,
@@ -328,6 +348,11 @@ class EmsErasmusProject(models.Model):
     legacy_paid = fields.Monetary(string="Paid before EMS", groups=ECONOMY_READERS)
     legacy_support_generated = fields.Monetary(string="Organisational support generated before EMS",
                                                groups=ECONOMY_READERS)
+    legacy_support_spent = fields.Monetary(
+        string="Organisational support spent before EMS", groups=ECONOMY_READERS,
+        help="Already part of what was committed and paid before EMS: here it is only taken off the support left.")
+    legacy_partner_paid = fields.Monetary(string="Paid to the partners before EMS", groups=ECONOMY_READERS,
+                                          help="Not part of what was paid before EMS.")
     # C34 (adriamt, 2026-11-13): the tab lists the same invoices the figures count, its participants'
     # and its groups' too; their own project stays empty (one invoice can cover two projects).
     all_invoice_ids = fields.Many2many(string="Services paid by the centre", comodel_name='ems.erasmus.invoice',
@@ -367,7 +392,9 @@ class EmsErasmusProject(models.Model):
                  'group_mobility_ids.econ_requested', 'expense_ids.amount', 'expense_ids.state',
                  'expense_ids.category', 'expense_ids.transferred_amount', 'expense_ids.refunded_amount',
                  'invoice_ids.amount', 'invoice_ids.state', 'invoice_ids.mobility_ids',
-                 'invoice_ids.group_mobility_id', 'support_generated')
+                 'invoice_ids.group_mobility_id', 'support_generated', 'support_forecast', 'support_adjustment',
+                 'legacy_support_generated', 'legacy_support_spent', 'legacy_partner_paid', 'partner_share_ids.amount',
+                 'partner_share_ids.payment_ids.amount', 'partner_share_ids.payment_ids.state')
     def _compute_economy(self):
         for project in self:
             mobilities = (project.mobility_ids, project.group_mobility_ids)
@@ -383,14 +410,26 @@ class EmsErasmusProject(models.Model):
             project.to_receive_amount = project.grant_current - project.received_amount
             project.forecast_amount = sum(sum(records.mapped('econ_forecast')) for records in mobilities)
             project.other_expense_amount = other
-            project.committed_amount = sum(sum(records.mapped('econ_committed')) for records in mobilities) + other + project.legacy_committed
-            project.paid_amount = sum(sum(records.mapped('econ_paid')) for records in mobilities) + paid_other + project.legacy_paid
+            # The support spent before EMS is already in what was committed and paid before it (issue #1048).
+            project.grants_committed_amount = sum(sum(records.mapped('econ_committed')) for records in mobilities) \
+                + project.legacy_committed - project.legacy_support_spent
+            project.grants_paid_amount = sum(sum(records.mapped('econ_paid')) for records in mobilities) \
+                + project.legacy_paid - project.legacy_support_spent
+            project.committed_amount = project.grants_committed_amount + project.legacy_support_spent + other
+            project.paid_amount = project.grants_paid_amount + project.legacy_support_spent + paid_other
+            project.partner_amount = sum(project.partner_share_ids.mapped('amount'))
+            project.centre_amount = project.grant_current - project.partner_amount
+            project.partner_paid_amount = project.legacy_partner_paid + sum(project.partner_share_ids.payment_ids.filtered(
+                lambda payment: payment.state == 'paid').mapped('amount'))
+            project.account_amount = project.received_amount - project.partner_paid_amount - project.paid_amount
             project.requested_amount = sum(sum(records.mapped('econ_requested')) for records in mobilities) + requested_other
             project.pending_amount = project.committed_amount - project.paid_amount
-            project.available_amount = project.grant_current - project.committed_amount
-            project.support_expense_amount = sum(
+            project.available_amount = project.centre_amount - project.committed_amount
+            spent = project.support_expense_amount = project.legacy_support_spent + sum(
                 committed for expense, (committed, _paid) in values.items()
                 if expense.category == 'organisational_support')
+            expected = project.support_forecast + project.support_adjustment + project.legacy_support_generated
+            project.grants_available_amount = project.available_amount + spent - max(expected, spent)
             project.support_balance = project.support_generated - project.support_expense_amount
 
     @api.depends('call_year', 'kind', 'support_adjustment', 'legacy_support_generated', 'mobility_ids.state',
@@ -421,6 +460,16 @@ class EmsErasmusProject(models.Model):
         for project in self:
             if project.support_adjustment and not (project.support_adjustment_reason or '').strip():
                 raise ValidationError(_("Say why the organisational support of %s is corrected.", project.name))
+
+    @api.constrains('legacy_support_spent', 'legacy_partner_paid', 'legacy_committed', 'legacy_paid')
+    def _check_legacy_amounts(self):
+        for project in self:
+            if project.legacy_support_spent < 0 or project.legacy_partner_paid < 0:
+                raise ValidationError(_("What was spent or paid before EMS cannot be negative."))
+            if project.currency_id.compare_amounts(project.legacy_support_spent,
+                                                   min(project.legacy_committed, project.legacy_paid)) > 0:
+                raise ValidationError(_("The organisational support spent before EMS is part of what was committed and paid "
+                                        "before EMS: it cannot be more."))
 
     def _ems_invoices(self):
         """Every invoice of the project: its own, its participants' and its group mobilities'."""
@@ -491,6 +540,10 @@ class EmsErasmusProject(models.Model):
         # Issue #787 (10.6): with no grant entered, say what is missing instead of an alarming figure.
         if not project.grant_current:
             warnings.append(_("The grant awarded is missing: enter it on the project (Grant awarded)."))
+        elif project.partner_amount and project.committed_amount > project.centre_amount:
+            warnings.append(_("What is committed (%(committed)s) is above the centre's part of the grant (%(part)s) by %(over)s.",
+                              committed=money(project.committed_amount), part=money(project.centre_amount),
+                              over=money(project.committed_amount - project.centre_amount)))
         elif project.committed_amount > project.grant_current:
             warnings.append(_("What is committed (%(committed)s) is above the current grant (%(grant)s) by %(over)s.",
                               committed=money(project.committed_amount), grant=money(project.grant_current),
@@ -502,11 +555,12 @@ class EmsErasmusProject(models.Model):
         pending_payments = project.payment_ids.filtered(lambda payment: payment.state == 'to_pay')
         pending_invoices = project._ems_invoices().filtered(lambda invoice: invoice.state == 'to_pay')
         pending_expenses = expenses.filtered(lambda expense: expense.state == 'to_pay')
-        if count := len(pending_payments) + len(pending_invoices) + len(pending_expenses):
-            amount = sum(pending_payments.mapped('amount')) + sum(pending_invoices.mapped('amount')) \
-                + sum(pending_expenses.mapped('amount'))
-            warnings.append(_("%(count)s requested payments still to make (%(amount)s): grant payments, invoices "
-                              "and expenses still to transfer.", count=count, amount=money(amount)))
+        pending_partners = project.partner_payment_ids.filtered(lambda payment: payment.state == 'to_pay')
+        pending = (pending_payments, pending_invoices, pending_expenses, pending_partners)
+        if count := sum(map(len, pending)):
+            amount = sum(sum(records.mapped('amount')) for records in pending)
+            warnings.append(_("%(count)s requested payments still to make (%(amount)s): grant payments, invoices, "
+                              "expenses and partners still to transfer.", count=count, amount=money(amount)))
         if corrected := project.expense_ids.filtered('corrected'):
             warnings.append(_("Expenses changed after being paid (see their history): %s.",
                               ", ".join(corrected.mapped('name'))))
@@ -588,15 +642,19 @@ class EmsErasmusProject(models.Model):
         amounts = [
             (_("Grant awarded"), project.budget), (_("Amendments"), sum(project.amendment_ids.mapped('amount'))),
             (_("Current grant"), project.grant_current), (_("Final grant"), project.final_grant),
+            (_("Partners' part"), project.partner_amount), (_("Centre's part"), project.centre_amount),
             (_("Received from SEPIE"), project.received_amount), (_("To receive"), project.to_receive_amount),
             (_("Forecast"), project.forecast_amount), (_("Committed"), project.committed_amount),
+            (_("Grants committed"), project.grants_committed_amount), (_("Grants paid"), project.grants_paid_amount),
             (_("Paid"), project.paid_amount), (_("Pending payment"), project.pending_amount),
             (_("Requested from the Secretary"), project.requested_amount),
-            (_("Available"), project.available_amount), (_("Other expenses"), project.other_expense_amount),
+            (_("Available"), project.available_amount), (_("Available for grants"), project.grants_available_amount),
+            (_("Other expenses"), project.other_expense_amount),
             (_("Organisational support forecast"), project.support_forecast),
             (_("Organisational support generated"), project.support_generated),
-            (_("Organisational support expenses"), project.support_expense_amount),
-            (_("Generated minus spent"), project.support_balance),
+            (_("Organisational support spent"), project.support_expense_amount),
+            (_("Organisational support left"), project.support_balance),
+            (_("Paid to the partners"), project.partner_paid_amount), (_("In the account"), project.account_amount),
         ]
         sheet(_("Summary"), [_("Concept"), _("Amount")],
               [(_("Project"), project.name), (_("Kind"), kinds.get(project.kind, '')),
@@ -642,6 +700,16 @@ class EmsErasmusProject(models.Model):
                 float(expense.transferred_amount), float(expense.refunded_amount), float(expense.to_reconcile_amount),
                 ", ".join(expense.attachment_ids.mapped('name') + expense.receipt_ids.mapped('name')),
                 _("Yes") if expense.corrected else '') for expense in project.expense_ids])
+        if project.partner_share_ids:
+            partner_rows = []
+            for share in project.partner_share_ids:
+                partner_rows.append((share.name, _("Share"), float(share.amount), '', '', '',
+                                     ", ".join(share.attachment_ids.mapped('name'))))
+                partner_rows += [(share.name, _("Payment"), float(payment.amount), pay_states.get(payment.state, ''),
+                                  payment.paid_date or payment.date, payment.transfer_reference,
+                                  ", ".join(payment.receipt_ids.mapped('name'))) for payment in share.payment_ids]
+            sheet(_("Partners"), [_("Entity"), _("Concept"), _("Amount"), _("State"), _("Date"), _("Transfer reference"),
+                                  _("Files")], partner_rows)
         types = dict(self.env['ems.erasmus.support.rate']._fields['mobility_type']._description_selection(self.env))
         sheet(_("Organisational support"), [_("Participant"), _("Kind"), _("Start"), _("Days"), _("Position"),
                                             _("Forecast"), _("Generated"), _("Missing information")],
@@ -865,9 +933,10 @@ class EmsErasmusExpense(models.Model):
 
     name = fields.Char(string="Reference", compute='_compute_name', store=True, index=True)
     project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', required=True, tracking=True,
-                                 ondelete='restrict', index=True)
+                                 ondelete='restrict', index=True, domain=EXPENSE_PROJECT_DOMAIN)
     concept = fields.Char(string="Concept", required=True, tracking=True)
-    category = fields.Selection(string="Category", selection=EXPENSE_CATEGORIES, required=True, default='other',
+    category = fields.Selection(string="Category", selection=EXPENSE_CATEGORIES, required=True,
+                                default='organisational_support',
                                 tracking=True)
     date = fields.Date(string="Date", required=True, tracking=True,
                        default=lambda self: self.env['ems.datetime_utils'].get_local_today())
@@ -908,6 +977,8 @@ class EmsErasmusExpense(models.Model):
         help="Transferred above the corrected amount, and neither given back nor accepted as a cost yet.")
     is_disproportionate = fields.Boolean(string="More than what the project has left",
                                          compute='_compute_is_disproportionate', compute_sudo=True)
+    support_excess = fields.Monetary(string="Above the support left", compute='_compute_support_excess', compute_sudo=True)
+    project_closed = fields.Boolean(string="Closed project", compute='_compute_project_closed', compute_sudo=True)
     cancel_reason = fields.Text(string="Reason for cancelling", readonly=True, tracking=True)
     can_manage = fields.Boolean(compute='_compute_can_manage')
 
@@ -920,11 +991,34 @@ class EmsErasmusExpense(models.Model):
             expense.name = f"DESP-{year}-{origin.id:05d}" if origin.id else False
 
     @api.depends_context('uid')
-    @api.depends('project_id.closed_date')
+    @api.depends('project_id.closed_date', 'category')
     def _compute_can_manage(self):
+        """The support of a closed project is still spent (issue #1048), nothing else of it changes."""
         manager = _is_manager(self.env)
         for expense in self:
-            expense.can_manage = manager and not expense.project_id.closed_date
+            expense.can_manage = manager and (expense.category == 'organisational_support'
+                                              or not expense.project_id.closed_date)
+
+    @api.depends('project_id.closed_date')
+    def _compute_project_closed(self):
+        for expense in self:
+            expense.project_closed = bool(expense.project_id.closed_date)
+
+    @api.onchange('project_id')
+    def _onchange_project_id(self):
+        if self.project_closed:
+            self.category = 'organisational_support'
+
+    @api.depends('amount', 'category', 'state', 'project_id.support_balance')
+    def _compute_support_excess(self):
+        """How much an expense to pay goes above the support its project had left without it. It only warns."""
+        for expense in self:
+            project, saved = expense.project_id, expense._origin
+            own = saved.counted_amount if saved.category == 'organisational_support' \
+                and saved.project_id == project._origin else 0.0
+            counts = project and expense.category == 'organisational_support' and expense.state == 'to_pay'
+            expense.support_excess = max(project.currency_id.round(expense.amount - project.support_balance - own), 0.0) \
+                if counts else 0.0
 
     @api.depends('amount', 'state', 'transferred_amount', 'reconciliation_ids.amount', 'reconciliation_ids.kind')
     def _compute_reconciliation(self):
@@ -934,7 +1028,7 @@ class EmsErasmusExpense(models.Model):
             left = expense.transferred_amount - expense.amount - sum(lines.mapped('amount'))
             expense.to_reconcile_amount = max(expense.currency_id.round(left), 0.0) if expense.state == 'paid' else 0.0
 
-    @api.depends('amount', 'state', 'project_id.available_amount', 'project_id.grant_current')
+    @api.depends('amount', 'state', 'project_id.available_amount', 'project_id.grant_current', 'project_id.centre_amount')
     def _compute_is_disproportionate(self):
         """This expense alone goes beyond what its project had left (or is above its whole grant): most
         likely a typing mistake. It only warns. In a project already overspent without it, an ordinary
@@ -943,7 +1037,7 @@ class EmsErasmusExpense(models.Model):
             project, saved = expense.project_id, expense._origin
             left = project.available_amount + (saved.counted_amount if saved.project_id == project._origin else 0.0)
             expense.is_disproportionate = expense.state != 'cancelled' and project.grant_current > 0 \
-                and expense.amount > left and (left >= 0 or expense.amount > project.grant_current)
+                and expense.amount > left and (left >= 0 or expense.amount > project.centre_amount)
 
     @api.depends('amount', 'state', 'transferred_amount', 'refunded_amount')
     def _compute_counted_amount(self):
@@ -1069,7 +1163,9 @@ class EmsErasmusExpenseCorrectWizard(models.TransientModel):
     _description = 'Erasmus+ correct an expense'
 
     expense_id = fields.Many2one(string="Expense", comodel_name='ems.erasmus.expense', required=True)
-    project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', required=True)
+    project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', required=True,
+                                 domain=EXPENSE_PROJECT_DOMAIN)
+    project_closed = fields.Boolean(related='expense_id.project_closed')
     concept = fields.Char(string="Concept", required=True)
     category = fields.Selection(string="Category", selection=EXPENSE_CATEGORIES, required=True)
     date = fields.Date(string="Date", required=True)

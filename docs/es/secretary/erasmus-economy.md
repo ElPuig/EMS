@@ -28,6 +28,10 @@ Cuando te llega la factura del vuelo, el alojamiento o el curso de alguien, reg�
 
 Mientras no está pagado, puedes cambiarlo. Una vez pagado, solo la coordinación Erasmus puede corregirlo, y el motivo queda en su historial. Si la corrige al alza, la diferencia aparece como un gasto nuevo para que lo pagues. Si la corrige a la baja, el pago queda como lo registraste: la coordinación anota si el dinero vuelve o si se acepta como coste. Un gasto ya regularizado no admite deshacer su transferencia.
 
+También lo puedes hacer desde el proyecto: **Añadir un gasto**, en la tarjeta *Apoyo que queda*, abre un diálogo corto con el proyecto, el concepto, el importe, la fecha y la factura.
+
+**Un gasto de apoyo organizativo se puede cargar a un proyecto cerrado** mientras le quede apoyo. Al elegir el proyecto, EMS dice cuánto le queda; si te pasas, avisa pero deja guardar. Se paga como cualquier otro, sin reabrir nada.
+
 ## Pagarlo
 
 Págalo como una beca o una factura: selecciona uno o más gastos de la lista y haz clic en **Registrar la transferencia** (o abre uno y usa **Acciones > Registrar la transferencia**). Introduce la fecha de la transferencia y la **referencia** del banco, que es obligatoria, y adjunta el justificante. La referencia queda en el pago y en el Excel del proyecto. Si lo registraste por error, **Acciones > Deshacer la transferencia** y escribe el motivo.
@@ -38,6 +42,10 @@ Págalo como una beca o una factura: selecciona uno o más gastos de la lista y 
 
 
 Un gasto cuenta en el presupuesto del proyecto desde que se registra: pagarlo no lo vuelve a descontar, solo lo marca como pagado.
+
+## Pagar a un socio
+
+Cuando parte de la subvención es de otro centro, el equipo Erasmus te pide que le transfieras su parte. Recibes una tarea en **Erasmus+ > Pendiente**: ábrela y usa **Registrar transferencia**, con la fecha, la referencia del banco y el justificante, igual que con un gasto. No es un gasto del proyecto: solo baja lo que hay en cuenta.
 
 ## Dinero de bolsillo de las movilidades de grupo
 
@@ -63,7 +71,7 @@ Si un participante se retira después de haber cobrado, o el grupo se cancela, t
 
 ## Consultar el presupuesto de un proyecto
 
-**Erasmus+ > Proyectos** muestra la subvención de cada proyecto, lo comprometido, lo pagado y lo disponible. Abre un proyecto para ver en qué paso está y sus cifras: concedido, comprometido, disponible, previsto, pagado y pendiente. Cuando el paso es **La secretaría paga**, lista lo que tienes que transferir. Lo demás está en el **Expediente**, plegado debajo, con la pestaña **Economía**. Usa **Acciones > Descargar la economía (Excel)** para descargar su informe económico (resumen, becas y pagos, gastos, apoyo organizativo y transferencias del SEPIE). Los avisos y el Excel muestran el nombre y la beca de cada participante, porque los pagas. Cada descarga queda registrada. Un proyecto cerrado es solo de lectura: no se puede pagar ni deshacer nada en él.
+**Erasmus+ > Proyectos** muestra, por proyecto y en total, el apoyo organizativo generado, gastado y que queda, y lo que tiene que haber **en cuenta**, para compararlo con el banco. Abre un proyecto para ver en qué paso está, qué queda para becas, qué queda de apoyo y qué hay en cuenta; las demás cifras están en **Presupuesto**, plegado. Cuando el paso es **La secretaría paga**, lista lo que tienes que transferir. Lo demás está en el **Expediente**, plegado debajo, con la pestaña **Economía**. Usa **Acciones > Descargar la economía (Excel)** para descargar su informe económico (resumen, becas y pagos, gastos, apoyo organizativo y transferencias del SEPIE). Los avisos y el Excel muestran el nombre y la beca de cada participante, porque los pagas. Cada descarga queda registrada. Un proyecto cerrado es solo de lectura, salvo sus gastos de apoyo organizativo.
 
 ---
 

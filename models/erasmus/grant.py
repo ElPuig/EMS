@@ -11,9 +11,9 @@ from .workflow import check_workflow_create
 # What the centre may pay directly out of a participant's grant (issue #697).
 CONCEPTS = [('travel', "Travel"), ('accommodation', "Accommodation"), ('course', "Course fees"), ('other', "Other")]
 PAYMENT_KINDS = [('prefinancing', "Prefinancing"), ('final', "Final payment"), ('single', "Single payment")]
-# The transfer wizards' field for each kind of record they pay (issue #762 added the expenses).
+# The transfer wizards' field for each kind of record they pay (issue #762 added the expenses, #1048 the partners).
 TRANSFER_FIELDS = {'ems.erasmus.payment': 'payment_ids', 'ems.erasmus.invoice': 'invoice_ids',
-                   'ems.erasmus.expense': 'expense_ids'}
+                   'ems.erasmus.expense': 'expense_ids', 'ems.erasmus.partner.payment': 'partner_payment_ids'}
 PAYERS = 'ems.group_erasmus,ems.group_secretary,ems.group_academic_admin'
 # Only the transfer wizard, action_mark_unpaid() and an invoice's action_review() write them.
 PAYMENT_STATE_FIELDS = {'state', 'paid_date', 'paid_by_id', 'receipt_ids', 'transfer_reference', 'reviewed_by_id',

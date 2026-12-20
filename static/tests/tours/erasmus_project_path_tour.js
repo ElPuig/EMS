@@ -144,6 +144,11 @@ registry.category("web_tour.tours").add("ems_erasmus_project_path_phone", {
     test: true,
     steps: () => [
         {
+            trigger: ".o_form_view .o_ems_path_budget > summary",
+            content: "Unfold the budget",
+            run: "click",
+        },
+        {
             trigger: ".o_form_view .o_ems_path_figures .o_field_widget[name='pending_amount']",
             content: "The six figures fit the screen",
             run() {

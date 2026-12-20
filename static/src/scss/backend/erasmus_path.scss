@@ -196,12 +196,173 @@
         }
     }
 
-    .o_ems_path_how {
-        margin-top: 12px;
+    // Issue #1048: the three cards of a project's money, its partners and its movements.
+    .o_ems_money_tiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+    }
 
-        > summary {
-            color: $ems-ep-blue;
-            cursor: pointer;
+    .o_ems_money_tile {
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border: 1px solid $ems-ep-line;
+        border-radius: 20px;
+        padding: 20px;
+
+        h2 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: $ems-ep-muted;
+            margin: 0;
+        }
+
+        .o_field_widget {
+            display: block;
+            width: 100%;
+            margin: 0;
+        }
+    }
+
+    .o_ems_money_number {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: $ems-ep-ink;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .o_ems_money_why {
+        font-size: 0.875rem;
+        color: $ems-ep-muted;
+        margin: 6px 0 0;
+    }
+
+    .o_ems_money_meter {
+        height: 10px;
+        border-radius: 5px;
+        background: #dbe4f6;
+        margin-top: 12px;
+        overflow: hidden;
+
+        i {
+            display: block;
+            height: 100%;
+            background: $ems-ep-blue;
+        }
+    }
+
+    .o_ems_money_add {
+        margin-top: 14px;
+
+        .btn {
+            width: 100%;
+            min-height: 44px;
+        }
+    }
+
+    .o_ems_money_tile .o_ems_path_primary, .o_ems_money_tile .o_ems_path_secondary {
+        font-weight: 700;
+        border-radius: 10px;
+        padding: 10px 20px;
+    }
+
+    .o_ems_money_tile .o_ems_path_primary {
+        background: $ems-ep-yellow;
+        border-color: $ems-ep-yellow;
+        color: $ems-ep-ink;
+
+        &:hover {
+            background: darken($ems-ep-yellow, 6%);
+        }
+    }
+
+    .o_ems_money_tile .o_ems_path_secondary {
+        background: #fff;
+        border: 1px solid $ems-ep-blue;
+        color: $ems-ep-blue;
+
+        &:hover {
+            background: $ems-ep-background;
+        }
+    }
+
+    .o_ems_money_partners {
+        margin-bottom: 16px;
+    }
+
+    .o_ems_money_partner + .o_ems_money_partner {
+        border-top: 1px solid $ems-ep-line;
+        margin-top: 16px;
+        padding-top: 12px;
+    }
+
+    .o_ems_money_row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 24px;
+        font-size: 1.1rem;
+        color: $ems-ep-ink;
+    }
+
+    .o_ems_money_link {
+        color: $ems-ep-blue;
+        font-weight: 700;
+        min-height: 44px;
+        padding: 0;
+    }
+
+    .o_ems_money_table {
+        width: 100%;
+
+        th, td {
+            padding: 10px 12px 10px 0;
+            border-bottom: 1px solid $ems-ep-line;
+        }
+
+        th {
+            color: $ems-ep-muted;
+            font-size: 0.875rem;
+        }
+
+        td:last-child {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+    }
+
+    .o_ems_money_state {
+        font-size: 0.8rem;
+        font-weight: 700;
+        border-radius: 8px;
+        padding: 3px 8px;
+        background: #eef2fa;
+        white-space: nowrap;
+    }
+
+    .o_ems_money_paid {
+        background: $ems-ep-done;
+        color: $ems-ep-done-ink;
+    }
+
+    .o_ems_money_to_pay {
+        background: #fff3c4;
+        color: #5b4700;
+    }
+
+    .o_ems_project_tag {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+
+        .badge {
+            font-size: 0.875rem;
+            padding: 5px 10px;
         }
     }
 
@@ -212,6 +373,41 @@
     }
 
     @media (max-width: 767.98px) {
+        .o_ems_money_tiles {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        // Each movement as a card: its data one below the other, with their names.
+        .o_ems_money_table {
+            thead {
+                display: none;
+            }
+
+            tr {
+                display: block;
+                border-bottom: 1px solid $ems-ep-line;
+                padding: 10px 0;
+            }
+
+            td {
+                display: flex;
+                justify-content: space-between;
+                gap: 16px;
+                border: 0;
+                padding: 4px 0;
+
+                &::before {
+                    content: attr(data-label);
+                    color: $ems-ep-muted;
+                }
+
+                &:first-child::before {
+                    content: none;
+                }
+            }
+        }
+
         // Issue #1047: three figures in a row did not fit a phone.
         .o_ems_path_figures {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -241,4 +437,23 @@
             }
         }
     }
+}
+
+// Issue #1048: a project's state, on its form and on the list: the green of what is under way.
+.o_ems_project_state .badge {
+    background-color: #eef2fa !important;
+    color: $ems-ep-ink !important;
+    border-radius: 8px !important;
+    font-weight: 700;
+
+    &.text-bg-success {
+        background-color: $ems-ep-done !important;
+        color: $ems-ep-done-ink !important;
+    }
+}
+
+.o_ems_money_dialog summary {
+    color: $ems-ep-blue;
+    font-weight: 700;
+    cursor: pointer;
 }

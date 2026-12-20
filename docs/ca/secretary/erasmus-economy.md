@@ -28,6 +28,10 @@ Quan us arriba la factura del vol, l'allotjament o el curs d'algú, registreu-la
 
 Mentre no està pagada, la podeu canviar. Un cop pagada, només la coordinació Erasmus la pot corregir, i el motiu queda a l'historial. Si la corregeix a l'alça, la diferència apareix com una despesa nova perquè la pagueu. Si la corregeix a la baixa, el pagament queda com el vau registrar: la coordinació anota si els diners tornen o si s'accepten com a cost. Una despesa ja regularitzada no admet desfer-ne la transferència.
 
+També ho podeu fer des del projecte: **Afegeix una despesa**, a la targeta *Suport que queda*, obre un diàleg curt amb el projecte, el concepte, l'import, la data i la factura.
+
+**Una despesa de suport organitzatiu es pot carregar a un projecte tancat** mentre li quedi suport. En triar el projecte, l'EMS diu quant n'hi queda; si us passeu, avisa però deixa desar. Es paga com qualsevol altra, sense reobrir res.
+
 ## Pagar-la
 
 Pagueu-la com una beca o una factura: seleccioneu una o més despeses de la llista i feu clic a **Registra la transferència** (o obriu-ne una i feu servir **Accions > Registra la transferència**). Introduïu la data de la transferència i la **referència** del banc, que és obligatòria, i adjunteu el justificant. La referència queda al pagament i a l'Excel del projecte. Si l'heu registrada per error, **Accions > Desfer la transferència** i escriviu el motiu.
@@ -36,6 +40,10 @@ Pagueu-la com una beca o una factura: seleccioneu una o més despeses de la llis
 
 
 Una despesa compta en el pressupost del projecte des que es registra: pagar-la no la torna a descomptar, només la marca com a pagada.
+
+## Pagar un soci
+
+Quan part de la subvenció és d'un altre centre, l'equip Erasmus us demana que li transferiu la seva part. Rebeu una tasca a **Erasmus+ > Pendent**: obriu-la i feu servir **Registra la transferència**, amb la data, la referència del banc i el justificant, igual que amb una despesa. No és una despesa del projecte: només abaixa el que hi ha al compte.
 
 ## Diners de butxaca de les mobilitats de grup
 
@@ -59,7 +67,7 @@ Si un participant es retira després d'haver cobrat, o el grup es cancel·la, ha
 
 ## Consultar el pressupost d'un projecte
 
-**Erasmus+ > Projectes** mostra la subvenció de cada projecte, el que està compromès, el que s'ha pagat i el que queda disponible. Obriu un projecte per veure en quin pas està i les seves xifres: concedit, compromès, disponible, previst, pagat i pendent. Quan el pas és **La secretaria paga**, llista el que heu de transferir. La resta és a l'**Expedient**, plegat a sota, amb la pestanya **Economia**. Feu servir **Accions > Descarrega l'economia (Excel)** per descarregar-ne l'informe econòmic (resum, beques i pagaments, despeses, suport organitzatiu i transferències del SEPIE). Els avisos i l'Excel mostren el nom i la beca de cada participant, perquè els pagueu. Cada descàrrega queda registrada. Un projecte tancat és només de lectura: no s'hi pot pagar ni desfer res.
+**Erasmus+ > Projectes** mostra, per projecte i en total, el suport organitzatiu generat, gastat i que queda, i el que hi ha d'haver **al compte**, per comparar-ho amb el banc. Obriu un projecte per veure en quin pas està, què queda per a beques, què queda de suport i què hi ha al compte; les altres xifres són a **Pressupost**, plegat. Quan el pas és **La secretaria paga**, llista el que heu de transferir. La resta és a l'**Expedient**, plegat a sota, amb la pestanya **Economia**. Feu servir **Accions > Descarrega l'economia (Excel)** per descarregar-ne l'informe econòmic (resum, beques i pagaments, despeses, suport organitzatiu i transferències del SEPIE). Els avisos i l'Excel mostren el nom i la beca de cada participant, perquè els pagueu. Cada descàrrega queda registrada. Un projecte tancat és només de lectura, tret de les seves despeses de suport organitzatiu.
 
 ---
 

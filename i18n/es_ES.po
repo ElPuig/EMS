@@ -1179,6 +1179,7 @@ msgstr "Acción"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction
 msgid "Action Needed"
 msgstr "Acción necesaria"
 
@@ -1240,6 +1241,7 @@ msgstr "Acción necesaria"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__active
 msgid "Active"
 msgstr "Activo"
 
@@ -1336,6 +1338,7 @@ msgstr "Confirmar el archivado de grupo(s) con alumnos activos"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_ids
 msgid "Activities"
 msgstr "Actividades"
 
@@ -1386,6 +1389,7 @@ msgstr "Actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_exception_decoration
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "Decorador de la excepción en una actividad"
 
@@ -1422,6 +1426,7 @@ msgstr "Decorador de la excepción en una actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_state
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_state
 msgid "Activity State"
 msgstr "Estado de la actividad"
 
@@ -1458,6 +1463,7 @@ msgstr "Estado de la actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_type_icon
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "Icono de tipo de actividad"
 
@@ -1977,6 +1983,7 @@ msgstr "Archivo adjunto"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_attachment_count
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_attachment_count
 msgid "Attachment Count"
 msgstr "Cantidad de adjuntos"
 
@@ -2537,10 +2544,13 @@ msgstr "Puede editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_reconcile_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_balance_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_reason_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
 msgid "Cancel"
 msgstr "Cancelar"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_document__status__cancelled model_terms:ir.ui.view,arch_db:ems.view_student_document_search
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__is_cancelled
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__cancelled
@@ -2568,6 +2578,7 @@ msgstr "Cancelar"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__econ_state__cancelled
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__cancelled
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__cancelled
+#: code:addons/ems/models/erasmus/project_money.py:0
 msgid "Cancelled"
 msgstr "Cancelado"
 
@@ -3305,6 +3316,8 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3508,6 +3521,8 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -3648,6 +3663,8 @@ msgstr "Datos descargados"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconcile_wizard__date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__date
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__date
 msgid "Date"
 msgstr "Fecha"
 
@@ -4051,6 +4068,8 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -4938,6 +4957,7 @@ msgstr "Seguimiento"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_follower_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_follower_ids
 msgid "Followers"
 msgstr "Seguidores"
 
@@ -4976,6 +4996,7 @@ msgstr "Seguidores"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_partner_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Seguidores (Compañeros)"
 
@@ -5012,6 +5033,7 @@ msgstr "Seguidores (Compañeros)"
 #: model:ir.model.fields,help:ems.field_ems_student_walkout__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_type_icon
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icono de Font Awesome p. ej. fa-tasks"
 
@@ -5442,6 +5464,7 @@ msgstr "Tiene tasas"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__has_message
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__has_message
 msgid "Has Message"
 msgstr "Tiene mensaje"
 
@@ -5750,6 +5773,8 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__id
 msgid "ID"
 msgstr "ID"
 
@@ -5794,6 +5819,7 @@ msgstr "IDALU"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_exception_icon
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_icon
 msgid "Icon"
 msgstr "Icono"
 
@@ -5830,6 +5856,7 @@ msgstr "Icono"
 #: model:ir.model.fields,help:ems.field_ems_student_walkout__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_exception_icon
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "Icono para indicar una actividad de excepción."
 
@@ -5872,6 +5899,7 @@ msgstr "Si el IBAN está mapeado y una fila tiene valor, todas las cuentas banca
 #: model:ir.model.fields,help:ems.field_ems_student_walkout__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_needaction
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Si está marcado, nuevos mensajes requieren de su atención. "
 
@@ -5939,6 +5967,8 @@ msgstr "Si está marcado, nuevos mensajes requieren de su atención. "
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_has_sms_error
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_has_error
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_has_sms_error
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si está marcado, algunos mensajes tienen un error de entrega.Si está marcado, algunos mensajes tienen un error de entrega.Si está marcado, algunos mensajes fallaron al intentar ser entregados."
 
@@ -6240,6 +6270,7 @@ msgstr "Es tasa de matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_is_follower
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_is_follower
 msgid "Is Follower"
 msgstr "Es seguidor"
 
@@ -6557,6 +6588,8 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -6760,6 +6793,8 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -7145,6 +7180,7 @@ msgstr "Mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error
 msgid "Message Delivery error"
 msgstr "Error de entrega del mensaje"
 
@@ -7184,6 +7220,7 @@ msgstr "Error de entrega del mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_ids
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_contacts
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_ids
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -7324,6 +7361,7 @@ msgstr "Madre"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Fecha límite de mi actividad"
 
@@ -7438,6 +7476,7 @@ msgstr "Nuevo contacto de alumno/a"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "Fecha límite de la siguiente actividad"
 
@@ -7474,6 +7513,7 @@ msgstr "Fecha límite de la siguiente actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_summary
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_summary
 msgid "Next Activity Summary"
 msgstr "Resumen de la siguiente actividad"
 
@@ -7510,6 +7550,7 @@ msgstr "Resumen de la siguiente actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_type_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_id
 msgid "Next Activity Type"
 msgstr "Tipo de la siguiente actividad"
 
@@ -7760,6 +7801,7 @@ msgstr "Número"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction_counter
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Cantidad de acciones"
 
@@ -7798,6 +7840,7 @@ msgstr "Cantidad de acciones"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error_counter
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error_counter
 msgid "Number of errors"
 msgstr "Cantidad de errores"
 
@@ -7835,6 +7878,7 @@ msgstr "Cantidad de errores"
 #: model:ir.model.fields,help:ems.field_ems_student_walkout__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_needaction_counter
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Cantidad de mensajes que requieren de una acción"
 
@@ -7872,6 +7916,7 @@ msgstr "Cantidad de mensajes que requieren de una acción"
 #: model:ir.model.fields,help:ems.field_ems_student_walkout__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_has_error_counter
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Cantidad de mensajes con error de entrega"
 
@@ -8172,6 +8217,7 @@ msgstr "Pega aquí la clave JSON completa de la cuenta de servicio de Google Clo
 #: model_terms:ir.ui.view,arch_db:ems.view_order_form_inherit_ems_enrollment
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__kind
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/economy.py:0
 msgid "Payment"
 msgstr "Pago"
 
@@ -8257,6 +8303,7 @@ msgstr "Plan de pago"
 #: model:ir.actions.client,name:ems.action_erasmus_pending
 #: model:ir.ui.menu,name:ems.menu_erasmus_pending
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__pending_amount
 msgid "Pending"
 msgstr "Pendiente"
 
@@ -8578,6 +8625,7 @@ msgstr "Plantilla de presupuesto"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__rating_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__rating_ids
 msgid "Ratings"
 msgstr "Cualificaciones"
 
@@ -8928,6 +8976,7 @@ msgstr "Detalles de la respuesta"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_user_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_user_id
 msgid "Responsible User"
 msgstr "Usuario responsable"
 
@@ -9107,6 +9156,7 @@ msgstr "En ejecución"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_sms_error
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Error de entrega de un SMS"
 
@@ -9140,6 +9190,8 @@ msgstr "Sábado"
 #: model_terms:ir.ui.view,arch_db:ems.view_board_settings_wizard_form
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 #: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
 msgid "Save"
 msgstr "Guardar"
 
@@ -9754,6 +9806,10 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__state
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__state
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__project_state
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
 msgid "State"
 msgstr "Estado"
 
@@ -9815,6 +9871,7 @@ msgstr "Estado"
 #: model:ir.model.fields,help:ems.field_ems_student_walkout__activity_state
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_state
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_state
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -10963,6 +11020,7 @@ msgstr "Conflicto"
 #: model:ir.model.fields,help:ems.field_ems_student_walkout__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_exception_decoration
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Tipo de actividad de excepción en el registro."
 
@@ -11158,6 +11216,7 @@ msgstr "Usuario"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__user_is_admin
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__user_is_admin
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__user_is_admin
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__user_is_admin
 msgid "User Is Admin"
 msgstr "El usuario es administrador"
 
@@ -11183,6 +11242,7 @@ msgstr "El usuario es administrador"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__user_is_tutor
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__user_is_tutor
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__user_is_tutor
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__user_is_tutor
 msgid "User Is Tutor"
 msgstr "El usuario es tutor"
 
@@ -11300,6 +11360,7 @@ msgstr "Estamos trabajando en esta sección para ofrecerte la mejor experiencia.
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__website_message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__website_message_ids
 msgid "Website Messages"
 msgstr "Mensajes del sitio web"
 
@@ -11337,6 +11398,7 @@ msgstr "Mensajes del sitio web"
 #: model:ir.model.fields,help:ems.field_ems_student_walkout__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_certificate__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__website_message_ids
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__website_message_ids
 msgid "Website communication history"
 msgstr "Historial de comunicaciones del sitio web"
 
@@ -18101,6 +18163,7 @@ msgstr "Marcad los módulos que ya habéis superado en otros estudios."
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "Evento de calendario de la siguiente actividad"
 
@@ -22208,6 +22271,7 @@ msgstr "No se puede poner un strike con fecha futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
 #: model_terms:ir.ui.view,arch_db:ems.view_previous_curriculum_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
 msgid "Actions"
 msgstr "Acciones"
 
@@ -31804,6 +31868,7 @@ msgid "Exclusion reason"
 msgstr "Motivo de exclusión"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_document__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__file_count
@@ -31819,6 +31884,7 @@ msgstr "Motivo de exclusión"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_line__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_document__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__current_attachment_ids
+#: code:addons/ems/models/erasmus/economy.py:0
 msgid "Files"
 msgstr "Archivos"
 
@@ -32029,6 +32095,9 @@ msgstr "Plazas"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__project_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__project_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_provision__project_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__project_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__project_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_list
 msgid "Project"
 msgstr "Proyecto"
 
@@ -35789,6 +35858,7 @@ msgstr "Solo si te corresponde: acreditación de menos oportunidades, becas, nec
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_search
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_search
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
 msgid "Projects"
 msgstr "Proyectos"
 
@@ -36040,12 +36110,14 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/grant.py:0
+#: code:addons/ems/models/erasmus/project_money.py:0
 msgid "A paid payment cannot be deleted."
 msgstr "Un pago ya hecho no se puede eliminar."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/grant.py:0
+#: code:addons/ems/models/erasmus/project_money.py:0
 msgid "A paid payment cannot change."
 msgstr "Un pago ya hecho no se puede modificar."
 
@@ -36085,6 +36157,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconcile_wizard__amount
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__amount
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__amount
 msgid "Amount"
 msgstr "Importe"
 
@@ -36119,6 +36193,7 @@ msgstr ""
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__concept
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_correct_wizard__concept
+#: code:addons/ems/models/erasmus/project_money.py:0
 msgid "Concept"
 msgstr "Concepto"
 
@@ -36155,6 +36230,8 @@ msgstr "Tasas del curso"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconcile_wizard__currency_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__currency_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__currency_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__currency_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__currency_id
 msgid "Currency"
 msgstr "Moneda"
 
@@ -36268,6 +36345,7 @@ msgstr "Marcar como pagado"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_invoice__paid_by_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__paid_by_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__paid_by_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__paid_by_id
 msgid "Marked paid by"
 msgstr "Marcado como pagado por"
 
@@ -36298,6 +36376,8 @@ msgstr "Sin asignar"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__econ_state__paid
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_participant__pocket_state__paid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__paid_amount
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_partner_payment__state__paid
 msgid "Paid"
 msgstr "Pagado"
 
@@ -36319,6 +36399,7 @@ msgstr "Pagado por el centro:"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__paid_date
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__paid_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__paid_date
 msgid "Paid on"
 msgstr "Pagado el"
 
@@ -36359,6 +36440,7 @@ msgstr "Participantes que cubre la factura"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__payment_ids
 #: model:ir.ui.menu,name:ems.menu_erasmus_section_finances
 #: code:addons/ems/models/erasmus/project_path.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__payment_ids
 msgid "Payments"
 msgstr "Pagos"
 
@@ -36494,6 +36576,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_payment_search
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_participant__pocket_state__to_pay
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_partner_payment__state__to_pay
 msgid "To pay"
 msgstr "Por pagar"
 
@@ -36652,6 +36735,7 @@ msgstr "Un pago se marca como pagado registrando su transferencia."
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_invoice__receipt_ids
 #: model:ir.model.fields,help:ems.field_ems_erasmus_expense__receipt_ids
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__receipt_ids
 msgid "Added by the Secretary when registering the transfer."
 msgstr "Los añade la secretaría al registrar la transferencia."
 
@@ -36668,11 +36752,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_document__sepie_folder
 msgid "Dossier folder"
 msgstr "Carpeta del expediente"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
-msgid "Download the dossier (ZIP)"
-msgstr "Descargar el expediente (ZIP)"
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_erasmus_project_document
@@ -36767,6 +36846,7 @@ msgstr "Nombre del archivo del justificante"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_transfer_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
 msgid "Register transfer"
 msgstr "Registrar la transferencia"
 
@@ -36815,6 +36895,7 @@ msgstr "Justificante de transferencia %s.pdf"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_invoice__receipt_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__receipt_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__receipt_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__receipt_ids
 msgid "Transfer receipts"
 msgstr "Justificantes de transferencia"
 
@@ -40728,6 +40809,7 @@ msgstr "Empate en el total"
 #: code:addons/ems/models/erasmus/grant.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_undo_transfer_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
 msgid "Undo the transfer"
 msgstr "Deshacer la transferencia"
 
@@ -47191,11 +47273,6 @@ msgid "Expenses changed after being paid (see their history): %s."
 msgstr "Gastos cambiados después de pagarlos (ver su historial): %s."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
-msgid "Expenses of the project"
-msgstr "Gastos del proyecto"
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
 msgid "Expenses without an invoice or receipt: %s."
@@ -47256,13 +47333,6 @@ msgstr "Generado"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__support_balance
-msgid "Generated minus spent"
-msgstr "Generado menos gastado"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__recovered_amount
 msgid "Given back"
 msgstr "Devuelto"
@@ -47273,16 +47343,6 @@ msgstr "Devuelto"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__recovered_amount
 msgid "Given back by the participant"
 msgstr "Devuelto por el participante"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__economy_document_ids
-msgid "Grant agreement and economic documents"
-msgstr "Convenio y documentos económicos"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
-msgid "Grant agreement, annexes and economic documents"
-msgstr "Convenio, anexos y documentos económicos"
 
 #. module: ems
 #. odoo-python
@@ -47457,13 +47517,6 @@ msgstr "Apoyo organizativo"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__support_expense_amount
-msgid "Organisational support expenses"
-msgstr "Gastos de apoyo organizativo"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__support_forecast
 msgid "Organisational support forecast"
 msgstr "Apoyo organizativo previsto"
@@ -47612,6 +47665,7 @@ msgstr "Las estancias más cortas no generan apoyo organizativo."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
 msgid "Support generated"
 msgstr "Apoyo generado"
 
@@ -47835,11 +47889,6 @@ msgstr "eliminada"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
 msgid "e.g. Amendment 1"
 msgstr "p. ej. Modificación 1"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
-msgid "e.g. Grant agreement and annexes"
-msgstr "p. ej. Convenio de subvención y anexos"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_correct_wizard_form
@@ -63138,6 +63187,7 @@ msgstr "%s ya no está pendiente de revisión."
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/group_path.py:0
 #: code:addons/ems/models/erasmus/project_path.py:0
+#: code:addons/ems/models/erasmus/project_money.py:0
 msgid "%s pending"
 msgstr "%s pendientes"
 
@@ -63881,7 +63931,11 @@ msgstr ""
 "coordinación."
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
 msgid "Add an expense"
 msgstr "Añadir un gasto"
 
@@ -64843,11 +64897,6 @@ msgstr "<span>Pendiente</span>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
-msgid "<strong>Available</strong> = granted - committed. It is not the money received from SEPIE."
-msgstr "<strong>Disponible</strong> = concedido - comprometido. No es el dinero recibido del SEPIE."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
 msgid "<strong>Committed</strong>: the grants of the confirmed mobilities plus the other expenses."
 msgstr "<strong>Comprometido</strong>: las becas de las movilidades confirmadas más los otros gastos."
 
@@ -65098,6 +65147,7 @@ msgstr "Más de lo que queda en el proyecto"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__unrequested_amount
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__unrequested_amount
 msgid "Not requested yet"
 msgstr "Aún no solicitado"
 
@@ -65386,11 +65436,6 @@ msgid "This expense is more than what the project has left. Check its amount; if
 msgstr "Este gasto es más de lo que queda en el proyecto. Comprueba su importe; si era un error, anúlalo diciendo por qué."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
-msgid "This project is closed: it is archived, read-only and ready for an audit. Its downloads are in Actions."
-msgstr "Este proyecto está cerrado: archivado, solo de lectura y listo para una auditoría. Sus descargas están en Acciones."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__to_reconcile_amount
@@ -65406,6 +65451,7 @@ msgstr "Por regularizar"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_invoice__transfer_reference
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__transfer_reference
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_transfer_wizard__reference
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__transfer_reference
 msgid "Transfer reference"
 msgstr "Referencia de la transferencia"
 
@@ -65682,3 +65728,523 @@ msgstr "Hay una plaza libre: se propone al siguiente de la reserva y lo decide e
 #: code:addons/ems/models/erasmus/group_path.py:0
 msgid "A substitute is proposed for a free place: the coordinator decides it."
 msgstr "Hay una sustitución propuesta para una plaza libre: la decide el coordinador."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+msgid "%(count)s requested payments still to make (%(amount)s): grant payments, invoices, expenses and partners still to transfer."
+msgstr "%(count)s pagos solicitados por hacer (%(amount)s): becas, facturas, gastos y socios aún por transferir."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%(paid)s paid of %(amount)s"
+msgstr "%(paid)s pagados de %(amount)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%(project)s (closed) · %(amount)s left"
+msgstr "%(project)s (cerrado) · quedan %(amount)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%(project)s · %(amount)s left"
+msgstr "%(project)s · quedan %(amount)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%(spent)s spent of %(generated)s generated"
+msgstr "%(spent)s gastados de %(generated)s generados"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%s in grants"
+msgstr "%s en becas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%s in other expenses"
+msgstr "%s en otros gastos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%s of support"
+msgstr "%s de apoyo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%s of the centre"
+msgstr "%s del centro"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%s of the grant"
+msgstr "%s de la subvención"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%s paid"
+msgstr "%s pagados"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%s received from SEPIE"
+msgstr "%s recibidos del SEPIE"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%s to the partner"
+msgstr "%s al socio"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "%s to the partners"
+msgstr "%s a los socios"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "<strong>Available for grants</strong> = centre's part - grants and other expenses committed - the organisational support expected, or the support spent if it is more."
+msgstr "<strong>Disponible para becas</strong> = parte del centro - becas y otros gastos comprometidos - apoyo organizativo previsto, o el gastado si es más."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "<strong>Available</strong> = centre's part - committed. It is not the money received from SEPIE."
+msgstr "<strong>Disponible</strong> = parte del centro - comprometido. No es el dinero recibido del SEPIE."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "<strong>Centre's part</strong> = grant - the partners' part. Without partners, the whole grant."
+msgstr "<strong>Parte del centro</strong> = subvención - parte de los socios. Sin socios, toda la subvención."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "<strong>In the account</strong> = received from SEPIE - paid to the partners - paid (grants, invoices and expenses). An expense counts once the Secretary pays it."
+msgstr "<strong>En cuenta</strong> = recibido del SEPIE - pagado a los socios - pagado (becas, facturas y gastos). Un gasto resta cuando la secretaría lo paga."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "<strong>Support left</strong> = support generated - support spent. The completed mobilities generate it."
+msgstr "<strong>Apoyo que queda</strong> = apoyo generado - apoyo gastado. Lo generan las movilidades acabadas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "A partner's part is an amount above zero."
+msgstr "La parte de un socio es un importe superior a cero."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "A payment to a partner is an amount above zero."
+msgstr "Un pago a un socio es un importe superior a cero."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__support_excess
+msgid "Above the support left"
+msgstr "Por encima del apoyo que queda"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "Add a payment"
+msgstr "Añadir un pago"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__date
+msgid "Agreement date"
+msgstr "Fecha del convenio"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_project__legacy_support_spent
+msgid "Already part of what was committed and paid before EMS: here it is only taken off the support left."
+msgstr "Ya forma parte de lo comprometido y pagado antes de EMS: aquí solo se resta del apoyo que queda."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__grants_available_amount
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "Available for grants"
+msgstr "Disponible para becas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__grants_card_html
+msgid "Available for grants, explained"
+msgstr "Disponible para becas, explicado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "Besides, %s were paid to the partners before EMS."
+msgstr "Además, se pagaron %s a los socios antes de EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__centre_amount
+msgid "Centre's part"
+msgstr "Parte del centro"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__project_closed
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_correct_wizard__project_closed
+msgid "Closed project"
+msgstr "Proyecto cerrado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__name
+msgid "Entity"
+msgstr "Entidad"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_partner_payment
+msgid "Erasmus+ payment to a partner"
+msgstr "Pago a un socio Erasmus+"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_partner_share
+msgid "Erasmus+ project partner"
+msgstr "Socio de un proyecto Erasmus+"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "Erasmus+: pay %(amount)s to the partner %(partner)s"
+msgstr "Erasmus+: pagar %(amount)s al socio %(partner)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__grants_committed_amount
+msgid "Grants committed"
+msgstr "Becas comprometidas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__grants_paid_amount
+msgid "Grants paid"
+msgstr "Becas pagadas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__account_amount
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
+msgid "In the account"
+msgstr "En cuenta"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__account_card_html
+msgid "In the account, explained"
+msgstr "En cuenta, explicado"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_project__partner_paid_amount
+msgid "It is no expense: it is neither committed nor paid."
+msgstr "No es un gasto: no cuenta ni como comprometido ni como pagado."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__amount
+msgid "Its part"
+msgstr "Su parte"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "Its part is %s"
+msgstr "Le corresponden %s"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_partner_share__pending_amount
+msgid "Its part minus what it has been paid."
+msgstr "Su parte menos lo que se le ha pagado."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__is_above_share
+msgid "More than what is left of its part"
+msgstr "Más de lo que queda de su parte"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__movements_html
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "Movements"
+msgstr "Movimientos"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_project__legacy_partner_paid
+msgid "Not part of what was paid before EMS."
+msgstr "No forma parte de lo pagado antes de EMS."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__partner_unrequested_amount
+msgid "Not requested yet for the partners"
+msgstr "Aún no solicitado para los socios"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_project
+msgid "One row per project: its organisational support generated, spent and left, and the money there is in the account. The budget's figures are in the column picker. Open a project for its Economy tab."
+msgstr "Una fila por proyecto: el apoyo organizativo generado, gastado y que queda, y el dinero que hay en cuenta. Las cifras del presupuesto están en el selector de columnas. Abre un proyecto para ver su pestaña Economía."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "Only the Erasmus+ team and the Secretary register the project's expenses."
+msgstr "Solo el equipo Erasmus+ y la secretaría registran los gastos del proyecto."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "Open the payment"
+msgstr "Abrir el pago"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__support_balance
+msgid "Organisational support left"
+msgstr "Apoyo organizativo que queda"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__support_expense_amount
+msgid "Organisational support spent"
+msgstr "Apoyo organizativo gastado"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__legacy_support_spent
+msgid "Organisational support spent before EMS"
+msgstr "Apoyo organizativo gastado antes de EMS"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
+msgid "Organisational support. The Secretary gets a task to pay it."
+msgstr "Apoyo organizativo. La secretaría recibe la tarea de pagarlo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__partner_paid_amount
+msgid "Paid to the partners"
+msgstr "Pagado a los socios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__legacy_partner_paid
+msgid "Paid to the partners before EMS"
+msgstr "Pagado a los socios antes de EMS"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: code:addons/ems/models/erasmus/export.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__partner_share_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "Partners"
+msgstr "Socios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__partners_html
+msgid "Partners' card"
+msgstr "Tarjeta de los socios"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__partner_amount
+msgid "Partners' part"
+msgstr "Parte de los socios"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
+msgid "Payment to a partner"
+msgstr "Pago a un socio"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__partner_payment_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_transfer_wizard__partner_payment_ids
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_undo_transfer_wizard__partner_payment_ids
+msgid "Payments to the partners"
+msgstr "Pagos a los socios"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_project__account_amount
+msgid "Received from SEPIE minus what has been paid: to the partners, grants, invoices and expenses."
+msgstr "Lo recibido del SEPIE menos lo pagado: a los socios, becas, facturas y gastos."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__review_partners
+msgid "Review the partners' part"
+msgstr "Revisar la parte de los socios"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+msgid "Share"
+msgstr "Parte"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
+msgid "Supplier and notes"
+msgstr "Proveedor y notas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
+msgid "Support left"
+msgstr "Apoyo que queda"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__support_card_html
+msgid "Support left, explained"
+msgstr "Apoyo que queda, explicado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
+msgid "Support spent"
+msgstr "Apoyo gastado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
+msgid "The Secretary gets a task to transfer it. It is no expense of the project."
+msgstr "La secretaría recibe la tarea de transferirlo. No es un gasto del proyecto."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_project__grants_available_amount
+msgid "The centre's part minus the grants and the other expenses committed, and minus the organisational support expected (or the support spent, if more)."
+msgstr "La parte del centro menos las becas y los otros gastos comprometidos, y menos el apoyo organizativo previsto (o el gastado, si es más)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_project__available_amount
+msgid "The centre's part minus what is committed. It is not the money received: a grant can still be pending to be transferred."
+msgstr "La parte del centro menos lo comprometido. No es el dinero recibido: puede quedar subvención por transferir."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_project__centre_amount
+msgid "The current grant minus the partners' part."
+msgstr "La subvención vigente menos la parte de los socios."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_balance_wizard_form
+msgid "The final grant is lower than the one awarded: review the partners' part with them, in the Economy tab."
+msgstr "La subvención definitiva es menor que la concedida: revisa con los socios su parte, en la pestaña Economía."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+msgid "The organisational support spent before EMS is part of what was committed and paid before EMS: it cannot be more."
+msgstr "El apoyo organizativo gastado antes de EMS forma parte de lo comprometido y pagado antes de EMS: no puede ser más."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "The payments to the partners are no expense: they are neither in <strong>Committed</strong> nor in <strong>Paid</strong>."
+msgstr "Los pagos a los socios no son gastos: no cuentan en <strong>Comprometido</strong> ni en <strong>Pagado</strong>."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
+msgid "This expense is"
+msgstr "Este gasto supera en"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
+msgid "This payment is more than what is left of the partner's part. You can save it anyway."
+msgstr "Este pago es más de lo que queda de la parte del socio. Lo puedes guardar igualmente."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__project_state__running
+msgid "Under way"
+msgstr "En marcha"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_search
+msgid "Under way or with support left"
+msgstr "En marcha o con apoyo por gastar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+msgid "What is committed (%(committed)s) is above the centre's part of the grant (%(part)s) by %(over)s."
+msgstr "Lo comprometido (%(committed)s) supera la parte del centro de la subvención (%(part)s) en %(over)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/economy.py:0
+msgid "What was spent or paid before EMS cannot be negative."
+msgstr "Lo gastado o pagado antes de EMS no puede ser negativo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
+msgid "above the organisational support left. You can save it anyway."
+msgstr "el apoyo organizativo que queda. Lo puedes guardar igualmente."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
+msgid "e.g. Material for the fair"
+msgstr "p. ej. Material para la feria"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+msgid "e.g. the partner school"
+msgstr "p. ej. el instituto socio"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "the Secretary has to transfer %s"
+msgstr "la secretaría tiene que transferir %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "✓ All paid"
+msgstr "✓ Todo pagado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "✓ Paid"
+msgstr "✓ Pagado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+msgid "🕓 The Secretary pays it"
+msgstr "🕓 Lo paga la secretaría"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__project_state__closed
+msgid "Closed"
+msgstr "Cerrado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__share_id
+msgid "Partner centre"
+msgstr "Centro socio"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__attachment_ids
+msgid "Signed agreement"
+msgstr "Convenio firmado"

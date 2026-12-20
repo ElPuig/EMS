@@ -72,7 +72,10 @@ class TestDocsScreenshotsErasmusProjectPath(DocsScreenshotMixin, HttpCase, Erasm
         (first | second)._ems_set_state('preparing')
         project = self.env['ems.erasmus.project'].create({
             'name': '2026-1-ES01-KA121-VET-000000000', 'kind': 'ka121_vet', 'budget': 42000,
-            'date_start': '2026-09-01', 'date_end': '2027-11-30'})
+            'date_start': '2026-09-01', 'date_end': '2027-11-30', 'support_adjustment': 2100,
+            'support_adjustment_reason': 'Mostra'})
+        self.env['ems.erasmus.project.income'].create({'project_id': project.id, 'amount': 33600})
+        self.env['ems.erasmus.partner.share'].create({'project_id': project.id, 'name': 'Institut Soci', 'amount': 12000})
         self.env['ems.erasmus.project.document'].create({
             'project_id': project.id, 'name': 'Conveni', 'document_type': 'agreement',
             'attachment_ids': [(0, 0, {'name': 'conveni.pdf', 'raw': PDF})]})
@@ -83,6 +86,9 @@ class TestDocsScreenshotsErasmusProjectPath(DocsScreenshotMixin, HttpCase, Erasm
         url = f'/odoo/action-ems.action_erasmus_project/{project.id}'
         self._capture(url, '.o_form_sheet', 'projecte-cami.png', login=self.erasmus_user.login,
                       wait_for='.o_ems_path_card button[name=action_review_invoices]')
+        add = '.o_ems_money_tiles button[name=action_add_support_expense]'
+        self._capture(url, '.modal-content', 'projecte-despesa.png', login=self.erasmus_user.login, wait_for=add,
+                      click=[add], wait_after=['.modal-content footer button'])
         invoice.action_review()
         button = '.o_form_statusbar .o_ems_actions_toggle, .o_statusbar_buttons button[name=action_register_transfer]'
         self._capture(f'/odoo/action-ems.action_erasmus_invoice/{invoice.id}', '.modal-content',

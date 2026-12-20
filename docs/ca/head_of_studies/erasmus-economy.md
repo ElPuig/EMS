@@ -10,11 +10,11 @@ La direcció pot consultar l'economia de tots els projectes Erasmus+, els actual
 
 ---
 
-1. Aneu a **Erasmus+ > Projectes**. Cada fila és un projecte: *Concedit* (la subvenció amb les modificacions), *Compromès* (les beques de les mobilitats confirmades i les altres despeses del projecte), *Pagat*, *Disponible* (subvenció menys compromès; no són els diners rebuts del SEPIE) i *Suport generat* (el suport organitzatiu de les mobilitats realitzades). La vista **taula dinàmica** compara convocatòries i accions; **També els arxivats** mostra els projectes acabats.
-2. Obriu un projecte per veure en quin pas del seu camí està, els avisos i les sis xifres del pressupost (concedit, compromès, disponible, previst, pagat i pendent; **Com es calcula?** les explica). A l'**Expedient**, plegat a sota, la pestanya **Economia** té el bloc **Subvenció**, les modificacions de la subvenció, les transferències del SEPIE i el suport organitzatiu.
+1. Aneu a **Erasmus+ > Projectes**. Cada fila és un projecte, en marxa o tancat amb suport per gastar: el suport organitzatiu *generat* per les mobilitats realitzades, el *gastat* i el que *queda*, i el que hi ha *al compte* (rebut del SEPIE menys el que s'ha pagat). A baix hi ha els totals. La subvenció, el compromès, el pagat i el disponible són al selector de columnes. La vista **taula dinàmica** compara convocatòries i accions; **També els arxivats** mostra els projectes acabats.
+2. Obriu un projecte per veure en quin pas del seu camí està, què queda disponible per a beques, què queda de suport, què hi ha al compte, què s'ha pagat als socis i els avisos. Plegats a sota hi ha els moviments i les sis xifres del **Pressupost** (concedit, compromès, disponible, previst, pagat i pendent; **Com es calcula?** les explica). A l'**Expedient**, plegat a sota, la pestanya **Economia** té el bloc **Subvenció**, les modificacions de la subvenció, les transferències del SEPIE, els socis i el suport organitzatiu.
 3. Les pestanyes **Serveis pagats pel centre** i **Despeses del projecte** del projecte mostren el que s'ha pagat, sense els comptes bancaris dels participants.
 4. **Accions > Descarrega l'economia (Excel)** descarrega l'informe econòmic del projecte, amb les mateixes xifres que la llista de projectes. La descàrrega queda registrada al projecte.
-5. Un projecte tancat queda arxivat i només de lectura, a punt per a una auditoria: el trobareu amb **També els arxivats**.
+5. Un projecte tancat queda arxivat i només de lectura, a punt per a una auditoria, tret del suport organitzatiu que li queda, que es continua gastant. Quan s'acaba, el trobareu amb **També els arxivats**.
 
 Cap d'estudis obre els projectes i en veu el camí, sense cap import.
 

@@ -717,6 +717,7 @@
             # sign_oca 18.0 ships an Odoo 16-style tour (odoo.define + require("web_tour.tour")) that
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
+            'ems/static/tests/server_action_confirmation.js',
             'ems/static/tests/tours/student_phone_check_tour.js',
             'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/job_position_tour.js',

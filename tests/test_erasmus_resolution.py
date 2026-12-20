@@ -12,7 +12,7 @@ from odoo.http import Request
 from odoo.tests.common import HttpCase, tagged
 
 from .common import create_role_employee, create_role_user
-from .test_erasmus import upload
+from .test_erasmus import publish_resolution, upload
 from .test_erasmus_scoring import ErasmusScoringCase
 from ..models.erasmus.resolution import mask_document_id
 
@@ -61,10 +61,7 @@ class ErasmusResolutionCase(ErasmusScoringCase):
             'call_id': self.call.id, 'kind': kind, **vals})
 
     def _publish(self, kind, **vals):
-        resolution = self._resolution(kind, **vals)
-        resolution.action_prepare()
-        resolution.action_publish()
-        return resolution
+        return publish_resolution(self._resolution(kind, **vals))
 
     def _publish_up_to_definitive(self):
         for kind in ('admission', 'provisional', 'definitive'):
@@ -316,9 +313,15 @@ class TestErasmusResolution(ErasmusResolutionCase):
             rectification.action_publish()
         self.call.modality_ids.places = 2
         self.assertFalse(rectification.places_warning)
+        with self.assertRaisesRegex(UserError, 'out of date', msg="With one more place the first is selected too."):
+            rectification.action_publish()
+        # They keep their place even if the corrected list leaves them without a result.
+        self.assertLess(first.score_total, second.score_total)
+        self.call.min_score = second.score_total
+        rectification.action_prepare()
         rectification.action_publish()
         results = {line.application_id: line.result for line in rectification.line_ids}
-        self.assertEqual(results, {first: 'reserve', second: 'selected'})
+        self.assertEqual(results, {first: 'not_selected', second: 'selected'})
         self.assertEqual(first.state, 'accepted', "An answered offer is never undone by a rectification.")
         self.assertEqual(second.state, 'selected')
         self.assertEqual(second.offer_ids.state, 'pending')

@@ -41,7 +41,7 @@ Click **Save draft** to continue later.
 
 ## 3. Submit it
 
-Click **Submit application**. You can only submit it when every required document is attached. You will receive a receipt by email with the files received (for a link, the link itself, so you can check it). If the student is a minor, the family receives a copy.
+Click **Submit application**. You can only submit it when every required document is attached. You will receive a receipt by email with the files received (for a link, the link itself, so you can check it). If the student is a minor, the family receives a copy. Confidential documents, such as the evidence of fewer opportunities, are not named in that email: it only says how many we received.
 
 If you upload a document again, the newest file is the one that counts: the earlier ones are kept and marked *Earlier version*, and the receipt lists only the newest (a document with several files, such as the language certificates, keeps them all). Each file shows the day it was uploaded. While the application is a draft, **Remove** takes away a file uploaded by mistake; once it is submitted, ask the Erasmus team. If a document has a model, **Download the model** is next to it.
 
@@ -67,7 +67,7 @@ If you are on the **reserve list**, your result says which reserve number you ar
 
 While the provisional resolution is out, the badge at the top of your application shows your provisional result (for example *Reserve (provisional)*).
 
-**Claims.** If you disagree with the provisional result, open **I want to claim** under it, write what you claim and why, attach any files that support it and click **Send the claim**, before the claims deadline. EMS records when it arrived. You receive an email confirming that it arrived, and another one with the Erasmus team's answer, which also appears under **My claims**: the **Result** (*Upheld*, *Partially upheld* or *Dismissed*) and the explanation.
+**Claims.** If you disagree with the provisional result, also if you have been excluded, open **I want to claim** under it, write what you claim and why, attach any files that support it and click **Send the claim**, before the claims deadline. EMS records when it arrived. You receive an email confirming that it arrived, and another one with the Erasmus team's answer, which also appears under **My claims**: the **Result** (*Upheld*, *Partially upheld* or *Dismissed*) and the explanation.
 
 **Appeal.** Against the definitive resolution you can lodge an appeal (*recurs d'alçada*) before the Head of Studies within one month from the day after its publication: write to the Erasmus team, who records it. The Head of Studies answers it, and you receive the answer by email.
 

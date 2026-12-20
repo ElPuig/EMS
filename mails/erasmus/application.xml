@@ -21,7 +21,7 @@
                             We have received your application to <strong t-out="object.call_id.name"/>.
                             These are the documents you sent:
                         </p>
-                        <t t-out="object._ems_mail_document_list(object.document_ids.filtered('attachment_ids'))"/>
+                        <t t-out="object._ems_mail_received_documents()"/>
                         <p>
                             You can follow your application <t t-out="object._ems_mail_place()"/>:
                             <a t-attf-href="{{ object._ems_mail_url() }}">Erasmus+</a>.
@@ -161,7 +161,11 @@
                         <p>Hello <t t-out="object.partner_id.name"/>,</p>
                         <p>Your application to <strong t-out="object.call_id.name"/> has been excluded from the selection.</p>
                         <p>Reason: <t t-out="object.exclusion_reason"/></p>
-                        <p t-if="'provisional' in object.call_id._ems_published_resolutions().mapped('kind')">
+                        <p t-if="object._ems_portal_claimable()">
+                            The exclusion will appear in the next published list. If you disagree, you can claim <t t-out="object._ems_mail_place()"/>
+                            until <strong t-out="object.call_id._ems_local_format(object.call_id.claims_deadline)"/> (<a t-attf-href="{{ object._ems_mail_url() }}">Erasmus+</a>).
+                        </p>
+                        <p t-elif="'provisional' in object.call_id._ems_published_resolutions().mapped('kind')">
                             The exclusion will appear in the next published list. If you think it is a mistake, talk to the Erasmus team.
                         </p>
                         <p t-else="">

@@ -146,17 +146,45 @@ class EmsErasmusResolution(models.Model):
             if resolution.kind == 'rectification' and not (resolution.notes or '').strip():
                 raise UserError(_("Explain in the notes what the rectification corrects."))
             resolution._ems_check_can_prepare()
+            resolution._ems_check_up_to_date()
             resolution._ems_check_can_publish()
         self.sudo().write({
             'state': 'published', 'publish_date': fields.Datetime.now(), 'published_by_id': self.env.uid})
         for resolution in self:
             resolution._ems_after_publish()
 
+    def _ems_check_up_to_date(self):
+        """Issue #1046: the frozen lines are still the ones that would be prepared now; if an
+        application or the call's places changed since, the old list never goes out. Only the order between the lines is
+        left out (it follows the names): the rank, when the list has one, is compared."""
+        self.ensure_one()
+        Line = self.env['ems.erasmus.resolution.line'].sudo()
+
+        def content(vals):
+            # As the field stores it, so that a score is compared with the decimals the list shows.
+            return {name: Line._fields[name].convert_to_cache(value, Line) for name, value in vals.items()
+                    if name != 'sequence'}
+
+        def owner(vals):
+            return vals.get('application_id'), vals.get('group_registration_id')
+
+        current = {owner(vals): vals for vals in self._ems_line_values()}
+        frozen = {(line.application_id.id or None, line.group_registration_id.id or None): line
+                  for line in self.line_ids.sudo()}
+        changed = len(current.keys() ^ frozen.keys()) + sum(
+            content(current[key]) != content({name: frozen[key][name] for name in current[key]})
+            for key in current.keys() & frozen.keys())
+        if changed:
+            raise UserError(_("The list is out of date: it would not be the same if it were prepared now (lines "
+                              "changed: %s). Update the list, check it and publish it.", changed))
+
     def _ems_check_can_publish(self):
-        """What publishing needs besides the lines: a call's list of who goes needs the deadline
-        to accept the place."""
+        """What publishing needs besides the lines: a call's provisional list, the deadline to claim
+        against it; its list of who goes, the deadline to accept the place."""
         self.ensure_one()
         call = self.call_id
+        if self.kind == 'provisional' and not (call.claims_deadline and call.claims_deadline > call._ems_now()):
+            raise UserError(_("Set a future claims deadline on the call before publishing the provisional resolution."))
         if self.kind in FINAL_KINDS and not (call.acceptance_deadline and call.acceptance_deadline > call._ems_now()):
             raise UserError(_("Set a future acceptance deadline on the call before publishing who goes."))
         if self.places_warning:
@@ -386,6 +414,15 @@ class EmsErasmusResolutionLine(models.Model):
         reserves = self.resolution_id.line_ids.filtered(
             lambda line: line.result == 'reserve' and (line.audience == 'staff' or line.modality_id == self.modality_id))
         return len(reserves.filtered(lambda line: line.rank < self.rank)) + 1
+
+    def _ems_claims_deadline(self):
+        """Until when whoever this result is for can claim against its list, False when they cannot:
+        the email says it exactly when the portal lets them."""
+        self.ensure_one()
+        owner = self.application_id or self.group_registration_id
+        resolution = self.resolution_id
+        return owner._ems_portal_claimable() == resolution and \
+            (resolution.call_id or resolution.group_mobility_id).claims_deadline
 
     def _ems_format_score(self):
         """The total as the reader's language writes numbers, for the email."""

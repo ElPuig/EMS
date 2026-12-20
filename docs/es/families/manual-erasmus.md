@@ -41,7 +41,7 @@ Haz clic en **Guardar borrador** para continuar más tarde.
 
 ## 3. Enviarla
 
-Haz clic en **Enviar la solicitud**. Solo puedes enviarla cuando has adjuntado todos los documentos obligatorios. Recibirás por correo un justificante con los archivos recibidos (si es un enlace, el enlace mismo, para que puedas comprobarlo). Si el alumno es menor de edad, la familia recibe una copia.
+Haz clic en **Enviar la solicitud**. Solo puedes enviarla cuando has adjuntado todos los documentos obligatorios. Recibirás por correo un justificante con los archivos recibidos (si es un enlace, el enlace mismo, para que puedas comprobarlo). Si el alumno es menor de edad, la familia recibe una copia. Los documentos confidenciales, como la acreditación de menos oportunidades, no aparecen con su nombre en ese correo: solo dice cuántos hemos recibido.
 
 Si vuelves a subir un documento, cuenta el archivo más reciente: los anteriores se conservan marcados como *Versión anterior*, y el justificante solo muestra el más reciente (un documento con varios archivos, como los certificados de idiomas, los conserva todos). Cada archivo muestra el día que lo subiste. Mientras la solicitud es un borrador, **Quitarlo** elimina un archivo subido por error; una vez enviada, pídeselo al equipo Erasmus. Si un documento tiene un modelo, al lado aparece **Descarga el modelo**.
 
@@ -67,7 +67,7 @@ Si quedas en **reserva**, el resultado te indica qué número de reserva eres en
 
 Mientras la resolución provisional está vigente, la etiqueta de arriba de la solicitud muestra tu resultado provisional (por ejemplo, *Reserva (provisional)*).
 
-**Reclamaciones.** Si no estás de acuerdo con el resultado provisional, abre **Quiero reclamar** debajo, escribe qué reclamas y por qué, adjunta los archivos que lo justifiquen y haz clic en **Enviar la reclamación**, antes del plazo de reclamaciones. EMS deja constancia con la fecha y la hora. Recibirás un correo que confirma que ha llegado, y otro con la respuesta del equipo Erasmus, que también aparece en **Mis reclamaciones**: el **Resultado** (*Estimada*, *Estimada en parte* o *Desestimada*) y la explicación.
+**Reclamaciones.** Si no estás de acuerdo con el resultado provisional, también si has quedado excluido, abre **Quiero reclamar** debajo, escribe qué reclamas y por qué, adjunta los archivos que lo justifiquen y haz clic en **Enviar la reclamación**, antes del plazo de reclamaciones. EMS deja constancia con la fecha y la hora. Recibirás un correo que confirma que ha llegado, y otro con la respuesta del equipo Erasmus, que también aparece en **Mis reclamaciones**: el **Resultado** (*Estimada*, *Estimada en parte* o *Desestimada*) y la explicación.
 
 **Recurso de alzada.** Contra la resolución definitiva puedes presentar recurso de alzada ante el jefe de estudios en el plazo de un mes a contar desde el día siguiente al de su publicación: escribe al equipo Erasmus, que lo registrará. Lo responderá el jefe de estudios, y recibirás la respuesta por correo.
 

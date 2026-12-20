@@ -457,3 +457,4 @@ from . import test_erasmus_pending
 from . import test_erasmus_mobility_path
 from . import test_erasmus_step_manuals
 from . import test_portal_selected_student
+from . import test_erasmus_emails_lists

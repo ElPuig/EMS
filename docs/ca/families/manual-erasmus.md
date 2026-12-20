@@ -41,7 +41,7 @@ Fes clic a **Desa l'esborrany** per continuar més tard.
 
 ## 3. Enviar-la
 
-Fes clic a **Envia la sol·licitud**. Només la pots enviar quan hi has adjuntat tots els documents obligatoris. Rebràs per correu un justificant amb els fitxers rebuts (si és un enllaç, l'enllaç mateix, perquè puguis comprovar-lo). Si l'alumne és menor d'edat, la família en rep una còpia.
+Fes clic a **Envia la sol·licitud**. Només la pots enviar quan hi has adjuntat tots els documents obligatoris. Rebràs per correu un justificant amb els fitxers rebuts (si és un enllaç, l'enllaç mateix, perquè puguis comprovar-lo). Si l'alumne és menor d'edat, la família en rep una còpia. Els documents confidencials, com l'acreditació de menys oportunitats, no surten amb el nom en aquest correu: només diu quants n'hem rebut.
 
 Si tornes a pujar un document, compta el fitxer més recent: els anteriors es conserven marcats com a *Versió anterior*, i el justificant només mostra el més recent (un document amb diversos fitxers, com els certificats de llengües, els conserva tots). Cada fitxer mostra el dia que el vas pujar. Mentre la sol·licitud és un esborrany, **Treu-lo** elimina un fitxer pujat per error; un cop enviada, demana-ho a l'equip Erasmus. Si un document té un model, al costat hi ha **Descarrega el model**.
 
@@ -67,7 +67,7 @@ Si quedes en **reserva**, el resultat t'indica quin número de reserva ets a la 
 
 Mentre la resolució provisional és vigent, l'etiqueta de dalt de la sol·licitud mostra el teu resultat provisional (per exemple, *Reserva (provisional)*).
 
-**Reclamacions.** Si no estàs d'acord amb el resultat provisional, obre **Vull reclamar** a sota, escriu què reclames i per què, adjunta els fitxers que ho justifiquin i fes clic a **Envia la reclamació**, abans del termini de reclamacions. L'EMS en deixa constància amb la data i l'hora. Rebràs un correu que confirma que ha arribat, i un altre amb la resposta de l'equip Erasmus, que també surt a **Les meves reclamacions**: el **Resultat** (*Estimada*, *Estimada en part* o *Desestimada*) i l'explicació.
+**Reclamacions.** Si no estàs d'acord amb el resultat provisional, també si has quedat exclòs, obre **Vull reclamar** a sota, escriu què reclames i per què, adjunta els fitxers que ho justifiquin i fes clic a **Envia la reclamació**, abans del termini de reclamacions. L'EMS en deixa constància amb la data i l'hora. Rebràs un correu que confirma que ha arribat, i un altre amb la resposta de l'equip Erasmus, que també surt a **Les meves reclamacions**: el **Resultat** (*Estimada*, *Estimada en part* o *Desestimada*) i l'explicació.
 
 **Recurs d'alçada.** Contra la resolució definitiva pots presentar recurs d'alçada davant el cap d'estudis en el termini d'un mes a comptar de l'endemà de la publicació: escriu a l'equip Erasmus, que el registrarà. El respondrà el cap d'estudis, i rebràs la resposta per correu.
 

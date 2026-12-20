@@ -15,8 +15,11 @@ PAYMENT_KINDS = [('prefinancing', "Prefinancing"), ('final', "Final payment"), (
 TRANSFER_FIELDS = {'ems.erasmus.payment': 'payment_ids', 'ems.erasmus.invoice': 'invoice_ids',
                    'ems.erasmus.expense': 'expense_ids'}
 PAYERS = 'ems.group_erasmus,ems.group_secretary,ems.group_academic_admin'
-# Only the transfer wizard and action_mark_unpaid() write them.
-PAYMENT_STATE_FIELDS = {'state', 'paid_date', 'paid_by_id', 'receipt_ids'}
+# Only the transfer wizard, action_mark_unpaid() and an invoice's action_review() write them.
+PAYMENT_STATE_FIELDS = {'state', 'paid_date', 'paid_by_id', 'receipt_ids', 'transfer_reference', 'reviewed_by_id',
+                        'review_date'}
+# Issue #1017: what the review of an invoice approved; changing any of it asks for a new review.
+REVIEWED_FIELDS = {'amount', 'mobility_ids', 'group_mobility_id', 'project_id', 'supplier_id'}
 
 
 def _check_transfer_fields(records, vals):
@@ -49,6 +52,14 @@ def _secretary_users(env):
         [('groups_id', '=', env.ref('ems.group_academic_admin').id), ('share', '=', False)])
 
 
+def _ask_users(records, users, summary):
+    """A to-do for each of `users` on every record, with the text `summary(record)` gives."""
+    activity_type = records.env.ref('mail.mail_activity_data_todo')
+    for record in records.sudo().with_context(mail_activity_quick_update=True):
+        for user in users:
+            record.activity_schedule(activity_type_id=activity_type.id, user_id=user.id, summary=summary(record))
+
+
 def _ask_transfer(records):
     """A task for the Secretary per payment or invoice to pay: it shows in their daily summary of
     pending tasks until the transfer is registered. A group mobility's pocket money is one task
@@ -56,12 +67,7 @@ def _ask_transfer(records):
     if records._name == 'ems.erasmus.payment':
         records.group_mobility_id._ems_sync_transfer_task()
         records = records.filtered(lambda payment: not payment.group_participant_id)
-    activity_type = records.env.ref('mail.mail_activity_data_todo')
-    users = _secretary_users(records.env)
-    for record in records.sudo():
-        for user in users:
-            record.with_context(mail_activity_quick_update=True).activity_schedule(activity_type_id=activity_type.id, user_id=user.id,
-                                     summary=record._ems_transfer_summary())
+    _ask_users(records, _secretary_users(records.env), lambda record: record._ems_transfer_summary())
 
 
 def _check_payer(env):
@@ -81,6 +87,8 @@ class EmsErasmusProvision(models.Model):
     mobility_id = fields.Many2one(string="Mobility", comodel_name='ems.erasmus.mobility', required=True,
                                   ondelete='cascade', index=True)
     partner_id = fields.Many2one(string="Participant", related='mobility_id.partner_id', store=True)
+    project_id = fields.Many2one(string="Project", related='mobility_id.project_id',
+                                 help="The project this share is charged to: one invoice can cover several.")
     invoice_id = fields.Many2one(string="Invoice", comodel_name='ems.erasmus.invoice', ondelete='cascade', index=True)
     concept = fields.Selection(string="Concept", selection=CONCEPTS, required=True, default='travel')
     description = fields.Char(string="Description")
@@ -91,7 +99,8 @@ class EmsErasmusProvision(models.Model):
 class EmsErasmusInvoice(models.Model):
     """Issue #697 - a supplier's invoice the centre paid for some participants (e.g. the group's
     flights and accommodation). Its amount is split equally among them as provisions of services,
-    each share editable afterwards."""
+    each share editable afterwards. Issue #1017: the Erasmus team reviews it, which asks the
+    Secretary to pay it; reviewing is never paying."""
     _name = 'ems.erasmus.invoice'
     _description = 'Erasmus+ service paid by the centre'
     _inherit = ['ems.base']
@@ -112,10 +121,15 @@ class EmsErasmusInvoice(models.Model):
                                     relation='ems_erasmus_invoice_mobility_rel',
                                     help="Who the invoice covers: its amount is split equally among them.")
     provision_ids = fields.One2many(string="Shares", comodel_name='ems.erasmus.provision', inverse_name='invoice_id')
-    state = fields.Selection(string="State", required=True, default='to_pay', readonly=True, tracking=True,
-                             selection=[('to_pay', "To pay"), ('paid', "Paid")])
+    state = fields.Selection(string="State", required=True, default='to_review', readonly=True, tracking=True,
+                             selection=[('to_review', "To review"), ('to_pay', "Payment requested"),
+                                        ('paid', "Paid")])
+    reviewed_by_id = fields.Many2one(string="Reviewed by", comodel_name='res.users', readonly=True)
+    review_date = fields.Date(string="Payment requested on", readonly=True)
+    can_review = fields.Boolean(string="Can review", compute='_compute_can_review')
     paid_date = fields.Date(string="Paid on", readonly=True)
     paid_by_id = fields.Many2one(string="Marked paid by", comodel_name='res.users', readonly=True)
+    transfer_reference = fields.Char(string="Transfer reference", readonly=True)
     receipt_ids = fields.Many2many(string="Transfer receipts", comodel_name='ir.attachment',
                                    relation='ems_erasmus_invoice_receipt_rel', readonly=True,
                                    help="Added by the Secretary when registering the transfer.")
@@ -132,6 +146,13 @@ class EmsErasmusInvoice(models.Model):
             projects = invoice.project_id | invoice.mobility_ids.project_id
             invoice.project_label = _("Various") if len(projects) > 1 else projects.display_name
 
+    @api.depends_context('uid')
+    @api.depends('state')
+    def _compute_can_review(self):
+        reviewer = self.env['ems.erasmus.application']._ems_can_manage()
+        for invoice in self:
+            invoice.can_review = reviewer and invoice.state == 'to_review'
+
     @api.depends('amount', 'provision_ids.amount')
     def _compute_unassigned_amount(self):
         for invoice in self:
@@ -142,19 +163,22 @@ class EmsErasmusInvoice(models.Model):
         check_workflow_create(self, vals_list)
         invoices = super().create(vals_list)
         invoices._ems_split()
-        _ask_transfer(invoices)
+        invoices._ems_ask_review()
         return invoices
 
     def write(self, vals):
         _check_transfer_fields(self, vals)
         if not self.env.su and self.filtered(lambda invoice: invoice.state == 'paid'):
             raise UserError(_("A paid invoice cannot change."))
+        requested = self.filtered(lambda invoice: invoice.state == 'to_pay') if REVIEWED_FIELDS & set(vals) \
+            else self.browse()
         result = super().write(vals)
         if {'amount', 'mobility_ids'} & set(vals):
             self._ems_split()
         elif {'concept', 'description'} & set(vals):
             for invoice in self:
                 invoice.provision_ids.write({'concept': invoice.concept, 'description': invoice._ems_share_description()})
+        requested._ems_back_to_review()
         return result
 
     def unlink(self):
@@ -162,7 +186,57 @@ class EmsErasmusInvoice(models.Model):
             raise UserError(_("A paid invoice cannot be deleted."))
         return super().unlink()
 
+    # --- the review (issue #1017) ---------------------------------------------------------------
+
+    def _ems_ask_review(self):
+        """A task for the Erasmus team per invoice to review, whoever entered it."""
+        _ask_users(self, self.env['ems.erasmus.call']._ems_erasmus_team(), lambda invoice: _(
+            "Erasmus+: review the invoice %(number)s (%(amount)s)", number=invoice.name,
+            amount=formatLang(invoice.env, invoice.amount, currency_obj=invoice.currency_id)))
+
+    def action_review(self):
+        """The Erasmus team has checked the invoice: the Secretary is asked to pay it. Nothing is paid
+        here, and what was already paid does not change."""
+        if not self.env['ems.erasmus.application']._ems_can_manage():
+            raise AccessError(_("Only the Erasmus team reviews the invoices."))
+        for invoice in self:
+            if invoice.state != 'to_review':
+                raise UserError(_("The invoice %s is already reviewed.", invoice.name))
+            if invoice.currency_id.compare_amounts(invoice.amount, 0) <= 0:
+                raise UserError(_("Write the amount of the invoice %s first.", invoice.name))
+            if invoice.mobility_ids and not invoice.currency_id.is_zero(invoice.unassigned_amount):
+                raise UserError(_("The shares of the invoice %(number)s do not add up to its amount: %(left)s is not "
+                                  "assigned.", number=invoice.name,
+                                  left=formatLang(self.env, invoice.unassigned_amount, currency_obj=invoice.currency_id)))
+        invoices = self.sudo()
+        invoices.activity_ids.action_feedback()
+        invoices.write({'state': 'to_pay', 'reviewed_by_id': self.env.uid,
+                        'review_date': self.env['ems.datetime_utils'].get_local_today()})
+        _ask_transfer(self)
+
+    @api.model
+    def _ems_open_to_review(self, domain):
+        """The invoices to review of a path's step: the only one, or their list."""
+        invoices = self.search(domain + [('state', '=', 'to_review')])
+        action = {'type': 'ir.actions.act_window', 'name': _("Invoices to review"), 'res_model': self._name}
+        if len(invoices) == 1:
+            return {**action, 'view_mode': 'form', 'res_id': invoices.id}
+        return {**action, 'view_mode': 'list,form', 'domain': [('id', 'in', invoices.ids)]}
+
+    def _ems_back_to_review(self):
+        """A reviewed invoice changed before being paid: the request to pay it is withdrawn."""
+        if not self:
+            return
+        invoices = self.sudo()
+        invoices.activity_ids.unlink()
+        invoices.write({'state': 'to_review', 'reviewed_by_id': False, 'review_date': False})
+        for invoice in invoices:
+            invoice.chatter(_("Changed after its review: the payment request is withdrawn until it is reviewed again."))
+        self._ems_ask_review()
+
     def action_register_transfer(self):
+        if self.filtered(lambda invoice: invoice.state == 'to_review'):
+            raise UserError(_("The Erasmus team has to review the invoice before it is paid."))
         return _transfer_wizard_action(self)
 
     def action_mark_unpaid(self):
@@ -170,12 +244,13 @@ class EmsErasmusInvoice(models.Model):
         return _undo_wizard_action(self)
 
     def _ems_split(self):
-        """One equal share per participant, the cents left over on the first one: a change of
-        the amount or the participants splits it again from scratch."""
+        """One equal share per participant, the cents left over on the first one (the mobility created
+        first, so the same invoice always gives the same shares): a change of the amount or the
+        participants splits it again from scratch."""
         # As superuser: the shares follow the invoice, whoever enters it (the Secretary too, issue #791).
         for invoice in self.sudo():
             invoice.provision_ids.unlink()
-            mobilities = invoice.mobility_ids
+            mobilities = invoice.mobility_ids.sorted('id')
             self.env['ems.erasmus.provision'].sudo().create([{
                 'invoice_id': invoice.id, 'mobility_id': mobility.id, 'concept': invoice.concept,
                 'description': invoice._ems_share_description(), 'amount': share,
@@ -221,6 +296,7 @@ class EmsErasmusPayment(models.Model):
                              selection=[('to_pay', "To pay"), ('paid', "Paid")])
     paid_date = fields.Date(string="Paid on", readonly=True)
     paid_by_id = fields.Many2one(string="Marked paid by", comodel_name='res.users', readonly=True)
+    transfer_reference = fields.Char(string="Transfer reference", readonly=True)
     receipt_ids = fields.Many2many(string="Transfer receipts", comodel_name='ir.attachment',
                                    relation='ems_erasmus_payment_receipt_rel', readonly=True,
                                    help="Added by the Secretary when registering the transfer; one receipt can cover "
@@ -303,22 +379,24 @@ class EmsErasmusPayment(models.Model):
                                                     ('state', '=', 'to_pay')]))
 
 
-def _mark_paid(records, paid_date, receipts=None, reason=''):
-    """Paid on `paid_date` with `receipts` added, or (paid_date False) back to pay without them: who
-    undid it and why, when it had been paid and by whom, and its receipts stay in each one's history
-    (audit R-24, D-18)."""
-    vals = {'state': 'paid', 'paid_by_id': records.env.uid, 'paid_date': paid_date} if paid_date else \
-        {'state': 'to_pay', 'paid_by_id': False, 'paid_date': False, 'receipt_ids': [(5, 0, 0)]}
+def _mark_paid(records, paid_date, receipts=None, reason='', reference=''):
+    """Paid on `paid_date` with the bank's `reference` and `receipts` added, or (paid_date False) back
+    to pay without them: who undid it and why, when it had been paid, its reference and by whom, and
+    its receipts stay in each one's history (audit R-24, D-18)."""
+    vals = {'state': 'paid', 'paid_by_id': records.env.uid, 'paid_date': paid_date, 'transfer_reference': reference} \
+        if paid_date else {'state': 'to_pay', 'paid_by_id': False, 'paid_date': False, 'transfer_reference': False,
+                           'receipt_ids': [(5, 0, 0)]}
     if paid_date and receipts:
         vals['receipt_ids'] = [(4, receipt.id) for receipt in receipts]
-    undone = {record: (record.paid_date, record.paid_by_id, record.receipt_ids) for record in records.sudo()} \
-        if not paid_date else {}
+    undone = {record: (record.paid_date, record.paid_by_id, record.receipt_ids, record.transfer_reference)
+              for record in records.sudo()} if not paid_date else {}
     records.sudo().write(vals)
-    for record, (was_paid_on, was_paid_by, was_receipts) in undone.items():
+    for record, (was_paid_on, was_paid_by, was_receipts, was_reference) in undone.items():
         record.message_post(
-            body=_("Transfer undone by %(user)s: %(reason)s. It had been marked paid on %(date)s by %(payer)s; its "
-                   "receipts are attached here.", user=records.env.user.name, reason=reason,
-                   date=format_date(records.env, was_paid_on), payer=was_paid_by.name),
+            body=_("Transfer undone by %(user)s: %(reason)s. It had been marked paid on %(date)s by %(payer)s "
+                   "(reference %(reference)s); its receipts are attached here.", user=records.env.user.name,
+                   reason=reason, date=format_date(records.env, was_paid_on), payer=was_paid_by.name,
+                   reference=was_reference or '-'),
             attachment_ids=was_receipts.ids,
             message_type='notification', subtype_xmlid='mail.mt_note')
     if paid_date:
@@ -346,6 +424,8 @@ class EmsErasmusTransferWizard(models.TransientModel):
     currency_id = fields.Many2one(string="Currency", comodel_name='res.currency',
                                   default=lambda self: self.env.company.currency_id)
     total = fields.Monetary(string="Total", compute='_compute_total')
+    reference = fields.Char(string="Transfer reference", required=True,
+                            help="The bank's reference of the transfer: it says which transfer paid each one.")
     receipt = fields.Binary(string="Receipt", help="The bank's receipt of the transfer (PDF).")
     receipt_filename = fields.Char(string="Receipt file name")
 
@@ -365,6 +445,9 @@ class EmsErasmusTransferWizard(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         _check_payer(self.env)
+        reference = (self.reference or '').strip()
+        if not reference:
+            raise UserError(_("Write the reference of the transfer first."))
         records = [records.filtered(lambda record: record.state == 'to_pay') for records in self._ems_records()]
         if not any(records):
             raise UserError(_("Everything selected is already paid."))
@@ -373,7 +456,7 @@ class EmsErasmusTransferWizard(models.TransientModel):
             'name': self.receipt_filename or _("Transfer receipt %s.pdf", self.date), 'datas': self.receipt,
             'res_model': first._name, 'res_id': first[:1].id})
         for paid in records:
-            _mark_paid(paid, self.date, receipt)
+            _mark_paid(paid, self.date, receipt, reference=reference)
         return {'type': 'ir.actions.act_window_close'}
 
 

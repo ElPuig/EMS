@@ -388,6 +388,7 @@ from . import test_docs_screenshots_erasmus
 from . import test_ex_officio_withdrawal
 from . import test_ex_officio_withdrawal_tour
 from . import test_erasmus_economy
+from . import test_erasmus_project_path
 from . import test_erasmus_pocket_money
 from . import test_student_walkout
 from . import test_school_hours
@@ -405,6 +406,8 @@ from . import test_erasmus_polish_selection_lists_tour
 from . import test_erasmus_polish_other_lists
 from . import test_erasmus_polish_other_lists_tour
 from . import test_erasmus_call_fewer_fields
+from . import test_erasmus_call_form
+from . import test_erasmus_call_form_tour
 from . import test_erasmus_corrections
 from . import test_erasmus_corrections_tour
 from . import test_erasmus_call_fewer_fields_tour

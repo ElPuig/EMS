@@ -21,7 +21,7 @@ This section contains the manuals for the **Erasmus+ team**: the Erasmus coordin
 | [Preparing the mobilities](mobility-preparation.md) | Each mobility's path step by step, the centre's projects, destinations chosen by turns, own destinations, host entities, documents with their signers and deadlines, the commitment letter signed in EMS, the electronic signature of the agreements, the checklist, the refunds and closing each mobility |
 | [Group mobilities](group-mobilities.md) | Creating a group mobility and its path step by step, the students' enrolment from the portal, the ranking, approving the selection, withdrawals, the files and the closure |
 | [Erasmus+ quality](quality.md) | The interest and satisfaction indicators, the participants' satisfaction survey, the low scores and their improvement actions |
-| [Economic management of the projects](economy.md) | The projects and their figures, each project's grant, SEPIE's transfers, commitments and payments, the services paid by the centre, the project's expenses, the organisational support and the Excel export |
+| [Economic management of the projects](economy.md) | Each project's path up to its closure, its figures, each project's grant, SEPIE's transfers, commitments and payments, the services paid by the centre, the project's expenses, the organisational support and the Excel export |
 
 ---
 

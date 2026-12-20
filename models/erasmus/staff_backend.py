@@ -12,6 +12,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .application import ANSWER_FIELDS
 from .mobility import OPEN_STATES
+from .workflow import staff_wizard
 
 # P17 (adriamt, 2026-11-13): when a teacher may tick their steps on return; a closed mobility, never.
 RETURN_TICK_PHASES = ('stay', 'return')
@@ -24,12 +25,6 @@ def staff_action(env, xmlid, record=None):
         action.update({'res_id': record.id, 'view_mode': 'form',
                        'views': [(view_id, kind) for view_id, kind in action['views'] if kind == 'form']})
     return action
-
-
-def staff_wizard(env, model, name, **defaults):
-    """A wizard (`model`) in a dialog, with its defaults (staff screens and the team's mobility dialogs)."""
-    return {'type': 'ir.actions.act_window', 'res_model': model, 'name': name, 'view_mode': 'form',
-            'target': 'new', 'context': {f'default_{key}': value for key, value in defaults.items()}}
 
 
 class EmsErasmusMailLink(models.AbstractModel):

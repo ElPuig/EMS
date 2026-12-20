@@ -363,7 +363,7 @@ class EmsErasmusResolutionLine(models.Model):
     score_total = fields.Float(string="Total score", digits=(5, 2))
     # Issue #686: the staff call's criteria.
     score_plan = fields.Float(string="1. Mobility plan", digits=(4, 2))
-    score_last_mobility = fields.Float(string="2. Last mobility", digits=(4, 2))
+    score_last_mobility = fields.Float(string="2. First mobility", digits=(4, 2))
     score_projects = fields.Float(string="3. Centre projects", digits=(4, 2))
     score_staff_language = fields.Float(string="4. Languages", digits=(4, 2))
     score_seniority = fields.Float(string="5. Seniority", digits=(4, 2))

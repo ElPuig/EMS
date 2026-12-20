@@ -22,6 +22,7 @@ class TestErasmusStaffPlacesPerProjectTour(HttpCase):
             application.write({'state': 'accepted'})
             mobilities |= cls.env['ems.erasmus.mobility'].create({'application_id': application.id})
         mobilities[0].project_id = cls.staff_vet_project
+        cls.staff_call.state = 'closed'
         cls.env['ems.erasmus.resolution'].create({'call_id': cls.staff_call.id, 'kind': 'definitive',
                                                   'state': 'published'})
 

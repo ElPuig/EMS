@@ -40,7 +40,7 @@ class TestErasmusStaffTour(HttpCase):
         self.assertEqual(str(application.declared_centre_start_date), '2015-09-01')
         self.assertEqual((application.proposal_a, application.proposal_b),
                          ('Job shadowing at the Tour host school, in April', 'An English course in Malta, in July'))
-        self.assertEqual((application.declared_last_staff_mobility, application.declared_seniority), ('never', 'y5'))
+        self.assertEqual((application.declared_never_staff_mobility, application.declared_seniority), (True, 'y5'))
 
     def test_my_plan_rating_tour(self):
         application = self._admitted_and_closed()
@@ -54,8 +54,10 @@ class TestErasmusStaffTour(HttpCase):
         application = self._admitted_and_closed()
         self.start_tour('/odoo/action-ems.action_erasmus_application', 'ems_erasmus_staff_scoring',
                         login='test_erasmus_team')
-        self.assertEqual((application.last_staff_mobility, application.language_level, application.seniority),
-                         ('older', 'c1', 'y2'))
+        self.assertEqual((application.first_mobility_ems, application.first_mobility, application.language_level,
+                          application.seniority), ('yes', 'no', 'c1', 'y2'))
+        self.assertEqual(application.score_last_mobility, 0.0, "The team's answer prevails.")
+        self.assertEqual(application.merit_ids.name, 'Tour project')
         self.assertEqual(application.score_projects, 1.0)
         self.assertTrue(application.merits_checked)
 

@@ -145,7 +145,7 @@ La convocatòria del personal no té entrevistes: la comissió (la direcció i e
 2. **Admet** o **Exclou** cada sol·licitud (demanant l'esmena, si cal, com a l'alumnat).
 3. Omple la pestanya **Comissió** amb les persones que valoren els plans.
 4. <a id="step-panel"></a><a id="step-ratings"></a>**Envia els plans a la comissió** (Accions). Ara és quan la direcció i els caps reben la tasca de valorar els plans, a **Erasmus+ → La meva participació → Plans per valorar**, amb venciment el **Termini de la comissió**. Si després admets més sol·licituds, torna a fer clic: només crea les valoracions que falten.
-5. <a id="step-merits"></a>Marca **Mèrits revisats** a cada sol·licitud i omple les **Places per projecte** (sense elles no es pot preparar la resolució provisional).
+5. <a id="step-merits"></a>Posa el **Títol** de cada mèrit i marca **Mèrits revisats** a cada sol·licitud i omple les **Places per projecte** (sense elles no es pot preparar la resolució provisional).
 6. <a id="step-projects"></a>Quan les places estiguin acceptades, assigna a cada mobilitat el projecte que la paga.
 7. Quan totes les valoracions s'han enviat i les puntuacions són completes, publica les resolucions com a l'alumnat.
 
@@ -169,7 +169,7 @@ Per això, en cada sol·licitud que declari un nivell:
 
 Pots canviar qualsevol termini a **Terminis després del tancament**. Tingues en compte:
 
-- Els terminis segueixen la data de tancament, però **no se segueixen entre ells**: si allargues el d'entrevistes, revisa també el de reclamacions i el d'acceptació.
+- **En moure un termini es mouen els posteriors els mateixos dies** (al següent dia lectiu, si cal): si allargues el d'entrevistes, el de reclamacions i el d'acceptació també s'allarguen. Si no ho vols, torna a posar la data que tenien abans de desar.
 - Si les dates queden desordenades, la convocatòria t'avisa a dalt (et deixa desar igualment).
 - Si canvies el termini d'entrevistes o de valoració, les tasques obertes de les persones avaluadores agafen la nova data soles.
 - El termini d'esmena es fixa quan demanes l'esmena; si el canvies a mà, les esmenes que demanis després fan servir el nou mentre no hagi passat.

@@ -212,8 +212,8 @@ class EmsErasmusPending(models.AbstractModel):
 
     @api.model
     def _ems_waiting_steps(self, shown):
-        """The calls (#1000) and mobilities, individual and of a group (#1002), whose path waits for
-        somebody else: the closing date, the panel, the selected people's answers; a signature, the
+        """The calls (#1000), the mobilities, individual and of a group (#1002), and the projects
+        (#1017) whose path waits for somebody else: the closing date, the panel, the selected people's answers; a signature, the
         Direction, the family. Not a step somebody's task among the `shown` ones already asks for: one
         thing pending, one row."""
         items = []
@@ -224,7 +224,8 @@ class EmsErasmusPending(models.AbstractModel):
             **self.env['ems.erasmus.call'].search([('state', 'in', ('published', 'closed'))])._ems_current_steps(),
             **self.env['ems.erasmus.mobility'].search([('state', 'in', OPEN_STATES)])._ems_current_steps(),
             **self.env['ems.erasmus.group.mobility'].search(
-                [('state', 'not in', ('done', 'cancelled'))])._ems_current_steps()}
+                [('state', 'not in', ('done', 'cancelled'))])._ems_current_steps(),
+            **self.env['ems.erasmus.project'].search([])._ems_current_steps()}
         for record, (_steps, current) in current_steps.items():
             # A step of somebody of the staff (`role`) is already a row: their own task.
             if not current or current['state'] != 'blocked' or current.get('role') or \

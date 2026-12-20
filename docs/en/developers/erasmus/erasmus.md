@@ -191,15 +191,27 @@ interview/evaluation 14, claims 19, acceptance 25), at 14:00 in the centre (`DEA
 `_ems_at_deadline_hour()`), moved to the next school day when that day is a weekend, a public
 holiday or a school break (`resource.calendar.leaves._ems_nth_school_days()`, shared with the ex
 officio withdrawal circuit, which reads the holidays once for the three deadlines). `create()` fills
-the ones not given; `write()` and the onchange of `date_close` move the ones still empty or equal to
-what the old closing date gave (`_ems_following_deadlines()`), so a deadline changed by hand stays.
-A new, unsaved call has no earlier closing date to compare with: in the form, all three follow every
-closing date set.
+the ones not given.
+
+**Moving a date moves the ones after it (issue #1003).** `CALENDAR_DATES` is the chain: closing,
+corrections, interview/evaluation, claims, acceptance (opening moves nothing). `_ems_moved_dates()`
+gives the new value of the ones after the one moved: the same number of days later or earlier, each
+at its own hour (`_ems_shift_dates()`, to the next school day if needed). When the closing date moves,
+a deadline still empty or as EMS had filled it in is filled in again from the new date instead. A
+date set for the first time moves nothing.
+
+- In the form, `_onchange_calendar` does it for any of them. `calendar_before` (non-stored, invisible)
+  holds the dates the form showed before the change, so that moving several before saving works; the
+  form is saved as shown (`web_save` sets `ems_calendar_as_shown`, so `write()` moves nothing again).
+- Any other `write()` only follows the closing date.
+- **One default hour:** a date typed without an hour (00:00), or picked for the first time with the hour
+  the calendar proposes (the current one, `_ems_default_hour()`), is set at `DEADLINE_HOUR`, the closing
+  date included. Any other hour is kept.
 
 The corrections deadline is not one of them (issue #979): it is set when the corrections are asked
 for (see *Corrections* below), so it stays empty until then (the form says "Set when asking for the
-corrections") and closing or moving the closing date never touches it. Setting it moves none of
-the later deadlines.
+corrections") and closing never touches it. Setting it for the first time, or when asking for the
+corrections, moves none of the later deadlines; once set, it moves with the closing date.
 
 `date_order_warning` (non-stored) lists the dates out of the process order (`PROCESS_DATES`:
 open, close, corrections, then the three deadlines), each against the first earlier step that comes
@@ -208,6 +220,23 @@ The form shows it as a warning above the settings; saving is not refused, since 
 sometimes moved on purpose (e.g. the claims one brought forward once every claim is answered).
 
 `reminder_days` is 3 by default; it is not in the call's form, only in the notice wizard.
+
+### Settings fixed once published, and reusing a call (issue #1003)
+
+What people applied with cannot change once the call is published: `CONFIG_FIELDS` of the call, its
+modalities (but `places`) and its application documents. `_ems_check_config_open()` refuses it in
+`write()` and, for the lines, in the abstract model `ems.erasmus.call.line` (`create`, `write`,
+`unlink` and `_update_field_translations`, which skips `write`); only `env.su` lifts it, never a
+context key. `_ems_config_calls()` says which lines count (a document of another `stage` is the
+mobility's) and `_ems_config_free` which fields stay open. `validator_ids`, the panel, the places, the
+calendar and everything of the mobility stay editable. To correct a mistake: *Back to draft*, while
+nobody has submitted.
+
+`copy_data()` reuses a call for another course: every date moves by the same number of whole weeks
+(`REUSE_SHIFT`, 52, as many times as it takes to close after today, so each keeps its weekday), the
+course is the one the new opening date is in, and the rules' PDF, modalities, documents, panel and the
+other lists are copied. Applications, interviews, resolutions, the corrections deadline and the
+notices are not.
 
 ### Notice of the open call and reminder before closing
 
@@ -1195,7 +1224,7 @@ what differs:
 | Modality | Computed from the level when applying; required to publish | Not needed to publish (the places may change), but publishing without places warns the team (`action_publish()` returns a notification); required before preparing the provisional resolution; the team assigns each selected person's project and period |
 | Documents | Configured per call; a new call brings the five of art. 8 (`_ems_student_documents`, on create) | Only the optional language certificates (`_ems_staff_documents`, on create and on the `audience` onchange); the plan is written in the form (`PLAN_FIELDS`) |
 | Admission checks | Still a student of one of its levels (automatic); a serious conduct record this course is pointed out, the team may exclude | Still meets art. 6 (automatic) |
-| Scoring | Art. 12 (A-F), A and F frozen at closing | Art. 11 of the staff call (1-5): the panel, what the applicant declares (last mobility, seniority, language) and the merits the team records |
+| Scoring | Art. 12 (A-F), A and F frozen at closing | Art. 11 of the staff call (1-5): the panel, what the applicant declares (first mobility, seniority, language) and the merits the team records |
 | Ranking | Per modality | One list for the whole call |
 | Places | Per modality | Issue #772: `project_place_ids` (places per project, the team's planning), offered as one pool (`_ems_places()`, the sum); staff only see the total |
 | Modalities | Levels and places; the project from the levels | None. The team sets the mobility's `project_id` (domain `allowed_project_ids`: the projects of the call's table; `_check_project` refuses another), which brings the documents of its kind (`project_kind` = the project's kind; `write` re-syncs the requirements). `project_places` ("2026-VET: 1 of 2 places left") and `project_places_over` (a warning, not a block) on the mobility; `places_without_project` warns on the call (note 7.1) and the application list shows `project_id` from a staff call's button (`ems_staff_call` context) |
@@ -1219,7 +1248,7 @@ erDiagram
 |---|---|
 | `ems.erasmus.call.panel` | A panel member of a staff call (user, post), copied when the call is duplicated. |
 | `ems.erasmus.plan_rating` | One panel member's rating of one application's mobility plan (annex 2, criterion 1 "Mobility plan": `concreteness` and `relevance` (to the job), each 1 / 0.5 / 0 points, and, since 2026-11-18, `activity_kind`, the activity of proposal A, 0.5 for a job shadowing or a teaching assignment and 0 for a course, so that the centre favours them over courses (adriamt); max 2.5. Their selection labels are the annex's descriptions, their keys the points). The panel reads it from proposal A's text: the application stores no activity type, which is only chosen on the mobility after accepting the place, and nothing checks it against that later choice (adriamt, 2026-11-18: only the application counts). The old `transfer` aspect was removed with no migration: the selection keys are the same, and no staff call had reached the panel in production. Unique per (application, panel member). Inherits `ems.erasmus.evaluation`. |
-| `ems.erasmus.application.merit` | A merit of criterion 3 (centre project: collaboration 0.5, coordination 1), with its justification. |
+| `ems.erasmus.application.merit` | A merit of criterion 3 (centre project: collaboration 0.5, coordination 1), with its title and the document that proves it. |
 
 ### Application form
 
@@ -1234,7 +1263,7 @@ orphan column). `PLAN_FIELDS` lists both, required to submit, and the rating sho
 related fields, so the panel reads them on screen and nothing else of the application, and gives
 one score; (2) "I have not done any Erasmus+ mobility at the Institut Puig Castellar"
 (`declared_never_staff_mobility`, help `FIRST_MOBILITY_HELP`: as staff, accompanying groups and
-other programmes don't count; otherwise the team sets `last_staff_mobility`, criterion 2), the
+other programmes don't count; criterion 2), the
 date at the centre (required, criterion 5), the language certificate and the centre projects (help
 `CENTRE_PROJECTS_HELP`, criterion 3); (3) optional and folded: support needs, image consent,
 notes. The application's button says *Fill in the form* while it is a draft and *Modify the
@@ -1302,19 +1331,34 @@ read only); the rating shows those files (`plan_attachment_ids`). Nothing else o
 | | Criterion | Field(s) | Points |
 |---|---|---|---|
 | 1 | Mobility plan | `plan_score` → `score_plan` | max 2.5 |
-| 2 | Last staff mobility | `last_staff_mobility` (team correction) else `declared_last_staff_mobility` → `score_last_mobility` | never / older 1, two courses ago 0.5, recent 0 |
+| 2 | First staff mobility | `first_mobility` (team correction) else `first_mobility_ems` → `score_last_mobility` | yes 1, no 0 |
 | 3 | Centre projects | `merit_ids` (project kinds) → `score_projects` | sum, max 2 |
 | 4 | Languages | `language_level` (checked by the team) else `declared_language_level` (the applicant's) → `score_staff_language` | B2 1.5, C1 2, C2 2.5 (B1 0) |
 | 5 | Seniority | `seniority` (team correction) else `declared_seniority` → `score_seniority` | < 1 year 0, 1-2 1, 2-5 1.5, ≥ 5 2 |
 
-**Declared values** (`_compute_declared_staff_bands`): the applicant only ticks that they never had an
-Erasmus+ staff mobility at the Puig (`declared_never_staff_mobility` → band `never`); for everyone
-else the team sets `last_staff_mobility` from the centre's records (the 2026-11-03 review). The month
-they joined the centre (`declared_centre_start_date`) is required to submit; seniority counts whole
+**Criterion 2 (issue #1003)** follows the student call's pattern (EMS says, the team corrects, #982) and
+shares its fields. `_ems_freeze_first_mobility` runs at closing: *yes* if the applicant declared they
+never had an Erasmus+ staff mobility at the Puig (`declared_never_staff_mobility`) and
+`ems.erasmus.history` has none of theirs with the role `staff` starting before the closing date (a
+leader or companion of a group is another role), *no* otherwise. Correcting the declaration after closing
+works it out again (`write()`). EMS knows nothing from before it: there the declaration and the team's
+correction decide.
+
+**Calls with the old bands.** A staff call published before issue #1003 has `mobility_bands` (readonly, set
+by `migrations/18.0.0.57.3/post-migrate.py`, never copied): its criterion 2 still comes from
+`last_staff_mobility` else `declared_last_staff_mobility` (never / older 1, two courses ago 0.5, recent 0),
+as its rules say, and its form shows that pair instead. `_ems_staff_mobility()` is the one place that
+chooses.
+
+**Merits (criterion 3):** each `ems.erasmus.application.merit` has a kind, a title (`name`), the document
+that proves it (`document`, optional) and notes (`description`). `merits_checked` can't be set, nor kept,
+with a merit without a title (`_ems_check_titled`, from both models' constraints).
+
+**Declared seniority** (`_compute_declared_staff_bands`): the month they joined the centre (`declared_centre_start_date`) is required to submit; seniority counts whole
 months up to the call's closing date (company time). The portal sends it as an `<input type="month">`
 value (`YYYY-MM`, stored as the 1st).
 
-`score_complete` needs the plan complete, criteria 2 and 5 (declared or corrected) and
+`score_complete` needs the plan complete, criteria 2 and 5 (worked out or corrected) and
 `merits_checked` (stamped like every manual criterion, so "no merits" is an explicit answer).
 Criterion 4 never blocks: no declared certificate counts as none (`_ems_staff_language_level`).
 
@@ -1646,8 +1690,8 @@ keeps the validated activity and the email says so.
   the email: they only have the portal, where a to-do would never show.
 - `preparation_complete` / `return_complete`: every required line of the stage valid and every
   step done. **Close** (`action_close`, audit D-5) needs both, the mobility assigned to a project,
-  the EU Survey validated and nothing left to pay (`_ems_left_to_pay()`: no payment nor invoice of
-  the mobility `to_pay`, and no part of `grant_net` not requested yet, the final payment included).
+  the EU Survey validated and nothing left to pay (`_ems_left_to_pay()`: every payment and invoice of
+  the mobility `paid`, and no part of `grant_net` not requested yet, the final payment included).
   Closing frees a graduate's portal, so it waits for the last payment. A group mobility's closing is
   unchanged.
 - **EU Survey** (audit D-8, mixin `ems.erasmus.eu.survey`, shared with the group mobilities):
@@ -1717,7 +1761,7 @@ erDiagram
 | Model | Purpose |
 |---|---|
 | `ems.erasmus.provision` | Part of a grant the centre pays directly: concept (travel, accommodation, course fees, other), description, amount, the invoice it comes from (optional). Added by hand on the mobility's *Grant* tab, or created by an invoice. |
-| `ems.erasmus.invoice` | A supplier's invoice the centre paid for some participants: number, supplier, date, concept, project, amount, file, `mobility_ids`. Creating it, or changing its amount or participants, splits it again into equal shares (`_ems_split()`: rounded down to the cent, the remainder on the first share); a share can then be edited by hand, and `unassigned_amount` shows what is left. Changing only the concept or description updates the shares in place. |
+| `ems.erasmus.invoice` | A supplier's invoice the centre paid for some participants: number, supplier, date, concept, project, amount, file, `mobility_ids`. Creating it, or changing its amount or participants, splits it again into equal shares (`_ems_split()`: rounded down to the cent, the remainder on the first share); a share can then be edited by hand, and `unassigned_amount` shows what is left. Changing only the concept or description updates the shares in place. `state`: to review → payment requested (`action_review`, the Erasmus team) → paid (the Secretary); see [economy.md](economy.md). |
 | `ems.erasmus.payment` | An amount the Secretary transfers: `kind` prefinancing, final or single; amount; `state` to pay / paid, who and when, `receipt_ids` (the transfer receipts); the participant's IBAN and holder (`bank_account`, `bank_holder`: their first `res.partner.bank`, read with sudo). |
 | `ems.erasmus.transfer.wizard` | *Register transfer*: the Secretary picks the grant payments or the invoices one bank transfer pays (several at once, e.g. a batch of grants or a travel agency's invoice), its date and its receipt; one `ir.attachment` is created and linked to every one of them, which become paid. |
 | `ems.erasmus.project.document` | A file of a project that no other EMS record holds (the grant agreement, budget follow-up, exceptional costs, dissemination, the final report...), in one of the project's five categories (`category`), optionally about some participants, whose records then show it (see [records.md](records.md)). |
@@ -1853,11 +1897,14 @@ flowchart LR
   "what to do now" box and the backend list use it. `signature_progress` ("2 / 3") replaces the two
   signature columns in the record's list.
 - **Call form**: the stat buttons follow the phase (`has_provisional_resolution`,
-  `has_final_resolution`), the latest first; the tabs are two nested notebooks (`selection_block`,
-  `mobility_block`); the tie warning is above the title. Issue #767: the top has two blocks,
+  `has_final_resolution`), the latest first; the tie warning is above the title. Issue #1003: one
+  notebook, whose pages follow the phase: the selection ones until `has_final_resolution`, the mobility
+  ones from then on, *Resolutions* once closed (with the places, editable there after the definitive
+  resolution). `group[name=settings]` shows the fields in draft and, once published, a folded read-only
+  `<details class="o_ems_erasmus_call_settings">` whose summary says who it is for and the course. Issue #767: the top has two blocks,
   *Settings* and *Calendar* (notes 2.3 and 2.6 of the 46.0 review: no `is_accepting` nor
-  `reminder_days`), with the four deadlines folded in a `<details>` element (an Odoo 18 form has no foldable group of its own; the form compiler keeps plain HTML elements); `mobility_block` only
-  shows with `has_final_resolution` (lines added later still reach every mobility through
+  `reminder_days`), with the four deadlines folded in a `<details>` element (an Odoo 18 form has no foldable group of its own; the form compiler keeps plain HTML elements); the mobility pages only
+  show with `has_final_resolution` (lines added later still reach every mobility through
   `_ems_sync_requirements`); on a staff call, *Documents* is hidden and *Panel* only shows once
   closed. The modalities list shows the project only on a staff call.
 - **Ranking**: `ranking_result` (non-stored) gives the cut of the places; the menu's ranking is
@@ -1865,7 +1912,7 @@ flowchart LR
   draft nor on one never submitted, `NOT_APPLIED`); the call's **Applications** opens it on the
   `submitted_only` filter (`search_default_submitted_only`), the general menu does not. A line
   marked *Needs changes* that has a file shows a second ✓ with `confirm=` (issue #978; the plain one,
-  only on a file pending review, issue #859). The application's Documents tab shows each line's `file_state` as a badge (greyed out when
+  only on a file pending review, issue #859). The application's Documents and admission tab shows each line's `file_state` as a badge (greyed out when
   optional or not applicable), the files that count (`current_attachment_ids`), the `link_url` of a
   link and, optional, `attachment_ids` (*Every version*).
 - **Interviews**: `ems.erasmus.interview.schedule` (wizard, Actions of the call) gives the admitted

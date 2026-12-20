@@ -55,7 +55,7 @@ Each step belongs to one person: only they see its button and get the task, and 
 | <a id="step-preparation_review"></a><a id="step-preparation_team"></a><a id="step-preparation_hand_in"></a><a id="step-preparation_signatures"></a>**Documents before leaving** | The team, the participants and the signers | **Review the documents** one after the other, upload the team's and wait for the rest. |
 | <a id="step-commitment"></a>**Commitment letters** | The students and their families | The step says whose are missing. |
 | <a id="step-grants"></a>**Record the grants** | The team | **Enter the grants**: one list with every participant. |
-| <a id="step-expenses"></a>**Enter the group's expenses** | The team | Only if the centre pays. If someone's share is above their grant, the step names them. |
+| <a id="step-expenses"></a>**Enter the group's expenses** | The team | Only if the centre pays. If someone's share is above their grant, the step names them. Any invoice to review is reviewed there one by one: reviewing it asks the Secretary to pay it. |
 | <a id="step-accounts"></a>**Bank accounts** | The participants | Who still has to give their account. |
 | <a id="step-pocket_money"></a><a id="step-transfer"></a>**Request the pocket money** and **The Secretary pays** | The team and the Secretary | One single payment for the whole group. |
 | <a id="step-leave"></a><a id="step-back"></a>**The group leaves** and **Return of the group** | The leader teacher | They say so when the day comes. During the stay, the teachers write the follow-up. |

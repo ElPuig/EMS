@@ -10,3 +10,4 @@
 "ems.ir_cron_erasmus_call_path","EMS: Erasmus+, close the calls and update their next step","ems.model_ems_erasmus_call","base.user_root","code","model._cron_call_path()","1","hours"
 "ems.ir_cron_erasmus_mobility_path","EMS: Erasmus+, update the next step of the mobilities","ems.model_ems_erasmus_mobility","base.user_root","code","model._cron_mobility_path()","1","hours"
 "ems.ir_cron_erasmus_group_path","EMS: Erasmus+, update the next step of the group mobilities","ems.model_ems_erasmus_group_mobility","base.user_root","code","model._cron_group_path()","1","hours"
+"ems.ir_cron_erasmus_project_path","EMS: Erasmus+, update the next step of the projects","ems.model_ems_erasmus_project","base.user_root","code","model._cron_project_path()","1","hours"

@@ -178,6 +178,33 @@
         }
     }
 
+    // Issue #1017: the six figures of a project's budget, in two rows of three.
+    .o_ems_path_figures {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px 24px;
+
+        > div > span {
+            display: block;
+            color: $ems-ep-muted;
+            font-size: 0.85rem;
+        }
+
+        .o_field_widget {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+    }
+
+    .o_ems_path_how {
+        margin-top: 12px;
+
+        > summary {
+            color: $ems-ep-blue;
+            cursor: pointer;
+        }
+    }
+
     .o_ems_path_work .o_ems_path_fold {
         border: 0;
         padding: 8px 0 0;

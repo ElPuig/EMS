@@ -189,6 +189,15 @@ ACCESS_MATRIX = {
                                  'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.erasmus.expense.correct.wizard': {'teacher': '', 'secretary': '', 'erasmus': 'rwcu',
                                            'academic_admin': 'rwcu'},
+    # Issue #1017: what was settled of an expense paid in excess is created by its wizard and never changed.
+    'ems.erasmus.expense.reconciliation': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
+                                           'erasmus': 'r', 'academic_admin': 'r'},
+    'ems.erasmus.expense.reconcile.wizard': {'teacher': '', 'secretary': '', 'director': '', 'erasmus': 'rwcu',
+                                             'academic_admin': 'rwcu'},
+    'ems.erasmus.project.balance.wizard': {'teacher': '', 'secretary': '', 'director': '', 'erasmus': 'rwcu',
+                                           'academic_admin': 'rwcu'},
+    'ems.erasmus.project.reason.wizard': {'teacher': '', 'secretary': '', 'director': '', 'erasmus': 'rwcu',
+                                          'academic_admin': 'rwcu'},
     # Issue #786: the team's dialogs to cancel a mobility and to set its agreed destination.
     'ems.erasmus.mobility.cancel.wizard': {'teacher': '', 'secretary': '', 'erasmus': 'rwcu',
                                            'academic_admin': 'rwcu'},

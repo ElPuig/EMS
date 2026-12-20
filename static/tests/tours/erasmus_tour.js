@@ -96,6 +96,11 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
+            trigger: ".o_form_view .o_notebook a[name='documents']",
+            content: "Open the documents and admission tab",
+            run: "click",
+        },
+        {
             trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row button[name='action_mark_valid']",
             content: "Mark the uploaded document as valid",
             run: "click",
@@ -105,21 +110,11 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             content: "The document is complete (structural: the badge's colour, whatever the language)",
         },
         {
-            trigger: ".o_form_view .o_notebook a[name='admission']",
-            content: "Open the admission tab",
-            run: "click",
-        },
-        {
             trigger: ".o_form_view .o_field_widget[name='course_strike_count']",
             content: "The conduct warnings of this course come from EMS",
         },
         // Issue #859: a Valid button next to the comment was clicked by mistake; since issue #978 it
         // is there again, to take the document back to valid, but it asks first.
-        {
-            trigger: ".o_form_view .o_notebook a[name='documents']",
-            content: "Back to the documents",
-            run: "click",
-        },
         {
             trigger: `${CV_ROW} button[name='action_mark_needs_change']`,
             content: "Send the document back to correct",
@@ -211,8 +206,8 @@ registry.category("web_tour.tours").add("ems_erasmus_head_of_studies_reads", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_notebook a[name='admission']",
-            content: "Open the admission tab",
+            trigger: ".o_form_view .o_notebook a[name='documents']",
+            content: "Open the documents and admission tab",
             run: "click",
         },
         {

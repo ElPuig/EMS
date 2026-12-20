@@ -53,7 +53,7 @@ Cada pas té una persona: només ella en veu el botó i rep la tasca, i la resta
 | <a id="step-preparation_review"></a><a id="step-preparation_team"></a><a id="step-preparation_hand_in"></a><a id="step-preparation_signatures"></a>**Documents d'abans de marxar** | L'equip, els participants i qui signa | **Revisa els documents** un darrere l'altre, puja els de l'equip i espera els altres. |
 | <a id="step-commitment"></a>**Cartes de compromís** | L'alumnat i les famílies | El pas diu de qui falten. |
 | <a id="step-grants"></a>**Registra les beques** | L'equip | **Posa les beques**: una llista amb tots els participants. |
-| <a id="step-expenses"></a>**Posa les despeses del grup** | L'equip | Només si paga el centre. Si la part d'algú supera la seva beca, el pas en diu el nom. |
+| <a id="step-expenses"></a>**Posa les despeses del grup** | L'equip | Només si paga el centre. Si la part d'algú supera la seva beca, el pas en diu el nom. Les factures que hi hagi per revisar s'hi revisen una per una: revisar-ne una en sol·licita el pagament a la Secretaria. |
 | <a id="step-accounts"></a>**Comptes bancaris** | Els participants | Qui falta per indicar el compte. |
 | <a id="step-pocket_money"></a><a id="step-transfer"></a>**Demana els diners de butxaca** i **La secretaria paga** | L'equip i la Secretaria | Un sol pagament per a tot el grup. |
 | <a id="step-leave"></a><a id="step-back"></a>**El grup marxa** i **Tornada del grup** | El docent responsable | Ho diu quan arriba el dia. Durant l'estada, els docents escriuen el seguiment. |

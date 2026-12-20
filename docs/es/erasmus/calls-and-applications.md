@@ -23,7 +23,7 @@ Ve a **Erasmus+ > Convocatorias > Convocatorias** y haz clic en **Nuevo**:
 | Convocatoria publicada | El PDF de la convocatoria, que el alumnado abre en el portal (en una pestaña nueva, sin descargarlo); en la convocatoria, **Ver las bases de la convocatoria** lo abre igual |
 | Apertura / Cierre de solicitudes | Cuándo puede solicitar el alumnado. Después de la fecha de cierre nadie puede modificar su solicitud |
 
-La parte de arriba de la convocatoria tiene dos bloques: **Ajustes** (para quién es, el curso, la puntuación mínima y el PDF de la convocatoria) y **Calendario** (las fechas, en el orden del proceso). EMS rellena tres plazos posteriores al cierre a partir de la fecha de cierre, a las 14:00, y los muestra plegados en **Plazos después del cierre**: haz clic para verlos o cambiarlos. El **Plazo de subsanación** queda vacío hasta que pides la subsanación (ver el [apartado 4](#4-pedir-subsanaciones)); **Días para subsanar** (3 días lectivos por defecto) dice cuánto durará.
+La parte de arriba de la convocatoria tiene dos bloques: **Ajustes** (para quién es, el curso, la puntuación mínima y el PDF de la convocatoria) y **Calendario** (las fechas, en el orden del proceso). EMS rellena tres plazos posteriores al cierre a partir de la fecha de cierre, a las 14:00, y los muestra plegados en **Plazos después del cierre**: haz clic para verlos o cambiarlos. Una vez publicada la convocatoria, **Ajustes** queda plegado y solo de lectura, con el resumen de para quién es y el curso: es lo que ha leído quien se presenta (ver el [apartado 2](#2-publicarla)). El **Plazo de subsanación** queda vacío hasta que pides la subsanación (ver el [apartado 4](#4-pedir-subsanaciones)); **Días para subsanar** (3 días lectivos por defecto) dice cuánto durará.
 
 | Plazo | Cuándo lo pone EMS | Convocatoria 2026-27 (cierra el viernes 20/11) |
 |---|---|---|
@@ -32,13 +32,20 @@ La parte de arriba de la convocatoria tiene dos bloques: **Ajustes** (para quié
 | Plazo de reclamaciones | 19 días después del cierre | Miércoles 09/12, 14:00 |
 | Plazo de aceptación | 25 días después del cierre | Martes 15/12, 14:00 |
 
-Un plazo que cae en fin de semana, festivo o vacaciones escolares pasa al siguiente día lectivo. Si cambias la fecha de cierre, los plazos la siguen, salvo los que hayas cambiado a mano. Si las fechas no siguen el orden del proceso (por ejemplo, un plazo de reclamaciones anterior al cierre de solicitudes), la convocatoria te avisa arriba; te deja guardarla igualmente.
+Un plazo que cae en fin de semana, festivo o vacaciones escolares pasa al siguiente día lectivo. **Al mover una fecha se mueven las posteriores los mismos días:** si pasas el cierre una semana adelante, todos los plazos avanzan una semana; si alargas el plazo de entrevistas 5 días, el de reclamaciones y el de aceptación también. Lo ves al momento, y puedes retocar cualquier fecha antes de guardar. Las fechas anteriores no se mueven. Una fecha sin hora queda a las 14:00, también la del cierre. Si las fechas no siguen el orden del proceso (por ejemplo, un plazo de reclamaciones anterior al cierre de solicitudes), la convocatoria te avisa arriba; te deja guardarla igualmente.
 
 ![Los bloques Ajustes y Calendario de la convocatoria, con los plazos desplegados](../../assets/erasmus/convocatoria-calendari.png)
 
 > Las respuestas a los correos que EMS envía sin que nadie del equipo los mande (acuses de recibo y recordatorios) llegan al buzón de Erasmus+ que está en **Ajustes > Gestión del EMS > Datos del centro > Erasmus+** (erasmus@elpuig.xeill.net), el mismo para todas las convocatorias. EMS escribe al alumnado a su dirección del centro (la del Puig), no a la personal (solo va allí la petición de firma electrónica, ver [Preparar las movilidades](mobility-preparation.md)): quien no la tiene no recibe ningún correo de Erasmus+, y la solicitud lo indica en su historial. La familia recibe sus copias en su dirección.
 
-Las pestañas de la convocatoria están en dos bloques: **Selección** (modalidades, documentos, información para las personas solicitantes, comisión y resoluciones) y **Movilidad** (destinos, documentos de la movilidad, carta de compromiso, lista de pasos y autoevaluación semanal). El bloque **Movilidad** solo aparece una vez publicada la resolución definitiva: es para las personas seleccionadas, y una convocatoria nueva ya trae lo necesario, así que para abrir una convocatoria solo ves **Selección**. Los botones de arriba siguen la fase de la convocatoria, la más reciente primero: antes de la resolución definitiva, la clasificación y las entrevistas (o las valoraciones de los planes); después, las movilidades y las ofertas de plaza; las reclamaciones, a partir de la resolución provisional. Un empate por sortear se avisa arriba del todo de la convocatoria.
+Las pestañas de la convocatoria son solo las de la fase en que está:
+
+| Fase | Pestañas |
+|---|---|
+| Hasta la resolución definitiva | Modalidades, Documentos e Información para los solicitantes (en el personal, Plazas por proyecto e Información); una vez cerrada, también Resoluciones (y Comisión, en el personal) |
+| Después de la resolución definitiva | Resoluciones (con las plazas, que todavía se pueden cambiar) y las de la movilidad: Destinos, Documentos de la movilidad, Carta de compromiso, Lista de pasos y Autoevaluación semanal |
+
+Una convocatoria nueva ya trae lo necesario en las pestañas de la movilidad. Los botones de arriba siguen la fase de la convocatoria, la más reciente primero: antes de la resolución definitiva, la clasificación y las entrevistas (o las valoraciones de los planes); después, las movilidades y las ofertas de plaza; las reclamaciones, a partir de la resolución provisional. Un empate por sortear se avisa arriba del todo de la convocatoria.
 
 Pestaña **Modalidades**: una línea por cada lista de selección con plazas propias, por ejemplo *GM* y *GS*. En **Niveles** elige los niveles del alumnado que solicita en esa modalidad (por ejemplo *CFGM* para GM, y *CFGS* y los cursos de especialización para GS, porque ese alumnado va al proyecto de educación superior). Cualquier alumno cuyo grupo principal sea de uno de esos niveles puede solicitar, sea del curso que sea. Rellena también las plazas. EMS pone el proyecto a partir de los niveles (CFGM en el KA121-VET; CFGS y los cursos de especialización en el KA131-HED); el proyecto concreto de cada persona se elige en su movilidad. Los destinos reales, con sus fechas y plazas, van en la pestaña **Destinos** del bloque **Movilidad**, antes de abrir la elección de destino.
 
@@ -67,11 +74,15 @@ Pestaña **Información para los solicitantes**: el texto que se muestra en el p
 ![El botón de vista de código en el editor](../../assets/erasmus/convocatoria-informacio-codi.png)
 
 
-> **Consejo:** el año que viene, abre esta convocatoria y usa **Duplicar**: se copian las modalidades y los documentos.
+> **Consejo:** el año que viene, abre esta convocatoria y usa **Duplicar**: se copian los ajustes, el PDF de la convocatoria, las modalidades, los documentos y el resto de listas, y todas las fechas se mueven 52 semanas, de modo que cada una cae el mismo día de la semana. No se copian ni las solicitudes, ni las entrevistas, ni las resoluciones. Revisa las fechas y cambia el PDF por las bases nuevas antes de publicar.
 
 ## 2. Publicarla
 
 En **Acciones**, haz clic en **Publicar**. La convocatoria aparece en el portal de todo el alumnado que puede solicitarla. Mientras no se haya enviado ninguna solicitud, todavía puedes **Volver a borrador**.
+
+Una vez publicada, ya no cambian para quién es, el curso, quién puede solicitar, la puntuación mínima, el PDF, la información para los solicitantes, las modalidades ni los documentos que se piden. Sí puedes cambiar las plazas, el calendario, quién valida las actividades (personal) y todo lo que es de la movilidad. Si hay un error y todavía no se ha presentado nadie, usa **Volver a borrador**, corrígelo y vuelve a publicar.
+
+![Una convocatoria publicada: los ajustes en una línea plegada y solo las pestañas de la fase](../../assets/erasmus/convocatoria-publicada.png)
 
 ## Avisar a quien puede presentarse
 
@@ -90,11 +101,14 @@ Ve a **Erasmus+ > Convocatorias > Solicitudes**, agrupadas por convocatoria, con
 
 Abre una solicitud. Arriba está lo que la decide: la **Puntuación total** y la **Posición** (cuando ya las hay); el botón **Ficha de personal** abre la ficha del docente en una solicitud de personal.
 
-![Una solicitud: la puntuación arriba, y la pestaña Solicitud](../../assets/erasmus/sollicitud-capcalera.png)
+![Una solicitud: la puntuación arriba, y sus pestañas](../../assets/erasmus/sollicitud-capcalera.png)
 
-- Pestaña **Solicitud**: lo que ha enviado el alumno, primero las respuestas del formulario y debajo los documentos, cada documento con su **Estado** (*Por entregar*, *Pendiente de revisión*, *Hay que corregir*; en gris, los opcionales y los que no se aplican, como la autorización familiar de un adulto), sus **Archivos** (los que cuentan) y, si es un enlace, el **Enlace** mismo. Se conservan todos los archivos que ha subido el alumno: la columna opcional **Todas las versiones** muestra también los anteriores. Márcalos como **Válido** (✓) o **Hay que corregir** (✗), y escribe un **Comentario para el solicitante** cuando haya que corregirlo. Una vez marcado con ✗, el comentario se guarda solo al guardar la solicitud (o al salir de ella), no hay que hacer clic en nada más. Cuando el alumno sube el archivo corregido, el documento vuelve a *Pendiente de revisión*. Un documento marcado con ✗ por error puede volver a ser *Válido*: el ✓ sigue ahí, pero antes te pide que lo confirmes, porque está al lado del comentario. Un documento sin ningún archivo no se puede marcar como válido.
+![La pestaña Documentos y admisión: los documentos, la conducta y el motivo de exclusión](../../assets/erasmus/sollicitud-documents-admissio.png)
+
+- Pestaña **Solicitud**: lo que ha declarado el alumno en el formulario.
+- Pestaña **Documentos y admisión**: cada documento con su **Estado** (*Por entregar*, *Pendiente de revisión*, *Hay que corregir*; en gris, los opcionales y los que no se aplican, como la autorización familiar de un adulto), sus **Archivos** (los que cuentan) y, si es un enlace, el **Enlace** mismo. Se conservan todos los archivos que ha subido el alumno: la columna opcional **Todas las versiones** muestra también los anteriores. Márcalos como **Válido** (✓) o **Hay que corregir** (✗), y escribe un **Comentario para el solicitante** cuando haya que corregirlo. Una vez marcado con ✗, el comentario se guarda solo al guardar la solicitud (o al salir de ella), no hay que hacer clic en nada más. Cuando el alumno sube el archivo corregido, el documento vuelve a *Pendiente de revisión*. Un documento marcado con ✗ por error puede volver a ser *Válido*: el ✓ sigue ahí, pero antes te pide que lo confirmes, porque está al lado del comentario. Un documento sin ningún archivo no se puede marcar como válido.
 - Mientras la solicitud es un borrador, el alumno puede quitar desde el portal un archivo subido por error. Una vez enviada, solo lo quitas tú, con **Quitar un archivo** y el motivo.
-- Pestaña **Admisión**:
+- Debajo de los documentos, en la misma pestaña:
     - **Conducta este curso**: las **amonestaciones** que el alumno tiene en EMS durante el curso de la convocatoria. Si tiene tantas como las que hacen saltar el aviso a convivencia (3, el ajuste de EMS) o más, se marca **Conducta por revisar** y la ficha lo avisa arriba. No lo excluye: oídos el equipo docente y el equipo de convivencia, puedes **excluir** la solicitud indicando el motivo (artículo 6 de la convocatoria). Si sigue adelante, cada amonestación resta puntos (criterio F).
     - **Motivo de exclusión**, si la solicitud queda excluida. También aparece arriba de la ficha (*Excluida: …*) y en una columna de la lista de solicitudes.
 

@@ -42,7 +42,7 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_call", {
     ],
 });
 
-// 3.4, 3.11: what decides the application on top; answers and documents in one tab.
+// 3.4, issue #1003: what decides the application on top; the documents with the admission.
 registry.category("web_tour.tours").add("ems_erasmus_form_headers_application", {
     test: true,
     steps: () => [
@@ -51,13 +51,13 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_application", 
             content: "The rank on top",
         },
         {
-            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='answers']))",
-            content: "No separate Answers tab",
+            trigger: ".o_notebook .tab-pane.active:has(.o_field_widget[name='image_consent']):not(:has(.o_field_widget[name='document_ids']))",
+            content: "What they declared",
         },
         openTab("documents"),
         {
-            trigger: ".o_notebook .tab-pane.active:has(.o_field_widget[name='image_consent']):has(.o_field_widget[name='document_ids'])",
-            content: "The answers and the documents together",
+            trigger: ".o_notebook .tab-pane.active:has(.o_field_widget[name='document_ids']):has(.o_field_widget[name='exclusion_reason'])",
+            content: "The documents and what else admits or excludes the application",
         },
     ],
 });
@@ -113,9 +113,10 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_project", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view .oe_title + .o_group:not(:has(.o_field_widget[name='keep_until']))",
+            trigger: ".o_form_view .o_ems_path_card:not(:has(.o_field_widget[name='keep_until']))",
             content: "No retention on top of the project",
         },
+        openRecord(),
         openTab("documents"),
         {
             trigger: ".o_notebook .tab-pane.active .fa-info-circle",

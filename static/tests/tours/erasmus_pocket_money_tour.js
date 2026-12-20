@@ -69,6 +69,11 @@ registry.category("web_tour.tours").add("ems_erasmus_pocket_money_secretary", {
             content: "The transfer lists the ten payments",
         },
         {
+            trigger: ".modal .o_field_widget[name='reference'] input",
+            content: "The bank's reference of the transfer",
+            run: "edit TR-TOUR-1",
+        },
+        {
             trigger: ".modal-footer button[name='action_confirm']",
             content: "Mark them as paid",
             run: "click",

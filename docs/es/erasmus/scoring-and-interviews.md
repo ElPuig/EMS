@@ -65,7 +65,7 @@ Si alguna franja acaba después del **Plazo de entrevistas** de la convocatoria,
 
 Una entrevista solo se puede enviar a partir de su hora de inicio (ni las personas evaluadoras ni el equipo Erasmus pueden enviarla antes), y nunca si no tiene fecha de entrevista.
 
-**Una a una**, en la pestaña **Entrevista** de cada solicitud admitida:
+**Una a una**, en la pestaña **Entrevista** de cada solicitud admitida (mientras no tiene ninguna, la pestaña lo dice):
 
 1. Rellena la **Fecha de la entrevista** y el **Lugar de la entrevista**.
 2. En la lista, añade las **dos personas evaluadoras** (cualquier miembro del personal). Cada una recibe una tarea en EMS y ve la entrevista en **Erasmus+ > Mi participación > Entrevistas por puntuar**. Solo ven su entrevista: ni la puntuación de la otra persona evaluadora ni el resto de la solicitud.

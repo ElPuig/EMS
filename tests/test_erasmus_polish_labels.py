@@ -4,7 +4,7 @@ from lxml import etree
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools.safe_eval import safe_eval
 
-from ..models.erasmus.application import (LANGUAGE_SCORES, LAST_MOBILITY_SCORES, SENIORITY_SCORES,
+from ..models.erasmus.application import (LANGUAGE_SCORES, FIRST_STAFF_MOBILITY_SCORES, SENIORITY_SCORES,
                                           STAFF_LANGUAGE_SCORES)
 
 # Field labels as the review of 46.0 named them, as (model, field): Catalan, Spanish.
@@ -117,7 +117,7 @@ class TestErasmusLabels(TransactionCase):
         self.assertEqual(maximums['score_c'], max(LANGUAGE_SCORES.values()))
         self.assertEqual(sum(maximums[name] for name in ('score_a', 'score_b', 'score_c', 'score_d', 'score_e')), 100)
         self.assertEqual((maximums['interview_general'], maximums['interview_english']), (20, 15))
-        self.assertEqual(maximums['score_last_mobility'], max(LAST_MOBILITY_SCORES.values()))
+        self.assertEqual(maximums['score_last_mobility'], max(FIRST_STAFF_MOBILITY_SCORES.values()))
         self.assertEqual(maximums['score_staff_language'], max(STAFF_LANGUAGE_SCORES.values()))
         self.assertEqual(maximums['score_seniority'], max(SENIORITY_SCORES.values()))
         self.assertEqual(sum(maximums[name] for name in (

@@ -22,13 +22,16 @@
                     <field name="currency_id" column_invisible="1"/>
                     <field name="grant_current" string="Awarded grant" sum="Total"/>
                     <field name="received_amount" optional="hide" sum="Total"/>
+                    <field name="forecast_amount" optional="hide" sum="Total"/>
                     <field name="committed_amount" sum="Total"/>
                     <field name="paid_amount" sum="Total"/>
                     <field name="pending_amount" optional="hide" sum="Total"/>
+                    <field name="requested_amount" optional="hide" sum="Total"/>
                     <field name="available_amount" sum="Total" decoration-danger="available_amount &lt; 0"/>
                     <field name="support_generated" string="Support generated" sum="Total"/>
                     <field name="support_expense_amount" optional="hide" sum="Total"/>
                     <field name="economy_warning_count" string="Warnings" decoration-warning="economy_warning_count"/>
+                    <field name="step_label" optional="show" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
                 </list>
             </field>
         </record>
@@ -109,12 +112,69 @@
                     <field name="can_manage_economy" invisible="1"/>
                     <field name="call_year" readonly="not can_manage_economy" options="{'enable_formatting': false}"/>
                 </field>
-                <page name="documents" position="before">
+                <!-- Issue #1017: the step's work, open: the grant to write, or what each one asks for. -->
+                <xpath expr="//div[@name='path_work']/details" position="before">
+                    <group name="step_work" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
+                        <field name="path_rows_html" nolabel="1" colspan="2" invisible="not path_rows_html"/>
+                    </group>
+                    <group groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin" invisible="step_key != 'grant'">
+                        <group><field name="budget" readonly="not can_manage_economy"/></group>
+                    </group>
+                    <group groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin" invisible="step_key != 'balance'">
+                        <group>
+                            <field name="grant_current"/>
+                            <field name="received_amount"/>
+                            <field name="to_receive_amount" class="fw-bold"/>
+                            <button name="action_open_balance_wizard" type="object" string="Record the balance"
+                                    class="btn-secondary" invisible="not can_manage_economy"/>
+                        </group>
+                    </group>
+                </xpath>
+                <!-- Issue #1017: the six figures of the budget, which add up: granted = committed + available
+                     and committed = paid + pending. -->
+                <div name="new_project" position="after">
+                    <div class="alert alert-warning" role="alert" invisible="not id or not economy_warnings" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
+                        <field name="economy_warnings" readonly="1"/>
+                    </div>
+                    <div class="o_ems_path_fold o_ems_path_budget" name="figures" invisible="not id" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
+                        <div class="o_ems_path_figures">
+                            <div><span>Granted</span><field name="grant_current"/></div>
+                            <div><span>Committed</span><field name="committed_amount"/></div>
+                            <div><span>Available</span><field name="available_amount" decoration-danger="available_amount &lt; 0"/></div>
+                            <div><span>Forecast</span><field name="forecast_amount"/></div>
+                            <div><span>Paid</span><field name="paid_amount"/></div>
+                            <div><span>Pending</span><field name="pending_amount"/></div>
+                        </div>
+                        <details class="o_ems_path_how">
+                            <summary>How is it calculated?</summary>
+                            <ul class="text-muted mt-2">
+                                <li><strong>Granted</strong>: the grant awarded plus its amendments; the final grant once SEPIE recognises it.</li>
+                                <li><strong>Committed</strong>: the grants of the confirmed mobilities plus the other expenses.</li>
+                                <li><strong>Available</strong> = granted - committed. It is not the money received from SEPIE.</li>
+                                <li><strong>Forecast</strong>: the grants of the mobilities not confirmed yet. It commits nothing.</li>
+                                <li><strong>Paid</strong>: what the Secretary has transferred, minus what came back.</li>
+                                <li><strong>Pending</strong> = committed - paid: what is already requested plus what is not requested yet.</li>
+                            </ul>
+                            <group string="Budget" name="budget_detail">
+                                <group>
+                                    <field name="forecast_amount"/>
+                                    <field name="committed_amount"/>
+                                    <field name="other_expense_amount"/>
+                                    <field name="paid_amount"/>
+                                </group>
+                                <group>
+                                    <field name="pending_amount"/>
+                                    <field name="requested_amount"/>
+                                    <field name="unrequested_amount"/>
+                                    <field name="available_amount" class="fw-bold" decoration-danger="available_amount &lt; 0"/>
+                                </group>
+                            </group>
+                        </details>
+                    </div>
+                </div>
+                <page name="project" position="before">
                     <page string="Economy" name="economy"
                           groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
-                        <div class="alert alert-warning" role="alert" invisible="not economy_warnings">
-                            <field name="economy_warnings" readonly="1"/>
-                        </div>
                         <group>
                             <!-- Issue #790 (10.3, 10.4): the centre's subsidy (not a participant's grant), in the
                                  order the money flows; the definitive figures only once the final payment arrives. -->
@@ -124,14 +184,6 @@
                                 <field name="to_receive_amount"/>
                                 <field name="final_grant" readonly="not can_manage_economy"
                                        invisible="not final_payment_date and not final_grant"/>
-                            </group>
-                            <group string="Budget">
-                                <field name="forecast_amount"/>
-                                <field name="committed_amount"/>
-                                <field name="other_expense_amount"/>
-                                <field name="paid_amount"/>
-                                <field name="pending_amount"/>
-                                <field name="available_amount" class="fw-bold" decoration-danger="available_amount &lt; 0"/>
                             </group>
                         </group>
                         <group>
@@ -193,9 +245,9 @@
                 </page>
                 <!-- Issue #790 (10.4): the awarded grant and the final payment go with the other amounts of the
                      subsidy, in the Economy tab. -->
-                <field name="grant_current" position="before">
-                    <field name="budget" position="move"/>
-                </field>
+                <xpath expr="//group[@name='subsidy']/field[@name='grant_current']" position="before">
+                    <xpath expr="//group[@name='project_dates']/field[@name='budget']" position="move"/>
+                </xpath>
                 <field name="final_payment_date" position="attributes">
                     <attribute name="invisible">not final_payment_date</attribute>
                 </field>
@@ -206,7 +258,7 @@
                 <page name="invoices" position="after">
                     <page string="Project expenses" name="expenses"
                           groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
-                        <field name="expense_ids" context="{'default_project_id': id}">
+                        <field name="expense_ids" context="{'default_project_id': id}" readonly="closed_date">
                             <list decoration-muted="state == 'cancelled'">
                                 <field name="name"/>
                                 <field name="date"/>
@@ -216,9 +268,11 @@
                                 <field name="currency_id" column_invisible="1"/>
                                 <field name="amount" string="Amount entered" optional="hide"/>
                                 <field name="counted_amount" string="Amount" sum="Total"/>
+                                <field name="to_reconcile_amount" optional="hide"/>
                                 <field name="attachment_ids" widget="many2many_tags" optional="show"/>
                                 <field name="state" widget="badge" decoration-warning="state == 'to_pay'"
                                        decoration-success="state == 'paid'"/>
+                                <field name="transfer_reference" optional="show"/>
                             </list>
                         </field>
                     </page>
@@ -255,9 +309,11 @@
                     <field name="amount" string="Amount entered" optional="hide"/>
                     <field name="counted_amount" string="Amount" sum="Total"/>
                     <field name="corrected" optional="hide"/>
+                    <field name="to_reconcile_amount" optional="hide"/>
                     <field name="state" widget="badge" decoration-warning="state == 'to_pay'"
                            decoration-success="state == 'paid'"/>
                     <field name="paid_date" optional="hide"/>
+                    <field name="transfer_reference" optional="hide"/>
                 </list>
             </field>
         </record>
@@ -279,6 +335,7 @@
                     <separator/>
                     <filter name="no_receipt" string="Without invoice or receipt" domain="[('attachment_ids', '=', False), ('state', '!=', 'cancelled')]"/>
                     <filter name="corrected" string="Changed after payment" domain="[('corrected', '=', True)]"/>
+                    <filter name="to_reconcile" string="To reconcile" domain="[('to_reconcile_amount', '&gt;', 0)]"/>
                     <group expand="0" string="Group By">
                         <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
                         <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
@@ -300,12 +357,13 @@
                                     groups="ems.group_secretary,ems.group_academic_admin"/>
                             <button name="action_mark_unpaid" type="object" string="Undo the transfer"
                                     invisible="state != 'paid'" groups="ems.group_secretary,ems.group_academic_admin"/>
+                            <button name="action_open_reconcile_wizard" type="object" string="Reconcile the difference"
+                                    class="btn-primary" invisible="not to_reconcile_amount or not can_manage"/>
                             <button name="action_correct" type="object" string="Correct"
                                     invisible="state == 'to_pay' or not can_manage"
                                     help="Change a paid or cancelled expense's figures, saying why: it stays in its history."/>
                             <button name="action_cancel" type="object" string="Cancel the expense"
-                                    invisible="state != 'to_pay' or not id or not can_manage"
-                                    confirm="The expense will not be paid nor counted. Continue?"/>
+                                    invisible="state != 'to_pay' or not id or not can_manage"/>
                             <button name="action_restore" type="object" string="Restore"
                                     invisible="state != 'cancelled' or not can_manage"/>
                         </div>
@@ -318,7 +376,17 @@
                         <div class="alert alert-info" role="alert" invisible="state == 'to_pay'">
                             Its figures change only through "Correct", which keeps the reason in its history.
                         </div>
+                        <div class="alert alert-warning" role="alert" invisible="not is_disproportionate">
+                            This expense is more than what the project has left. Check its amount; if it was a mistake, cancel it saying why.
+                        </div>
+                        <div class="alert alert-warning" role="alert" invisible="not to_reconcile_amount">
+                            <strong><field name="to_reconcile_amount" class="d-inline"/></strong> were paid above its corrected amount: reconcile the difference, with a refund or an adjustment (Actions). The payment stays as it was made.
+                        </div>
+                        <div class="alert alert-secondary" role="alert" invisible="state != 'cancelled' or not cancel_reason">
+                            <strong>Reason for cancelling:</strong> <field name="cancel_reason" class="d-inline" readonly="1"/>
+                        </div>
                         <field name="can_manage" invisible="1"/>
+                        <field name="is_disproportionate" invisible="1"/>
                         <group>
                             <group>
                                 <field name="project_id" readonly="state != 'to_pay'" options="{'no_create': True}"/>
@@ -335,12 +403,25 @@
                                 <field name="attachment_ids" widget="ems_attachments"/>
                                 <field name="corrected" invisible="not corrected"/>
                                 <field name="transferred_amount" invisible="state != 'paid' or transferred_amount == amount"/>
+                                <field name="refunded_amount" invisible="not refunded_amount"/>
                                 <field name="corrected_from_id" invisible="not corrected_from_id"/>
                                 <field name="paid_date" invisible="state != 'paid'"/>
                                 <field name="paid_by_id" invisible="state != 'paid'"/>
+                                <field name="transfer_reference" invisible="not transfer_reference"/>
                                 <field name="receipt_ids" widget="ems_attachments" invisible="not receipt_ids"/>
                             </group>
                         </group>
+                        <separator string="Reconciliation" invisible="not reconciliation_ids"/>
+                        <field name="reconciliation_ids" invisible="not reconciliation_ids">
+                            <list>
+                                <field name="date"/>
+                                <field name="kind"/>
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="amount" sum="Total"/>
+                                <field name="note"/>
+                                <field name="user_id"/>
+                            </list>
+                        </field>
                         <field name="notes" placeholder="Notes"/>
                     </sheet>
                     <chatter/>
@@ -382,6 +463,37 @@
                     </group>
                     <footer>
                         <button name="action_confirm" type="object" string="Correct" class="btn-primary"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_expense_reconcile_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.expense.reconcile.wizard.form</field>
+            <field name="model">ems.erasmus.expense.reconcile.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Reconcile the difference">
+                    <p class="text-muted">The payment is not changed: what was paid in excess comes back, or is accepted as a cost. It can be done in parts.</p>
+                    <group>
+                        <group>
+                            <field name="expense_id" readonly="1" force_save="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="transferred_amount"/>
+                            <field name="corrected_amount"/>
+                            <field name="to_reconcile_amount" class="fw-bold"/>
+                        </group>
+                        <group>
+                            <field name="kind" widget="radio"/>
+                            <field name="amount"/>
+                            <field name="date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" placeholder="e.g. TR-0456, returned by the supplier"/>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Reconcile" class="btn-primary"/>
                         <button string="Cancel" special="cancel"/>
                     </footer>
                 </form>

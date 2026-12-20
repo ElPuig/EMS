@@ -20,11 +20,6 @@ registry.category("web_tour.tours").add("ems_erasmus_open_choice", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_notebook a[name='mobility_block']",
-            content: "Open the mobility block of tabs",
-            run: "click",
-        },
-        {
             trigger: ".o_form_view .o_notebook a[name='preparation_documents']",
             content: "Open the mobility documents tab",
             run: "click",

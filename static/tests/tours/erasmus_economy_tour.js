@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #762 - the economic panel. Seeded by tests/test_erasmus_economy.py (TestErasmusEconomyTour):
 // the Secretary opens the panel in both view modes, a project's Economy tab, and registers an
@@ -35,6 +36,11 @@ registry.category("web_tour.tours").add("ems_erasmus_economy_tour", {
             content: "Open the project",
             run: "click",
         },
+        {
+            trigger: ".o_form_view .o_ems_path_figures .o_field_widget[name='available_amount']:contains('4,925')",
+            content: "The six figures of the budget are in sight",
+        },
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook .nav-link.active:contains('Economy'), .o_form_view .o_notebook .nav-item:first-child .nav-link.active",
             content: "The Economy tab is the first one",

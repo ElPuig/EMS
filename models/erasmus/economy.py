@@ -18,7 +18,7 @@ from odoo.tools import format_date, formatLang
 
 from .call import PROJECTS
 from .grant import _ask_transfer, _check_transfer_fields, _transfer_wizard_action, _undo_wizard_action
-from .workflow import check_workflow_create, check_workflow_write
+from .workflow import check_workflow_create, check_workflow_write, staff_wizard
 
 # Who reads the economic figures: the Erasmus team, the Secretary and the Director (who only reads).
 ECONOMY_READERS = 'ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin'
@@ -31,7 +31,10 @@ EXPENSE_STATES = [('to_pay', "Registered, to pay"), ('paid', "Paid"), ('cancelle
 # What changes an expense's figures: once paid, only the correction wizard changes it, with a reason.
 EXPENSE_ECONOMIC_FIELDS = {'project_id', 'amount', 'category', 'concept', 'date', 'mobility_id'}
 # Set only by the workflow (paying, correcting), never typed.
-EXPENSE_WORKFLOW_FIELDS = ('state', 'corrected', 'transferred_amount', 'corrected_from_id')
+EXPENSE_WORKFLOW_FIELDS = ('state', 'corrected', 'transferred_amount', 'corrected_from_id', 'cancel_reason')
+# Issue #1017: how the difference of an expense corrected below what was paid is settled.
+RECONCILIATION_KINDS = [('refund', "Refund: the money is back in the centre"),
+                        ('adjustment', "Adjustment: the difference is accepted as a cost")]
 INCOME_KINDS = [('prefinancing', "Prefinancing"), ('further', "Further prefinancing"), ('balance', "Balance"),
                 ('other', "Other")]
 # The kinds of mobility the funding rules give an organisational support rate to (accompanying
@@ -66,11 +69,12 @@ def _check_manager(env):
         raise AccessError(_("Only the Erasmus+ coordination changes the economic figures of a project."))
 
 
-def economic_figures(planned, spent, paid, phase, recovered=0.0):
+def economic_figures(planned, spent, paid, phase, requested=0.0, recovered=0.0):
     """One mobility's economic figures, the same for an individual one and a group (issue #762).
     `planned`: its grant; `spent`: what has been requested or invoiced out of it (payments to the
     participant, services the centre pays); `paid`: what of that has been paid; `phase`: 'forecast'
-    (not confirmed yet), 'committed' or 'cancelled'; `recovered`: what the participant gave back.
+    (not confirmed yet), 'committed' or 'cancelled'; `requested`: what the Secretary has been asked to
+    transfer and has not yet; `recovered`: what the participant gave back.
     A payment never adds to the commitment: paying only moves an amount from pending to paid. What
     has really gone out is never below the commitment, though (an invoice above the grant)."""
     net_paid = paid - recovered
@@ -86,7 +90,7 @@ def economic_figures(planned, spent, paid, phase, recovered=0.0):
     if phase == 'forecast' and net_paid > 0:
         state = 'partial'
     return {'econ_state': state, 'econ_forecast': forecast, 'econ_committed': committed, 'econ_paid': net_paid,
-            'econ_pending': max(committed - net_paid, 0.0)}
+            'econ_requested': requested, 'econ_pending': max(committed - net_paid, 0.0)}
 
 
 class EmsErasmusEconomy(models.AbstractModel):
@@ -110,6 +114,9 @@ class EmsErasmusEconomy(models.AbstractModel):
     econ_paid = fields.Monetary(string="Paid", store=True, compute='_compute_economy', groups=ECONOMY_READERS,
                                 help="Transferred to the participant plus the services the centre paid for them, "
                                      "minus what the participant gave back.")
+    econ_requested = fields.Monetary(string="Requested from the Secretary", store=True, compute='_compute_economy',
+                                     groups=ECONOMY_READERS,
+                                     help="What the Secretary has been asked to transfer and has not transferred yet.")
     econ_pending = fields.Monetary(string="Pending payment", store=True, compute='_compute_economy',
                                    groups=ECONOMY_READERS)
     recovered_amount = fields.Monetary(string="Given back by the participant", tracking=True,
@@ -124,7 +131,7 @@ class EmsErasmusEconomy(models.AbstractModel):
         return ['recovered_amount']
 
     def _ems_economic_inputs(self):
-        """(planned, spent, paid, phase) of this mobility: see economic_figures()."""
+        """(planned, spent, paid, phase, requested) of this mobility: see economic_figures()."""
         raise NotImplementedError()
 
     @api.depends(lambda self: self._ems_economic_depends())
@@ -176,13 +183,14 @@ class EmsErasmusMobility(models.Model):
     def _ems_economic_inputs(self):
         self.ensure_one()
         provisions = self.provision_ids
-        paid_provisions = provisions.filtered(lambda provision: provision.invoice_id.state == 'paid')
         payments = self.payment_ids
         spent = sum(payments.mapped('amount')) + sum(provisions.mapped('amount'))
-        paid = sum(payments.filtered(lambda payment: payment.state == 'paid').mapped('amount')) \
-            + sum(paid_provisions.mapped('amount'))
+        requested, paid = [
+            sum(payments.filtered(lambda payment: payment.state == state).mapped('amount'))
+            + sum(provisions.filtered(lambda provision: provision.invoice_id.state == state).mapped('amount'))
+            for state in ('to_pay', 'paid')]
         phase = 'cancelled' if self.state == 'cancelled' else 'forecast' if self.state == 'choosing' else 'committed'
-        return self.grant_amount, spent, paid, phase
+        return self.grant_amount, spent, paid, phase, requested
 
 
 class EmsErasmusGroupParticipant(models.Model):
@@ -237,10 +245,12 @@ class EmsErasmusGroupMobility(models.Model):
         self.ensure_one()
         records = self.invoice_ids, self.sudo().participant_ids.payment_ids
         spent = sum(sum(group.mapped('amount')) for group in records)
-        paid = sum(sum(group.filtered(lambda record: record.state == 'paid').mapped('amount')) for group in records)
+        requested, paid = [
+            sum(sum(group.filtered(lambda record: record.state == state).mapped('amount')) for group in records)
+            for state in ('to_pay', 'paid')]
         phase = 'cancelled' if self.state == 'cancelled' else \
             'forecast' if self.state in GROUP_PLANNING_STATES else 'committed'
-        return self.grant_amount, spent, paid, phase
+        return self.grant_amount, spent, paid, phase, requested
 
 
 class EmsErasmusProject(models.Model):
@@ -262,7 +272,9 @@ class EmsErasmusProject(models.Model):
     final_grant = fields.Monetary(string="Final grant", tracking=True, groups=ECONOMY_READERS,
                                   help="What SEPIE finally recognised after the final report.")
     grant_current = fields.Monetary(string="Current grant", compute='_compute_economy', store=True,
-                                    groups=ECONOMY_READERS, help="The grant awarded plus its amendments.")
+                                    groups=ECONOMY_READERS,
+                                    help="The grant awarded plus its amendments, or the final grant once SEPIE has "
+                                         "recognised it.")
     received_amount = fields.Monetary(string="Received", compute='_compute_economy', store=True,
                                       groups=ECONOMY_READERS, help="What SEPIE has transferred.")
     to_receive_amount = fields.Monetary(string="To receive", compute='_compute_economy', store=True,
@@ -274,12 +286,18 @@ class EmsErasmusProject(models.Model):
     committed_amount = fields.Monetary(string="Committed", compute='_compute_economy', store=True,
                                        groups=ECONOMY_READERS,
                                        help="The confirmed mobilities' grants plus the project's other expenses.")
-    paid_amount = fields.Monetary(string="Paid", compute='_compute_economy', store=True, groups=ECONOMY_READERS)
+    requested_amount = fields.Monetary(
+        string="Requested from the Secretary", compute='_compute_economy', store=True, groups=ECONOMY_READERS,
+        help="What the Secretary has been asked to transfer and has not transferred yet: part of what is pending.")
+    paid_amount = fields.Monetary(string="Paid", compute='_compute_economy', store=True, groups=ECONOMY_READERS,
+                                  help="Transferred by the Secretary, minus what was given back.")
     pending_amount = fields.Monetary(
         string="Committed, not paid yet", compute='_compute_economy', store=True, groups=ECONOMY_READERS,
         help="Everything committed and not paid yet, whether or not its payment has been requested: the grants "
-             "of the confirmed mobilities and the other expenses. The warning about payments to make counts only "
-             "the payments already requested.")
+             "of the confirmed mobilities and the other expenses.")
+    unrequested_amount = fields.Monetary(
+        string="Not requested yet", compute='_compute_unrequested_amount', groups=ECONOMY_READERS,
+        help="Committed, with no payment requested yet (e.g. the final payment of a mobility under way).")
     available_amount = fields.Monetary(string="Available", compute='_compute_economy', store=True,
                                        groups=ECONOMY_READERS,
                                        help="The current grant minus what is committed. It is not the money received: "
@@ -324,9 +342,17 @@ class EmsErasmusProject(models.Model):
         for project in self:
             project.all_invoice_ids = project._ems_invoices()
 
+    @api.depends('pending_amount', 'requested_amount')
+    def _compute_unrequested_amount(self):
+        for project in self:
+            project.unrequested_amount = project.pending_amount - project.requested_amount
+
     @api.depends_context('uid')
+    @api.depends('closed_date')
     def _compute_can_manage_economy(self):
-        self.can_manage_economy = _is_manager(self.env)
+        manager = _is_manager(self.env)
+        for project in self:
+            project.can_manage_economy = manager and not project.closed_date
 
     @api.depends('name')
     def _compute_call_year(self):
@@ -334,11 +360,12 @@ class EmsErasmusProject(models.Model):
             match = CALL_YEAR.match(project.name or '')
             project.call_year = project.call_year or (int(match.group(1)) if match else 0)
 
-    @api.depends('budget', 'amendment_ids.amount', 'income_ids.amount', 'legacy_committed', 'legacy_paid',
+    @api.depends('budget', 'final_grant', 'amendment_ids.amount', 'income_ids.amount', 'legacy_committed', 'legacy_paid',
                  'mobility_ids.econ_forecast', 'mobility_ids.econ_committed', 'mobility_ids.econ_paid',
-                 'group_mobility_ids.econ_forecast', 'group_mobility_ids.econ_committed',
-                 'group_mobility_ids.econ_paid', 'expense_ids.amount', 'expense_ids.state', 'expense_ids.category',
-                 'expense_ids.transferred_amount',
+                 'mobility_ids.econ_requested', 'group_mobility_ids.econ_forecast',
+                 'group_mobility_ids.econ_committed', 'group_mobility_ids.econ_paid',
+                 'group_mobility_ids.econ_requested', 'expense_ids.amount', 'expense_ids.state',
+                 'expense_ids.category', 'expense_ids.transferred_amount', 'expense_ids.refunded_amount',
                  'invoice_ids.amount', 'invoice_ids.state', 'invoice_ids.mobility_ids',
                  'invoice_ids.group_mobility_id', 'support_generated')
     def _compute_economy(self):
@@ -349,13 +376,16 @@ class EmsErasmusProject(models.Model):
             other = sum(committed for committed, _paid in values.values()) + sum(invoices.mapped('amount'))
             paid_other = sum(paid for _committed, paid in values.values()) \
                 + sum(invoices.filtered(lambda invoice: invoice.state == 'paid').mapped('amount'))
-            project.grant_current = project.budget + sum(project.amendment_ids.mapped('amount'))
+            requested_other = sum(sum(records.filtered(lambda record: record.state == 'to_pay').mapped('amount'))
+                                  for records in (project.expense_ids, invoices))
+            project.grant_current = project.final_grant or project.budget + sum(project.amendment_ids.mapped('amount'))
             project.received_amount = sum(project.income_ids.mapped('amount'))
             project.to_receive_amount = project.grant_current - project.received_amount
             project.forecast_amount = sum(sum(records.mapped('econ_forecast')) for records in mobilities)
             project.other_expense_amount = other
             project.committed_amount = sum(sum(records.mapped('econ_committed')) for records in mobilities) + other + project.legacy_committed
             project.paid_amount = sum(sum(records.mapped('econ_paid')) for records in mobilities) + paid_other + project.legacy_paid
+            project.requested_amount = sum(sum(records.mapped('econ_requested')) for records in mobilities) + requested_other
             project.pending_amount = project.committed_amount - project.paid_amount
             project.available_amount = project.grant_current - project.committed_amount
             project.support_expense_amount = sum(
@@ -377,6 +407,7 @@ class EmsErasmusProject(models.Model):
 
     @api.depends_context('uid')
     @api.depends('committed_amount', 'grant_current', 'expense_ids.attachment_ids', 'expense_ids.corrected',
+                 'expense_ids.to_reconcile_amount',
                  'mobility_ids.econ_paid')
     def _compute_economy_warnings(self):
         for project in self:
@@ -478,11 +509,14 @@ class EmsErasmusProject(models.Model):
         if corrected := project.expense_ids.filtered('corrected'):
             warnings.append(_("Expenses changed after being paid (see their history): %s.",
                               ", ".join(corrected.mapped('name'))))
-        for expense in expenses.filtered(lambda expense: expense.state == 'paid'
-                                         and expense.transferred_amount > expense.amount):
-            warnings.append(_("%(name)s was paid %(over)s above its corrected amount: ask for it back, then "
-                              "undo the transfer and register the right one.", name=expense.name,
-                              over=money(expense.transferred_amount - expense.amount)))
+        for expense in expenses.filtered('to_reconcile_amount'):
+            warnings.append(_("%(name)s was paid %(over)s above its corrected amount: reconcile the difference, with "
+                              "a refund or an adjustment.", name=expense.name,
+                              over=money(expense.to_reconcile_amount)))
+        for expense in expenses.filtered('is_disproportionate'):
+            warnings.append(_("%(name)s (%(concept)s, %(amount)s) is more than what the project has left: check its "
+                              "amount, or cancel it saying why.", name=expense.name, concept=expense.concept,
+                              amount=money(expense.amount)))
         for mobility in project.mobility_ids:
             if mobility.state != 'cancelled' and mobility.grant_amount and mobility.econ_paid > mobility.grant_amount:
                 warnings.append(_("%(name)s has been paid %(paid)s, above their grant of %(grant)s: was the grant "
@@ -512,6 +546,13 @@ class EmsErasmusProject(models.Model):
     def action_export_economy(self):
         self.ensure_one()
         return {'type': 'ir.actions.act_url', 'url': f'/ems/erasmus/project/{self.id}/economy', 'target': 'download'}
+
+    def _ems_download_economy(self):
+        """The economy's .xlsx for the controller, logged as an export."""
+        self.ensure_one()
+        content = self._ems_economy_xlsx()
+        self.env['ems.erasmus.export']._ems_log_economy(self)
+        return content
 
     def _ems_economy_xlsx(self):
         """The project's economy as an .xlsx (issue #762, section H): the same figures as the panel,
@@ -544,11 +585,12 @@ class EmsErasmusProject(models.Model):
         kinds = dict(self._fields['kind']._description_selection(self.env))
         states = dict(self.env['ems.erasmus.economy']._fields['econ_state']._description_selection(self.env))
         amounts = [
-            (_("Grant awarded"), project.budget), (_("Amendments"), project.grant_current - project.budget),
+            (_("Grant awarded"), project.budget), (_("Amendments"), sum(project.amendment_ids.mapped('amount'))),
             (_("Current grant"), project.grant_current), (_("Final grant"), project.final_grant),
             (_("Received from SEPIE"), project.received_amount), (_("To receive"), project.to_receive_amount),
             (_("Forecast"), project.forecast_amount), (_("Committed"), project.committed_amount),
             (_("Paid"), project.paid_amount), (_("Pending payment"), project.pending_amount),
+            (_("Requested from the Secretary"), project.requested_amount),
             (_("Available"), project.available_amount), (_("Other expenses"), project.other_expense_amount),
             (_("Organisational support forecast"), project.support_forecast),
             (_("Organisational support generated"), project.support_generated),
@@ -561,37 +603,42 @@ class EmsErasmusProject(models.Model):
         mobility_rows = [(mobility.partner_id.name, _("Individual"), mobility.call_id.name,
                           states.get(mobility.econ_state, ''), float(mobility.grant_amount),
                           float(mobility.econ_forecast), float(mobility.econ_committed), float(mobility.econ_paid),
-                          float(mobility.econ_pending), float(mobility.recovered_amount))
+                          float(mobility.econ_pending), float(mobility.econ_requested), float(mobility.recovered_amount))
                          for mobility in project.mobility_ids]
         mobility_rows += [(group.name, _("Group"), '', states.get(group.econ_state, ''), float(group.grant_amount),
                            float(group.econ_forecast), float(group.econ_committed), float(group.econ_paid),
-                           float(group.econ_pending), float(group._ems_recovered()))
+                           float(group.econ_pending), float(group.econ_requested), float(group._ems_recovered()))
                           for group in project.group_mobility_ids]
         sheet(_("Grants"), [_("Mobility"), _("Kind"), _("Call"), _("Economic state"), _("Grant"), _("Forecast"),
-                            _("Committed"), _("Paid"), _("Pending payment"), _("Given back")], mobility_rows)
+                            _("Committed"), _("Paid"), _("Pending payment"), _("Requested from the Secretary"),
+                            _("Given back")], mobility_rows)
         pay_states = dict(self.env['ems.erasmus.payment']._fields['state']._description_selection(self.env))
         pay_kinds = dict(self.env['ems.erasmus.payment']._fields['kind']._description_selection(self.env))
+        invoice_states = dict(self.env['ems.erasmus.invoice']._fields['state']._description_selection(self.env))
         invoices = project._ems_invoices()
         payment_rows = [(payment.partner_id.name, _("Pocket money") if payment.group_participant_id else
                          _("Grant payment"), pay_kinds.get(payment.kind, ''),
                          float(payment.amount), pay_states.get(payment.state, ''), payment.request_date,
-                         payment.paid_date, ", ".join(payment.receipt_ids.mapped('name')))
+                         payment.paid_date, payment.transfer_reference, ", ".join(payment.receipt_ids.mapped('name')))
                         for payment in project.payment_ids]
         payment_rows += [(invoice.supplier_id.name or '', _("Invoice %s", invoice.name),
                           invoice.group_mobility_id.name or ", ".join(invoice.mobility_ids.partner_id.mapped('name')),
-                          float(invoice.amount), pay_states.get(invoice.state, ''), invoice.date, invoice.paid_date,
+                          float(invoice.amount), invoice_states.get(invoice.state, ''), invoice.date, invoice.paid_date,
+                          invoice.transfer_reference,
                           ", ".join((invoice.receipt_ids.mapped('name')) + ([invoice.document_filename]
                                                                             if invoice.document_filename else [])))
                          for invoice in invoices]
         sheet(_("Payments"), [_("Paid to"), _("Kind"), _("Concept"), _("Amount"), _("State"), _("Date"),
-                              _("Paid on"), _("Receipts")], payment_rows)
+                              _("Paid on"), _("Transfer reference"), _("Receipts")], payment_rows)
         categories = dict(self.env['ems.erasmus.expense']._fields['category']._description_selection(self.env))
         expense_states = dict(self.env['ems.erasmus.expense']._fields['state']._description_selection(self.env))
         sheet(_("Expenses"), [_("Reference"), _("Date"), _("Concept"), _("Category"), _("Supplier"), _("Mobility"),
-                              _("Amount"), _("State"), _("Paid on"), _("Invoice or receipt"), _("Changed after payment")],
+                              _("Amount"), _("State"), _("Paid on"), _("Transfer reference"), _("Transferred"),
+                              _("Refunded"), _("To reconcile"), _("Invoice or receipt"), _("Changed after payment")],
               [(expense.name, expense.date, expense.concept, categories.get(expense.category, ''),
                 expense.supplier_id.name or '', expense.mobility_id.partner_id.name or '', float(expense.amount),
-                expense_states.get(expense.state, ''), expense.paid_date,
+                expense_states.get(expense.state, ''), expense.paid_date, expense.transfer_reference,
+                float(expense.transferred_amount), float(expense.refunded_amount), float(expense.to_reconcile_amount),
                 ", ".join(expense.attachment_ids.mapped('name') + expense.receipt_ids.mapped('name')),
                 _("Yes") if expense.corrected else '') for expense in project.expense_ids])
         types = dict(self.env['ems.erasmus.support.rate']._fields['mobility_type']._description_selection(self.env))
@@ -700,10 +747,10 @@ class EmsErasmusSupportRate(models.Model):
 
     @api.model
     def _ems_recompute_projects(self, years):
-        """The projects of these call years compute their organisational support again: a rate is
+        """The open projects of these call years compute their organisational support again: a rate is
         no field they depend on, so they are told (the dependent figures follow)."""
         projects = self.env['ems.erasmus.project'].sudo().with_context(active_test=False).search(
-            [('call_year', 'in', list(set(years)))])
+            [('call_year', 'in', list(set(years))), ('closed_date', '=', False)])
         projects.modified(['call_year'])
 
 
@@ -775,7 +822,8 @@ class EmsErasmusProjectAmendment(models.Model):
 
 class EmsErasmusProjectIncome(models.Model):
     """Issue #762 - a transfer SEPIE made to the centre for the project. The balance sets the
-    project's final payment date (from which its documents are kept), if not set yet."""
+    project's final payment date (from which its documents are kept), if not set yet; it is negative
+    when the centre gives part of the grant back (issue #1017)."""
     _name = 'ems.erasmus.project.income'
     _description = 'Erasmus+ SEPIE transfer'
     _inherit = ['ems.erasmus.project.line']
@@ -795,11 +843,12 @@ class EmsErasmusProjectIncome(models.Model):
                 income.project_id.sudo().final_payment_date = income.date
         return incomes
 
-    @api.constrains('amount')
+    @api.constrains('amount', 'kind')
     def _check_amount(self):
         for income in self:
-            if income.amount <= 0:
-                raise ValidationError(_("A transfer from SEPIE is an amount above zero."))
+            if income.amount == 0 or (income.amount < 0 and income.kind != 'balance'):
+                raise ValidationError(_("A transfer from SEPIE is an amount above zero (only the balance is negative, "
+                                        "when the centre gives part of the grant back)."))
 
 
 class EmsErasmusExpense(models.Model):
@@ -834,6 +883,7 @@ class EmsErasmusExpense(models.Model):
                              readonly=True, tracking=True)
     paid_date = fields.Date(string="Paid on", readonly=True)
     paid_by_id = fields.Many2one(string="Marked paid by", comodel_name='res.users', readonly=True)
+    transfer_reference = fields.Char(string="Transfer reference", readonly=True)
     receipt_ids = fields.Many2many(string="Transfer receipts", comodel_name='ir.attachment',
                                    relation='ems_erasmus_expense_receipt_rel', readonly=True,
                                    help="Added by the Secretary when registering the transfer.")
@@ -847,6 +897,17 @@ class EmsErasmusExpense(models.Model):
                                         ondelete='restrict',
                                         help="The paid expense whose correction raised its amount: this one is "
                                              "the difference still to pay.")
+    # Issue #1017: the payment is never rewritten; what was paid in excess is settled on its own lines.
+    reconciliation_ids = fields.One2many(string="Reconciliation", comodel_name='ems.erasmus.expense.reconciliation',
+                                         inverse_name='expense_id', readonly=True)
+    refunded_amount = fields.Monetary(string="Refunded", compute='_compute_reconciliation', store=True,
+                                      help="What came back of what was transferred.")
+    to_reconcile_amount = fields.Monetary(
+        string="To reconcile", compute='_compute_reconciliation', store=True,
+        help="Transferred above the corrected amount, and neither given back nor accepted as a cost yet.")
+    is_disproportionate = fields.Boolean(string="More than what the project has left",
+                                         compute='_compute_is_disproportionate', compute_sudo=True)
+    cancel_reason = fields.Text(string="Reason for cancelling", readonly=True, tracking=True)
     can_manage = fields.Boolean(compute='_compute_can_manage')
 
     @api.depends('create_date')
@@ -858,10 +919,32 @@ class EmsErasmusExpense(models.Model):
             expense.name = f"DESP-{year}-{origin.id:05d}" if origin.id else False
 
     @api.depends_context('uid')
+    @api.depends('project_id.closed_date')
     def _compute_can_manage(self):
-        self.can_manage = _is_manager(self.env)
+        manager = _is_manager(self.env)
+        for expense in self:
+            expense.can_manage = manager and not expense.project_id.closed_date
 
-    @api.depends('amount', 'state', 'transferred_amount')
+    @api.depends('amount', 'state', 'transferred_amount', 'reconciliation_ids.amount', 'reconciliation_ids.kind')
+    def _compute_reconciliation(self):
+        for expense in self:
+            lines = expense.reconciliation_ids
+            expense.refunded_amount = sum(lines.filtered(lambda line: line.kind == 'refund').mapped('amount'))
+            left = expense.transferred_amount - expense.amount - sum(lines.mapped('amount'))
+            expense.to_reconcile_amount = max(expense.currency_id.round(left), 0.0) if expense.state == 'paid' else 0.0
+
+    @api.depends('amount', 'state', 'project_id.available_amount', 'project_id.grant_current')
+    def _compute_is_disproportionate(self):
+        """This expense alone goes beyond what its project had left (or is above its whole grant): most
+        likely a typing mistake. It only warns. In a project already overspent without it, an ordinary
+        expense is not marked: the project's own warning says so."""
+        for expense in self:
+            project, saved = expense.project_id, expense._origin
+            left = project.available_amount + (saved.counted_amount if saved.project_id == project._origin else 0.0)
+            expense.is_disproportionate = expense.state != 'cancelled' and project.grant_current > 0 \
+                and expense.amount > left and (left >= 0 or expense.amount > project.grant_current)
+
+    @api.depends('amount', 'state', 'transferred_amount', 'refunded_amount')
     def _compute_counted_amount(self):
         for expense in self:
             expense.counted_amount = expense._ems_value()[0]
@@ -902,11 +985,11 @@ class EmsErasmusExpense(models.Model):
 
     def _ems_value(self):
         """What the expense consumes of the project and what has been paid of it: its amount, or what
-        was transferred if that is more (corrected downwards after paying, until it is given back)."""
+        was transferred and not given back if that is more (corrected downwards after paying)."""
         self.ensure_one()
         if self.state == 'cancelled':
             return 0.0, 0.0
-        paid = self.transferred_amount if self.state == 'paid' else 0.0
+        paid = self.transferred_amount - self.refunded_amount if self.state == 'paid' else 0.0
         return max(self.amount, paid), paid
 
     def unlink(self):
@@ -931,20 +1014,41 @@ class EmsErasmusExpense(models.Model):
         return _transfer_wizard_action(self)
 
     def action_mark_unpaid(self):
+        if reconciled := self.filtered('reconciliation_ids'):
+            raise UserError(_("The difference of %s is already reconciled: its transfer is not undone.",
+                              ", ".join(reconciled.mapped('name'))))
         return _undo_wizard_action(self)
 
-    def action_cancel(self):
-        """A registered expense that will not be paid; a paid one is first undone by the Secretary."""
+    def _ems_check_cancel(self):
         _check_manager(self.env)
         if self.filtered(lambda expense: expense.state != 'to_pay'):
             raise UserError(_("Only an expense not paid yet is cancelled: undo its transfer first."))
-        self.sudo().write({'state': 'cancelled'})
-        self.sudo().activity_ids.action_feedback()
+
+    def action_cancel(self):
+        """A registered expense that will not be paid, saying why (issue #1017); a paid one is first
+        undone by the Secretary."""
+        self.ensure_one()
+        self._ems_check_cancel()
+        return staff_wizard(self.env, 'ems.erasmus.project.reason.wizard', _("Cancel the expense"), expense_id=self.id)
+
+    def _ems_cancel(self, reason):
+        self._ems_check_cancel()
+        self.sudo().write({'state': 'cancelled', 'cancel_reason': reason})
+        self.sudo().activity_ids.unlink()
+
+    def action_open_reconcile_wizard(self):
+        """Issue #1017: what was paid above the corrected amount comes back, or is accepted as a cost."""
+        self.ensure_one()
+        _check_manager(self.env)
+        if not self.to_reconcile_amount:
+            raise UserError(_("%s has no difference to reconcile.", self.name))
+        return staff_wizard(self.env, 'ems.erasmus.expense.reconcile.wizard', _("Reconcile the difference"),
+                            expense_id=self.id, amount=self.to_reconcile_amount)
 
     def action_restore(self):
         _check_manager(self.env)
         cancelled = self.filtered(lambda expense: expense.state == 'cancelled')
-        cancelled.sudo().write({'state': 'to_pay'})
+        cancelled.sudo().write({'state': 'to_pay', 'cancel_reason': False})
         _ask_transfer(cancelled)
 
     def action_correct(self):
@@ -979,10 +1083,12 @@ class EmsErasmusExpenseCorrectWizard(models.TransientModel):
             raise UserError(_("Write the reason for the correction first."))
         expense = self.expense_id
         before = expense._ems_correction_summary()
-        # adriamt, 2026-11-05: corrected upwards once paid, what was transferred stays paid and the
-        # difference is a new expense the Secretary is asked to pay.
-        difference = self.amount - expense.transferred_amount if expense.state == 'paid' else 0.0
-        amount = expense.transferred_amount if difference > 0 else self.amount
+        # adriamt, 2026-11-05: corrected upwards once paid, what was transferred (and not given back)
+        # stays paid and the difference is a new expense the Secretary is asked to pay. Downwards, the
+        # difference is left to reconcile (issue #1017).
+        paid = expense.transferred_amount - expense.refunded_amount
+        difference = self.amount - paid if expense.state == 'paid' else 0.0
+        amount = paid if difference > 0 else self.amount
         expense.sudo().write({'project_id': self.project_id.id, 'concept': self.concept, 'category': self.category,
                               'date': self.date, 'amount': amount,
                               'corrected': expense.corrected or expense.state != 'to_pay'})
@@ -999,6 +1105,65 @@ class EmsErasmusExpenseCorrectWizard(models.TransientModel):
                      difference=formatLang(self.env, difference, currency_obj=expense.currency_id),
                      reference=pending.name)
         expense.message_post(body=body, message_type='notification', subtype_xmlid='mail.mt_note')
+        return {'type': 'ir.actions.act_window_close'}
+
+
+class EmsErasmusExpenseReconciliation(models.Model):
+    """Issue #1017 - part (or all) of the difference of an expense corrected below what was paid: given
+    back to the centre (a refund) or accepted as a cost (an adjustment). Kept for the audit, never
+    changed nor deleted; the payment stays as it was made."""
+    _name = 'ems.erasmus.expense.reconciliation'
+    _description = 'Erasmus+ expense reconciliation'
+    _order = 'date, id'
+
+    expense_id = fields.Many2one(string="Expense", comodel_name='ems.erasmus.expense', required=True, readonly=True,
+                                 ondelete='restrict', index=True)
+    project_id = fields.Many2one(string="Project", related='expense_id.project_id')
+    kind = fields.Selection(string="How", selection=RECONCILIATION_KINDS, required=True, readonly=True)
+    date = fields.Date(string="Date", required=True, readonly=True)
+    currency_id = fields.Many2one(string="Currency", related='expense_id.currency_id')
+    amount = fields.Monetary(string="Amount", required=True, readonly=True)
+    note = fields.Char(string="Reference or reason", required=True, readonly=True)
+    user_id = fields.Many2one(string="Recorded by", comodel_name='res.users', required=True, readonly=True)
+
+
+class EmsErasmusExpenseReconcileWizard(models.TransientModel):
+    """Issue #1017 - the Erasmus coordination settles the difference, all at once or in parts."""
+    _name = 'ems.erasmus.expense.reconcile.wizard'
+    _description = 'Erasmus+ reconcile an expense'
+
+    expense_id = fields.Many2one(string="Expense", comodel_name='ems.erasmus.expense', required=True,
+                                 ondelete='cascade')
+    currency_id = fields.Many2one(string="Currency", related='expense_id.currency_id')
+    transferred_amount = fields.Monetary(string="Transferred", related='expense_id.transferred_amount')
+    corrected_amount = fields.Monetary(string="Corrected amount", related='expense_id.amount')
+    to_reconcile_amount = fields.Monetary(string="To reconcile", related='expense_id.to_reconcile_amount')
+    kind = fields.Selection(string="How", selection=RECONCILIATION_KINDS, required=True, default='refund')
+    date = fields.Date(string="Date", required=True,
+                       default=lambda self: self.env['ems.datetime_utils'].get_local_today())
+    amount = fields.Monetary(string="Amount", required=True)
+    note = fields.Char(string="Reference or reason", required=True,
+                       help="The reference of the transfer that came back, or why the difference is accepted.")
+
+    def action_confirm(self):
+        self.ensure_one()
+        _check_manager(self.env)
+        expense, note = self.expense_id, (self.note or '').strip()
+        money = lambda amount: formatLang(self.env, amount, currency_obj=self.currency_id)
+        if not note:
+            raise UserError(_("Write the reference of the refund, or why the difference is accepted."))
+        if self.currency_id.compare_amounts(self.amount, 0) <= 0:
+            raise UserError(_("Write the amount to reconcile."))
+        if self.currency_id.compare_amounts(self.amount, expense.to_reconcile_amount) > 0:
+            raise UserError(_("%(name)s only has %(amount)s to reconcile.", name=expense.name,
+                              amount=money(expense.to_reconcile_amount)))
+        self.env['ems.erasmus.expense.reconciliation'].sudo().create({
+            'expense_id': expense.id, 'kind': self.kind, 'date': self.date, 'amount': self.amount, 'note': note,
+            'user_id': self.env.uid})
+        kinds = dict(self._fields['kind']._description_selection(self.env))
+        expense.sudo().chatter(_("Reconciled %(amount)s (%(kind)s): %(note)s. Still to reconcile: %(left)s.",
+                                 amount=money(self.amount), kind=kinds[self.kind], note=note,
+                                 left=money(expense.to_reconcile_amount)))
         return {'type': 'ir.actions.act_window_close'}
 
 

@@ -16,12 +16,13 @@ class ErasmusGrantCase(ErasmusMobilityCase):
         (first | second)._ems_set_state('preparing')
         return first, second
 
-    def _transfer(self, records, user, receipt=True):
+    def _transfer(self, records, user, receipt=True, reference='TR-TEST-1'):
         """The Secretary's transfer wizard, as `user`, for payments or invoices."""
         field = 'payment_ids' if records._name == 'ems.erasmus.payment' else 'invoice_ids'
         action = records.with_user(user).action_register_transfer()
         wizard = self.env['ems.erasmus.transfer.wizard'].with_user(user).with_context(action['context']).create({
-            'receipt': receipt and base64.b64encode(PDF), 'receipt_filename': receipt and 'receipt.pdf'})
+            'receipt': receipt and base64.b64encode(PDF), 'receipt_filename': receipt and 'receipt.pdf',
+            'reference': reference})
         self.assertEqual(wizard[field], records)
         wizard.action_confirm()
 
@@ -32,9 +33,13 @@ class ErasmusGrantCase(ErasmusMobilityCase):
         self.env[action['res_model']].with_user(user or self.env.user).with_context(action['context']).create(
             {'reason': reason}).action_confirm()
 
-    def _invoice(self, mobilities, amount, **vals):
-        return self.env['ems.erasmus.invoice'].create({
+    def _invoice(self, mobilities, amount, reviewed=True, **vals):
+        """An invoice for `mobilities`, with its payment already requested (issue #1017) unless `reviewed` is False."""
+        invoice = self.env['ems.erasmus.invoice'].create({
             'name': 'F-TEST-1', 'amount': amount, 'concept': 'travel', 'mobility_ids': [(6, 0, mobilities.ids)], **vals})
+        if reviewed:
+            invoice.action_review()
+        return invoice
 
 
 @tagged('post_install', '-at_install')

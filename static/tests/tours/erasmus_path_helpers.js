@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-// Shared by every tour reading an individual mobility's form (issue #1002): its tabs live in the
+// Shared by every tour reading a mobility's form (issue #1002) or a project's (#1017): its tabs live in the
 // folded "Record" block under the path, and a <details> that is closed renders nothing, so a tour
 // opens it first. It sets `open` instead of clicking the summary, which would close it again if it
 // were already open. `pathBlock` replaces the phase status bar the form no longer has.

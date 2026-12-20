@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Screenshots of the mobilities' paths (issue #1002) for the Erasmus+ team's, the teachers' and the
-Secretary's manuals (docs/{en,ca,es}/erasmus/{mobility-preparation,group-mobilities}.md,
+"""Screenshots of the mobilities' paths (issue #1002) and the projects' (#1017) for the Erasmus+ team's, the teachers' and the
+Secretary's manuals (docs/{en,ca,es}/erasmus/{mobility-preparation,group-mobilities,economy}.md,
 docs/{en,ca,es}/teachers/erasmus-group-mobility.md, docs/{en,ca,es}/secretary/erasmus-economy.md;
 shots in docs/assets/erasmus/). Same mechanism and rules as `test_docs_screenshots.py`: tagged
 '-standard', every record made up inside the test's rolled-back transaction, and EMS's own flows take
 each mobility to the step shown. Run it with the service stopped:
 
-    scripts/testing/as_odoo.sh bash -c "odoo -d ems -u ems --test-enable --test-tags='*/ems:TestDocsScreenshotsErasmusMobilityPath,*/ems:TestDocsScreenshotsErasmusGroupPath' --stop-after-init -c /etc/odoo/odoo.conf"
+    scripts/testing/as_odoo.sh bash -c "odoo -d ems -u ems --test-enable --test-tags='*/ems:TestDocsScreenshotsErasmusMobilityPath,*/ems:TestDocsScreenshotsErasmusProjectPath,*/ems:TestDocsScreenshotsErasmusGroupPath' --stop-after-init -c /etc/odoo/odoo.conf"
 """
 
 from datetime import timedelta
@@ -16,6 +16,7 @@ from odoo.tests.common import HttpCase, tagged
 
 from .common import DocsScreenshotMixin
 from .test_erasmus import PDF
+from .test_erasmus_economy import ErasmusEconomyMixin
 from .test_erasmus_mobility import ErasmusMobilityCase
 from .test_erasmus_pocket_money import ErasmusPocketMoneyCase
 
@@ -55,6 +56,38 @@ class TestDocsScreenshotsErasmusMobilityPath(DocsScreenshotMixin, HttpCase, Eras
         self._capture(url, '.o_form_sheet', 'mobilitat-cami.png', login=self.erasmus_user.login, wait_for=button)
         self._capture(url, '.modal-content', 'mobilitat-revisio.png', login=self.erasmus_user.login,
                       wait_for=button, click=[button], wait_after=['.modal-content footer button'])
+
+
+@tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
+class TestDocsScreenshotsErasmusProjectPath(DocsScreenshotMixin, HttpCase, ErasmusEconomyMixin, ErasmusMobilityCase):
+    allow_end_on_form = True
+
+    def test_capture_path_and_transfer(self):
+        """A project with an invoice to review, and the Secretary's transfer with its reference (#1017)."""
+        for user in (self.erasmus_user, self.secretary_user):
+            in_catalan(user)
+        first, second = self._accepted()
+        for mobility, name in ((first, STUDENTS[0]), (second, STUDENTS[1])):
+            mobility.partner_id.name = name
+        (first | second)._ems_set_state('preparing')
+        project = self.env['ems.erasmus.project'].create({
+            'name': '2026-1-ES01-KA121-VET-000000000', 'kind': 'ka121_vet', 'budget': 42000,
+            'date_start': '2026-09-01', 'date_end': '2027-11-30'})
+        self.env['ems.erasmus.project.document'].create({
+            'project_id': project.id, 'name': 'Conveni', 'document_type': 'agreement',
+            'attachment_ids': [(0, 0, {'name': 'conveni.pdf', 'raw': PDF})]})
+        (first | second).write({'project_id': project.id, 'grant_amount': 1600})
+        invoice = self.env['ems.erasmus.invoice'].create({
+            'name': 'F-208', 'amount': 640, 'mobility_ids': [(6, 0, (first | second).ids)]})
+        self._expense(project, 180, concept='Material de difusió')
+        url = f'/odoo/action-ems.action_erasmus_project/{project.id}'
+        self._capture(url, '.o_form_sheet', 'projecte-cami.png', login=self.erasmus_user.login,
+                      wait_for='.o_ems_path_card button[name=action_review_invoices]')
+        invoice.action_review()
+        button = '.o_form_statusbar .o_ems_actions_toggle, .o_statusbar_buttons button[name=action_register_transfer]'
+        self._capture(f'/odoo/action-ems.action_erasmus_invoice/{invoice.id}', '.modal-content',
+                      'transferencia-referencia.png', login=self.secretary_user.login, wait_for=button, click=[button],
+                      wait_after=['.modal-content footer button'])
 
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')

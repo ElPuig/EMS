@@ -9,7 +9,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import formatLang
 
-from .staff_backend import staff_wizard
+from .workflow import staff_wizard
 
 
 class EmsErasmusPathDocuments(models.AbstractModel):

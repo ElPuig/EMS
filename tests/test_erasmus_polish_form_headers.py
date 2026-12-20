@@ -55,8 +55,9 @@ class TestErasmusFormHeaders(ErasmusMobilityCase):
     def test_application_and_offer_views(self):
         Application = self.env['ems.erasmus.application']
         form = etree.fromstring(Application.get_view(self.env.ref('ems.view_erasmus_application_form').id)['arch'])
-        self.assertFalse(form.xpath("//page[@name='answers']"), "3.11: the answers are in the Application tab.")
-        self.assertTrue(form.xpath("//page[@name='documents']//field[@name='proposal_a']"))
+        self.assertTrue(form.xpath("//page[@name='answers']//field[@name='proposal_a']"))
+        self.assertTrue(form.xpath("//page[@name='documents'][.//field[@name='document_ids']]"
+                                   "//field[@name='exclusion_reason']"), "Issue #1003: documents and admission.")
         offers = etree.fromstring(self.env['ems.erasmus.offer'].get_view(
             self.env.ref('ems.view_erasmus_offer_list').id)['arch'])
         self.assertTrue(offers.xpath("//field[@widget='remaining_days']"), "4.8: days left to answer.")

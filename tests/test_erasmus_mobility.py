@@ -566,9 +566,9 @@ class ErasmusStaffMobilityCase(ErasmusStaffCase):
                                'proposal_b': 'An English course in Malta, July 2027'})
         self.staff_call.action_close()
         self.staff_call.action_send_to_panel()
-        for application, last in zip(applications, ('never', 'older')):
+        for application, seniority in zip(applications, ('y5', 'y2')):
             self._rate(application, '1', '1')
-            self._complete(application, last=last, seniority='y2' if last == 'older' else 'y5')
+            self._complete(application, seniority=seniority)
         for kind in ('admission', 'provisional', 'definitive'):
             resolution = self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
                 'call_id': self.staff_call.id, 'kind': kind})
@@ -809,7 +809,8 @@ class TestErasmusStaffMobility(ErasmusStaffMobilityCase):
         mobility.with_user(self.erasmus_user).action_request_prefinancing()
         action = mobility.payment_ids.with_user(secretary).action_register_transfer()
         self.env['ems.erasmus.transfer.wizard'].with_user(secretary).with_context(action['context']).create({
-            'receipt': base64.b64encode(PDF), 'receipt_filename': 'receipt.pdf'}).action_confirm()
+            'receipt': base64.b64encode(PDF), 'receipt_filename': 'receipt.pdf',
+            'reference': 'TR-TEST-1'}).action_confirm()
         teacher = mobility.partner_id.user_ids[:1]
         own = mobility.with_user(teacher)
         own.invalidate_recordset()

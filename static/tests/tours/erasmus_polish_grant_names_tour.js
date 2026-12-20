@@ -36,6 +36,7 @@ registry.category("web_tour.tours").add("ems_erasmus_polish_grant_names_group", 
 registry.category("web_tour.tours").add("ems_erasmus_polish_grant_names_project", {
     test: true,
     steps: () => [
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook a[name='economy']",
             content: "The Economy tab",
@@ -46,7 +47,7 @@ registry.category("web_tour.tours").add("ems_erasmus_polish_grant_names_project"
             content: "The awarded subsidy with the rest of the subsidy (10.4)",
         },
         {
-            trigger: ".o_form_view .o_form_sheet > .o_group:not(:has(.o_field_widget[name='budget']))",
+            trigger: ".o_form_view .o_ems_path_figures:not(:has(.o_field_widget[name='budget']))",
             content: "Not on top any more",
         },
     ],

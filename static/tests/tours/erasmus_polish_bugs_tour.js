@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #777 - bugs found in the review of 46.0. Records seeded by
 // tests/test_erasmus_polish_bugs_tour.py; structural selectors only.
@@ -85,6 +86,12 @@ registry.category("web_tour.tours").add("ems_erasmus_project_year", {
         {
             trigger: `.o_list_view .o_data_row:contains('${PROJECT}') td[name='name']`,
             content: "Open the project",
+            run: "click",
+        },
+        openRecord(),
+        {
+            trigger: ".o_form_view .o_notebook a[name='project']",
+            content: "The project's own data",
             run: "click",
         },
         {

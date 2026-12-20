@@ -145,7 +145,7 @@ The staff call has no interviews: the panel (the management and the department a
 2. **Admit** or **Exclude** each application (asking for corrections, if needed, as for students).
 3. Fill in the **Panel** tab with the people who rate the plans.
 4. <a id="step-panel"></a><a id="step-ratings"></a>**Send the plans to the panel** (Actions). This is when the management and the chiefs get the task of rating the plans, in **Erasmus+ → My participation → Plans to rate**, due on the **Commission's rating deadline**. If you admit more applications later, click it again: it only creates the missing ratings.
-5. <a id="step-merits"></a>Tick **Merits reviewed** on each application and fill in the **Places per project** (without them, the provisional resolution can't be prepared).
+5. <a id="step-merits"></a>Give each merit its **Title** and tick **Merits reviewed** on each application and fill in the **Places per project** (without them, the provisional resolution can't be prepared).
 6. <a id="step-projects"></a>Once the places are accepted, assign each mobility the project that pays it.
 7. When every rating has been submitted and the scores are complete, publish the resolutions as for students.
 
@@ -169,7 +169,7 @@ So, on each application declaring a level:
 
 You can change any deadline in **Deadlines after closing**. Keep in mind:
 
-- The deadlines follow the closing date, but **not each other**: if you extend the interview deadline, check the claims and acceptance ones too.
+- **Moving a deadline moves the ones after it by as many days** (to the next school day if needed): if you extend the interview deadline, the claims and acceptance ones are extended too. If you don't want it, put their dates back before saving.
 - If the dates end up out of order, the call warns you at the top (it lets you save anyway).
 - If you change the interview or rating deadline, the evaluators' open tasks take the new date on their own.
 - The corrections deadline is set when you ask for the corrections; if you change it by hand, the corrections asked for later use the new one while it hasn't passed.

@@ -7,7 +7,7 @@ from odoo.tools.misc import formatLang
 
 from .mobility import OPEN_STATES
 from .payee import FIRST_PAYMENT_KINDS
-from .staff_backend import staff_wizard
+from .workflow import staff_wizard
 
 
 class EmsErasmusMobility(models.Model):

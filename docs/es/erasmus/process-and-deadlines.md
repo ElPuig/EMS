@@ -145,7 +145,7 @@ La convocatoria del personal no tiene entrevistas: la comisión (la dirección y
 2. **Admitir** o **Excluir** cada solicitud (pidiendo la subsanación, si hace falta, como en el alumnado).
 3. Rellena la pestaña **Comisión** con las personas que valoran los planes.
 4. <a id="step-panel"></a><a id="step-ratings"></a>**Enviar los planes a la comisión** (Acciones). Es entonces cuando la dirección y las jefaturas reciben la tarea de valorar los planes, en **Erasmus+ → Mi participación → Planes por valorar**, con vencimiento el **Plazo de la comisión**. Si después admites más solicitudes, vuelve a hacer clic: solo crea las valoraciones que faltan.
-5. <a id="step-merits"></a>Marca **Méritos revisados** en cada solicitud y rellena las **Plazas por proyecto** (sin ellas no se puede preparar la resolución provisional).
+5. <a id="step-merits"></a>Pon el **Título** de cada mérito y marca **Méritos revisados** en cada solicitud y rellena las **Plazas por proyecto** (sin ellas no se puede preparar la resolución provisional).
 6. <a id="step-projects"></a>Cuando las plazas estén aceptadas, asigna a cada movilidad el proyecto que la paga.
 7. Cuando todas las valoraciones se han enviado y las puntuaciones están completas, publica las resoluciones como en el alumnado.
 
@@ -169,7 +169,7 @@ Por eso, en cada solicitud que declare un nivel:
 
 Puedes cambiar cualquier plazo en **Plazos después del cierre**. Ten en cuenta:
 
-- Los plazos siguen la fecha de cierre, pero **no se siguen entre ellos**: si alargas el de entrevistas, revisa también el de reclamaciones y el de aceptación.
+- **Al mover un plazo se mueven los posteriores los mismos días** (al siguiente día lectivo, si hace falta): si alargas el de entrevistas, el de reclamaciones y el de aceptación también se alargan. Si no lo quieres, vuelve a poner la fecha que tenían antes de guardar.
 - Si las fechas quedan desordenadas, la convocatoria te avisa arriba (te deja guardar igualmente).
 - Si cambias el plazo de entrevistas o de valoración, las tareas abiertas de las personas evaluadoras cogen la nueva fecha solas.
 - El plazo de subsanación se fija cuando pides la subsanación; si lo cambias a mano, las subsanaciones que pidas después usan el nuevo mientras no haya pasado.

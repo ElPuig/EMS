@@ -350,7 +350,7 @@ export class GuardDutyBoard extends Component {
     // How many changes the "Changes of the day" tab holds with the filters on screen.
     get changesCount() {
         const summary = this.state.board?.memory?.summary;
-        return summary ? summary.moves + summary.manual : 0;
+        return summary ? summary.moves + summary.manual + summary.permissions + summary.guards : 0;
     }
 
     get emptyLabels() {

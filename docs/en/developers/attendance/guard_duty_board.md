@@ -1415,20 +1415,37 @@ flowchart LR
   an inline `cid:` part at the moment of sending, only for attachments with that prefix and a valid
   token. Drawn once per decision and language.
 - **The "Changes of the day" tab** is fed by the board's own payload (`memory`, only when some
-  arrangement is in effect in the shift and areas on screen; `False` otherwise, which costs one
-  indexed query), so the bus refresh keeps it current, its count is on the tab before opening it and
-  switching tabs costs no round trip. `_day_arrangements(day, shift, area_ids)` is the one filter,
-  shared with the tab's PDF. `GuardArrangementMemory` draws the cards in HTML, as wide as the window
-  allows, and the arrows as SVG curves in the fixed gap between the two columns; it is read only.
+  arrangement, guard teacher or timetable permission is in effect in the shift and areas on screen;
+  `False` otherwise), so the bus refresh keeps it current, its count is on the tab before opening it
+  and switching tabs costs no round trip. `_build_day(day, shift, area_ids)` is the one source, shared
+  with the tab's PDF: the arrangements and the guards assigned to a group (`_day_arrangements(...,
+  with_guards=True)`), the permissions told to the families (`_day_permissions()`) and the groups'
+  days built from them. `_groups_in_scope()` is the one area filter. `GuardArrangementMemory` draws
+  the cards in HTML, as wide as the window allows, and the arrows as SVG curves in the fixed gap
+  between the two columns; it is read only.
+- **Guards and permissions in that tab (issue #1033).** A guard teacher assigned to a group is a
+  dashed card of the new timetable (the diagram already drew them), so a group with only a guard has
+  its day drawn too. A permission is the latest *sent* notice (`ems.notice.absence_changes`, states
+  in `COMMUNICATED_NOTICE_STATES`, never a draft) per side of the group's day, `entry` or `leave`,
+  unless it is the rectification back to the usual timetable; breaks are not shown. A group that
+  comes in later or leaves earlier has no class in the lessons before its entry or from its leave
+  on, so `_apply_permissions()` marks them absent in the original timetable (their teacher is why
+  they are empty), does not draw them in the new one, and puts the permission ("↓ Starts at 09:00",
+  "↑ Leaves at 10:00") in the place of the first of them; a lesson an arrangement already emptied
+  is replaced the same way without being marked absent. A group with only a permission still gets
+  its day, so the mark has a place. The notices are read with `sudo()` like the rest of the board's
+  payload; what a notice tells is already on the absences table's tags for whoever opens the board.
 - **The PDF of that tab** is the report's `guard_duty_view='changes'`: one Pillow picture per group
-  (`_day_images()`, the same drawing as the email's, with the colours of the whole day), two per row,
-  so a page break never cuts a group.
-- **The picture's cards** wrap the lesson and the teacher on two lines each (`_wrap()`), a row being
-  as tall as its longest card.
-- **Cost** (measured on a synthetic day of 10 groups, dev service under `debugpy`): `_day_memory`
-  14 queries and 24 ms cold, 4 queries and 9 ms warm; the email of that decision (picture included)
-  125 queries and 0.5 s cold. A day's memory reads only the lessons of the groups an arrangement
-  touched.
+  (`_day_images()`, the same drawing as the email's and the same marks as the screen, with the
+  colours of the whole day), two per row, so a page break never cuts a group.
+- **The picture's cards** are titled with the lesson's start and end hour (`_slot_hours()`) and wrap the
+  lesson and the teacher on two lines each (`_wrap()`), a row being as tall as its longest card.
+- **Cost** (measured with `odoo shell` on this development database's busiest days, read only, 10
+  to 12 groups with arrangements, guards and permissions): `_day_memory` 39-48 queries and 57-73 ms
+  cold, 5 queries and 12-17 ms warm; two indexed searches by day (covers and notices) plus one read
+  of the lessons of the groups shown, whatever their number. The email of one decision (picture
+  included) is 125 queries and 0.5 s cold (synthetic day). A day's memory reads only the lessons of
+  the groups it shows.
 
 ### Audit log (issue #1027)
 

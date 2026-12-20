@@ -66860,3 +66860,15 @@ msgstr "Qué proyecto, equipo de mejora o comisión, y en qué curso. Hace falta
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility_ems
 msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then. Staff: yes only if they also declare they have done none, since EMS does not know the ones before it."
 msgstr "Se calcula al cerrar la convocatoria, con las participaciones Erasmus+ que EMS tiene hasta entonces. Personal: sí solo si también declara que no ha hecho ninguna, porque EMS no conoce las de antes."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Timetable changes told to the families: %(permissions)s"
+msgstr "Cambios de horario comunicados a las familias: %(permissions)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Guards assigned to groups: %(guards)s"
+msgstr "Guardias asignadas a grupos: %(guards)s"

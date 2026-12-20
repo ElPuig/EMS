@@ -66823,3 +66823,15 @@ msgstr "Quin projecte, equip de millora o comissió, i en quin curs. Cal per mar
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility_ems
 msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then. Staff: yes only if they also declare they have done none, since EMS does not know the ones before it."
 msgstr "Es calcula en tancar la convocatòria, amb les participacions Erasmus+ que l'EMS té fins aleshores. Personal: sí només si també declara que no n'ha fet cap, perquè l'EMS no coneix les d'abans."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Timetable changes told to the families: %(permissions)s"
+msgstr "Canvis d'horari comunicats a les famílies: %(permissions)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Guards assigned to groups: %(guards)s"
+msgstr "Guàrdies assignades a grups: %(guards)s"

@@ -112,18 +112,22 @@ Aquí només es mostra que la persona falta. El tipus d'absència, el motiu i el
 
 ## Canvis del dia
 
-Quan els docents han reorganitzat les classes aquell dia en lloc d'enviar una guàrdia (un intercanvi, una classe moguda a una hora lliure, dos grups junts o una reorganització descrita a mà), la tercera pestanya, **Canvis del dia** (al costat de **Taula d'absències** i **Horari de guàrdies**), les dibuixa, i un número al costat del nom diu quants canvis hi ha. Només hi compten les reorganitzacions en vigor; una que encara espera l'avís a les famílies no compta encara, i un docent de guàrdia enviat a una classe no és una reorganització per si sol.
+La tercera pestanya, **Canvis del dia** (al costat de **Taula d'absències** i **Horari de guàrdies**), dibuixa què és diferent de l'horari habitual aquell dia: les reorganitzacions que han acordat els docents en lloc d'enviar una guàrdia (un intercanvi, una classe moguda a una hora lliure, dos grups junts o una reorganització descrita a mà), els docents de guàrdia enviats a un grup i els permisos per entrar més tard o sortir abans que s'han comunicat a les famílies. Un número al costat del nom diu quants canvis hi ha. Només hi compta el que està en vigor: una reorganització que encara espera l'avís a les famílies, o un avís que encara no s'ha enviat, no compten.
 
 ![Canvis del dia: dos grups, cadascun amb el seu horari com era a l'esquerra i com és ara a la dreta, amb una fletxa per cada classe que es mou](../../assets/teachers/guard-duty-15-memoria-canvis.png)
 
-La pestanya segueix els filtres de dalt: el dia, el torn (**Matí** o **Tarda**) i les àrees marcades. La línia de dalt resumeix el que es veu: quantes classes s'han mogut o intercanviat, quantes hores continuen sent classe normal en lloc de cobrir-les un docent de guàrdia i quantes reorganitzacions s'han acordat a mà. Després ve una caixa per cada grup que han tocat les reorganitzacions, de costat si la pantalla és prou ampla:
+La pestanya segueix els filtres de dalt: el dia, el torn (**Matí** o **Tarda**) i les àrees marcades. La línia de dalt resumeix el que es veu: quantes classes s'han mogut o intercanviat, quantes hores continuen sent classe normal en lloc de cobrir-les un docent de guàrdia quantes reorganitzacions s'han acordat a mà, quants canvis d'horari s'han comunicat a les famílies i quants docents de guàrdia hi ha assignats a grups. Després ve una caixa per cada grup amb alguna cosa aquell dia, de costat si la pantalla és prou ampla:
 
 - A l'esquerra, **Horari original**; a la dreta, **Horari nou**.
 - Una classe **rosa** és una classe el docent de la qual és absent.
 - Una **fletxa** per cada classe que es mou, de l'hora que tenia a l'hora a la qual va. Cada docent que es mou té el seu color, i la classe on acaba la fletxa té la vora d'aquest color.
 - Una classe **discontínua** amb el text **Guàrdia:** és una classe que cobreix un docent de guàrdia aquell dia.
 - Una hora **grisa discontínua** amb el text **Sense classe** és l'hora que una classe moguda deixa sense ningú.
+- Cada classe mostra quan comença i quan acaba (per exemple **09:00-10:00**).
 - Una hora **groga amb punts** és una reorganització descrita a mà: mostra el que es va escriure, sense fletxa, perquè un text lliure no té una hora d'origen.
+- Una caixa **taronja** amb una fletxa, com **↓ Entren a les 09:00** o **↑ Surten a les 10:00**, és un permís que s'ha comunicat a les famílies: el grup entra més tard o surt abans. Les classes anteriors a l'entrada, o a partir de la sortida, no es fan: per això no es dibuixen a l'horari nou (la caixa ocupa el lloc de la primera) i a l'original surten roses, perquè el seu docent és absent. La fletxa assenyala on comença el dia, o on acaba.
+
+![Canvis del dia: quatre grups, un amb un docent de guàrdia, un que entra més tard amb un docent de guàrdia, un amb una classe moguda que surt abans i un que entra més tard i surt abans](../../assets/teachers/guard-duty-19-memoria-guardies-permisos.png)
 
 És només una memòria per llegir: les reorganitzacions les decideix, i les desfà, qui organitza l'absència (vegeu [Organitzar una absència](#organitzar-una-absencia)).
 

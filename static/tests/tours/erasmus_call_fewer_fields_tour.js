@@ -13,8 +13,8 @@ function openCall(name) {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_inner_group:has(.o_field_widget[name='audience']):has(.o_field_widget[name='rules_document']):not(:has(.o_field_widget[name='date_close']))",
-            content: "Settings block (note 2.3)",
+            trigger: ".o_form_view .o_inner_group:has(details.o_ems_erasmus_call_settings .o_field_widget[name='audience']):not(:has(.o_field_widget[name='date_close']))",
+            content: "Settings block (note 2.3), folded once published (issue #1003)",
         },
         {
             trigger: ".o_form_view .o_inner_group:has(.o_field_widget[name='date_close']):has(details.o_ems_erasmus_call_deadlines):not(:has(.o_field_widget[name='audience']))",
@@ -59,8 +59,8 @@ registry.category("web_tour.tours").add("ems_erasmus_call_fewer_fields_student",
             content: "Modalities: no project, period nor destinations",
         },
         {
-            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='mobility_block']))",
-            content: "No Mobility block before the definitive resolution",
+            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='preparation_documents']))",
+            content: "No mobility tabs before the definitive resolution",
         },
         {
             trigger: ".o_form_view .o_notebook a.nav-link[name='documents']",
@@ -74,13 +74,8 @@ registry.category("web_tour.tours").add("ems_erasmus_call_fewer_fields_mobility"
     steps: () => [
         ...openCall("Test Erasmus Call"),
         {
-            trigger: ".o_form_view .o_notebook a.nav-link[name='mobility_block']",
-            content: "The Mobility block, once the definitive resolution is published",
-            run: "click",
-        },
-        {
             trigger: ".o_form_view .o_notebook a.nav-link[name='preparation_documents']",
-            content: "With its mobility documents",
+            content: "The mobility documents, once the definitive resolution is published",
         },
     ],
 });
@@ -100,12 +95,12 @@ registry.category("web_tour.tours").add("ems_erasmus_call_fewer_fields_staff", {
             content: "Places per project, no modalities",
         },
         {
-            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='documents'])):not(:has(a.nav-link[name='panel'])):not(:has(a.nav-link[name='mobility_block']))",
+            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='documents'])):not(:has(a.nav-link[name='panel'])):not(:has(a.nav-link[name='preparation_documents']))",
             content: "No Documents, Panel nor Mobility while the call is open",
         },
         {
             trigger: ".o_form_view .o_field_widget[name='staff_level_ids']",
-            content: "Teachers of stays",
+            content: "Teachers of stays, in the folded settings",
         },
         {
             trigger: ".o_form_view .o_field_widget[name='validator_ids']",

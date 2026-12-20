@@ -311,7 +311,7 @@
                                             <tr><td>Position</td><td class="text-end" t-esc="line.rank"/></tr>
                                             <tr class="fw-bold"><td>Total score</td><td class="text-end" t-out="line.score_total" t-options="{'widget': 'float', 'precision': 2}"/></tr>
                                             <tr><td>1. Mobility plan</td><td class="text-end" t-out="line.score_plan" t-options="{'widget': 'float', 'precision': 2}"/></tr>
-                                            <tr><td>2. Last staff mobility</td><td class="text-end" t-out="line.score_last_mobility" t-options="{'widget': 'float', 'precision': 2}"/></tr>
+                                            <tr><td>2. First mobility</td><td class="text-end" t-out="line.score_last_mobility" t-options="{'widget': 'float', 'precision': 2}"/></tr>
                                             <tr><td>3. Centre projects</td><td class="text-end" t-out="line.score_projects" t-options="{'widget': 'float', 'precision': 2}"/></tr>
                                             <tr><td>4. Languages</td><td class="text-end" t-out="line.score_staff_language" t-options="{'widget': 'float', 'precision': 2}"/></tr>
                                             <tr><td>5. Seniority at the centre</td><td class="text-end" t-out="line.score_seniority" t-options="{'widget': 'float', 'precision': 2}"/></tr>

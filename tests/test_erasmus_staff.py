@@ -97,9 +97,9 @@ class ErasmusStaffCase(TransactionCase):
             rating.write({'concreteness': concreteness, 'relevance': relevance, 'activity_kind': activity})
             rating.action_submit()
 
-    def _complete(self, application, last='never', language='none', seniority='y5', merits=()):
-        application.write({'last_staff_mobility': last, 'language_level': language, 'seniority': seniority,
-                           'merit_ids': [(0, 0, {'kind': kind, 'description': 'Test merit'}) for kind in merits],
+    def _complete(self, application, first='yes', language='none', seniority='y5', merits=()):
+        application.write({'first_mobility': first, 'language_level': language, 'seniority': seniority,
+                           'merit_ids': [(0, 0, {'kind': kind, 'name': 'Test merit'}) for kind in merits],
                            'merits_checked': True})
 
     def _publish(self, kind):
@@ -211,16 +211,9 @@ class TestErasmusStaffCall(ErasmusStaffCase):
         # Issue #767: the panel's deadline follows the same rule as a students' call's score correction.
         self.assertEqual(call.interview_deadline, call._ems_deadlines(call.date_close)['interview_deadline'])
 
-    def test_staff_declare_their_last_mobility_and_seniority(self):
-        """The 2026-11-03 review: the applicant only ticks that they never had one at the Puig; the
-        team sets the last one of everyone else."""
+    def test_staff_declare_their_seniority(self):
         application = self._apply(0)
-        self.assertEqual((application.declared_last_staff_mobility, application.declared_seniority), ('never', 'y5'))
-        application.declared_never_staff_mobility = False
-        self.assertFalse(application.declared_last_staff_mobility)
-        self.assertFalse(application._ems_staff_last_mobility(), "Until the team sets it.")
-        application.last_staff_mobility = 'recent'
-        self.assertEqual(application._ems_staff_last_mobility(), 'recent')
+        self.assertEqual(application.declared_seniority, 'y5')
         close = self.staff_call.date_close
         application.declared_centre_start_date = fields.Date.subtract(close.date(), months=1)
         self.assertEqual(application.declared_seniority, 'y0')
@@ -399,13 +392,13 @@ class TestErasmusPlanRating(ErasmusStaffCase):
     def test_staff_criteria_and_their_maximums(self):
         first = self._sent_to_panel()[0]
         self._rate(first, '1', '1')
-        self._complete(first, last='two_courses', language='b1', seniority='y2',
+        self._complete(first, first='no', language='b1', seniority='y2',
                        merits=('project_coordination', 'project_coordination', 'project_collaboration'))
         self.assertEqual((first.score_plan, first.score_last_mobility, first.score_projects,
                           first.score_staff_language, first.score_seniority),
-                         (2.5, 0.5, 2.0, 0.0, 1.5))
-        self.assertEqual(first.score_total, 6.5)
-        self._complete(first, last='never')
+                         (2.5, 0.0, 2.0, 0.0, 1.5))
+        self.assertEqual(first.score_total, 6.0)
+        self._complete(first, first='yes')
         self.assertEqual(first.score_last_mobility, 1.0)
         first.language_level = 'c2'
         self.assertEqual(first.score_staff_language, 2.5)
@@ -434,7 +427,7 @@ class TestErasmusPlanRating(ErasmusStaffCase):
         self.assertEqual(first.score_staff_language, 1.5)
         first.write({'language_level': False, 'declared_language_level': False})
         self._rate(first, '1', '1')
-        first.write({'last_staff_mobility': 'never', 'seniority': 'y5', 'merits_checked': True})
+        first.write({'first_mobility': 'yes', 'seniority': 'y5', 'merits_checked': True})
         self.assertTrue(first.score_complete)  # no certificate declared: none, it never blocks
         self.assertEqual(first.score_staff_language, 0.0)
 
@@ -444,10 +437,10 @@ class TestErasmusPlanRating(ErasmusStaffCase):
         self._rate(first, '1', '1')
         self._rate(second, '1', '1')
         self._rate(third, '1', '0.5')
-        self._complete(first, last='recent', seniority='y1', language='b2')
-        self._complete(second, last='two_courses', seniority='y2', merits=('project_collaboration',))
+        self._complete(first, first='no', seniority='y1', language='b2')
+        self._complete(second, first='no', seniority='y2', merits=('project_coordination',))
         self.assertFalse(first.rank)  # the third is not scored yet
-        self._complete(third, last='older', seniority='y2', merits=('project_collaboration',))
+        self._complete(third, first='yes', seniority='y2', merits=('project_collaboration',))
         self.assertEqual({first.score_total, second.score_total, third.score_total}, {5.0})
         self.assertEqual((second.rank, first.rank, third.rank), (1, 2, 3))
         self.assertEqual([application._ems_ranking_result() for application in (second, first, third)],
@@ -461,9 +454,9 @@ class TestErasmusStaffResolution(ErasmusStaffCase):
         applications = self._admitted(0), self._admitted(1), self._admitted(2)
         self.staff_call.action_close()
         self.staff_call.action_send_to_panel()
-        for application, last, seniority in zip(applications, ('never', 'older', 'recent'), ('y5', 'y2', 'y5')):
+        for application, first, seniority in zip(applications, ('yes', 'yes', 'no'), ('y5', 'y2', 'y5')):
             self._rate(application, '1', '1')
-            self._complete(application, last=last, seniority=seniority)
+            self._complete(application, first=first, seniority=seniority)
         for kind in ('admission', 'provisional', 'definitive'):
             resolution = self._publish(kind)
         return applications, resolution

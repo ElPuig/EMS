@@ -101,9 +101,9 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
         applications = self._admitted(0), self._admitted(1)
         self.staff_call.action_close()
         self.staff_call.action_send_to_panel()
-        for application, last in zip(applications, ('never', 'older')):
+        for application, seniority in zip(applications, ('y5', 'y2')):
             self._rate(application, '1', '1')
-            self._complete(application, last=last, seniority='y2' if last == 'older' else 'y5')
+            self._complete(application, seniority=seniority)
         for kind in ('admission', 'provisional', 'definitive'):
             resolution = self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
                 'call_id': self.staff_call.id, 'kind': kind})

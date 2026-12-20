@@ -65,7 +65,7 @@ If a slot ends after the call's **Interview deadline**, the form warns you with 
 
 An interview can only be submitted from its start time on (neither the evaluators nor the Erasmus team can submit it earlier), and never without an interview date.
 
-**One by one**, on the **Interview** tab of each admitted application:
+**One by one**, on the **Interview** tab of each admitted application (while it has none, the tab says so):
 
 1. Fill in the **Interview date** and **Interview place**.
 2. In the list, add the **two evaluators** (anyone of the staff). Each evaluator gets a task in EMS and sees the interview in **Erasmus+ > My participation > Interviews to score**. They only see their own interview, not the other evaluator's score nor the rest of the application.

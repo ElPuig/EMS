@@ -4077,6 +4077,7 @@ msgstr "Nombre del archivo"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_document__name
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__document_kind
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__line_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__document
 msgid "Document"
 msgstr "Documento"
 
@@ -4158,7 +4159,6 @@ msgstr "Documentación"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__document_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__document_ids
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__document_ids
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
@@ -6317,7 +6317,6 @@ msgstr "Categorías profesionales"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__attendance_justification_id
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__description
 msgid "Justification"
 msgstr "Justificación"
 
@@ -7649,6 +7648,7 @@ msgstr "Nota"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__notes
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_form
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__description
 msgid "Notes"
 msgstr "Notas"
 
@@ -10754,6 +10754,7 @@ msgstr "Franja horaria"
 #: model:ir.model.fields,field_description:ems.field_ems_authorization_template__name model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__title model_terms:ir.ui.view,arch_db:ems.portal_authorizations_block model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process
 #: model:ir.model.fields,field_description:ems.field_ems_minute__name
 #: code:addons/ems/models/erasmus/quality.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__name
 msgid "Title"
 msgstr "Título"
 
@@ -22911,6 +22912,7 @@ msgstr "Se deriva de la última entrada de seguimiento: para hacerla avanzar, a�
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_document_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__document_filename
 msgid "Document name"
 msgstr "Nombre del documento"
 
@@ -32573,11 +32575,6 @@ msgid "Fluency and interaction"
 msgstr "Fluidez e interacción"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility
-msgid "GM: no previous Erasmus+ mobility. GS: no previous higher-education one. Empty: what EMS records say."
-msgstr "GM: ninguna movilidad Erasmus+ anterior. GS: ninguna movilidad de educación superior anterior. Vacío: lo que consta en el EMS."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
 msgid "General part (0-5 each)"
 msgstr "Parte general (0-5 cada uno)"
@@ -33584,22 +33581,11 @@ msgid "2 to less than 5 years"
 msgstr "De 2 a menos de 5 años"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__score_last_mobility
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution_line__score_last_mobility
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_ranking_list
-msgid "2. Last mobility"
-msgstr "2. Última movilidad"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "2. Last staff mobility"
-msgstr "2. Última movilidad de personal"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__score_projects
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution_line__score_projects
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_ranking_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "3. Centre projects"
 msgstr "3. Proyectos del centro"
 
@@ -33766,11 +33752,6 @@ msgstr "%s ya no cumple los requisitos de la convocatoria: no es alumno de uno d
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "Every admitted application already has its ratings."
 msgstr "Todas las solicitudes admitidas ya tienen sus valoraciones."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_application__merits_checked
-msgid "Every merit of criteria 3 and 6 is recorded (having none is an answer too)."
-msgstr "Todos los méritos de los criterios 3 y 6 están registrados (no tener ninguno también es una respuesta)."
 
 #. module: ems
 #. odoo-python
@@ -34113,11 +34094,6 @@ msgstr "Esta evaluación está asignada a otra persona."
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__last_staff_mobility__two_courses
 msgid "Two courses ago"
 msgstr "Hace dos cursos"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_application_merit__description
-msgid "Which project or commission, and in which course."
-msgstr "Qué proyecto o comisión, y en qué curso."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_evaluation__rectification_note
@@ -34706,7 +34682,6 @@ msgstr "Movilidades"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__mobility_id
 #: code:addons/ems/models/erasmus/export.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__mobility_id
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_satisfaction__mobility_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_renounce_wizard__mobility_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_self_assessment_wizard__mobility_id
@@ -39420,7 +39395,6 @@ msgstr "Viaje de vuelta"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__selection
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: code:addons/ems/models/erasmus/export.py:0
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: code:addons/ems/models/erasmus/group_path.py:0
 msgid "Selection"
 msgstr "Selección"
@@ -51017,11 +50991,6 @@ msgstr "1. Plan"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_ranking_list
-msgid "2. Last mob."
-msgstr "2. Última mov."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_ranking_list
 msgid "3. Projects"
 msgstr "3. Proyectos"
 
@@ -52078,23 +52047,13 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_staff_application_wizard__declared_never_staff_mobility
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__declared_never_staff_mobility
 msgid ""
 "As staff: accompanying student groups and mobilities of other programmes "
 "don't count (criterion 2)."
 msgstr ""
 "Como personal: los acompañamientos de grupos y las movilidades de otros "
 "programas no cuentan (criterio 2)."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_application__declared_never_staff_mobility
-msgid ""
-"As staff: accompanying student groups and mobilities of other programmes "
-"don't count (criterion 2). Otherwise the Erasmus team sets when the last one"
-" was."
-msgstr ""
-"Como personal: los acompañamientos de grupos y las movilidades de otros "
-"programas no cuentan (criterio 2). Si no, el equipo Erasmus indica cuándo "
-"fue la última."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__concreteness
@@ -61990,11 +61949,6 @@ msgid "Required if you choose a level"
 msgstr "Obligatorio si eliges un nivel"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility_ems
-msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then."
-msgstr "Se calcula al cerrar la convocatoria, con las participaciones Erasmus+ que el EMS tiene hasta entonces."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__is_reinforcement
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__is_reinforcement
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__is_reinforcement
@@ -65842,3 +65796,130 @@ msgstr "las movilidades aún abiertas"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
 msgid "were paid above its corrected amount: reconcile the difference, with a refund or an adjustment (Actions). The payment stays as it was made."
 msgstr "se pagaron por encima del importe corregido: regulariza la diferencia, con una devolución o un ajuste (Acciones). El pago queda como se hizo."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__score_last_mobility
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution_line__score_last_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_ranking_list
+msgid "2. First mobility"
+msgstr "2. Primera movilidad"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_ranking_list
+msgid "2. First mob."
+msgstr "2. Primera mov."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__mobility_bands
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__mobility_bands
+msgid "A staff call published before criterion 2 was yes or no: it scores when the last mobility was, as its rules say."
+msgstr "Una convocatoria de personal publicada antes de que el criterio 2 fuera de sí o no: puntúa según cuándo fue la última movilidad, como dicen sus bases."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application_merit__description
+msgid "Anything else that explains it."
+msgstr "Cualquier otra cosa que lo explique."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Correct, as EMS says"
+msgstr "Correcto, como dice EMS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__calendar_before
+msgid "Dates before the change"
+msgstr "Fechas antes del cambio"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Declared"
+msgstr "Declarado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Documents and admission"
+msgstr "Documentos y admisión"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_call_line
+msgid "Erasmus+ call settings line"
+msgstr "Línea de los ajustes de una convocatoria Erasmus+"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__merits_checked
+msgid "Every merit of criterion 3 is recorded with its title (having none is an answer too)."
+msgstr "Todos los méritos del criterio 3 están registrados con su título (no tener ninguno también es una respuesta)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "First mobility: EMS says"
+msgstr "Primera movilidad: EMS dice"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Fixed since the call was published. While nobody has submitted an application, it can go back to draft to correct them (Actions, Back to draft)."
+msgstr "Ya no cambian desde que se ha publicado la convocatoria. Mientras nadie haya enviado ninguna solicitud, puede volver a borrador para corregirlos (Acciones, Volver a borrador)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility
+msgid "GM: no previous Erasmus+ mobility. GS: no previous higher-education one. Staff: none as staff from this centre. Empty: what EMS says counts."
+msgstr "GM: ninguna movilidad Erasmus+ anterior. GS: ninguna movilidad de educación superior anterior. Personal: ninguna como personal de este centro. Vacío: cuenta lo que dice EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+msgid "Give every merit a title before marking the merits as reviewed: %s."
+msgstr "Pon un título a cada mérito antes de marcar los méritos como revisados: %s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__has_interview
+msgid "Interview scheduled"
+msgstr "Entrevista programada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__mobility_bands
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__mobility_bands
+msgid "Last mobility by bands"
+msgstr "Última movilidad por tramos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Moving a date moves the ones after it by as many days."
+msgstr "Al mover una fecha, las posteriores se mueven los mismos días."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "No interview yet. Schedule them all from the call (Actions, Schedule interviews), or this one here."
+msgstr "Todavía no tiene entrevista. Prográmalas todas desde la convocatoria (Acciones, Programar las entrevistas), o solo esta aquí."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "No interview yet: the Erasmus team schedules it."
+msgstr "Todavía no tiene entrevista: la programa el equipo Erasmus."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Project or commission, and course"
+msgstr "Proyecto o comisión, y curso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "The settings of a published call cannot change: %s. While nobody has submitted an application, put it back to draft (Actions, Back to draft)."
+msgstr "Los ajustes de una convocatoria publicada no se pueden cambiar: %s. Mientras nadie haya enviado ninguna solicitud, devuélvela a borrador (Acciones, Volver a borrador)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application_merit__document
+msgid "What proves it, e.g. the minutes of the commission or its certificate."
+msgstr "Lo que lo acredita, por ejemplo el acta de la comisión o su certificado."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application_merit__name
+msgid "Which project, improvement team or commission, and in which course. Needed to mark the merits as reviewed."
+msgstr "Qué proyecto, equipo de mejora o comisión, y en qué curso. Hace falta para marcar los méritos como revisados."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility_ems
+msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then. Staff: yes only if they also declare they have done none, since EMS does not know the ones before it."
+msgstr "Se calcula al cerrar la convocatoria, con las participaciones Erasmus+ que EMS tiene hasta entonces. Personal: sí solo si también declara que no ha hecho ninguna, porque EMS no conoce las de antes."

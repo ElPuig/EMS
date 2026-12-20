@@ -3,6 +3,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .records import check_upload
+
 # Annex 2 of the staff call (criterion 1, the mobility plan; changed 2026-11-13 and 2026-11-18):
 # concreteness and relevance, 1, 0.5 or 0 points each, and the activity of proposal A, 0.5 or 0, so
 # that job shadowings and teaching assignments weigh more than courses (adriamt, 2026-11-18). The
@@ -148,9 +150,10 @@ class EmsErasmusPlanRating(models.Model):
 
 
 class EmsErasmusApplicationMerit(models.Model):
-    """Issue #686 - a merit of a staff applicant, recorded by the Erasmus team with its
-    justification (art. 11 of the staff call): a collaboration in a centre project (0.5) or its
-    coordination (1), criterion 3, max 2."""
+    """Issue #686 - a merit of a staff applicant, recorded by the Erasmus team (art. 11 of the staff
+    call): a collaboration in a centre project (0.5) or its coordination (1), criterion 3, max 2.
+    Issue #1003: with the title of the project, needed to mark the merits as reviewed, and the
+    document that proves it."""
     _name = 'ems.erasmus.application.merit'
     _description = 'Erasmus+ staff merit'
     _order = 'application_id, kind, id'
@@ -160,11 +163,29 @@ class EmsErasmusApplicationMerit(models.Model):
     kind = fields.Selection(string="Kind", required=True, selection=[
         ('project_collaboration', "Collaboration in a centre project (0.5)"),
         ('project_coordination', "Coordination of a centre project (1)")])
-    description = fields.Char(string="Justification", required=True,
-                              help="Which project or commission, and in which course.")
+    name = fields.Char(string="Title", help="Which project, improvement team or commission, and in which course. "
+                                            "Needed to mark the merits as reviewed.")
+    description = fields.Char(string="Notes", help="Anything else that explains it.")
+    document = fields.Binary(string="Document", attachment=True,
+                             help="What proves it, e.g. the minutes of the commission or its certificate.")
+    document_filename = fields.Char(string="Document name")
     points = fields.Float(string="Points", digits=(3, 1), compute='_compute_points')
 
     @api.depends('kind')
     def _compute_points(self):
         for merit in self:
             merit.points = MERIT_POINTS.get(merit.kind, 0.0)
+
+    @api.constrains('name', 'application_id')
+    def _check_titled_once_reviewed(self):
+        self.filtered(lambda merit: merit.application_id.merits_checked)._ems_check_titled()
+
+    def _ems_check_titled(self):
+        if untitled := self.filtered(lambda merit: not (merit.name or '').strip()):
+            raise ValidationError(_("Give every merit a title before marking the merits as reviewed: %s.",
+                                    ", ".join(untitled.application_id.partner_id.mapped('name'))))
+
+    @api.constrains('document_filename')
+    def _check_document_kind(self):
+        for merit in self.filtered('document_filename'):
+            check_upload(merit.document_filename)

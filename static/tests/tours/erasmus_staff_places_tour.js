@@ -12,8 +12,8 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_places_per_project", 
             content: "Note 7.1: an accepted place without a project is warned",
         },
         {
-            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='modalities'])) a.nav-link[name='project_places']",
-            content: "No modalities: the places per project",
+            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='modalities'])):not(:has(a.nav-link[name='project_places'])) a.nav-link[name='resolutions']",
+            content: "After the definitive resolution, the places per project are with the resolutions",
             run: "click",
         },
         {

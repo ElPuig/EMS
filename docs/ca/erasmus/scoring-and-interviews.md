@@ -65,7 +65,7 @@ Si alguna franja acaba després del **Termini d'entrevistes** de la convocatòri
 
 Una entrevista només es pot enviar a partir de la seva hora d'inici (ni les persones avaluadores ni l'equip Erasmus la poden enviar abans), i mai si no té data d'entrevista.
 
-**Una per una**, a la pestanya **Entrevista** de cada sol·licitud admesa:
+**Una per una**, a la pestanya **Entrevista** de cada sol·licitud admesa (mentre no en té cap, la pestanya ho diu):
 
 1. Omple la **Data de l'entrevista** i el **Lloc de l'entrevista**.
 2. A la llista, afegeix les **dues persones avaluadores** (qualsevol membre del personal). Cadascuna rep una tasca a l'EMS i veu l'entrevista a **Erasmus+ > La meva participació > Entrevistes per puntuar**. Només veuen la seva entrevista: ni la puntuació de l'altra persona avaluadora ni la resta de la sol·licitud.

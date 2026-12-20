@@ -7,22 +7,24 @@ from odoo.tests.common import TransactionCase, tagged
 from .common import create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email
 from .test_erasmus import PDF
 
-# Per teacher: (panel rating concreteness/relevance/activity of proposal A, last staff mobility, merits,
+# Per teacher: (panel rating concreteness/relevance/activity of proposal A, first staff mobility, merits,
 # declared language, centre start). Every panel member who rates gives the same rating. Totals (art. 11 of the staff
-# call): 1. plan + 2. last mobility + 3. projects + 4. languages + 5. seniority.
-NEVER, OLDER, TWO_COURSES, RECENT = 'never', 'older', 'two_courses', 'recent'
+# call): 1. plan + 2. first mobility + 3. projects + 4. languages + 5. seniority.
+# First mobility: declared, set by the team although not declared, or not a first one (issue #1003).
+DECLARED, CORRECTED, NOT_FIRST = 'declared', 'corrected', 'not_first'
+MERIT = ('project_collaboration',)
 TEACHERS = {
-    'best': (('1', '1', '0.5'), NEVER, ('project_coordination', 'project_collaboration', 'project_collaboration'),
+    'best': (('1', '1', '0.5'), DECLARED, ('project_coordination', 'project_collaboration', 'project_collaboration'),
              'c1', 'y5_old'),                                                     # 2.5 + 1 + 2 + 2 + 2 = 9.5
-    'chief': (('1', '0.5', '0.5'), OLDER, ('project_collaboration',), 'b2', 'y2'),  # 2 + 1 + 0.5 + 1.5 + 1.5 = 6.5
-    'senior_old': (('1', '0.5', '0.5'), TWO_COURSES, (), 'none', 'y5_old'),        # 2 + 0.5 + 2 = 4.5, since 2000
-    'senior_new': (('1', '0.5', '0.5'), TWO_COURSES, (), 'none', 'y5_new'),        # the same, 6 years only
-    'plan_hi': (('1', '1', '0.5'), RECENT, (), 'none', 'y2'),                      # 2.5 + 1.5 = 4
-    'plan_lo': (('0.5', '0.5', '0.5'), RECENT, ('project_collaboration',), 'none', 'y5_new'),  # 1.5 + 0.5 + 2 = 4
-    'claim': (('1', '1', '0'), TWO_COURSES, (), 'none', 'y1'),  # a course: 2 + 0.5 + 1 = 3.5; B2 claimed: 5
-    'draw_1': (('0.5', '0.5', '0.5'), RECENT, (), 'none', 'y1'),                   # 1.5 + 1 = 2.5
-    'draw_2': (('0.5', '0.5', '0.5'), RECENT, (), 'none', 'y1'),                   # the same: drawn
-    'fix': (('0.5', '0.5', '0.5'), RECENT, (), 'none', 'y0'),                      # 1.5, after correcting the CV
+    'chief': (('1', '0.5', '0.5'), CORRECTED, ('project_collaboration',), 'b2', 'y2'),  # 2 + 1 + 0.5 + 1.5 + 1.5 = 6.5
+    'senior_old': (('1', '0.5', '0.5'), NOT_FIRST, MERIT, 'none', 'y5_old'),       # 2 + 0.5 + 2 = 4.5, since 2000
+    'senior_new': (('1', '0.5', '0.5'), NOT_FIRST, MERIT, 'none', 'y5_new'),       # the same, 6 years only
+    'plan_hi': (('1', '1', '0.5'), NOT_FIRST, (), 'none', 'y2'),                      # 2.5 + 1.5 = 4
+    'plan_lo': (('0.5', '0.5', '0.5'), NOT_FIRST, ('project_collaboration',), 'none', 'y5_new'),  # 1.5 + 0.5 + 2 = 4
+    'claim': (('1', '1', '0'), NOT_FIRST, MERIT, 'none', 'y1'),  # a course: 2 + 0.5 + 1 = 3.5; B2 claimed: 5
+    'draw_1': (('0.5', '0.5', '0.5'), NOT_FIRST, (), 'none', 'y1'),                   # 1.5 + 1 = 2.5
+    'draw_2': (('0.5', '0.5', '0.5'), NOT_FIRST, (), 'none', 'y1'),                   # the same: drawn
+    'fix': (('0.5', '0.5', '0.5'), NOT_FIRST, (), 'none', 'y0'),                      # 1.5, after correcting the CV
 }
 PLAN = {'proposal_a': 'E2E proposal A: job shadowing at a VET school in Porto, in June',
         'proposal_b': 'E2E proposal B: an English course in Malta, in July'}
@@ -87,26 +89,19 @@ class StaffCallJourney(TransactionCase):
                 'y2': fields.Date.subtract(close, years=3), 'y1': fields.Date.subtract(close, months=18),
                 'y0': fields.Date.subtract(close, months=3)}[kind]
 
-    def _last_mobility(self, band):
-        start = self.call.course_id.start
-        if band == NEVER:
-            return {'declared_never_staff_mobility': True}
-        # The 2026-11-03 review: only "never at the Puig" is declared; the team sets the others.
-        return {}
-
     def _apply(self, name, documents=None):
         """What the portal does: the draft on the first visit, the form and the files, then submit."""
-        _rating, last, _merits, language, start = TEACHERS.get(name, (None, RECENT, (), 'none', 'y1'))
+        _rating, first, _merits, language, start = TEACHERS.get(name, (None, NOT_FIRST, (), 'none', 'y1'))
         application = self.env['ems.erasmus.application']._ems_portal_get_or_create(
             self.call, self.users[name].partner_id)
         application._ems_portal_save(
-            {**PLAN, **self._last_mobility(last), 'declared_centre_start_date': self._start(start),
+            {**PLAN, 'declared_never_staff_mobility': first == DECLARED, 'declared_centre_start_date': self._start(start),
              'declared_language_level': language, 'centre_projects': 'E2E projects'},
             {document.id: [(f'{document.name}.pdf', PDF)]
              for document in (documents if documents is not None else self.certificate)})
         application.action_submit()
-        if last != NEVER:
-            self._team(application).last_staff_mobility = last
+        if first == CORRECTED:
+            self._team(application).first_mobility = 'yes'
         return application
 
     def _team(self, application):
@@ -239,9 +234,9 @@ class TestErasmusStaffCallEndToEnd(StaffCallJourney):
         self.assertTrue(apps['chief'].plan_complete, "Rated by the other three.")
 
         # 6. The team's criteria: merits (3) reviewed for everyone; criteria 2, 4, 5 as declared.
-        for name, (_rating, _last, merits, *_rest) in TEACHERS.items():
+        for name, (_rating, _first, merits, *_rest) in TEACHERS.items():
             self._team(apps[name]).write({
-                'merit_ids': [(0, 0, {'kind': kind, 'description': 'E2E merit'}) for kind in merits],
+                'merit_ids': [(0, 0, {'kind': kind, 'name': 'E2E merit'}) for kind in merits],
                 'merits_checked': True})
         expected = {'best': 9.5, 'chief': 6.5, 'senior_old': 4.5, 'senior_new': 4.5, 'plan_hi': 4.0, 'plan_lo': 4.0,
                     'claim': 3.5, 'draw_1': 2.5, 'draw_2': 2.5, 'fix': 1.5}
@@ -356,7 +351,7 @@ class TestErasmusStaffCallEndToEnd(StaffCallJourney):
         # by the plan). Three people already accepted: selecting plan_hi too would leave four people
         # for three places, so it cannot be published until the team adds a place.
         self._team(apps['plan_hi']).write({'merit_ids': [(0, 0, {'kind': 'project_coordination',
-                                                                 'description': 'E2E missed merit'})]})
+                                                                 'name': 'E2E missed merit'})]})
         self.assertEqual((apps['plan_hi'].score_total, apps['plan_hi'].rank, apps['claim'].rank), (5.0, 3, 4))
         rectification = self._resolution('rectification', notes='Project coordination of plan_hi counted')
         self.assertTrue(rectification.places_warning)

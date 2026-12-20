@@ -349,9 +349,9 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_scoring", {
         },
         {
             // Selection values are JSON-encoded in the <select>, hence the quotes.
-            trigger: ".o_form_view .o_field_widget[name='last_staff_mobility'] select",
-            content: "Last staff mobility: more than two courses ago",
-            run: 'select "older"',
+            trigger: ".o_form_view .o_field_widget[name='first_mobility'] select",
+            content: "Not their first mobility, although EMS says it is",
+            run: 'select "no"',
         },
         {
             trigger: ".o_form_view .o_notebook .o_field_widget[name='language_level'] select",
@@ -374,8 +374,8 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_scoring", {
             run: 'select "project_coordination"',
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='merit_ids'] .o_data_row .o_field_widget[name='description'] input",
-            content: "Its justification",
+            trigger: ".o_form_view .o_field_widget[name='merit_ids'] .o_data_row .o_field_widget[name='name'] input",
+            content: "Its title",
             run: "edit Tour project",
         },
         {

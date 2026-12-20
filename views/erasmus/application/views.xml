@@ -175,8 +175,9 @@
                             </group>
                         </group>
                         <notebook>
-                            <!-- Issue #784 (3.11): what the applicant sent, answers and documents together. -->
-                            <page string="Application" name="documents">
+                            <!-- Issue #1003: what the applicant declared here; the documents with what else admits or
+                                 excludes the application, in the next tab. -->
+                            <page string="Application" name="answers">
                                 <group name="answers">
                                     <field name="proposal_a" readonly="not can_manage" invisible="audience != 'staff'"/>
                                     <field name="proposal_b" readonly="not can_manage" invisible="audience != 'staff'"/>
@@ -188,7 +189,8 @@
                                     <field name="image_consent" readonly="not can_manage"/>
                                     <field name="applicant_notes" readonly="not can_manage"/>
                                 </group>
-                                <separator string="Documents"/>
+                            </page>
+                            <page string="Documents and admission" name="documents">
                                 <field name="document_ids" readonly="not can_manage">
                                     <!-- The 2026-11-04 usage test: what each document is at now (missing, to review,
                                          complete, not applicable...), the not applicable ones greyed out. -->
@@ -228,27 +230,33 @@
                                                 invisible="review_state == 'valid' or not attachment_ids" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                     </list>
                                 </field>
-                            </page>
-                            <page string="Admission" name="admission">
                                 <group>
                                     <!-- Students' call art. 6, from EMS's own conduct warnings. -->
                                     <group string="Conduct this course" invisible="audience != 'student'">
                                         <field name="course_strike_count"/>
                                         <field name="conduct_review"/>
                                     </group>
-                                </group>
-                                <group>
-                                    <field name="exclusion_reason" readonly="not can_manage"/>
+                                    <group string="Admission">
+                                        <field name="exclusion_reason" readonly="not can_manage"/>
+                                    </group>
                                 </group>
                             </page>
-                            <page string="Interview" name="interview" invisible="audience != 'student' or state in ('draft', 'submitted', 'subsanation', 'not_submitted')">
-                                <group>
+                            <page string="Interview" name="interview" invisible="audience != 'student' or state in ('draft', 'submitted', 'subsanation', 'not_submitted') or (state == 'excluded' and not has_interview)">
+                                <field name="has_interview" invisible="1"/>
+                                <!-- Issue #1003: it said nothing while there was no interview. -->
+                                <div class="alert alert-info" role="status" invisible="has_interview or not can_manage">
+                                    No interview yet. Schedule them all from the call (Actions, Schedule interviews), or this one here.
+                                </div>
+                                <div class="alert alert-info" role="status" invisible="has_interview or can_manage">
+                                    No interview yet: the Erasmus team schedules it.
+                                </div>
+                                <group invisible="not has_interview and not can_manage">
                                     <group>
                                         <field name="interview_date" options="{'show_seconds': False}" readonly="not can_manage"/>
                                         <field name="interview_place" readonly="not can_manage"/>
-                                        <field name="interview_call_date" options="{'show_time': False}"/>
+                                        <field name="interview_call_date" options="{'show_time': False}" invisible="not has_interview"/>
                                     </group>
-                                    <group>
+                                    <group invisible="not has_interview">
                                         <field name="interview_general" widget="ems_score_out_of" options="{'max': 20}"/>
                                         <field name="interview_english" widget="ems_score_out_of" options="{'max': 15}"/>
                                         <field name="interview_complete"/>
@@ -263,7 +271,7 @@
                                         <field name="english_score" invisible="state == 'draft'"/>
                                     </list>
                                 </field>
-                                <group>
+                                <group invisible="not has_interview">
                                     <field name="single_interview_reason" readonly="not can_manage"/>
                                 </group>
                             </page>
@@ -296,14 +304,19 @@
                                         <field name="plan_complete"/>
                                     </group>
                                     <group string="Checked by the Erasmus team">
-                                        <field name="declared_last_staff_mobility"/>
-                                        <field name="last_staff_mobility" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"/>
+                                        <field name="mobility_bands" invisible="1"/>
+                                        <field name="first_mobility_ems" string="First mobility: EMS says" invisible="mobility_bands"/>
+                                        <field name="first_mobility" string="Correct" placeholder="Correct, as EMS says"
+                                               readonly="not can_manage" invisible="mobility_bands"/>
+                                        <!-- Only the calls published with the bands in their rules. -->
+                                        <field name="declared_last_staff_mobility" invisible="not mobility_bands"/>
+                                        <field name="last_staff_mobility" string="Correct" placeholder="Correct, as declared"
+                                               readonly="not can_manage" invisible="not mobility_bands"/>
                                         <field name="declared_seniority"/>
                                         <field name="seniority" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"/>
                                         <field name="declared_language_level"/>
                                         <field name="language_level" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"
                                                help="Only when the certificate does not match what the applicant declared: this level counts instead."/>
-                                        <field name="merits_checked" readonly="not can_manage"/>
                                     </group>
                                 </group>
                                 <separator string="Commission's ratings" groups="ems.group_erasmus,ems.group_academic_admin"/>
@@ -315,13 +328,24 @@
                                         <field name="state" widget="badge" decoration-success="state == 'submitted'"/>
                                     </list>
                                 </field>
+                                <!-- Issue #1003: what they declared, what the team records, and that it is all there. -->
+                                <separator string="3. Centre projects"/>
+                                <group>
+                                    <field name="centre_projects" string="Declared" readonly="1"/>
+                                </group>
                                 <field name="merit_ids" readonly="not can_manage">
                                     <list editable="bottom">
                                         <field name="kind"/>
-                                        <field name="description"/>
+                                        <field name="name" placeholder="Project or commission, and course"/>
+                                        <field name="document_filename" column_invisible="1"/>
+                                        <field name="document" filename="document_filename"/>
+                                        <field name="description" optional="show"/>
                                         <field name="points"/>
                                     </list>
                                 </field>
+                                <group>
+                                    <field name="merits_checked" readonly="not can_manage"/>
+                                </group>
                             </page>
                             <page string="Scoring" name="scoring" invisible="audience != 'student' or not scoring_frozen_date">
                                 <group>
@@ -466,7 +490,7 @@
                     <field name="partner_id" width="220px"/>
                     <!-- Issue #810: short headers, so none is cut; the criterion's whole name on hover. -->
                     <field name="score_plan" string="1. Plan" help="1. Mobility plan"/>
-                    <field name="score_last_mobility" string="2. Last mob." help="2. Last mobility"/>
+                    <field name="score_last_mobility" string="2. First mob." help="2. First mobility"/>
                     <field name="score_projects" string="3. Projects" help="3. Centre projects"/>
                     <field name="score_staff_language" string="4. Languages" help="4. Languages"/>
                     <field name="score_seniority" string="5. Seniority" help="5. Seniority"/>

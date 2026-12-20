@@ -18,8 +18,8 @@ In **Erasmus+ > Calls > Calls**, create the call, set **Applicants** to *Staff*,
 
 - The **documents** of art. 8 are added on their own: only the optional language certificates (no CV; the identity document is asked of whoever goes, among the mobility's documents). The **mobility plan** is not a document: the applicants write it in the form (annex 1), and it is the only part of the application the panel sees. You can change them before publishing.
 - There is no **Minimum score**: the staff call has none, so EMS sets it to 0 and hides it.
-- The **Commission's rating deadline** is filled in from the closing date, as in the students' call (14 days later, at 14:00, on a school day): the panel's tasks are due that day, and after it the members can no longer change their ratings. It follows the closing date when you change it, unless you changed it by hand. The other deadlines are filled in the same way.
-- To open the call you only need the settings and the calendar: **Teachers of** and **Validate the activity (with a place)** come filled in. The **Documents** tab does not appear (the only document asked for is the form, and the language certificates are already there), the **Panel** tab appears once the call is closed and the **Mobility** block once the definitive resolution is published.
+- The **Commission's rating deadline** is filled in from the closing date, as in the students' call (14 days later, at 14:00, on a school day): the panel's tasks are due that day, and after it the members can no longer change their ratings. The other deadlines are filled in the same way, and moving a date moves the ones after it (see [Calls and applications](calls-and-applications.md#1-create-the-call)).
+- To open the call you only need the settings and the calendar: **Teachers of** and **Validate the activity (with a place)** come filled in. The **Documents** tab does not appear (the only document asked for is the form, and the language certificates are already there), the **Panel** tab appears once the call is closed and the mobility tabs once the definitive resolution is published.
 - **Teachers of:** the levels whose teachers can apply. A new staff call has every vocational training level (basic, intermediate and higher cycles, specialisation courses and PFI). EMS shows the call only to the teachers who teach a group of those levels and to the people in **Validate the activity (with a place)**: not to the administration staff nor to the teachers of ESO or Batxillerat only.
 - **Validates the activities:** the Direction that validates each selected person's activity and its later changes. It comes filled in with the Director and the Head of Studies of FP (the one above most of the FP teachers), and only they get the to-do, even for a teacher who hangs below another Head of Studies in the organisation chart.
 - The **places** are not needed to open it: the published call gives the indicative ones, and they may change with the projects. You add them later (step 5); when you publish without them, EMS warns you, so that they are not forgotten.
@@ -30,7 +30,7 @@ Once published, every member of the staff with an employee file sees the call in
 
 Besides their two proposals (A, the main one, and B, in case A can't be done), each with the activity, the entity or course, where, when and what they want to learn, written in their own words, each applicant declares:
 
-- Whether they **have not done any Erasmus+ mobility at the Institut Puig Castellar** (as staff). Otherwise, you set when their last one was (**Correct**, criterion 2) from the centre's records. Accompanying students and other programmes don't count.
+- Whether they **have not done any Erasmus+ mobility at the Institut Puig Castellar** (as staff). EMS uses it for criterion 2 (see [section 4](#4-review-the-other-criteria)). Accompanying students and other programmes don't count.
 - The **month and year since when they work at the centre** without interruption.
 - Their highest **language certificate** (B2 or higher), and they attach it.
 - The **centre projects**, improvement teams or commissions of this school year or the last one they coordinate or take part in (one per line, saying which ones they coordinate), and optionally their **support needs** (confidential: only the Erasmus team sees them).
@@ -60,22 +60,26 @@ On the application's **Scoring** tab EMS shows what the applicant declared and t
 | Criterion | Comes from | Correct it in | Points |
 |---|---|---|---|
 | 1. Mobility plan | The panel's mean | - | Up to 2.5 (0.5 for a job shadowing or teaching in proposal A) |
-| 2. Last staff mobility | **Declared last staff mobility** (the course of the month they gave) | **Correct** | Never or more than two courses ago 1; two courses ago 0.5; last course or this one 0 |
+| 2. First mobility | **First mobility: EMS says**. When the call closes, *Yes* if the person declares they have done none and EMS has none of theirs as staff; otherwise *No* | **Correct** | Yes 1; No 0 |
 | 3. Centre projects | **Merits** you record: each collaboration 0.5, each coordination 1 | - | Up to 2 |
 | 4. Languages | **Declared language certificate** | **Correct** | B2 1.5; C1 2; C2 2.5 |
 | 5. Seniority | **Declared seniority** (at the closing date) | **Correct** | Less than 1 year 0; 1 to 2 years 1; 2 to 5 years 1.5; 5 years or more 2 |
 
-Each **Correct** field reads *Correct, as declared* while it is empty: leave it like that when what the person declared is right, and choose a value only when it is wrong. Every criterion shows its points over its maximum (*1.5 / 2*). The table **Commission's ratings** shows what each member gave the plan.
+Each **Correct** field reads *Correct, as declared* while it is empty: leave it like that when what the person declared is right, and choose a value only when it is wrong. In criterion 2 it reads *Correct, as EMS says*: what you choose always prevails. Use it above all for mobilities from before the centre had EMS, which it does not know about. Every criterion shows its points over its maximum (*1.5 / 2*). The table **Commission's ratings** shows what each member gave the plan.
 
-Record each merit with its justification, from what the applicant wrote in centre projects. Tick **Merits reviewed** once every merit is recorded, also when there is none: until then the score is incomplete.
+> **Calls published before the criterion was yes or no:** criterion 2 still scores when their last mobility was (never or more than two courses ago 1; two courses ago 0.5; last course or this one 0), as their rules say.
+
+In **3. Centre projects**, below what the person declared, record each merit: its kind, its **Title** (which project, improvement team or commission, and in which course) and, if you have it, the **Document** that proves it. Tick **Merits reviewed** once every merit is recorded, also when there is none: until then the score is incomplete. It can't be ticked while a merit has no title.
+
+![Criterion 2, with what EMS says and the team's correction, and the merits with their title and document](../../assets/erasmus/personal-criteris-merits.png)
 
 ## 5. Places, ranking and resolutions
 
-A staff call has no modalities: the staff compete in a single list and only ever see the call's total places. In the **Selection** tab, **Places per project** is your own planning: one line per active project that pays places, with its places (for example 6 on *2025-VET*, 2 on *2026-VET* and 2 on *2026-HED*). The call's places are their sum; the **Assigned** column counts the mobilities already put on each project. Fill it in before preparing the provisional resolution. Only the Erasmus team sees this table.
+A staff call has no modalities: the staff compete in a single list and only ever see the call's total places. The **Places per project** tab (in **Resolutions**, after the definitive resolution) is your own planning: one line per active project that pays places, with its places (for example 6 on *2025-VET*, 2 on *2026-VET* and 2 on *2026-HED*). The call's places are their sum; the **Assigned** column counts the mobilities already put on each project. Fill it in before preparing the provisional resolution. Only the Erasmus team sees this table.
 
 ![The places per project of a staff call, with the mobilities assigned to each one](../../assets/erasmus/convocatoria-personal-places-projecte.png)
 
-The staff are ranked **in one list** for the whole call (**Ranking** button of the call). The criteria columns carry a short name (*1. Plan*, *2. Last mob.*, *3. Projects*, *4. Languages*, *5. Seniority*); hover over one to see its full name. The staff resolution lists have no modality column. Ties are broken by the mobility plan score, then by who has been at the centre longer (the month and year of joining declared in the form, not the points of criterion 5: someone who joined in 2000 goes before someone who joined six years ago, although both get 2 points) and, last, by the draw the Erasmus coordinator runs from the call (**Draw the ties**).
+The staff are ranked **in one list** for the whole call (**Ranking** button of the call). The criteria columns carry a short name (*1. Plan*, *2. First mob.*, *3. Projects*, *4. Languages*, *5. Seniority*); hover over one to see its full name. The staff resolution lists have no modality column. Ties are broken by the mobility plan score, then by who has been at the centre longer (the month and year of joining declared in the form, not the points of criterion 5: someone who joined in 2000 goes before someone who joined six years ago, although both get 2 points) and, last, by the draw the Erasmus coordinator runs from the call (**Draw the ties**).
 
 The resolutions are published as in the students' call: the lists show only four digits of the identity document, never names. For the staff it is taken from their **employee file** (DNI or NIE, otherwise the passport); if someone has none, ask the Secretariat to add it. EMS warns you already when you admit their application, and the lists cannot be prepared until it is there. If the score of someone is not complete when you prepare a resolution, EMS says what is missing for each person (for example *Merits reviewed* or *Seniority*).
 

@@ -46,15 +46,17 @@ class TestErasmusCallFewerFields(TransactionCase):
         self.assertFalse(call.subsanation_deadline)
         self.assertNotIn('subsanation_deadline', call._ems_deadlines(call.date_close))
 
-    def test_closing_or_moving_the_closing_date_leaves_the_corrections_deadline_alone(self):
-        """Issue #979: a corrections deadline already set (an older call, or asked for) stays."""
+    def test_closing_leaves_the_corrections_deadline_alone(self):
+        """Issue #979: closing never fills it in nor moves it; moving the closing date moves one already
+        set with the rest (issue #1003)."""
         modality = lambda: [(0, 0, {'name': 'GM', 'level_ids': [(6, 0, self.env.ref('ems.level_cfgm').ids)]})]
         call = self._call(self._utc(datetime(2026, 11, 20).date(), 23.0), modality_ids=modality())
         set_by_hand = self._utc(datetime(2026, 11, 30).date(), 14.0)
         call.subsanation_deadline = set_by_hand
         call.date_close = self._utc(datetime(2026, 11, 23).date(), 23.0)
-        self.assertEqual(call.subsanation_deadline, set_by_hand)
+        self.assertEqual(call.subsanation_deadline, self._utc(datetime(2026, 12, 3).date(), 14.0))
         call.date_close = self._utc(datetime(2026, 11, 20).date(), 23.0)
+        self.assertEqual(call.subsanation_deadline, set_by_hand)
         call.with_user(self.technician).action_publish()
         call.with_user(self.technician).action_close()
         self.assertEqual(call.subsanation_deadline, set_by_hand)
@@ -84,14 +86,14 @@ class TestErasmusCallFewerFields(TransactionCase):
         self.assertEqual(call._ems_deadlines(call.date_close)['interview_deadline'],
                          self._utc(datetime(2026, 12, 9).date(), 14.0))
 
-    def test_the_deadlines_follow_the_closing_date_unless_changed_by_hand(self):
+    def test_the_deadlines_follow_the_closing_date(self):
         call = self._call(self._utc(datetime(2026, 11, 20).date(), 23.0))
-        moved = call.claims_deadline + timedelta(days=1)
-        call.claims_deadline = moved
+        call.claims_deadline += timedelta(days=1)
         call.date_close = self._utc(datetime(2026, 11, 27).date(), 23.0)
         self.assertEqual(call.interview_deadline, self._utc(datetime(2026, 12, 11).date(), 14.0))
         self.assertEqual(call.acceptance_deadline, self._utc(datetime(2026, 12, 22).date(), 14.0))
-        self.assertEqual(call.claims_deadline, moved, "Changed by hand: it stays.")
+        self.assertEqual(call.claims_deadline, self._utc(datetime(2026, 12, 17).date(), 14.0),
+                         "Changed by hand: it moves as much as the closing date (issue #1003).")
 
     def test_a_deadline_given_on_create_is_kept(self):
         given = self._utc(datetime(2026, 12, 18).date(), 10.0)

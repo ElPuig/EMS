@@ -230,24 +230,41 @@
                              order of the process. Issue #767: the deadlines after closing are filled in from
                              the closing date, folded; the reminder is always 3 days before closing. -->
                         <group>
+                            <!-- Issue #1003: what people applied with is fixed once published (the server refuses it
+                                 too, _ems_check_config_open), so from then on it is only a folded summary. Who
+                                 validates the activities may still change. -->
                             <group string="Settings" name="settings">
-                                <field name="audience" readonly="application_count"/>
-                                <field name="staff_level_ids" widget="many2many_tags" invisible="audience != 'staff'"
-                                       required="audience == 'staff' and state != 'draft'"/>
-                                <field name="validator_ids" widget="many2many_tags" invisible="audience != 'staff'"
-                                       required="audience == 'staff' and state != 'draft'"/>
-                                <field name="course_id" string="Course of the call"/>
-                                <field name="min_score" invisible="audience == 'staff'"/>
-                                <field name="rules_document" filename="rules_filename"/>
+                                <field name="audience" readonly="application_count" invisible="state != 'draft'"/>
+                                <field name="staff_level_ids" widget="many2many_tags"
+                                       invisible="audience != 'staff' or state != 'draft'"/>
+                                <field name="validator_ids" widget="many2many_tags"
+                                       invisible="audience != 'staff' or state != 'draft'"/>
+                                <field name="course_id" string="Course of the call" invisible="state != 'draft'"/>
+                                <field name="min_score" invisible="audience == 'staff' or state != 'draft'"/>
+                                <field name="rules_document" filename="rules_filename" invisible="state != 'draft'"/>
                                 <field name="rules_filename" invisible="1"/>
-                                <button name="action_view_rules" type="object" string="View the call rules"
-                                        class="btn btn-link px-0" icon="fa-file-pdf-o" invisible="not rules_document"/>
+                                <button name="action_view_rules" type="object" string="View the call rules" colspan="2"
+                                        class="btn btn-link px-0" icon="fa-file-pdf-o" invisible="not rules_document or state != 'draft'"/>
+                                <details class="o_ems_erasmus_call_settings" colspan="2" invisible="state == 'draft'">
+                                    <summary class="text-primary"><field name="audience" readonly="1" class="d-inline"/> · <field name="course_id" readonly="1" class="d-inline" options="{'no_open': True}"/></summary>
+                                    <p class="text-muted">Fixed since the call was published. While nobody has submitted an application, it can go back to draft to correct them (Actions, Back to draft).</p>
+                                    <group>
+                                        <field name="staff_level_ids" widget="many2many_tags" readonly="1" invisible="audience != 'staff'"/>
+                                        <field name="validator_ids" widget="many2many_tags" invisible="audience != 'staff'"
+                                               required="audience == 'staff' and state != 'draft'"/>
+                                        <field name="min_score" readonly="1" invisible="audience == 'staff'"/>
+                                        <button name="action_view_rules" type="object" string="View the call rules" colspan="2"
+                                                class="btn btn-link px-0" icon="fa-file-pdf-o" invisible="not rules_document"/>
+                                    </group>
+                                </details>
                             </group>
                             <group string="Calendar" name="calendar">
+                                <field name="calendar_before" invisible="1"/>
                                 <field name="date_open" options="{'show_time': False, 'show_seconds': False}"/>
                                 <field name="date_close" options="{'show_time': False, 'show_seconds': False}"/>
                                 <details class="o_ems_erasmus_call_deadlines" colspan="2">
                                     <summary class="text-primary">Deadlines after closing</summary>
+                                    <p class="text-muted">Moving a date moves the ones after it by as many days.</p>
                                     <group>
                                         <!-- Issue #979: set when the corrections are asked for; the others, from the closing date. -->
                                         <field name="subsanation_deadline" options="{'show_time': False, 'show_seconds': False}"
@@ -273,215 +290,216 @@
                                 </div>
                             </group>
                         </group>
-                        <!-- The issue-#682 review: ten tabs in two blocks, the selection and the mobility. -->
+                        <!-- Issue #1003: one level of tabs, only those of the phase. The selection ones until the
+                             definitive resolution (issue #767: the mobility ones after it: a new call already
+                             starts with their defaults); the resolutions, and the places with them, stay. -->
                         <notebook>
-                            <page string="Selection" name="selection_block">
-                                <notebook>
-                                    <page string="Modalities" name="modalities" invisible="audience == 'staff'">
-                                        <field name="modality_ids">
-                                            <list editable="bottom">
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="name"/>
-                                                <field name="level_ids" widget="many2many_tags"/>
-                                                <field name="places"/>
-                                            </list>
-                                        </field>
-                                    </page>
-                                    <!-- Issue #772: staff compete in one list; the places are split among the
-                                         projects that pay them, the Erasmus team's own planning. -->
-                                    <page string="Places per project" name="project_places" invisible="audience != 'staff'"
-                                          groups="ems.group_erasmus,ems.group_academic_admin">
-                                        <field name="project_place_ids">
-                                            <list editable="bottom">
-                                                <field name="project_id" options="{'no_create': True}"/>
-                                                <field name="places" sum="Places"/>
-                                                <field name="assigned_count" sum="Assigned" width="110px"/>
-                                            </list>
-                                        </field>
-                                    </page>
-                                    <!-- Issue #767: a staff call asks for the form only (and language certificates, already there). -->
-                                    <page string="Documents" name="documents" invisible="audience == 'staff'">
-                                        <field name="document_ids">
-                                            <list editable="bottom">
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="name"/>
-                                                <field name="requirement"/>
-                                                <field name="upload_kind"/>
-                                                <field name="single_file" optional="show"/>
-                                                <field name="confidential"/>
-                                                <field name="panel_visible" column_invisible="parent.audience != 'staff'"/>
-                                                <field name="description"/>
-                                                <field name="help_url" widget="url" optional="show"/>
-                                                <field name="template_filename" column_invisible="1"/>
-                                                <field name="template_file" filename="template_filename" optional="show"/>
-                                                <field name="file_category" optional="hide"/>
-                                            </list>
-                                        </field>
-                                    </page>
-                                    <page string="Information for applicants" name="description">
-                                        <!-- Issue #774: the code view, to paste a prepared card's HTML. -->
-                                        <field name="description" widget="ems_html_codeview"
-                                               placeholder="Shown on the portal before applying: who can apply, destinations, dates and what to prepare..."/>
-                                    </page>
-                                    <!-- Issue #686: who rates the staff's mobility plans. -->
-                                    <!-- Issue #767: only used once closed ("Send plans to the panel"). -->
-                                    <page string="Panel" name="panel" invisible="audience != 'staff' or state != 'closed'">
-                                        <field name="panel_ids">
-                                            <list editable="bottom">
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="user_id" options="{'no_create': True}"/>
-                                                <field name="post"/>
-                                            </list>
-                                        </field>
-                                    </page>
-                                    <page string="Resolutions" name="resolutions" invisible="state != 'closed'">
-                                        <field name="resolution_ids" context="{'default_call_id': id}">
-                                            <!-- A published resolution is never deleted: no bin here (a draft one, from its own form). -->
-                                            <!-- Issue #1000: each list is created from its step of the path; a
-                                                 rectification, from the Resolutions list. -->
-                                            <list delete="false" create="false" default_order="publish_date, id">
-                                                <field name="kind"/>
-                                                <field name="publish_date" options="{'show_time': False}"/>
-                                                <field name="state" widget="badge" decoration-info="state == 'draft'"
-                                                       decoration-success="state == 'published'"/>
-                                            </list>
-                                        </field>
-                                        <group string="Draws" invisible="not draw_ids">
-                                            <field name="draw_ids" nolabel="1" colspan="2">
-                                                <list>
-                                                    <field name="date" options="{'show_time': False}"/>
-                                                    <field name="user_id"/>
-                                                    <field name="score_total" string="Total"/>
-                                                    <field name="tied_count"/>
-                                                    <field name="line_ids" widget="many2many_tags" string="Order drawn"/>
-                                                </list>
-                                            </field>
-                                        </group>
-                                        <group string="Places" invisible="not has_final_resolution or audience != 'staff'">
+                            <page string="Modalities" name="modalities" invisible="audience == 'staff' or has_final_resolution">
+                                <!-- Issue #1003: once published, only how many places there are. -->
+                                <field name="modality_ids" options="{'create': [('state', '=', 'draft')], 'delete': [('state', '=', 'draft')]}">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle" readonly="parent.state != 'draft'"/>
+                                        <field name="name" readonly="parent.state != 'draft'"/>
+                                        <field name="level_ids" widget="many2many_tags" readonly="parent.state != 'draft'"/>
+                                        <field name="places"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <!-- Issue #772: staff compete in one list; the places are split among the
+                                 projects that pay them, the Erasmus team's own planning. -->
+                            <page string="Places per project" name="project_places" invisible="audience != 'staff' or has_final_resolution"
+                                  groups="ems.group_erasmus,ems.group_academic_admin">
+                                <field name="project_place_ids">
+                                    <list editable="bottom">
+                                        <field name="project_id" options="{'no_create': True}"/>
+                                        <field name="places" sum="Places"/>
+                                        <field name="assigned_count" sum="Assigned" width="110px"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <!-- Issue #767: a staff call asks for the form only (and language certificates, already there). -->
+                            <page string="Documents" name="documents" invisible="audience == 'staff' or has_final_resolution">
+                                <field name="document_ids" readonly="state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="requirement"/>
+                                        <field name="upload_kind"/>
+                                        <field name="single_file" optional="show"/>
+                                        <field name="confidential"/>
+                                        <field name="panel_visible" column_invisible="parent.audience != 'staff'"/>
+                                        <field name="description"/>
+                                        <field name="help_url" widget="url" optional="show"/>
+                                        <field name="template_filename" column_invisible="1"/>
+                                        <field name="template_file" filename="template_filename" optional="show"/>
+                                        <field name="file_category" optional="hide"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Information for applicants" name="description" invisible="has_final_resolution">
+                                <!-- Issue #774: the code view, to paste a prepared card's HTML. -->
+                                <field name="description" widget="ems_html_codeview" readonly="state != 'draft'"
+                                       placeholder="Shown on the portal before applying: who can apply, destinations, dates and what to prepare..."/>
+                            </page>
+                            <!-- Issue #686: who rates the staff's mobility plans. -->
+                            <!-- Issue #767: only used once closed ("Send plans to the panel"). -->
+                            <page string="Panel" name="panel" invisible="audience != 'staff' or state != 'closed' or has_final_resolution">
+                                <field name="panel_ids">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="user_id" options="{'no_create': True}"/>
+                                        <field name="post"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Resolutions" name="resolutions" invisible="state != 'closed'">
+                                <field name="resolution_ids" context="{'default_call_id': id}">
+                                    <!-- A published resolution is never deleted: no bin here (a draft one, from its own form). -->
+                                    <!-- Issue #1000: each list is created from its step of the path; a
+                                         rectification, from the Resolutions list. -->
+                                    <list delete="false" create="false" default_order="publish_date, id">
+                                        <field name="kind"/>
+                                        <field name="publish_date" options="{'show_time': False}"/>
+                                        <field name="state" widget="badge" decoration-info="state == 'draft'"
+                                               decoration-success="state == 'published'"/>
+                                    </list>
+                                </field>
+                                <group string="Draws" invisible="not draw_ids">
+                                    <field name="draw_ids" nolabel="1" colspan="2">
+                                        <list>
+                                            <field name="date" options="{'show_time': False}"/>
+                                            <field name="user_id"/>
+                                            <field name="score_total" string="Total"/>
+                                            <field name="tied_count"/>
+                                            <field name="line_ids" widget="many2many_tags" string="Order drawn"/>
+                                        </list>
+                                    </field>
+                                </group>
+                                <group string="Places" invisible="not has_final_resolution or audience != 'staff'">
+                                    <field name="free_places"/>
+                                    <field name="next_reserve_id"/>
+                                    <field name="project_place_ids" nolabel="1" colspan="2" groups="ems.group_erasmus,ems.group_academic_admin">
+                                        <list editable="bottom">
+                                            <field name="project_id" options="{'no_create': True}"/>
+                                            <field name="places" sum="Places"/>
+                                            <field name="assigned_count" sum="Assigned" width="110px"/>
+                                        </list>
+                                    </field>
+                                </group>
+                                <group string="Places" invisible="not has_final_resolution or audience != 'student'">
+                                    <field name="modality_ids" nolabel="1" colspan="2"
+                                           options="{'create': [('state', '=', 'draft')], 'delete': [('state', '=', 'draft')]}">
+                                        <list editable="bottom">
+                                            <field name="name" readonly="1"/>
+                                            <field name="places"/>
                                             <field name="free_places"/>
                                             <field name="next_reserve_id"/>
-                                        </group>
-                                        <group string="Places" invisible="not has_final_resolution or audience != 'student'">
-                                            <field name="modality_ids" nolabel="1" colspan="2" readonly="1">
-                                                <list>
-                                                    <field name="name"/>
-                                                    <field name="places"/>
-                                                    <field name="free_places"/>
-                                                    <field name="next_reserve_id"/>
-                                                </list>
-                                            </field>
-                                        </group>
-                                    </page>
-                                </notebook>
+                                        </list>
+                                    </field>
+                                </group>
                             </page>
-                            <!-- Issue #767: only for the selected participants: hidden until the definitive
-                                 resolution, a new call already starts with its defaults. -->
-                            <page string="Mobility" name="mobility_block" invisible="not has_final_resolution">
-                                <notebook>
-                                    <!-- Issue #687: mobility preparation. -->
-                                    <page string="Destinations" name="destinations" invisible="audience != 'student'">
-                                        <!-- C23: Odoo's own o_label_nowrap, or the second line of a label went under the table. -->
-                                        <group class="o_label_nowrap">
-                                            <field name="choice_turn_hours"/>
-                                            <field name="choice_open"/>
-                                        </group>
-                                        <field name="destination_ids" context="{'default_call_id': id}">
-                                            <list editable="bottom">
-                                                <field name="call_id" column_invisible="1"/>
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="modality_id" options="{'no_create': True}"/>
-                                                <field name="name"/>
-                                                <field name="country_id"/>
-                                                <field name="city"/>
-                                                <field name="places"/>
-                                                <field name="free_places" string="Free"/>
-                                                <field name="level_ids" widget="many2many_tags"/>
-                                                <field name="date_start"/>
-                                                <field name="date_end"/>
-                                                <field name="host_partner_ids" widget="many2many_tags" optional="hide"/>
-                                                <field name="notes" optional="hide"/>
-                                            </list>
-                                        </field>
-                                    </page>
-                                    <page string="Mobility documents" name="preparation_documents">
-                                        <field name="preparation_document_ids"
-                                               context="{'default_stage': 'preparation', 'default_due_basis': 'destination', 'default_due_days': 30}">
-                                            <!-- The note of the review of 46.0: the five columns that tell the documents apart; the rest when opening the line. -->
-                                            <list>
-                                                <field name="call_id" column_invisible="1"/>
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="stage"/>
-                                                <field name="name"/>
-                                                <field name="requirement"/>
-                                                <field name="modality_ids" widget="many2many_tags" optional="hide"/>
-                                                <field name="project" optional="hide"/>
-                                                <field name="due_basis"/>
-                                                <field name="due_days" optional="hide"/>
-                                                <field name="handled_by"/>
-                                            </list>
-                                            <form>
-                                                <sheet>
-                                                    <group>
-                                                        <group>
-                                                            <field name="stage"/>
-                                                            <field name="name"/>
-                                                            <field name="requirement"/>
-                                                            <field name="modality_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                                                            <field name="project"/>
-                                                            <field name="handled_by"/>
-                                                            <field name="due_basis"/>
-                                                            <field name="due_days"/>
-                                                            <field name="open_days"/>
-                                                            <field name="file_category"/>
-                                                        </group>
-                                                        <group string="Signatures">
-                                                            <field name="sign_participant" string="Participant"/>
-                                                            <!-- A teacher has neither a legal guardian nor a centre's tutor. -->
-                                                            <field name="sign_guardian" string="Legal guardian" invisible="parent.audience == 'staff'"/>
-                                                            <field name="sign_director" string="Director"/>
-                                                            <field name="sign_coordinator" string="Erasmus coordinator"/>
-                                                            <field name="sign_tutor" string="Centre's tutor" invisible="parent.audience == 'staff'"/>
-                                                            <field name="sign_host" string="Host entity"/>
-                                                            <field name="sign_template_id"
-                                                                   invisible="not (sign_participant or sign_guardian or sign_director or sign_coordinator or sign_tutor or sign_host)"/>
-                                                        </group>
-                                                    </group>
-                                                    <group>
-                                                        <field name="description"/>
-                                                    </group>
-                                                </sheet>
-                                            </form>
-                                        </field>
-                                    </page>
-                                    <page string="Commitment letter" name="commitment_letter" invisible="audience != 'student'">
-                                        <field name="commitment_text"/>
-                                    </page>
-                                    <page string="Checklist" name="checklist">
-                                        <field name="task_ids">
-                                            <list editable="bottom">
-                                                <field name="call_id" column_invisible="1"/>
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="stage"/>
-                                                <field name="name"/>
-                                                <field name="requirement"/>
-                                                <field name="modality_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                                                <field name="project"/>
+                            <!-- Issue #687: mobility preparation. -->
+                            <page string="Destinations" name="destinations" invisible="audience != 'student' or not has_final_resolution">
+                                <!-- C23: Odoo's own o_label_nowrap, or the second line of a label went under the table. -->
+                                <group class="o_label_nowrap">
+                                    <field name="choice_turn_hours"/>
+                                    <field name="choice_open"/>
+                                </group>
+                                <field name="destination_ids" context="{'default_call_id': id}">
+                                    <list editable="bottom">
+                                        <field name="call_id" column_invisible="1"/>
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="modality_id" options="{'no_create': True}"/>
+                                        <field name="name"/>
+                                        <field name="country_id"/>
+                                        <field name="city"/>
+                                        <field name="places"/>
+                                        <field name="free_places" string="Free"/>
+                                        <field name="level_ids" widget="many2many_tags"/>
+                                        <field name="date_start"/>
+                                        <field name="date_end"/>
+                                        <field name="host_partner_ids" widget="many2many_tags" optional="hide"/>
+                                        <field name="notes" optional="hide"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Mobility documents" name="preparation_documents" invisible="not has_final_resolution">
+                                <field name="preparation_document_ids"
+                                       context="{'default_stage': 'preparation', 'default_due_basis': 'destination', 'default_due_days': 30}">
+                                    <!-- The note of the review of 46.0: the five columns that tell the documents apart; the rest when opening the line. -->
+                                    <list>
+                                        <field name="call_id" column_invisible="1"/>
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="stage"/>
+                                        <field name="name"/>
+                                        <field name="requirement"/>
+                                        <field name="modality_ids" widget="many2many_tags" optional="hide"/>
+                                        <field name="project" optional="hide"/>
+                                        <field name="due_basis"/>
+                                        <field name="due_days" optional="hide"/>
+                                        <field name="handled_by"/>
+                                    </list>
+                                    <form>
+                                        <sheet>
+                                            <group>
+                                                <group>
+                                                    <field name="stage"/>
+                                                    <field name="name"/>
+                                                    <field name="requirement"/>
+                                                    <field name="modality_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                                    <field name="project"/>
+                                                    <field name="handled_by"/>
+                                                    <field name="due_basis"/>
+                                                    <field name="due_days"/>
+                                                    <field name="open_days"/>
+                                                    <field name="file_category"/>
+                                                </group>
+                                                <group string="Signatures">
+                                                    <field name="sign_participant" string="Participant"/>
+                                                    <!-- A teacher has neither a legal guardian nor a centre's tutor. -->
+                                                    <field name="sign_guardian" string="Legal guardian" invisible="parent.audience == 'staff'"/>
+                                                    <field name="sign_director" string="Director"/>
+                                                    <field name="sign_coordinator" string="Erasmus coordinator"/>
+                                                    <field name="sign_tutor" string="Centre's tutor" invisible="parent.audience == 'staff'"/>
+                                                    <field name="sign_host" string="Host entity"/>
+                                                    <field name="sign_template_id"
+                                                           invisible="not (sign_participant or sign_guardian or sign_director or sign_coordinator or sign_tutor or sign_host)"/>
+                                                </group>
+                                            </group>
+                                            <group>
                                                 <field name="description"/>
-                                            </list>
-                                        </field>
-                                    </page>
-                                    <!-- Issue #697: what the participants answer every week of the stay. -->
-                                    <page string="Weekly self-assessment" name="self_assessment">
-                                        <field name="self_assessment_question_ids">
-                                            <list editable="bottom">
-                                                <field name="call_id" column_invisible="1"/>
-                                                <field name="sequence" widget="handle"/>
-                                                <field name="name"/>
-                                                <field name="kind"/>
-                                            </list>
-                                        </field>
-                                    </page>
-                                </notebook>
+                                            </group>
+                                        </sheet>
+                                    </form>
+                                </field>
+                            </page>
+                            <page string="Commitment letter" name="commitment_letter" invisible="audience != 'student' or not has_final_resolution">
+                                <field name="commitment_text"/>
+                            </page>
+                            <page string="Checklist" name="checklist" invisible="not has_final_resolution">
+                                <field name="task_ids">
+                                    <list editable="bottom">
+                                        <field name="call_id" column_invisible="1"/>
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="stage"/>
+                                        <field name="name"/>
+                                        <field name="requirement"/>
+                                        <field name="modality_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                        <field name="project"/>
+                                        <field name="description"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <!-- Issue #697: what the participants answer every week of the stay. -->
+                            <page string="Weekly self-assessment" name="self_assessment" invisible="not has_final_resolution">
+                                <field name="self_assessment_question_ids">
+                                    <list editable="bottom">
+                                        <field name="call_id" column_invisible="1"/>
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="kind"/>
+                                    </list>
+                                </field>
                             </page>
                         </notebook>
                     </sheet>

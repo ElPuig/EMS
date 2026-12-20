@@ -4,6 +4,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.http import request
 from odoo.tools import email_normalize
 
 from .google_workspace_integration import EX_STUDENT_TYPES
@@ -27,21 +28,37 @@ class ems_contact_portal(models.Model):
             partner.portal_email_shared_with_family = partner._ems_email_shared_with_family()
 
     def get_portal_students(self):
-        """Returns the student partners this family contact may see on the portal.
+        """The students this partner's portal pages show, the one point every page and every
+        helper reads them from (issue #1036): a family browsing its own portal sees only the child
+        chosen in the header's selector (get_portal_student), so no page mixes two siblings' data,
+        including the ones written after this rule. Anywhere else (the backend, a scheduled job,
+        another partner's request) it is every child, _ems_portal_all_students().
 
-        - If this partner is a family contact, returns its related students
-          via the partner_multi_relation system, except the adult ones that
-          have not authorized sharing with the family (auth_share). A family
-          loses its child from the portal the day he turns 18, and gets him
-          back, only to consult (_ems_portal_can_act_for), once he authorizes it.
-          This is the single point every portal page reads the students from.
-        - Otherwise, returns self as a single-element recordset.
+        - A student (or anybody who is not a family) gets self as a single-element recordset.
+
+        Usage in controllers and in the helpers they call:
+            students = request.env.user.partner_id.get_portal_students()
+        """
+        self.ensure_one()
+        students = self._ems_portal_all_students()
+        if len(students) > 1 and self == self._ems_portal_viewer():
+            return self._ems_portal_selected_student(students)
+        return students
+
+    def _ems_portal_all_students(self):
+        """Every student this family contact may see on the portal, whichever is selected: its
+        related students (partner_multi_relation) except the adult ones that have not authorized
+        sharing with the family (auth_share). A family loses its child from the portal the day he
+        turns 18, and gets him back, only to consult (_ems_portal_can_act_for), once he authorizes
+        it. Anybody who is not a family gets self.
+
+        Only for what is about the family as a whole, never to show data: the header's selector,
+        the selection itself, and the rights (whether this family may act for a child). A page
+        reads get_portal_students(). tests/test_portal_selected_student.py lists every caller
+        allowed to use it.
 
         Uses sudo() because portal users don't have direct access to
         res.partner.relation.all via record rules.
-
-        Usage in controllers:
-            students = request.env.user.partner_id.get_portal_students()
         """
         self.ensure_one()
         if self.contact_type == 'family':
@@ -52,6 +69,52 @@ class ems_contact_portal(models.Model):
             return relations.mapped('other_partner_id').filtered(
                 lambda student: not student.is_adult or student.auth_share).sorted('id')
         return self
+
+    @api.model
+    def _ems_portal_viewer(self):
+        """The partner browsing the portal in the current HTTP request, or an empty recordset (no
+        request, as in a scheduled job or a queue job, an internal user, the public user). Like
+        website.get_current_website(), it reads the request, so that the selection only ever
+        narrows what a family sees on its own portal, never what the backend works with."""
+        user = request.env.user if request and getattr(request, 'env', None) is not None else None
+        if not user or not user.share or user._is_public():
+            return self.browse()
+        return user.partner_id
+
+    def _ems_portal_selected_student(self, students):
+        """The student of `students` (this family's) chosen in the selector, or the first one
+        when none is chosen or the chosen one is no longer among them."""
+        if self.selected_student_id and self.selected_student_id in students:
+            return self.selected_student_id
+        return students[:1]
+
+    @api.model
+    def _ems_portal_viewer_selects(self, student_id):
+        """The family browsing the portal now chooses `student_id`: the header's selector, a link
+        carrying ?ems_student=<id> (_ems_portal_url) and the page of a record of one child (a
+        certificate). Ignored for anybody else. Returns whether it is now the selected one."""
+        viewer = self._ems_portal_viewer()
+        return bool(viewer) and viewer._ems_portal_select_student(student_id)
+
+    def _ems_portal_select_student(self, student_id):
+        """Choose the child this family sees on the portal. Ignored unless it is one of its
+        children. Returns whether it is now the selected one."""
+        self.ensure_one()
+        if self.contact_type != 'family':
+            return False
+        match = self._ems_portal_all_students().filtered(lambda student: student.id == student_id)
+        if not match:
+            return False
+        if self.selected_student_id != match:
+            self.sudo().selected_student_id = match
+        return True
+
+    def _ems_portal_url(self, path):
+        """Absolute URL of the portal page `path` for this student, for an email: it carries
+        ?ems_student=<id>, so a family with several children lands on this one (ir.http,
+        _frontend_pre_dispatch). Harmless for whoever is not this student's family."""
+        self.ensure_one()
+        return f"{self.get_base_url()}{path}?ems_student={self.id}"
 
     def _ems_revoke_student_portal(self):
         """Revoke portal access for this student/ex-student and its family.
@@ -206,7 +269,7 @@ class ems_contact_portal(models.Model):
                 return False
             return self.contact_type not in ('student', 'applicant') \
                 or self in self._ems_notification_recipients()
-        return student in self.get_portal_students() \
+        return student in self._ems_portal_all_students() \
             and self in student._ems_notification_recipients()
 
     def _ems_can_file_requests_for(self, student):
@@ -217,12 +280,12 @@ class ems_contact_portal(models.Model):
         - a minor never files them himself, only his family; a minor with no family contact on
           file cannot have any filed until someone fills that contact in;
         - an adult files them himself, and so does his family when he authorized sharing with
-          it (auth_share), which is exactly when get_portal_students() shows him to it."""
+          it (auth_share), which is exactly when _ems_portal_all_students() includes him."""
         self.ensure_one()
         if not student or student.contact_type not in ('student', 'applicant'):
             return False
         if student.is_adult:
-            return self == student or (self.contact_type == 'family' and student in self.get_portal_students())
+            return self == student or (self.contact_type == 'family' and student in self._ems_portal_all_students())
         return self != student and self in student._ems_family_contacts()
 
     def _ems_convalidation_portal_visible(self):
@@ -258,7 +321,7 @@ class ems_contact_portal(models.Model):
         """
         self.ensure_one()
         if self.contact_type == 'family':
-            students = self.get_portal_students()
+            students = self._ems_portal_all_students()
             if not students:
                 return self
             if student_id:
@@ -271,9 +334,7 @@ class ems_contact_portal(models.Model):
                     if match:
                         return match[0]
             # Fall back to the persisted selection, then first student
-            if self.selected_student_id and self.selected_student_id in students:
-                return self.selected_student_id
-            return students[0]
+            return self._ems_portal_selected_student(students)
         return self
 
     def _ems_portal_student_sudo(self):
@@ -429,7 +490,7 @@ class ems_contact_portal(models.Model):
             return None
         holder = user.partner_id
         if students is None:
-            students = self if self.contact_type in STUDENT_LIKE_TYPES else self.get_portal_students()
+            students = self if self.contact_type in STUDENT_LIKE_TYPES else self._ems_portal_all_students()
         related = bool(self.env['res.partner.relation.all'].sudo().search_count([
             ('this_partner_id', '=', holder.id), ('other_partner_id', 'in', students.ids)]))
         holder_type = dict(holder._fields['contact_type']._description_selection(self.env)).get(

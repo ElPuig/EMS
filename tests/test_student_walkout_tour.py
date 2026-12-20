@@ -76,7 +76,10 @@ class TestStudentWalkoutTour(HttpCase):
     def test_family_ratifies_on_the_portal(self):
         walkout = self._joining()
         walkout._ems_portal_join(self.classmate, True)
-        self.start_tour("/my/vagues", "ems_student_walkout_portal_ratify", login=self.family_user.login)
+        # Through the email's link (issue #1036): the family has two children and only the second one
+        # joins, so it must land on that one, not on the first one selected by default.
+        self.start_tour(f"/my/vagues?ems_student={self.classmate.id}", "ems_student_walkout_portal_ratify",
+                        login=self.family_user.login)
         line = walkout.line_ids.filtered(lambda line: line.student_id == self.classmate)
         self.assertEqual(line.ratification, 'ratified')
 

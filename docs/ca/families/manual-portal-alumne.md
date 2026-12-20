@@ -87,6 +87,9 @@ La interfície web està optimitzada i dissenyada per facilitar una navegació n
 * **Menú superior:** Teniu un accés permanent a totes les àrees de gestió del centre.
 * **Targetes centralitzades:** Disposeu de botons visuals per accedir a cadascun dels serveis clau (**Assistència**, **Qualificacions**, **Matrícula i autoritzacions**, **Convalidacions**, **Documentació**, **Comunicacions** i **Perfil**).
 * **Perfil de l'usuari:** A la part dreta tindreu sempre visible la informació bàsica del perfil actiu de l'alumne juntament amb la seva fotografia identificativa de l'expedient.
+* **Diversos fills al centre:** al menú superior hi ha el nom del fill que esteu consultant; feu-hi clic per triar-ne un altre. Totes les pàgines, i el mateix menú, mostren només la informació d'aquest fill. Els enllaços dels correus del centre sobre un dels vostres fills obren el portal directament en aquest fill.
+
+![Capçalera del portal amb el selector d'alumne obert](../../assets/families/documentacio-01-seleccio-alumne.png)
 
 ![Panell principal i targetes de serveis del portal de l'alumne](../../assets/families/manual-portal-alumne-02.png)
 

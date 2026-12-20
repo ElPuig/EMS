@@ -87,6 +87,9 @@ La interfaz web está optimizada y diseñada para facilitar una navegación limp
 * **Menú superior:** Tenéis un acceso permanente a todas las áreas de gestión del centro.
 * **Tarjetas centralizadas:** Disponéis de botones visuales para acceder a cada uno de los servicios clave (**Asistencia**, **Calificaciones**, **Matrícula y autorizaciones**, **Convalidaciones**, **Documentación**, **Comunicaciones** y **Perfil**).
 * **Perfil del usuario:** En la parte derecha tendréis siempre visible la información básica del perfil activo del alumno junto con su fotografía identificativa del expediente.
+* **Varios hijos en el centro:** en el menú superior aparece el nombre del hijo que estáis consultando; haced clic en él para elegir otro. Todas las páginas, y el propio menú, muestran solo la información de ese hijo. Los enlaces de los correos del centro sobre uno de vuestros hijos abren el portal directamente en ese hijo.
+
+![Cabecera del portal con el selector de alumno abierto](../../assets/families/documentacio-01-seleccio-alumne.png)
 
 ![Panel principal y tarjetas de servicios del portal del alumno](../../assets/families/manual-portal-alumne-02.png)
 

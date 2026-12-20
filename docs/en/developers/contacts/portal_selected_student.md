@@ -1,10 +1,9 @@
 # Portal: one child at a time (selected student)
 
 A family with several children chooses which one it is looking at in the portal header's selector.
-Every portal page shows only that child's data (issue #1036). A family's portal used to mix two
-siblings on the pages that read "the family's children" instead of "the selected child" (student
-walkouts and Erasmus+). The rule now lives in the one helper every page reads the children from, so
-a new page follows it without doing anything.
+Every portal page shows only that child's data (issue #1036). The rule lives in the one helper every
+page reads the children from (the family's children are never read directly for a page), so a new page
+follows it without doing anything.
 
 | Piece | Role |
 |---|---|

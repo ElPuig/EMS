@@ -10,7 +10,7 @@ from odoo.http import Request
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 from .common import create_role_employee, create_role_user, mock_outgoing_email
-from .test_erasmus import PDF, create_erasmus_fixtures, publish_resolution, upload
+from .test_erasmus import PDF, create_erasmus_fixtures, publish_resolution
 
 
 # The mobility plan (annex 1), written in the form and required to submit (issue #697).

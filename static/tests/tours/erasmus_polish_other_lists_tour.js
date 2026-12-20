@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #782 - the lists of mobilities, groups, projects, economy and configuration. Records seeded
 // by tests/test_erasmus_polish_other_lists_tour.py.
@@ -51,6 +52,7 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_mobilities", {
             run: "click",
         },
         openTab("documents"),
+        openRecord(),
         {
             trigger: ".o_field_widget[name='document_ids'] th[data-name='responsible']",
             content: "Who handles each document",
@@ -138,6 +140,7 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_projects", {
             content: "Open it",
             run: "click",
         },
+        openRecord(),
         openTab("mobilities"),
         {
             trigger: `.o_field_widget[name='mobility_ids'] .o_data_row:contains('${STUDENT}')`,
@@ -276,6 +279,7 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_group", {
             content: "Open the group mobility",
             run: "click",
         },
+        openRecord(),
         openTab("selection"),
         {
             trigger: ".o_field_widget[name='registration_ids'] th[data-name='ranking_average']",

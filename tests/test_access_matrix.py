@@ -50,6 +50,10 @@ ACCESS_MATRIX = {
     # Issue #795: tutors pick a reason; the administrator and the Heads of Studies maintain them.
     'ems.attendance_justification_reason': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.attendance_status': {'teacher': 'r'},
+    # Issue #463: the day's phone mark of a student. Teachers only read it; every write goes through
+    # set_state(), which checks the class and the student and writes with sudo().
+    'ems.student_phone_check': {
+        'teacher': 'r', 'department_chief': 'r', 'secretary': 'r', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.content': {'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.
@@ -163,7 +167,7 @@ ACCESS_MATRIX = {
     # test_erasmus_group_mobility.py.
     'ems.erasmus.group.mobility': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'r', 'erasmus': 'rwcu'},
     'ems.erasmus.group.registration': {'teacher': '', 'secretary': '', 'head_of_studies': 'r', 'erasmus': 'rwcu'},
-    'ems.erasmus.group.participant': {'teacher': '', 'secretary': '', 'head_of_studies': 'r', 'erasmus': 'rwcu'},
+    'ems.erasmus.group.participant': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'r', 'erasmus': 'rwcu'},
     'ems.erasmus.group.draw': {'teacher': '', 'secretary': '', 'head_of_studies': 'r', 'erasmus': 'r'},
     'ems.erasmus.group.draw.line': {'teacher': '', 'secretary': '', 'head_of_studies': 'r', 'erasmus': 'r'},
     'ems.erasmus.group.log': {'teacher': '', 'secretary': '', 'head_of_studies': 'r', 'erasmus': 'rwcu'},
@@ -185,6 +189,15 @@ ACCESS_MATRIX = {
                                  'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.erasmus.expense.correct.wizard': {'teacher': '', 'secretary': '', 'erasmus': 'rwcu',
                                            'academic_admin': 'rwcu'},
+    # Issue #1017: what was settled of an expense paid in excess is created by its wizard and never changed.
+    'ems.erasmus.expense.reconciliation': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
+                                           'erasmus': 'r', 'academic_admin': 'r'},
+    'ems.erasmus.expense.reconcile.wizard': {'teacher': '', 'secretary': '', 'director': '', 'erasmus': 'rwcu',
+                                             'academic_admin': 'rwcu'},
+    'ems.erasmus.project.balance.wizard': {'teacher': '', 'secretary': '', 'director': '', 'erasmus': 'rwcu',
+                                           'academic_admin': 'rwcu'},
+    'ems.erasmus.project.reason.wizard': {'teacher': '', 'secretary': '', 'director': '', 'erasmus': 'rwcu',
+                                          'academic_admin': 'rwcu'},
     # Issue #786: the team's dialogs to cancel a mobility and to set its agreed destination.
     'ems.erasmus.mobility.cancel.wizard': {'teacher': '', 'secretary': '', 'erasmus': 'rwcu',
                                            'academic_admin': 'rwcu'},

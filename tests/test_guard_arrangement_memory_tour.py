@@ -33,6 +33,7 @@ class TestGuardArrangementMemoryTour(HttpCase):
         })
         self.viewer_user = create_role_user(self, 'teacher', 'test_tour_memory_viewer', name='Tour Memory Viewer')
         create_role_employee(self, self.viewer_user, name='Tour Memory Viewer')
+        self.subject = subject
         self.absent = self._teacher('Tour Memory Absent', 8, 9, subject)
         self.mover = self._teacher('Tour Memory Mover', 9, 10, subject)
 
@@ -60,6 +61,11 @@ class TestGuardArrangementMemoryTour(HttpCase):
         self.assertEqual([group['name'] for group in memory['groups']], [self.group.name])
         self.assertEqual(len(memory['groups'][0]['arrows']), 2)
         self.assertEqual(memory['summary']['moves'], 1)
+        # Issue #1033: and a guard for a third lesson, and the permission told to the families.
+        third = self._teacher('Tour Memory Third', 10, 11, self.subject)
+        self._guard(10, 11, third)
+        self._teacher('Tour Memory Fourth', 11, 12, self.subject)
+        self._notice(self.group, [['early_leave', 11.0]])
 
         self.start_tour("/odoo", "ems_guard_arrangement_memory", login=self.viewer_user.login)
 
@@ -112,6 +118,65 @@ class TestGuardArrangementMemoryTour(HttpCase):
         lines = diagram._wrap(text, font, 276 * 2)
         self.assertEqual(len(lines), 2)
         self.assertEqual(' '.join(lines), text)
+
+    def _notice(self, group, changes, state='sent'):
+        return self.env['ems.notice'].with_context(mail_notrack=True).create({
+            'subject': 'Tour Memory Notice', 'message': 'x', 'group_ids': [(6, 0, group.ids)],
+            'absence_date': self.today, 'absence_group_id': group.id, 'absence_changes': changes,
+            'state': state,
+        })
+
+    def _guard(self, hour_from=8, hour_to=9, absent=None):
+        guard = self.env['hr.employee'].create({'name': 'Tour Memory Guard', 'employee_type': 'teacher'})
+        return self.env['ems.absence_cover'].create({
+            'date': self.today, 'hour_from': hour_from, 'hour_to': hour_to, 'absent_employee_id': (absent or self.absent).id,
+            'group_id': self.group.id, 'cover_type': 'guard', 'guard_employee_id': guard.id,
+        })
+
+    def test_a_group_with_only_a_guard_or_a_permission_is_in_the_memory(self):
+        """Issue #1033: no arrangement needed. The assigned guard is a card of the new timetable;
+        the lessons before a late entry or from an early leave on (the latest sent notice per side,
+        never a draft or a back-to-usual one) are not drawn, and the permission takes the place of
+        the first of them - absent in the original timetable, which is why they are empty."""
+        diagram = self.env['ems.arrangement_diagram']
+        self._teacher('Tour Memory Late', 10, 11, self.subject)
+        self._guard(9, 10, self.mover)
+        self._notice(self.group, [['late_entry', 9.0]], state='draft')
+
+        def day():
+            memory = diagram._day_memory(self.today)
+            group, = memory['groups']
+            return memory, group, [row['after']['state'] for row in group['rows']]
+
+        _memory, group, states = day()
+        self.assertEqual((states, group['arrows']), (['', 'guard', ''], []), "a draft told nobody")
+
+        self._notice(self.group, [['late_entry', 9.0]])
+        self._notice(self.group, [['early_leave', 10.0]])
+        memory, group, states = day()
+        self.assertEqual(states, ['skipped', 'guard', 'skipped'])
+        self.assertEqual([row['after']['title'] for row in group['rows']], ['↓ Starts at 09:00', '09:00-10:00 · Tour Memory Subject', '↑ Leaves at 10:00'])
+        self.assertEqual([row['before']['state'] for row in group['rows']], ['absent', 'absent', 'absent'])
+        self.assertEqual((memory['summary']['permissions'], memory['summary']['guards']), (2, 1))
+
+        self._notice(self.group, [['normal_entry', 0.0]])
+        _memory, _group, states = day()
+        self.assertEqual(states, ['', 'guard', 'skipped'], "the rectification to the usual timetable replaces the entry")
+
+    def test_a_group_with_only_a_permission_shows_its_day(self):
+        """Without a single cover the group's timetable is still there for the permission to sit on."""
+        self._notice(self.group, [['late_entry', 9.0]])
+        group, = self.env['ems.arrangement_diagram']._day_memory(self.today)['groups']
+        self.assertEqual(([row['after']['state'] for row in group['rows']], group['arrows']), (['skipped', ''], []))
+
+    def test_the_permissions_follow_the_boards_shift_and_the_pdf_prints_them(self):
+        self._notice(self.group, [['late_entry', 9.0]])
+        diagram = self.env['ems.arrangement_diagram']
+        self.assertTrue(diagram._day_memory(self.today, 'morning'))
+        self.assertFalse(diagram._day_memory(self.today, 'afternoon'))
+        images = diagram._day_images(self.today, 'morning')
+        self.assertEqual(len(images), 1)
+        self.assertTrue(images[0].startswith('data:image/png;base64,'))
 
     def test_a_day_without_arrangements_has_no_memory(self):
         self.assertFalse(self.env['ems.arrangement_diagram']._day_memory(self.today))

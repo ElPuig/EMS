@@ -84,7 +84,7 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 | **Applications close** | Applications can be submitted and changed. | Nobody can submit or change anything. EMS closes the applications on its own within the hour. |
 | **Corrections deadline** (set when you ask for the corrections: 3 school days by default) | A student you asked for corrections can upload the marked documents and submit the application again. Asking someone else uses this same deadline. | They can no longer correct anything. Asking for corrections again sets a new deadline. EMS **excludes nobody**: whoever didn't correct stays in *Corrections requested* until you exclude them (**Fill in the reason** writes the reason for you). |
 | **Interview deadline** (14 days; for staff, **Commission's rating deadline**) | Evaluators score and can reopen their score. It is the due date of their tasks. | Evaluators **can no longer score or change anything**, not even an interview they still had pending. Only the Erasmus team can reopen it, with a rectification note. |
-| **Claims deadline** (19 days) | Whoever is on the provisional resolution can claim from the portal. | Claims are no longer possible. You can prepare the definitive resolution once every claim is answered. |
+| **Claims deadline** (19 days) | Whoever is on the provisional resolution can claim, the excluded too. Without a deadline still to come, the provisional resolution cannot be published. | Claims are no longer possible. You can prepare the definitive resolution once every claim is answered. |
 | **Acceptance deadline** (25 days) | Selected people accept or renounce the place. It must be in the future to publish the definitive resolution. | EMS marks unanswered offers as *No answer*, tells them by email and tells the team about the free places. |
 
 > **Watch out:** the interview deadline fills itself in, but **the interviews don't**. If you haven't held the interviews yet and the deadline is close or already past, extend it before scheduling them; otherwise the evaluators won't be able to enter their scores.
@@ -124,7 +124,7 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 4. Leave **Send the interview calls** ticked so each student gets the date and place by email.
 5. Repeat with the next block.
 
-Each evaluator gets a task per interview and the whole list in their daily summary. The interview score is the mean of the two. To change a single interview, do it in the application's **Interview** tab.
+Each evaluator gets a task per interview and the whole list in their daily summary. The interview score is the mean of the two. To change a single interview, do it in the application's **Interview** tab: the evaluators' tasks take the new date, time and place on their own.
 
 > **Important:** only **admitted** applications can be scheduled, and the interview notice must be sent at least 24 hours ahead. If a student doesn't turn up, write the reason and **exclude** the application.
 
@@ -145,7 +145,7 @@ The staff call has no interviews: the panel (the management and the department a
 2. **Admit** or **Exclude** each application (asking for corrections, if needed, as for students).
 3. Fill in the **Panel** tab with the people who rate the plans.
 4. <a id="step-panel"></a><a id="step-ratings"></a>**Send the plans to the panel** (Actions). This is when the management and the chiefs get the task of rating the plans, in **Erasmus+ → My participation → Plans to rate**, due on the **Commission's rating deadline**. If you admit more applications later, click it again: it only creates the missing ratings.
-5. <a id="step-merits"></a>Tick **Merits reviewed** on each application and fill in the **Places per project** (without them, the provisional resolution can't be prepared).
+5. <a id="step-merits"></a>Give each merit its **Title** and tick **Merits reviewed** on each application and fill in the **Places per project** (without them, the provisional resolution can't be prepared).
 6. <a id="step-projects"></a>Once the places are accepted, assign each mobility the project that pays it.
 7. When every rating has been submitted and the scores are complete, publish the resolutions as for students.
 
@@ -169,7 +169,7 @@ So, on each application declaring a level:
 
 You can change any deadline in **Deadlines after closing**. Keep in mind:
 
-- The deadlines follow the closing date, but **not each other**: if you extend the interview deadline, check the claims and acceptance ones too.
+- **Moving a deadline moves the ones after it by as many days** (to the next school day if needed): if you extend the interview deadline, the claims and acceptance ones are extended too. If you don't want it, put their dates back before saving.
 - If the dates end up out of order, the call warns you at the top (it lets you save anyway).
 - If you change the interview or rating deadline, the evaluators' open tasks take the new date on their own.
 - The corrections deadline is set when you ask for the corrections; if you change it by hand, the corrections asked for later use the new one while it hasn't passed.

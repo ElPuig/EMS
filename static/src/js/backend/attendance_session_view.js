@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState, onWillStart, useRef } from "@odoo/owl";
+import { Component, useState, onWillStart, useRef, useExternalListener } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -15,6 +15,7 @@ import { usePopover } from "@web/core/popover/popover_hook";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { serverNow, syncServerClock } from "./server_clock";
 import { useAvatarZoom } from "./avatar_zoom";
+import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_link";
 
 class EmsDatePickerPopover extends Component {
     static components = { DateTimePicker };
@@ -93,12 +94,17 @@ class AttendanceSessionView extends Component {
             editingStrikeStudentId: null,
             editingStrikeStudentName: "",
             strikeSending: false,
+            phoneOpenLineId: null,  // the line whose floating "stored / not stored" buttons are open (issue #463)
+            phoneSending: {},
             sortField: 'lastname',  // 'lastname' | 'name'
             sortDir:   'asc',       // 'asc' | 'desc'
             viewMode: 'current',    // 'current' | 'manual' | 'guard'
             showContinuationBanner: false,
             multipleCurrentSessions: false,
         });
+
+        // Any click outside the phone buttons closes the floating ones (the buttons stop their own).
+        useExternalListener(window, "click", () => { this.state.phoneOpenLineId = null; });
 
         onWillStart(async () => {
             await Promise.all([this._loadStatuses(), this._loadStrikeReasons(), syncServerClock(this.orm)]);
@@ -126,6 +132,8 @@ class AttendanceSessionView extends Component {
     async _loadStatuses() {
         // Issue #811: a justified line can be switched between these; the ordinary absence stays locked.
         this.justifiedOverride = await this.orm.call("ems.attendance_session_line", "get_justified_override_statuses", []);
+        // Issue #463: a student with one of these cannot have the phone handled (they are not in class).
+        this.phoneAbsentStatuses = await this.orm.call("ems.student_phone_check", "absent_status_ids", []);
         const records = await this.orm.searchRead(
             "ems.attendance_status", [], ["id", "name", "roll_call_selectable", "category"], { order: "sequence" }
         );
@@ -146,7 +154,10 @@ class AttendanceSessionView extends Component {
         );
     }
 
-    async _loadAll() {
+    // startedSessionId: a session just started, to show whatever the lists offer (in Guard mode they no
+    // longer include it). Its lines are loaded here and only once: loading them again with the list
+    // already on screen undid whatever the teacher had marked meanwhile (issue #1042).
+    async _loadAll(startedSessionId = null) {
         this.state.loading = true;
         try {
             const now = this._nowAsFloat();
@@ -155,7 +166,11 @@ class AttendanceSessionView extends Component {
             } else {
                 await this._loadAllNormal(now);
             }
-            await this._autoSelect(now);
+            if (startedSessionId) {
+                await this._selectSession(startedSessionId);
+            } else {
+                await this._autoSelect(now);
+            }
         } finally {
             this.state.loading = false;
         }
@@ -216,7 +231,7 @@ class AttendanceSessionView extends Component {
         const lines = await this.orm.searchRead(
             "ems.attendance_session_line",
             [["attendance_session_id", "=", sessionId]],
-            ["id", "student_id", "status_id", "notes", "attendance_justification_id", "attendance_prevision_id", "strike_ids", "active", "not_expected_reason", "roll_call_label", "came_despite_justification"],
+            ["id", "student_id", "status_id", "notes", "attendance_justification_id", "attendance_prevision_id", "strike_ids", "active", "not_expected_reason", "roll_call_label", "came_despite_justification", "phone_state", "phone_note"],
             // Removed (archived) lines are still listed, greyed out, so they can be restored.
             { context: { active_test: false } },
         );
@@ -289,6 +304,11 @@ class AttendanceSessionView extends Component {
         }
     }
 
+    async _selectSession(sessionId) {
+        this.state.selected = `session_${sessionId}`;
+        await this._loadLines(sessionId);
+    }
+
     async _autoSelect(now) {
         const sessions = this.filteredSessions;
         const planned = this.filteredPlanned;
@@ -314,8 +334,7 @@ class AttendanceSessionView extends Component {
         const targetSchedule = !targetSession && (bestSchedule || (planned.length ? planned[0] : null));
 
         if (targetSession) {
-            this.state.selected = `session_${targetSession.id}`;
-            await this._loadLines(targetSession.id);
+            await this._selectSession(targetSession.id);
         } else if (targetSchedule) {
             this.state.selected = `schedule_${targetSchedule.id}`;
             this.state.lines = [];
@@ -352,6 +371,13 @@ class AttendanceSessionView extends Component {
             cancel:            _t("Cancel"),
             save:              _t("Save"),
             addStrike:            _t("Issue a strike"),
+            phonePending:         _t("Phone: not handled yet today. Click to say whether it is stored in the closet."),
+            phoneStored:          _t("Phone stored in the closet"),
+            phoneNotStored:       _t("Phone not stored in the closet"),
+            phoneAuthorized:      _t("A signed declaration states that this student does not bring a phone: there is nothing to store."),
+            phoneAbsent:          _t("Only a student who is present can have the phone handled."),
+            phoneOptionStored:    _t("Stored in the closet"),
+            phoneOptionNotStored: _t("Not stored (the student says they bring no phone)"),
             strikeCount:          (count) => sprintf(_t("%s strike(s) issued this session — click to add another"), count),
             strikeNotesPlaceholder: _t("Details (optional)..."),
             strikeAttentionNotice: _t("Attention notice"),
@@ -423,8 +449,16 @@ class AttendanceSessionView extends Component {
 
     avatarUrl(line) {
         return line.student_id
-            ? `/web/image/res.partner/${line.student_id[0]}/image_128`
+            ? studentAvatarUrl(line.student_id[0])
             : "/web/static/img/placeholder.png";
+    }
+
+    studentUrl(studentId) {
+        return studentFormUrl(studentId);
+    }
+
+    openStudent(ev, studentId) {
+        openStudentForm(ev, studentId);
     }
 
     // ── Event handlers ────────────────────────────────────────────────────────
@@ -557,6 +591,48 @@ class AttendanceSessionView extends Component {
         this.state.editingLineId = null;
     }
 
+    // ── Phone closet (issue #463) ────────────────────────────────────────────
+
+    isAbsent(line) {
+        return this.phoneAbsentStatuses.includes(line.status_id);
+    }
+
+    /** Whether the phone column is drawn at all: some student of this roll-call stores their phone. */
+    get showPhone() {
+        return this.state.lines.some(line => line.phone_state !== "not_applicable");
+    }
+
+    phoneTitle(line) {
+        const strings = this.strings;
+        if (line.phone_state === "authorized") return strings.phoneAuthorized;
+        if (!line.active || this.isAbsent(line)) return strings.phoneAbsent;
+        const base = { pending: strings.phonePending, stored: strings.phoneStored, not_stored: strings.phoneNotStored }[line.phone_state];
+        return line.phone_note ? `${base} (${line.phone_note})` : base;
+    }
+
+    phoneDisabled(line) {
+        return line.phone_state === "authorized" || !line.active || this.isAbsent(line) || !!this.state.phoneSending[line.id];
+    }
+
+    onPhoneClick(line) {
+        if (this.phoneDisabled(line)) return;
+        this.state.phoneOpenLineId = this.state.phoneOpenLineId === line.id ? null : line.id;
+    }
+
+    async onPhoneChoose(line, phoneState) {
+        if (this.state.phoneSending[line.id]) return;
+        this.state.phoneSending[line.id] = true;
+        this.state.phoneOpenLineId = null;
+        try {
+            await this.orm.call("ems.student_phone_check", "set_state", [line.id, phoneState]);
+            // The server tells the final state and who marked it: read the line's two fields again.
+            const [fresh] = await this.orm.read("ems.attendance_session_line", [line.id], ["phone_state", "phone_note"]);
+            Object.assign(line, fresh);
+        } finally {
+            this.state.phoneSending[line.id] = false;
+        }
+    }
+
     onStrikeClick(lineId, studentId, studentName) {
         this.state.editingStrikeLineId = lineId;
         this.state.editingStrikeStudentId = studentId;
@@ -646,9 +722,7 @@ class AttendanceSessionView extends Component {
                 "ems.attendance_session_header", "create_scheduled_session",
                 [this.state.date, scheduleId]
             );
-            await this._loadAll();
-            this.state.selected = "session_" + newId;
-            await this._loadLines(newId);
+            await this._loadAll(newId);
             this.state.showContinuationBanner = is_continuation;
         } finally {
             this.state.loading = false;

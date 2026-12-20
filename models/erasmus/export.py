@@ -43,7 +43,7 @@ class EmsErasmusExport(models.Model):
 
     scope = fields.Selection(string="What", required=True, readonly=True, selection=[
         ('project', "Whole project"), ('record', "Participant's record"), ('group', "Group mobility"),
-        ('participants', "Participants' spreadsheet")])
+        ('participants', "Participants' spreadsheet"), ('economy', "Economy (Excel)")])
     project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', readonly=True,
                                  ondelete='restrict', index=True)
     mobility_id = fields.Many2one(string="Mobility", comodel_name='ems.erasmus.mobility', readonly=True,
@@ -131,6 +131,15 @@ class EmsErasmusExport(models.Model):
         export.sudo().write({'state': 'done', 'participant_count': count})
         target.sudo().chatter(escape(_("Participants' spreadsheet downloaded (%(count)s people) by %(user)s.",
                                        count=count, user=self.env.user.name)))
+        return export
+
+    @api.model
+    def _ems_log_economy(self, project):
+        """Issue #1017: a project's economy in Excel is logged as every other download. The Director,
+        who reads the economy but exports no documents, is logged too (so as superuser)."""
+        export = self.sudo().create({'scope': 'economy', 'project_id': project.id})
+        export.sudo().write({'state': 'done'})
+        project.sudo().chatter(_("Economy (Excel) downloaded by %s.", self.env.user.name))
         return export
 
     def action_generate(self):

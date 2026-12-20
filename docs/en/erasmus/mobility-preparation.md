@@ -10,9 +10,7 @@ Once a place is accepted, prepare the mobility in EMS: the destination, the host
 
 **Required role:** *Erasmus coordinator* or *Erasmus mobility technician* (Erasmus+ > Manager). The Head of Studies and the Director can read the mobilities; the Direction (the Director or the Head of Studies of FP, set in the call) validates the staff's activities (see [Validating Erasmus+ staff activities](../head_of_studies/erasmus-staff-validation.md)).
 
-> **The mobility's phases** show on the bar at the top of the form and in the list: *Defining* (no destination yet), *Preparation*, *Mobility stay* (from the start day), *Return home* (from the day after the end day) and *Closed*. The stay and the return change by themselves with the dates. The kanban view of **Mobilities** has one column per phase.
-
-![The phase bar of a mobility during the stay](../../assets/erasmus/mobilitat-fases.png)
+> **The mobility's phases** show in the list and in the cards view of **Mobilities**, with one column per phase: *Defining* (no destination yet), *Preparation*, *Mobility stay* (from the start day), *Return home* (from the day after the end day) and *Closed*. The stay and the return change by themselves with the dates.
 
 ---
 
@@ -51,13 +49,53 @@ A selected student can propose their own destination on the portal, with the hos
 
 ## 4. Prepare each mobility
 
+### The mobility's path
+
+When you open a mobility, the blue banner at the top shows the participant, the place and the dates, and below it is its **path** in six blocks: **Destination**, **Mobility stay**, **Record**, **Departure**, **Follow-up** and **Return home**. The blocks done are ticked, and the current one is highlighted.
+
+![An individual mobility's path, with the current step and its button](../../assets/erasmus/mobilitat-cami.png)
+
+*The screenshots are in Catalan, the centre's working language.*
+
+- **Your turn** is the only step to do now: it says what is missing, who has to do it, the deadline and, if it is yours, the **button** to do it. Below it are only the fields that step needs. If the step is someone else's, the card says who you are waiting for and has no button.
+- **How this step works** opens this manual at that step.
+- **Every step**, **Record** (the tabs with all the data) and **Summary of the mobility** are folded below: click to open them.
+- The other actions are in the **Actions** dropdown. The steps that are yours also show in [Pending](pending.md).
+
+| Step | Who does it | What to do |
+|---|---|---|
+| <a id="step-turn"></a>**Choose the destination** / **Recover the turn** | The participant; the team, if the turn was missed | They choose on the portal when their turn comes. If they missed it, **Recover the turn** asks you for the reason: they go back to the queue in their rank order, and get the turn when nobody else has one open. If you do not recover it, they choose at the end among what is left. |
+| <a id="step-proposal"></a>**Validate the own destination** | The team | **Validate the proposal**, or reject it with the reason. |
+| <a id="step-propose"></a><a id="step-direction"></a>Staff: **Activity proposal** and **Direction's validation** | The participant and the Direction | The staff member proposes the activity and the Direction validates it. Meanwhile, wait. |
+| <a id="step-host"></a>**Confirm the host entity** | The team | Host entity, contact person, dates and project. |
+| <a id="step-grant"></a>**Record the grant** | The team | Copy the amount from the Beneficiary Module: EMS does not calculate it. |
+| <a id="step-preparation_review"></a><a id="step-preparation_team"></a><a id="step-preparation_hand_in"></a><a id="step-preparation_signatures"></a>**Documents before leaving** | The team, the participant and the signers | Review the ones that have arrived with **Review the documents**, upload the team's, and wait for the participant's and the signatures. The step says how many there are (for example, *5 of 7*) and is not done until all of them are. |
+| <a id="step-commitment"></a>**Commitment letter** | The participant and, for a minor, the family | They sign it on the portal. |
+| <a id="step-checklist"></a>**Checklist before leaving** | The team | Tick the required steps of the **Checklist**. |
+| <a id="step-prefinancing"></a><a id="step-transfer"></a>**Advance** | The team and the Secretary | **Request the advance**; the Secretary transfers it. |
+| <a id="step-leave"></a><a id="step-stay"></a>**Ready to leave** and **Follow the stay** | Nobody: it depends on the dates | The stay starts and ends by itself. Meanwhile, read the weekly self-assessments. |
+| <a id="step-return_review"></a><a id="step-return_team"></a><a id="step-return_hand_in"></a><a id="step-return_signatures"></a><a id="step-return_checklist"></a>**Documents and steps on return** | The team, the participant and the signers | As before leaving. |
+| <a id="step-eu_survey"></a>**EU Survey** | The participant, then the team | Once they say they have answered it, **Validate the EU Survey**. |
+| <a id="step-satisfaction"></a>**Satisfaction survey** | The participant | The centre's own, different from the EU Survey. |
+| <a id="step-refund"></a>**Refund** | The team | Only if the participant has to give money back (see section 6). |
+| <a id="step-final_payment"></a><a id="step-final_transfer"></a>**Final payment** | The team and the Secretary | **Request the final payment**; the Secretary transfers it. |
+| <a id="step-close"></a>**Close the mobility** | The team | The last step, when everything is done. |
+
+### Reviewing the documents one after the other
+
+**Review the documents** opens, one after the other, the ones waiting for your review, with its file: the eye opens it and the arrow downloads it. On each, **Valid, next**; **Ask for a correction**, writing what to correct (the participant reads it); or **Skip** to leave it for later.
+
+![Reviewing the documents one after the other](../../assets/erasmus/mobilitat-revisio.png)
+
+A document already handed in that still lacks a signature says *Pending signature*: it can be marked valid once all of them are there.
+
+### The mobility's data
+
 The list of **Erasmus+ > Mobilities > Individual mobilities** shows how each participant's **Record** is going (documents complete out of those required) and whether they are **Ready** to leave and **Back** home; the proposal's state, the rank or the grant can be added from the column selector. The **Students** and **Staff** filters separate them, and **Group By > Call** groups them by call. The cards view (button at the top right) shows them in one column per phase, with the destination and the record.
 
-Open the mobility from that list (or the **Mobilities** button of the call). The breadcrumb only says the participant's name, and the **Application** button opens their application (with the rank they got). While the destination or the activity is being defined, the fields still empty (country, entity, dates) are not shown: the proposal is in its tab. In the **Record** tab, a bar says how many required documents are complete (*Complete documents*, e.g. 1 / 12, the same figure the participant sees on the portal) and **Overdue** shows in red only when one is past its deadline; the EU Survey shows once the stay is over. The **Commitment letter** tab says in one line whether it is signed (*Signed on 03/11/2026 by …* or *To sign on the portal*), for the participant and, for a minor, for the family; the text signed and the signature details (day and IP address) are below. Staff have no self-assessment tab. On the mobility:
+Open the mobility from that list (or the **Mobilities** button of the call). The breadcrumb only says the participant's name, and the **Application** button opens their application (with the rank they got). All the data is in **Record**, folded below the path. In the **Record** tab, a bar says how many required documents are complete (*Complete documents*, e.g. 1 / 12, the same figure the participant sees on the portal) and **Overdue** shows in red only when one is past its deadline; the EU Survey shows once the stay is over. The **Commitment letter** tab says in one line whether it is signed (*Signed on 03/11/2026 by …* or *To sign on the portal*), for the participant and, for a minor, for the family; the text signed and the signature details (day and IP address) are below. Staff have no self-assessment tab. On the mobility:
 
-At the top of the form, a blue box says which step the mobility is at and who has it: for example *Waiting for the destination choice to open*, *Their turn to choose the destination, until 12/11/2026 18:00*, *Waiting for the Direction to validate the proposed activity* or *Pending: 3 documents missing from the participant, 1 documents to review.* If the mobility already has a destination and still no grant amount, a yellow warning reminds you to copy it from the Beneficiary Module: EMS does not calculate it.
-
-- Fill in the **Host entity** (a company contact, which stays for next years) and its **Host contact person**, correct the place and the **dates** if needed, and check the **Project** the mobility goes on. Choosing the host entity fills in its country and city if the mobility has none yet. For staff, validating the proposal copies its country, city and dates, but not the host entity: the name the staff member wrote is only a guide, and you choose the real entity when you prepare the documents. EMS only offers the projects of the modality's kind (CFGM on KA121-VET, CFGS on KA131-HED); for staff, those of the call's places per project (see [Staff call](staff-call.md)). When only one is possible, EMS fills it in on its own; with two or more (for example the agreements of two call years), you choose. A host entity's address, country, website and **OID** (the Erasmus+ organisation code the agreements ask for) are on its own record, in **Configuration > Host entities**. That list shows each entity's country, city, OID and how many mobilities it has hosted; on its form, the **Mobilities** and **Group mobilities** buttons open the ones it has hosted, to decide whether to go back.
+- Fill in the **Host entity** (a company contact, which stays for next years) and its **Host contact person**, correct the place and the **dates** if needed, and check the **Project** the mobility goes on. Choosing the host entity fills in its country and city if the mobility has none yet. For staff, validating the proposal copies its country, city and dates, but not the host entity: the name the staff member wrote is only a guide, and you choose the real entity when you prepare the documents. EMS only offers the projects of the modality's kind (CFGM on KA121-VET, CFGS on KA131-HED); for staff, those of the call's places per project (see [Staff call](staff-call.md)). When only one is possible, EMS fills it in on its own; with two or more (for example the agreements of two call years), you choose. A host entity's address, country, website and **OID** (the Erasmus+ organisation code the agreements ask for) are on its own record, in **Configuration > Host entities**. Its form is short, with only what Erasmus+ needs: name, OID, address, email, phone, website, contact people and notes. That list shows each entity's country, city, OID and how many mobilities it has hosted; on its form, the **Mobilities** and **Group mobilities** buttons open the ones it has hosted, to decide whether to go back.
 
   ![A host entity's record with its address, website and OID](../../assets/erasmus/entitat-acollida-dades.png)
 - **Documents** tab: in **Files from the team**, attach the document filled in for the participant to sign, or the one you provide (the insurance policy). The participant downloads it on the portal; that column only shows on the documents the team hands over. The participant uploads the others on the portal; to attach one they sent you, add the **Every version** column from the column selector. Each one shows its **Deadline**. Mark each one **Valid** or **Needs changes** (with a comment the participant sees; only once it has a file). The list shows few columns (the others, such as the category or who signs, can be added from the column selector): **Who** handles the document (*Participant*, *Team and participant*, *Erasmus team*), the **Files** that count and its **Status**: only what the participant has to do now is red (*To hand in*, *Needs changes*); a document you have to upload first says *Waiting for the team*, and one not due yet (no destination yet, it opens later, or a return document before the end of the stay) says *Not yet*. **Signatures** counts the signatures ticked out of those needed. A new file puts it back to review; earlier files are kept. For a document someone signs, click **Signatures** and tick each signature you see on the uploaded copy (participant, Director, host entity...): EMS keeps who ticked it and when, and the participant sees it on the portal. The document can only be marked **Valid** once every signature is ticked (the legal guardian's, only for a minor). To take out a file uploaded by mistake from a document not valid yet, click **Remove a file**, choose it and write the reason: the file is not deleted, it stays in the mobility's history with the reason, your name and the date. **Ready to leave** is ticked when every required document before leaving is valid (or, if the team provides it, uploaded), every step before leaving is done and the commitment letter is signed (**Commitment letter** tab). While anything is missing, EMS reminds the participant by email every week.
@@ -94,9 +132,11 @@ From the first day of the stay, every week the participant answers the call's qu
 
 When the stay is over, the participant sees on the portal that they have to answer the **EU Survey** (by default within 30 days, **EU Survey deadline**) and clicks **I have answered it**. You get a task: check it and click **Actions > Validate the EU Survey** (if the participant tells you another way, **Actions > EU Survey answered**).
 
-Once the stay is over (the *Return home* phase), click **Actions > Close the mobility** when everything is done: every required document and step before leaving and on return, the mobility on its **Project**, the EU Survey validated and nothing left to pay: every payment requested and transferred, the final one included, and every invoice for the participant paid. Closing also removes a graduate's access to the portal, so wait for the last payment.
+Once the stay is over (the *Return home* phase), click **Actions > Close the mobility** when everything is done: every required document and step before leaving and on return, the mobility on its **Project**, the EU Survey validated and nothing left to pay: every payment requested and transferred, the final one included, and every invoice for the participant paid. Nor can it be closed while the participant has money to give back. Closing also removes a graduate's access to the portal, so wait for the last payment.
 
 To cancel a mobility (for example, the travel documents were not handed in on time), click **Actions > Cancel the mobility**: a dialog asks for the reason. Once cancelled, the reason shows at the top of the form. The application is marked as renounced and the place becomes free. It can be cancelled until the stay ends. The participant can also renounce on the portal, but only until the stay starts.
+
+**If the participant has to give money back** (they received more than their due, or the mobility was cancelled after the advance), the path shows the **Refund** step with what they owe. Each time part of it arrives, click **Record a refund** and write the amount: EMS works out what is left and keeps it in the history. A cancelled mobility with money owed stays in **Pending** until it is given back.
 
 > **Graduates:** a student who graduates and does the mobility in the summer keeps access to the portal after the course transition, until the mobility is closed or cancelled. Then EMS removes the access, as the course transition would have done.
 

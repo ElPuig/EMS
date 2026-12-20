@@ -36,6 +36,7 @@ class EmsAuthorizationTemplate(models.Model):
         ('health', 'Health Data'),
         ('share', 'Share with Family'),
         ('leave', 'Leave the Centre'),
+        ('phone', 'Does not bring a phone'),
         ('other', 'Other / General')
     ], string="Authorization Type", default='other',
     help="Select the specific type to automatically update the student's file. 'Share with Family' "
@@ -97,9 +98,17 @@ class EmsAuthorizationTemplate(models.Model):
         a 'Share with Family' form, only once the student is an adult (issue #525). A minor's
         family already has access to everything, so asking it would only let a signature given
         as a minor keep working after they turn 18; the form is asked of the student on the day
-        they come of age (ResPartnerAuthorization._ems_on_coming_of_age)."""
+        they come of age (ResPartnerAuthorization._ems_on_coming_of_age). A 'Does not bring a phone'
+        form is only asked of the levels that store their phones (issue #463)."""
         self.ensure_one()
-        return self._matches_scope(level, study) and (self.auth_type != 'share' or student.is_adult)
+        return (self._matches_scope(level, study) and (self.auth_type != 'share' or student.is_adult)
+                and self._matches_phone_levels(level))
+
+    def _matches_phone_levels(self, level):
+        """The rule of a 'Does not bring a phone' form beyond its own scope: only the levels in the
+        company's phone_storage_level_ids are asked for it (issue #463). Any other form: always."""
+        self.ensure_one()
+        return self.auth_type != 'phone' or level in self.env.company.phone_storage_level_ids
 
     def _matches_level(self, level):
         """Whether any study of `level` can fall inside this template's scope - the level-only
@@ -109,7 +118,7 @@ class EmsAuthorizationTemplate(models.Model):
             return False
         if self.ems_study_ids and level not in self.ems_study_ids.level_id:
             return False
-        return True
+        return self._matches_phone_levels(level)
 
     def action_apply_to_open_enrollments(self):
         """Attach this template's authorization to every still-open (draft/sent)

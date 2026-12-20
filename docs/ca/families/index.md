@@ -13,6 +13,7 @@ Aquesta secció conté els manuals per a **famílies i alumnes**.
 | Manual | Descripció |
 |--------|------------|
 | [Accés i activació del portal de l'alumnat](manual-portal-alumne.md) | Com activar el compte i accedir per primera vegada al portal |
+| [Consultar les notes i reclamar-les](manual-notes.md) | Com consultar les notes de cada avaluació al portal, entendre la taula, reclamar una nota dins el termini i seguir la resposta del professor, del tutor i del cap d'estudis |
 | [Confirmar la proposta de matrícula](manual-confirmacio-matricula.md) | Com revisar i confirmar la proposta de matrícula que arriba per correu |
 | [Recuperar la contrasenya del correu de l'institut](manual-recuperacio-contrasenya-correu.md) | Com recuperar la contrasenya del compte de correu `@elpuig.xeill.net` |
 | [Pujar documents oficials, IBAN i sol·licituds de beneficis](manual-documentacio.md) | Com enviar documents de DNI/targeta sanitària, registrar el teu IBAN i sol·licitar una bonificació o exempció |

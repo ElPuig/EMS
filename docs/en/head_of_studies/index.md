@@ -13,12 +13,13 @@ This section contains the manuals for **Head of Studies, Deputy Head of Studies 
 - [Academic history: cohort queries](academic-history.md)
 - [Convalidations: reviewing and resolving requests](convalidations.md) — Reviewing each module and drafting the proposal (Head of Studies), resolving it officially (Director) or filing it with the Ministry.
 - [Certificates: approving](certificates.md) — Approving the certificates the secretariat issued (Director); EMS generates the PDF and sends it to the applicant. Also attesting a request with an accrediting document.
+- [Erasmus+: Pending, your tasks](../teachers/erasmus-pending.md) — The first entry of Erasmus+: the task to do now, your other ones and how to postpone one.
 - [Erasmus+: validating the staff's activities](erasmus-staff-validation.md) — The Director validates the activity, host, destination and dates of each selected staff member.
 - [Erasmus+: answering an appeal against a resolution](erasmus-appeals.md) — The applicant's own Head of Studies answers the appeals against the definitive list of an Erasmus+ call.
 - [Meeting attendance with the NFC tag](../secretary/meeting-attendance.md) — Confirming attendance to a staff meeting or any meeting with the NFC reader at the door (shared manual with the secretariat).
 - [Plannings: setting the grading ponderations](planning.md)
 - [Evaluation sessions: creating, publishing and closing them](evaluation-sessions.md) — Creating each round's grade sessions, the claims period, the states and publishing the grades to students and families.
-- [Grade claims: answering them](../teachers/grade-claims.md) — Answer either instance of the claims of the students of your area, as the teacher and the tutor do (shared manual).
+- [Grade claims: answering them](../teachers/grade-claims.md) — Third instance of the claims of the students of your area, where you can set any grade after talking to the teacher; also defer the claims of a teacher on sick leave or answer them for them (shared manual).
 - [Managing student and family contacts](../secretary/student-contacts.md) — you have the same full read/write access as secretary here, for any student centre-wide.
 - [Registering a withdrawal or an expulsion](../secretary/graduation-withdrawal.md) — you can register a student's withdrawal or expulsion, same steps as the secretariat (shared manual).
 - [Ex officio withdrawal: Direction, Head of Studies and Coexistence](ex-officio-withdrawal.md) — Direction's green light, what the Head of Studies can do and the Coexistence steps of the compulsory circuit.

@@ -55,6 +55,10 @@ class TestPortalConvalidation(HttpCase):
         super().setUpClass()
         mock_outgoing_email(cls)
         create_portal_convalidation_fixtures(cls)
+        # Kept out of the shared fixtures: the tours that reuse them count the group's students.
+        cls.env['ems.enrollment'].create([{
+            'student_id': cls.minor.id, 'group_id': cls.group.id, 'subject_id': subject.id,
+        } for subject in (cls.subject, cls.other_subject)])
 
     def _login(self, user):
         self.authenticate(user.login, user.login)
@@ -86,6 +90,23 @@ class TestPortalConvalidation(HttpCase):
         self.assertIn(self.other_subject.name, response.text)
         self.assertNotIn(self.tutorship.name, response.text)
         self.assertIn('id="convalidation_new_body" class="collapse "', response.text)
+
+    def test_page_only_lists_the_enrolled_subjects(self):
+        """Issue #1035."""
+        self.env['ems.enrollment'].search([
+            ('student_id', '=', self.student.id), ('subject_id', '=', self.other_subject.id)]).unlink()
+        self._login(self.student_user)
+        page = self.url_open('/my/convalidaciones').text
+        self.assertIn(self.subject.name, page)
+        self.assertNotIn(self.other_subject.name, page)
+
+    def test_submitting_a_subject_not_enrolled_in_is_refused(self):
+        self.env['ems.enrollment'].search([
+            ('student_id', '=', self.student.id), ('subject_id', '=', self.other_subject.id)]).unlink()
+        self._login(self.student_user)
+        response = self._submit(self.other_subject)
+        self.assertIn('error=no_subjects', response.url)
+        self.assertFalse(self._requests(self.student))
 
     def test_form_opens_after_a_validation_error(self):
         self._login(self.student_user)
@@ -519,6 +540,8 @@ class TestPortalConvalidation(HttpCase):
             'name': 'Convalidation Portal GEDAC Minor', 'contact_type': 'applicant',
             'student_id': next_student_id(), 'birth_date': '2020-01-01', 'main_group_id': self.group.id,
         })
+        self.env['ems.enrollment'].create({
+            'student_id': applicant.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         self.assertTrue(applicant._ems_portal_can_act_for(applicant))
         self.assertFalse(applicant._ems_can_file_requests_for(applicant))
         user = self.env['res.users'].with_context(no_reset_password=True).create({

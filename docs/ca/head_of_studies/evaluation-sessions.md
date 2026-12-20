@@ -162,7 +162,7 @@ Quan l'estat destí és **Publicada**:
 
 ![Publicar l'avaluació de dos grups i anunciar-ho](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
-A partir d'aquest moment, l'alumnat i les famílies veuen les notes a la targeta **Qualificacions** del portal i les poden descarregar en un PDF no oficial (vegeu la [guia del portal de l'alumne](../families/manual-portal-alumne.md#consultar-les-notes)).
+A partir d'aquest moment, l'alumnat i les famílies veuen les notes a la targeta **Qualificacions** del portal i les poden descarregar en un PDF no oficial (vegeu la [guia del portal de l'alumne](../families/manual-notes.md)).
 
 ---
 

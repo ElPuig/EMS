@@ -14,7 +14,7 @@ No s'ha de confondre amb els **Strikes** (Convivència), el registre disciplinar
 
 - **Res quan es fa una proposta**: hi vetlla el tutor.
 - **Un avís al teu resum diari** quan un tutor (o algú per sobre seu) avorta una proposta, amb el motiu.
-- **L'acta, per correu**, quan la proposta es tanca: com a mínim 48 hores abans de la inassistència col·lectiva (per defecte), amb el recompte de vots, els alumnes que s'hi sumen i un enllaç per baixar el document que la justifica (si t'ho demana, inicia la sessió a l'EMS). Si algú s'hi suma, també reps la tasca **Validar la inassistència col·lectiva**.
+- **L'acta, per correu**, quan la proposta es tanca: com a mínim 48 hores abans de la inassistència col·lectiva (per defecte), amb el recompte de vots, els alumnes que s'hi sumen i un enllaç per baixar el document que la justifica (si t'ho demana, inicia la sessió a l'EMS). Si el grup hi dona suport, també reps la tasca **Validar la inassistència col·lectiva**, s'hi sumi algú o no.
 
 L'acta arriba al cap d'estudis o al cap d'estudis adjunt per sobre del tutor del grup; d'un grup sense tutor, a tots els caps d'estudis i caps d'estudis adjunts.
 
@@ -26,7 +26,10 @@ Obre la proposta des del correu o des d'**Assistència dels estudiants > Inassis
 
 ![Proposta tancada amb les seves accions: Valida, No la validis](../../assets/head_of_studies/hos-walkout-closed.png)
 
-- **Accions > Valida**: confirma la inassistència col·lectiva. Els alumnes que s'hi sumen continuen sense constar al passi de llista d'aquell dia; la resposta de la família d'un menor (acusar rebuda i dir si hi està d'acord) no hi canvia res, però la família que no ha dit que hi està d'acord rep, a títol informatiu, l'avís de cada classe a què no assisteix. Se n'avisa tot l'alumnat del grup, la família de cada alumne menor que s'hi suma, i el tutor.
+- **Accions > Valida**: confirma la inassistència col·lectiva. Els alumnes que s'hi sumen continuen sense constar al passi de llista d'aquell dia; la resposta de la família d'un menor (acusar rebuda i dir si hi està d'acord) no hi canvia res, però la família que no ha dit que hi està d'acord rep, a títol informatiu, l'avís de cada classe a què no assisteix. Se n'avisa tot l'alumnat del grup, la família de cada alumne menor que s'hi suma, i el tutor. Si ningú no s'hi ha sumat, la validaràs igualment (per deixar constància que l'has revisada) i no s'avisa ningú.
+- **Validar-ne diverses alhora**: a **Inassistències col·lectives**, selecciona les propostes, obre el menú Accions de la llista i tria **Valida**. Cada una es comprova per separat: les que no pots validar (encara en votació, sense suport del grup, ja validades o d'alumnes dels quals no ets responsable) s'indiquen en un avís i la resta es validen. No validar i desfer una validació es fan una a una, perquè cadascuna demana el seu motiu.
+
+  ![Propostes seleccionades a la llista, amb Valida al menú Accions](../../assets/head_of_studies/hos-walkout-list-validate.png)
 - **Accions > No la validis**: tria un motiu; les classes d'aquell dia dels alumnes que s'hi sumen compten com a faltes. Se n'avisa tot l'alumnat, el tutor i les famílies dels menors que s'hi sumaven.
 - **Accions > Desfés la validació** (en una proposta validada): igual que no validar-la, les classes d'aquell dia tornen a comptar com a faltes. Se n'avisa l'alumnat, les famílies i el tutor, amb el motiu.
 

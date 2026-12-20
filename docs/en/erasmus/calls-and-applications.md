@@ -23,7 +23,7 @@ Go to **Erasmus+ > Calls > Calls** and click **New**:
 | Published call | The PDF of the call, which students open on the portal (in a new tab, without downloading it); in the call, **View the call rules** opens it the same way |
 | Applications open / close | When students can apply. After the closing date nobody can change their application |
 
-The top of the call has two blocks: **Settings** (who it is for, the course, the minimum score and the call's PDF) and **Calendar** (the dates, in the order of the process). EMS fills in three deadlines after closing from the closing date, at 14:00, and shows them folded under **Deadlines after closing**: click it to see or change them. The **Corrections deadline** stays empty until you ask for the corrections (see [section 4](#4-ask-for-corrections)); **Days to correct** (3 school days by default) says how long it will be.
+The top of the call has two blocks: **Settings** (who it is for, the course, the minimum score and the call's PDF) and **Calendar** (the dates, in the order of the process). EMS fills in three deadlines after closing from the closing date, at 14:00, and shows them folded under **Deadlines after closing**: click it to see or change them. Once the call is published, **Settings** is folded and read-only, with a summary of who it is for and the course: it is what the applicants have read (see [section 2](#2-publish-it)). The **Corrections deadline** stays empty until you ask for the corrections (see [section 4](#4-ask-for-corrections)); **Days to correct** (3 school days by default) says how long it will be.
 
 | Deadline | When EMS sets it | 2026-27 call (closes on Friday 20/11) |
 |---|---|---|
@@ -32,13 +32,20 @@ The top of the call has two blocks: **Settings** (who it is for, the course, the
 | Claims deadline | 19 days after closing | Wednesday 09/12, 14:00 |
 | Acceptance deadline | 25 days after closing | Tuesday 15/12, 14:00 |
 
-A deadline that falls on a weekend, a holiday or a school break moves to the next school day. If you change the closing date, the deadlines follow it, except the ones you changed by hand. If the dates do not follow the order of the process (for example a claims deadline before the applications close), the call warns you at the top; it lets you save it anyway.
+A deadline that falls on a weekend, a holiday or a school break moves to the next school day. **Moving a date moves the ones after it by as many days:** put the closing date off a week and every deadline moves a week; extend the interview deadline by 5 days and the claims and acceptance ones move too. You see it at once, and can adjust any date before saving. Earlier dates don't move. A date without an hour is set at 14:00, the closing date included. If the dates do not follow the order of the process (for example a claims deadline before the applications close), the call warns you at the top; it lets you save it anyway.
 
 ![The call's Settings and Calendar blocks, with the deadlines unfolded](../../assets/erasmus/convocatoria-calendari.png)
 
 > Replies to the emails EMS sends without anyone of the team sending them (receipts and reminders) go to the Erasmus+ mailbox in **Settings > EMS Management > Center Data > Erasmus+** (erasmus@elpuig.xeill.net), the same for every call. EMS emails students at their school address (the Puig one), not the personal one (only the electronic signature request goes there, see [Preparing the mobilities](mobility-preparation.md)): a student without it gets no Erasmus+ email, and the application says so in its history. The family gets its copies at its own address.
 
-The call's tabs are in two blocks: **Selection** (modalities, documents, information for applicants, panel and resolutions) and **Mobility** (destinations, mobility documents, commitment letter, checklist and weekly self-assessment). The **Mobility** block only appears once the definitive resolution is published: it is for the selected, and a new call already brings what it needs, so to open a call you only see **Selection**. The buttons at the top follow the call's phase, the latest first: before the definitive resolution, the ranking and the interviews (or plan ratings); then the mobilities and place offers; the claims, from the provisional resolution. A tie to draw is warned at the top of the call.
+The call's tabs are only those of its phase:
+
+| Phase | Tabs |
+|---|---|
+| Until the definitive resolution | Modalities, Documents and Information for applicants (for staff, Places per project and Information); once closed, also Resolutions (and Panel, for staff) |
+| After the definitive resolution | Resolutions (with the places, which can still change) and the mobility ones: Destinations, Mobility documents, Commitment letter, Checklist and Weekly self-assessment |
+
+A new call already brings what the mobility tabs need. The buttons at the top follow the call's phase, the latest first: before the definitive resolution, the ranking and the interviews (or plan ratings); then the mobilities and place offers; the claims, from the provisional resolution. A tie to draw is warned at the top of the call.
 
 **Modalities** tab: one line per selection list with its own places, for example *GM* and *GS*. In **Levels** choose the levels whose students apply in that modality (for example *CFGM* for GM, and *CFGS* and the specialisation courses for GS, whose students go on the higher education project). Any student whose main group is of one of those levels can apply, whatever their year. Also fill in the places. EMS sets the project from the levels (CFGM on KA121-VET; CFGS and the specialisation courses on KA131-HED); the actual project of each person is chosen on their mobility. The real destinations, with their dates and places, go in the **Destinations** tab of the **Mobility** block, before opening the destination choice.
 
@@ -56,7 +63,7 @@ Tick **Confidential** for documents only the Erasmus team may see, such as the e
 
 Every other file of an application, mobility or project is also opened on screen with the eye, and downloaded or removed from its card. A document handed in as a link (e.g. the presentation video) opens in a new tab with the link icon.
 
-**One file** (ticked by default): only the newest file the student uploads counts; the earlier ones are kept and shown as *Earlier version*, and the receipt lists only the newest. Untick it for a document with several files, such as the language certificates (one per language). **Model to download**: a file the student (and the family of a minor) downloads from the portal, fills in and hands in, for example the family authorisation.
+**One file** (ticked by default): only the newest file the student uploads counts; the earlier ones are kept and shown as *Earlier version*, and the receipt lists only the newest. The receipt never names a confidential document: it only says how many arrived (*1 confidential document*), because the family may get a copy. Untick it for a document with several files, such as the language certificates (one per language). **Model to download**: a file the student (and the family of a minor) downloads from the portal, fills in and hands in, for example the family authorisation.
 
 The default documents, the checklist and the questions are already on a new call before you save it; if you change **Applicants**, they change to those of the staff call (or the students' call). These default texts (documents, steps, questions, commitment letter) are saved in Catalan, Spanish and English, whoever creates the call: each student, family or teacher reads them in their own language. Calls created before keep their texts as they were.
 
@@ -67,11 +74,15 @@ The default documents, the checklist and the questions are already on a new call
 ![The code view button in the editor](../../assets/erasmus/convocatoria-informacio-codi.png)
 
 
-> **Tip:** next year, open this call and use **Duplicate**: the modalities and documents are copied.
+> **Tip:** next year, open this call and use **Duplicate**: the settings, the call's PDF, the modalities, the documents and the other lists are copied, and every date moves 52 weeks, so that each one falls on the same day of the week. Neither the applications, the interviews nor the resolutions are copied. Check the dates and replace the PDF with the new rules before publishing.
 
 ## 2. Publish it
 
 In **Actions**, click **Publish**. The call appears on the portal of every student who can apply. While no application has been submitted you can still go **Back to draft**.
+
+Once published, who it is for, the course, who can apply, the minimum score, the PDF, the information for applicants, the modalities and the documents asked for no longer change. You can still change the places, the calendar, who validates the activities (staff) and everything about the mobility. If there is a mistake and nobody has applied yet, go **Back to draft**, correct it and publish again.
+
+![A published call: its settings in one folded line and only the tabs of its phase](../../assets/erasmus/convocatoria-publicada.png)
 
 ## Notify who can apply
 
@@ -90,11 +101,14 @@ Go to **Erasmus+ > Calls > Applications**, grouped by call, with each applicatio
 
 Open an application. On top is what decides it: the **Total score** and the **Rank** (once there are); on a staff application, the **Staff record** button opens the teacher's file.
 
-![An application: the score on top, and the Application tab](../../assets/erasmus/sollicitud-capcalera.png)
+![An application: the score on top, and its tabs](../../assets/erasmus/sollicitud-capcalera.png)
 
-- **Application** tab: what the student sent, the form's answers first and the documents below, each document with its **Status** (*To hand in*, *Pending review*, *Needs changes*, *Complete*; in grey, the optional ones and those that do not apply, such as the family authorisation of an adult), its **Files** (the ones that count) and, for a link, the **Link** itself. Every file the student uploaded is kept: the optional column **Every version** shows the earlier ones too. Mark each one as **Valid** (✓) or **Needs changes** (✗), and write a **Comment for the applicant** when it needs changes. Once marked with ✗, the comment is saved on its own when the application is saved (or when you leave it), with nothing else to click. When the student uploads the corrected file, the document goes back to *Pending review*. A document marked with ✗ by mistake can be *Valid* again: its ✓ is still there, but it asks you to confirm first, since it sits next to the comment. A document without any file cannot be marked valid.
+![The Documents and admission tab: the documents, the conduct and the exclusion reason](../../assets/erasmus/sollicitud-documents-admissio.png)
+
+- **Application** tab: what the student declared in the form.
+- **Documents and admission** tab: each document with its **Status** (*To hand in*, *Pending review*, *Needs changes*, *Complete*; in grey, the optional ones and those that do not apply, such as the family authorisation of an adult), its **Files** (the ones that count) and, for a link, the **Link** itself. Every file the student uploaded is kept: the optional column **Every version** shows the earlier ones too. Mark each one as **Valid** (✓) or **Needs changes** (✗), and write a **Comment for the applicant** when it needs changes. Once marked with ✗, the comment is saved on its own when the application is saved (or when you leave it), with nothing else to click. When the student uploads the corrected file, the document goes back to *Pending review*. A document marked with ✗ by mistake can be *Valid* again: its ✓ is still there, but it asks you to confirm first, since it sits next to the comment. A document without any file cannot be marked valid.
 - While the application is a draft, the student can remove from the portal a file uploaded by mistake. Once submitted, only you remove it, with **Remove a file** and the reason.
-- **Admission** tab:
+- Below the documents, on the same tab:
     - **Conduct this course**: the **conduct warnings** the student has in EMS during the call's course. With as many as the number that sends the case to the coexistence team (3, the EMS setting) or more, **Conduct to review** is ticked and the form shows a notice at the top. It does not rule the student out: having heard the teaching team and the coexistence team, you may **exclude** the application with the reason (article 6 of the call). If it goes on, every warning takes points off (criterion F).
     - **Exclusion reason**, if the application is excluded. It also shows at the top of the form (*Excluded: …*) and in a column of the applications list.
 

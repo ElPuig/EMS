@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Issue #463: a phone not stored in the phone closet. The student is present and has not
+             signed the declaration of not bringing a phone, so the phone is expected in the closet.
+             Purely informative: never a strike. One template per audience, as the attendance ones. -->
+        <record model="mail.template" id="mail_phone_not_stored_family">
+            <field name="name">Email notification for families: phone not stored</field>
+            <field name="model_id" ref="ems.model_ems_attendance_issue_status"/>
+            <field name="email_layout_xmlid">ems.mail_layout_attendance</field>
+            <field name="subject">Phone not stored: {{object.attendance_issue_student_id.student_id.display_name}}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="email_from">ems@elpuig.xeill.net</field>
+            <field name="reply_to">{{object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.email}}</field>
+            <field name="body_html">
+                <![CDATA[
+                    <div style="margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;">
+                        <p>Dear family,</p>
+                        <p>
+                            This is an automated email, only for your information:
+                            <strong t-out="object.attendance_issue_student_id.student_id.name"/> has not stored a phone
+                            in the phone closet today, because they state that they do not bring one.
+                            <ul>
+                                <li><strong>Student:</strong> <span t-field="object.attendance_issue_student_id.student_id"/></li>
+                                <li><strong>Date:</strong> <span t-field="object.attendance_session_id.weekday"/>, <t t-out="object.attendance_session_id.date"/></li>
+                            </ul>
+                        </p>
+                        <p>
+                            It is not a sanction and you do not need to do anything. If they do bring a phone, please
+                            remind them that it must be stored in the closet at the start of the day.
+                        </p>
+                        <p>If you need further information, you can contact with <t t-out="object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name"/> just replaying to this email.</p>
+                        <p>
+                            Kind regards,<br>
+                            <t t-out="object.create_uid.company_id.name"/>
+                        </p>
+                    </div>
+                ]]>
+            </field>
+        </record>
+
+        <record model="mail.template" id="mail_phone_not_stored_student">
+            <field name="name">Email notification for students: phone not stored</field>
+            <field name="model_id" ref="ems.model_ems_attendance_issue_status"/>
+            <field name="email_layout_xmlid">ems.mail_layout_attendance</field>
+            <field name="subject">Phone not stored: {{object.attendance_issue_student_id.student_id.display_name}}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="email_from">ems@elpuig.xeill.net</field>
+            <field name="reply_to">{{object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.email}}</field>
+            <field name="body_html">
+                <![CDATA[
+                    <div style="margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;">
+                        <p>Dear <t t-out="object.attendance_issue_student_id.student_id.name"/>,</p>
+                        <p>
+                            This is an automated email, only for your information: you have not stored a phone in the
+                            phone closet today, because you state that you do not bring one.
+                            <ul>
+                                <li><strong>Date:</strong> <span t-field="object.attendance_session_id.weekday"/>, <t t-out="object.attendance_session_id.date"/></li>
+                            </ul>
+                        </p>
+                        <p>
+                            It is not a sanction. If you do bring a phone, you must store it in the closet at the start
+                            of the day. Your family is told too.
+                        </p>
+                        <p>If you need further information, you can contact with <t t-out="object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name"/> just replaying to this email.</p>
+                        <p>
+                            Kind regards,<br>
+                            <t t-out="object.create_uid.company_id.name"/>
+                        </p>
+                    </div>
+                ]]>
+            </field>
+        </record>
+
+        <!-- The correction, for the student and the family alike (as the attendance one). -->
+        <record model="mail.template" id="mail_phone_not_stored_rectification">
+            <field name="name">Email notification: phone not stored (rectification)</field>
+            <field name="model_id" ref="ems.model_ems_attendance_issue_status"/>
+            <field name="email_layout_xmlid">ems.mail_layout_attendance</field>
+            <field name="subject">Phone not stored (rectification): {{object.attendance_issue_student_id.student_id.display_name}}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="email_from">ems@elpuig.xeill.net</field>
+            <field name="reply_to">{{object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.email}}</field>
+            <field name="body_html">
+                <![CDATA[
+                    <div style="margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;">
+                        <p>Hello,</p>
+                        <p>
+                            We're sorry, but you recently received an email saying that the phone of
+                            <strong t-out="object.attendance_issue_student_id.student_id.name"/> was not stored in the
+                            phone closet. That was a mistake: the phone is recorded as stored.
+                            <ul>
+                                <li><strong>Student:</strong> <span t-field="object.attendance_issue_student_id.student_id"/></li>
+                                <li><strong>Date:</strong> <span t-field="object.attendance_session_id.weekday"/>, <t t-out="object.attendance_session_id.date"/></li>
+                            </ul>
+                        </p>
+                        <p>If you need further information, you can contact with <t t-out="object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name"/> just replaying to this email.</p>
+                        <p>
+                            Kind regards,<br>
+                            <t t-out="object.create_uid.company_id.name"/>
+                        </p>
+                    </div>
+                ]]>
+            </field>
+        </record>
+    </data>
+</odoo>

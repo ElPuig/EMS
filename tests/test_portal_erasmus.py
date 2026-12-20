@@ -54,7 +54,7 @@ class TestPortalErasmus(HttpCase):
         self.assertIn('Test Erasmus Call', response.text)
         home = self.url_open('/my/home').text
         self.assertIn('/my/erasmus', home)
-        self.assertIn('href="/my/erasmus" class="nav-link"', home, "The portal menu has an entry, like the card.")
+        self.assertRegex(home, r'href="/my/erasmus"[^>]*class="nav-link\b', "The portal menu has an entry, like the card.")
 
     def test_student_of_another_level_is_sent_home(self):
         self._login(self.outsider_user)

@@ -920,6 +920,77 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         with open(os.path.join(self.OUTPUT_DIR, 'guard-duty-16-correu-reorganitzacio.png'), 'wb') as picture:
             picture.write(diagram._render_png(diagram._build_days(covers)))
 
+    def test_capture_guard_duty_changes_tab_guards_and_permissions(self):
+        """Issue #1033, as a teacher: the "Changes of the day" tab with a group that has a guard
+        teacher, one that comes in later and has a guard, one with a lesson moved that leaves
+        earlier and one that only comes in later and leaves earlier. Every name and group is
+        invented, and only these groups are read (the database may hold real arrangements that day)."""
+        if not self.env.company.current_course_id:
+            self.env.company.current_course_id = self.env['ems.course'].create({'start': 1998, 'end': 1999})
+        level, study, _group = create_level_study_group(self, 'DOC1033', level={'name': 'Formació professional'}, study={
+            'code': 'DOC1033ST', 'acronym': 'AIX', 'name': 'Administració (exemple)',
+        }, group={'acronym': 'A', 'course': 1})
+        subject = self.env['ems.subject'].create({
+            'code': 'DOC1033SUB', 'acronym': 'MP', 'name': 'Mòdul exemple', 'study_ids': [(6, 0, [study.id])]})
+        groups = {letter: self.env['ems.group'].create({
+            'course': 1, 'acronym': letter, 'level_id': level.id, 'study_id': study.id, 'shift': 'morning'}) for letter in 'BCDE'}
+        day = self.env['ems.datetime_utils'].get_local_today() + timedelta(days=1)
+        while day.weekday() != 0:
+            day += timedelta(days=1)
+        make_working_day(self, day)
+
+        def lesson(group, name, hour):
+            employee = self.env['hr.employee'].create({'name': name, 'employee_type': 'teacher'})
+            calendar = self.env['resource.calendar'].create({
+                'name': f'{name} Calendar', 'employee_id': employee.id, 'attendance_ids': [(5, 0, 0)]})
+            employee.resource_calendar_id = calendar
+            calendar.apply_schedule_changes([{
+                'dayofweek': '0', 'hour_from': hour, 'hour_to': hour + 1, 'day_period': 'morning',
+                'subject_id': subject.id, 'group_ids': [group.id], 'name': 'MP'}])
+            return employee
+
+        def cover(group, hour, absent, **values):
+            return self.env['ems.absence_cover'].create({
+                'date': day, 'hour_from': hour, 'hour_to': hour + 1, 'absent_employee_id': absent.id,
+                'group_id': group.id, **values})
+
+        def told(group, changes):
+            self.env['ems.notice'].create({
+                'subject': 'Canvi d\'horari', 'message': 'Canvi d\'horari', 'group_ids': [(6, 0, group.ids)],
+                'absence_date': day, 'absence_group_id': group.id, 'absence_changes': changes, 'state': 'sent'})
+
+        guard = self.env['hr.employee'].create({'name': '0000 Marta Guàrdia', 'employee_type': 'teacher'})
+        # B: a guard teacher in the lesson of a teacher who is away.
+        lesson(groups['B'], '0000 Pere Exemple', 8)
+        cover(groups['B'], 9, lesson(groups['B'], '0000 Anna Mostra', 9), cover_type='guard', guard_employee_id=guard.id)
+        # C: comes in at 9:00 (the 8:00 lesson has nobody), and a guard teacher at 9:00.
+        lesson(groups['C'], '0000 Jordi Prova', 8)
+        cover(groups['C'], 9, lesson(groups['C'], '0000 Núria Fictícia', 9), cover_type='guard', guard_employee_id=guard.id)
+        lesson(groups['C'], '0000 Pau Exemple', 10)
+        told(groups['C'], [['late_entry', 9.0]])
+        # D: a lesson moved into the gap, so the group leaves at 10:00.
+        lesson(groups['D'], '0000 Laia Mostra', 8)
+        gap = lesson(groups['D'], '0000 Marc Prova', 9)
+        mover = lesson(groups['D'], '0000 Clara Fictícia', 10)
+        cover(groups['D'], 9, gap, cover_type='arrangement', arrangement_type='move', guard_employee_id=mover.id,
+              vacated_hour_from=10, vacated_hour_to=11)
+        told(groups['D'], [['early_leave', 10.0]])
+        # E: only the families were told: they come in at 9:00 and leave at 10:00.
+        for hour, name in ((8, 'Rosa Exemple'), (9, 'Biel Mostra'), (10, 'Eva Prova')):
+            lesson(groups['E'], f'0000 {name}', hour)
+        told(groups['E'], [['late_entry', 9.0], ['early_leave', 10.0]])
+        # Only this fixture's groups, never the database's real arrangements of that day.
+        diagram_model = type(self.env['ems.arrangement_diagram'])
+        original = diagram_model._groups_in_scope
+        patcher = patch.object(diagram_model, '_groups_in_scope', lambda diagram, groups_, area_ids=None: original(
+            diagram, groups_, area_ids).filtered(lambda group: group in self.env['ems.group'].union(*groups.values())))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+        self._capture(f'/odoo/action-ems.action_guard_duty_board?date={day}&shift=morning&view=changes', '.o_guard_memory',
+                      'guard-duty-19-memoria-guardies-permisos.png', login='doc_shot_teacher',
+                      wait_for='.o_guard_memory .o_guard_memory_card', viewport_width=1700)
+
     def test_capture_guard_duty_gap_left(self):
         """Issue #710, as the Department Chief: Carla, who teaches the group at 9:00 and 11:00, is
         away; Pau, away until 11:00, can bring his 12:00 lesson to 11:00 and the group leaves at

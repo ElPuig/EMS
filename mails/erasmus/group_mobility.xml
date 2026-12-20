@@ -22,7 +22,7 @@
                                 <strong t-out="object.group_mobility_id.name"/>.
                             </p>
                             <p>
-                                On the school portal (<a t-attf-href="{{ object.get_base_url() }}/my/erasmus">Erasmus+</a>)
+                                On the school portal (<a t-attf-href="{{ object.partner_id._ems_portal_url('/my/erasmus') }}">Erasmus+</a>)
                                 you will find the documents to hand in and their deadlines. If you cannot go, say so
                                 there as soon as possible, so that the next person on the reserve list can take the place.
                             </p>
@@ -67,7 +67,7 @@
                         </p>
                         <p>
                             You will find it on the school portal
-                            (<a t-attf-href="{{ object.get_base_url() }}/my/erasmus">Erasmus+</a>).
+                            (<a t-attf-href="{{ object.partner_id._ems_portal_url('/my/erasmus') }}">Erasmus+</a>).
                         </p>
                         <p>
                             Kind regards,<br/>

@@ -1,10 +1,11 @@
-# Erasmus+ economic management (issue #762)
+# Erasmus+ economic management (issues #762, #1017)
 
 The economy of each Erasmus+ project: its grant (awarded, amendments, final) and the transfers
 SEPIE makes, what its mobilities and expenses **commit**, what has been **paid**, what is
 **available**, the **organisational support** generated, warnings and an Excel export. Code:
 `models/erasmus/economy.py`, views `views/erasmus/economy/views.xml`, export route in
-`controllers/erasmus_export.py`, tests `tests/test_erasmus_economy.py`.
+`controllers/erasmus_export.py`, tests `tests/test_erasmus_economy.py`. The project's path and its
+closure: `models/erasmus/project_path.py`, tests `tests/test_erasmus_project_path.py`.
 
 **One source for every amount.** Nothing is typed twice: a mobility's commitment is its existing
 `grant_amount` (phase 6), what has been paid comes from the existing grant payments
@@ -22,6 +23,7 @@ erDiagram
     ems_erasmus_project ||--o{ ems_erasmus_invoice : "invoice_ids"
     ems_erasmus_project ||--o{ ems_erasmus_project_document : "document_ids (category 03)"
     ems_erasmus_expense }o--o| ems_erasmus_mobility : "mobility_id (optional)"
+    ems_erasmus_expense ||--o{ ems_erasmus_expense_reconciliation : "reconciliation_ids"
     ems_erasmus_support_rate }o..o{ ems_erasmus_project : "call_year + kind"
 ```
 
@@ -32,10 +34,78 @@ erDiagram
 | `ems.erasmus.economy` (abstract) | The economic figures of a mobility, shared by the individual (`ems.erasmus.mobility`) and the group ones (`ems.erasmus.group.mobility`): `econ_state`, `econ_forecast`, `econ_committed`, `econ_paid`, `econ_pending` (stored computes) and `recovered_amount` (what the participant gave back). Each model gives its inputs in `_ems_economic_inputs()`; the arithmetic is the module function `economic_figures()`. |
 | `ems.erasmus.project` (extended) | `call_year` (from the agreement number, `2026-1-ES01-...`, editable), `final_grant`, the stored totals below, `support_adjustment` + reason, the aggregated figures from before EMS (`legacy_*`), `economy_warnings`, and its documents of category *03 Finances* (the grant agreement and annexes, kept in the Documentation tab like every other document). |
 | `ems.erasmus.project.amendment` | An amendment of the grant: date, amount (negative for a reduction), description, files. |
-| `ems.erasmus.project.income` | A transfer SEPIE made: date, kind (prefinancing, further prefinancing, balance, other), amount (> 0), files. A *balance* sets the project's `final_payment_date` if empty (the documents' keeping period counts from it). |
+| `ems.erasmus.project.income` | A transfer SEPIE made: date, kind (prefinancing, further prefinancing, balance, other), amount (> 0; only a balance may be negative, the part given back to SEPIE), files. A *balance* sets the project's `final_payment_date` if empty (the documents' keeping period counts from it). |
 | `ems.erasmus.expense` | An expense of the project outside the participants' grants (working meals, merchandising, dissemination, language preparation...): reference `DESP-<year>-<id>`, project, concept, category (*Organisational support* or *Other project expenses*), date, amount (> 0), supplier, optional mobility (of the same project, linked by the Erasmus team only), invoice or receipt files, notes; `state` to pay / paid / cancelled. Also `transferred_amount` (what was transferred, set when paid), `counted_amount` (stored: what it consumes of the budget, `_ems_value()`) and `corrected_from_id` (see *Expenses*). |
 | `ems.erasmus.expense.correct.wizard` | *Correct*: the only way to change a paid (or cancelled) expense's figures, with a required reason posted in its chatter; sets `corrected`. |
+| `ems.erasmus.expense.reconciliation` | Part of what was paid above an expense's corrected amount, settled: `kind` (`refund`, the money came back, or `adjustment`, accepted as a cost), amount, date, note (the reference or the explanation), who. Only created by its wizard, never edited. |
+| `ems.erasmus.expense.reconcile.wizard` | *Reconcile the difference*, whole or in parts. |
+| `ems.erasmus.project.balance.wizard` | *Record the balance*: the final grant; the balance is its difference with `received_amount`. |
+| `ems.erasmus.project.reason.wizard` | The reason to cancel an expense or to reopen a closed project. |
 | `ems.erasmus.support.rate` | Organisational support per participant: call year, action (KA121-VET / KA131-HED), kind of mobility (`SUPPORT_TYPES`), band of participants (`band_from`-`band_to`, empty = no limit) counted as `band_scope` says, set from the action and hidden in the list (issue #788; `same`: among the same kind of mobility, KA121-VET; `project`: among every participant of the project, KA131-HED), `min_days` (empty = any length), amount, conditions. Bands of the same year, action and kind never overlap (the error names the other rate and its band). Seeded from `data/custom/erasmus/ems.erasmus.support.rate.csv` (KA121-VET 2025 and 2026, KA131-HED 2026), frozen afterwards like every `data/custom/` record: a new year's rates are added in the app. |
+
+## The project's path
+
+`ems.erasmus.project` inherits the steps mixin of the call's and the mobilities' paths
+(`ems.erasmus.steps.mixin`, see [erasmus.md](erasmus.md)); `_ems_project_steps()` lists its steps:
+
+| Block | Step | Done when | Who |
+|---|---|---|---|
+| Subsidy | `grant` | `budget` > 0 | team |
+| | `agreement` | a document of type `agreement` with a file | team |
+| Payments | `invoices` | no invoice `to_review` (skipped without invoices) | team |
+| | `refunds` | no expense to reconcile and no `refund_pending` of a mobility or a group participant | team |
+| | `transfers` | nothing requested (`to_pay`) | Secretary |
+| | `mobilities` | every mobility closed or cancelled (with none, the project's end date has passed) | each mobility's path |
+| Improvement | `improvement` | every low survey has its improvement action (skipped without low ones; parallel) | team |
+| Balance | `balance` | `final_payment_date` is set | SEPIE |
+| Reports | `interim_report` | optional | team |
+| | `final_report` | a document of type `final_report` with a file; parallel once the mobilities are closed, since SEPIE pays the balance after reading it | team |
+| Closure | `close` | `closed_date` is set | team |
+
+- The step's texts name people and documents, never amounts: the Head of Studies reads the path but
+  not the economy. The amounts of the current step are in `path_rows_html`, with the economy's `groups=`.
+- The team gets the current step as a task (`ems.mail_activity_erasmus_project_step`), unless EMS already
+  asks for it (the review of each invoice, the Secretary's transfers: `_ems_step_activities()`). It is
+  synchronised at once when a record that moves it changes (`ems.erasmus.step.source`) and hourly for what only a
+  date changes (`ems.ir_cron_erasmus_project_path`). A step waiting for somebody else is listed in
+  "Pendent" by `pending._ems_waiting_steps()`, except `mobilities`, whose mobilities have their own rows.
+
+### A closed project
+
+`action_close` (every non-optional step done) sets `closed_date`/`closed_by_id` and archives the project.
+From then on nothing of it changes, for anyone, EMS's own actions as superuser included:
+
+- the project itself: `write()` refuses any field but `CLOSED_PROJECT_FIELDS` (the retention of its papers);
+- its records: `ems.erasmus.closed.guard`, inherited by amendments, incomes, documents, expenses,
+  reconciliations, payments, invoices, provisions and the participants' documents, refuses `create`, `write`
+  and `unlink`, and moving a record into a closed project;
+- its mobilities, groups and group participants: `ems.erasmus.project.member`, the same guard on what
+  counts in the project's economy only (`MOBILITY_FIELDS`).
+
+Why not record rules: EMS's own actions write as superuser (transfers, splits, the portal), which skips every
+`ir.rule`, and Odoo has no built-in way to freeze a record's children.
+
+A support rate changed later does not recompute a closed project. `Reopen the project` (team) asks for a
+reason, posted in the history.
+
+## The states of the money
+
+| State | What | Where |
+|---|---|---|
+| Forecast | grants of the mobilities not confirmed yet | `forecast_amount` |
+| Committed | grants of the confirmed ones and the other expenses | `committed_amount` |
+| Requested | asked of the Secretary and not transferred | `requested_amount` (and `unrequested_amount`, the rest of what is pending) |
+| Transferred | paid, with the bank's `transfer_reference` (required by the transfer wizard, also on the server) | `paid_amount` |
+
+**An invoice is reviewed before it is paid.** It is created `to_review`, whoever enters it, with a to-do for the
+Erasmus team. `action_review()` (team only) checks that it has an amount and that its shares add up, makes
+it `to_pay` (*Payment requested*) and asks the Secretary: it pays nothing. `REVIEWED_FIELDS` (amount,
+participants, group, project, supplier) changing on a requested invoice sends it back to `to_review`. The
+transfer wizard refuses an invoice still to review. A project expense has no review: its transfer is asked
+for when it is registered.
+
+**The split of an invoice** gives the odd cents to the mobilities with the lowest id, whatever the order
+they were chosen in: 100.01 € between two is 50.01 € and 50.00 €, each on its own mobility's project.
 
 ## Economic state of a mobility
 
@@ -47,7 +117,7 @@ The economic state never replaces the mobility's own state; it is derived from i
 | *Preparing*, *Closed* | committed | preparation, during the stay, on return, closed |
 | *Cancelled* | cancelled | cancelled |
 
-`economic_figures(planned, spent, paid, phase, recovered)`:
+`economic_figures(planned, spent, paid, phase, requested, recovered)`:
 
 - **planned**: the grant (`grant_amount`; for a group, the sum of its active participants' own
   grants, `ems.erasmus.group.participant.grant_amount`, students and accompanying teachers alike,
@@ -73,13 +143,14 @@ nothing is duplicated, a mobility moved to another project takes its figures wit
 
 | Field | Formula |
 |---|---|
-| `grant_current` | `budget` (grant awarded) + amendments |
+| `grant_current` | `final_grant` once SEPIE recognises it; until then `budget` (grant awarded) + amendments |
 | `received_amount` / `to_receive_amount` | SEPIE transfers / current grant - received |
 | `forecast_amount` | Σ mobilities' `econ_forecast` |
 | `other_expense_amount` | the expenses' counted amount (`_ems_value()`) + the project's invoices of no mobility (`_ems_loose_invoices()`: an invoice of a mobility is a provision, already in its grant) |
 | `committed_amount` | Σ mobilities' `econ_committed` + other expenses + `legacy_committed` |
 | `paid_amount` | Σ mobilities' `econ_paid` + what was transferred of the expenses and paid loose invoices + `legacy_paid` |
 | `pending_amount` | committed - paid |
+| `requested_amount` / `unrequested_amount` | Σ mobilities' `econ_requested` + expenses and loose invoices `to_pay` / pending - requested |
 | `available_amount` | current grant - committed (not the money received) |
 | `support_forecast` / `support_generated` | see below (`support_generated` includes `support_adjustment` and `legacy_support_generated`) |
 | `support_expense_amount` / `support_balance` | counted amount of the expenses of category organisational support / generated - spent |
@@ -128,16 +199,24 @@ an internal indicator, not a certification of SEPIE.
   pointing to the original and a to-do for the Secretary, and the original's history says so.
   Below it: the expense takes the new amount, `transferred_amount` stays, and the project counts
   what was really transferred (`counted_amount` = 0 if cancelled, max(amount, transferred)
-  otherwise; committed and paid of the project use `_ems_value()`) and warns "<ref> was paid X above
-  its corrected amount: ask for it back, then undo the transfer and register the right one."
+  otherwise; committed and paid of the project use `_ems_value()`) and warns until the difference is
+  reconciled.
+- **Reconciling** never rewrites the payment: `transferred_amount`, `paid_date` and the reference stay.
+  `to_reconcile_amount` = transferred - corrected amount - what is already reconciled. A *refund* lowers what
+  the project counts (`refunded_amount`); an *adjustment* leaves it as it went out. Example: paid 220 €,
+  corrected to 180 €: 180 € after a refund of 40 €, 220 € after an adjustment. A reconciled expense's transfer
+  cannot be undone.
+- **A disproportionate expense** (`is_disproportionate`: not paid, and more than what the project would have
+  left without it) warns on its form while it is typed and on the project; it is never blocked.
 - The expense lists total the `counted_amount` column (*Counted*); *Amount* has no total.
-- *Cancel the expense* (team, only unpaid) and *Restore*. A paid expense cannot be deleted.
+- *Cancel the expense* (team, only unpaid, with its reason in `cancel_reason`) and *Restore*. A paid expense cannot be deleted.
 
 ## Warnings (`_ems_economy_warnings()`)
 
-Shown on the Economy tab and counted on the panel; they block nothing: committed above the current
+Shown on the project's form, above its figures, and counted on the panel; they block nothing: committed above the current
 grant; expenses without an invoice or receipt; payments, invoices and expenses still to transfer;
-expenses changed after payment; expenses paid above their corrected amount; a mobility paid above its grant (grant lowered after paying); a
+expenses changed after payment; expenses paid above their corrected amount and not reconciled; a
+disproportionate expense; a mobility paid above its grant (grant lowered after paying); a
 cancelled mobility or group with money paid (to recover, or an eligible cost); participants with not
 enough information for the organisational support.
 
@@ -146,18 +225,21 @@ enough information for the organisational support.
 - *Erasmus+ > Projects* (`action_erasmus_project`, an entry of its own in the bar since issue #789): one row per
   project (awarded, committed, paid, available, support generated, warnings), filters by action,
   final payment and *above the grant*, grouping by call year and action, and a pivot view to compare
-  calls; a row opens the project's form, whose first tab is **Economy**.
-- The project's **Economy** tab: warnings, the **Subsidy** block in the order the money flows
-  (awarded `budget`, current, received, to receive, and `final_grant`/`final_payment_date` only once the
-  final payment arrives), **Budget** (forecast, committed, other expenses, paid, committed not paid
-  yet, available last), amendments, SEPIE transfers, the organisational support and the figures from
+  calls; a row opens the project's form.
+- The project's form has the mobilities' shape: banner, blocks, the current step with its one button and
+  its work open, the warnings, **six figures** that add up (granted = committed + available, committed = paid +
+  pending, forecast apart) with "How is it calculated?" folded, and the folded *Record* with the tabs.
+  A new project only asks what it is.
+- The project's **Economy** tab: the **Subsidy** block in the order the money flows
+  (awarded `budget`, current, received, to receive, and `final_grant` only once the
+  final payment arrives), amendments, SEPIE transfers, the organisational support and the figures from
   before EMS; the Actions dropdown's **Download the economy (Excel)**. Its *Services paid by the
   centre* and *Project expenses* tabs sit next to each other (issues #790, #791). The *Services paid
   by the centre* tab shows `all_invoice_ids` (non-stored, `_ems_invoices()`): the project's own
   invoices, its participants' (through their provisions) and its group mobilities', the same set
   the figures count (C34, 2026-11-13). A participants' invoice keeps `project_id` empty, since one
   can cover two projects; its `project_label` says *Various* then.
-- *Financial management > Project expenses* (`action_erasmus_expense`; its list has the *Register transfer* header button for the Secretary, who can select several), *Configuration > Organisational
+- *Payments > Project expenses* (`action_erasmus_expense`; its list has the *Register transfer* header button for the Secretary, who can select several), *Configuration > Organisational
   support rates* (`action_erasmus_support_rate`).
 - The mobility's *Grant* tab (issue #790): the economic state as a tag, a **Grant** block (grant,
   *Paid directly by the centre* `provision_amount`, *To transfer* `grant_net`) and a **Payments to the
@@ -172,10 +254,12 @@ enough information for the organisational support.
 ## Excel export
 
 `project._ems_economy_xlsx()`, served at `/ems/erasmus/project/<id>/economy` (built on the fly,
-never stored). Sheets: *Summary* (the same stored totals as the panel), *Grants* (each mobility:
+never stored; each download is logged on the project's *Exports* tab, `ems.erasmus.export` with scope
+`economy`). Sheets: *Summary* (the same stored totals as the panel), *Grants* (each mobility:
 forecast, committed, paid, pending, given back), *Payments* (grant payments and invoices with their
-receipts), *Expenses*, *Organisational support* (one row per line, with what is missing) and *Grant
-and income*. No accounting entries or invoices are generated.
+receipts, state and transfer reference), *Expenses* (also what was transferred, refunded and is to reconcile), *Organisational support* (one row per line, with what is missing) and *Grant
+and income*. No accounting entries or invoices are generated. It names no document: the confidential ones
+only leave in the project's ZIP for an audit, with its reason (see [records.md](records.md)).
 
 ## Access
 
@@ -186,7 +270,9 @@ and income*. No accounting entries or invoices are generated.
 | `ems.erasmus.expense` | rwcu (correct, cancel) | rwc (+ register and undo the transfer) | r | - |
 | `ems.erasmus.invoice` | rwcu | rwc (issue #791: the Secretary enters services paid by the centre too, reading the mobilities to say whom for) | r | - |
 | `ems.erasmus.payment`, `.provision` | rwcu | r | r (never `bank_account`/`bank_holder`) | - |
-| `ems.erasmus.expense.correct.wizard` | rwcu | - | - | - |
+| `ems.erasmus.expense.reconciliation` | r (created by its wizard) | r | r | - |
+| `ems.erasmus.expense.correct.wizard`, `.reconcile.wizard`, `ems.erasmus.project.balance.wizard`, `.reason.wizard` | rwcu | - | - | - |
+| The project's path | acts | r | r | r (no amounts) |
 | Excel export | yes | yes | yes | - |
 
 The Secretary reads each participant's name and grant in the project's warnings and in the Excel
@@ -258,7 +344,7 @@ percentage, when a payment may be requested and how a payment points at it (`mob
   payments, total)", kept up to date as payments are requested, paid or undone (moved to the next
   payment to pay when its own is paid) and marked done once none is left
   (`group._ems_sync_transfer_task()`, called from `_ask_transfer()` and `_mark_paid()`).
-- The Secretary pays them from *Financial management > Grant payments* (filter and group by group
+- The Secretary pays them from *Payments > Grant payments* (filter and group by group
   mobility), several at once with one receipt, or from a payment's *Register the transfer of the
   whole group*.
 - A teacher gives their account with *My bank account* (`ems.erasmus.bank.wizard`, only for their

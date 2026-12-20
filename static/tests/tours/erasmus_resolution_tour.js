@@ -13,7 +13,7 @@ registry.category("web_tour.tours").add("ems_erasmus_resolution_publish", {
     url: "/odoo/action-ems.action_erasmus_resolution",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='kind']",
+            trigger: ".o_list_view .o_data_row:has(td[name='call_id']:contains('Test Erasmus Call')) td[name='kind']",
             content: "Open the draft resolution",
             run: "click",
         },

@@ -84,7 +84,7 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 | **Cierre de solicitudes** | Se puede presentar y modificar la solicitud. | Nadie puede presentar ni cambiar nada. EMS cierra solo las solicitudes dentro de la hora siguiente. |
 | **Plazo de subsanación** (se fija cuando pides la subsanación: 3 días lectivos por defecto) | El alumno al que has pedido la subsanación puede subir los documentos marcados y volver a enviar la solicitud. Si se la pides a otra persona, tiene este mismo plazo. | Ya no puede corregir nada. Si vuelves a pedir la subsanación, se fija un plazo nuevo. EMS **no excluye a nadie**: quien no ha corregido se queda en *Subsanación requerida* hasta que lo excluyas tú (**Rellena el motivo** te escribe el motivo). |
 | **Plazo de entrevistas** (14 días; en el personal, **Plazo de la comisión**) | Las personas evaluadoras puntúan y pueden reabrir su puntuación. Es el vencimiento de sus tareas. | Las personas evaluadoras **ya no pueden puntuar ni cambiar nada**, tampoco una entrevista que tenían pendiente. Solo el equipo Erasmus puede reabrirla, con una nota de rectificación. |
-| **Plazo de reclamaciones** (19 días) | Quien sale en la resolución provisional puede reclamar desde el portal. | Ya no se puede reclamar. Puedes preparar la resolución definitiva cuando todas las reclamaciones estén resueltas. |
+| **Plazo de reclamaciones** (19 días) | Quien sale en la resolución provisional puede reclamar, también las personas excluidas. Sin un plazo que aún no haya pasado, no se puede publicar la resolución provisional. | Ya no se puede reclamar. Puedes preparar la resolución definitiva cuando todas las reclamaciones estén resueltas. |
 | **Plazo de aceptación** (25 días) | Las personas seleccionadas aceptan o renuncian a la plaza. Tiene que ser futuro para publicar la resolución definitiva. | EMS marca *Sin respuesta* las ofertas no contestadas, lo comunica por correo y avisa al equipo de las plazas libres. |
 
 > **Cuidado:** el plazo de entrevistas se rellena solo, pero **las entrevistas no**. Si todavía no habéis hecho las entrevistas y el plazo está cerca o ya ha pasado, alárgalo antes de programarlas; si no, las personas evaluadoras no podrán poner la puntuación.
@@ -124,7 +124,7 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 4. Deja marcado **Enviar las convocatorias de entrevista** para que cada alumno reciba la fecha y el lugar por correo.
 5. Repítelo con el bloque siguiente.
 
-Cada persona evaluadora recibe una tarea por entrevista y la lista completa en su resumen diario. La puntuación de la entrevista es la media de las dos. Si hay que cambiar una entrevista concreta, hazlo en la pestaña **Entrevista** de la solicitud.
+Cada persona evaluadora recibe una tarea por entrevista y la lista completa en su resumen diario. La puntuación de la entrevista es la media de las dos. Si hay que cambiar una entrevista concreta, hazlo en la pestaña **Entrevista** de la solicitud: las tareas de las personas evaluadoras cogen solas la nueva fecha, la hora y el lugar.
 
 > **Importante:** solo se pueden programar solicitudes **admitidas**, y hay que enviar la convocatoria como mínimo 24 horas antes. Si un alumno no se presenta, escribe el motivo y **excluye** la solicitud.
 
@@ -145,7 +145,7 @@ La convocatoria del personal no tiene entrevistas: la comisión (la dirección y
 2. **Admitir** o **Excluir** cada solicitud (pidiendo la subsanación, si hace falta, como en el alumnado).
 3. Rellena la pestaña **Comisión** con las personas que valoran los planes.
 4. <a id="step-panel"></a><a id="step-ratings"></a>**Enviar los planes a la comisión** (Acciones). Es entonces cuando la dirección y las jefaturas reciben la tarea de valorar los planes, en **Erasmus+ → Mi participación → Planes por valorar**, con vencimiento el **Plazo de la comisión**. Si después admites más solicitudes, vuelve a hacer clic: solo crea las valoraciones que faltan.
-5. <a id="step-merits"></a>Marca **Méritos revisados** en cada solicitud y rellena las **Plazas por proyecto** (sin ellas no se puede preparar la resolución provisional).
+5. <a id="step-merits"></a>Pon el **Título** de cada mérito y marca **Méritos revisados** en cada solicitud y rellena las **Plazas por proyecto** (sin ellas no se puede preparar la resolución provisional).
 6. <a id="step-projects"></a>Cuando las plazas estén aceptadas, asigna a cada movilidad el proyecto que la paga.
 7. Cuando todas las valoraciones se han enviado y las puntuaciones están completas, publica las resoluciones como en el alumnado.
 
@@ -169,7 +169,7 @@ Por eso, en cada solicitud que declare un nivel:
 
 Puedes cambiar cualquier plazo en **Plazos después del cierre**. Ten en cuenta:
 
-- Los plazos siguen la fecha de cierre, pero **no se siguen entre ellos**: si alargas el de entrevistas, revisa también el de reclamaciones y el de aceptación.
+- **Al mover un plazo se mueven los posteriores los mismos días** (al siguiente día lectivo, si hace falta): si alargas el de entrevistas, el de reclamaciones y el de aceptación también se alargan. Si no lo quieres, vuelve a poner la fecha que tenían antes de guardar.
 - Si las fechas quedan desordenadas, la convocatoria te avisa arriba (te deja guardar igualmente).
 - Si cambias el plazo de entrevistas o de valoración, las tareas abiertas de las personas evaluadoras cogen la nueva fecha solas.
 - El plazo de subsanación se fija cuando pides la subsanación; si lo cambias a mano, las subsanaciones que pidas después usan el nuevo mientras no haya pasado.

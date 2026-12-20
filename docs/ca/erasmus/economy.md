@@ -14,23 +14,57 @@ Per a cada projecte Erasmus+, l'EMS mostra quina subvenció té, quant s'ha rebu
 
 **Erasmus+ > Projectes**, una entrada pròpia a la barra entre Mobilitats i Gestió econòmica, mostra una fila per projecte: *Concedit*, *Compromès*, *Pagat*, *Disponible*, *Suport generat* i quants avisos té. Podeu filtrar per tipus (KA121-VET, KA131-HED), segons si s'ha rebut el pagament final, o els projectes *Per sobre de la subvenció*, i agrupar-los per any de convocatòria. La vista **taula dinàmica** compara convocatòries i tipus de projecte: s'obre amb la subvenció, el que està compromès i el que queda disponible (les altres xifres, a **Mesures**). Per veure projectes antics arxivats, feu servir el filtre **També els arxivats**.
 
-Feu clic en un projecte per obrir-ne la pestanya **Economia**.
+Feu clic en un projecte per obrir-lo pel seu camí.
+
+## El camí d'un projecte
+
+La fitxa d'un projecte té la mateixa forma que la d'una mobilitat: a dalt, els sis blocs del camí (Subvenció, Pagaments, Millora, Saldo, Informes i Tancament); a sota, **Ara toca**, amb el pas actual, qui el té i un sol botó; després, les xifres del pressupost, i, plegat, l'**Expedient**, amb totes les pestanyes. La resta d'accions són a **Accions**.
+
+![El camí d'un projecte](../../assets/erasmus/projecte-cami.png)
+
+| Pas | Qui | Què es fa |
+|---|---|---|
+| <a id="step-grant"></a>**Escriu la subvenció concedida** | L'equip | Copieu l'import del conveni al mateix pas i feu clic a **Desa la subvenció**. Sense aquest import, cap xifra del projecte no serveix. |
+| <a id="step-agreement"></a>**Afegeix el conveni de subvenció** | L'equip | Adjunteu el conveni signat amb el SEPIE. Queda a **Documentació**, a la categoria *03 Economia*. |
+| <a id="step-invoices"></a>**Revisa les factures** | L'equip | Només si n'hi ha per revisar: comproveu l'import i per a qui és, i sol·liciteu-ne el pagament (vegeu *Serveis pagats pel centre*). |
+| <a id="step-refunds"></a>**Regularitza el que s'ha de retornar** | L'equip | Només si algú ha de retornar diners: un participant que ha cobrat més que la seva beca, o una despesa pagada per sobre del seu import corregit. El pas diu qui i quant, i no es tanca fins que el pendent és 0. Les devolucions poden arribar en parts. |
+| <a id="step-transfers"></a>**La secretaria paga** | La Secretaria | El pas llista el que s'ha sol·licitat i encara no s'ha transferit. |
+| <a id="step-mobilities"></a>**Tanca les mobilitats** | Cada mobilitat | Es fa des del camí de cada mobilitat. El pas diu quantes n'hi ha de tancades. |
+| <a id="step-improvement"></a>**Actua sobre les puntuacions baixes** | L'equip | Només si una enquesta de satisfacció té un 6 o menys: **Mostra les enquestes** obre les que encara no tenen acció de millora. |
+| <a id="step-balance"></a>**Registra el saldo** | El SEPIE, després l'equip | Quan el SEPIE respon l'informe final, **Registra el saldo**: escriviu-hi la subvenció definitiva i l'EMS calcula el saldo. Si és negatiu, el centre ha de retornar la diferència. |
+| <a id="step-interim_report"></a>**Informe intermedi** | L'equip | Opcional: només si el SEPIE el demana. És a **Accions > Afegeix un informe intermedi**. |
+| <a id="step-final_report"></a>**Afegeix l'informe final** | L'equip | Surt quan totes les mobilitats són tancades, mentre s'espera el saldo. |
+| <a id="step-close"></a>**Tanca el projecte** | L'equip | Quan tota la resta és feta (vegeu *Un projecte tancat*). |
+
+Els passos de l'equip surten a **Pendent** com qualsevol altra tasca, i els que esperen una altra persona, a **En espera**.
+
+## Les sis xifres del pressupost
+
+La fitxa mostra sempre sis xifres, que quadren:
+
+- **Concedit** = compromès + disponible.
+- **Compromès** = pagat + pendent.
+- **Previst** va a part: són les beques de les mobilitats encara no confirmades, que no comprometen res.
+
+Per exemple, amb 42.000 € concedits i 30.860 € compromesos en queden 11.140 € de disponibles; si se n'han pagat 16.120 €, en queden 14.740 € de pendents.
+
+**Com es calcula?**, plegat a sota, explica cada xifra i separa el pendent en el que ja s'ha **sol·licitat** a la Secretaria i el que **encara no s'ha sol·licitat**. Els diners passen sempre pels mateixos estats: previst, compromès, sol·licitat i transferit, aquest últim amb la referència del banc.
 
 ## La pestanya Economia d'un projecte
 
-La pestanya es llegeix de dalt a baix en l'ordre en què circulen els diners. El bloc **Subvenció** té la subvenció del centre (no la beca d'un participant): concedida, vigent, rebuda i per rebre, i la subvenció definitiva i la data del pagament final quan arriba aquest pagament. El bloc **Pressupost** té el previst, el compromès amb les altres despeses del projecte just a sota, el pagat, el compromès pendent de pagar i, l'últim i en negreta, el disponible.
+És a l'**Expedient** del projecte. Es llegeix de dalt a baix en l'ordre en què circulen els diners. El bloc **Subvenció** té la subvenció del centre (no la beca d'un participant): concedida, vigent, rebuda i per rebre, i la subvenció definitiva quan arriba el pagament final. El pressupost és a les sis xifres de dalt.
 
-1. **Subvenció concedida** és l'import del conveni. Afegiu cada **modificació de la subvenció** (data, descripció, import; negatiu si la redueix): la *subvenció vigent* és la inicial més les modificacions.
+1. **Subvenció concedida** és l'import del conveni. Afegiu cada **modificació de la subvenció** (data, descripció, import; negatiu si la redueix): la *subvenció vigent* és la inicial més les modificacions. Quan es registra el saldo, la subvenció vigent passa a ser la definitiva.
 2. Afegiu cada **transferència del SEPIE** (data, tipus, import). Us diuen què s'ha *rebut* i què queda *per rebre*. La transferència de *Saldo* també omple *Pagament final rebut el*, que marca quant de temps es conserven els documents.
-3. Adjunteu el **conveni de subvenció i els annexos** a la pestanya **Documentació** del projecte, amb la categoria *03 Economia*. Formen part dels documents del projecte i van a l'exportació del projecte.
+3. Adjunteu el **conveni de subvenció i els annexos** des del pas del camí o a la pestanya **Documentació** del projecte, amb la categoria *03 Economia*. Formen part dels documents del projecte i van a l'exportació del projecte.
 4. L'**any de la convocatòria** surt del número de conveni (p. ex. 2025-1-ES01-...). Corregiu-lo si cal: decideix quines tarifes de suport organitzatiu s'apliquen.
 
 **Què vol dir cada xifra:**
 
 - **Previst:** les beques de les mobilitats que encara defineixen la destinació, i de les mobilitats de grup abans d'aprovar la selecció. Encara no consumeixen pressupost.
 - **Compromès:** les beques de les mobilitats confirmades (de *Preparació* a *Tancada*) més les altres despeses del projecte.
-- **Pagat:** el que s'ha transferit als participants, més les factures i les despeses pagades.
-- **Compromès pendent de pagar:** tot el que està compromès i encara no s'ha pagat, se n'hagi sol·licitat el pagament o no.
+- **Pagat:** el que s'ha transferit als participants, més les factures i les despeses pagades, menys el que ha tornat.
+- **Pendent:** tot el que està compromès i encara no s'ha pagat. És la suma del **Sol·licitat** (la Secretaria ja té la tasca de transferir-ho) i l'**Encara no sol·licitat**.
 - **Disponible:** subvenció vigent menys compromès. **No** són els diners del banc: un projecte pot tenir subvenció concedida que el SEPIE encara no ha transferit.
 
 **Pagar no compta dues vegades.** Una beca de 1.500 € compta com a 1.500 € compromesos des que es confirma la mobilitat. Quan la Secretaria paga la bestreta i després la resta, els 1.500 € només passen de *pendent* a *pagat*. Passa el mateix amb una factura pagada a càrrec de la beca d'un participant (vols, allotjament): forma part de la seva beca, no és una despesa més.
@@ -39,7 +73,7 @@ La pestanya es llegeix de dalt a baix en l'ordre en què circulen els diners. El
 
 A la pestanya **Beca** d'una mobilitat, l'*estat econòmic* (previst, compromès, parcialment pagat, pagat, cancel·lat) surt com una etiqueta a dalt, i dos blocs es llegeixen d'esquerra a dreta amb els mateixos noms que el portal del participant: **Beca** (la beca, el que està **Pagat directament pel centre**, com els vols o l'allotjament, i el que queda **A transferir**) i **Pagaments a la persona** (el que s'ha **Transferit**, el que està **Pendent de transferir** i el percentatge que es paga **Abans de marxar**). A sota, els serveis que el centre ha pagat per a la persona i els pagaments. El que la mobilitat compromet del pressupost es compta al projecte. *Suport organitzatiu com a* (diners per al centre, no per a la persona) queda plegat al final: obriu-lo només per corregir a mà el tipus de mobilitat. Si canvieu la beca, el compromís canvia en la diferència. Si passeu la mobilitat a un altre projecte, les xifres hi van amb ella.
 
-**Una mobilitat cancel·lada** només manté compromès el que ja s'ha pagat. Si el participant retorna diners, escriviu-ho a **Retornat pel participant**. Mentrestant, el projecte mostra un avís.
+**Una mobilitat cancel·lada** només manté compromès el que ja s'ha pagat. El que el participant ha de retornar surt al pas **Devolució** de la mobilitat: quan arribin els diners, feu clic a **Registra una devolució**. Mentrestant, el projecte mostra un avís.
 
 **Mobilitats de grup:** cada participant, alumne o docent acompanyant, té la seva beca, tal com la calcula el Beneficiary Module. Introduïu-les a la pestanya **Beca i despeses**, a *Beques dels participants* (un cop aprovada la selecció). Les xifres del grup les sumen, cadascuna una sola vegada: la beca del grup que hi ha a sobre de la llista és el total (un participant que s'ha donat de baixa no compta mai). El que se n'ha gastat és les factures col·lectives del grup més els diners de butxaca de cada participant (la seva beca menys la part que li toca de les factures), que se sol·liciten al grup i paga la Secretaria: res no es compta dues vegades. Vegeu *Beques i diners de butxaca* a [Mobilitats de grup](group-mobilities.md).
 
@@ -49,9 +83,10 @@ A la pestanya **Beca** d'una mobilitat, l'*estat econòmic* (previst, compromès
 
 1. Feu clic a **Nou** i ompliu el número de factura, el proveïdor, el concepte, l'import i el projecte.
 2. Responeu **Per a qui és**: *Participants* (trieu-los: l'import es reparteix a parts iguals entre ells i surt al seu *Pagat directament pel centre*) o *Una mobilitat de grup* (trieu-la: l'import es reparteix entre els seus participants a través dels diners de butxaca). Només surt el camp de la resposta. Mentre no hi ha ningú triat, un avís suggereix registrar-la com a despesa del projecte.
-3. La Secretaria la paga com un pagament de beca. El seu historial, a la part de baix de la fitxa, guarda cada canvi, per exemple una transferència desfeta amb el motiu; els pagaments de beques també mostren el seu.
+3. **Reviseu-la.** Una factura nova queda *Per revisar* i l'equip Erasmus en rep una tasca, l'hagi entrada qui l'hagi entrada. Comproveu-ne l'import i per a qui és, i feu clic a **Accions > Revisa i sol·licita el pagament**: passa a *Pagament sol·licitat*. Revisar-la **no la paga**. Si després canvien l'import, el proveïdor, el projecte o per a qui és, torna a *Per revisar*.
+4. La Secretaria la paga com un pagament de beca, amb la referència de la transferència. El seu historial, a la part de baix de la fitxa, guarda cada canvi, per exemple una transferència desfeta amb el motiu; els pagaments de beques també mostren el seu.
 
-La pestanya **Serveis pagats pel centre** del projecte llista totes les factures que toquen el projecte: les seves, les dels seus participants i les de les seves mobilitats de grup, les mateixes que compten les seves xifres. Una factura per a participants de dos projectes surt a tots dos, amb *Diversos* a la columna *Projecte* (al selector de columnes); deixeu-ne buit el projecte.
+La pestanya **Serveis pagats pel centre** del projecte llista totes les factures que toquen el projecte: les seves, les dels seus participants i les de les seves mobilitats de grup, les mateixes que compten les seves xifres. **Els cèntims.** Quan l'import no es pot repartir exactament, el cèntim que sobra va sempre a la mobilitat que es va crear primer: 100,01 € entre dues persones són 50,01 € i 50,00 €, cada part al projecte de cadascuna. Una factura per a participants de dos projectes surt a tots dos, amb *Diversos* a la columna *Projecte* (al selector de columnes); deixeu-ne buit el projecte.
 
 A la llista, la columna **Projecte** mostra el projecte de la factura o, si és dels participants, el de les seves mobilitats; si són de projectes diferents, diu *Diversos*.
 
@@ -63,9 +98,10 @@ A la llista, la columna **Projecte** mostra el projecte de la factura o, si és 
 2. La despesa compta com a compromesa des que es desa, i la Secretaria rep una tasca per pagar-la. Pagar-la no la torna a descomptar.
 3. Mentre no està pagada, la podeu canviar. Un cop pagada, les xifres només canvien amb **Accions > Corregeix**: escriviu les xifres noves i el motiu. El motiu queda a l'historial i el projecte avisa que s'ha canviat després del pagament.
    - **Si l'import nou és superior al que es va transferir**, la despesa conserva l'import ja pagat i l'EMS crea una despesa nova per la diferència, *per pagar*, amb una tasca per a la Secretaria. Exemple: es va pagar un dinar de treball de 75 €, però el tiquet real era de 80 €. El corregiu a 80 €: l'original queda en 75 € (pagada) i hi ha una despesa nova de 5 € per pagar. L'historial de l'original ho diu.
-   - **Si l'import nou és inferior al que es va transferir**, la despesa passa a l'import nou, però el projecte continua comptant el que es va transferir de debò i avisa: «<referència> es va pagar X per sobre del seu import corregit: demana que es retorni i, després, desfés la transferència i registra la correcta.»
+   - **Si l'import nou és inferior al que es va transferir**, la despesa passa a l'import nou, però el projecte continua comptant el que es va transferir de debò i avisa que cal regularitzar la diferència. El pagament no es toca: amb **Accions > Regularitza la diferència** dieu si els diners tornen (**Devolució**) o si s'accepten com a cost (**Ajust**), amb l'import, la data i una referència o explicació. Exemple: s'havien pagat 220 € i la factura corregida és de 180 €. Si el proveïdor retorna els 40 €, el projecte passa a comptar-ne 180; si s'accepten com a ajust, en continua comptant 220. Es pot fer en parts, i la diferència surt al camí del projecte fins que és 0.
    Les llistes de despeses mostren un sol import per fila, **Import**: el que compta (una despesa anul·lada compta 0; una de corregida, el que es va transferir de debò). L'import introduït és a la despesa, o a la columna *Import introduït* del selector de columnes.
-4. Una despesa que no es pagarà: **Accions > Anul·la la despesa** (deixa de comptar). **Restaura** la torna a activar.
+4. **Un import desproporcionat.** Si una despesa és més gran que el que queda disponible al projecte (per exemple, 99.999 €), l'EMS avisa mentre l'escriviu i al projecte, però no la bloqueja.
+5. Una despesa que no es pagarà: **Accions > Anul·la la despesa** i escriviu-ne el motiu, que queda a la despesa i al seu historial (deixa de comptar). **Restaura** la torna a activar.
 
 ## Suport organitzatiu
 
@@ -88,13 +124,21 @@ A la pestanya Economia veieu:
 La diferència és un indicador intern, no una certificació del SEPIE. El suport forma part de la subvenció concedida: no s'hi suma mai. Per a una particularitat del conveni, introduïu una **Correcció** amb el motiu. Per a un projecte gestionat abans de l'EMS, podeu omplir les **Xifres d'abans de l'EMS** agregades (només surten en els projectes de convocatòries anteriors a 2026 o si ja tenen alguna xifra).
 
 
+## Un projecte tancat
+
+**Tanca el projecte** és l'últim pas del camí. Un projecte tancat queda arxivat i només de lectura, a punt per a una auditoria: ni el projecte, ni les despeses, ni les factures, ni els pagaments, ni les beques, ni els documents dels seus participants no es poden canviar. Només es pot marcar que se n'han de conservar els documents més temps. El trobareu amb el filtre **També els arxivats**.
+
+Si cal corregir-hi alguna cosa, **Accions > Reobre el projecte** i escriviu-ne el motiu, que queda a l'historial.
+
+A **Accions** hi ha les descàrregues, també amb el projecte tancat: l'economia en Excel i l'arxiu del projecte (ZIP). Els documents confidencials no surten mai ni a l'un ni a l'altre: només a l'exportació per a una auditoria, que en demana el motiu. Cada descàrrega queda registrada a la pestanya **Exportacions**, amb qui l'ha feta i quan.
+
 ## Avisos
 
-A dalt de la pestanya Economia, l'EMS avisa del que pot ser un error, sense bloquejar res: compromisos per sobre de la subvenció, despeses sense factura ni justificant, pagaments sol·licitats per fer (només els que ja s'han demanat a la Secretaria i encara no s'han transferit; per això la xifra pot ser més petita que *Compromès pendent de pagar*), despeses canviades després del pagament, despeses pagades per sobre del seu import corregit, una mobilitat pagada per sobre de la seva beca, una mobilitat cancel·lada amb diners pagats, i participants sense prou informació per calcular el suport organitzatiu (per exemple, sense tarifa per al seu any de convocatòria, o sense dates). Si el projecte encara no té l'import de la subvenció, l'avís diu només que falta (*Subvenció concedida*), en lloc d'una xifra per sobre de zero; i si falten les tarifes de suport organitzatiu del seu any, una sola línia diu on afegir-les (**Configuració > Tarifes de suport organitzatiu**).
+A dalt de la fitxa del projecte, sobre les xifres, l'EMS avisa del que pot ser un error, sense bloquejar res: compromisos per sobre de la subvenció, despeses sense factura ni justificant, pagaments sol·licitats per fer (només els que ja s'han demanat a la Secretaria i encara no s'han transferit; per això la xifra pot ser més petita que *Pendent*), despeses canviades després del pagament, despeses pagades per sobre del seu import corregit que encara s'han de regularitzar, una despesa més gran que el que queda al projecte, una mobilitat pagada per sobre de la seva beca, una mobilitat cancel·lada amb diners pagats, i participants sense prou informació per calcular el suport organitzatiu (per exemple, sense tarifa per al seu any de convocatòria, o sense dates). Si el projecte encara no té l'import de la subvenció, l'avís diu només que falta (*Subvenció concedida*), en lloc d'una xifra per sobre de zero; i si falten les tarifes de suport organitzatiu del seu any, una sola línia diu on afegir-les (**Configuració > Tarifes de suport organitzatiu**).
 
 ## Excel
 
-**Accions > Descarrega l'economia (Excel)** descarrega l'economia del projecte: un resum amb les mateixes xifres que la llista de projectes, la beca de cada mobilitat (previst, compromès i pagat per separat), els pagaments i les factures amb els justificants, les despeses, el suport organitzatiu participant per participant, i les modificacions de la subvenció i les transferències del SEPIE.
+**Accions > Descarrega l'economia (Excel)** descarrega l'economia del projecte: un resum amb les mateixes xifres que la llista de projectes, la beca de cada mobilitat (previst, compromès i pagat per separat), els pagaments i les factures amb els justificants, les despeses, el suport organitzatiu participant per participant, i les modificacions de la subvenció i les transferències del SEPIE. Cada pagament i cada despesa hi porta l'estat i la referència de la transferència, i cada despesa, el que ha tornat i el que queda per regularitzar.
 
 ---
 

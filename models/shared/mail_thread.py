@@ -47,9 +47,11 @@ class MailThread(models.AbstractModel):
         (mail_activity_quick_update): the daily summary is how their owners hear of them. Returns
         the users who got a new task. Call it with sudo: a task for somebody else is not what the
         record rules decide. Used by the Quality agreements and minutes (issue #753), and by the
-        Erasmus+ call's path with the step as the tasks' `summary` (issue #1000)."""
+        Erasmus+ paths with the step as the tasks' `summary` (issue #1000): with one, only the tasks
+        of that name are kept in step, so a record may have several."""
         self.ensure_one()
-        tasks = self.activity_ids.filtered(lambda activity: activity.activity_type_id == activity_type)
+        tasks = self.activity_ids.filtered(lambda activity: activity.activity_type_id == activity_type
+                                           and (not summary or activity.summary == summary))
         if done:
             tasks.action_feedback()
             return users.browse()

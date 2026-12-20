@@ -60,6 +60,10 @@ def create_convalidation_fixtures(cls):
         'main_group_id': cls.group.id, 'email': 'convalidation.student@example.com',
         'birth_date': '2000-01-01',
     })
+    # Issue #1035: only what the student is enrolled in can be requested.
+    cls.env['ems.enrollment'].create([{
+        'student_id': cls.student.id, 'group_id': cls.group.id, 'subject_id': subject.id,
+    } for subject in (cls.subject, cls.other_subject)])
     cls.head_of_studies = create_role_user(cls, 'head_of_studies', 'test_convalidation_hos',
                                            name='Convalidation Head of Studies')
     create_role_employee(cls, cls.head_of_studies)
@@ -94,15 +98,23 @@ class TestConvalidation(TransactionCase):
 
     # --- helpers -------------------------------------------------------------
 
-    def _request(self, subjects=None, student=None, user=None, **vals):
+    def _request(self, subjects=None, student=None, user=None, enroll=True, **vals):
         Convalidation = self.env['ems.convalidation']
         if user:
             Convalidation = Convalidation.with_user(user)
+        student = student or self.student
+        subjects = subjects or self.subject
+        # Only what the student is enrolled in can be requested (issue #1035).
+        for subject in subjects if enroll else ():
+            if not self.env['ems.enrollment'].search_count([
+                    ('student_id', '=', student.id), ('subject_id', '=', subject.id)]):
+                self.env['ems.enrollment'].create({
+                    'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
         return Convalidation.create({
-            'student_id': (student or self.student).id,
+            'student_id': student.id,
             'study_id': self.study.id,
             'course_id': self.course.id,
-            'line_ids': [(0, 0, {'subject_id': subject.id}) for subject in (subjects or self.subject)],
+            'line_ids': [(0, 0, {'subject_id': subject.id}) for subject in subjects],
             **vals,
         })
 
@@ -157,8 +169,10 @@ class TestConvalidation(TransactionCase):
     def _enroll_and_grade(self, subject=None, student=None, state='open'):
         subject = subject or self.subject
         student = student or self.student
-        self.env['ems.enrollment'].create({
-            'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
+        self.env['ems.enrollment'].search([
+            ('student_id', '=', student.id), ('group_id', '=', self.group.id),
+            ('subject_id', '=', subject.id)]) or self.env['ems.enrollment'].create({
+                'student_id': student.id, 'group_id': self.group.id, 'subject_id': subject.id})
         session = self.env['ems.grade_subject'].search([
             ('group_id', '=', self.group.id), ('subject_id', '=', subject.id)], limit=1)
         if not session:
@@ -1315,6 +1329,57 @@ class TestConvalidation(TransactionCase):
     def test_portal_study_must_allow_convalidations(self):
         self.level.allows_convalidation = False
         self.assertFalse(self.env['ems.convalidation']._ems_portal_study(self.student))
+
+    def _unenroll(self, subject):
+        self.env['ems.enrollment'].search([
+            ('student_id', '=', self.student.id), ('subject_id', '=', subject.id)]).unlink()
+
+    def _enrollment_order(self, subjects, student=None):
+        order = self.env['sale.order'].create({
+            'partner_id': (student or self.student).id, 'ems_study_id': self.study.id,
+            'ems_course_id': self.env['ems.convalidation']._default_course_id().id,
+        })
+        order.order_line = [(0, 0, {'product_id': subject.product_id.id}) for subject in subjects]
+        return order
+
+    def test_enrolled_subjects_come_from_the_enrollments_without_an_order(self):
+        Convalidation = self.env['ems.convalidation']
+        self._unenroll(self.other_subject)
+        self.assertEqual(Convalidation._ems_enrolled_subjects(self.student, self.study), self.subject)
+        self.assertEqual(Convalidation._ems_portal_requestable_subjects(self.student, self.study), self.subject)
+
+    def test_enrolled_subjects_come_from_the_enrollment_order(self):
+        """An applicant enrolling has no ems.enrollment yet: the order is what says what they take."""
+        Convalidation = self.env['ems.convalidation']
+        self._unenroll(self.subject)
+        self._unenroll(self.other_subject)
+        self._enrollment_order(self.other_subject | self.tutorship)
+        self.assertEqual(Convalidation._ems_enrolled_subjects(self.student, self.study), self.other_subject)
+
+    def test_order_wins_over_the_enrollments(self):
+        order = self._enrollment_order(self.other_subject)
+        self.assertEqual(self.env['ems.convalidation']._ems_enrolled_subjects(self.student, self.study),
+                         self.other_subject)
+        order.order_line.write({'product_uom_qty': 0})
+        self.assertFalse(self.env['ems.convalidation']._ems_enrolled_subjects(self.student, self.study))
+
+    def test_cannot_request_a_subject_the_student_is_not_enrolled_in(self):
+        self._unenroll(self.other_subject)
+        with self.assertRaises(ValidationError):
+            self._request(self.other_subject, enroll=False)
+
+    def test_cannot_move_a_line_to_a_subject_the_student_is_not_enrolled_in(self):
+        self._unenroll(self.other_subject)
+        request = self._request()
+        with self.assertRaises(ValidationError):
+            self._line(request).write({'subject_id': self.other_subject.id})
+
+    def test_resolving_a_line_after_the_withdrawal_is_still_allowed(self):
+        """Completing withdraws the enrollment: the constraint must not fire on the request afterwards."""
+        request = self._completed()
+        self.assertFalse(self.env['ems.enrollment'].search([
+            ('student_id', '=', self.student.id), ('subject_id', '=', self.subject.id)]))
+        request.line_ids.sudo().write({'resolution_notes': 'Registered'})
 
     def test_requestable_subjects_skip_the_ones_in_course(self):
         Convalidation = self.env['ems.convalidation']

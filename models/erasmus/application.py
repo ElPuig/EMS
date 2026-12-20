@@ -71,7 +71,10 @@ PANEL_PENDING_HIDDEN = ('plan_score', 'score_total') + STAFF_SCORE_FIELDS
 # criterion was dropped; the centre projects went up to max 2 and the languages to max 2.5.
 # Criterion 4: from B2, the highest certificate.
 STAFF_LANGUAGE_SCORES = {'b2': 1.5, 'c1': 2.0, 'c2': 2.5}
-# Criterion 2: the last staff mobility. Criterion 5: continuous seniority at the closing date.
+# Criterion 2: 1 point for a first staff mobility (yes or no, issue #1003). The bands of when the last one was
+# only score the calls published before (ems.erasmus.call.mobility_bands). Criterion 5: continuous
+# seniority at the closing date.
+FIRST_STAFF_MOBILITY_SCORES = {'yes': 1.0, 'no': 0.0}
 LAST_MOBILITY_SCORES = {'never': 1.0, 'older': 1.0, 'two_courses': 0.5, 'recent': 0.0}
 SENIORITY_SCORES = {'y0': 0.0, 'y1': 1.0, 'y2': 1.5, 'y5': 2.0}
 LAST_MOBILITY_BANDS = [('never', "Never"), ('older', "More than two courses ago"), ('two_courses', "Two courses ago"),
@@ -131,6 +134,7 @@ class EmsErasmusApplication(models.Model):
     partner_id = fields.Many2one(string="Applicant", comodel_name='res.partner', required=True, ondelete='restrict',
                                  index=True)
     audience = fields.Selection(string="Applicants", related='call_id.audience', store=True)
+    mobility_bands = fields.Boolean(string="Last mobility by bands", related='call_id.mobility_bands')
     # What the student studies and their shift, from their main group: shown in the list to sort the
     # applications (stored so the team can group and filter by them).
     study_id = fields.Many2one(string="Study", related='partner_id.main_group_id.study_id', store=True)
@@ -167,11 +171,11 @@ class EmsErasmusApplication(models.Model):
                              help="The backup if proposal A can't be done, in the same way.")
     centre_projects = fields.Text(string="Centre projects", help=CENTRE_PROJECTS_HELP)
     support_needs = fields.Text(string="Support needs", groups=TEAM)
-    # Criterion 2 (the 2026-11-03 review): the applicant only says they never had one; the Erasmus
-    # team sets when the last one was for everyone else (last_staff_mobility).
+    # Criterion 2 (the 2026-11-03 review): the applicant only says they never had one. EMS checks it
+    # against its records and the team corrects it (first_mobility_ems, first_mobility; issue #1003).
     declared_never_staff_mobility = fields.Boolean(
         string="I have not done any Erasmus+ mobility at the Institut Puig Castellar",
-        help=FIRST_MOBILITY_HELP + " Otherwise the Erasmus team sets when the last one was.")
+        help=FIRST_MOBILITY_HELP)
     declared_centre_start_date = fields.Date(
         string="At the centre since", help="Month and year since when the applicant works at the centre without "
                                            "interruption.")
@@ -245,14 +249,15 @@ class EmsErasmusApplication(models.Model):
         groups=TEAM)
     first_mobility = fields.Selection(string="First mobility", selection=YES_NO, tracking=True, copy=False,
                                       help="GM: no previous Erasmus+ mobility. GS: no previous higher-education one. "
-                                           "Empty: what EMS records say.")
+                                           "Staff: none as staff from this centre. Empty: what EMS says counts.")
     # Issue #982: criterion E from the person's Erasmus+ history (a SQL view, which a stored compute
     # would never hear of), frozen with A and F when the call closes: art. 12 counts the mobilities
     # before the closing date.
     first_mobility_ems = fields.Selection(string="EMS says: first mobility", selection=YES_NO, readonly=True,
                                           copy=False,
                                           help="Worked out when the call closes, from the Erasmus+ participations "
-                                               "EMS has until then.")
+                                               "EMS has until then. Staff: yes only if they also declare they have "
+                                               "done none, since EMS does not know the ones before it.")
     first_mobility_user_id = fields.Many2one(string="First mobility checked by", comodel_name='res.users',
                                              readonly=True, copy=False)
     first_mobility_date = fields.Datetime(string="First mobility checked on", readonly=True, copy=False)
@@ -267,6 +272,8 @@ class EmsErasmusApplication(models.Model):
                                     inverse_name='application_id', groups=TEAM)
     interview_date = fields.Datetime(string="Interview date", tracking=True, copy=False)
     interview_place = fields.Char(string="Interview place", tracking=True, copy=False)
+    # Issue #1003: before that, the Interview tab says so instead of showing empty fields.
+    has_interview = fields.Boolean(string="Interview scheduled", compute='_compute_has_interview')
     interview_call_date = fields.Datetime(string="Interview notice sent on", readonly=True, copy=False)
     single_interview_reason = fields.Text(string="Reason for a single evaluation", tracking=True, copy=False,
                                           help="Only one evaluator could score the interview (annex 4).")
@@ -355,16 +362,21 @@ class EmsErasmusApplication(models.Model):
     merit_ids = fields.One2many(string="Merits", comodel_name='ems.erasmus.application.merit',
                                 inverse_name='application_id')
     merits_checked = fields.Boolean(string="Merits reviewed", tracking=True, copy=False,
-                                    help="Every merit of criteria 3 and 6 is recorded (having none is an answer too).")
+                                    help="Every merit of criterion 3 is recorded with its title (having none is an "
+                                         "answer too).")
     merits_checked_user_id = fields.Many2one(string="Merits reviewed by", comodel_name='res.users', readonly=True,
                                              copy=False)
     merits_checked_date = fields.Datetime(string="Merits reviewed on", readonly=True, copy=False)
     score_plan = fields.Float(string="1. Mobility plan", digits=(4, 2), aggregator=None, compute='_compute_scores', store=True)
-    score_last_mobility = fields.Float(string="2. Last mobility", digits=(4, 2), aggregator=None, compute='_compute_scores',
+    score_last_mobility = fields.Float(string="2. First mobility", digits=(4, 2), aggregator=None, compute='_compute_scores',
                                        store=True)
     score_projects = fields.Float(string="3. Centre projects", digits=(4, 2), aggregator=None, compute='_compute_scores', store=True)
     score_staff_language = fields.Float(string="4. Languages", digits=(4, 2), aggregator=None, compute='_compute_scores', store=True)
     score_seniority = fields.Float(string="5. Seniority", digits=(4, 2), aggregator=None, compute='_compute_scores', store=True)
+
+    @api.constrains('merits_checked')
+    def _check_merits_titled(self):
+        self.filtered('merits_checked').merit_ids._ems_check_titled()
 
     @api.depends('partner_id.birth_date', 'audience')
     def _compute_is_minor(self):
@@ -388,6 +400,12 @@ class EmsErasmusApplication(models.Model):
                 if application.audience == 'student' else 0
             application.course_strike_count = count
             application.conduct_review = application.call_id._ems_conduct_blocked_count(count)
+
+    @api.depends('interview_date', 'interview_ids')
+    def _compute_has_interview(self):
+        # As superuser: the evaluations are only the Erasmus team's, and this is a flag.
+        for application in self:
+            application.has_interview = bool(application.interview_date or application.sudo().interview_ids)
 
     @api.depends('interview_ids.state', 'interview_ids.general_score', 'interview_ids.english_score',
                  'single_interview_reason')
@@ -421,8 +439,8 @@ class EmsErasmusApplication(models.Model):
                  'fewer_opportunities_check', 'first_mobility', 'strike_count', 'call_id.min_score', 'audience',
                  'plan_score', 'plan_complete', 'last_staff_mobility', 'seniority', 'merits_checked',
                  'declared_language_level', 'declared_last_staff_mobility', 'declared_seniority',
-                 'merit_ids.kind', 'fewer_opportunities', 'first_mobility_ems', 'document_ids.review_state',
-                 'document_ids.call_document_id.requirement')
+                 'call_id.mobility_bands', 'merit_ids.kind', 'fewer_opportunities', 'first_mobility_ems',
+                 'document_ids.review_state', 'document_ids.call_document_id.requirement')
     def _compute_scores(self):
         """Art. 12: A + B + C + D + E + F, no floor at zero. A pending criterion leaves it incomplete.
         A staff application, criteria 1 to 6 of the staff call instead (`_ems_staff_scores`)."""
@@ -455,7 +473,7 @@ class EmsErasmusApplication(models.Model):
         merits = self.merit_ids
         self.update({
             'score_plan': self.plan_score,
-            'score_last_mobility': LAST_MOBILITY_SCORES.get(self._ems_staff_last_mobility(), 0.0),
+            'score_last_mobility': self._ems_staff_mobility_score(),
             'score_projects': min(sum(merits.filtered(lambda merit: merit.kind in PROJECT_MERITS).mapped('points')),
                                   2.0),
             'score_staff_language': STAFF_LANGUAGE_SCORES.get(self._ems_staff_language_level(), 0.0),
@@ -463,7 +481,7 @@ class EmsErasmusApplication(models.Model):
         })
         self.score_total = sum(self[name] for name in STAFF_SCORE_FIELDS)
         self.score_complete = self.plan_complete and self.merits_checked and bool(
-            self._ems_staff_last_mobility() and self._ems_staff_seniority())
+            self._ems_staff_mobility() and self._ems_staff_seniority())
         self.is_eligible = self.score_complete and self.score_total >= self.call_id.min_score
 
     @api.depends('declared_never_staff_mobility', 'declared_centre_start_date', 'call_id.date_close')
@@ -484,7 +502,8 @@ class EmsErasmusApplication(models.Model):
     @api.depends('state', 'score_complete', 'score_a_pending', 'interview_complete', 'needs_draw', 'plan_complete',
                  'merits_checked', 'language_level', 'declared_language_level', 'fewer_opportunities_check',
                  'fewer_opportunities', 'first_mobility', 'first_mobility_ems', 'last_staff_mobility',
-                 'declared_last_staff_mobility', 'seniority', 'declared_seniority', 'document_ids.review_state')
+                 'declared_last_staff_mobility', 'mobility_bands', 'seniority', 'declared_seniority',
+                 'document_ids.review_state')
     def _compute_score_missing(self):
         for application in self:
             missing = application._ems_score_missing() if application.state in RANKED_STATES else []
@@ -496,7 +515,8 @@ class EmsErasmusApplication(models.Model):
         self.ensure_one()
         if self.audience == 'staff':
             missing = [name for name in ('plan_complete', 'merits_checked') if not self[name]]
-            missing += ['last_staff_mobility'] if not self._ems_staff_last_mobility() else []
+            if not self._ems_staff_mobility():
+                missing.append('last_staff_mobility' if self.mobility_bands else 'first_mobility')
             missing += ['seniority'] if not self._ems_staff_seniority() else []
         else:
             missing = ['score_a_pending'] if self.score_a_pending else []
@@ -553,9 +573,16 @@ class EmsErasmusApplication(models.Model):
         if level not in (False, None, *self._ems_language_levels(self.audience)):
             raise UserError(_("Choose one of the language levels."))
 
-    def _ems_staff_last_mobility(self):
-        """Criterion 2: the Erasmus team's correction, else what the applicant declared."""
-        return self.last_staff_mobility or self.declared_last_staff_mobility
+    def _ems_staff_mobility(self):
+        """Criterion 2: the Erasmus team's correction, else what EMS says: whether it is their first
+        staff mobility or, in a call that keeps the bands, when the last one was."""
+        if self.mobility_bands:
+            return self.last_staff_mobility or self.declared_last_staff_mobility
+        return self.first_mobility or self.first_mobility_ems
+
+    def _ems_staff_mobility_score(self):
+        scores = LAST_MOBILITY_SCORES if self.mobility_bands else FIRST_STAFF_MOBILITY_SCORES
+        return scores.get(self._ems_staff_mobility(), 0.0)
 
     def _ems_staff_seniority(self):
         """Criterion 5: the Erasmus team's correction, else what the applicant declared."""
@@ -636,9 +663,15 @@ class EmsErasmusApplication(models.Model):
             if name in vals:
                 vals.update({f'{name}_user_id': self.env.uid, f'{name}_date': now})
         result = super().write(vals)
+        if 'declared_never_staff_mobility' in vals:
+            # Issue #1003: the team corrects the declaration itself once the call is closed.
+            self.filtered('first_mobility_ems')._ems_freeze_first_mobility()
         if 'modality_id' in vals:
             # Issue #687: a corrected modality brings its documents; issue #788, its project if only one fits.
             self.mobility_ids._ems_sync_open_requirements()._ems_fill_project()
+        if {'interview_date', 'interview_place'} & set(vals):
+            # Issue #1043: the evaluators' tasks are their reminder on the day of the interview.
+            self.interview_ids._ems_refresh_activities()
         return result
 
     @api.depends_context('uid')
@@ -897,7 +930,8 @@ class EmsErasmusApplication(models.Model):
         self._ems_set_state('submitted')
 
     def action_send_interview_call(self):
-        """Email the applicant the interview's date and place, at least 24 hours ahead (art. 11)."""
+        """Email the applicant the interview's date and place, at least 24 hours ahead (art. 11). The
+        date is only recorded for those it was sent to; the team is told who has no address."""
         self._ems_check_manager()
         limit = self.call_id._ems_now() + timedelta(hours=24)
         for application in self:
@@ -908,8 +942,13 @@ class EmsErasmusApplication(models.Model):
                 raise UserError(_("Set the interview date of %s first.", application.partner_id.name))
             if application.interview_date < limit:
                 raise UserError(_("The interview call must be sent at least 24 hours before the interview."))
-        self._ems_send('ems.email_template_erasmus_interview_call')
-        self.sudo().write({'interview_call_date': fields.Datetime.now()})
+        sent = self._ems_send('ems.email_template_erasmus_interview_call')
+        sent.sudo().write({'interview_call_date': fields.Datetime.now()})
+        if self - sent:
+            return self._ems_notification(
+                _("The interview notice was not sent to: %s. They have no email address: tell them the day, the time "
+                  "and the place yourself, or add the address and send the notice again.",
+                  ", ".join((self - sent).partner_id.mapped('name'))), 'warning')
 
     @api.depends('mobility_ids.project_id', 'mobility_ids.state')
     def _compute_project_id(self):
@@ -1105,22 +1144,27 @@ class EmsErasmusApplication(models.Model):
     def _ems_freeze_first_mobility(self):
         """Issue #982, criterion E (art. 12): no earlier Erasmus+ mobility as a student, planned or
         done, starting before the call closed; for a higher-education modality (GS), no earlier
-        higher-education one (those of GM don't count). One read of the history for every applicant."""
+        higher-education one (those of GM don't count). Staff, criterion 2 (issue #1003): they declare
+        they have done none from the centre, and EMS has no earlier one as staff (accompanying a group
+        doesn't count). One read of the history for every applicant."""
+        if not self:
+            return
         applications = self.sudo()
         utils = self.env['ems.datetime_utils']
         self.env.flush_all()  # a SQL view over the mobilities: their pending writes first
         earlier = {}
         for line in self.env['ems.erasmus.history'].sudo().search_read(
-                [('partner_id', 'in', applications.partner_id.ids), ('role', '=', 'student')],
-                ['partner_id', 'project', 'date_start']):
-            earlier.setdefault(line['partner_id'][0], []).append(line)
+                [('partner_id', 'in', applications.partner_id.ids), ('role', 'in', ('student', 'staff'))],
+                ['partner_id', 'role', 'project', 'date_start']):
+            earlier.setdefault((line['partner_id'][0], line['role']), []).append(line)
         for application in applications:
             close = utils.utc_datetime_to_local(application.call_id.date_close.replace(tzinfo=UTC)).date()
             hed = application.modality_id.project == 'ka131_hed'
-            counted = [line for line in earlier.get(application.partner_id.id, [])
+            counted = [line for line in earlier.get((application.partner_id.id, application.audience), [])
                        if line['date_start'] and line['date_start'] < close
                        and (not hed or line['project'] == 'ka131_hed')]
-            application.first_mobility_ems = 'no' if counted else 'yes'
+            declared = application.audience == 'student' or application.declared_never_staff_mobility
+            application.first_mobility_ems = 'yes' if declared and not counted else 'no'
 
     def _ems_freeze_grade_average(self):
         """Copy the record average (A) and its modules as EMS has them now. Returns
@@ -1295,12 +1339,14 @@ class EmsErasmusApplication(models.Model):
         elif state == 'excluded':
             current, failed = 1, True
             reason = (self.sudo().exclusion_reason or '').strip()
-            nxt = (_("Your application has been excluded. Reason: %s", reason) if reason
-                   else _("Your application has been excluded."), False, 'secondary')
+            text = _("Your application has been excluded. Reason: %s", reason) if reason \
+                else _("Your application has been excluded.")
+            nxt = ((f"{text.rstrip('.')}. {_('If you disagree, you can claim.')}", call.claims_deadline, 'warning')
+                   if self._ems_portal_claimable() else (text, False, 'secondary'))
         elif state == 'admitted' and provisional:
             current = 3
             nxt = ((_("Check your provisional result. If you disagree, you can claim."), call.claims_deadline, 'warning')
-                   if call.claims_deadline and call.claims_deadline > call._ems_now()
+                   if self._ems_portal_claimable()
                    else (_("Waiting for the definitive resolution."), False, 'info'))
         elif state == 'admitted':
             current = 2
@@ -1475,7 +1521,7 @@ class EmsErasmusApplication(models.Model):
         return self.env.su or user.has_group('ems.group_erasmus') or user.has_group('ems.group_academic_admin')
 
     def _ems_send(self, xmlid):
-        self._ems_mail(self, xmlid)
+        return self._ems_mail(self, xmlid)
 
     @api.model
     def _ems_mail(self, records, xmlid, family_copy=False):
@@ -1488,10 +1534,13 @@ class EmsErasmusApplication(models.Model):
         Issue #999: an email about the application stays in its history, the proof of what was
         sent and when (a correction request, an exclusion, a list) for a claim or the SEPIE: Odoo's
         own sent email kept (not auto-deleted) and filed on the application, which shows it with
-        its subject and text. Only the application's steps; a mobility's weekly reminders do not."""
+        its subject and text. Only the application's steps; a mobility's weekly reminders do not.
+
+        Returns the records whose email was queued."""
+        sent = records.browse()
         template = self.env.ref(xmlid, raise_if_not_found=False)
         if not template:
-            return
+            return sent
         for record in records:
             partner = record.partner_id
             address = partner._ems_erasmus_email() if partner else False
@@ -1505,8 +1554,10 @@ class EmsErasmusApplication(models.Model):
                     email_values.update({'model': owner._name, 'res_id': owner.id, 'auto_delete': False})
                 template.with_context(lang=partner.lang).sudo().send_mail(
                     record.id, force_send=False, email_values=email_values)
+                sent |= record
             else:
                 owner.sudo().chatter(_("No email sent: the applicant has no email address."))
+        return sent
 
     def _ems_mail_owner(self, record):
         """Where the team reads about `record`: the application, or a group mobility's enrolment."""
@@ -1531,14 +1582,30 @@ class EmsErasmusApplication(models.Model):
         attachment.sudo().unlink()
 
     def _ems_mail_document_list(self, lines):
-        """The files of `lines` as an HTML list, for the emails: only those that count (the newest of a
-        document handed in as one file), and a link as its address, so the applicant can check it."""
+        """The files of `lines` as an HTML list, for the emails."""
+        return self.env['ems.base'].build_html_list(self._ems_mail_document_items(lines))
+
+    def _ems_mail_received_documents(self):
+        """Issue #1046: the receipt's list. A confidential document (evidence of fewer opportunities) is
+        counted, never named: the family may get a copy, and the portal hides it from them."""
+        self.ensure_one()
+        received = self.document_ids.filtered('attachment_ids')
+        confidential = received.filtered('confidential')
+        items = self._ems_mail_document_items(received - confidential)
+        if confidential:
+            items.append(_("1 confidential document") if len(confidential) == 1
+                         else _("%s confidential documents", len(confidential)))
+        return self.env['ems.base'].build_html_list(items)
+
+    def _ems_mail_document_items(self, lines):
+        """Each document with its files: only those that count (the newest of a document handed in as
+        one file), and a link as its address, so the applicant can check it."""
         items = []
         for line in lines:
             files = line._ems_current_files()
             items.append(Markup("{}: {}").format(line.name, ", ".join(files._ems_erasmus_labels()))
                          if files else line.name)
-        return self.env['ems.base'].build_html_list(items)
+        return items
 
 
 class EmsErasmusApplicationDocument(models.Model):
@@ -1606,8 +1673,8 @@ class EmsErasmusApplicationDocument(models.Model):
     # not set, it opens later, a return document before the end of the stay), is not.
     todo_state = fields.Selection(string="To do", compute='_compute_todo_state', selection=[
         ('missing', "To hand in"), ('waiting_team', "Waiting for the team"), ('not_yet', "Not yet"),
-        ('to_review', "Pending review"), ('needs_change', "Needs changes"), ('complete', "Complete"),
-        ('optional', "Optional"), ('not_applicable', "Not applicable")])
+        ('to_sign', "Pending signature"), ('to_review', "Pending review"), ('needs_change', "Needs changes"),
+        ('complete', "Complete"), ('optional', "Optional"), ('not_applicable', "Not applicable")])
 
     @api.depends('handled_by')
     def _compute_responsible(self):
@@ -1671,12 +1738,15 @@ class EmsErasmusApplicationDocument(models.Model):
             line.can_mark_needs_change = offered and line.file_state != 'complete'
 
     @api.depends('file_state', 'handled_by', 'prepared_attachment_ids', 'stage', 'open_date', 'mobility_id.state',
-                 'mobility_id.date_end')
+                 'mobility_id.date_end', 'signatures_missing')
     def _compute_todo_state(self):
         today = self.env['ems.datetime_utils'].get_local_today()
         for line in self:
             mobility = line.mobility_id
-            if line.file_state != 'missing' or not mobility:
+            # Nothing to check until every signature is there (issue #1002).
+            if line.file_state == 'to_review' and line.signatures_missing:
+                line.todo_state = 'to_sign'
+            elif line.file_state != 'missing' or not mobility:
                 line.todo_state = line.file_state
             elif line.handled_by == 'team' or (line.handled_by == 'team_to_sign' and not line.prepared_attachment_ids):
                 line.todo_state = 'waiting_team'
@@ -1718,7 +1788,8 @@ class EmsErasmusApplicationDocument(models.Model):
 
     def _ems_file_state_label(self):
         self.ensure_one()
-        return dict(self._fields['file_state']._description_selection(self.env)).get(self.file_state, '')
+        name = 'todo_state' if self.todo_state == 'to_sign' else 'file_state'
+        return dict(self._fields[name]._description_selection(self.env)).get(self[name], '')
 
     def _ems_is_open(self):
         """A mobility document that opens some days before leaving: only once the dates are known

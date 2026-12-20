@@ -10,11 +10,6 @@ const CALL = "Test Erasmus Call";
 function openPreparationDocuments() {
     return [
         {
-            trigger: ".o_notebook a.nav-link[name='mobility_block']",
-            content: "The mobility block",
-            run: "click",
-        },
-        {
             trigger: ".o_notebook a.nav-link[name='preparation_documents']",
             content: "Its documents",
             run: "click",

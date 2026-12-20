@@ -256,6 +256,7 @@ from . import test_portal_actions
 from . import test_portal_google_signin
 from . import test_portal_view_only
 from . import test_portal_view_only_tour
+from . import test_portal_menu, test_portal_menu_tour
 from . import test_enrollment_product_extension
 from . import test_enrollment_mail_activity
 from . import test_attendance_session
@@ -347,6 +348,9 @@ from . import test_erasmus_student_call_e2e
 from . import test_erasmus_staff_call_e2e
 from . import test_erasmus_call_steps
 from . import test_erasmus_call_path_tour
+from . import test_erasmus_pending_tour
+from . import test_docs_screenshots_erasmus_pending
+from . import test_docs_screenshots_erasmus_paths
 from . import test_erasmus_staff
 from . import test_erasmus_mobility
 from . import test_portal_erasmus
@@ -365,6 +369,7 @@ from . import test_erasmus_staff_places_tour
 from . import test_erasmus_staff_places_migration
 from . import test_erasmus_group_mobility_tour
 from . import test_erasmus_group_mobility_e2e
+from . import test_erasmus_group_path
 from . import test_erasmus_integration
 from . import test_erasmus_integrity
 from . import test_erasmus_decisions
@@ -384,6 +389,7 @@ from . import test_docs_screenshots_erasmus
 from . import test_ex_officio_withdrawal
 from . import test_ex_officio_withdrawal_tour
 from . import test_erasmus_economy
+from . import test_erasmus_project_path
 from . import test_erasmus_pocket_money
 from . import test_student_walkout
 from . import test_school_hours
@@ -401,6 +407,8 @@ from . import test_erasmus_polish_selection_lists_tour
 from . import test_erasmus_polish_other_lists
 from . import test_erasmus_polish_other_lists_tour
 from . import test_erasmus_call_fewer_fields
+from . import test_erasmus_call_form
+from . import test_erasmus_call_form_tour
 from . import test_erasmus_corrections
 from . import test_erasmus_corrections_tour
 from . import test_erasmus_call_fewer_fields_tour
@@ -440,3 +448,13 @@ from . import test_docs_screenshots_job
 from . import test_native_modules_upgrade
 from . import test_grade_evaluation_access
 from . import test_erasmus_quick_fixes
+from . import test_student_phone_check
+from . import test_authorization_phone
+from . import test_student_phone_check_tour
+from . import test_docs_screenshots_phone
+from . import test_erasmus_menu
+from . import test_erasmus_pending
+from . import test_erasmus_mobility_path
+from . import test_erasmus_step_manuals
+from . import test_portal_selected_student
+from . import test_erasmus_emails_lists

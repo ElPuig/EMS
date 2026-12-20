@@ -14,23 +14,59 @@ For each Erasmus+ project EMS shows how much grant it has, how much has been rec
 
 **Erasmus+ > Projects**, its own entry in the bar between Mobilities and Financial management, shows one row per project: *Awarded*, *Committed*, *Paid*, *Available*, *Support generated* and how many warnings it has. You can filter by kind (KA121-VET, KA131-HED), by whether the final payment has been received, or the projects *Above the grant*, and group them by call year. The **pivot** view compares calls and kinds of project side by side: it opens with the grant, what is committed and what is available (the other figures, under **Measures**). To see older, archived projects, use the **Archived too** filter.
 
-Click a project to open its **Economy** tab.
+Click a project to open it on its path.
+
+## A project's path
+
+A project's form has the same shape as a mobility's: on top, the six blocks of the path (Subsidy, Payments, Improvement, Balance, Reports and Closure); below, **Your turn**, with the current step, who has it and a single button; then the budget's figures and, folded, the **Record**, with every tab. The other actions are in **Actions**.
+
+![A project's path](../../assets/erasmus/projecte-cami.png)
+
+*The screenshot is in Catalan, the centre's working language.*
+
+| Step | Who | What is done |
+|---|---|---|
+| <a id="step-grant"></a>**Write the grant awarded** | The team | Copy the amount of the agreement in the step itself and click **Save the grant**. Without it, none of the project's figures is any use. |
+| <a id="step-agreement"></a>**Add the grant agreement** | The team | Attach the agreement signed with SEPIE. It is kept in **Documentation**, in the category *03 Finances*. |
+| <a id="step-invoices"></a>**Review the invoices** | The team | Only when there is one to review: check the amount and who it is for, and request its payment (see *Services paid by the centre*). |
+| <a id="step-refunds"></a>**Settle what has to come back** | The team | Only when somebody has to give money back: a participant paid more than their grant, or an expense paid above its corrected amount. The step says who and how much, and is not done until the pending balance is 0. Refunds can come in parts. |
+| <a id="step-transfers"></a>**The Secretary pays** | The Secretary | The step lists what has been requested and not transferred yet. |
+| <a id="step-mobilities"></a>**Close the mobilities** | Each mobility | Done from each mobility's own path. The step says how many are closed. |
+| <a id="step-improvement"></a>**Act on the low scores** | The team | Only when a satisfaction survey scored 6 or lower: **See the surveys** opens the ones with no improvement action yet. |
+| <a id="step-balance"></a>**Record the balance** | SEPIE, then the team | When SEPIE answers the final report, **Record the balance**: write the final grant and EMS works out the balance. If it is negative, the centre has to give the difference back. |
+| <a id="step-interim_report"></a>**Interim report** | The team | Optional: only when SEPIE asks for it. It is in **Actions > Add an interim report**. |
+| <a id="step-final_report"></a>**Add the final report** | The team | Shows once every mobility is closed, while the balance is awaited. |
+| <a id="step-close"></a>**Close the project** | The team | When everything else is done (see *A closed project*). |
+
+The team's steps show in **Pending** like any other task, and the ones waiting for somebody else, in its waiting list.
+
+## The six figures of the budget
+
+The form always shows six figures, and they add up:
+
+- **Granted** = committed + available.
+- **Committed** = paid + pending.
+- **Forecast** is apart: the grants of the mobilities not confirmed yet, which commit nothing.
+
+For example, with 42,000 € granted and 30,860 € committed, 11,140 € are available; if 16,120 € have been paid, 14,740 € are pending.
+
+**How is it calculated?**, folded below, explains each figure and splits what is pending into what has already been **requested** from the Secretary and what is **not requested yet**. Money always goes through the same states: forecast, committed, requested and transferred, the last one with the bank's reference.
 
 ## The Economy tab of a project
 
-The tab reads from top to bottom in the order the money flows. The **Subsidy** block has the centre's subsidy (not a participant's grant): awarded, current, received and to receive, and the final grant and the date of the final payment once that payment arrives. The **Budget** block has the forecast, what is committed with the project's other expenses right below it, what has been paid, what is committed and not paid yet and, last and in bold, what is available.
+It is in the project's **Record**. It reads from top to bottom in the order the money flows. The **Subsidy** block has the centre's subsidy (not a participant's grant): awarded, current, received and to receive, and the final grant once the final payment arrives. The budget is in the six figures above.
 
-1. **Grant awarded** is the amount of the agreement. Add each **grant amendment** (date, description, amount; negative if it reduces the grant): the *current grant* is the initial grant plus the amendments.
+1. **Grant awarded** is the amount of the agreement. Add each **grant amendment** (date, description, amount; negative if it reduces the grant): the *current grant* is the initial grant plus the amendments. Once the balance is recorded, the current grant is the final one.
 2. Add each **SEPIE transfer** (date, kind, amount). They tell you what has been *received* and what is still *to receive*. The *Balance* transfer also fills in *Final payment received on*, which sets how long the documents are kept.
-3. Attach the **grant agreement and its annexes** in the project's **Documentation** tab, with the category *03 Finances*. They are part of the project's documents and go into the project's export.
+3. Attach the **grant agreement and its annexes** from the path's step or in the project's **Documentation** tab, with the category *03 Finances*. They are part of the project's documents and go into the project's export.
 4. **Call year** is taken from the agreement number (e.g. 2025-1-ES01-...). Correct it if needed: it decides which organisational support rates apply.
 
 **What each figure means:**
 
 - **Forecast:** the grants of the mobilities whose destination is still being defined, and of the group mobilities before the selection is approved. They don't use any budget yet.
 - **Committed:** the grants of the confirmed mobilities (from *Preparation* to *Closed*) plus the project's other expenses.
-- **Paid:** what has been transferred to the participants, plus the paid invoices and expenses.
-- **Committed, not paid yet:** everything committed that has not been paid yet, whether or not its payment has been requested.
+- **Paid:** what has been transferred to the participants, plus the paid invoices and expenses, minus what came back.
+- **Pending:** everything committed that has not been paid yet. It is the sum of what is **Requested** (the Secretary already has the task to transfer it) and **Not requested yet**.
 - **Available:** current grant minus committed. It is **not** the money in the bank: a project can have an awarded grant still to be transferred by SEPIE.
 
 **Paying doesn't count twice.** A grant of 1,500 € counts as 1,500 € committed as soon as the mobility is confirmed. When the Secretary pays the advance and then the rest, the 1,500 € only move from *pending* to *paid*. The same goes for an invoice paid out of a participant's grant (flights, accommodation): it is part of their grant, not an extra expense.
@@ -39,7 +75,7 @@ The tab reads from top to bottom in the order the money flows. The **Subsidy** b
 
 On the **Grant** tab of a mobility, the *economic state* (forecast, committed, partially paid, paid, cancelled) shows as a tag on top, and two blocks read from left to right with the same names as the participant's portal: **Grant** (the grant, what is **Paid directly by the centre** such as the flights or the accommodation, and what is left **To transfer**) and **Payments to the person** (what has been **Transferred**, what is **Pending transfer** and the percentage paid **Before leaving**). Below, the services the centre paid for them and the payments. What the mobility commits of the budget is counted on the project. *Organisational support as* (money for the centre, not for the person) is folded away at the bottom: open it only to correct the kind of mobility by hand. If you change the grant, the commitment changes by the difference. If you move the mobility to another project, its figures move with it.
 
-**A cancelled mobility** only keeps committed what has already been paid. If the participant gives money back, write it in **Given back by the participant**. Until then, the project shows a warning.
+**A cancelled mobility** only keeps committed what has already been paid. What the participant has to give back shows in the mobility's **Refund** step: when the money arrives, click **Record a refund**. Until then, the project shows a warning.
 
 **Group mobilities:** each participant, student or accompanying teacher, has their own grant, as calculated in the Beneficiary Module. Enter them on the **Grant and expenses** tab, in *Participants' grants* (once the selection is approved). The group's figures add them up, each one once: the group's grant above the list is the total (a withdrawn participant never counts). What has been spent of them is the group's collective invoices plus each participant's pocket money (their grant minus their equal share of the invoices), requested from the group and paid by the Secretary: nothing is counted twice. See *Grants and pocket money* in [Group mobilities](group-mobilities.md).
 
@@ -49,9 +85,10 @@ On the **Grant** tab of a mobility, the *economic state* (forecast, committed, p
 
 1. Click **New** and fill in the invoice number, the supplier, the concept, the amount and the project.
 2. Answer **Who it is for**: *Participants* (choose them: the amount is split equally among them and shows in their *Paid directly by the centre*) or *A group mobility* (choose it: the amount is split among its participants through their pocket money). Only the field of the answer shows. While nobody is chosen, a warning suggests registering it as a project expense instead.
-3. The Secretary pays it like a grant payment. Its history, at the bottom of the form, keeps every change, for example a transfer undone with its reason; the grant payments show theirs too.
+3. **Review it.** A new invoice is *To review* and the Erasmus team gets a task, whoever entered it. Check its amount and who it is for, and click **Actions > Review and request the payment**: it becomes *Payment requested*. Reviewing it **doesn't pay it**. If its amount, its supplier, its project or who it is for changes afterwards, it goes back to *To review*.
+4. The Secretary pays it like a grant payment, with the transfer's reference. Its history, at the bottom of the form, keeps every change, for example a transfer undone with its reason; the grant payments show theirs too.
 
-The project's **Services paid by the centre** tab lists every invoice that touches the project: its own, its participants' and its group mobilities', the same ones its figures count. An invoice for participants of two projects shows in both, with *Various* in its *Project* column (in the column picker); leave its own project empty.
+The project's **Services paid by the centre** tab lists every invoice that touches the project: its own, its participants' and its group mobilities', the same ones its figures count. **The cents.** When the amount can't be split exactly, the odd cent always goes to the mobility created first: 100.01 € between two people is 50.01 € and 50.00 €, each share on its own person's project. An invoice for participants of two projects shows in both, with *Various* in its *Project* column (in the column picker); leave its own project empty.
 
 In the list, the **Project** column shows the invoice's project or, for a participants' invoice, their mobilities' one; when they are of different projects it says *Various*.
 
@@ -63,9 +100,10 @@ In the list, the **Project** column shows the invoice's project or, for a partic
 2. The expense counts as committed as soon as it is saved, and the Secretary gets a task to pay it. Paying it doesn't take it off the budget again.
 3. While it is not paid you can change it. Once paid, its figures only change with **Actions > Correct**: write the new figures and the reason. The reason stays in its history and the project warns that it was changed after payment.
    - **If the new amount is higher than what was transferred**, the expense keeps the amount already paid and EMS creates a new expense for the difference, *to pay*, with a task for the Secretary. Example: a working meal of 75 € was paid, but the real ticket was 80 €. You correct it to 80 €: the original stays at 75 € (paid) and a new expense of 5 € is to pay. The original's history says so.
-   - **If the new amount is lower than what was transferred**, the expense takes the new amount, but the project keeps counting what was really transferred and warns: "<reference> was paid X above its corrected amount: ask for it back, then undo the transfer and register the right one."
+   - **If the new amount is lower than what was transferred**, the expense takes the new amount, but the project keeps counting what was really transferred and warns that the difference has to be reconciled. The payment is not touched: with **Actions > Reconcile the difference** you say whether the money comes back (**Refund**) or is accepted as a cost (**Adjustment**), with the amount, the date and a reference or explanation. Example: 220 € were paid and the corrected invoice is 180 €. If the supplier gives the 40 € back, the project counts 180; if they are accepted as an adjustment, it keeps counting 220. It can be done in parts, and the difference shows on the project's path until it is 0.
    The expense lists show one amount per row, **Amount**: the one that counts (a cancelled expense counts 0; a corrected one, what was really transferred). The amount typed in is on the expense, or in the *Amount entered* column of the column selector.
-4. An expense that won't be paid: **Actions > Cancel the expense** (it stops counting). **Restore** brings it back.
+4. **A disproportionate amount.** If an expense is more than what the project has left (for example, 99,999 €), EMS warns while you type it and on the project, but doesn't block it.
+5. An expense that won't be paid: **Actions > Cancel the expense** and write why; the reason stays on the expense and in its history (it stops counting). **Restore** brings it back.
 
 ## Organisational support
 
@@ -88,13 +126,21 @@ On the Economy tab you see:
 The difference is an internal indicator, not a certification of SEPIE. The support is part of the grant awarded: it is never added to it. For a particularity of the agreement, enter a **Correction** with its reason. For a project managed before EMS, you can fill in the aggregated **Figures from before EMS** (only shown on projects of calls before 2026, or once they have a figure).
 
 
+## A closed project
+
+**Close the project** is the path's last step. A closed project is archived and read-only, ready for an audit: neither the project, nor its expenses, invoices, payments or grants, nor its participants' documents can be changed. The only thing left to mark is that its documents have to be kept longer. You will find it with the **Archived too** filter.
+
+If something has to be corrected, **Actions > Reopen the project** and write why; the reason stays in the history.
+
+The downloads are in **Actions**, with the project closed too: the economy in Excel and the project's archive (ZIP). Confidential documents never go out in either of them: only in the export for an audit, which asks for a reason. Every download is logged on the **Exports** tab, with who made it and when.
+
 ## Warnings
 
-At the top of the Economy tab, EMS warns about anything that may be a mistake, without blocking anything: commitments above the grant, expenses without an invoice or receipt, requested payments still to make (only those already asked of the Secretary and not transferred yet, so the figure can be lower than *Committed, not paid yet*), expenses changed after payment, expenses paid above their corrected amount, a mobility paid above its grant, a cancelled mobility with money paid, and participants without enough information to calculate the organisational support (for example, no rate for their call year, or no dates). If the project has no grant amount yet, the warning only says it is missing (*Grant awarded*), instead of a figure above zero; and if the organisational support rates of its year are missing, a single line says where to add them (**Configuration > Organisational support rates**).
+At the top of the project's form, above the figures, EMS warns about anything that may be a mistake, without blocking anything: commitments above the grant, expenses without an invoice or receipt, requested payments still to make (only those already asked of the Secretary and not transferred yet, so the figure can be lower than *Pending*), expenses changed after payment, expenses paid above their corrected amount and not reconciled yet, an expense larger than what the project has left, a mobility paid above its grant, a cancelled mobility with money paid, and participants without enough information to calculate the organisational support (for example, no rate for their call year, or no dates). If the project has no grant amount yet, the warning only says it is missing (*Grant awarded*), instead of a figure above zero; and if the organisational support rates of its year are missing, a single line says where to add them (**Configuration > Organisational support rates**).
 
 ## Excel
 
-**Actions > Download the economy (Excel)** downloads the project's economy: a summary with the same figures as the projects list, each mobility's grant (forecast, committed and paid separately), the payments and invoices with their receipts, the expenses, the organisational support participant by participant, and the grant amendments and SEPIE transfers.
+**Actions > Download the economy (Excel)** downloads the project's economy: a summary with the same figures as the projects list, each mobility's grant (forecast, committed and paid separately), the payments and invoices with their receipts, the expenses, the organisational support participant by participant, and the grant amendments and SEPIE transfers. Every payment and expense carries its state and the transfer's reference, and every expense what came back and what is left to reconcile.
 
 ---
 

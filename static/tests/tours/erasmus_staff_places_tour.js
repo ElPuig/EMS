@@ -12,8 +12,8 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_places_per_project", 
             content: "Note 7.1: an accepted place without a project is warned",
         },
         {
-            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='modalities'])) a.nav-link[name='project_places']",
-            content: "No modalities: the places per project",
+            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='modalities'])):not(:has(a.nav-link[name='project_places'])) a.nav-link[name='resolutions']",
+            content: "After the definitive resolution, the places per project are with the resolutions",
             run: "click",
         },
         {
@@ -38,6 +38,13 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_places_per_project", 
             trigger: ".o_kanban_record:contains('Erasmus Staff 1')",
             content: "Open the mobility with a project",
             run: "click",
+        },
+        {
+            trigger: ".o_form_view details.o_ems_path_summary > summary",
+            content: "Open the mobility's summary",
+            run() {
+                this.anchor.closest("details").open = true;
+            },
         },
         {
             trigger: ".o_form_view .o_field_widget[name='project_places']:contains('2096-VET: 0 of 1 places left')",

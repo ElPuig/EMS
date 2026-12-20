@@ -162,7 +162,7 @@ Cuando el estado destino es **Publicada**:
 
 ![Publicar la evaluación de dos grupos y anunciarlo](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
-A partir de ese momento, el alumnado y las familias ven las notas en la tarjeta **Calificaciones** del portal y las pueden descargar en un PDF no oficial (véase la [guía del portal del alumno](../families/manual-portal-alumne.md#consultar-las-notas)).
+A partir de ese momento, el alumnado y las familias ven las notas en la tarjeta **Calificaciones** del portal y las pueden descargar en un PDF no oficial (véase la [guía del portal del alumno](../families/manual-notes.md)).
 
 ---
 

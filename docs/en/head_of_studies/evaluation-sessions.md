@@ -162,7 +162,7 @@ When the target state is **Published**:
 
 ![Publishing the evaluation of two groups and announcing it](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
-From then on, students and families see the grades in the portal's **Grades** card and can download them as a non-official PDF (see the [student portal guide](../families/manual-portal-alumne.md#checking-the-grades)).
+From then on, students and families see the grades in the portal's **Grades** card and can download them as a non-official PDF (see the [student portal guide](../families/manual-notes.md)).
 
 ---
 

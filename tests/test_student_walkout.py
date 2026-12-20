@@ -1057,13 +1057,75 @@ class TestStudentWalkout(TransactionCase):
         walkout.with_user(self.head_of_studies).action_validate()
         self.assertEqual(walkout.state, 'validated')
 
-    def test_nobody_joins_so_nothing_to_validate(self):
-        walkout = open_walkout(self)
+    def _closed_walkout(self, days=7, joiners=()):
+        """A closed call the group supports, joined by `joiners`."""
+        walkout = open_walkout(self, days=days)
         self._supported(walkout)
+        for student in joiners:
+            self._join(walkout, student)
         end_phase(walkout)
-        self.assertFalse(walkout.activity_ids, "No task: nobody joins.")
-        with self.assertRaises(UserError):
-            walkout.with_user(self.head_of_studies).action_validate()
+        self.assertEqual(walkout.state, 'closed')
+        return walkout
+
+    def test_nobody_joins_is_validated_like_any_other_and_tells_nobody(self):
+        """Issue #1039: a supported call nobody joined is validated by the same people, with its task,
+        and nobody is told (students, families and tutors have nothing to hear)."""
+        walkout = self._closed_walkout()
+        self.assertEqual(walkout.activity_ids.user_id, self.head_of_studies, "The task is there all the same.")
+        self.assertTrue(walkout.with_user(self.head_of_studies).can_validate)
+        before = self._mails(walkout.line_ids) | self._mails(walkout)
+        walkout.with_user(self.head_of_studies).action_validate()
+        self.assertEqual(walkout.state, 'validated')
+        self.assertFalse(walkout.activity_ids, "The task is done.")
+        self.assertEqual(self._mails(walkout.line_ids) | self._mails(walkout), before, "No email leaves.")
+
+    def test_validating_a_call_nobody_joined_follows_the_same_roles(self):
+        walkout = self._closed_walkout()
+        self.assertFalse(walkout.with_user(self.tutor).can_validate)
+        # The tutor sees it but is not who validates; another Head of Studies cannot even read it.
+        for user in (self.tutor, self.other_head_of_studies):
+            with self.assertRaises(Exception):
+                # A forged context changes nothing: the permission is checked in the method.
+                walkout.with_user(user).with_context(active_ids=walkout.ids, force_validate=True).action_validate()
+            self.assertEqual(walkout.state, 'closed')
+        admin = create_role_user(self, 'academic_admin', 'test_walkout_validate_admin')
+        walkout.with_user(admin).action_validate()
+        self.assertEqual(walkout.state, 'validated')
+
+    def test_a_student_without_tutor_does_not_block_a_call_nobody_joined(self):
+        """Issue #1039: found on real data: a student of the proposal who left the group (no tutor)
+        made `_user_may_justify` fail for everybody; with nobody joining, the group's tutor chain decides."""
+        walkout = self._closed_walkout()
+        self.offline.sudo().write({'main_group_id': False, 'transferred_group_id': False})
+        self.assertFalse(self.offline.tutor_id)
+        self.assertFalse(walkout.with_user(self.head_of_studies)._ems_validation_error())
+        self.assertTrue(walkout.with_user(self.head_of_studies).can_validate)
+
+    def test_a_call_the_group_does_not_support_cannot_be_validated_even_if_joined(self):
+        walkout = open_walkout(self)
+        self._vote(walkout, self.delegate, 'yes')
+        self._vote(walkout, self.subdelegate, 'no')
+        end_phase(walkout)
+        self.assertFalse(walkout.with_user(self.head_of_studies).can_validate)
+
+    def test_validate_selected_validates_what_applies_and_reports_the_rest(self):
+        """Issue #1039: from the list, each call is checked on its own; those that do not apply are
+        named, never skipped in silence."""
+        nobody = self._closed_walkout()
+        joined = self._closed_walkout(days=8, joiners=(self.delegate,))
+        done = self._closed_walkout(days=9)
+        done.with_user(self.head_of_studies).action_validate()
+        selection = (nobody | joined | done).with_user(self.head_of_studies)
+        result = selection.action_validate_selected()
+        self.assertEqual((nobody.state, joined.state, done.state), ('validated',) * 3)
+        self.assertEqual(result['tag'], 'display_notification')
+        self.assertIn(done.name, result['params']['message'], "The one already validated is reported.")
+        self.assertNotIn(nobody.name, result['params']['message'])
+        # Without the role nothing is validated and every call is reported.
+        again = self._closed_walkout(days=10)
+        result = again.with_user(self.other_head_of_studies).action_validate_selected()
+        self.assertEqual(again.state, 'closed')
+        self.assertIn(again.name, result['params']['message'])
 
     # Aborted or not validated
 

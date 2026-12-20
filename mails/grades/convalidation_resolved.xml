@@ -42,7 +42,7 @@
                         <p t-if="object.resolution_pdf_id">The official resolution is attached.</p>
                         <p>
                             You can check it on the school portal:
-                            <a t-attf-href="{{ object.get_base_url() }}/my/convalidaciones">Convalidations</a>.
+                            <a t-attf-href="{{ object.student_id._ems_portal_url('/my/convalidaciones') }}">Convalidations</a>.
                         </p>
                         <p>A more detailed manual is available: <a t-attf-href="https://docs.ems.elpuig.xeill.net/en/families/manual-convalidacions.html">Requesting convalidations from the portal.</a></p>
                         <p>
@@ -82,7 +82,7 @@
                         <p t-if="object.resolution_pdf_id">Us adjuntem la resolució oficial.</p>
                         <p>
                             La podeu consultar al portal del centre:
-                            <a t-attf-href="{{ object.get_base_url() }}/ca/my/convalidaciones">Convalidacions</a>.
+                            <a t-attf-href="{{ object.student_id._ems_portal_url('/ca/my/convalidaciones') }}">Convalidacions</a>.
                         </p>
                         <p>Teniu disponible un manual més detallat: <a t-attf-href="https://docs.ems.elpuig.xeill.net/ca/families/manual-convalidacions.html">Sol·licitar convalidacions des del portal.</a></p>
                         <p>
@@ -122,7 +122,7 @@
                         <p t-if="object.resolution_pdf_id">Os adjuntamos la resolución oficial.</p>
                         <p>
                             Podéis consultarla desde el portal del centro:
-                            <a t-attf-href="{{ object.get_base_url() }}/es/my/convalidaciones">Convalidaciones</a>.
+                            <a t-attf-href="{{ object.student_id._ems_portal_url('/es/my/convalidaciones') }}">Convalidaciones</a>.
                         </p>
                         <p>Tenéis disponible un manual más detallado: <a t-attf-href="https://docs.ems.elpuig.xeill.net/es/families/manual-convalidacions.html">Solicitar convalidaciones desde el portal.</a></p>
                         <p>

@@ -30,6 +30,7 @@ This section contains the manuals for **administrators**.
 - [Managing a Student's Google Account](student-google-account.md) — Create, suspend or reset the password of a student's Google account and download its credentials (administration and TAC coordination).
 - [Setting up the student card](student-card-settings.md) — Upload the centre's stamp and change each level's colour on the card.
 - [Strikes: Managing Reasons and Escalation Threshold](strike.md) — Configuring the strike reasons list and the coexistence escalation threshold.
+- [Phones: Configuring the Storage in the Closet](phone-storage.md) — The levels that store their phones, the declaration of not bringing a phone and the strike reason.
 - [Attendance Statuses: Managing the Passlist Options](attendance-status.md) — Adding, reordering or retiring the statuses teachers can pick from in the roll-call view.
 - [Justification Reasons](attendance-justification-reasons.md) — The reasons tutors pick when justifying absences: order, default, details and full-day reasons.
 - [Teacher Working Schedules & Schedule Frameworks](working-schedules.md) — Setting up bell-schedule templates, the default framework, and editing/importing a teacher's weekly schedule.

@@ -27,6 +27,7 @@ class TestErasmusCallInfoCodeviewTour(ErasmusInfoCodeviewMixin, HttpCase):
         cls.technician_user = create_role_user(cls, 'erasmus', 'test_erasmus_codeview_technician')
 
     def test_call_info_codeview_tour(self):
+        self.call.action_back_to_draft()  # fixed once published (issue #1003)
         self.start_tour('/odoo/action-ems.action_erasmus_call', 'ems_erasmus_call_info_codeview',
                         login=self.technician_user.login)
         self.assertCardKept(self.call.description)

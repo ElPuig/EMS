@@ -18,6 +18,7 @@ This section contains the manuals for **teachers**.
 | [Evaluation: Record grades by learning outcome](qualificacions.md) | Record the grades for each evaluation to prepare the evaluation board |
 | [Grade claims: answering them](grade-claims.md) | Accept or deny the claims students file from the portal against a published grade |
 | [Strikes: Flagging a Disciplinary Incident](strike.md) | Issue a strike from the roll-call view when a student's behaviour needs to be flagged |
+| [Phones: Storing Them in the Closet](phone-storage.md) | Mark each student's phone as stored or not stored in the roll-call screen, and what happens next |
 | [FCT certificates: completing the training (VET coordination)](certificates.md) | Complete the company, period, hours and agreement of FCT certificate requests and hand them over to the secretariat |
 | [Your Weekly Schedule](working-schedules.md) | View your subjects, groups, classrooms, breaks and meetings on your weekly timetable |
 | [Guard Duty Schedule](guard-duty-schedule.md) | See where every teacher is, and who is on guard duty, in each time block of the week |
@@ -33,6 +34,7 @@ This section contains the manuals for **teachers**.
 | [Plannings: checking your subjects' grading ponderations](planning.md) | Check where the internal/work-placement split and the per-learning-outcome weighting of the subjects you teach comes from |
 | [A Student's Public and Private Notes](student-notes.md) | Where every teacher reads a student's public notes, and who can read and write the private tutoring ones |
 | [The Presence Dot on the Teachers Screen](staff-presence.md) | What the green, yellow and grey dot next to each colleague's name means, and what it is based on |
+| [Pending: your Erasmus+ tasks](erasmus-pending.md) | The first entry of Erasmus+: the task to do now, your other ones and how to postpone one |
 | [Scoring an Erasmus+ interview](erasmus-interviews.md) | How to score, with the rubric of the call, the Erasmus+ interviews the Erasmus team assigns you |
 | [Applying for an Erasmus+ staff mobility](erasmus-staff-call.md) | How to apply for a job shadowing, a course or a teaching assignment, follow your application and prepare your mobility |
 | [Rating Erasmus+ mobility plans](erasmus-plan-ratings.md) | How the panel of the staff call rates the mobility plans with the rubric of the call |

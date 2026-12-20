@@ -3,7 +3,7 @@ from datetime import date
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged
 
-from .test_erasmus import PDF
+from .test_erasmus import PDF, publish_resolution
 from .test_erasmus_mobility import ErasmusStaffMobilityCase
 from .test_erasmus_staff import STAFF_PLAN
 
@@ -101,14 +101,12 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
         applications = self._admitted(0), self._admitted(1)
         self.staff_call.action_close()
         self.staff_call.action_send_to_panel()
-        for application, last in zip(applications, ('never', 'older')):
+        for application, seniority in zip(applications, ('y5', 'y2')):
             self._rate(application, '1', '1')
-            self._complete(application, last=last, seniority='y2' if last == 'older' else 'y5')
+            self._complete(application, seniority=seniority)
         for kind in ('admission', 'provisional', 'definitive'):
-            resolution = self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
-                'call_id': self.staff_call.id, 'kind': kind})
-            resolution.action_prepare()
-            resolution.action_publish()
+            publish_resolution(self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
+                'call_id': self.staff_call.id, 'kind': kind}))
         env = self._as()
         application = env['ems.erasmus.application'].browse(applications[0].id)
         self.assertEqual(len(application.resolution_line_ids), 3, "The published lists they are on.")

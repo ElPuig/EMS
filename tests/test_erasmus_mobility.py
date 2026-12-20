@@ -1,13 +1,15 @@
 import base64
 from datetime import date, timedelta
 
+from lxml import html
+
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import Request
 from odoo.tests.common import HttpCase, tagged
 
 from .common import create_role_employee, create_role_user
-from .test_erasmus import PDF
+from .test_erasmus import PDF, publish_resolution
 from .test_erasmus_resolution import ErasmusResolutionCase
 from .test_erasmus_staff import ErasmusStaffCase
 
@@ -564,14 +566,12 @@ class ErasmusStaffMobilityCase(ErasmusStaffCase):
                                'proposal_b': 'An English course in Malta, July 2027'})
         self.staff_call.action_close()
         self.staff_call.action_send_to_panel()
-        for application, last in zip(applications, ('never', 'older')):
+        for application, seniority in zip(applications, ('y5', 'y2')):
             self._rate(application, '1', '1')
-            self._complete(application, last=last, seniority='y2' if last == 'older' else 'y5')
+            self._complete(application, seniority=seniority)
         for kind in ('admission', 'provisional', 'definitive'):
-            resolution = self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
-                'call_id': self.staff_call.id, 'kind': kind})
-            resolution.action_prepare()
-            resolution.action_publish()
+            publish_resolution(self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
+                'call_id': self.staff_call.id, 'kind': kind}))
         applications[0].offer_ids.action_accept()
         return applications[0].mobility_ids
 
@@ -807,7 +807,8 @@ class TestErasmusStaffMobility(ErasmusStaffMobilityCase):
         mobility.with_user(self.erasmus_user).action_request_prefinancing()
         action = mobility.payment_ids.with_user(secretary).action_register_transfer()
         self.env['ems.erasmus.transfer.wizard'].with_user(secretary).with_context(action['context']).create({
-            'receipt': base64.b64encode(PDF), 'receipt_filename': 'receipt.pdf'}).action_confirm()
+            'receipt': base64.b64encode(PDF), 'receipt_filename': 'receipt.pdf',
+            'reference': 'TR-TEST-1'}).action_confirm()
         teacher = mobility.partner_id.user_ids[:1]
         own = mobility.with_user(teacher)
         own.invalidate_recordset()
@@ -873,6 +874,24 @@ class TestPortalErasmusMobility(HttpCase, ErasmusMobilityCase):
         page = self.url_open(f'/my/erasmus/call/{self.call.id}').text
         self.assertIn('o_ems_erasmus_mobility_documents', page)
         self.assertIn('signed.pdf', page)
+
+    def test_the_student_sees_what_to_correct_and_what_waits_for_a_signature(self):
+        """Issue #1002: the reason of a correction next to its document; one handed in that lacks a
+        signature says so, instead of "Pending review"."""
+        first, _second = self._accepted()
+        first._ems_set_state('preparing')
+        corrected, unsigned = (first.document_ids.filtered(lambda line: line.stage == 'preparation' and line.is_required
+                                                           and bool(line.signers) == signed)[:1] for signed in (False, True))
+        first._ems_portal_upload({line.call_document_id.id: [('doc.pdf', PDF)] for line in corrected | unsigned})
+        corrected.review_comment = 'The photo is cut off'
+        corrected.with_user(self.erasmus_user).action_mark_needs_change()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        page = html.fromstring(self.url_open(f'/my/erasmus/call/{self.call.id}').text)
+        shown = {item.xpath('string(.//strong)').strip(): ' '.join(item.text_content().split())
+                 for item in page.xpath("//li[contains(@class, 'o_ems_erasmus_mobility_document')]")}
+        self.assertIn('Needs changes', shown[corrected.name])
+        self.assertIn('The photo is cut off', shown[corrected.name])
+        self.assertIn('Pending signature', shown[unsigned.name])
 
     def test_the_virtual_component_is_shown_only_when_asked_for(self):
         self.modality.project = 'ka131_hed'

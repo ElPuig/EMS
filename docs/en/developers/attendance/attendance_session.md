@@ -193,6 +193,21 @@ popover animation is disabled; `avatar_zoom.css` animates the photo growing out 
 (disabled under `prefers-reduced-motion`). Covered by the `ems_attendance_session_avatar_zoom`
 tour (hover, leave, tap, tap again; teacher login).
 
+## Order number and link to the student's form (issue #1042)
+
+Each row of the roll-call starts with its position in the list (`.ems-av-order`), computed in the
+template from the loop index: no field and no extra request. Only the students on the roll-call are
+numbered. `_sortedLines()` always puts the removed (archived) ones last, so the numbers have no gaps
+and the last one is the number of students expected in class; changing the sort, removing or restoring
+someone renumbers the list.
+
+The student's name links to their form in the students' action, in a new tab, through the helper shared
+with the grade matrices (`static/src/js/backend/student_link.js`, issue #1012). The photo keeps its own
+click, which enlarges it. Every teacher can read a student's form, so the link also works for a guard
+teacher on a class that is not theirs. Covered by the `ems_attendance_session_continuation` (sorting),
+`ems_attendance_session_remove_line` (removing and restoring) and `ems_attendance_session_guard` (link,
+as a guard teacher) tours.
+
 ## Removing a student from the roll-call (`active`, issue #537)
 
 A line can be removed from a session's roll-call when the student isn't required to attend it
@@ -251,6 +266,9 @@ admin, who sees every slot, the session's teacher is the slot's own first templa
 of the caller - `teacher_ids` is required on the template, so there always is one), returning whether the new session is a
 same-day continuation (mirroring `_auto_populate_lines`' own check, so the client can decide
 whether to show a "continuing from period 1" hint before the roll-call even loads).
+The client then reloads its lists and selects the new session in one go (`_loadAll(startedSessionId)`),
+loading its lines once and before the list is shown: a second load with the list already on screen
+would undo on screen a status marked meanwhile.
 
 ### What the guard path may write (issues #884, #940)
 

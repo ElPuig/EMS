@@ -7,7 +7,7 @@
             <field name="name">ems.grade_claim.list</field>
             <field name="model">ems.grade_claim</field>
             <field name="arch" type="xml">
-                <list string="Grade claims" create="0" delete="0" decoration-info="state in ('teacher', 'tutor')" decoration-muted="state in ('accepted', 'denied', 'teacher_denied')">
+                <list string="Grade claims" create="0" delete="0" decoration-info="state in ('teacher', 'tutor', 'teacher_return', 'head')" decoration-muted="state in ('accepted', 'denied', 'teacher_denied', 'teacher_denied_final', 'tutor_denied', 'deferred')">
                     <field name="create_date" string="Filed on" widget="date"/>
                     <field name="student_id"/>
                     <field name="group_id"/>
@@ -16,8 +16,9 @@
                     <field name="kind"/>
                     <field name="outcome_id"/>
                     <field name="claimed_score"/>
+                    <field name="grade_is_provisional" widget="boolean" string="Orientative"/>
                     <field name="new_score" invisible="state != 'accepted'"/>
-                    <field name="state" widget="badge" decoration-info="state in ('teacher', 'tutor')" decoration-success="state == 'accepted'" decoration-danger="state in ('denied', 'teacher_denied')"/>
+                    <field name="state" widget="badge" decoration-info="state in ('teacher', 'tutor', 'teacher_return', 'head')" decoration-warning="state == 'deferred'" decoration-success="state == 'accepted'" decoration-danger="state in ('denied', 'teacher_denied', 'teacher_denied_final', 'tutor_denied')"/>
                 </list>
             </field>
         </record>
@@ -29,13 +30,29 @@
                 <form string="Grade claim" create="0" delete="0" edit="0">
                     <header>
                         <div name="ems_actions" string="Actions">
-                            <button name="action_accept" type="object" string="Accept" invisible="not can_answer"/>
+                            <button name="action_accept" type="object" string="Accept" invisible="not can_answer or state == 'tutor'"/>
+                            <button name="action_request_review" type="object" string="Ask the teacher to review it again" invisible="not can_answer or state != 'tutor'"/>
                             <button name="action_deny" type="object" string="Deny" invisible="not can_answer"/>
+                            <button name="action_defer" type="object" string="Defer to the next evaluation" invisible="not can_defer"
+                                    confirm="The grade stays orientative for this student and the claim waits for the next evaluation. Defer it?"/>
+                            <button name="action_mark_provisional" type="object" string="Mark the grade as orientative" invisible="not can_mark_provisional or provisional_marked"/>
+                            <button name="action_unmark_provisional" type="object" string="Remove the orientative mark" invisible="not can_mark_provisional or not provisional_marked"/>
                         </div>
-                        <field name="state" widget="statusbar" statusbar_visible="teacher,tutor,accepted,denied"/>
+                        <field name="state" widget="statusbar" statusbar_visible="teacher,tutor,teacher_return,head,accepted,denied"/>
                     </header>
                     <sheet>
                         <field name="can_answer" invisible="1"/>
+                        <field name="can_defer" invisible="1"/>
+                        <field name="can_mark_provisional" invisible="1"/>
+                        <field name="provisional_marked" invisible="1"/>
+                        <div class="alert alert-warning" role="alert" invisible="not teacher_unavailable or state not in ('teacher', 'teacher_return')">
+                            The teacher is on sick leave and has no substitute. The Head of Studies answers for them; if the evaluation allows orientative grades, the claim can be deferred to the next evaluation.
+                        </div>
+                        <div class="alert alert-warning" role="alert" invisible="not answerer_unavailable or state != 'tutor'">
+                            The tutor is on sick leave and has no substitute. The Head of Studies answers for them.
+                        </div>
+                        <field name="teacher_unavailable" invisible="1"/>
+                        <field name="answerer_unavailable" invisible="1"/>
                         <div class="oe_title">
                             <h1><field name="display_name" readonly="1"/></h1>
                         </div>
@@ -48,8 +65,12 @@
                             </group>
                             <group>
                                 <field name="claimed_score" readonly="1"/>
+                                <field name="grade_is_provisional" readonly="1"/>
                                 <field name="new_score" invisible="state != 'accepted'"/>
                                 <field name="create_date" string="Filed on" readonly="1"/>
+                                <field name="target_session_id" invisible="not target_session_id"/>
+                                <field name="deferred_by_id" invisible="not deferred_date"/>
+                                <field name="deferred_date" invisible="not deferred_date"/>
                                 <field name="filed_by_id" readonly="1"/>
                             </group>
                         </group>
@@ -69,6 +90,23 @@
                             <field name="tutor_answer_date" invisible="not tutor_answer_date"/>
                             <field name="tutor_reason_id" invisible="not tutor_reason_id"/>
                             <field name="tutor_details" invisible="not tutor_details"/>
+                            <field name="review_message" invisible="not review_message"/>
+                        </group>
+                        <group string="The teacher, after the review" invisible="not review_answer_date">
+                            <field name="review_answered_by_id"/>
+                            <field name="review_answer_date"/>
+                            <field name="review_reason_id" invisible="not review_reason_id"/>
+                            <field name="review_details" invisible="not review_details"/>
+                        </group>
+                        <group string="Third instance: Head of Studies" invisible="not head_escalation_date">
+                            <field name="head_escalation_date"/>
+                            <field name="head_escalation_reason"/>
+                            <field name="head_answered_by_id" invisible="not head_answer_date"/>
+                            <field name="head_answer_date" invisible="not head_answer_date"/>
+                            <field name="head_reason_id" invisible="not head_reason_id"/>
+                            <field name="head_details" invisible="not head_details"/>
+                            <field name="head_talked_teacher" invisible="not head_answer_date"/>
+                            <field name="head_talk_note" invisible="not head_talk_note"/>
                         </group>
                     </sheet>
                     <chatter/>
@@ -84,8 +122,10 @@
                     <field name="student_id"/>
                     <field name="group_id"/>
                     <field name="subject_id"/>
-                    <filter name="pending" string="Pending" domain="[('state', 'in', ('teacher', 'tutor'))]"/>
-                    <filter name="answered" string="Answered" domain="[('state', 'not in', ('teacher', 'tutor'))]"/>
+                    <filter name="pending" string="Pending" domain="[('state', 'in', ('teacher', 'tutor', 'teacher_return', 'head'))]"/>
+                    <filter name="deferred" string="Deferred" domain="[('state', '=', 'deferred')]"/>
+                    <filter name="waiting_on_leave" string="Waiting for someone on sick leave" domain="[('answerer_unavailable', '=', True)]"/>
+                    <filter name="answered" string="Answered" domain="[('state', 'not in', ('teacher', 'tutor', 'teacher_return', 'head', 'deferred'))]"/>
                     <separator/>
                     <filter name="my_tasks" string="My tasks" domain="[('activity_user_id', '=', uid)]"/>
                     <group expand="0" string="Group By">
@@ -114,8 +154,12 @@
                     <group>
                         <field name="claim_id" readonly="1"/>
                         <field name="claimed_score" readonly="1"/>
-                        <field name="decision" widget="radio" options="{'horizontal': true}"/>
+                        <field name="claim_state" invisible="1"/>
+                        <field name="decision" widget="radio" options="{'horizontal': true}" readonly="1"/>
                         <field name="new_score" invisible="decision != 'accept'" required="decision == 'accept'"/>
+                        <field name="head_talked" invisible="decision != 'accept' or claim_state != 'head'"/>
+                        <field name="head_talk_note" invisible="decision != 'accept' or claim_state != 'head'" required="decision == 'accept' and claim_state == 'head'"/>
+                        <field name="message" invisible="decision != 'review'" required="decision == 'review'"/>
                         <field name="reason_id" invisible="decision != 'deny'" required="decision == 'deny'" options="{'no_create': True, 'no_open': True}"/>
                         <field name="requires_details" invisible="1"/>
                         <field name="details" invisible="decision != 'deny'" required="decision == 'deny' and requires_details"/>

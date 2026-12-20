@@ -87,6 +87,11 @@ Guardar.
   justificada.
 - Usa el desplegable de **ordenación** (arriba a la derecha) para reordenar la lista por apellido o
   nombre, ascendente o descendente.
+- El número delante de cada alumno es su posición en la lista, según el orden que hayas elegido. Los
+  alumnos quitados de la lista no tienen, de modo que el último número te dice cuántos debe haber en
+  clase. También te sirve para elegir a alguien al azar: piensa un número y búscalo en la lista.
+- Haz clic en el nombre de un alumno para abrir su ficha en una pestaña nueva; la lista sigue abierta
+  en la suya.
 - Pasa el ratón por encima de la foto de un alumno para verla ampliada, con su nombre debajo; se
   cierra al apartar el ratón. En una tableta o pantalla táctil, toca la foto para ampliarla y vuelve
   a tocarla para cerrarla.

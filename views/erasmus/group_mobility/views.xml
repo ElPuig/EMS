@@ -4,22 +4,115 @@
         <!-- Issues #701-#704 - group mobilities of students (KA121-VET): the coordinator's overview
              (kanban and list) and each mobility's panel, the same form for the Erasmus team and for
              its leader teacher, who only changes what the model lets them (EmsErasmusGroupMobility._ems_role). -->
+        <!-- Issue #1002: a new group starts with the few answers the rest depends on. -->
+        <record id="view_erasmus_group_new_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.group.new.wizard.form</field>
+            <field name="model">ems.erasmus.group.new.wizard</field>
+            <field name="arch" type="xml">
+                <form string="New group">
+                    <group>
+                        <group string="The group">
+                            <field name="name" placeholder="e.g. SMX2 morning"/>
+                            <field name="project_id" options="{'no_create': True}"/>
+                            <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="student_places"/>
+                            <field name="leader_id" options="{'no_create': True}"/>
+                            <field name="companion_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Dates (they can wait)">
+                            <field name="enrolment_open" options="{'show_time': False, 'show_seconds': False}"/>
+                            <field name="enrolment_close" options="{'show_time': False, 'show_seconds': False}"/>
+                            <field name="date_start_planned"/>
+                            <field name="date_end_planned"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="travel_paid_by" widget="radio"/>
+                        <field name="grade_source" widget="radio"/>
+                        <field name="grade_source_note" invisible="grade_source != 'manual'" required="grade_source == 'manual'"
+                               placeholder="e.g. Final records of the previous course"/>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Create the group" class="btn-primary"/>
+                        <button string="Discard" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_erasmus_group_new" model="ir.actions.act_window">
+            <field name="name">New group</field>
+            <field name="res_model">ems.erasmus.group.new.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <!-- The lists a step of the path opens (group_path.py): the averages and situations to check, the
+             grants. Only what that step needs; the rest is in the group's record. -->
+        <record id="view_erasmus_group_registration_path_list" model="ir.ui.view">
+            <field name="name">ems.erasmus.group.registration.path.list</field>
+            <field name="model">ems.erasmus.group.registration</field>
+            <field name="priority">90</field>
+            <field name="arch" type="xml">
+                <list string="Enrolments" js_class="ems_ranking_list" create="false" delete="false" editable="bottom" decoration-warning="grade_incident">
+                    <field name="rank" invisible="not rank"/>
+                    <field name="partner_id"/>
+                    <field name="grade_found" column_invisible="1"/>
+                    <field name="has_average" column_invisible="1"/>
+                    <field name="grade_incident" column_invisible="1"/>
+                    <field name="ranking_average" string="Average" invisible="not has_average"/>
+                    <field name="grade_manual" string="By hand"/>
+                    <field name="grade_average_manual" string="New average" invisible="not grade_manual and not grade_incident" required="grade_manual"/>
+                    <field name="grade_manual_reason" invisible="not grade_manual and not grade_incident" required="grade_manual"/>
+                    <field name="fewer_opportunities" string="Fewer opp."/>
+                    <field name="fewer_opportunities_check" string="Accredited" invisible="not fewer_opportunities"/>
+                    <field name="conduct_review" widget="boolean_toggle" readonly="1" optional="hide"/>
+                    <field name="proposed_result" widget="badge" decoration-success="proposed_result == 'selected'"/>
+                    <field name="result_override" optional="hide" groups="ems.group_erasmus_coordinator,ems.group_academic_admin"/>
+                    <field name="override_reason" optional="hide" required="result_override" groups="ems.group_erasmus_coordinator,ems.group_academic_admin"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_erasmus_group_participant_grant_list" model="ir.ui.view">
+            <field name="name">ems.erasmus.group.participant.grant.list</field>
+            <field name="model">ems.erasmus.group.participant</field>
+            <field name="priority">90</field>
+            <field name="arch" type="xml">
+                <list string="Grants" create="false" delete="false" editable="bottom" multi_edit="1">
+                    <field name="role" readonly="1"/>
+                    <field name="partner_id" readonly="1"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="grant_amount" sum="Total"/>
+                    <field name="invoice_share" string="Paid by the centre"/>
+                    <field name="pocket_amount" string="To transfer" sum="Total" decoration-danger="pocket_amount &lt; 0"/>
+                </list>
+            </field>
+        </record>
+
         <record id="view_erasmus_group_mobility_list" model="ir.ui.view">
             <field name="name">ems.erasmus.group.mobility.list</field>
             <field name="model">ems.erasmus.group.mobility</field>
             <field name="arch" type="xml">
-                <list string="Group mobilities" decoration-muted="state in ('done', 'cancelled')">
+                <list string="Group mobilities" decoration-muted="state in ('done', 'cancelled')" create="0">
+                    <header>
+                        <button name="%(action_erasmus_group_new)d" type="action" string="New group" class="btn-primary"
+                                display="always" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                    </header>
+                    <!-- Only what tells the groups apart at a glance: the name and the next step must be
+                         readable on a small laptop (1366 px). -->
                     <field name="name"/>
-                    <field name="group_ids" string="Groups" widget="many2many_tags" optional="show"/>
+                    <field name="step_label" string="Next step"/>
+                    <field name="group_ids" string="Groups" widget="many2many_tags" optional="hide"/>
                     <field name="leader_id"/>
-                    <field name="country_id" optional="show"/>
-                    <field name="date_start_planned" optional="show"/>
-                    <field name="registration_count" optional="show"/>
-                    <field name="selected_count" string="Selected"/>
-                    <field name="documents_missing" string="Docs. pending" optional="show" decoration-danger="documents_missing > 0"/>
-                    <field name="documents_to_review" string="To review" optional="show" decoration-warning="documents_to_review > 0"/>
+                    <field name="country_id" optional="hide"/>
+                    <field name="stay_start" string="Dates" widget="daterange" options="{'end_date_field': 'stay_end'}"/>
+                    <field name="registration_count" optional="hide"/>
+                    <field name="selected_count" string="Selected" optional="hide"/>
+                    <field name="documents_missing" string="Docs. pending" optional="hide" decoration-danger="documents_missing > 0"/>
+                    <field name="documents_to_review" string="To review" optional="hide" decoration-warning="documents_to_review > 0"/>
                     <field name="eu_survey_state" optional="hide"/>
-                    <field name="activity_ids" widget="list_activity" optional="show"/>
+                    <field name="activity_ids" widget="list_activity" optional="hide"/>
                     <field name="project_id" optional="hide"/>
                     <field name="state" widget="badge" decoration-info="state in ('enrolment', 'selection')"
                            decoration-warning="state in ('validation', 'preparation', 'stay', 'return')"
@@ -33,7 +126,11 @@
             <field name="model">ems.erasmus.group.mobility</field>
             <field name="arch" type="xml">
                 <kanban class="o_ems_erasmus_group_kanban" default_group_by="state" group_create="false"
-                        group_delete="false" group_edit="false" quick_create="false">
+                        group_delete="false" group_edit="false" quick_create="false" create="0">
+                    <header>
+                        <button name="%(action_erasmus_group_new)d" type="action" string="New group" class="btn-primary"
+                                display="always" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                    </header>
                     <field name="state"/>
                     <field name="student_places"/>
                     <field name="activity_state"/>
@@ -47,8 +144,8 @@
                             <div class="small" invisible="not country_id">
                                 <i class="fa fa-map-marker me-1" title="Destination"/><field name="city"/> <field name="country_id"/>
                             </div>
-                            <div class="small" invisible="not date_start_planned">
-                                <i class="fa fa-calendar me-1" title="Dates"/><field name="date_start_planned"/> - <field name="date_end_planned"/>
+                            <div class="small" invisible="not stay_start">
+                                <i class="fa fa-calendar me-1" title="Dates"/><field name="stay_start"/> - <field name="stay_end"/>
                             </div>
                             <div class="d-flex flex-wrap gap-1 mt-1">
                                 <span class="badge text-bg-light" title="Enrolled"><i class="fa fa-pencil me-1"/><field name="registration_count"/></span>
@@ -93,7 +190,7 @@
             <field name="name">ems.erasmus.group.mobility.form</field>
             <field name="model">ems.erasmus.group.mobility</field>
             <field name="arch" type="xml">
-                <form string="Group mobility">
+                <form string="Group mobility" class="o_ems_erasmus_path" create="0">
                     <header>
                         <field name="user_role" invisible="1"/>
                         <field name="prefinancing_percent" invisible="1"/>
@@ -135,6 +232,17 @@
                                     invisible="state in ('draft', 'cancelled')"
                                     groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="The group's common documents and every participant's record as a ZIP, in the record's categories, with an index of what is missing and the files' hashes."/>
+                            <button name="action_view_registrations" type="object" string="Enrolments and averages"
+                                    invisible="state not in ('selection', 'validation') or user_role != 'team'"/>
+                            <button name="action_view_grants" type="object" string="Grants of the participants"
+                                    invisible="state in ('draft', 'cancelled') or user_role != 'team'"/>
+                            <button name="action_open_refund_wizard" type="object" string="Record a refund"
+                                    invisible="not refund_pending"
+                                    groups="ems.group_erasmus,ems.group_secretary,ems.group_academic_admin"/>
+                            <button name="action_add_follow_up" type="object" string="Write in the follow-up"
+                                    invisible="state in ('draft', 'cancelled') or not user_role"/>
+                            <button name="action_open_my_file" type="object" string="My documents"
+                                    invisible="state not in ('preparation', 'stay', 'return') or user_role not in ('leader', 'companion')"/>
                             <button name="action_propose_substitution" type="object" string="Propose the next reserve"
                                     invisible="not next_reserve or user_role not in ('team', 'leader')"/>
                             <!-- Issue #764: the participants' pocket money. -->
@@ -172,8 +280,7 @@
                                     help="Write the reason in the Closure tab first."/>
                         </div>
                         <field name="travel_paid_by" invisible="1"/>
-                        <field name="state" widget="statusbar"
-                               statusbar_visible="draft,enrolment,selection,validation,preparation,stay,return,done"/>
+                        <field name="state" invisible="1"/>
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">
@@ -187,49 +294,179 @@
                                 <field name="documents_missing" widget="statinfo" string="Pending documents"/>
                             </button>
                         </div>
-                        <div class="oe_title">
-                            <label for="name"/>
-                            <h1><field name="name" placeholder="e.g. SMX2 morning" readonly="user_role != 'team'"/></h1>
+                        <div class="o_ems_path_banner">
+                            <field name="path_eyebrow" class="o_ems_path_eyebrow" nolabel="1"/>
+                            <h1><field name="name" readonly="1"/></h1>
+                            <field name="path_subtitle" class="o_ems_path_subtitle" nolabel="1"/>
                         </div>
-                        <div class="alert alert-warning" role="alert" invisible="not needs_draw">
-                            There is a tie in the ranking: the Erasmus coordinator resolves it with a draw (Actions, Draw the ties).
+                        <field name="steps_rail_html" nolabel="1" class="o_ems_path_rail d-block" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary,ems.group_erasmus_group_teacher"/>
+                        <field name="step_key" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary,ems.group_erasmus_group_teacher"/>
+                        <field name="step_action" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary,ems.group_erasmus_group_teacher"/>
+                        <field name="step_state" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary,ems.group_erasmus_group_teacher"/>
+                        <field name="refund_pending" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="next_reserve" invisible="1"/>
+                        <div class="alert alert-secondary" role="alert" invisible="state != 'cancelled' or not cancel_reason">
+                            <strong>Reason for cancelling:</strong> <field name="cancel_reason" class="d-inline" readonly="1"/>
                         </div>
-                        <div class="alert alert-danger" role="alert" invisible="not grade_incidents">
-                            <div>Eligible students with no evaluated module, so with no record average: <field name="grade_incidents" class="fw-bold"/></div>
-                            <div>The Erasmus team enters it by hand with its reason, or the coordinator excludes them with a reason (Selection tab). The ranking cannot be closed until then.</div>
+                        <!-- Ara toca: the current step, who has it and its one button, for whoever holds it. -->
+                        <div class="o_ems_path_card" invisible="not step_key" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary,ems.group_erasmus_group_teacher">
+                            <div class="o_ems_path_now">
+                                <div class="o_ems_path_now_eyebrow"><i class="fa fa-magic me-2"/>Your turn</div>
+                                <field name="step_label" class="o_ems_path_now_title" nolabel="1"/>
+                                <div class="o_ems_path_now_text">
+                                    <span invisible="step_state != 'blocked'" class="o_ems_path_waiting"><i class="fa fa-clock-o me-1" title="Waiting for somebody else"/></span>
+                                    <span invisible="step_state != 'late'" class="o_ems_path_late"><i class="fa fa-exclamation-circle me-1" title="Late: it is up to you"/></span>
+                                    <field name="step_text" class="d-inline" nolabel="1"/>
+                                    <span invisible="not step_deadline" class="o_ems_path_until"> Until
+                                        <field name="step_deadline" class="d-inline" options="{'show_time': False}"/>.</span>
+                                </div>
+                                <div class="o_ems_path_now_buttons" invisible="not step_action">
+                                    <button name="action_open_enrolment" type="object" string="Open the enrolment" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_open_enrolment'"/>
+                                    <button name="action_view_registrations" type="object" string="Open the enrolments" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_view_registrations'"/>
+                                    <button name="action_draw_ties" type="object" string="Draw the ties" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_draw_ties'"
+                                            confirm="EMS orders each tie at random and records the result. It cannot be repeated. Continue?"/>
+                                    <button name="action_submit_proposal" type="object" string="Send the proposal" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_submit_proposal'"/>
+                                    <button name="action_publish_provisional" type="object" string="Publish the provisional list" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_publish_provisional'"
+                                            confirm="The provisional list is published on the portal and each student receives their provisional result by email, to claim until the claims deadline. Continue?"/>
+                                    <button name="action_view_claims" type="object" string="Answer the claims" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_view_claims'"/>
+                                    <button name="action_approve_selection" type="object" string="Approve and publish the selection" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_approve_selection'"
+                                            confirm="The definitive list is published, each student receives their own result and the participants' files open. Continue?"/>
+                                    <button name="action_propose_substitution" type="object" string="Propose the next reserve" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_propose_substitution'"/>
+                                    <button name="action_ems_approve_substitution" type="object" string="Approve the substitution" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_ems_approve_substitution'"
+                                            confirm="The resolution that corrects the list is published and the reserve gets their result. Continue?"/>
+                                    <button name="action_ems_confirm_destination" type="object" string="Confirm the destination" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_ems_confirm_destination'"/>
+                                    <button name="action_open_review_wizard" type="object" string="Review the documents" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_open_review_wizard'"/>
+                                    <button name="action_open_my_file" type="object" string="Open my documents" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_open_my_file'"/>
+                                    <button name="action_view_grants" type="object" string="Enter the grants" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_view_grants'"/>
+                                    <button name="action_review_invoices" type="object" string="Review the expenses" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_review_invoices'"/>
+                                    <button name="action_add_expense" type="object" string="Add an expense" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_add_expense'"/>
+                                    <button name="action_my_bank_account" type="object" string="My bank account" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_my_bank_account'"/>
+                                    <button name="action_request_pocket_money" type="object" string="Request the pocket money" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_request_pocket_money' or travel_paid_by != 'centre'"
+                                            confirm="Are all the group's invoices (travel and accommodation) already entered? Each participant's pocket money is their grant minus their share of them. Continue?"/>
+                                    <button name="action_request_pocket_money" type="object" string="Request the pocket money" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_request_pocket_money' or travel_paid_by == 'centre'"
+                                            confirm="The Secretary will see these payments to transfer them. Continue?"/>
+                                    <button name="action_start_stay" type="object" string="The stay starts" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_start_stay'"
+                                            confirm="The stay starts now. Continue?"/>
+                                    <button name="action_end_stay" type="object" string="Back home" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_end_stay'"/>
+                                    <button name="action_ems_confirm_programme" type="object" string="Confirm the programme" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_ems_confirm_programme'"/>
+                                    <button name="action_eu_survey_done" type="object" string="EU Survey answered" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_eu_survey_done'"/>
+                                    <button name="action_eu_survey_validate" type="object" string="Validate the EU Survey" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_eu_survey_validate'"/>
+                                    <button name="action_request_final_pocket_money" type="object" string="Request the rest" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_request_final_pocket_money'"
+                                            confirm="The Secretary will see these payments to transfer them. Continue?"/>
+                                    <button name="action_open_refund_wizard" type="object" string="Record a refund" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_open_refund_wizard'"/>
+                                    <button name="action_propose_closure" type="object" string="Propose the closure" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_propose_closure'"/>
+                                    <button name="action_close" type="object" string="Close the group" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_close'"/>
+                                </div>
+                            </div>
+                            <!-- The current step's work, open: what it needs, editable for whoever fills it in. -->
+                            <div class="o_ems_path_work">
+                                <group invisible="step_key != 'setup'">
+                                    <group>
+                                        <field name="group_ids" widget="many2many_tags" options="{'no_create': True}" readonly="user_role != 'team'"/>
+                                        <field name="leader_id" options="{'no_create': True}" readonly="user_role != 'team'"/>
+                                        <field name="student_places" readonly="user_role != 'team'"/>
+                                        <field name="travel_paid_by" widget="radio" readonly="user_role != 'team'"/>
+                                    </group>
+                                    <group>
+                                        <field name="enrolment_open" options="{'show_time': False, 'show_seconds': False}" readonly="user_role != 'team'"/>
+                                        <field name="enrolment_close" options="{'show_time': False, 'show_seconds': False}" readonly="user_role != 'team'"/>
+                                        <field name="grade_source" readonly="user_role != 'team'"/>
+                                        <field name="grade_source_note" invisible="grade_source != 'manual'" readonly="user_role != 'team'"/>
+                                    </group>
+                                </group>
+                                <group invisible="step_key != 'proposal' or not step_action">
+                                    <field name="proposal_note" readonly="user_role not in ('team', 'leader')"
+                                           placeholder="What the coordinator should know"/>
+                                </group>
+                                <group invisible="step_key != 'provisional' or not step_action">
+                                    <group>
+                                        <field name="claims_deadline" options="{'show_time': False, 'show_seconds': False}"/>
+                                        <field name="proposal_note" readonly="1" invisible="not proposal_note"/>
+                                        <field name="conduct_reviews" invisible="not conduct_reviews" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                    </group>
+                                    <group>
+                                        <field name="return_note" placeholder="Required to send it back: the leader teacher reads it"/>
+                                        <button name="action_return_proposal" type="object" string="Send the proposal back" class="btn-link p-0"
+                                                groups="ems.group_erasmus_coordinator,ems.group_academic_admin"/>
+                                    </group>
+                                </group>
+                                <button name="action_ems_reject_substitution" type="object" string="Reject the substitution" class="btn-link p-0"
+                                        invisible="step_action != 'action_ems_approve_substitution'"/>
+                                <group invisible="step_key != 'destination'">
+                                    <group>
+                                        <field name="host_partner_id" options="{'no_quick_create': True}" readonly="user_role != 'team'"
+                                               context="{'form_view_ref': 'ems.view_partner_erasmus_host_form', 'default_is_company': True, 'default_is_erasmus_host': True, 'default_contact_type': 'provider'}"/>
+                                        <field name="city" readonly="user_role != 'team'"/>
+                                        <field name="country_id" options="{'no_create': True}" readonly="user_role != 'team'"/>
+                                    </group>
+                                    <group>
+                                        <field name="date_start" readonly="user_role != 'team'"/>
+                                        <field name="date_end" readonly="user_role != 'team'"/>
+                                    </group>
+                                </group>
+                                <group invisible="step_key not in ('grants', 'expenses', 'accounts', 'pocket_money', 'transfer', 'final_pocket_money', 'final_transfer')"
+                                       groups="ems.group_erasmus,ems.group_academic_admin,ems.group_secretary">
+                                    <group>
+                                        <field name="grant_amount"/>
+                                        <field name="expense_amount" invisible="travel_paid_by != 'centre'"/>
+                                        <field name="pocket_total" class="fw-bold"/>
+                                    </group>
+                                    <group>
+                                        <field name="travel_paid_by" readonly="1"/>
+                                        <field name="pocket_paid_total"/>
+                                        <field name="pocket_pending_total"/>
+                                    </group>
+                                </group>
+                                <group invisible="step_key != 'programme'">
+                                    <field name="programme_execution" widget="radio" readonly="user_role not in ('team', 'leader')"/>
+                                    <field name="programme_changes" invisible="programme_execution != 'changed'" readonly="user_role not in ('team', 'leader')"
+                                           placeholder="What changed: dates, activities, participants..."/>
+                                </group>
+                                <group invisible="step_key != 'refund'">
+                                    <field name="refund_pending" string="Still to give back" class="fw-bold" decoration-danger="refund_pending"/>
+                                </group>
+                                <button name="action_add_follow_up" type="object" string="Write in the follow-up" class="btn-link p-0"
+                                        invisible="step_key != 'back' or not user_role"/>
+                                <field name="path_people_html" nolabel="1" class="d-block" invisible="not path_people_html"/>
+                                <details class="o_ems_path_fold o_ems_path_all_steps">
+                                    <summary>Every step</summary>
+                                    <field name="steps_html" nolabel="1" class="d-block mt-2"/>
+                                </details>
+                            </div>
                         </div>
-                        <div class="alert alert-warning" role="alert" invisible="not commitments_pending or state != 'preparation'">
-                            Selected students who have not accepted the commitment letter on the portal yet (they or, for a minor, their family): <field name="commitments_pending" class="fw-bold"/>.
-                        </div>
-                        <div class="alert alert-warning" role="alert"
-                             invisible="state not in ('selection', 'validation') or selected_count &lt;= student_places">
-                            <div>More students selected than places (with the exceptions): <field name="selected_count" class="fw-bold"/> / <field name="student_places" class="fw-bold" readonly="1"/></div>
-                            <div>Move someone to reserve with an exception before approving.</div>
-                        </div>
-                        <div class="alert alert-warning" role="alert" invisible="not conduct_reviews"
-                             groups="ems.group_erasmus,ems.group_academic_admin">
-                            <div>Students with as many conduct warnings this course as the number that sends the case to the coexistence team, or more: <field name="conduct_reviews" class="fw-bold"/></div>
-                            <div>They are not excluded on their own: the coordinator decides, with an exception and its reason, after hearing the teaching team and the coexistence team (column "Conduct to review").</div>
-                        </div>
-                        <div class="alert alert-warning" role="alert" invisible="not start_warning">
-                            Before "The stay starts": <field name="start_warning" class="d-inline fw-bold"/>.
-                        </div>
-                        <div class="alert alert-warning" role="alert" invisible="state not in ('preparation', 'stay', 'return') or not grant_missing"
-                             groups="ems.group_erasmus,ems.group_academic_admin">
-                            Participants without the grant amount (copy it from the Beneficiary Module): <field name="grant_missing" class="fw-bold"/>.
-                        </div>
-                        <div class="alert alert-danger" role="alert" invisible="not pocket_negative"
-                             groups="ems.group_erasmus,ems.group_academic_admin">
-                            Their share of the collective invoices is larger than their grant, so their pocket money is negative: <field name="pocket_negative" class="fw-bold"/>.
-                        </div>
-                        <div class="alert alert-warning" role="alert" invisible="state != 'preparation' or not not_ready">
-                            Not ready to leave yet (a required document or the commitment letter pending): <field name="not_ready" class="fw-bold"/>.
-                        </div>
-                        <div class="alert alert-info" role="alert" invisible="not next_reserve">
-                            A place is free: the next reserve is <field name="next_reserve" class="fw-bold"/>.
-                        </div>
+                        <details class="o_ems_path_fold o_ems_path_record">
+                            <summary>Record</summary>
                         <group>
                             <group string="Group">
+                                <field name="name" readonly="user_role != 'team'"/>
                                 <field name="project_id" options="{'no_create': True}" readonly="user_role != 'team'"/>
                                 <field name="course_id" options="{'no_create': True}" readonly="user_role != 'team'"/>
                                 <field name="shift" readonly="user_role != 'team' or state != 'draft'"/>
@@ -267,7 +504,7 @@
                             </group>
                         </group>
                         <notebook>
-                            <page string="Enrolment" name="enrolment" invisible="user_role == 'companion'">
+                            <page string="Enrolment" name="enrolment" invisible="user_role == 'companion'" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_erasmus_group_teacher">
                                 <group>
                                     <group>
                                         <field name="enrolment_open" options="{'show_time': False, 'show_seconds': False}" readonly="user_role != 'team' or state not in ('draft', 'enrolment')"/>
@@ -283,7 +520,7 @@
                                 <label for="description"/>
                                 <field name="description" widget="ems_html_codeview" readonly="user_role != 'team'"/>
                             </page>
-                            <page string="Selection" name="selection"
+                            <page string="Selection" name="selection" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_erasmus_group_teacher"
                                   invisible="state == 'draft' or (state == 'enrolment' and user_role != 'team') or user_role == 'companion'">
                                 <!-- Issue #782 (9.8): the students, average and result first, as in the
                                      ranking (4.1); the rest of the columns, hidden. -->
@@ -306,9 +543,9 @@
                                         <field name="grade_incident" widget="boolean_toggle" readonly="1" optional="hide"
                                                decoration-danger="grade_incident"/>
                                         <field name="grade_manual" optional="hide" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                        <field name="grade_average_manual" optional="show" groups="ems.group_erasmus,ems.group_academic_admin"
+                                        <field name="grade_average_manual" optional="hide" groups="ems.group_erasmus,ems.group_academic_admin"
                                                invisible="not grade_manual" required="grade_manual"/>
-                                        <field name="grade_manual_reason" optional="show" groups="ems.group_erasmus,ems.group_academic_admin"
+                                        <field name="grade_manual_reason" optional="hide" groups="ems.group_erasmus,ems.group_academic_admin"
                                                invisible="not grade_manual" required="grade_manual"/>
                                         <field name="eligible" optional="hide"/>
                                         <field name="exclusion" optional="hide" groups="ems.group_erasmus,ems.group_academic_admin"/>
@@ -420,7 +657,7 @@
                                 <label for="commitment_extra"/>
                                 <field name="commitment_extra" readonly="user_role != 'team' or state not in ('draft', 'enrolment', 'selection', 'validation', 'preparation')"/>
                             </page>
-                            <page string="Documents" name="documents" invisible="state in ('draft', 'enrolment', 'selection', 'validation') and user_role != 'team'">
+                            <page string="Documents" name="documents" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_erasmus_group_teacher" invisible="state in ('draft', 'enrolment', 'selection', 'validation') and user_role != 'team'">
                                 <group>
                                     <group>
                                         <field name="documents_missing"/>
@@ -442,13 +679,14 @@
                                         <field name="confidential" column_invisible="1"/>
                                         <field name="handled_by" column_invisible="1"/>
                                         <field name="attachment_ids" widget="ems_attachments"/>
-                                        <field name="file_state" widget="badge" decoration-success="file_state == 'complete'"
-                                               decoration-danger="file_state in ('missing', 'needs_change')"
-                                               decoration-warning="file_state == 'to_review'"/>
+                                        <field name="file_state" column_invisible="1"/>
+                                        <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
+                                               decoration-danger="todo_state in ('missing', 'needs_change')"
+                                               decoration-warning="todo_state == 'to_review'"/>
                                         <field name="review_state" optional="hide"/>
                                         <field name="review_comment" width="240px" placeholder="Write what to correct" class="o_ems_review_comment"/>
                                         <button name="action_mark_valid" type="object" string="Valid" icon="fa-check"
-                                                invisible="file_state != 'to_review' or parent.user_role not in ('team', 'leader')"/>
+                                                invisible="todo_state != 'to_review' or parent.user_role not in ('team', 'leader')"/>
                                         <button name="action_mark_needs_change" type="object" string="Needs changes" icon="fa-pencil"
                                                 invisible="not can_mark_needs_change or parent.user_role not in ('team', 'leader')"/>
                                         <button name="action_mark_needs_change" type="object" string="Reopen" icon="fa-undo"
@@ -490,7 +728,7 @@
                                     </list>
                                 </field>
                             </page>
-                            <page string="Programme and stay" name="stay">
+                            <page string="Programme and stay" name="stay" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_erasmus_group_teacher">
                                 <label for="programme"/>
                                 <field name="programme" readonly="user_role not in ('team', 'leader')"
                                        placeholder="Day by day: visits, classes, companies..."/>
@@ -524,7 +762,7 @@
                                 <label for="leader_notes"/>
                                 <field name="leader_notes" readonly="user_role not in ('team', 'leader')"/>
                             </page>
-                            <page string="Return and closure" name="closure">
+                            <page string="Return and closure" name="closure" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_erasmus_group_teacher">
                                 <group>
                                     <group string="EU Survey">
                                         <field name="eu_survey_user_id" options="{'no_create': True}" readonly="user_role != 'team'"
@@ -575,6 +813,7 @@
                                 </field>
                             </page>
                         </notebook>
+                        </details>
                     </sheet>
                     <chatter/>
                 </form>
@@ -602,13 +841,14 @@
                     <field name="confidential" column_invisible="1"/>
                     <field name="prepared_attachment_ids" widget="ems_attachments" readonly="handled_by == 'participant'"/>
                     <field name="attachment_ids" widget="ems_attachments" readonly="handled_by == 'team'"/>
-                    <field name="file_state" widget="badge" decoration-success="file_state == 'complete'"
-                           decoration-danger="file_state in ('missing', 'needs_change')"
-                           decoration-warning="file_state == 'to_review'"/>
+                    <field name="file_state" column_invisible="1"/>
+                    <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
+                           decoration-danger="todo_state in ('missing', 'needs_change')"
+                           decoration-warning="todo_state == 'to_review'"/>
                     <field name="review_state" column_invisible="1"/>
                     <field name="review_comment" optional="show" width="240px" placeholder="Write what to correct" class="o_ems_review_comment"/>
                     <button name="action_mark_valid" type="object" string="Valid" icon="fa-check"
-                            invisible="file_state != 'to_review'"/>
+                            invisible="todo_state != 'to_review'"/>
                     <button name="action_mark_needs_change" type="object" string="Needs changes" icon="fa-pencil"
                             invisible="not can_mark_needs_change"/>
                     <button name="action_mark_needs_change" type="object" string="Reopen" icon="fa-undo"
@@ -693,7 +933,8 @@
                             </group>
                         </group>
                         <notebook>
-                        <page string="Documents" name="documents">
+                        <!-- Issue #1002: the Secretary reads the participant to record a refund, not their documents. -->
+                        <page string="Documents" name="documents" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_erasmus_group_teacher">
                         <field name="document_ids">
                             <list editable="bottom" create="false" delete="false"
                                   decoration-muted="file_state == 'not_applicable'">
@@ -712,12 +953,13 @@
                                 <field name="prepared_attachment_ids" widget="ems_attachments"
                                        readonly="handled_by == 'participant'"/>
                                 <field name="attachment_ids" widget="ems_attachments" readonly="handled_by == 'team'"/>
-                                <field name="file_state" widget="badge" decoration-success="file_state == 'complete'"
-                                       decoration-danger="file_state in ('missing', 'needs_change')"
-                                       decoration-warning="file_state == 'to_review'"/>
+                                <field name="file_state" column_invisible="1"/>
+                                <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
+                                       decoration-danger="todo_state in ('missing', 'needs_change')"
+                                       decoration-warning="todo_state == 'to_review'"/>
                                 <field name="review_state" optional="hide"/>
                                 <button name="action_mark_valid" type="object" string="Valid" icon="fa-check"
-                                        invisible="file_state != 'to_review'"/>
+                                        invisible="todo_state != 'to_review'"/>
                                 <button name="action_mark_needs_change" type="object" string="Needs changes"
                                         icon="fa-pencil" invisible="not can_mark_needs_change"/>
                                 <button name="action_mark_needs_change" type="object" string="Reopen"
@@ -734,7 +976,7 @@
                             </list>
                         </field>
                         </page>
-                        <page string="Commitment letter" name="commitment" invisible="role != 'student'">
+                        <page string="Commitment letter" name="commitment" invisible="role != 'student'" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_erasmus_group_teacher">
                             <field name="commitment_pending" invisible="1"/>
                             <field name="commitment_guardian_pending" invisible="1"/>
                             <!-- Issue #784 (5.9): as on an internship mobility, the state in one line first. -->

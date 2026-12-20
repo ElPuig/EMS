@@ -57,7 +57,7 @@ En registrar-la:
 
 1. Fes clic a **Nou**.
 2. Tria l'**Estudiant**, l'**Estudi**, el **Curs** i el **Motiu** (per a estudis previs, també **Estudis superats**: en aquest centre o en un altre), i escriu-hi les observacions del sol·licitant si n'hi ha. A diferència del portal, una sol·licitud registrada aquí es pot desar sense documentació justificativa, per demanar-la després.
-3. A la pestanya **Assignatures**, afegeix una línia per cada mòdul sol·licitat i, a **Assistència mentrestant**, indica el que hagi triat l'alumne per a la resta del procés (per defecte, **Hi assistiré**). No es pot canviar un cop desada la línia.
+3. A la pestanya **Assignatures**, afegeix una línia per cada mòdul sol·licitat (només s'accepten els mòduls en què l'alumne està matriculat) i, a **Assistència mentrestant**, indica el que hagi triat l'alumne per a la resta del procés (per defecte, **Hi assistiré**). No es pot canviar un cop desada la línia.
 4. A la pestanya **Documentació justificativa**, puja els documents.
 5. Fes clic a **Desa**.
 

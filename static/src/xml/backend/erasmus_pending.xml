@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Issue #1001: "Pendent" (static/src/js/backend/erasmus_pending.js). -->
+    <t t-name="ems.ErasmusPending">
+        <div class="o_action o_ems_erasmus_pending">
+            <div t-if="state.data" class="o_ems_ep_wrap">
+                <t t-set="now" t-value="state.data.now"/>
+                <section class="o_ems_ep_hero">
+                    <img class="o_ems_ep_art" src="/ems/static/src/img/erasmus/banner_art.svg" alt="" aria-hidden="true"/>
+                    <div class="o_ems_ep_eyebrow"><i class="fa fa-magic me-2"/>Your turn</div>
+                    <t t-if="now">
+                        <h1 class="o_ems_ep_now_title" t-esc="now.title"/>
+                        <p class="o_ems_ep_now_sub">
+                            <t t-esc="now.subtitle"/>
+                            <span t-att-class="{'o_ems_ep_late': now.late}"> · <t t-esc="formatDay(now.date)"/></span>
+                        </p>
+                        <div class="o_ems_ep_hero_tools">
+                            <button type="button" class="btn o_ems_ep_primary o_ems_ep_continue" t-on-click="() => this.open(now)">
+                                Carry on <i class="fa fa-arrow-right ms-2"/>
+                            </button>
+                            <Dropdown position="'bottom-start'">
+                                <button type="button" class="btn o_ems_ep_more_actions">More actions <i class="fa fa-plus ms-1"/></button>
+                                <t t-set-slot="content">
+                                    <DropdownItem class="'o_ems_ep_postpone'" onSelected="() => this.postpone(now)">Postpone</DropdownItem>
+                                </t>
+                            </Dropdown>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <h1 class="o_ems_ep_now_title">All up to date</h1>
+                        <p class="o_ems_ep_now_sub">No task of your own pending</p>
+                    </t>
+                </section>
+
+                <div class="o_ems_ep_queues">
+                    <section t-if="state.data.upcoming.length" class="o_ems_ep_card o_ems_ep_upcoming">
+                        <h2>Coming up</h2>
+                        <div t-foreach="state.data.upcoming" t-as="item" t-key="item.key" class="o_ems_ep_row">
+                            <div class="o_ems_ep_row_text">
+                                <a href="#" class="o_ems_ep_row_title" t-on-click.prevent="() => this.open(item)" t-esc="item.title"/>
+                                <div class="o_ems_ep_row_sub" t-esc="item.subtitle"/>
+                            </div>
+                            <div class="o_ems_ep_row_side">
+                                <t t-if="item.available_from">Available from <t t-esc="formatMoment(item.available_from)"/></t>
+                                <t t-else="">Date to be set</t>
+                            </div>
+                        </div>
+                    </section>
+                    <section t-else="" class="o_ems_ep_card o_ems_ep_todo">
+                        <h2>To do</h2>
+                        <p t-if="!state.data.todo.length" class="o_ems_ep_empty">Nothing else to do.</p>
+                        <div t-foreach="rows('todo')" t-as="item" t-key="item.key" class="o_ems_ep_row" t-att-data-key="item.key">
+                            <div class="o_ems_ep_row_text">
+                                <a href="#" class="o_ems_ep_row_title" t-on-click.prevent="() => this.open(item)" t-esc="item.title"/>
+                                <div class="o_ems_ep_row_sub" t-esc="item.subtitle"/>
+                            </div>
+                            <div class="o_ems_ep_row_side" t-att-class="{'o_ems_ep_late': item.late}" t-esc="formatDay(item.date)"/>
+                            <Dropdown position="'bottom-end'">
+                                <button type="button" class="btn btn-link o_ems_ep_dots" aria-label="More actions" title="More actions">•••</button>
+                                <t t-set-slot="content">
+                                    <DropdownItem class="'o_ems_ep_open'" onSelected="() => this.open(item)">Open it</DropdownItem>
+                                    <DropdownItem class="'o_ems_ep_postpone'" onSelected="() => this.postpone(item)">Postpone</DropdownItem>
+                                </t>
+                            </Dropdown>
+                        </div>
+                        <button t-if="hasMore('todo')" type="button" class="btn btn-link o_ems_ep_toggle" t-on-click="() => this.toggle('todo')">
+                            <t t-if="state.expanded.todo">See less <i class="fa fa-minus ms-1"/></t>
+                            <t t-else="">See more <i class="fa fa-plus ms-1"/></t>
+                        </button>
+                    </section>
+
+                    <section class="o_ems_ep_card o_ems_ep_waiting">
+                        <h2>Waiting</h2>
+                        <p t-if="!state.data.waiting.length" class="o_ems_ep_empty">Nothing waiting for anyone.</p>
+                        <div t-foreach="rows('waiting')" t-as="item" t-key="item.key" class="o_ems_ep_row" t-att-data-key="item.key">
+                            <div class="o_ems_ep_row_text">
+                                <a href="#" class="o_ems_ep_row_title" t-on-click.prevent="() => this.open(item)" t-esc="item.title"/>
+                                <div class="o_ems_ep_row_sub" t-esc="item.subtitle"/>
+                            </div>
+                            <t t-if="item.postponed_until">
+                                <div class="o_ems_ep_row_side o_ems_ep_who" t-att-title="item.postpone_reason">
+                                    Postponed until <t t-esc="formatDay(item.postponed_until)"/>
+                                </div>
+                                <Dropdown position="'bottom-end'">
+                                    <button type="button" class="btn btn-link o_ems_ep_dots" aria-label="More actions" title="More actions">•••</button>
+                                    <t t-set-slot="content">
+                                        <DropdownItem class="'o_ems_ep_recover'" onSelected="() => this.recover(item)">Bring back</DropdownItem>
+                                    </t>
+                                </Dropdown>
+                            </t>
+                            <div t-else="" class="o_ems_ep_row_side o_ems_ep_who" t-esc="item.waiting_for"/>
+                        </div>
+                        <button t-if="hasMore('waiting')" type="button" class="btn btn-link o_ems_ep_toggle" t-on-click="() => this.toggle('waiting')">
+                            <t t-if="state.expanded.waiting">See less <i class="fa fa-minus ms-1"/></t>
+                            <t t-else="">See more <i class="fa fa-plus ms-1"/></t>
+                        </button>
+                    </section>
+                </div>
+
+                <details t-if="state.data.joint_review.length" class="o_ems_ep_fold o_ems_ep_joint_review">
+                    <summary>Joint review <i class="fa fa-plus ms-1"/></summary>
+                    <div t-foreach="state.data.joint_review" t-as="group" t-key="group.name" class="o_ems_ep_row">
+                        <div class="o_ems_ep_row_text o_ems_ep_row_title" t-esc="group.name"/>
+                        <button type="button" class="btn btn-link" t-on-click="() => this.review(group)">
+                            Review · <t t-esc="group.count"/>
+                        </button>
+                        <button type="button" class="btn btn-link" t-on-click="() => this.remind(group)">Remind the batch</button>
+                    </div>
+                </details>
+                <details t-if="state.data.recent.length" class="o_ems_ep_fold o_ems_ep_recent">
+                    <summary>Recent activity <i class="fa fa-plus ms-1"/></summary>
+                    <div t-foreach="state.data.recent" t-as="message" t-key="message.id" class="o_ems_ep_recent_line">
+                        <div class="o_ems_ep_recent_what" t-esc="message.body"/>
+                        <div class="o_ems_ep_row_sub">
+                            <a href="#" t-on-click.prevent="() => this.open(message)" t-esc="message.subtitle"/>
+                            <t t-if="message.author"> · <t t-esc="message.author"/></t>
+                            · <t t-esc="formatMoment(message.date)"/>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="ems.ErasmusPostponeDialog">
+        <Dialog title.translate="Postpone" size="'md'">
+            <p class="fw-bold" t-esc="props.item.title"/>
+            <label class="form-label" for="o_ems_ep_until">Until</label>
+            <input id="o_ems_ep_until" type="date" class="form-control mb-3" t-att-min="minDate" t-model="state.until"/>
+            <label class="form-label" for="o_ems_ep_reason">Why</label>
+            <textarea id="o_ems_ep_reason" class="form-control" rows="3" t-model="state.reason"/>
+            <p t-if="state.error" class="text-danger mt-2 mb-0" t-esc="state.error"/>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary o_ems_ep_postpone_confirm" t-on-click="confirm">Postpone</button>
+                <button type="button" class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

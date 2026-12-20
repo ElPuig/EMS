@@ -87,6 +87,11 @@ Desar.
   Falta justificada.
 - Fes servir el desplegable d'**ordenació** (a dalt a la dreta) per reordenar la llista per cognom
   o nom, ascendent o descendent.
+- El número davant de cada alumne és la seva posició a la llista, segons l'ordre que hagis triat. Els
+  alumnes trets de la llista no en tenen, de manera que l'últim número et diu quants n'hi ha d'haver
+  a classe. També et serveix per triar algú a l'atzar: pensa un número i busca'l a la llista.
+- Fes clic al nom d'un alumne per obrir-ne la fitxa en una pestanya nova; la llista continua oberta a
+  la seva.
 - Passa el ratolí per sobre de la foto d'un alumne per veure-la ampliada, amb el nom a sota; es
   tanca quan apartes el ratolí. En una tauleta o pantalla tàctil, toca la foto per ampliar-la i
   torna-la a tocar per tancar-la.

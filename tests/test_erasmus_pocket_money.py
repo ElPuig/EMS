@@ -45,9 +45,12 @@ class ErasmusPocketMoneyCase(ErasmusEconomyMixin, ErasmusGroupMobilityCase):
             self.teachers.write({'bank_account': TEACHER_IBAN, 'bank_holder': 'Teacher Holder'})
         return participants
 
-    def _collective(self, amount, name='F-POCKET-1'):
-        return self.env['ems.erasmus.invoice'].create({
+    def _collective(self, amount, name='F-POCKET-1', reviewed=True):
+        invoice = self.env['ems.erasmus.invoice'].create({
             'name': name, 'amount': amount, 'project_id': self.project.id, 'group_mobility_id': self.mobility.id})
+        if reviewed:
+            invoice.action_review()
+        return invoice
 
     def _request(self, final=False, user=None):
         mobility = self.mobility.with_user(user or self.technician_user)

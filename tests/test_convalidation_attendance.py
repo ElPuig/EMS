@@ -28,6 +28,8 @@ class TestConvalidationAttendance(TransactionCase):
             'work_location_id': cls.env.ref('ems.work_location_main').id,
         })
         cls.templates = {}
+        # The shared fixture already enrolls the student; here it happens after the teaching exists.
+        cls.env['ems.enrollment'].search([('student_id', '=', cls.student.id)]).unlink()
         for subject in (cls.subject, cls.other_subject):
             cls.env['ems.enrollment'].create({'student_id': cls.student.id, 'group_id': cls.group.id, 'subject_id': subject.id})
             cls.env['ems.teaching'].create({'teacher_id': cls.teacher_employee.id, 'group_id': cls.group.id, 'subject_id': subject.id})

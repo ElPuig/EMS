@@ -131,6 +131,7 @@ class EmsErasmusMobility(models.Model):
     _inherit = ['ems.base', 'ems.erasmus.commitment', 'ems.erasmus.eu.survey', 'ems.erasmus.payee']
     _ems_commitment_guardian_template = 'ems.email_template_erasmus_commitment_guardian'
     _order = 'call_id desc, modality_id, rank, id'
+    _rec_names_search = ['partner_id']  # display_name is computed: without it, a search by name filters nothing
     _sql_constraints = [
         ('application_unique', 'unique(application_id)', "An application has only one mobility."),
     ]
@@ -199,21 +200,22 @@ class EmsErasmusMobility(models.Model):
     date_start = fields.Date(string="Start", tracking=True)
     date_end = fields.Date(string="End", tracking=True)
     # Issue #772: a student's comes from their modality; a staff member's, from the project assigned.
-    project_kind = fields.Selection(string="Kind of project", selection=PROJECTS, compute='_compute_project_kind')
+    project_kind = fields.Selection(string="Kind of project", selection=PROJECTS, compute='_compute_project_kind',
+                                    compute_sudo=True)
     placement_type = fields.Selection(
         string="Placement type", selection=PLACEMENT_TYPES, compute='_compute_placement_type', store=True,
         readonly=False, tracking=True,
         help="Students: a curricular work placement managed in sBID requires the sBID documents and, in KA131-HED, "
              "the recognition of ECTS credits; an extracurricular stay or a recent graduate's does not.")
     is_short_blended = fields.Boolean(
-        string="Short blended mobility", compute='_compute_is_short_blended',
+        string="Short blended mobility", compute='_compute_is_short_blended', compute_sudo=True,
         help="KA131-HED stay of 30 days or fewer: it has a virtual component.")
     project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', tracking=True,
                                  domain="[('id', 'in', allowed_project_ids)]",
                                  help="The Erasmus+ project the mobility is charged to: CFGM on a KA121-VET project, "
                                       "CFGS on a KA131-HED one; staff, on one of the projects of the call's places.")
     allowed_project_ids = fields.Many2many(string="Possible projects", comodel_name='ems.erasmus.project',
-                                           compute='_compute_allowed_project_ids')
+                                           compute='_compute_allowed_project_ids', compute_sudo=True)
     project_places = fields.Char(string="Places of the project", compute='_compute_project_places',
                                  help="Staff: the places of the assigned project still free in the call.")
     project_places_over = fields.Boolean(string="More mobilities than places", compute='_compute_project_places')
@@ -242,10 +244,6 @@ class EmsErasmusMobility(models.Model):
     eu_survey_deadline = fields.Date(compute='_compute_eu_survey_deadline', store=True, readonly=False)
     # Issue #784 (5.7): the EU Survey only means something once the stay is over.
     stay_over = fields.Boolean(string="Stay over", compute='_compute_stay_over')
-    # Issue #787 (5.3, 8.1): the step in progress and who has it, on top of the team's form.
-    step_note = fields.Char(string="Current step", compute='_compute_step_note')
-    # Issue #787 (5.12): the grant is copied by hand from the Beneficiary Module; nothing is calculated.
-    grant_missing = fields.Boolean(string="Grant amount missing", compute='_compute_grant_missing')
     preparation_complete = fields.Boolean(string="Ready to leave", compute='_compute_complete')
     return_complete = fields.Boolean(string="Return complete", compute='_compute_complete')
     # The participant's record: every document of the call that applies, by category, and the
@@ -401,69 +399,6 @@ class EmsErasmusMobility(models.Model):
                 phase = 'stay'
             mobility.phase = phase
 
-    @api.depends('state', 'phase', 'proposal_state', 'turn_deadline', 'turn_missed', 'free_choice',
-                 'call_id.choice_open', 'commitment_pending', 'eu_survey_state', 'document_ids.todo_state')
-    def _compute_step_note(self):
-        for mobility in self:
-            mobility.step_note = mobility._ems_step_note()
-
-    def _ems_step_note(self):
-        """What the mobility is waiting for and who has it, in the team's words (issue #787)."""
-        self.ensure_one()
-        phase = self.phase
-        if phase in ('done', 'cancelled'):
-            return False
-        if phase == 'choosing':
-            if self.proposal_state == 'pending':
-                return (_("Waiting for the Direction to validate the proposed activity.") if self.audience == 'staff'
-                        else _("Own proposal waiting for the Erasmus team to validate it."))
-            if self.audience == 'staff':
-                return (_("Waiting for the participant to send a new activity proposal.")
-                        if self.proposal_state == 'rejected'
-                        else _("Waiting for the participant to propose the activity."))
-            if self.turn_deadline:
-                return _("Their turn to choose the destination, until %s.",
-                         self.call_id._ems_local_format(self.turn_deadline))
-            if self.free_choice:
-                return _("Choosing among the destinations left, with no deadline.")
-            if self.turn_missed:
-                return _("Missed their turn: chooses among the destinations left once the others have chosen.")
-            if not self.call_id.choice_open:
-                return _("Waiting for the destination choice to open.")
-            return _("Waiting for their turn to choose the destination.")
-        lines = self.document_ids
-        participant = lines.filtered(lambda line: line.todo_state in ('missing', 'needs_change')
-                                     and line.handled_by == 'participant')
-        team = lines.filtered(lambda line: line.todo_state in ('missing', 'needs_change')
-                              and line.handled_by != 'participant')
-        review = lines.filtered(lambda line: line.todo_state == 'to_review')
-        parts = []
-        if self.commitment_pending:
-            parts.append(_("the participant has to sign the commitment letter"))
-        if participant:
-            parts.append(_("%s documents missing from the participant", len(participant)))
-        if team:
-            parts.append(_("%s documents for the Erasmus team to upload", len(team)))
-        if review:
-            parts.append(_("%s documents to review", len(review)))
-        if phase == 'return' and self.eu_survey_state == 'pending':
-            parts.append(_("the participant has to answer the EU Survey"))
-        elif phase == 'return' and self.eu_survey_state == 'done':
-            parts.append(_("the EU Survey to validate"))
-        if parts:
-            return _("Pending: %s.", ", ".join(parts))
-        if phase == 'preparing':
-            return _("Ready to leave.")
-        if phase == 'stay':
-            return _("Stay in progress.")
-        return _("Back home: check that nothing is left to pay and close the mobility.")
-
-    @api.depends('state', 'country_id', 'destination_id', 'grant_amount')
-    def _compute_grant_missing(self):
-        for mobility in self:
-            mobility.grant_missing = (mobility.state in OPEN_STATES and bool(mobility.country_id or mobility.destination_id)
-                                      and not mobility.grant_amount)
-
     @api.depends('date_end', 'state')
     def _compute_stay_over(self):
         today = self.env['ems.datetime_utils'].get_local_today()
@@ -515,12 +450,13 @@ class EmsErasmusMobility(models.Model):
             mobility.provision_amount = sum(mobility.provision_ids.mapped('amount'))
             mobility.grant_net = mobility.grant_amount - mobility.provision_amount
 
-    @api.depends('grant_net', 'payment_ids.amount', 'payment_ids.state')
+    @api.depends('grant_net', 'payment_ids.amount', 'payment_ids.state', 'state')
     def _compute_grant_paid(self):
         for mobility in self:
             mobility.grant_paid = sum(mobility.payment_ids.filtered(lambda payment: payment.state == 'paid')
                                       .mapped('amount'))
-            mobility.grant_to_receive = max(mobility.grant_net - mobility.grant_paid, 0.0)
+            mobility.grant_to_receive = 0.0 if mobility.state == 'cancelled' else \
+                max(mobility.grant_net - mobility.grant_paid, 0.0)
 
     @api.depends('document_ids.is_required', 'document_ids.handled_by', 'document_ids.file_state',
                  'document_ids.prepared_attachment_ids', 'document_ids.review_comment')
@@ -750,7 +686,6 @@ class EmsErasmusMobility(models.Model):
     def _cron_expire_turns(self):
         """No answer in the turn: the turn passes to the next one, and this participant chooses
         among the destinations left once the others have chosen (art. 15). The place is kept."""
-        self = self.with_env(self.env['res.company']._ems_centre_env())  # Issue #999: its history in the centre language
         Call = self.env['ems.erasmus.call']
         expired = self.sudo().search([('state', '=', 'choosing'), ('turn_deadline', '<=', Call._ems_now())])
         expired.write({'turn_deadline': False, 'turn_missed': True})
@@ -1181,9 +1116,9 @@ class EmsErasmusMobility(models.Model):
         self.partner_id._ems_erasmus_release_graduate()
 
     def _ems_left_to_pay(self):
-        """Also an invoice of this mobility still to pay."""
+        """Also an invoice of this mobility not paid yet."""
         return super()._ems_left_to_pay() or bool(self.env['ems.erasmus.invoice'].sudo().search_count(
-            [('mobility_ids', 'in', self.ids), ('state', '=', 'to_pay')], limit=1))
+            [('mobility_ids', 'in', self.ids), ('state', '!=', 'paid')], limit=1))
 
     def action_cancel(self):
         """The team cancels the mobility (e.g. travel documents not handed in on time, art. 17)."""

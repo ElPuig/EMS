@@ -53,13 +53,45 @@ erDiagram
 States of the mobility: `draft` → `enrolment` → `selection` → `validation` → `preparation` →
 `stay` → `return` → `done` (or `cancelled`). The participants' files exist from `preparation`.
 
+## The path (issue #1002)
+
+The form shows a group mobility as a path of six blocks, with the same mixin (`ems.erasmus.steps.mixin`), card and styles as the individual mobility's ([erasmus.md](erasmus.md)): banner, rail, "Ara toca" with **one** step and **one** button, the step's work open under it, every step folded, and the record (the tabs) folded below. `group_path.py` holds it. Every other action stays in the **Actions** dropdown.
+
+```mermaid
+flowchart LR
+    E[Enrolment] --> S[Selection] --> R[Record] --> P[Payment] --> M[Stay] --> T[Return]
+```
+
+| Block | Steps (key) | Done by (`role`) |
+|---|---|---|
+| Enrolment | `setup`, `enrol` | team; the students |
+| Selection | `grades`, `fewer_opportunities` (only when there are some), `draw` (only with ties), `proposal`, `provisional`, `claims`, `approve` | team, team, coordinator, leader, coordinator, the claims deadline (or the team, with claims to answer), coordinator |
+| Record | `substitute`, `substitution` (only with a free place), `destination`, `preparation_*` (documents), `commitment` | leader, coordinator, team, see below, the students and their families |
+| Payment | `grants`, `expenses` (only when the centre pays), `accounts`, `pocket_money`, `transfer` | team, team, the participants, team, the Secretary |
+| Stay | `leave`, `back` | leader, once the date arrives |
+| Return | `programme`, `return_*`, `eu_survey`, `satisfaction`, `final_pocket_money`, `final_transfer`, `refund`, `closure`, `close` | leader, see below, its survey user then the team, every participant (teachers too), team, the Secretary, the Secretary or the team, leader, team |
+
+- **Whose step it is.** `_ems_path_roles()` says, for the reader, which roles they hold: whoever holds the step's role sees its button, everybody else "Waiting for: ...". With no user for the leader, the leader's steps are the team's. The team can still do a leader's step from *Actions*.
+- **`parallel` steps** can be done whatever the order (the leader answers the EU Survey while a document is missing, a teacher gives their bank account). When the process waits for somebody else, the card shows the reader's own first parallel step; the rail keeps showing where the process is, so no block is ticked early.
+- **Tasks.** One of type `mail_activity_erasmus_group_step` for each holder (`_ems_step_users`) of the current step and of the parallel ones, synced when the transaction ends as on the individual path, and hourly by `_cron_group_path` for what the dates change. They replace the group's own to-dos, except the leader's exception request. A step with its own task (the Secretary's transfer, a claim) gives none. "Pendent" adds to *En espera* only the steps that wait for nobody of the staff (students, families, dates).
+- **New group** (`ems.erasmus.group.new.wizard`): the lists' *New group* asks for the project, eligible groups, places, teachers, who pays (`travel_paid_by`, no default) and where the averages come from (`grade_source`). With `manual`, closing the enrolment reads no grade: every student is a `grade_incident` until the team writes the average, whose reason is prefilled with `grade_source_note`.
+- **The averages list** (`view_erasmus_group_registration_path_list`, opened from its step) uses the `ems_ranking_list` view class (`static/src/js/backend/ranking_list.js`): saving a row reads the other ones again in one request and refreshes them where they are, because one average moves everybody's position. Odoo alone only refreshes the row saved.
+- **Pending documents** (`documents_missing`, of the group and of each participant) count only the stage the path is checking (`_ems_path_stage()`): a document of the way back is not pending before leaving.
+- **Dates shown** in the banner, the list and the cards: `stay_start`/`stay_end` (stored), the final dates or, until they are set, the planned ones.
+- **Substitution only by resolution.** Approving the leader's proposal (`action_approve_substitution`) publishes a `rectification` resolution with the corrected list; nobody writes `result` by hand.
+- **Who leaves.** An unpaid payment of a withdrawn participant is deleted, with a note. What was already transferred is theirs to give back: `refund_pending` on the participant (`ems.erasmus.refund`, shared with the individual mobility) and its sum on the group, recorded with the same *Record a refund* dialog. A participant who stays owes nothing when the shares change. The group is not closed while something is owed; a cancelled group keeps only this step.
+- **The Secretary** opens the same form: their tabs and the `groups=` of the enrolments, documents and follow-up leave out what they do not read.
+- **Commitment letters** can only be accepted before leaving, so the step is done once the stay starts even if a date is corrected later.
+- **Cost.** Documents, signatures, payments and surveys are prefetched for the whole list (`_ems_steps_by_record`); tested: 12 groups cost at most two queries more than 2.
+
 ## Enrolment (issue #701)
 
 - The coordinator creates the mobility (*Erasmus+ > Mobilities > Group mobilities*), fills in the groups, the
   enrolment period and the selection criteria (a default text with the agreed rule), the
   information for students (`description`, with the code view of `ems_html_codeview`, see
   erasmus.md's Portal section), and opens the
-  enrolment (`action_open_enrolment`, which refuses without groups, period or criteria). Dates
+  enrolment (`action_open_enrolment`, which refuses without groups, leader teacher, period or criteria: `_ems_setup_missing()`, the
+  same list the path's first step shows). Dates
   and destination may stay empty until they are confirmed.
 - `/my/erasmus` shows a card per group mobility the student can see
   (`res.partner._ems_erasmus_group_mobilities`: enrolling for one of their groups, or one they
@@ -85,7 +117,7 @@ States of the mobility: `draft` → `enrolment` → `selection` → `validation`
   and `_ems_grade_average` (extracted from the application without changing them).
 - **A student with no evaluated module has no average, never a 0** (`grade_found` false). If they
   are eligible, the enrolment is a **grade incident** (`grade_incident`, stored): not ranked
-  (`rank` 0, no proposed result), counted on the mobility (`grade_incidents`, a red banner) and it
+  (`rank` 0, no proposed result), the path's *Enter the averages missing* step names them, and it
   **blocks both the proposal and the approval** (`_ems_check_selection_ready`). It is resolved
   either by the Erasmus team entering the average by hand (`grade_manual`,
   `grade_average_manual` 0-10, `grade_manual_reason` required, all tracked; the ranking then uses
@@ -126,11 +158,14 @@ States of the mobility: `draft` → `enrolment` → `selection` → `validation`
   reason required, tracked).
 - **Provisional and definitive lists (SEPIE: lists of admitted, excluded and waiting list).** The
   calls' resolutions (`ems.erasmus.resolution`) as they are: frozen lines, only the masked identity
-  document published (`mask_document_id`), rank, record average (its column reads *Average*, not the calls' *Score*) and result, the exclusion reason
-  only for the student, a PDF kept for the dossier. `action_publish_provisional` (state
+  document published (`mask_document_id`), rank, the number it ranks by (`_ems_ranking_score()`:
+  called *Score* in the PDF and the email, or *Average* when the mobility is not `rank_by_score`) and
+  result, the exclusion reason only for the student, a PDF kept for the dossier. `action_publish_provisional` (state
   `validation`, a future `claims_deadline` required) creates, prepares and publishes the
   provisional list from the proposal with its exceptions (`_ems_list_result`); each student gets
-  `email_template_erasmus_resolution_published` (the calls' template) and claims from the portal. `action_approve_selection` refuses until the provisional list is published
+  `email_template_erasmus_resolution_published` (the calls' template), which says until
+  when they can claim from the portal, the excluded too. `action_approve_selection` refuses until the
+  provisional list is published
   and its `claims_deadline` has passed, with every claim answered (as the calls' definitive resolution);
   it freezes `result`, publishes the definitive list, opens the files and emails each student
   **their own** result (`email_template_erasmus_group_result`, so the definitive list sends no
@@ -249,8 +284,8 @@ destination, the host, the dates, the travel dates, the teachers or the addition
 change afterwards, the acceptance is kept unchanged as an earlier version and both have to accept
 the new letter (see "Commitment letter versions" in [records.md](records.md)); an acceptance while
 the destination or the start date is still to be confirmed is provisional. Until both are done, and
-not provisionally, the participant is not ready to leave (`preparation_complete`), and the mobility
-counts the pending ones (`commitments_pending`). The
+not provisionally, the participant is not ready to leave (`preparation_complete`), and the path's
+*Commitment letters* step names the pending ones. The
 letter says it does not replace the official authorisation to travel abroad, which stays a
 document of the file. Teachers sign no letter.
 
@@ -307,13 +342,15 @@ Group mobilities are part of the Erasmus+ document records ([records.md](records
   the EU Survey validated.
 - Collective expenses are ordinary `ems.erasmus.invoice` records (*Services paid by the centre*) linked to the group
   mobility (`group_mobility_id`, `covers = 'group'`, issue #791), charged to its project and never split into provisions:
-  they lower each participant's pocket money (`invoice_share`).
+  they lower each participant's pocket money (`invoice_share`). The path's expenses step waits until the team has
+  reviewed them all (`action_review_invoices`, issue #1017).
 
 ## Coordinator overview
 
 *Erasmus+ > Mobilities > Group mobilities*: kanban by state and list, with the groups, leader, destination,
 enrolled and selected students, documents missing and to review, a tie to resolve, the EU Survey
-state and the late tasks (Odoo activities). Each card opens the mobility's panel.
+state and the late tasks (Odoo activities). Each card opens the mobility's panel. The columns follow the order
+of the process (`_group_expand_state`), without the empty ones.
 
 ### Screens added in the 2026-11-05 usage test
 
@@ -323,8 +360,7 @@ state and the late tasks (Odoo activities). Each card opens the mobility's panel
   opening each file. The record rules decide what each one sees (the leader, no confidential line).
 - `required_signers` (on the line): the signatures this participant's line requires
   (`signature_ids.is_required`), shown instead of the document type's `signers` in the group lists.
-- `not_ready` lists the active participants not `preparation_complete`; the form shows it in
-  preparation, and **The stay starts** asks for confirmation.
+- **The stay starts** asks for confirmation; the path says what is still pending before.
 - Follow-up files (`ems.erasmus.group.log.attachment_ids`) and the EU Survey evidence are tied to
   their record (`ir.attachment._ems_link_to`) on create/write: uploaded from the form they had no
   res_id, so only the uploader could read them and the others got an access error.

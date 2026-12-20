@@ -4,12 +4,30 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.http import request
 from odoo.tools import email_normalize
 
 from .google_workspace_integration import EX_STUDENT_TYPES
 
 # Contact types that are (or were) a student: the only ones with family contacts.
 STUDENT_LIKE_TYPES = ('student', 'applicant', 'alumni', 'withdrawal', 'expelled')
+
+# The portal header's entries, in display order (issue #1037): key, URL, other paths that mark it
+# active, and its group (None: in the open). res.partner._ems_portal_menu_keys() decides which ones
+# a user sees; a group takes the place of its first entry.
+PORTAL_MENU = (
+    ('home', '/my/home', (), None),
+    ('schedule', '/my/asistencia', (), 'attendance'),
+    ('walkouts', '/my/vagues', (), 'attendance'),
+    ('grades', '/my/calificaciones', (), None),
+    ('communications', '/my/comunicaciones', (), None),
+    # The native quotation and order pages are part of the family's enrollment.
+    ('enrollment', '/my/gestion-matriculas', ('/my/quotes', '/my/orders'), 'paperwork'),
+    ('documentation', '/my/documentacion', (), 'paperwork'),
+    ('convalidations', '/my/convalidaciones', (), 'paperwork'),
+    ('certificates', '/my/certificats', (), 'paperwork'),
+    ('erasmus', '/my/erasmus', (), None),
+)
 
 
 class ems_contact_portal(models.Model):
@@ -27,21 +45,37 @@ class ems_contact_portal(models.Model):
             partner.portal_email_shared_with_family = partner._ems_email_shared_with_family()
 
     def get_portal_students(self):
-        """Returns the student partners this family contact may see on the portal.
+        """The students this partner's portal pages show, the one point every page and every
+        helper reads them from (issue #1036): a family browsing its own portal sees only the child
+        chosen in the header's selector (get_portal_student), so no page mixes two siblings' data,
+        including the ones written after this rule. Anywhere else (the backend, a scheduled job,
+        another partner's request) it is every child, _ems_portal_all_students().
 
-        - If this partner is a family contact, returns its related students
-          via the partner_multi_relation system, except the adult ones that
-          have not authorized sharing with the family (auth_share). A family
-          loses its child from the portal the day he turns 18, and gets him
-          back, only to consult (_ems_portal_can_act_for), once he authorizes it.
-          This is the single point every portal page reads the students from.
-        - Otherwise, returns self as a single-element recordset.
+        - A student (or anybody who is not a family) gets self as a single-element recordset.
+
+        Usage in controllers and in the helpers they call:
+            students = request.env.user.partner_id.get_portal_students()
+        """
+        self.ensure_one()
+        students = self._ems_portal_all_students()
+        if len(students) > 1 and self == self._ems_portal_viewer():
+            return self._ems_portal_selected_student(students)
+        return students
+
+    def _ems_portal_all_students(self):
+        """Every student this family contact may see on the portal, whichever is selected: its
+        related students (partner_multi_relation) except the adult ones that have not authorized
+        sharing with the family (auth_share). A family loses its child from the portal the day he
+        turns 18, and gets him back, only to consult (_ems_portal_can_act_for), once he authorizes
+        it. Anybody who is not a family gets self.
+
+        Only for what is about the family as a whole, never to show data: the header's selector,
+        the selection itself, and the rights (whether this family may act for a child). A page
+        reads get_portal_students(). tests/test_portal_selected_student.py lists every caller
+        allowed to use it.
 
         Uses sudo() because portal users don't have direct access to
         res.partner.relation.all via record rules.
-
-        Usage in controllers:
-            students = request.env.user.partner_id.get_portal_students()
         """
         self.ensure_one()
         if self.contact_type == 'family':
@@ -52,6 +86,52 @@ class ems_contact_portal(models.Model):
             return relations.mapped('other_partner_id').filtered(
                 lambda student: not student.is_adult or student.auth_share).sorted('id')
         return self
+
+    @api.model
+    def _ems_portal_viewer(self):
+        """The partner browsing the portal in the current HTTP request, or an empty recordset (no
+        request, as in a scheduled job or a queue job, an internal user, the public user). Like
+        website.get_current_website(), it reads the request, so that the selection only ever
+        narrows what a family sees on its own portal, never what the backend works with."""
+        user = request.env.user if request and getattr(request, 'env', None) is not None else None
+        if not user or not user.share or user._is_public():
+            return self.browse()
+        return user.partner_id
+
+    def _ems_portal_selected_student(self, students):
+        """The student of `students` (this family's) chosen in the selector, or the first one
+        when none is chosen or the chosen one is no longer among them."""
+        if self.selected_student_id and self.selected_student_id in students:
+            return self.selected_student_id
+        return students[:1]
+
+    @api.model
+    def _ems_portal_viewer_selects(self, student_id):
+        """The family browsing the portal now chooses `student_id`: the header's selector, a link
+        carrying ?ems_student=<id> (_ems_portal_url) and the page of a record of one child (a
+        certificate). Ignored for anybody else. Returns whether it is now the selected one."""
+        viewer = self._ems_portal_viewer()
+        return bool(viewer) and viewer._ems_portal_select_student(student_id)
+
+    def _ems_portal_select_student(self, student_id):
+        """Choose the child this family sees on the portal. Ignored unless it is one of its
+        children. Returns whether it is now the selected one."""
+        self.ensure_one()
+        if self.contact_type != 'family':
+            return False
+        match = self._ems_portal_all_students().filtered(lambda student: student.id == student_id)
+        if not match:
+            return False
+        if self.selected_student_id != match:
+            self.sudo().selected_student_id = match
+        return True
+
+    def _ems_portal_url(self, path):
+        """Absolute URL of the portal page `path` for this student, for an email: it carries
+        ?ems_student=<id>, so a family with several children lands on this one (ir.http,
+        _frontend_pre_dispatch). Harmless for whoever is not this student's family."""
+        self.ensure_one()
+        return f"{self.get_base_url()}{path}?ems_student={self.id}"
 
     def _ems_revoke_student_portal(self):
         """Revoke portal access for this student/ex-student and its family.
@@ -206,7 +286,7 @@ class ems_contact_portal(models.Model):
                 return False
             return self.contact_type not in ('student', 'applicant') \
                 or self in self._ems_notification_recipients()
-        return student in self.get_portal_students() \
+        return student in self._ems_portal_all_students() \
             and self in student._ems_notification_recipients()
 
     def _ems_can_file_requests_for(self, student):
@@ -217,13 +297,23 @@ class ems_contact_portal(models.Model):
         - a minor never files them himself, only his family; a minor with no family contact on
           file cannot have any filed until someone fills that contact in;
         - an adult files them himself, and so does his family when he authorized sharing with
-          it (auth_share), which is exactly when get_portal_students() shows him to it."""
+          it (auth_share), which is exactly when _ems_portal_all_students() includes him."""
         self.ensure_one()
         if not student or student.contact_type not in ('student', 'applicant'):
             return False
         if student.is_adult:
-            return self == student or (self.contact_type == 'family' and student in self.get_portal_students())
+            return self == student or (self.contact_type == 'family' and student in self._ems_portal_all_students())
         return self != student and self in student._ems_family_contacts()
+
+    def _ems_can_file_grade_claims_for(self, student):
+        """Whether this portal partner may file (and follow up) grade claims for the student: the
+        convalidations' rule (_ems_can_file_requests_for) plus the student himself even when he
+        is a minor (developer, 2026-12-18), since a claim only asks a teacher to review a grade.
+        His family keeps filing them as before."""
+        self.ensure_one()
+        if student and self == student and student.contact_type in ('student', 'applicant'):
+            return True
+        return self._ems_can_file_requests_for(student)
 
     def _ems_convalidation_portal_visible(self):
         """Whether the portal shows this partner the Convalidations page for the student he is
@@ -258,7 +348,7 @@ class ems_contact_portal(models.Model):
         """
         self.ensure_one()
         if self.contact_type == 'family':
-            students = self.get_portal_students()
+            students = self._ems_portal_all_students()
             if not students:
                 return self
             if student_id:
@@ -271,9 +361,7 @@ class ems_contact_portal(models.Model):
                     if match:
                         return match[0]
             # Fall back to the persisted selection, then first student
-            if self.selected_student_id and self.selected_student_id in students:
-                return self.selected_student_id
-            return students[0]
+            return self._ems_portal_selected_student(students)
         return self
 
     def _ems_portal_student_sudo(self):
@@ -282,6 +370,74 @@ class ems_contact_portal(models.Model):
         recordset when it is not a student (an applicant, a family without children)."""
         student = self.get_portal_student().sudo()
         return student if student.contact_type == 'student' else student.browse()
+
+    # ------------------------------------------------------------------
+    # The portal header's menu (issue #1037)
+    # ------------------------------------------------------------------
+    def _ems_portal_menu_keys(self):
+        """The keys of the PORTAL_MENU entries this portal partner sees, for the student he is
+        looking at now (get_portal_student): the one rule the header, the home cards and the
+        header's cache key share. See docs/en/developers/contacts/portal_menu.md."""
+        self.ensure_one()
+        managing = not self._ems_portal_is_view_only()
+        visible = {
+            'enrollment': managing,
+            'documentation': managing,
+            'convalidations': self._ems_convalidation_portal_visible(),
+            'certificates': self._ems_certificate_portal_visible(),
+            'erasmus': self._ems_erasmus_portal_visible(),
+            'walkouts': self._ems_walkout_portal_visible(),
+        }
+        return tuple(key for key, __, __, __ in PORTAL_MENU if visible.get(key, True))
+
+    def _ems_portal_menu(self, path):
+        """The portal header's menu for the page at `path`: a list of items, each a dict with
+        key, label, url, active and children (empty for a link). A group with several visible
+        entries is a dropdown, with only one it is that entry, and with none it is left out.
+        Attendance keeps its own name with the schedule alone, as its home card does."""
+        self.ensure_one()
+        labels = {
+            'home': _("Home"),
+            'schedule': _("Schedule"),
+            'walkouts': _("Student walkouts"),
+            'grades': _("Grades"),
+            'communications': _("Communications"),
+            'enrollment': _("Enrollment and authorizations"),
+            'documentation': _("Documentation"),
+            'convalidations': _("Convalidations"),
+            'certificates': _("Certificates"),
+            'erasmus': _("Erasmus+"),
+            'attendance': _("Attendance"),
+            'paperwork': _("Paperwork"),
+        }
+        path = (path or '').rstrip('/') or '/my'
+        keys = self._ems_portal_menu_keys()
+        items, groups = [], {}
+        for key, url, other_paths, group in PORTAL_MENU:
+            if key not in keys:
+                continue
+            if key == 'home':
+                active = path in ('/my', '/my/home')
+            else:
+                active = any(path == prefix or path.startswith(f'{prefix}/') for prefix in (url, *other_paths))
+            entry = {'key': key, 'label': labels[key], 'url': url, 'active': active, 'children': []}
+            if not group:
+                items.append(entry)
+            elif group in groups:
+                groups[group]['children'].append(entry)
+            else:
+                groups[group] = {'key': group, 'label': labels[group], 'url': '#', 'active': False,
+                                 'children': [entry]}
+                items.append(groups[group])
+        for index, item in enumerate(items):
+            if item['key'] in groups:
+                if len(item['children']) == 1:
+                    items[index] = item['children'][0]
+                    if item['key'] == 'attendance':
+                        items[index]['label'] = item['label']
+                else:
+                    item['active'] = any(child['active'] for child in item['children'])
+        return items
 
     # ------------------------------------------------------------------
     # A student sharing the main email with the family (issue #833)
@@ -429,7 +585,7 @@ class ems_contact_portal(models.Model):
             return None
         holder = user.partner_id
         if students is None:
-            students = self if self.contact_type in STUDENT_LIKE_TYPES else self.get_portal_students()
+            students = self if self.contact_type in STUDENT_LIKE_TYPES else self._ems_portal_all_students()
         related = bool(self.env['res.partner.relation.all'].sudo().search_count([
             ('this_partner_id', '=', holder.id), ('other_partner_id', 'in', students.ids)]))
         holder_type = dict(holder._fields['contact_type']._description_selection(self.env)).get(

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """What the Erasmus+ workflow sets by itself (states, decisions, signatures, frozen values) and what
-a record keeps as evidence. Plain helpers, called from the models' create(), write() and unlink();
+a record keeps as evidence, and the action of a dialog. Plain helpers, called from the models;
 see docs/en/developers/erasmus/erasmus.md, "Workflow fields and evidence".
 
 Audit 2026-10-25 (R-25): `readonly=True` only hides a field in the views; the ORM still accepts it
@@ -63,3 +63,9 @@ def check_kept(records, held):
     if held and not records.env.context.get(MODULE_UNINSTALL_FLAG):
         raise UserError(_("These records keep evidence of an Erasmus+ record and cannot be deleted (cancel "
                           "or withdraw them instead): %(records)s.", records=", ".join(held.mapped('display_name'))))
+
+
+def staff_wizard(env, model, name, /, **defaults):
+    """A wizard (`model`) in a dialog, with its defaults (staff screens and the team's dialogs)."""
+    return {'type': 'ir.actions.act_window', 'res_model': model, 'name': name, 'view_mode': 'form',
+            'target': 'new', 'context': {f'default_{key}': value for key, value in defaults.items()}}

@@ -110,6 +110,16 @@ class TestDocsScreenshotsStudentWalkout(DocsScreenshotMixin, HttpCase):
                       click='.o_ems_actions_toggle', wait_after='.o_ems_actions_menu',
                       beyond_viewport=False, max_height=860)
 
+    def test_capture_head_of_studies_list_actions(self):
+        """Issue #1039: the proposals selected in the list and the list's Actions menu, with Validate."""
+        self._capture('/odoo/action-ems.action_student_walkout', '.o_action_manager',
+                      'hos-walkout-list-validate.png', login=self.head_of_studies.login,
+                      wait_for='.o_list_view .o_data_row',
+                      run=["document.querySelector('.o_list_view thead .o_list_record_selector input').click()",
+                           "document.querySelector('.o_cp_action_menus button .fa-cog').click()"],
+                      wait_after=['.o_list_view .o_data_row.o_data_row_selected', '.o-dropdown--menu'],
+                      beyond_viewport=False, max_height=520)
+
     def test_capture_settings_calendar(self):
         """Issue #828: Settings > Student Walkout Settings: its boxes and the example of the calendar."""
         admin = create_role_user(self, 'settings_admin', 'doc_shot_walkout_settings', lang='ca_ES')

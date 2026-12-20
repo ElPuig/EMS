@@ -46,6 +46,8 @@ Technical reference for developers working on the EMS module.
 | [Expected withdrawal](contacts/withdrawal_expected.md) | The tutor marks a student whose withdrawal is being processed: roll-calls create their line already removed ("not required to attend", with the reason), the form shows a ribbon and the schedule dashed classes; reverting turns those sessions into absences without notifying the family |
 | [Student schedule (read-only aggregation)](contacts/student_schedule.md) | The student form's own "Schedule" tab: the same read-only mechanism as the group's, reused via the shared `readonly_schedule_grid` widget, but scoped per `(subject_id, group_id)` enrollment pair instead of a whole group — and the overlap-aware column-split layout that scoping makes necessary |
 | [ems.contact.data.request](contacts/contact_data_request.md) | Contact data update requests: sending them from the backend (individually or by group, study or level), the portal page students and families answer on, family-contact recognition and linking, and the review/approval flow that applies the staged changes |
+| [Portal: one child at a time](contacts/portal_selected_student.md) | A family with several children sees on every portal page only the child selected in the header; what may still read every child, and the `?ems_student=` links in emails |
+| [Portal: header menu](contacts/portal_menu.md) | The portal header: daily entries in the open, the rest grouped by topic, only what applies to the user and the selected child; desktop and mobile |
 | [Portal profile](contacts/portal_profile.md) | The read-only `/my/account` page for students and families: school data, own contact details, the review status and the family contacts |
 | [Students coming of age](contacts/coming_of_age.md) | The daily check for students turning 18 and the hook every feature plugs into that day (Google Workspace OU move), versus the live `is_adult` checks that need nothing |
 
@@ -78,6 +80,7 @@ Technical reference for developers working on the EMS module.
 | Model | Description |
 |-------|-------------|
 | [ems.attendance_template](attendance/attendance_template.md) | Who teaches what, where and for whom: schedule sync/reconciliation from the "Schedule" tab and the XML importer, co-teaching, external-conflict detection |
+| [ems.student_phone_check](attendance/student_phone_check.md) | The day's "phone stored / not stored" mark of each student, set from the roll-call screen: checks, the issue it creates through the attendance-issue pipeline, access control, efficiency |
 | [ems.attendance_status](attendance/attendance_status.md) | Archivable model replacing the old hardcoded status enum; `status_id` field rename across the session line, justification, issue-notification and reporting code; the "Issue" status retirement now that `ems.strike` covers it |
 | [Guard Duty Schedule Board](attendance/guard_duty_board.md) | Read-only, centre-wide view of every teacher's occupied time blocks per weekday, with guard-duty teachers highlighted separately; extends `ems.course`, `ems.non_teaching_type.is_guard` |
 

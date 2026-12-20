@@ -73,10 +73,10 @@ class EmsErasmusExportController(http.Controller):
     @http.route('/ems/erasmus/project/<int:project_id>/economy', type='http', auth='user', methods=['GET'])
     def download_economy(self, project_id):
         """Issue #762 - a project's economy as an .xlsx, built on the fly: the same figures as the
-        economic panel. For the Erasmus team, the Secretary and the Director."""
+        economic panel, logged as an export. For the Erasmus team, the Secretary and the Director."""
         project = request.env['ems.erasmus.project'].browse(project_id).exists()
         try:
-            content = project and project._ems_economy_xlsx()
+            content = project and project._ems_download_economy()
         except AccessError:
             content = None
         if not content:

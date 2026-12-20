@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+import json
 from collections import Counter
 from datetime import datetime, time, timedelta
 
@@ -26,11 +27,22 @@ PROJECTS = [('ka121_vet', "KA121-VET"), ('ka131_hed', "KA131-HED")]
 # after the closing day, at DEADLINE_HOUR in the centre, on the next school day if it is not one. A
 # staff call's panel rates the plans until the score correction deadline. The corrections deadline
 # is not one of them (issue #979): it is set when the corrections are asked for, and the ones after it
-# are not moved then (the date order warning says when they end up out of order).
+# are not moved then (the date order warning says when they end up out of order). Every deadline whose
+# hour nobody chose is at DEADLINE_HOUR too (issue #1003), the closing date included.
 DEADLINE_DAYS = {'interview_deadline': 14, 'claims_deadline': 19, 'acceptance_deadline': 25}
 DEADLINE_HOUR = 14.0
 # The dates of a call, in the order of its process (issue #767, note 2.4 of the 46.0 review).
 PROCESS_DATES = ['date_open', 'date_close', 'subsanation_deadline', *DEADLINE_DAYS]
+# Issue #1003: moving one of these moves the ones after it.
+CALENDAR_DATES = PROCESS_DATES[1:]
+# Issue #1003: what the applicants applied with. Fixed once the call is published; so are its
+# modalities (but their places) and its application documents (ems.erasmus.call.line). Who validates the
+# activities is not here: they do it after the resolution, and the person may change by then.
+CONFIG_FIELDS = {'audience', 'course_id', 'min_score', 'staff_level_ids', 'rules_document', 'rules_filename',
+                 'description'}
+# A duplicated call is for another course: its dates move whole years of 52 weeks, so that each one
+# falls on the same day of the week.
+REUSE_SHIFT = timedelta(weeks=52)
 # Issue #780: the lists a new call starts with, stored in every installed language.
 DEFAULT_LINE_FIELDS = ['document_ids', 'preparation_document_ids', 'task_ids',
                        'self_assessment_question_ids']
@@ -108,10 +120,10 @@ class EmsErasmusCall(models.Model):
                                           "their place in the organisation chart. They can apply too.")
     description = fields.Html(string="Information for applicants",
                               help="Shown on the portal above the application form.")
-    rules_document = fields.Binary(string="Call rules (PDF)", attachment=True, copy=False,
+    rules_document = fields.Binary(string="Call rules (PDF)", attachment=True,
                                    help="The signed PDF of the call's rules. Applicants open it on the portal "
                                         "with \"Read the call\", and it goes into the project's documents.")
-    rules_filename = fields.Char(string="Call rules file name", copy=False)
+    rules_filename = fields.Char(string="Call rules file name")
     modality_ids = fields.One2many(string="Modalities", comodel_name='ems.erasmus.call.modality',
                                    inverse_name='call_id', copy=True)
     # Issue #772: a staff call has no modalities: one list, and its places split among the projects
@@ -204,6 +216,14 @@ class EmsErasmusCall(models.Model):
     reminder_count = fields.Integer(string="Reminder sent to", readonly=True, copy=False,
                                     help="How many people the reminder before the closing date was sent to.")
     date_order_warning = fields.Char(string="Dates out of order", compute='_compute_date_order_warning')
+    # Issue #1003: the dates the form had before the last change, so that moving one moves the ones
+    # after it by as much, also several times before saving. Only for the onchange.
+    calendar_before = fields.Char(string="Dates before the change", compute='_compute_calendar_before')
+    # Issue #1003: criterion 2 is yes or no since this version. A staff call already published then keeps
+    # the bands its rules say (set by the migration, never on a new call).
+    mobility_bands = fields.Boolean(string="Last mobility by bands", readonly=True, copy=False,
+                                    help="A staff call published before criterion 2 was yes or no: it scores when the "
+                                         "last mobility was, as its rules say.")
 
     @api.depends('application_ids')
     def _compute_application_count(self):
@@ -357,12 +377,74 @@ class EmsErasmusCall(models.Model):
         if self.audience == 'staff' and not self.validator_ids:
             self.validator_ids = self._ems_staff_validators(self.staff_level_ids)
 
-    @api.onchange('date_close')
-    def _onchange_date_close(self):
-        """Issue #767: the deadlines follow the closing date, unless one was changed by hand. A new
-        call has no earlier closing date to compare with: all of them follow it."""
-        self.update(self._ems_following_deadlines(self._origin.date_close if self._origin.id else None,
-                                                  self.date_close))
+    def _compute_calendar_before(self):
+        for call in self:
+            call.calendar_before = call._origin._ems_calendar_text()
+
+    def _ems_calendar_text(self):
+        """The dates that move together, as text (empty for a call not saved yet)."""
+        return json.dumps({name: fields.Datetime.to_string(self[name]) for name in CALENDAR_DATES if self[name]})
+
+    @api.onchange(*CALENDAR_DATES)
+    def _onchange_calendar(self):
+        """Issue #1003: a deadline moved in the form moves the ones after it (_ems_moved_dates), and
+        one given without an hour gets DEADLINE_HOUR."""
+        before = {name: fields.Datetime.to_datetime(value)
+                  for name, value in json.loads(self.calendar_before or '{}').items()}
+        for name in CALENDAR_DATES:
+            if self[name] and self[name] != before.get(name):
+                self[name] = self._ems_default_hour(self[name], new=name not in before)
+        moved = next((name for name in CALENDAR_DATES if self[name] != before.get(name, False)), None)
+        if moved:
+            self.update({name: value for name, value in self._ems_moved_dates(moved, before).items()
+                         if self[name] == before.get(name, False)})
+            self.calendar_before = self._ems_calendar_text()
+
+    @api.model
+    def _ems_default_hour(self, value, new):
+        """`value` (stored UTC) at DEADLINE_HOUR when nobody chose its hour: a date typed without one
+        is at 00:00, and the calendar proposes the current hour for a date that was empty (`new`)."""
+        utils = self.env['ems.datetime_utils']
+        local = utils.utc_datetime_to_local(value.replace(tzinfo=UTC))
+        unset = [0, utils.get_local_datetime().hour] if new else [0]
+        return self._ems_at_deadline_hour(local.date()) if local.hour in unset and not local.minute else value
+
+    def _ems_moved_dates(self, moved, before):
+        """What the dates after `moved` become once it is no longer `before[moved]`: {name: value}.
+        `before`: {name: the date each one had}, missing when it had none.
+
+        - Each one set moves as many days, keeping its hour, to the next school day if it is not one.
+        - Issue #767: the ones EMS fills in from the closing date (empty, or as EMS left them) are
+          filled in again from the new one instead. The corrections deadline is never filled in (#979)."""
+        self.ensure_one()
+        later = CALENDAR_DATES[CALENDAR_DATES.index(moved) + 1:]
+        values = {}
+        if moved == 'date_close' and self[moved]:
+            filled = self._ems_deadlines(before[moved]) if moved in before else {}
+            values = {name: value for name, value in self._ems_deadlines(self[moved]).items()
+                      if before.get(name) in (None, filled.get(name))}
+        if self[moved] and before.get(moved):
+            days = (self._ems_local_date(self[moved]) - self._ems_local_date(before[moved])).days
+            dates = {name: before[name] for name in later if name in before and name not in values}
+            values.update(self._ems_shift_dates(dates, timedelta(days=days)))
+        return values
+
+    @api.model
+    def _ems_shift_dates(self, dates, delta):
+        """`dates` ({name: stored UTC}) moved by `delta` days, each at its own local hour, on the next
+        school day when it falls on a weekend, a holiday or a break (as _ems_deadlines)."""
+        if not dates or not delta:
+            return dict(dates)
+        days = self.env['resource.calendar.leaves']._ems_nth_school_days(
+            [self._ems_local_date(value) + delta for value in dates.values()], 1, include_start=True)
+        return {name: self._ems_at_day(value, day) for (name, value), day in zip(dates.items(), days)}
+
+    @api.model
+    def _ems_at_day(self, value, day):
+        """The stored (UTC) `value` on another local `day`, at the same local hour."""
+        utils = self.env['ems.datetime_utils']
+        local = utils.utc_datetime_to_local(value.replace(tzinfo=UTC))
+        return utils.datetime_to_odoo(utils.time_float_to_utc_datetime(day, local.hour + local.minute / 60))
 
     @api.model
     def _ems_staff_levels(self):
@@ -389,7 +471,6 @@ class EmsErasmusCall(models.Model):
         next school day when it falls on a weekend, a holiday or a break."""
         if not date_close:
             return dict.fromkeys(DEADLINE_DAYS, False)
-        utils = self.env['ems.datetime_utils']
         close_day = self._ems_local_date(fields.Datetime.to_datetime(date_close))
         # The holidays are read once for the three deadlines, not once for each.
         school_days = self.env['resource.calendar.leaves']._ems_nth_school_days(
@@ -412,15 +493,6 @@ class EmsErasmusCall(models.Model):
             day = self.env['resource.calendar.leaves']._ems_nth_school_days([today], self.subsanation_days)[0]
             self.subsanation_deadline = self._ems_at_deadline_hour(day)
         return self.subsanation_deadline
-
-    def _ems_following_deadlines(self, old_close, new_close):
-        """The deadlines of this call that follow its closing date moving from `old_close` to
-        `new_close`: those still empty or as EMS filled them in from `old_close` (None: every one).
-        A deadline changed by hand stays."""
-        self.ensure_one()
-        before = self._ems_deadlines(old_close) if old_close is not None else None
-        return {name: value for name, value in self._ems_deadlines(new_close).items()
-                if before is None or self[name] in (False, before[name])}
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -685,27 +757,32 @@ class EmsErasmusCall(models.Model):
         return [(0, 0, {'sequence': index, 'stage': step[0], 'name': step[1], **(step[2] if len(step) > 2 else {})})
                 for index, step in enumerate(names, 1)]
 
+    def web_save(self, vals, specification, next_id=None):
+        """The form already showed where every date goes (_onchange_calendar): it is saved as shown,
+        also a deadline put back to what it was."""
+        return super(EmsErasmusCall, self.with_context(ems_calendar_as_shown=True)).web_save(
+            vals, specification, next_id=next_id)
+
     def write(self, vals):
         check_workflow_write(self, vals)
+        if CONFIG_FIELDS & set(vals):
+            self._ems_check_config_open()
         if 'audience' in vals and self.filtered(
                 lambda call: call.audience != vals['audience'] and call.application_ids):
             raise UserError(_("A call with applications cannot change who it is for."))
-        # Issue #767: the deadlines not written follow the closing date, unless changed by hand.
-        following = {}
-        if 'date_close' in vals:
-            for call in self:
-                deadlines = {name: value for name, value in call._ems_following_deadlines(
-                    call.date_close, vals['date_close']).items() if name not in vals}
-                if deadlines:
-                    following[call] = deadlines
+        # Issues #767 and #1003: the deadlines not written follow the closing date.
+        before_dates = {}
+        if 'date_close' in vals and not self.env.context.get('ems_calendar_as_shown'):
+            before_dates = {call: {name: call[name] for name in CALENDAR_DATES if call[name]} for call in self}
         before = {name: self[name] for name in DEFAULT_LINE_FIELDS if name in vals}
         result = super().write(vals)
         if before:
             # The defaults the form added to an existing call (e.g. on changing who it is for).
             self._ems_translate_defaults(new_lines={name: self[name] - old for name, old in before.items()})
-        for call, deadlines in following.items():
-            call.write(deadlines)
-        if 'interview_deadline' in vals or any('interview_deadline' in deadlines for deadlines in following.values()):
+        for call, dates in before_dates.items():
+            call.write({name: value for name, value in call._ems_moved_dates('date_close', dates).items()
+                        if name not in vals})
+        if 'interview_deadline' in vals:
             self._ems_move_evaluation_activities()
         if {'preparation_document_ids', 'task_ids'} & set(vals):
             # Issue #788 (5.17): the mobilities still going on get the documents and steps added on saving.
@@ -715,16 +792,39 @@ class EmsErasmusCall(models.Model):
     def _ems_move_evaluation_activities(self):
         """The open tasks of the interviews and mobility plan ratings follow the deadline."""
         applications = self.sudo().application_ids
-        for evaluation in (*applications.interview_ids, *applications.plan_rating_ids):
-            if evaluation.activity_ids:
-                evaluation.activity_ids.date_deadline = evaluation._ems_activity_date()
+        applications.interview_ids._ems_refresh_activities()
+        applications.plan_rating_ids._ems_refresh_activities()
+
+    def _ems_check_config_open(self):
+        """Issue #1003: what people applied with doesn't change once the call is published, whatever the
+        way in (the form only shows it read-only)."""
+        if not self.env.su and (published := self.filtered(lambda call: call.state != 'draft')):
+            raise UserError(_("The settings of a published call cannot change: %s. While nobody has submitted an "
+                              "application, put it back to draft (Actions, Back to draft).",
+                              ", ".join(published.mapped('name'))))
 
     def copy_data(self, default=None):
+        """Reusing a call (issue #1003): its settings, rules and lists for the course it will be in, with every
+        date moved as much (REUSE_SHIFT, as many times as it takes to close after today). Its
+        applications, interviews and results stay with it."""
         vals_list = super().copy_data(default)
         default = default or {}
+        now = self._ems_now()
         for call, vals in zip(self, vals_list):
             if 'name' not in default:
                 vals['name'] = _("%s (copy)", call.name)
+            if {'date_open', 'date_close'} & set(default):
+                continue
+            delta = REUSE_SHIFT
+            while call.date_close + delta < now:
+                delta += REUSE_SHIFT
+            vals.update({name: call._ems_at_day(call[name], call._ems_local_date(call[name]) + delta)
+                         for name in ('date_open', 'date_close')})
+            if 'course_id' not in default:
+                opening = call._ems_local_date(vals['date_open'])
+                vals['course_id'] = self.env['ems.course'].search(
+                    [('start', '=', opening.year - (opening.month < 9))], limit=1).id or call.course_id.id
+            vals.update(call._ems_shift_dates({name: call[name] for name in DEADLINE_DAYS if call[name]}, delta))
         return vals_list
 
     def action_publish(self):
@@ -764,8 +864,10 @@ class EmsErasmusCall(models.Model):
         self._ems_set_state('published', 'closed')
         drafts = self.application_ids.filtered(lambda application: application.state == 'draft')
         drafts._ems_set_state('not_submitted')
-        self.filtered(lambda call: call.audience == 'student').application_ids.filtered(
-            lambda application: application.state in SUBMITTED_STATES)._ems_freeze_scoring_data()
+        submitted = self.application_ids.filtered(lambda application: application.state in SUBMITTED_STATES)
+        students = submitted.filtered(lambda application: application.audience == 'student')
+        students._ems_freeze_scoring_data()
+        (submitted - students)._ems_freeze_first_mobility()  # issue #1003: the staff's only frozen criterion
 
     def action_request_subsanation(self):
         """Issue #979: after closing, ask every application with documents to correct for its
@@ -886,9 +988,7 @@ class EmsErasmusCall(models.Model):
         days before the closing day on, to whoever can apply and has not submitted an application
         (a draft counts as not submitted), as the notice goes (_ems_announce). Only for a call whose
         notice was sent, so that a call announced some other way never tells anybody on its own.
-        Hourly, from 9:00 in the centre: never a mass email at night. The call's history in the centre
-        language (issue #999): the cron runs as OdooBot, in English."""
-        self = self.with_env(self.env['res.company']._ems_centre_env())
+        Hourly, from 9:00 in the centre: never a mass email at night."""
         local_now = self.env['ems.datetime_utils'].get_local_datetime()
         if local_now.hour < REMINDER_HOUR:
             return
@@ -1214,7 +1314,7 @@ class EmsErasmusCall(models.Model):
         def add(key, block, label, done, text, skip=False, count=None, total=None, count_text=None,
                 deadline=False, by=False, action=False, optional=False):
             if count_text is None and count is not None:
-                count_text = _("%(count)s of %(total)s", count=count, total=total) if total is not None \
+                count_text = self.env._("%(count)s of %(total)s", count=count, total=total) if total is not None \
                     else str(count)
             steps.append({'key': key, 'block': block, 'label': label, 'text': text,
                           'state': 'skip' if skip else 'done' if done else 'pending',
@@ -1384,9 +1484,7 @@ class EmsErasmusCall(models.Model):
     def _cron_call_path(self):
         """Issue #1000, hourly. Closes every published call whose closing date has passed (decision
         2: the one phase EMS changes by itself, there is no decision in it), then keeps the Erasmus
-        team's task for each call's current step (_ems_sync_step_tasks). In the centre language (issue
-        #999): the cron runs as OdooBot, in English."""
-        self = self.with_env(self.env['res.company']._ems_centre_env())
+        team's task for each call's current step (_ems_sync_step_tasks)."""
         for call in self.sudo().search([('state', '=', 'published'), ('date_close', '<=', self._ems_now())]):
             call.action_close()
             call.chatter(_("Applications closed by EMS at the closing date."))
@@ -1394,7 +1492,7 @@ class EmsErasmusCall(models.Model):
         calls = self.sudo().search(['|', ('phase', '!=', 'finished'),
                                     ('activity_ids.activity_type_id', '=', activity_type.id)])
         calls.invalidate_recordset()
-        calls._ems_sync_step_tasks(activity_type, self._ems_erasmus_team())
+        calls._ems_sync_step_tasks(activity_type)
 
     def _ems_set_state(self, from_state, to_state):
         self._ems_check_manager()
@@ -1498,11 +1596,49 @@ class EmsErasmusCall(models.Model):
         return self.env.ref('ems.group_erasmus').sudo().users.filtered(lambda user: not user.share)
 
 
+class EmsErasmusCallLine(models.AbstractModel):
+    """Issue #1003 - the lines of a call people apply with: fixed once it is published, as the
+    call's own settings (_ems_check_config_open), but the fields in `_ems_config_free`."""
+    _name = 'ems.erasmus.call.line'
+    _description = 'Erasmus+ call settings line'
+    _ems_config_free = frozenset()
+
+    def _ems_config_calls(self):
+        """The calls whose settings these lines are."""
+        return self.call_id
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._ems_config_calls()._ems_check_config_open()
+        return lines
+
+    def write(self, vals):
+        if not set(vals) - self._ems_config_free:
+            return super().write(vals)
+        self._ems_config_calls()._ems_check_config_open()
+        result = super().write(vals)
+        # Neither moved into a published call.
+        self._ems_config_calls()._ems_check_config_open()
+        return result
+
+    def unlink(self):
+        self._ems_config_calls()._ems_check_config_open()
+        return super().unlink()
+
+    def _update_field_translations(self, field_name, translations, digest=None, source_lang=None):
+        self._ems_config_calls()._ems_check_config_open()
+        return super()._update_field_translations(field_name, translations, digest=digest, source_lang=source_lang)
+
+
 class EmsErasmusCallModality(models.Model):
     """A selection list of a call, with its own places (e.g. GM and GS), and the levels whose
     students compete in it."""
     _name = 'ems.erasmus.call.modality'
     _description = 'Erasmus+ call modality'
+    _inherit = ['ems.erasmus.call.line']
+    # How many places there are may still change (a renunciation of a project, a new grant).
+    _ems_config_free = frozenset({'places'})
     _order = 'call_id, sequence, id'
 
     call_id = fields.Many2one(string="Call", comodel_name='ems.erasmus.call', required=True, ondelete='cascade',
@@ -1592,6 +1728,7 @@ class EmsErasmusCallDocument(models.Model):
     """A document the call asks applicants for."""
     _name = 'ems.erasmus.call.document'
     _description = 'Erasmus+ call document'
+    _inherit = ['ems.erasmus.call.line']
     _order = 'call_id, sequence, id'
 
     call_id = fields.Many2one(string="Call", comodel_name='ems.erasmus.call', required=True, ondelete='cascade',
@@ -1665,6 +1802,10 @@ class EmsErasmusCallDocument(models.Model):
     panel_visible = fields.Boolean(string="Shown to the panel",
                                    help="Staff call: the panel members see these files when they rate (the mobility "
                                         "plan), and nothing else of the application.")
+
+    def _ems_config_calls(self):
+        """Only what is asked for with the application: the mobility documents are prepared later."""
+        return self.filtered(lambda document: document.stage == 'application').call_id
 
     @api.depends('sign_participant', 'sign_guardian', 'sign_director', 'sign_coordinator', 'sign_tutor', 'sign_host')
     def _compute_signers(self):

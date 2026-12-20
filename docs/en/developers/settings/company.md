@@ -37,6 +37,7 @@ This doc is primarily a **map**: most of these fields already have their own det
 | Field | Type | Documented in |
 |-------|------|----------------|
 | `strike_escalation_threshold` | `Integer`, default `3` | [ems.strike](../coexistence/strike.md) |
+| `phone_storage_level_ids` | `Many2many(ems.level)`; ESO and CFGM seeded | [ems.student_phone_check](../attendance/student_phone_check.md) |
 | `auto_checkin_mode` | `Selection` (`disabled`/`first`/`start`/`current`), default `disabled` | [ems.attendance_session_header](../attendance/attendance_session.md) (automatic check-in section) |
 | `auto_checkout_mode` | `Selection` (`native`/`ems`), default `native` | Same as above |
 | `auto_checkout_time` | `Float`, default `1.0` | Same as above |

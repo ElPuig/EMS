@@ -16,11 +16,10 @@ Esta guía explica de forma detallada los pasos que deben seguir los alumnos (o 
 4. [Paso 3 — Email de confirmación](#paso-3--email-de-confirmación)
 5. [Paso 4 — Acceso al portal](#paso-4--acceso-al-portal)
 6. [Paso 5 — Responder una autorización](#paso-5--responder-una-autorización)
-7. [Consultar las notas](#consultar-las-notas)
-8. [Reclamar una nota](#reclamar-una-nota)
-9. [Entrar más adelante: correo personal o cuenta del centro](#entrar-más-adelante-correo-personal-o-cuenta-del-centro)
-10. [Alumnos menores de edad](#alumnos-menores-de-edad)
-11. [Cuando el alumno cumple 18 años](#cuando-el-alumno-cumple-18-años)
+7. [Consultar las notas y reclamarlas](#consultar-las-notas-y-reclamarlas)
+8. [Entrar más adelante: correo personal o cuenta del centro](#entrar-más-adelante-correo-personal-o-cuenta-del-centro)
+9. [Alumnos menores de edad](#alumnos-menores-de-edad)
+10. [Cuando el alumno cumple 18 años](#cuando-el-alumno-cumple-18-años)
 
 ---
 
@@ -33,11 +32,9 @@ Actualmente, el portal permite realizar las siguientes gestiones:
 * **Matrícula y autorizaciones:** Gestionar el proceso de matrícula, revisar los pagos o cuotas y responder y firmar las autorizaciones de centro de forma digital — tanto las que llegan con la matrícula como las que el centro envía durante el curso.
 * **Convalidaciones:** Solicitar la convalidación de módulos de formación profesional y seguir su resolución. Véase [Solicitar convalidaciones](manual-convalidacions.md).
 * **Documentación:** Subir, guardar y consultar todos los documentos oficiales solicitados por el centro.
+* **Calificaciones:** Consultar las notas de cada evaluación una vez el centro las publica, descargarlas en un PDF no oficial y reclamar una. Véase [Consultar las notas y reclamarlas](manual-notes.md).
 * **Comunicaciones:** Recibir de forma inmediata los mensajes, circulares y avisos enviados por el equipo directivo, tutores o secretaría.
 * **Perfil:** Mantener actualizados los datos personales, de contacto y de seguridad de la cuenta de acceso.
-
-**Funcionalidades disponibles próximamente.** Estamos trabajando en el desarrollo de nuevos módulos para mejorar la herramienta. Muy pronto se activará el siguiente entorno:
-* **Calificaciones:** Consultar las notas de cada evaluación una vez el centro las publica, y descargarlas en un PDF no oficial.
 
 ---
 
@@ -68,7 +65,6 @@ Dentro de este formulario, debéis completar las siguientes acciones siguiendo l
 
 ![Formulario de configuración de credenciales y establecimiento de contraseña](../../assets/families/manual-portal-alumne-01.png)
 
-
 ---
 
 ## Paso 3 — Email de confirmación
@@ -84,9 +80,19 @@ Este mensaje os confirmará de manera oficial que el proceso de registro se ha c
 Una vez registrados, entraréis directamente en el panel principal o página de inicio (*Dashboard*) del portal del alumno.
 
 La interfaz web está optimizada y diseñada para facilitar una navegación limpia e intuitiva:
-* **Menú superior:** Tenéis un acceso permanente a todas las áreas de gestión del centro.
+* **Menú superior:** están **Inicio**, **Asistencia**, **Calificaciones**, **Comunicaciones**, el desplegable **Trámites** (1), con **Matrícula y autorizaciones**, **Documentación**, **Convalidaciones** y **Certificados**, y **Erasmus+**. Solo aparece lo que os afecta: si de **Trámites** solo os corresponde un apartado, aparece directamente con su nombre. **Asistencia** abre el horario del alumno; cuando también os corresponden las **Inasistencias colectivas**, es un desplegable con **Horario** e **Inasistencias colectivas**.
+* **Vuestro nombre, arriba a la derecha (3):** da acceso al **Perfil** y a **Cerrar sesión**.
 * **Tarjetas centralizadas:** Disponéis de botones visuales para acceder a cada uno de los servicios clave (**Asistencia**, **Calificaciones**, **Matrícula y autorizaciones**, **Convalidaciones**, **Documentación**, **Comunicaciones** y **Perfil**).
 * **Perfil del usuario:** En la parte derecha tendréis siempre visible la información básica del perfil activo del alumno junto con su fotografía identificativa del expediente.
+* **Varios hijos en el centro:** a la derecha de la cabecera aparece el nombre del hijo que estáis consultando (2); haced clic en él para elegir otro. Todas las páginas, y el propio menú, muestran solo la información de ese hijo. Los enlaces de los correos del centro sobre uno de vuestros hijos abren el portal directamente en ese hijo.
+
+![Cabecera del portal con el menú Trámites abierto, el selector de hijo y el nombre del usuario](../../assets/families/manual-portal-alumne-03-menu.png)
+
+En el móvil, el menú se pliega en el botón ☰ de la derecha, con los mismos apartados agrupados. El selector de hijo y vuestro usuario (el icono de persona) siguen a la vista.
+
+![Menú del portal en el móvil, abierto desde el botón ☰](../../assets/families/manual-portal-alumne-04-mobil.png)
+
+![Cabecera del portal con el selector de alumno abierto](../../assets/families/documentacio-01-seleccio-alumne.png)
 
 ![Panel principal y tarjetas de servicios del portal del alumno](../../assets/families/manual-portal-alumne-02.png)
 
@@ -96,7 +102,7 @@ La interfaz web está optimizada y diseñada para facilitar una navegación limp
 
 Durante el curso pueden llegar autorizaciones nuevas: una visita a un museo, una salida acordada en una reunión de tutoría, un formulario publicado por el Departament d'Educació. Recibiréis un correo con la lista y un enlace al portal.
 
-Abrid **Matrícula y autorizaciones** desde el menú superior. Las autorizaciones aparecen en un bloque propio, tanto si la matrícula de ese curso ya está confirmada como si no.
+Abrid **Matrícula y autorizaciones** desde el menú **Trámites**. Las autorizaciones aparecen en un bloque propio, tanto si la matrícula de ese curso ya está confirmada como si no.
 
 ![Bloque de autorizaciones en el portal](../../assets/families/authorizations-portal.png)
 
@@ -109,45 +115,17 @@ Para cada una:
 
 Una vez respondidas, la columna **Documento** contiene un certificado PDF de vuestra respuesta. Podéis hacer clic en cualquier momento para descargarlo o imprimirlo.
 
----
+### La declaración de no traer móvil
 
-## Consultar las notas
+El centro pide a la familia de algunos alumnos que certifique que **el alumno no trae móvil** al centro. Los alumnos que lo traen deben guardarlo en el armario de los móviles al empezar la jornada; si firmáis esta declaración, el alumno no tiene nada que guardar y no se le pide.
 
-La tarjeta **Calificaciones** muestra las notas del alumno una vez el centro **publica** una evaluación; cuando lo hace, podéis recibir un correo que os lo indica, con un botón para ir al portal. Antes no aparece nada: el equipo docente aún las está preparando.
-
-La página tiene dos bloques: **Evaluación actual**, la última publicada, con su tabla y sus reclamaciones; y **Evaluaciones anteriores**, cada una con su tabla y las reclamaciones que se resolvieron en ella. Cada tabla tiene una fila por módulo:
-
-* **Nota:** la nota del módulo, en **verde** si está aprobado y en **rojo** si está suspendido. En **amarillo con un asterisco** (`*`) es una nota **orientativa**: aún quedan resultados de aprendizaje por evaluar y puede cambiar. **Pendiente** significa que aún no tiene nota, y **CV** que el módulo está convalidado.
-* **RA1, RA2…:** la nota de cada **resultado de aprendizaje** (RA) del módulo. Pasando el ratón por encima de una celda se ve su nombre. Un asterisco (`*`) marca una nota orientativa, **Pendiente** un RA todavía sin nota, **PDAC** un RA con pérdida del derecho a evaluación continua (cuenta como un 1 y se explica en los comentarios), **No presentado** un RA de la segunda convocatoria al que no se ha presentado (si no se ha presentado a ninguno, también lo dice la nota del módulo), un ✓ un RA ya superado en una evaluación anterior y un ↺ una nota de una evaluación anterior que no se ha vuelto a evaluar. Las celdas en **gris** son RA que el módulo no tiene. Cuando la evaluación está **finalizada**, un **candado** junto a una nota (de un RA o del módulo) significa que está aprobada definitivamente y ya no cambiará; las notas sin candado todavía se pueden recuperar.
-* **Comentarios:** el comentario del profesor sobre el módulo, si lo hay.
-
-Bajo la tabla, el **Comentario del tutor** es el comentario general del tutor para esa evaluación, cuando lo hay.
-
-![La página Calificaciones del portal](../../assets/families/qualificacions-portal.png)
-
-Encima de cada tabla está el **plazo de reclamaciones** de esa evaluación, con la fecha y la hora en que se cierra.
-
-El botón **Descargar PDF (no oficial)** os da todas las evaluaciones en un PDF, cada una en una página con sus reclamaciones. No es un documento oficial.
-
-Las familias ven las notas del alumno que tienen seleccionado, también cuando solo las pueden consultar (véase [Cuando el alumno cumple 18 años](#cuando-el-alumno-cumple-18-años)).
+Firmarla no permite al alumno usar un móvil: si es sorprendido usando uno en clase, recibe igualmente un strike y os avisamos enseguida. Si un alumno sin la declaración no guarda ningún móvil, el tutor y la familia reciben un correo que lo explica.
 
 ---
 
-## Reclamar una nota
+## Consultar las notas y reclamarlas
 
-Durante el **plazo de reclamaciones** de la evaluación actual, su bloque permite reclamar una nota. Las evaluaciones anteriores ya no se pueden reclamar. Reclamar no es pedir más nota: reclamad una nota cuando **no cuadra con el cálculo que ha compartido el profesor** (una nota que no se ha tenido en cuenta, algo que se ha olvidado, un error al sumar).
-
-Podéis reclamar cada resultado de aprendizaje evaluado en esa evaluación y, cuando todos los RA están evaluados, la nota final del módulo, una vez cada uno. Una nota que viene igual de una evaluación anterior (marcada con ✓ o ↺ en la tabla) se reclama en esa evaluación y no se puede volver a reclamar; si el profesor vuelve a evaluar el RA y le pone otra nota, es una nota nueva y sí se puede reclamar.
-
-1. En **Reclamaciones de notas**, dentro del bloque **Evaluación actual**, elegid la **Nota**.
-2. Explicad **qué no cuadra con el cálculo compartido**.
-3. Pulsad **Enviar la reclamación**.
-
-![El bloque de reclamaciones de la evaluación actual en el portal](../../assets/families/reclamacions-portal.png)
-
-El profesor la responde y recibís un correo con la respuesta. La fila de la reclamación muestra cada respuesta con quién la ha dado. Si la deniega y la nota sigue sin cuadrar, la fila de la reclamación muestra un cuadro para **llevarla al tutor**, hasta la fecha que indica: explicad por qué y pulsad **Llevarla al tutor**. La respuesta del tutor cierra la reclamación. Cuando se publica una nueva evaluación, las reclamaciones quedan bajo su evaluación, en **Evaluaciones anteriores**.
-
-Las reclamaciones de un alumno menor de edad las presenta la familia; un alumno mayor de edad las presenta él mismo, y también su familia si ha autorizado compartir con ella la información.
+Las notas y las reclamaciones tienen su propio manual: [Consultar las notas y reclamarlas](manual-notes.md).
 
 ---
 

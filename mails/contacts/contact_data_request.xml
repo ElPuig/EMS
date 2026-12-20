@@ -40,7 +40,7 @@
                         </t>
                         <p>
                             You can do it from the school portal:
-                            <a t-attf-href="{{ object.get_base_url() }}/my/dades-contacte">Contact details</a>.
+                            <a t-attf-href="{{ object._ems_portal_url('/my/dades-contacte') }}">Contact details</a>.
                         </p>
                         <p>
                             Kind regards,<br/>
@@ -76,7 +76,7 @@
                         </t>
                         <p>
                             Ho podeu fer des del portal del centre:
-                            <a t-attf-href="{{ object.get_base_url() }}/ca/my/dades-contacte">Dades de contacte</a>.
+                            <a t-attf-href="{{ object._ems_portal_url('/ca/my/dades-contacte') }}">Dades de contacte</a>.
                         </p>
                         <p>
                             Ben cordialment,<br/>
@@ -112,7 +112,7 @@
                         </t>
                         <p>
                             Podéis hacerlo desde el portal del centro:
-                            <a t-attf-href="{{ object.get_base_url() }}/es/my/dades-contacte">Datos de contacto</a>.
+                            <a t-attf-href="{{ object._ems_portal_url('/es/my/dades-contacte') }}">Datos de contacto</a>.
                         </p>
                         <p>
                             Un cordial saludo,<br/>

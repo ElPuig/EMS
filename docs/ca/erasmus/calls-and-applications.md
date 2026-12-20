@@ -23,7 +23,7 @@ Ves a **Erasmus+ > Convocatòries > Convocatòries** i fes clic a **Nou**:
 | Convocatòria publicada | El PDF de la convocatòria, que l'alumnat obre al portal (en una pestanya nova, sense descarregar-lo); a la convocatòria, **Veure les bases de la convocatòria** l'obre igual |
 | Obertura / Tancament de sol·licituds | Quan pot sol·licitar l'alumnat. Després de la data de tancament ningú no pot modificar la seva sol·licitud |
 
-La part de dalt de la convocatòria té dos blocs: **Ajustos** (per a qui és, el curs, la puntuació mínima i el PDF de la convocatòria) i **Calendari** (les dates, en l'ordre del procés). L'EMS omple tres terminis posteriors al tancament a partir de la data de tancament, a les 14:00, i els mostra plegats a **Terminis després del tancament**: fes-hi clic per veure'ls o canviar-los. El **Termini d'esmena** queda buit fins que demanes l'esmena (vegeu l'[apartat 4](#4-demanar-esmenes)); **Dies per esmenar** (3 dies lectius per defecte) diu quant durarà.
+La part de dalt de la convocatòria té dos blocs: **Ajustos** (per a qui és, el curs, la puntuació mínima i el PDF de la convocatòria) i **Calendari** (les dates, en l'ordre del procés). L'EMS omple tres terminis posteriors al tancament a partir de la data de tancament, a les 14:00, i els mostra plegats a **Terminis després del tancament**: fes-hi clic per veure'ls o canviar-los. Un cop publicada la convocatòria, **Ajustos** queda plegat i només de lectura, amb el resum de per a qui és i el curs: és el que ha llegit qui es presenta (vegeu l'[apartat 2](#2-publicar-la)). El **Termini d'esmena** queda buit fins que demanes l'esmena (vegeu l'[apartat 4](#4-demanar-esmenes)); **Dies per esmenar** (3 dies lectius per defecte) diu quant durarà.
 
 | Termini | Quan el posa l'EMS | Convocatòria 2026-27 (tanca el divendres 20/11) |
 |---|---|---|
@@ -32,13 +32,20 @@ La part de dalt de la convocatòria té dos blocs: **Ajustos** (per a qui és, e
 | Termini de reclamacions | 19 dies després del tancament | Dimecres 09/12, 14:00 |
 | Termini d'acceptació | 25 dies després del tancament | Dimarts 15/12, 14:00 |
 
-Un termini que cau en cap de setmana, festiu o vacances escolars passa al següent dia lectiu. Si canvies la data de tancament, els terminis la segueixen, tret dels que hagis canviat a mà. Si les dates no segueixen l'ordre del procés (per exemple, un termini de reclamacions anterior al tancament de sol·licituds), la convocatòria t'avisa a dalt; et deixa desar-la igualment.
+Un termini que cau en cap de setmana, festiu o vacances escolars passa al següent dia lectiu. **En moure una data es mouen les posteriors els mateixos dies:** si passes el tancament una setmana endavant, tots els terminis avancen una setmana; si allargues el termini d'entrevistes 5 dies, el de reclamacions i el d'acceptació també. Ho veus al moment, i pots retocar qualsevol data abans de desar. Les dates anteriors no es mouen. Una data sense hora queda a les 14:00, també la del tancament. Si les dates no segueixen l'ordre del procés (per exemple, un termini de reclamacions anterior al tancament de sol·licituds), la convocatòria t'avisa a dalt; et deixa desar-la igualment.
 
 ![Els blocs Ajustos i Calendari de la convocatòria, amb els terminis desplegats](../../assets/erasmus/convocatoria-calendari.png)
 
 > Les respostes als correus que l'EMS envia sense que ningú de l'equip els enviï (acusaments de recepció i recordatoris) arriben a la bústia d'Erasmus+ que hi ha a **Configuració > Gestió de l'EMS > Dades del centre > Erasmus+** (erasmus@elpuig.xeill.net), la mateixa per a totes les convocatòries. L'EMS escriu a l'alumnat a la seva adreça del centre (la del Puig), no a la personal (només hi va la petició de signatura electrònica, vegeu [Preparar les mobilitats](mobility-preparation.md)): qui no en té no rep cap correu d'Erasmus+, i la sol·licitud ho indica al seu historial. La família rep les seves còpies a la seva adreça.
 
-Les pestanyes de la convocatòria estan en dos blocs: **Selecció** (modalitats, documents, informació per a les persones sol·licitants, comissió i resolucions) i **Mobilitat** (destinacions, documents de la mobilitat, carta de compromís, llista de passos i autoavaluació setmanal). El bloc **Mobilitat** només apareix un cop publicada la resolució definitiva: és per a les persones seleccionades, i una convocatòria nova ja porta el que cal, de manera que per obrir una convocatòria només veus **Selecció**. Els botons de dalt segueixen la fase de la convocatòria, la més recent primer: abans de la resolució definitiva, la classificació i les entrevistes (o les valoracions dels plans); després, les mobilitats i les ofertes de plaça; les reclamacions, a partir de la resolució provisional. Un empat per sortejar s'avisa a dalt de tot de la convocatòria.
+Les pestanyes de la convocatòria són només les de la fase en què és:
+
+| Fase | Pestanyes |
+|---|---|
+| Fins a la resolució definitiva | Modalitats, Documents i Informació per als sol·licitants (al personal, Places per projecte i Informació); un cop tancada, també Resolucions (i Comissió, al personal) |
+| Després de la resolució definitiva | Resolucions (amb les places, que encara es poden canviar) i les de la mobilitat: Destinacions, Documents de la mobilitat, Carta de compromís, Llista de passos i Autoavaluació setmanal |
+
+Una convocatòria nova ja porta el que cal a les pestanyes de la mobilitat. Els botons de dalt segueixen la fase de la convocatòria, la més recent primer: abans de la resolució definitiva, la classificació i les entrevistes (o les valoracions dels plans); després, les mobilitats i les ofertes de plaça; les reclamacions, a partir de la resolució provisional. Un empat per sortejar s'avisa a dalt de tot de la convocatòria.
 
 Pestanya **Modalitats**: una línia per a cada llista de selecció amb places pròpies, per exemple *GM* i *GS*. A **Nivells** tria els nivells de l'alumnat que sol·licita en aquesta modalitat (per exemple *CFGM* per a GM, i *CFGS* i els cursos d'especialització per a GS, perquè aquest alumnat va al projecte d'educació superior). Qualsevol alumne el grup principal del qual sigui d'un d'aquests nivells pot sol·licitar, sigui del curs que sigui. Omple també les places. L'EMS posa el projecte a partir dels nivells (CFGM al KA121-VET; CFGS i els cursos d'especialització al KA131-HED); el projecte concret de cada persona es tria a la seva mobilitat. Les destinacions reals, amb les dates i les places, van a la pestanya **Destinacions** del bloc **Mobilitat**, abans d'obrir l'elecció de destinació.
 
@@ -56,7 +63,7 @@ Marca **Confidencial** per als documents que només pot veure l'equip Erasmus, c
 
 Qualsevol altre fitxer d'una sol·licitud, mobilitat o projecte també s'obre en pantalla amb l'ull, i es descarrega o s'elimina des de la seva targeta. Un document lliurat com a enllaç (per exemple, el vídeo de presentació) s'obre en una pestanya nova amb la icona d'enllaç.
 
-**Un sol fitxer** (marcat per defecte): només compta el fitxer més recent que puja l'alumne; els anteriors es conserven i es mostren com a *Versió anterior*, i el justificant només mostra el més recent. Desmarca-ho per a un document amb diversos fitxers, com els certificats de llengües (un per idioma). **Model per descarregar**: un fitxer que l'alumne (i la família d'un menor) descarrega des del portal, emplena i lliura, per exemple l'autorització familiar.
+**Un sol fitxer** (marcat per defecte): només compta el fitxer més recent que puja l'alumne; els anteriors es conserven i es mostren com a *Versió anterior*, i el justificant només mostra el més recent. El justificant no diu mai el nom d'un document confidencial: només quants n'han arribat (*1 document confidencial*), perquè la família en pot rebre una còpia. Desmarca-ho per a un document amb diversos fitxers, com els certificats de llengües (un per idioma). **Model per descarregar**: un fitxer que l'alumne (i la família d'un menor) descarrega des del portal, emplena i lliura, per exemple l'autorització familiar.
 
 Els documents per defecte, la llista de comprovació i les preguntes ja surten en una convocatòria nova abans de desar-la; si canvies **Sol·licitants**, canvien pels de la convocatòria de personal (o d'alumnat). Aquests textos per defecte (documents, passos, preguntes, carta de compromís) es desen en català, castellà i anglès, sigui qui sigui qui crea la convocatòria: cada alumne, família o docent els llegeix en la seva llengua. Les convocatòries creades abans mantenen els textos com eren.
 
@@ -67,11 +74,15 @@ Pestanya **Informació per als sol·licitants**: el text que es mostra al portal
 ![El botó de vista de codi a l'editor](../../assets/erasmus/convocatoria-informacio-codi.png)
 
 
-> **Consell:** l'any vinent, obre aquesta convocatòria i fes servir **Duplica**: es copien les modalitats i els documents.
+> **Consell:** l'any vinent, obre aquesta convocatòria i fes servir **Duplica**: es copien els ajustos, el PDF de la convocatòria, les modalitats, els documents i la resta de llistes, i totes les dates es mouen 52 setmanes, de manera que cada una cau el mateix dia de la setmana. No es copien ni les sol·licituds, ni les entrevistes, ni les resolucions. Revisa les dates i canvia el PDF per les bases noves abans de publicar.
 
 ## 2. Publicar-la
 
 A **Accions**, fes clic a **Publica**. La convocatòria apareix al portal de tot l'alumnat que pot sol·licitar-la. Mentre no s'hagi enviat cap sol·licitud, encara pots fer **Torna a esborrany**.
+
+Un cop publicada, ja no canvien per a qui és, el curs, qui pot sol·licitar, la puntuació mínima, el PDF, la informació per als sol·licitants, les modalitats ni els documents que es demanen. Sí que pots canviar les places, el calendari, qui valida les activitats (personal) i tot el que és de la mobilitat. Si hi ha un error i encara no s'ha presentat ningú, fes **Torna a esborrany**, corregeix-lo i torna a publicar.
+
+![Una convocatòria publicada: els ajustos en una línia plegada i només les pestanyes de la fase](../../assets/erasmus/convocatoria-publicada.png)
 
 ## Avisar qui s'hi pot presentar
 
@@ -90,11 +101,14 @@ Ves a **Erasmus+ > Convocatòries > Sol·licituds**, agrupades per convocatòria
 
 Obre una sol·licitud. A dalt hi ha el que la decideix: la **Puntuació total** i la **Posició** (quan ja n'hi ha); el botó **Fitxa de personal** obre la fitxa del docent en una sol·licitud de personal.
 
-![Una sol·licitud: la puntuació a dalt, i la pestanya Sol·licitud](../../assets/erasmus/sollicitud-capcalera.png)
+![Una sol·licitud: la puntuació a dalt, i les seves pestanyes](../../assets/erasmus/sollicitud-capcalera.png)
 
-- Pestanya **Sol·licitud**: el que ha enviat l'alumne, primer les respostes del formulari i a sota els documents, cada document amb el seu **Estat** (*Per lliurar*, *Pendent de revisió*, *Cal corregir*, *Completa*; en gris, els opcionals i els que no s'apliquen, com l'autorització familiar d'un adult), els seus **Fitxers** (els que compten) i, si és un enllaç, l'**Enllaç** mateix. Es conserven tots els fitxers que ha pujat l'alumne: la columna opcional **Totes les versions** mostra també els anteriors. Marca'ls com a **Vàlid** (✓) o **Cal corregir** (✗), i escriu un **Comentari per al sol·licitant** quan calgui corregir-lo. Un cop marcat amb ✗, el comentari es desa sol en desar la sol·licitud (o en sortir-ne), no cal fer clic a res més. Quan l'alumne puja el fitxer corregit, el document torna a *Pendent de revisió*. Un document marcat amb ✗ per error pot tornar a ser *Vàlid*: el ✓ hi continua, però abans et demana que ho confirmis, perquè és al costat del comentari. Un document sense cap fitxer no es pot marcar com a vàlid.
+![La pestanya Documents i admissió: els documents, la conducta i el motiu d'exclusió](../../assets/erasmus/sollicitud-documents-admissio.png)
+
+- Pestanya **Sol·licitud**: el que ha declarat l'alumne al formulari.
+- Pestanya **Documents i admissió**: cada document amb el seu **Estat** (*Per lliurar*, *Pendent de revisió*, *Cal corregir*, *Completa*; en gris, els opcionals i els que no s'apliquen, com l'autorització familiar d'un adult), els seus **Fitxers** (els que compten) i, si és un enllaç, l'**Enllaç** mateix. Es conserven tots els fitxers que ha pujat l'alumne: la columna opcional **Totes les versions** mostra també els anteriors. Marca'ls com a **Vàlid** (✓) o **Cal corregir** (✗), i escriu un **Comentari per al sol·licitant** quan calgui corregir-lo. Un cop marcat amb ✗, el comentari es desa sol en desar la sol·licitud (o en sortir-ne), no cal fer clic a res més. Quan l'alumne puja el fitxer corregit, el document torna a *Pendent de revisió*. Un document marcat amb ✗ per error pot tornar a ser *Vàlid*: el ✓ hi continua, però abans et demana que ho confirmis, perquè és al costat del comentari. Un document sense cap fitxer no es pot marcar com a vàlid.
 - Mentre la sol·licitud és un esborrany, l'alumne pot treure des del portal un fitxer pujat per error. Un cop enviada, només el treus tu, amb **Treure un fitxer** i el motiu.
-- Pestanya **Admissió**:
+- A sota dels documents, a la mateixa pestanya:
     - **Conducta aquest curs**: les **amonestacions** que l'alumne té a l'EMS durant el curs de la convocatòria. Si en té tantes com les que fan saltar l'avís a convivència (3, l'ajust de l'EMS) o més, es marca **Conducta per revisar** i la fitxa ho avisa a dalt. No l'exclou: escoltats l'equip docent i l'equip de convivència, pots **excloure** la sol·licitud indicant-ne el motiu (article 6 de la convocatòria). Si continua, cada amonestació resta punts (criteri F).
     - **Motiu d'exclusió**, si la sol·licitud queda exclosa. També surt a dalt de la fitxa (*Exclosa: …*) i en una columna de la llista de sol·licituds.
 

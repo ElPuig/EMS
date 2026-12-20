@@ -22,8 +22,9 @@ class TestErasmusGrantNames(ErasmusMobilityCase):
     def test_grant_then_payments_to_the_person(self):
         arch = form_arch(self.env, 'ems.erasmus.mobility', 'ems.view_erasmus_mobility_form')
         self.assertEqual(block(arch, "//group[@name='grant_block']"), ['grant_amount', 'provision_amount', 'grant_net'])
-        self.assertEqual(block(arch, "//group[@name='payments_block']")[:3],
-                         ['grant_paid', 'grant_to_receive', 'prefinancing_percent'])
+        self.assertEqual(block(arch, "//group[@name='payments_block']"),
+                         ['grant_paid', 'recovered_amount', 'refund_pending', 'grant_to_receive',
+                          'prefinancing_percent'])
         self.assertTrue(arch.xpath("//div[@name='econ_state_tag']/field[@name='econ_state']"))
         for name in ('econ_forecast', 'econ_committed', 'econ_paid', 'econ_pending'):
             self.assertFalse(arch.xpath(f"//field[@name='{name}']"), f"{name} is the project's figure.")

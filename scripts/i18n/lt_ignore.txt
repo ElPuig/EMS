@@ -128,6 +128,8 @@ SMX2A
 SMX1C
 DAW2A
 PAS
+strike
+Strikes
 strikes
 Secretariat
 WC

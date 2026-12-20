@@ -14,23 +14,59 @@ Para cada proyecto Erasmus+, EMS muestra qué subvención tiene, cuánto se ha r
 
 **Erasmus+ > Proyectos**, una entrada propia en la barra entre Movilidades y Gestión económica, muestra una fila por proyecto: *Concedido*, *Comprometido*, *Pagado*, *Disponible*, *Apoyo generado* y cuántos avisos tiene. Puedes filtrar por tipo (KA121-VET, KA131-HED), según si se ha recibido el pago final, o los proyectos *Por encima de la subvención*, y agruparlos por año de convocatoria. La vista **tabla dinámica** compara convocatorias y tipos de proyecto: se abre con la subvención, lo comprometido y lo disponible (las demás cifras, en **Medidas**). Para ver proyectos antiguos archivados, usa el filtro **También los archivados**.
 
-Haz clic en un proyecto para abrir su pestaña **Economía**.
+Haz clic en un proyecto para abrirlo por su camino.
+
+## El camino de un proyecto
+
+La ficha de un proyecto tiene la misma forma que la de una movilidad: arriba, los seis bloques del camino (Subvención, Pagos, Mejora, Saldo, Informes y Cierre); debajo, **Ahora toca**, con el paso actual, quién lo tiene y un solo botón; después, las cifras del presupuesto, y, plegado, el **Expediente**, con todas las pestañas. Las demás acciones están en **Acciones**.
+
+![El camino de un proyecto](../../assets/erasmus/projecte-cami.png)
+
+*La captura está en catalán, el idioma de trabajo del centro.*
+
+| Paso | Quién | Qué se hace |
+|---|---|---|
+| <a id="step-grant"></a>**Escribir la subvención concedida** | El equipo | Copia el importe del convenio en el mismo paso y haz clic en **Guardar la subvención**. Sin ese importe, ninguna cifra del proyecto sirve. |
+| <a id="step-agreement"></a>**Añadir el convenio de subvención** | El equipo | Adjunta el convenio firmado con el SEPIE. Queda en **Documentación**, en la categoría *03 Economía*. |
+| <a id="step-invoices"></a>**Revisar las facturas** | El equipo | Solo si hay alguna por revisar: comprueba el importe y para quién es, y solicita su pago (consulta *Servicios pagados por el centro*). |
+| <a id="step-refunds"></a>**Regularizar lo que se tiene que devolver** | El equipo | Solo si alguien tiene que devolver dinero: un participante que ha cobrado más que su beca, o un gasto pagado por encima de su importe corregido. El paso dice quién y cuánto, y no se cierra hasta que lo pendiente es 0. Las devoluciones pueden llegar en partes. |
+| <a id="step-transfers"></a>**La secretaría paga** | La Secretaría | El paso lista lo que se ha solicitado y aún no se ha transferido. |
+| <a id="step-mobilities"></a>**Cerrar las movilidades** | Cada movilidad | Se hace desde el camino de cada movilidad. El paso dice cuántas hay cerradas. |
+| <a id="step-improvement"></a>**Actuar sobre las puntuaciones bajas** | El equipo | Solo si una encuesta de satisfacción tiene un 6 o menos: **Ver las encuestas** abre las que aún no tienen acción de mejora. |
+| <a id="step-balance"></a>**Registrar el saldo** | El SEPIE, después el equipo | Cuando el SEPIE responde al informe final, **Registrar el saldo**: escribe la subvención definitiva y EMS calcula el saldo. Si es negativo, el centro tiene que devolver la diferencia. |
+| <a id="step-interim_report"></a>**Informe intermedio** | El equipo | Opcional: solo si el SEPIE lo pide. Está en **Acciones > Añadir un informe intermedio**. |
+| <a id="step-final_report"></a>**Añadir el informe final** | El equipo | Sale cuando todas las movilidades están cerradas, mientras se espera el saldo. |
+| <a id="step-close"></a>**Cerrar el proyecto** | El equipo | Cuando todo lo demás está hecho (consulta *Un proyecto cerrado*). |
+
+Los pasos del equipo salen en **Pendiente** como cualquier otra tarea, y los que esperan a otra persona, en **En espera**.
+
+## Las seis cifras del presupuesto
+
+La ficha muestra siempre seis cifras, que cuadran:
+
+- **Concedido** = comprometido + disponible.
+- **Comprometido** = pagado + pendiente.
+- **Previsto** va aparte: son las becas de las movilidades aún no confirmadas, que no comprometen nada.
+
+Por ejemplo, con 42.000 € concedidos y 30.860 € comprometidos quedan 11.140 € disponibles; si se han pagado 16.120 €, quedan 14.740 € pendientes.
+
+**¿Cómo se calcula?**, plegado debajo, explica cada cifra y separa lo pendiente en lo que ya se ha **solicitado** a Secretaría y lo que **aún no se ha solicitado**. El dinero pasa siempre por los mismos estados: previsto, comprometido, solicitado y transferido, este último con la referencia del banco.
 
 ## La pestaña Economía de un proyecto
 
-La pestaña se lee de arriba abajo en el orden en que circula el dinero. El bloque **Subvención** tiene la subvención del centro (no la beca de un participante): concedida, vigente, recibida y por recibir, y la subvención definitiva y la fecha del pago final cuando llega ese pago. El bloque **Presupuesto** tiene lo previsto, lo comprometido con los otros gastos del proyecto justo debajo, lo pagado, lo comprometido pendiente de pagar y, lo último y en negrita, lo disponible.
+Está en el **Expediente** del proyecto. Se lee de arriba abajo en el orden en que circula el dinero. El bloque **Subvención** tiene la subvención del centro (no la beca de un participante): concedida, vigente, recibida y por recibir, y la subvención definitiva cuando llega el pago final. El presupuesto está en las seis cifras de arriba.
 
-1. **Subvención concedida** es el importe del convenio. Añade cada **modificación de la subvención** (fecha, descripción, importe; negativo si la reduce): la *subvención vigente* es la inicial más las modificaciones.
+1. **Subvención concedida** es el importe del convenio. Añade cada **modificación de la subvención** (fecha, descripción, importe; negativo si la reduce): la *subvención vigente* es la inicial más las modificaciones. Cuando se registra el saldo, la subvención vigente pasa a ser la definitiva.
 2. Añade cada **transferencia del SEPIE** (fecha, tipo, importe). Te dicen qué se ha *recibido* y qué queda *por recibir*. La transferencia de *Saldo* también rellena *Pago final recibido el*, que marca cuánto tiempo se conservan los documentos.
-3. Adjunta el **convenio de subvención y sus anexos** en la pestaña **Documentación** del proyecto, con la categoría *03 Economía*. Forman parte de los documentos del proyecto y van en la exportación del proyecto.
+3. Adjunta el **convenio de subvención y sus anexos** desde el paso del camino o en la pestaña **Documentación** del proyecto, con la categoría *03 Economía*. Forman parte de los documentos del proyecto y van en la exportación del proyecto.
 4. El **año de la convocatoria** sale del número de convenio (p. ej. 2025-1-ES01-...). Corrígelo si hace falta: decide qué tarifas de apoyo organizativo se aplican.
 
 **Qué significa cada cifra:**
 
 - **Previsto:** las becas de las movilidades que aún definen su destino, y de las movilidades de grupo antes de aprobar la selección. Aún no consumen presupuesto.
 - **Comprometido:** las becas de las movilidades confirmadas (de *Preparación* a *Cerrada*) más los otros gastos del proyecto.
-- **Pagado:** lo transferido a los participantes, más las facturas y los gastos pagados.
-- **Comprometido pendiente de pagar:** todo lo comprometido que todavía no se ha pagado, se haya solicitado su pago o no.
+- **Pagado:** lo transferido a los participantes, más las facturas y los gastos pagados, menos lo que ha vuelto.
+- **Pendiente:** todo lo comprometido que todavía no se ha pagado. Es la suma de lo **Solicitado** (Secretaría ya tiene la tarea de transferirlo) y lo **Aún no solicitado**.
 - **Disponible:** subvención vigente menos comprometido. **No** es el dinero del banco: un proyecto puede tener subvención concedida que el SEPIE aún no ha transferido.
 
 **Pagar no cuenta dos veces.** Una beca de 1.500 € cuenta como 1.500 € comprometidos desde que se confirma la movilidad. Cuando Secretaría paga el anticipo y luego el resto, los 1.500 € solo pasan de *pendiente* a *pagado*. Lo mismo ocurre con una factura pagada a cargo de la beca de un participante (vuelos, alojamiento): forma parte de su beca, no es un gasto más.
@@ -39,7 +75,7 @@ La pestaña se lee de arriba abajo en el orden en que circula el dinero. El bloq
 
 En la pestaña **Beca** de una movilidad, el *estado económico* (previsto, comprometido, parcialmente pagado, pagado, cancelado) sale como una etiqueta arriba, y dos bloques se leen de izquierda a derecha con los mismos nombres que el portal del participante: **Beca** (la beca, lo **Pagado directamente por el centro**, como los vuelos o el alojamiento, y lo que queda **A transferir**) y **Pagos a la persona** (lo **Transferido**, lo **Pendiente de transferir** y el porcentaje que se paga **Antes de salir**). Debajo, los servicios que el centro ha pagado para la persona y los pagos. Lo que la movilidad compromete del presupuesto se cuenta en el proyecto. *Apoyo organizativo como* (dinero para el centro, no para la persona) queda plegado al final: ábrelo solo para corregir a mano el tipo de movilidad. Si cambias la beca, el compromiso cambia en la diferencia. Si pasas la movilidad a otro proyecto, sus cifras van con ella.
 
-**Una movilidad cancelada** solo mantiene comprometido lo que ya se ha pagado. Si el participante devuelve dinero, escríbelo en **Devuelto por el participante**. Mientras tanto, el proyecto muestra un aviso.
+**Una movilidad cancelada** solo mantiene comprometido lo que ya se ha pagado. Lo que el participante tiene que devolver aparece en el paso **Devolución** de la movilidad: cuando llegue el dinero, haz clic en **Registra una devolución**. Mientras tanto, el proyecto muestra un aviso.
 
 **Movilidades de grupo:** cada participante, alumno o docente acompañante, tiene su propia beca, tal como la calcula el Beneficiary Module. Introdúcelas en la pestaña **Beca y gastos**, en *Becas de los participantes* (una vez aprobada la selección). Las cifras del grupo las suman, cada una solo una vez: la beca del grupo que hay encima de la lista es el total (un participante que se ha dado de baja no cuenta nunca). Lo gastado de ellas son las facturas colectivas del grupo más el dinero de bolsillo de cada participante (su beca menos la parte que le toca de las facturas), que se solicita al grupo y paga la Secretaría: nada se cuenta dos veces. Consulta *Becas y dinero de bolsillo* en [Movilidades de grupo](group-mobilities.md).
 
@@ -49,9 +85,10 @@ En la pestaña **Beca** de una movilidad, el *estado económico* (previsto, comp
 
 1. Haz clic en **Nuevo** y rellena el número de factura, el proveedor, el concepto, el importe y el proyecto.
 2. Responde **Para quién es**: *Participantes* (elígelos: el importe se reparte a partes iguales entre ellos y sale en su *Pagado directamente por el centro*) o *Una movilidad de grupo* (elígela: el importe se reparte entre sus participantes a través del dinero de bolsillo). Solo sale el campo de la respuesta. Mientras no hay nadie elegido, un aviso sugiere registrarla como gasto del proyecto.
-3. La Secretaría la paga como un pago de beca. Su historial, en la parte de abajo de la ficha, guarda cada cambio, por ejemplo una transferencia deshecha con el motivo; los pagos de becas también muestran el suyo.
+3. **Revísala.** Una factura nueva queda *Por revisar* y el equipo Erasmus recibe una tarea, la haya introducido quien la haya introducido. Comprueba el importe y para quién es, y haz clic en **Acciones > Revisar y solicitar el pago**: pasa a *Pago solicitado*. Revisarla **no la paga**. Si después cambian el importe, el proveedor, el proyecto o para quién es, vuelve a *Por revisar*.
+4. La Secretaría la paga como un pago de beca, con la referencia de la transferencia. Su historial, en la parte de abajo de la ficha, guarda cada cambio, por ejemplo una transferencia deshecha con el motivo; los pagos de becas también muestran el suyo.
 
-La pestaña **Servicios pagados por el centro** del proyecto lista todas las facturas que tocan el proyecto: las suyas, las de sus participantes y las de sus movilidades de grupo, las mismas que cuentan sus cifras. Una factura para participantes de dos proyectos sale en los dos, con *Varios* en la columna *Proyecto* (en el selector de columnas); deja vacío su proyecto.
+La pestaña **Servicios pagados por el centro** del proyecto lista todas las facturas que tocan el proyecto: las suyas, las de sus participantes y las de sus movilidades de grupo, las mismas que cuentan sus cifras. **Los céntimos.** Cuando el importe no se puede repartir exactamente, el céntimo que sobra va siempre a la movilidad que se creó primero: 100,01 € entre dos personas son 50,01 € y 50,00 €, cada parte en el proyecto de cada una. Una factura para participantes de dos proyectos sale en los dos, con *Varios* en la columna *Proyecto* (en el selector de columnas); deja vacío su proyecto.
 
 En la lista, la columna **Proyecto** muestra el proyecto de la factura o, si es de los participantes, el de sus movilidades; si son de proyectos distintos, dice *Varios*.
 
@@ -63,9 +100,10 @@ En la lista, la columna **Proyecto** muestra el proyecto de la factura o, si es 
 2. El gasto cuenta como comprometido desde que se guarda, y Secretaría recibe una tarea para pagarlo. Pagarlo no lo vuelve a descontar.
 3. Mientras no está pagado, puedes cambiarlo. Una vez pagado, sus cifras solo cambian con **Acciones > Corregir**: escribe las cifras nuevas y el motivo. El motivo queda en su historial y el proyecto avisa de que se cambió después del pago.
    - **Si el importe nuevo es superior al que se transfirió**, el gasto conserva el importe ya pagado y EMS crea un gasto nuevo por la diferencia, *por pagar*, con una tarea para la Secretaría. Ejemplo: se pagó una comida de trabajo de 75 €, pero el ticket real era de 80 €. La corriges a 80 €: el original queda en 75 € (pagado) y hay un gasto nuevo de 5 € por pagar. El historial del original lo dice.
-   - **Si el importe nuevo es inferior al que se transfirió**, el gasto pasa al importe nuevo, pero el proyecto sigue contando lo que se transfirió de verdad y avisa: «<referencia> se pagó X por encima de su importe corregido: pide que se devuelva y, después, deshaz la transferencia y registra la correcta.»
+   - **Si el importe nuevo es inferior al que se transfirió**, el gasto pasa al importe nuevo, pero el proyecto sigue contando lo que se transfirió de verdad y avisa de que hay que regularizar la diferencia. El pago no se toca: con **Acciones > Regularizar la diferencia** dices si el dinero vuelve (**Devolución**) o si se acepta como coste (**Ajuste**), con el importe, la fecha y una referencia o explicación. Ejemplo: se habían pagado 220 € y la factura corregida es de 180 €. Si el proveedor devuelve los 40 €, el proyecto pasa a contar 180; si se aceptan como ajuste, sigue contando 220. Se puede hacer en partes, y la diferencia sale en el camino del proyecto hasta que es 0.
    Las listas de gastos muestran un solo importe por fila, **Importe**: el que cuenta (un gasto anulado cuenta 0; uno corregido, lo que se transfirió de verdad). El importe introducido está en el gasto, o en la columna *Importe introducido* del selector de columnas.
-4. Un gasto que no se pagará: **Acciones > Anular el gasto** (deja de contar). **Restaurar** lo vuelve a activar.
+4. **Un importe desproporcionado.** Si un gasto es mayor que lo que queda disponible en el proyecto (por ejemplo, 99.999 €), EMS avisa mientras lo escribes y en el proyecto, pero no lo bloquea.
+5. Un gasto que no se pagará: **Acciones > Anular el gasto** y escribe el motivo, que queda en el gasto y en su historial (deja de contar). **Restaurar** lo vuelve a activar.
 
 ## Apoyo organizativo
 
@@ -88,13 +126,21 @@ En la pestaña Economía ves:
 La diferencia es un indicador interno, no una certificación del SEPIE. El apoyo forma parte de la subvención concedida: nunca se le suma. Para una particularidad del convenio, introduce una **Corrección** con su motivo. Para un proyecto gestionado antes de EMS, puedes rellenar las **Cifras anteriores a EMS** agregadas (solo aparecen en los proyectos de convocatorias anteriores a 2026 o si ya tienen alguna cifra).
 
 
+## Un proyecto cerrado
+
+**Cerrar el proyecto** es el último paso del camino. Un proyecto cerrado queda archivado y solo de lectura, listo para una auditoría: ni el proyecto, ni los gastos, ni las facturas, ni los pagos, ni las becas, ni los documentos de sus participantes se pueden cambiar. Solo se puede marcar que hay que conservar sus documentos más tiempo. Lo encontrarás con el filtro **También los archivados**.
+
+Si hay que corregir algo, **Acciones > Reabrir el proyecto** y escribe el motivo, que queda en el historial.
+
+En **Acciones** están las descargas, también con el proyecto cerrado: la economía en Excel y el archivo del proyecto (ZIP). Los documentos confidenciales no salen nunca ni en uno ni en otro: solo en la exportación para una auditoría, que pide el motivo. Cada descarga queda registrada en la pestaña **Exportaciones**, con quién la ha hecho y cuándo.
+
 ## Avisos
 
-Arriba de la pestaña Economía, EMS avisa de lo que puede ser un error, sin bloquear nada: compromisos por encima de la subvención, gastos sin factura ni justificante, pagos solicitados por hacer (solo los que ya se han pedido a Secretaría y aún no se han transferido; por eso la cifra puede ser menor que *Comprometido pendiente de pagar*), gastos cambiados después del pago, gastos pagados por encima de su importe corregido, una movilidad pagada por encima de su beca, una movilidad cancelada con dinero pagado, y participantes sin información suficiente para calcular el apoyo organizativo (por ejemplo, sin tarifa para su año de convocatoria, o sin fechas). Si el proyecto todavía no tiene el importe de la subvención, el aviso dice solo que falta (*Subvención concedida*), en lugar de una cifra por encima de cero; y si faltan las tarifas de apoyo organizativo de su año, una sola línea dice dónde añadirlas (**Configuración > Tarifas de apoyo organizativo**).
+Arriba de la ficha del proyecto, sobre las cifras, EMS avisa de lo que puede ser un error, sin bloquear nada: compromisos por encima de la subvención, gastos sin factura ni justificante, pagos solicitados por hacer (solo los que ya se han pedido a Secretaría y aún no se han transferido; por eso la cifra puede ser menor que *Pendiente*), gastos cambiados después del pago, gastos pagados por encima de su importe corregido que aún hay que regularizar, un gasto mayor que lo que queda en el proyecto, una movilidad pagada por encima de su beca, una movilidad cancelada con dinero pagado, y participantes sin información suficiente para calcular el apoyo organizativo (por ejemplo, sin tarifa para su año de convocatoria, o sin fechas). Si el proyecto todavía no tiene el importe de la subvención, el aviso dice solo que falta (*Subvención concedida*), en lugar de una cifra por encima de cero; y si faltan las tarifas de apoyo organizativo de su año, una sola línea dice dónde añadirlas (**Configuración > Tarifas de apoyo organizativo**).
 
 ## Excel
 
-**Acciones > Descargar la economía (Excel)** descarga la economía del proyecto: un resumen con las mismas cifras que la lista de proyectos, la beca de cada movilidad (previsto, comprometido y pagado por separado), los pagos y las facturas con sus justificantes, los gastos, el apoyo organizativo participante por participante, y las modificaciones de la subvención y las transferencias del SEPIE.
+**Acciones > Descargar la economía (Excel)** descarga la economía del proyecto: un resumen con las mismas cifras que la lista de proyectos, la beca de cada movilidad (previsto, comprometido y pagado por separado), los pagos y las facturas con sus justificantes, los gastos, el apoyo organizativo participante por participante, y las modificaciones de la subvención y las transferencias del SEPIE. Cada pago y cada gasto lleva su estado y la referencia de la transferencia, y cada gasto, lo que ha vuelto y lo que queda por regularizar.
 
 ---
 

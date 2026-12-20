@@ -53,9 +53,14 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_labels", {
             run: assertDeclaredPlaceholder,
         },
         {
-            trigger: ".o_field_widget[name='last_staff_mobility'] select",
-            content: "Likewise the last mobility",
-            run: assertDeclaredPlaceholder,
+            trigger: ".o_field_widget[name='first_mobility'] select",
+            content: "The first mobility, as EMS says",
+            run() {
+                const first = this.anchor.options[0].textContent;
+                if (!first.includes("Correct, as EMS says")) {
+                    throw new Error(`Expected the placeholder, got "${first}"`);
+                }
+            },
         },
         {
             trigger: ".o_field_widget[name='language_level'] select",

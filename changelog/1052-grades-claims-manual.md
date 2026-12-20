@@ -1,4 +1,4 @@
-# Changes
+# Changes:
 
 ## Own manual for students and families: grades and grade claims:
 

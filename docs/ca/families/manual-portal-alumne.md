@@ -16,11 +16,10 @@ Aquesta guia explica de forma detallada els passos que han de seguir els alumnes
 4. [Pas 3 — Email de confirmació](#pas-3--email-de-confirmació)
 5. [Pas 4 — Accés al portal](#pas-4--accés-al-portal)
 6. [Pas 5 — Respondre una autorització](#pas-5--respondre-una-autorització)
-7. [Consultar les notes](#consultar-les-notes)
-8. [Reclamar una nota](#reclamar-una-nota)
-9. [Entrar més endavant: correu personal o compte del centre](#entrar-més-endavant-correu-personal-o-compte-del-centre)
-10. [Alumnes menors d'edat](#alumnes-menors-dedat)
-11. [Quan l'alumne fa 18 anys](#quan-lalumne-fa-18-anys)
+7. [Consultar les notes i reclamar-les](#consultar-les-notes-i-reclamar-les)
+8. [Entrar més endavant: correu personal o compte del centre](#entrar-més-endavant-correu-personal-o-compte-del-centre)
+9. [Alumnes menors d'edat](#alumnes-menors-dedat)
+10. [Quan l'alumne fa 18 anys](#quan-lalumne-fa-18-anys)
 
 ---
 
@@ -33,11 +32,9 @@ Actualment, el portal permet realitzar les següents gestions:
 * **Matrícula i autoritzacions:** Gestionar el procés de matrícula, revisar els pagaments o quotes i respondre i signar les autoritzacions de centre de forma digital — tant les que arriben amb la matrícula com les que el centre envia durant el curs.
 * **Convalidacions:** Sol·licitar la convalidació de mòduls de formació professional i seguir-ne la resolució. Vegeu [Sol·licitar convalidacions](manual-convalidacions.md).
 * **Documentació:** Pujar, desar i consultar tots els documents oficials sol·licitats pel centre.
+* **Qualificacions:** Consultar les notes de cada avaluació un cop el centre les publica, descarregar-les en un PDF no oficial i reclamar-ne una. Vegeu [Consultar les notes i reclamar-les](manual-notes.md).
 * **Comunicacions:** Rebre de forma immediata els missatges, circulars i avisos enviats per l'equip directiu, tutors o secretaria.
 * **Perfil:** Mantenir actualitzades les dades personals, de contacte i de seguretat del compte d'accés.
-
-**Funcionalitats disponibles pròximament.** Estem treballant en el desenvolupament de nous mòduls per millorar l'eina. Molt aviat s'activarà l'entorn següent:
-* **Qualificacions:** Consultar les notes de cada avaluació un cop el centre les publica, i descarregar-les en un PDF no oficial.
 
 ---
 
@@ -67,7 +64,6 @@ Dins d'aquest formulari, heu de completar les accions següents seguint els indi
 5. **Registrar-se (5):** Finalment, feu clic sobre el botó de color granat **Registrar-se** per validar i desar les vostres dades d'accés.
 
 ![Formulari de configuració de credencials i establiment de contrasenya](../../assets/families/manual-portal-alumne-01.png)
-
 
 ---
 
@@ -127,43 +123,9 @@ Signar-la no permet a l'alumne fer servir un mòbil: si fa servir el mòbil a cl
 
 ---
 
-## Consultar les notes
+## Consultar les notes i reclamar-les
 
-La targeta **Qualificacions** mostra les notes de l'alumne un cop el centre **publica** una avaluació; quan ho fa, podeu rebre un correu que us ho diu, amb un botó per anar al portal. Abans no hi surt res: l'equip docent encara les està preparant.
-
-La pàgina té dos blocs: **Avaluació actual**, l'última publicada, amb la seva taula i les seves reclamacions; i **Avaluacions anteriors**, cadascuna amb la seva taula i les reclamacions que s'hi van resoldre. Cada taula té una fila per mòdul:
-
-* **Nota:** la nota del mòdul, en **verd** si està aprovat i en **vermell** si està suspès. En **groc amb un asterisc** (`*`) és una nota **orientativa**: encara hi ha resultats d'aprenentatge per avaluar i pot canviar. **Pendent** vol dir que encara no té nota, i **CV** que el mòdul està convalidat.
-* **RA1, RA2…:** la nota de cada **resultat d'aprenentatge** (RA) del mòdul. Passant el ratolí per sobre d'una cel·la en veieu el nom. Un asterisc (`*`) marca una nota orientativa, **Pendent** un RA encara sense nota, **PDAC** un RA amb pèrdua del dret a l'avaluació contínua (compta com un 1 i s'explica als comentaris), **No presentat** un RA de la segona convocatòria al qual no s'ha presentat (si no s'ha presentat a cap, també ho diu la nota del mòdul), un ✓ un RA ja superat en una avaluació anterior i un ↺ una nota d'una avaluació anterior que no s'ha tornat a avaluar. Les cel·les en **gris** són RA que el mòdul no té. Quan l'avaluació és **finalitzada**, un **cadenat** al costat d'una nota (d'un RA o del mòdul) vol dir que s'ha aprovat definitivament i ja no canviarà; les notes sense cadenat encara es poden recuperar.
-* **Comentaris:** el comentari del professor sobre el mòdul, si n'hi ha.
-
-Sota la taula, el **Comentari del tutor** és el comentari general del tutor per a aquella avaluació, quan n'hi ha.
-
-![La pàgina Qualificacions del portal](../../assets/families/qualificacions-portal.png)
-
-A sobre de cada taula hi ha el **termini de reclamacions** d'aquella avaluació, amb la data i l'hora en què es tanca.
-
-El botó **Descarrega el PDF (no oficial)** us dona totes les avaluacions en un PDF, cadascuna en una pàgina amb les seves reclamacions. No és un document oficial.
-
-Les famílies veuen les notes de l'alumne que tenen seleccionat, també quan només les poden consultar (vegeu [Quan l'alumne fa 18 anys](#quan-lalumne-fa-18-anys)).
-
----
-
-## Reclamar una nota
-
-Durant el **termini de reclamacions** de l'avaluació actual, el seu bloc permet reclamar una nota. Les avaluacions anteriors ja no es poden reclamar. Reclamar no és demanar més nota: reclameu una nota quan **no quadra amb el càlcul que ha compartit el professor** (una nota que no s'ha tingut en compte, alguna cosa que s'ha oblidat, un error en sumar).
-
-Podeu reclamar cada resultat d'aprenentatge avaluat en aquella avaluació i, quan tots els RA estan avaluats, la nota final del mòdul, un cop cadascun. Una nota que ve igual d'una avaluació anterior (marcada amb ✓ o ↺ a la taula) es reclama en aquella avaluació i no es pot tornar a reclamar; si el professor torna a avaluar el RA i li posa una altra nota, és una nota nova i sí que es pot reclamar.
-
-1. A **Reclamacions de notes**, dins el bloc **Avaluació actual**, trieu la **Nota**.
-2. Expliqueu **què no quadra amb el càlcul compartit**.
-3. Premeu **Envia la reclamació**.
-
-![El bloc de reclamacions de l'avaluació actual al portal](../../assets/families/reclamacions-portal.png)
-
-El professor la respon i rebeu un correu amb la resposta. La fila de la reclamació mostra cada resposta amb qui l'ha donada. Si la denega i la nota continua sense quadrar, la fila de la reclamació mostra un quadre per **portar-la al tutor**, fins a la data que hi diu: expliqueu per què i premeu **Porta-la al tutor**. El tutor no canvia la nota: o bé demana al professor que ho torni a revisar (i el professor l'accepta o la denega), o bé la denega. Si acaba denegada i la nota continua sense quadrar, la fila mostra un segon quadre per **portar-la al cap d'estudis**, que pot posar la nota que decideixi després de parlar amb el professor: expliqueu per què i premeu **Porta-la al cap d'estudis**. La resposta del cap d'estudis tanca la reclamació. Si el professor no pot respondre (per exemple, per una baixa laboral), la reclamació es pot **ajornar a l'avaluació següent**: rebeu un correu, la nota queda marcada com a orientativa (amb un asterisc) mentrestant i la reclamació es respon a l'avaluació següent. Quan es publica una nova avaluació, les reclamacions queden sota la seva avaluació, a **Avaluacions anteriors**.
-
-Cada alumne presenta les seves reclamacions, tingui l'edat que tingui; la família d'un menor també les pot presentar, i la d'un alumne major d'edat només si ha autoritzat compartir-hi la informació.
+Les notes i les reclamacions tenen el seu propi manual: [Consultar les notes i reclamar-les](manual-notes.md).
 
 ---
 

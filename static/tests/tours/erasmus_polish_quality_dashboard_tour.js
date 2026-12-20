@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openIndicators } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #793 - the quality panel opens on the current course, with the columns Indicator, Value,
 // Target, Met (a coloured badge) and Answers, and the diffusion actions row.
@@ -8,6 +9,7 @@ import { registry } from "@web/core/registry";
 registry.category("web_tour.tours").add("ems_erasmus_polish_quality_dashboard", {
     test: true,
     steps: () => [
+        ...openIndicators(),
         {
             trigger: ".o_form_view .o_field_widget[name='course_id'] input:value('2093-2094')",
             content: "The current course, already chosen",

@@ -19,9 +19,12 @@
                         <p>Hello <t t-out="object.partner_id.name"/>,</p>
                         <p>
                             We have received your application to <strong t-out="object.call_id.name"/>.
-                            These are the documents you sent:
                         </p>
-                        <t t-out="object._ems_mail_document_list(object.document_ids.filtered('attachment_ids'))"/>
+                        <t t-set="documents" t-value="object.document_ids.filtered('attachment_ids')"/>
+                        <t t-if="documents">
+                            <p>These are the documents you sent:</p>
+                            <t t-out="object._ems_mail_document_list(documents)"/>
+                        </t>
                         <p>
                             You can follow your application <t t-out="object._ems_mail_place()"/>:
                             <a t-attf-href="{{ object._ems_mail_url() }}">Erasmus+</a>.

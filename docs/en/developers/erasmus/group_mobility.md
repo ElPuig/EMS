@@ -375,6 +375,13 @@ which shows *Erasmus+ > My participation > My group mobilities*. Record rules re
 what each role may change is checked again in the models (`EmsErasmusGroupMobility._ems_role`,
 `write` overrides), never only by hiding buttons.
 
+An accompanying teacher reads no enrolment, but does read the group's figures and steps. Whatever
+computes them takes the enrolments from `_ems_all_registrations()`, never from
+`sudo().registration_ids`: `sudo()` shares the cache, and a form reads that field first with the
+teacher's own rules (it showed 0 selected students). The steps about the enrolments name no student to
+whoever cannot read the ranking (`_ems_can_read_ranking()`), and `next_reserve` has a compute of its
+own, per reader.
+
 | | Erasmus coordinator | Mobility technician (Erasmus team) | Leader teacher | Accompanying teacher | Head of Studies | Student (portal) |
 |---|---|---|---|---|---|---|
 | Group mobilities | all, create and change | all, create and change | own: read; programme, notes, shared documents, follow-up, EU Survey evidence | own: read; follow-up | all, read | the ones they can enrol in or take part in |

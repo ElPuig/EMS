@@ -132,6 +132,23 @@ class TestErasmusStaffCall(ErasmusStaffCase):
         with self.assertRaises(UserError):
             self.env['ems.erasmus.application']._ems_portal_get_or_create(self.staff_call, self.student)
 
+    def test_the_receipt_lists_the_documents_only_when_there_are_any(self):
+        """Issue #1047: it said "these are the documents you sent" and listed none."""
+        self.staff_call.document_ids.sudo().write({'requirement': 'optional'})
+        partner = self.staff_users[0].partner_id
+        application = self.env['ems.erasmus.application']._ems_portal_get_or_create(self.staff_call, partner)
+        application._ems_portal_save({'declared_never_staff_mobility': True, 'declared_centre_start_date': '2015-09-01',
+                                      **STAFF_PLAN}, {})
+        application.action_submit()
+        body = self._receipt(application)
+        self.assertIn('We have received your application', body)
+        self.assertNotIn('documents you sent', body)
+        self.assertIn('documents you sent', self._receipt(self._apply(1)))
+
+    def _receipt(self, application):
+        return self.env['mail.mail'].search([
+            ('model', '=', application._name), ('res_id', '=', application.id)], order='id desc', limit=1).body_html
+
     def test_staff_conduct_warnings_never_count(self):
         application = self._admitted(0)
         self.assertEqual(application.state, 'admitted')

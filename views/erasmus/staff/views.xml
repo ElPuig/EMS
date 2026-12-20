@@ -15,7 +15,7 @@
                 <list string="Staff calls" create="false" delete="false">
                     <field name="name"/>
                     <field name="date_open" string="Opens" options="{'show_time': False, 'show_seconds': False}"/>
-                    <field name="date_close" string="Closes" options="{'show_time': False, 'show_seconds': False}"/>
+                    <field name="date_close" string="Closes" options="{'show_seconds': False}"/>
                     <field name="staff_application_id" string="My application"/>
                 </list>
             </field>
@@ -44,7 +44,8 @@
                         <group>
                             <group>
                                 <field name="date_open" options="{'show_time': False, 'show_seconds': False}"/>
-                                <field name="date_close" options="{'show_time': False, 'show_seconds': False}"/>
+                                <!-- With its hour: it is the deadline to apply (issue #1047). -->
+                                <field name="date_close" options="{'show_seconds': False}"/>
                                 <field name="is_accepting" invisible="1"/>
                             </group>
                             <group>

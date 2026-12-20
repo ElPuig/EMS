@@ -43,6 +43,17 @@ class TestErasmusMobilityPath(ErasmusMobilityCase):
         for css in ('o_ems_path_banner', 'o_ems_path_card', 'o_ems_path_record', 'o_ems_path_summary'):
             self.assertIn(css, arch)
 
+    def test_the_kanban_columns_follow_the_process(self):
+        """Issue #1047: from the destination to the closing, and no empty columns."""
+        first, second = self._accepted()
+        (first | second)._ems_set_state('preparing')
+        for phases in (('stay', 'preparing'), ('return', 'preparing'), ('done', 'stay')):
+            for mobility, phase in zip((first, second), phases):
+                mobility.sudo().phase = phase
+            groups = (first | second).with_user(self.erasmus_user).web_read_group(
+                [('id', 'in', (first | second).ids)], ['phase'], ['phase'])['groups']
+            self.assertEqual([group['phase'] for group in groups], list(phases[::-1]))
+
     def test_every_reader_opens_the_form(self):
         """The Secretary gets there from a payment or an expense, without the tabs they do not read."""
         first, _second = self._preparing()

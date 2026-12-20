@@ -12,7 +12,7 @@ Create and publish an Erasmus+ call, review the applications students send from 
 
 ## 1. Create the call
 
-Go to **Erasmus+ > Calls > Calls** and click **New**:
+Go to **Erasmus+ > Calls** and click **New**:
 
 > **Dates and hours:** lists and read-only dates show the day alone. A deadline you can edit keeps its hour, because that hour decides when it ends: *20/11/2026 23:59* closes at the end of that day. So do an interview's date, the turn to choose a destination and the deadline to answer an offer.
 
@@ -78,7 +78,7 @@ The default documents, the checklist and the questions are already on a new call
 
 ## 2. Publish it
 
-In **Actions**, click **Publish**. The call appears on the portal of every student who can apply. While no application has been submitted you can still go **Back to draft**.
+In the call's **Next step** box, click **Publish**. The call appears on the portal of every student who can apply. While no application has been submitted you can still go **Back to draft**.
 
 Once published, who it is for, the course, who can apply, the minimum score, the PDF, the information for applicants, the modalities and the documents asked for no longer change. You can still change the places, the calendar, who validates the activities (staff) and everything about the mobility. If there is a mistake and nobody has applied yet, go **Back to draft**, correct it and publish again.
 
@@ -97,7 +97,7 @@ You can send it before the call opens; if you send it again (for example after a
 
 ## 3. Review the applications
 
-Go to **Erasmus+ > Calls > Applications**, grouped by call, with each application's score and position once they exist (or the **Applications** button on the call, which groups them by modality and opens on the *Submitted* filter: remove it to see the drafts and the ones never submitted too). Filters: *Submitted*, *To review*, *Corrections requested*, *With documents to correct*, *Admitted*, *Excluded*. **To review** counts the files waiting for your check, and **To correct** the documents marked as needing changes or missing (a draft not submitted yet counts in neither).
+Click the **Applications** button on the call: they are grouped by modality, with each one's score and position once they exist, on the *Submitted* filter (remove it to see the drafts and the ones never submitted too). Filters: *Submitted*, *To review*, *Corrections requested*, *With documents to correct*, *Admitted*, *Excluded*. **To review** counts the files waiting for your check, and **To correct** the documents marked as needing changes or missing (a draft not submitted yet counts in neither).
 
 Open an application. On top is what decides it: the **Total score** and the **Rank** (once there are); on a staff application, the **Staff record** button opens the teacher's file.
 

@@ -216,6 +216,8 @@ corrections, moves none of the later deadlines; once set, it moves with the clos
 `date_order_warning` (non-stored) lists the dates out of the process order (`PROCESS_DATES`:
 open, close, corrections, then the three deadlines), each against the first earlier step that comes
 after it: it is also what tells the team when a corrections deadline ends after the interview one.
+Each date is named as the form names it (`_ems_date_label()`): in a staff call, the interviews'
+deadline is the commission's.
 The form shows it as a warning above the settings; saving is not refused, since a deadline is
 sometimes moved on purpose (e.g. the claims one brought forward once every claim is answered).
 
@@ -1019,7 +1021,8 @@ Order, each one needing the previous one published (`PREVIOUS_KIND`): admission,
 definitive, then any number of rectifications. Admission, provisional and definitive are published
 once per call (`SINGLE_KINDS`).
 
-**Preparing** (`action_prepare`, checked again on publishing) needs the call closed, every
+**Preparing** (`action_prepare`, checked again on publishing) is the Erasmus team's, on the button
+and by RPC alike (`_ems_can_manage()`; the Direction and the Head of Studies only read the lists). It needs the call closed, every
 application admitted or excluded, and - except for the admission list - every admitted one with a
 complete score and no pending draw (*A missing value blocks*, never zero). It also needs every
 applicant's identity document (`document_id`, or `passport_id`). The lines copy, for the admission
@@ -1931,7 +1934,7 @@ flowchart LR
 - **Plan ratings**: `rating_status` (stored) shows an abstention as such.
 - **Direction**: `scores_hidden` (non-stored, `depends_context('uid')`) replaces the zeros of a staff
   application with an explanation while the panel rates (`_ems_panel_pending`, shared with
-  `_read_format`); **Mobilities > Pending validation** (`action_erasmus_mobility_to_validate`); the
+  `_read_format`); the *Pending validation* list (`action_erasmus_mobility_to_validate`, with no menu of its own since issue #1001); the
   place offers and claims are no longer in their menu.
 - **Sync of a mobility's documents** (`ems.erasmus.mobility._ems_sync_requirements`) reads as
   superuser: the Director validating a staff proposal does not see the confidential health card, and
@@ -2007,7 +2010,7 @@ flowchart LR
 - **Mobilities:** the list shows `record_progress` (non-stored, computed for the page only) and
   short headers (`Ready`, `Back`); the proposal's state and the rank are optional. The search view
   has *Students* / *Staff* filters on the stored `audience`. `view_erasmus_mobility_kanban` groups
-  the cards by `state` (no drag and drop: a phase changes through the form's actions).
+  the cards by `phase`, the columns in the process order (`_group_expand_phase()`; no drag and drop: a phase changes through the form's actions).
   *Pending validation* (`action_erasmus_mobility_to_validate`) has its own list,
   `view_erasmus_mobility_to_validate_list`: what was proposed (`proposal_*`), the same for the
   Direction and the Erasmus team.

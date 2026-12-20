@@ -178,13 +178,15 @@ class EmsErasmusGroupMobility(models.Model):
         mobilities.mapped('participant_ids.payment_ids')
         mobilities.mapped('participant_ids.satisfaction_ids')
         mobilities.mapped('invoice_ids')
-        return {mobility: mobility.sudo()._ems_group_steps(mobility._ems_path_roles(), self.env.su)
+        return {mobility: mobility.sudo()._ems_group_steps(
+            mobility._ems_path_roles(), self.env.su, self.env.su or mobility._ems_can_read_ranking())
                 for mobility in self}
 
-    def _ems_group_steps(self, roles, everyone):
+    def _ems_group_steps(self, roles, everyone, ranking):
         """The steps of this group mobility, in the order of its process (see the developer doc).
         `roles`: who does each one and whether the reader does (_ems_path_roles); `everyone`: for the
-        superuser, who syncs everybody's tasks."""
+        superuser, who syncs everybody's tasks; `ranking`: the reader sees the enrolments. An accompanying
+        teacher does not: the steps about them name nobody."""
         self.ensure_one()
         state, today = self.state, self.env['ems.datetime_utils'].get_local_today()
         cancelled, opened = state == 'cancelled', state in (*FILE_STATES, 'done')
@@ -206,21 +208,23 @@ class EmsErasmusGroupMobility(models.Model):
                                         by=False if mine else by, **values))
 
         self._ems_add_enrolment_steps(add)
-        self._ems_add_selection_steps(add, opened)
+        self._ems_add_selection_steps(add, opened, ranking)
 
         # Record: a free place first, then what has to be in it before leaving.
-        registrations = self.registration_ids
+        registrations = self._ems_all_registrations()
         proposed = registrations.filtered(lambda registration: registration.substitution_state == 'proposed')
         replaced = registrations.filtered(lambda registration: registration.substitution_state == 'approved')
         reserve = self._ems_next_reserve()
         if opened and (reserve or proposed or replaced):
             add('substitute', 'record', _("Propose a substitute"), not reserve,
-                _("A place is free: propose the next reserve, %s. The coordinator decides it.", reserve.partner_id.name),
+                _("A place is free: propose the next reserve, %s. The coordinator decides it.", reserve.partner_id.name)
+                if ranking else _("A place is free: the next reserve is proposed and the coordinator decides it."),
                 role='leader', parallel=bool(reserve), action='action_propose_substitution')
             add('substitution', 'record', _("Decide the substitution"), not proposed,
                 _("The leader teacher proposes %(reserve)s in place of %(vacancy)s: approving it publishes the "
                   "resolution that corrects the list.", reserve=", ".join(proposed.partner_id.mapped('name')),
-                  vacancy=", ".join(proposed.substitute_for_id.partner_id.mapped('name')) or _("a free place")),
+                  vacancy=", ".join(proposed.substitute_for_id.partner_id.mapped('name')) or _("a free place"))
+                if ranking else _("A substitute is proposed for a free place: the coordinator decides it."),
                 role='coordinator', skip=not (proposed or replaced), parallel=bool(proposed),
                 action='action_ems_approve_substitution')
         add('destination', 'record', _("Confirm the destination"),
@@ -274,16 +278,18 @@ class EmsErasmusGroupMobility(models.Model):
             count_text=_("%(enrolled)s for %(places)s places", enrolled=self.registration_count,
                          places=self.student_places), deadline=self.enrolment_close, by=_("the students"))
 
-    def _ems_add_selection_steps(self, add, opened):
+    def _ems_add_selection_steps(self, add, opened, ranking):
         """The small selection inside the group: averages missing, situations to check, ties drawn, the
         leader's proposal, the provisional list, its claims and the approval."""
-        enrolled = self.registration_ids.filtered(lambda registration: registration.state == 'enrolled')
+        enrolled = self._ems_all_registrations().filtered(lambda registration: registration.state == 'enrolled')
         ranked = self.state not in ('draft', 'enrolment')
         incidents = enrolled.filtered('grade_incident')
         if ranked and (incidents or enrolled.filtered('grade_manual')):
             add('grades', 'selection', _("Enter the averages missing"), opened or not incidents,
                 _("These students have no grades in EMS: enter their average and where it comes from. %s.",
-                  ", ".join(incidents.partner_id.mapped('name'))), action='action_view_registrations')
+                  ", ".join(incidents.partner_id.mapped('name'))) if ranking else
+                _("Some students have no grades in EMS: their average has to be entered."),
+                action='action_view_registrations')
         declared = enrolled.filtered('fewer_opportunities')
         if ranked and declared:
             add('fewer_opportunities', 'selection', _("Check the fewer opportunities"), opened or not declared.filtered(

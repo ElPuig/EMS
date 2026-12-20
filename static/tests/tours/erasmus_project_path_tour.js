@@ -139,6 +139,27 @@ registry.category("web_tour.tours").add("ems_erasmus_project_path_secretary", {
     ],
 });
 
+// On a phone, the six figures two per row, whole (issue #1047).
+registry.category("web_tour.tours").add("ems_erasmus_project_path_phone", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_ems_path_figures .o_field_widget[name='pending_amount']",
+            content: "The six figures fit the screen",
+            run() {
+                const grid = this.anchor.closest(".o_ems_path_figures");
+                const columns = new Set([...grid.children].map((figure) => Math.round(figure.getBoundingClientRect().left)));
+                const cut = [...grid.querySelectorAll(".o_field_widget")].filter(
+                    (figure) => figure.scrollWidth > figure.parentElement.clientWidth + 1 ||
+                        figure.getBoundingClientRect().right > window.innerWidth);
+                if (grid.children.length !== 6 || columns.size !== 2 || cut.length) {
+                    throw new Error(`${grid.children.length} figures, ${columns.size} columns, cut: ${cut.map((figure) => figure.textContent)}`);
+                }
+            },
+        },
+    ],
+});
+
 // A new project only asks what it is; its path starts once saved.
 registry.category("web_tour.tours").add("ems_erasmus_project_path_new", {
     test: true,

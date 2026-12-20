@@ -42,5 +42,5 @@ class TestErasmusPolishMenusTour(HttpCase, ErasmusSatisfactionCase):
         survey, _other = self._open()
         survey._ems_portal_answer(3, what_failed='No mentor')
         self.technician_user.lang = 'en_US'
-        self.start_tour('/odoo/action-ems.action_erasmus_quality_panel_open', 'ems_erasmus_polish_menus_low_scores',
+        self.start_tour('/odoo/action-ems.action_erasmus_satisfaction', 'ems_erasmus_polish_menus_low_scores',
                         login=self.technician_user.login)

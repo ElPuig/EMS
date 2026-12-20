@@ -4,7 +4,7 @@
 
 # Erasmus+: services paid by the centre, project expenses and projects
 
-Besides paying the grants (**Erasmus+ > Financial management > Grant payments**), the Secretary registers the invoices the centre pays for participants (**Services paid by the centre**), registers and pays the Erasmus+ projects' other expenses (**Project expenses**), and can check each project's budget (**Erasmus+ > Projects**).
+Besides paying the grants (**Erasmus+ > Payments > Grant payments**), the Secretary registers the invoices the centre pays for participants (**Services paid by the centre**), registers and pays the Erasmus+ projects' other expenses (**Project expenses**), and can check each project's budget (**Erasmus+ > Projects**).
 
 **Required role:** Secretary.
 
@@ -14,14 +14,14 @@ Besides paying the grants (**Erasmus+ > Financial management > Grant payments**)
 
 When an invoice for someone's flight, accommodation or course reaches you, register it yourself: its amount is deducted from the grant of whoever it is for, so they are not paid twice.
 
-1. Go to **Erasmus+ > Financial management > Services paid by the centre** and click **New**.
+1. Go to **Erasmus+ > Payments > Services paid by the centre** and click **New**.
 2. Fill in the **invoice number**, the **supplier**, the **concept**, the **amount** and the **project**, and attach the invoice.
 3. Answer **Who it is for**: *Participants* (choose them; the amount is split equally among them) or *A group mobility* (choose it; the amount is split among its participants through their pocket money). While nobody is chosen, a warning suggests registering it as a project expense instead: do so only if it is nobody's.
 4. Save. It is *To review*: the Erasmus team checks its amount and who it is for, and requests its payment. Then it becomes *Payment requested*, you get the task and you can pay it like any grant payment (see below). If you change its amount, its supplier, its project or who it is for afterwards, the team has to review it again. You cannot delete it: ask the Erasmus coordination if it was a mistake. Its history, at the bottom of the form, shows every change, such as a transfer undone with its reason.
 
 ## Registering a project expense
 
-1. Go to **Erasmus+ > Financial management > Project expenses** and click **New**.
+1. Go to **Erasmus+ > Payments > Project expenses** and click **New**.
 2. Fill in the **project**, the **concept** (e.g. *Working meal with the host company*), the **category** (*Organisational support* or *Other project expenses*; ask the Erasmus coordination if you are not sure), the **date** and the **amount**.
 3. Attach the **invoice or receipt**, and the **supplier** if there is one. An expense without a receipt shows as a warning on the project. Linking the expense to a mobility is done by the Erasmus coordination.
 4. Save. EMS gives it a reference (DESP-year-number) and adds a to-do for you to pay it.
@@ -43,7 +43,7 @@ An expense counts against the project's budget from the moment it is registered:
 
 Each participant of an Erasmus+ group mobility (students and accompanying teachers) receives part of their grant as **pocket money**. When the Erasmus team requests it, you get **one task for the whole group** ("pay the pocket money of …: N payments, total"), not one per person. To pay it:
 
-1. Go to **Erasmus+ > Financial management > Grant payments**. To see which group each payment belongs to, add the **Group mobility** column from the column selector, or group the list by it.
+1. Go to **Erasmus+ > Payments > Grant payments**. To see which group each payment belongs to, add the **Group mobility** column from the column selector, or group the list by it.
 2. Select the group's payments and click **Register transfer**, or open one of them and use **Actions > Register the transfer of the whole group**.
 3. Enter the transfer date and the bank's reference, and attach the receipt. The task is done once nothing of the group is left to pay; if you pay only some, it stays with the number and amount still pending.
 

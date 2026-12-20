@@ -222,6 +222,31 @@ class TestErasmusExport(ErasmusRecordsCase):
         self.assertIn(common, shared[0]['Notes'], "The record points to the shared document.")
         self.assertFalse(any(name.endswith('/') for name in names), "No empty folders.")
 
+    def test_the_project_export_carries_every_receipt_of_its_economy(self):
+        """Issue #1047: the expenses' files and the participants' invoices with no project of their own."""
+        first, second = self._filled()
+        self._invoice(first | second, 300, name='F-NO-PROJECT', document=base64.b64encode(PDF),
+                      document_filename='train.pdf')
+        expense, cancelled, without = self.env['ems.erasmus.expense'].create([
+            {'project_id': self.project.id, 'concept': concept, 'amount': 50,
+             'attachment_ids': [(0, 0, {'name': f'{name}.pdf', 'raw': PDF})] if name else []}
+            for concept, name in (('Merchandising', 'shirts'), ('Old order', 'order'), ('Dinner', False))])
+        expense.sudo().receipt_ids = [(0, 0, {'name': 'transfer.pdf', 'raw': PDF})]
+        cancelled._ems_cancel('Not needed')
+        other = self.env['ems.erasmus.project'].create({'name': 'TEST-OTHER-PRJ', 'kind': 'ka121_vet'})
+        self.env['ems.erasmus.expense'].create({'project_id': other.id, 'concept': 'Not ours', 'amount': 5, 'attachment_ids': [
+            (0, 0, {'name': 'other.pdf', 'raw': PDF})]})
+        names, contents, _export = self._export(self.erasmus_user, scope='project', project_id=self.project.id)
+        root = 'TEST-KA121-VET-REC/03_Economia'
+        self.assertIn(f'{root}/Invoices/F-NO-PROJECT/train.pdf', names)
+        folder = f'{root}/Expenses/{expense.name} Merchandising'
+        self.assertIn(f'{folder}/shirts.pdf', names)
+        self.assertIn(f'{folder}/transfer.pdf', names)
+        self.assertFalse([name for name in names if name.endswith('other.pdf')])
+        rows = {row['Document']: row for row in self._index(contents, 'TEST-KA121-VET-REC')}
+        self.assertEqual(rows[f'{cancelled.name} Old order']['Notes'], 'Cancelled')
+        self.assertEqual(rows[f'{without.name} Dinner']['Status'], 'No file')
+
     def test_record_and_project_of_another_project_never_leak(self):
         first, second = self._filled()
         other = self.env['ems.erasmus.project'].create({'name': 'TEST-OTHER-PRJ', 'kind': 'ka121_vet'})

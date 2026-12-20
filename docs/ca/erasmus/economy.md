@@ -12,7 +12,7 @@ Per a cada projecte Erasmus+, l'EMS mostra quina subvenció té, quant s'ha rebu
 
 ## Els projectes
 
-**Erasmus+ > Projectes**, una entrada pròpia a la barra entre Mobilitats i Gestió econòmica, mostra una fila per projecte: *Concedit*, *Compromès*, *Pagat*, *Disponible*, *Suport generat* i quants avisos té. Podeu filtrar per tipus (KA121-VET, KA131-HED), segons si s'ha rebut el pagament final, o els projectes *Per sobre de la subvenció*, i agrupar-los per any de convocatòria. La vista **taula dinàmica** compara convocatòries i tipus de projecte: s'obre amb la subvenció, el que està compromès i el que queda disponible (les altres xifres, a **Mesures**). Per veure projectes antics arxivats, feu servir el filtre **També els arxivats**.
+**Erasmus+ > Projectes**, una entrada pròpia a la barra després de Mobilitats, mostra una fila per projecte: *Concedit*, *Compromès*, *Pagat*, *Disponible*, *Suport generat* i quants avisos té. Podeu filtrar per tipus (KA121-VET, KA131-HED), segons si s'ha rebut el pagament final, o els projectes *Per sobre de la subvenció*, i agrupar-los per any de convocatòria. La vista **taula dinàmica** compara convocatòries i tipus de projecte: s'obre amb la subvenció, el que està compromès i el que queda disponible (les altres xifres, a **Mesures**). Per veure projectes antics arxivats, feu servir el filtre **També els arxivats**.
 
 Feu clic en un projecte per obrir-lo pel seu camí.
 
@@ -79,7 +79,7 @@ A la pestanya **Beca** d'una mobilitat, l'*estat econòmic* (previst, compromès
 
 ## Serveis pagats pel centre
 
-**Gestió econòmica > Serveis pagats pel centre** recull les factures que el centre paga per a algú: vols, allotjament, matrícula de cursos... Es descompten de la beca de la persona per a qui són, de manera que no són despeses del projecte (una despesa que no és de ningú va a *Despeses del projecte*). Les entren tant l'equip Erasmus com la Secretaria, segons qui rebi la factura.
+La pestanya **Serveis pagats pel centre** del projecte recull les factures que el centre paga per a algú: vols, allotjament, matrícula de cursos... Es descompten de la beca de la persona per a qui són, de manera que no són despeses del projecte (una despesa que no és de ningú va a *Despeses del projecte*). Les entren tant l'equip Erasmus com la Secretaria, segons qui rebi la factura.
 
 1. Feu clic a **Nou** i ompliu el número de factura, el proveïdor, el concepte, l'import i el projecte.
 2. Responeu **Per a qui és**: *Participants* (trieu-los: l'import es reparteix a parts iguals entre ells i surt al seu *Pagat directament pel centre*) o *Una mobilitat de grup* (trieu-la: l'import es reparteix entre els seus participants a través dels diners de butxaca). Només surt el camp de la resposta. Mentre no hi ha ningú triat, un avís suggereix registrar-la com a despesa del projecte.
@@ -92,7 +92,7 @@ A la llista, la columna **Projecte** mostra el projecte de la factura o, si és 
 
 ## Despeses del projecte
 
-**Gestió econòmica > Despeses del projecte** (o la pestanya **Despeses del projecte** del projecte, al costat de *Serveis pagats pel centre*) recull les despeses del projecte que no formen part de la beca de cap participant: dinars de treball, marxandatge, serveis de difusió, preparació lingüística...
+La pestanya **Despeses del projecte** del projecte, al costat de *Serveis pagats pel centre*, recull les despeses del projecte que no formen part de la beca de cap participant: dinars de treball, marxandatge, serveis de difusió, preparació lingüística...
 
 1. Feu clic a **Nou** i ompliu el projecte, el concepte, la categoria (*Suport organitzatiu* o *Altres despeses del projecte*), la data i l'import. Opcionalment, el proveïdor, la mobilitat a què es refereix (només l'equip Erasmus la pot triar) i la factura o el justificant.
 2. La despesa compta com a compromesa des que es desa, i la Secretaria rep una tasca per pagar-la. Pagar-la no la torna a descomptar.
@@ -130,7 +130,7 @@ La diferència és un indicador intern, no una certificació del SEPIE. El supor
 
 Si cal corregir-hi alguna cosa, **Accions > Reobre el projecte** i escriviu-ne el motiu, que queda a l'historial.
 
-A **Accions** hi ha les descàrregues, també amb el projecte tancat: l'economia en Excel i l'arxiu del projecte (ZIP). Els documents confidencials no surten mai ni a l'un ni a l'altre: només a l'exportació per a una auditoria, que en demana el motiu. Cada descàrrega queda registrada a la pestanya **Exportacions**, amb qui l'ha feta i quan.
+A **Accions** hi ha les descàrregues, també amb el projecte tancat: l'economia en Excel i l'arxiu del projecte (ZIP). El ZIP porta l'expedient de cada participant i, a *03_Economia*, els documents del projecte, les factures (també les dels participants que encara no tenen projecte) i les despeses amb el seu justificant (l'índex diu quines no en tenen). Els documents confidencials no surten mai ni a l'un ni a l'altre: només a l'exportació per a una auditoria, que en demana el motiu. Cada descàrrega queda registrada a la pestanya **Exportacions**, amb qui l'ha feta i quan.
 
 ## Avisos
 

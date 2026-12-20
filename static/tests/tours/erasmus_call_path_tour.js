@@ -27,6 +27,10 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
             content: "Each step links its section of the manual",
         },
         {
+            trigger: ".o_form_view .o_form_statusbar:not(:has(button[name='action_publish'], .o_ems_actions_toggle))",
+            content: "No second Publish in the header (issue #1047)",
+        },
+        {
             trigger: ".o_form_view .o_ems_call_next_step button[name='action_publish']",
             content: "One button: the step's own",
             run: "click",

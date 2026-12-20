@@ -4,7 +4,7 @@
 
 # Erasmus+: serveis pagats pel centre, despeses i projectes
 
-A més de pagar les beques (**Erasmus+ > Gestió econòmica > Pagaments de beques**), la Secretaria registra les factures que el centre paga per als participants (**Serveis pagats pel centre**), registra i paga les altres despeses dels projectes Erasmus+ (**Despeses del projecte**), i pot consultar el pressupost de cada projecte (**Erasmus+ > Projectes**).
+A més de pagar les beques (**Erasmus+ > Pagaments > Pagaments de beques**), la Secretaria registra les factures que el centre paga per als participants (**Serveis pagats pel centre**), registra i paga les altres despeses dels projectes Erasmus+ (**Despeses del projecte**), i pot consultar el pressupost de cada projecte (**Erasmus+ > Projectes**).
 
 **Rol necessari:** Secretaria.
 
@@ -14,14 +14,14 @@ A més de pagar les beques (**Erasmus+ > Gestió econòmica > Pagaments de beque
 
 Quan us arriba la factura del vol, l'allotjament o el curs d'algú, registreu-la vosaltres: el seu import es descompta de la beca de la persona per a qui és, perquè no cobri dues vegades.
 
-1. Aneu a **Erasmus+ > Gestió econòmica > Serveis pagats pel centre** i feu clic a **Nou**.
+1. Aneu a **Erasmus+ > Pagaments > Serveis pagats pel centre** i feu clic a **Nou**.
 2. Ompliu el **número de factura**, el **proveïdor**, el **concepte**, l'**import** i el **projecte**, i adjunteu la factura.
 3. Responeu **Per a qui és**: *Participants* (trieu-los; l'import es reparteix a parts iguals entre ells) o *Una mobilitat de grup* (trieu-la; l'import es reparteix entre els seus participants a través dels diners de butxaca). Mentre no hi ha ningú triat, un avís suggereix registrar-la com a despesa del projecte: feu-ho només si no és de ningú.
 4. Deseu-la. Queda *Per revisar*: l'equip Erasmus en comprova l'import i per a qui és, i en sol·licita el pagament. Quan ho fa, passa a *Pagament sol·licitat*, rebeu la tasca i la podeu pagar com qualsevol pagament de beca (vegeu més avall). Si després en canvieu l'import, el proveïdor, el projecte o per a qui és, l'equip l'ha de tornar a revisar. No la podeu esborrar: si és un error, digueu-ho a la coordinació Erasmus. El seu historial, a la part de baix de la fitxa, mostra cada canvi, com una transferència desfeta amb el motiu.
 
 ## Registrar una despesa del projecte
 
-1. Aneu a **Erasmus+ > Gestió econòmica > Despeses del projecte** i feu clic a **Nou**.
+1. Aneu a **Erasmus+ > Pagaments > Despeses del projecte** i feu clic a **Nou**.
 2. Ompliu el **projecte**, el **concepte** (p. ex. *Dinar de treball amb l'empresa d'acollida*), la **categoria** (*Suport organitzatiu* o *Altres despeses del projecte*; si no ho teniu clar, pregunteu-ho a la coordinació Erasmus), la **data** i l'**import**.
 3. Adjunteu la **factura o el justificant**, i el **proveïdor** si n'hi ha. Una despesa sense justificant surt com a avís al projecte. Vincular la despesa a una mobilitat ho fa la coordinació Erasmus.
 4. Deseu. L'EMS li dona una referència (DESP-any-número) i us afegeix una tasca pendent per pagar-la.
@@ -41,7 +41,7 @@ Una despesa compta en el pressupost del projecte des que es registra: pagar-la n
 
 Cada participant d'una mobilitat de grup Erasmus+ (alumnes i docents acompanyants) rep part de la seva beca com a **diners de butxaca**. Quan l'equip Erasmus els demana, rebeu **una sola tasca per a tot el grup** («pagar els diners de butxaca de …: N pagaments, total»), no una per persona. Per pagar-los:
 
-1. Aneu a **Erasmus+ > Gestió econòmica > Pagaments de beques**. Per veure a quin grup pertany cada pagament, afegiu la columna **Mobilitat de grup** des del selector de columnes, o agrupeu-hi la llista.
+1. Aneu a **Erasmus+ > Pagaments > Pagaments de beques**. Per veure a quin grup pertany cada pagament, afegiu la columna **Mobilitat de grup** des del selector de columnes, o agrupeu-hi la llista.
 2. Seleccioneu els pagaments del grup i feu clic a **Registra la transferència**, o obriu-ne un i feu servir **Accions > Registra la transferència de tot el grup**.
 3. Introduïu la data de la transferència i la referència del banc, i adjunteu el justificant. La tasca es dona per feta quan no queda res del grup per pagar; si només en pagueu una part, continua amb el nombre i l'import que falten.
 

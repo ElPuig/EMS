@@ -176,7 +176,8 @@ class EmsErasmusInvoice(models.Model):
         if {'amount', 'mobility_ids'} & set(vals):
             self._ems_split()
         elif {'concept', 'description'} & set(vals):
-            for invoice in self:
+            # As superuser, as _ems_split: the Secretary edits invoices, never the shares (issue #1047).
+            for invoice in self.sudo():
                 invoice.provision_ids.write({'concept': invoice.concept, 'description': invoice._ems_share_description()})
         requested._ems_back_to_review()
         return result
@@ -190,7 +191,7 @@ class EmsErasmusInvoice(models.Model):
 
     def _ems_ask_review(self):
         """A task for the Erasmus team per invoice to review, whoever entered it."""
-        _ask_users(self, self.env['ems.erasmus.call']._ems_erasmus_team(), lambda invoice: _(
+        _ask_users(self, self.env['ems.erasmus.call']._ems_erasmus_team(), lambda invoice: invoice.env._(
             "Erasmus+: review the invoice %(number)s (%(amount)s)", number=invoice.name,
             amount=formatLang(invoice.env, invoice.amount, currency_obj=invoice.currency_id)))
 
@@ -393,7 +394,7 @@ def _mark_paid(records, paid_date, receipts=None, reason='', reference=''):
     records.sudo().write(vals)
     for record, (was_paid_on, was_paid_by, was_receipts, was_reference) in undone.items():
         record.message_post(
-            body=_("Transfer undone by %(user)s: %(reason)s. It had been marked paid on %(date)s by %(payer)s "
+            body=records.env._("Transfer undone by %(user)s: %(reason)s. It had been marked paid on %(date)s by %(payer)s "
                    "(reference %(reference)s); its receipts are attached here.", user=records.env.user.name,
                    reason=reason, date=format_date(records.env, was_paid_on), payer=was_paid_by.name,
                    reference=was_reference or '-'),

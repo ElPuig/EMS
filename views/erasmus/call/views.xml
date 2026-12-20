@@ -30,9 +30,7 @@
                 <form string="Call">
                     <header>
                         <div name="ems_actions" string="Actions">
-                            <button name="action_publish" type="object" string="Publish" class="btn-primary"
-                                    invisible="state != 'draft'"
-                                    help="Shows the call on the portal to the students of its modalities' levels."/>
+                            <!-- Publishing is only on the path's card, the current step of a draft (issue #1047). -->
                             <!-- The issue-#682 review: the notice of the open call, by email. -->
                             <button name="action_announce" type="object" string="Notify who can apply"
                                     invisible="state != 'published'"

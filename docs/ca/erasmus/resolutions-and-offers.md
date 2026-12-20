@@ -32,7 +32,7 @@ Cadascuna necessita l'anterior publicada. Una resolució publicada no es pot mod
 
 ## 3. Preparar i publicar una resolució
 
-1. Quan el camí de la convocatòria arriba a la llista (admesos, provisional o definitiva), el seu botó te l'obre **ja preparada**: l'EMS la crea si encara no existeix i congela la llista tal com estan ara les sol·licituds. Si falta alguna cosa (una sol·licitud sense decidir, una puntuació incompleta, un document d'identitat), l'EMS t'indica de qui es tracta. Una rectificació es crea des d'**Erasmus+ > Convocatòries > Resolucions**, triant-ne el **Tipus**.
+1. Quan el camí de la convocatòria arriba a la llista (admesos, provisional o definitiva), el seu botó te l'obre **ja preparada**: l'EMS la crea si encara no existeix i congela la llista tal com estan ara les sol·licituds. Si falta alguna cosa (una sol·licitud sense decidir, una puntuació incompleta, un document d'identitat), l'EMS t'indica de qui es tracta. Una rectificació es crea des del botó **Resolucions** de la convocatòria, triant-ne el **Tipus**.
 2. Si les sol·licituds canvien abans de publicar-la, torna a fer clic al botó del camí, o a **Accions > Actualitza la llista** de la llista: mentre sigui un esborrany, la pots tornar a preparar tantes vegades com calgui.
 3. En una rectificació, explica a **Notes per als sol·licitants** què corregeix. Les notes es publiquen amb la llista i s'envien per correu a totes les persones que hi surten: no hi escriguis mai el nom de ningú.
 4. El coordinador o la coordinadora Erasmus revisa la llista i fa clic a **Accions > Publica**. EMS desa qui l'ha publicada i quan, i la llista publicada mostra aquesta data com a data d'aprovació.
@@ -50,7 +50,7 @@ A la resolució, les línies surten de colors: verd, admesa o seleccionada; taro
 
 ## 4. Reclamacions i recursos
 
-Les persones candidates reclamen des del portal, a sota del seu resultat provisional, fins al termini de reclamacions: l'EMS registra la reclamació amb els fitxers i el moment en què va arribar, i tot l'equip Erasmus rep una tasca per respondre-la, que queda feta quan es resol. Una reclamació que arriba per correu es registra a mà a **Erasmus+ > Convocatòries > Reclamacions** (o a la pestanya **Resultats** de la sol·licitud):
+Les persones candidates reclamen des del portal, a sota del seu resultat provisional, fins al termini de reclamacions: l'EMS registra la reclamació amb els fitxers i el moment en què va arribar, i tot l'equip Erasmus rep una tasca per respondre-la, que queda feta quan es resol. Una reclamació que arriba per correu es registra a mà al botó **Reclamacions** de la convocatòria (o a la pestanya **Resultats** de la sol·licitud):
 
 1. **Sol·licitud**, **Contra** (la resolució), **Tipus** (reclamació o recurs d'alçada davant el cap d'estudis), **Rebuda el**, **Què es reclama** i els fitxers.
 2. Tria el **Resultat** (*Estimada*, *Estimada en part* o *Desestimada*), escriu la **Resposta** i fes clic a **Accions > Resoldre**. No es pot resoldre sense totes dues coses.
@@ -63,7 +63,7 @@ Si s'estima una reclamació, corregeix les dades de la sol·licitud (per exemple
 
 ## 5. Ofertes de plaça
 
-**Erasmus+ > Convocatòries > Ofertes de plaça** mostra totes les ofertes i la resposta: *Pendent de resposta*, *Plaça acceptada*, *Renúncia*, *Sense resposta* o *Retirada*. A les pendents, **Temps restant** diu quants dies queden per respondre.
+El botó **Places acceptades** de la convocatòria mostra totes les ofertes i la resposta: *Pendent de resposta*, *Plaça acceptada*, *Renúncia*, *Sense resposta* o *Retirada*. A les pendents, **Temps restant** diu quants dies queden per respondre.
 
 - L'alumnat accepta o renuncia al portal abans del termini i rep un correu que confirma la resposta (amb còpia a la família d'un menor). Si no respon a temps, EMS hi marca la renúncia i li comunica per correu que el termini s'ha acabat; el portal diu que no va respondre a temps, no que hi va renunciar.
 - Quan un alumne accepta, el tutor del seu grup rep un avís (no una tasca) que farà una estada Erasmus+.

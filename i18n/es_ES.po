@@ -31339,44 +31339,8 @@ msgstr ", antes del"
 
 #. module: ems
 #: model:mail.template,body_html:ems.email_template_erasmus_application_submitted
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n"
-"                        <p>\n"
-"                            We have received your application to <strong t-out=\"object.call_id.name\"/>.\n"
-"                            These are the documents you sent:\n"
-"                        </p>\n"
-"                        <t t-out=\"object._ems_mail_document_list(object.document_ids.filtered('attachment_ids'))\"/>\n"
-"                        <p>\n"
-"                            You can follow your application <t t-out=\"object._ems_mail_place()\"/>:\n"
-"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola <t t-out=\"object.partner_id.name\"/>,</p>\n"
-"                        <p>\n"
-"                            Hemos recibido tu solicitud a la convocatoria <strong t-out=\"object.call_id.name\"/>.\n"
-"                            Estos son los documentos que has enviado:\n"
-"                        </p>\n"
-"                        <t t-out=\"object._ems_mail_document_list(object.document_ids.filtered('attachment_ids'))\"/>\n"
-"                        <p>\n"
-"                            Puedes seguir tu solicitud <t t-out=\"object._ems_mail_place()\"/>:\n"
-"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Un saludo,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
+msgid "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n                        <p>\n                            We have received your application to <strong t-out=\"object.call_id.name\"/>.\n                        </p>\n                        <t t-set=\"documents\" t-value=\"object.document_ids.filtered('attachment_ids')\"/>\n                        <t t-if=\"documents\">\n                            <p>These are the documents you sent:</p>\n                            <t t-out=\"object._ems_mail_document_list(documents)\"/>\n                        </t>\n                        <p>\n                            You can follow your application <t t-out=\"object._ems_mail_place()\"/>:\n                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n                        </p>\n                        <p>\n                            Kind regards,<br/>\n                            <t t-out=\"user.company_id.name\"/>\n                        </p>\n                    </div>\n                \n            "
+msgstr "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n                        <p>Hola <t t-out=\"object.partner_id.name\"/>,</p>\n                        <p>\n                            Hemos recibido tu solicitud a la convocatoria <strong t-out=\"object.call_id.name\"/>.\n                        </p>\n                        <t t-set=\"documents\" t-value=\"object.document_ids.filtered('attachment_ids')\"/>\n                        <t t-if=\"documents\">\n                            <p>Estos son los documentos que has enviado:</p>\n                            <t t-out=\"object._ems_mail_document_list(documents)\"/>\n                        </t>\n                        <p>\n                            Puedes seguir tu solicitud <t t-out=\"object._ems_mail_place()\"/>:\n                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n                        </p>\n                        <p>\n                            Un saludo,<br/>\n                            <t t-out=\"user.company_id.name\"/>\n                        </p>\n                    </div>\n                \n            "
 
 #. module: ems
 #: model:mail.template,body_html:ems.email_template_erasmus_application_subsanation
@@ -31760,12 +31724,6 @@ msgid "Erasmus mobility technician"
 msgstr "Técnico/a de movilidad Erasmus"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_application__can_manage
-msgid "Erasmus team or administrator: everything but the sanction check."
-msgstr ""
-"Equipo Erasmus o administrador: todo excepto la comprobación de sanciones."
-
-#. module: ems
 #: model:res.groups,comment:ems.group_erasmus
 msgid "Erasmus team: manages the Erasmus+ calls and applications."
 msgstr ""
@@ -31847,7 +31805,6 @@ msgstr "Motivo de exclusión"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_document__attachment_ids
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__file_count
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_log__attachment_ids
@@ -32759,15 +32716,6 @@ msgid "Reopened after the review deadline: %s"
 msgstr "Reabierta después del plazo de revisión: %s"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_application__draw_order
-msgid ""
-"Result of the draw between applications tied after every tie-break (lower "
-"goes first)."
-msgstr ""
-"Resultado del sorteo entre solicitudes empatadas después de todos los "
-"criterios de desempate (el número más bajo va primero)."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__score_complete
 msgid "Score complete"
 msgstr "Puntuación completa"
@@ -32957,11 +32905,6 @@ msgid "Answer before:"
 msgstr "Responder antes de:"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_claim__kind__appeal
-msgid "Appeal before the Director"
-msgstr "Recurso ante la dirección"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_claim_search
 msgid "Appeals"
 msgstr "Recursos"
@@ -33092,11 +33035,6 @@ msgstr "Oferta de plaza Erasmus+"
 #: model:ir.model,name:ems.model_ems_erasmus_resolution
 msgid "Erasmus+ resolution"
 msgstr "Resolución Erasmus+"
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_erasmus_resolution_line
-msgid "Erasmus+ resolution line"
-msgstr "Línea de resolución Erasmus+"
 
 #. module: ems
 #: model:mail.template,subject:ems.email_template_erasmus_offer
@@ -33334,13 +33272,6 @@ msgstr "Lista publicada"
 #: code:addons/ems/models/erasmus/quality.py:0
 msgid "Published on"
 msgstr "Publicada el"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_resolution__notes
-msgid ""
-"Published with the list. A rectification must explain what it corrects."
-msgstr ""
-"Se publican con la lista. Una rectificación debe explicar qué corrige."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
@@ -34020,8 +33951,9 @@ msgstr "Curso estructurado"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_offer_wizard__audience
 #: model:ir.model.fields,help:ems.field_ems_erasmus_resolution_line__audience
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call_announce__audience
-msgid "Students apply in the modality of their level. Staff apply once, are ranked in one list, and the Erasmus team assigns each selected person a modality (project and period) afterwards."
-msgstr "El alumnado se presenta en la modalidad de su nivel. El personal solicita una sola vez, se clasifica en una sola lista y, después, el equipo Erasmus asigna a cada persona seleccionada una modalidad (proyecto y periodo)."
+#: model:ir.model.fields,help:ems.field_ems_erasmus_resolution__call_audience
+msgid "Students apply in the modality of their level. Staff apply once, are ranked in one list, and the Erasmus team assigns each selected person a project afterwards."
+msgstr "El alumnado se presenta en la modalidad de su nivel. El personal solicita una sola vez, se clasifica en una sola lista y, después, el equipo Erasmus asigna un proyecto a cada persona seleccionada."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call_modality__level_ids
@@ -34232,11 +34164,6 @@ msgstr "Solo el miembro de la comisión valora sus planes."
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__seniority
 msgid "Only when what the applicant declared is wrong: this counts instead."
 msgstr "Solo cuando lo que ha declarado la persona solicitante no es correcto: esto cuenta en su lugar."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_application__declared_never_staff_mobility
-msgid "The applicant has never done an Erasmus+ staff mobility from this centre."
-msgstr "La persona solicitante nunca ha hecho ninguna movilidad Erasmus+ de personal desde este centro."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_plan_rating__abstention_reason
@@ -35856,11 +35783,6 @@ msgid "Only if it applies to you: evidence of fewer opportunities, grants, speci
 msgstr "Solo si te corresponde: acreditación de menos oportunidades, becas, necesidades especiales. Solo la ve el equipo Erasmus."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__project_kind
-msgid "Project of the modality"
-msgstr "Proyecto de la modalidad"
-
-#. module: ems
 #: model:ir.actions.act_window,name:ems.action_erasmus_project
 #: model:ir.ui.menu,name:ems.menu_erasmus_projects
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_list
@@ -35891,7 +35813,6 @@ msgstr "El equipo Erasmus te lo subirá."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_payment__project_id
-#: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__project_id
 msgid "The Erasmus+ project the mobility is charged to: CFGM on a KA121-VET project, CFGS on a KA131-HED one."
 msgstr "El proyecto Erasmus+ al que se imputa la movilidad: CFGM a un proyecto KA121-VET, CFGS a uno KA131-HED."
 
@@ -36850,14 +36771,6 @@ msgid "Register transfer"
 msgstr "Registrar la transferencia"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_project__keep_until
-msgid ""
-"SEPIE: 3 years after the project ends, 5 when its grant is above 60,000 €."
-msgstr ""
-"SEPIE: 3 años después de que acabe el proyecto, 5 si la subvención supera "
-"los 60.000 €."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_res_partner__erasmus_oid
 #: model:ir.model.fields,help:ems.field_res_users__erasmus_oid
 msgid "The Erasmus+ organisation ID of the host entity (e.g. E10150031)."
@@ -36880,15 +36793,6 @@ msgstr ""
 #: model:ir.model.fields,help:ems.field_ems_erasmus_transfer_wizard__receipt
 msgid "The bank's receipt of the transfer (PDF)."
 msgstr "El justificante bancario de la transferencia (PDF)."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_project__budget
-msgid ""
-"The project's grant: above 60,000 € its documents are kept 5 years after it "
-"ends, otherwise 3."
-msgstr ""
-"La subvención del proyecto: por encima de 60.000 € los documentos se "
-"conservan 5 años después de que acabe; si no, 3."
 
 #. module: ems
 #. odoo-python
@@ -38400,71 +38304,6 @@ msgid "- number"
 msgstr "- número"
 
 #. module: ems
-#: model:mail.template,body_html:ems.email_template_erasmus_group_result
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n"
-"                        <t t-if=\"object.result == 'selected'\">\n"
-"                            <p>\n"
-"                                You have been <strong>selected</strong> for the Erasmus+ group mobility\n"
-"                                <strong t-out=\"object.group_mobility_id.name\"/>.\n"
-"                            </p>\n"
-"                            <p>\n"
-"                                On the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>)\n"
-"                                you will find the documents to hand in and their deadlines. If you cannot go, say so\n"
-"                                there as soon as possible, so that the next person on the reserve list can take the place.\n"
-"                            </p>\n"
-"                        </t>\n"
-"                        <p t-elif=\"object.result == 'reserve'\">\n"
-"                            You are on the <strong>reserve list</strong> of the Erasmus+ group mobility\n"
-"                            <strong t-out=\"object.group_mobility_id.name\"/>, number <strong t-out=\"object.reserve_position\"/>.\n"
-"                            If a place becomes free, we will contact you.\n"
-"                        </p>\n"
-"                        <p t-else=\"\">\n"
-"                            Your enrolment in the Erasmus+ group mobility <strong t-out=\"object.group_mobility_id.name\"/>\n"
-"                            does not meet the requirements of the selection criteria published with the enrolment.\n"
-"                            If you think this is a mistake, talk to the Erasmus team.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola, <t t-out=\"object.partner_id.name\"/>:</p>\n"
-"                        <t t-if=\"object.result == 'selected'\">\n"
-"                            <p>\n"
-"                                Tienes <strong>plaza</strong> en la movilidad de grupo Erasmus+\n"
-"                                <strong t-out=\"object.group_mobility_id.name\"/>.\n"
-"                            </p>\n"
-"                            <p>\n"
-"                                En el portal del centro (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>)\n"
-"                                encontrarás los documentos que tienes que entregar y los plazos. Si no puedes ir, indícalo\n"
-"                                allí cuanto antes, para que la siguiente persona de la lista de reserva pueda ocupar la plaza.\n"
-"                            </p>\n"
-"                        </t>\n"
-"                        <p t-elif=\"object.result == 'reserve'\">\n"
-"                            Estás en la <strong>lista de reserva</strong> de la movilidad de grupo Erasmus+\n"
-"                            <strong t-out=\"object.group_mobility_id.name\"/>, con el número <strong t-out=\"object.reserve_position\"/>.\n"
-"                            Si queda una plaza libre, nos pondremos en contacto contigo.\n"
-"                        </p>\n"
-"                        <p t-else=\"\">\n"
-"                            Tu inscripción en la movilidad de grupo Erasmus+ <strong t-out=\"object.group_mobility_id.name\"/>\n"
-"                            no cumple los requisitos de los criterios de selección publicados con la inscripción.\n"
-"                            Si crees que es un error, habla con el equipo Erasmus.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Un saludo,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_kanban
 msgid "<i class=\"fa fa-calendar me-1\" title=\"Dates\"/>"
 msgstr "<i class=\"fa fa-calendar me-1\" title=\"Fechas\"/>"
@@ -38741,11 +38580,6 @@ msgstr "Documentos pedidos"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__documents_to_review
 msgid "Documents to review"
 msgstr "Documentos por revisar"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__documents_valid
-msgid "Documents valid"
-msgstr "Documentos válidos"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
@@ -39737,11 +39571,6 @@ msgid "Withdrawn on"
 msgstr "Retirada el"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_group_registration__grade_found
-msgid "Without any evaluated module the average counts as 0."
-msgstr "Sin ningún módulo evaluado, la media cuenta como 0."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_mobility.py:0
 msgid "Write the exception you request and why first."
@@ -39865,14 +39694,8 @@ msgstr ""
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__tie_break
-msgid ""
-"Published on the portal before the enrolment opens. EMS ranks by the record "
-"average, then the fewer opportunities accredited, then the draw the Erasmus "
-"coordinator runs in EMS for a remaining tie."
-msgstr ""
-"Se publica en el portal antes de abrir la inscripción. EMS ordena por la "
-"nota media del expediente, después por las menos oportunidades acreditadas "
-"y, si queda un empate, por el sorteo que hace el coordinador Erasmus en EMS."
+msgid "Published on the portal before the enrolment opens. EMS ranks by the score (the record average, +1 for fewer opportunities accredited, -0.5 per conduct warning this course, at most -1.5), then the fewer opportunities accredited, then the draw the Erasmus coordinator runs in EMS for a remaining tie."
+msgstr "Se publica en el portal antes de abrir la inscripción. EMS ordena por la puntuación (la nota media del expediente, +1 por menos oportunidades acreditadas, -0,5 por cada amonestación de este curso, como máximo -1,5), después por las menos oportunidades acreditadas y, si queda un empate, por el sorteo que hace el coordinador Erasmus en EMS."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
@@ -40090,11 +39913,6 @@ msgstr ""
 #: model:ir.model,name:ems.model_ems_erasmus_commitment
 msgid "Erasmus+ commitment letter"
 msgstr "Carta de compromiso Erasmus+"
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_erasmus_group_draw
-msgid "Erasmus+ group mobility draw"
-msgstr "Sorteo de movilidad de grupo Erasmus+"
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_erasmus_group_draw_line
@@ -41248,15 +41066,6 @@ msgid "This group mobility already has a published %s."
 msgstr "Esta movilidad de grupo ya tiene una %s publicada."
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__claims_deadline
-msgid ""
-"Until when the students can claim against the provisional list, by replying "
-"to its email."
-msgstr ""
-"Hasta cuándo el alumnado puede reclamar contra la lista provisional, "
-"respondiendo su correo."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__programme_changes
 msgid "What changed in the programme"
 msgstr "Qué ha cambiado en el programa"
@@ -42025,7 +41834,6 @@ msgid "The notice was already sent on"
 msgstr "El aviso ya se envió el"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_announce__without_email_count
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_contact_wizard__missing_email
 msgid "Without an email address"
 msgstr "Sin dirección de correo"
@@ -42396,51 +42204,6 @@ msgstr ""
 "comunicará al profesorado las fechas de la estancia cuando se concreten."
 
 #. module: ems
-#: model:mail.template,body_html:ems.email_template_erasmus_claim_received
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n"
-"                        <p t-if=\"object.kind == 'appeal'\">\n"
-"                            We have received your appeal<t t-if=\"object.resolution_id\"> against <strong t-out=\"object.resolution_id.name\"/></t>\n"
-"                            on <strong t-out=\"object.call_id._ems_local_format(object.create_date)\"/>.\n"
-"                            The Head of Studies will answer it.\n"
-"                        </p>\n"
-"                        <p t-else=\"\">\n"
-"                            We have received your claim<t t-if=\"object.resolution_id\"> against <strong t-out=\"object.resolution_id.name\"/></t>\n"
-"                            on <strong t-out=\"object.call_id._ems_local_format(object.create_date)\"/>.\n"
-"                            The Erasmus team will answer it.\n"
-"                        </p>\n"
-"                        <p>You will receive the answer by email. Keep this email as proof that you sent it.</p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola, <t t-out=\"object.partner_id.name\"/>:</p>\n"
-"                        <p t-if=\"object.kind == 'appeal'\">\n"
-"                            Hemos recibido tu recurso de alzada<t t-if=\"object.resolution_id\"> contra <strong t-out=\"object.resolution_id.name\"/></t>\n"
-"                            el <strong t-out=\"object.call_id._ems_local_format(object.create_date)\"/>.\n"
-"                            Lo responderá el jefe de estudios.\n"
-"                        </p>\n"
-"                        <p t-else=\"\">\n"
-"                            Hemos recibido tu reclamación<t t-if=\"object.resolution_id\"> contra <strong t-out=\"object.resolution_id.name\"/></t>\n"
-"                            el <strong t-out=\"object.call_id._ems_local_format(object.create_date)\"/>.\n"
-"                            La responderá el equipo Erasmus.\n"
-"                        </p>\n"
-"                        <p>Recibirás la respuesta por correo electrónico. Guarda este correo como justificante de su presentación.</p>\n"
-"                        <p>\n"
-"                            Un saludo,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-
-#. module: ems
 #: model:mail.template,body_html:ems.email_template_erasmus_claim_resolved
 msgid ""
 "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
@@ -42641,21 +42404,11 @@ msgid "Erasmus+: answer the appeal of %s"
 msgstr "Erasmus+: responde el recurso de alzada de %s"
 
 #. module: ems
-#: model:mail.template,subject:ems.email_template_erasmus_claim_received
-msgid "Erasmus+: we have received your claim - {{ object.call_id.name }}"
-msgstr "Erasmus+: hemos recibido tu reclamación - {{ object.call_id.name }}"
-
-#. module: ems
 #: model:mail.template,subject:ems.email_template_erasmus_application_excluded
 msgid ""
 "Erasmus+: your application has been excluded - {{ object.call_id.name }}"
 msgstr ""
 "Erasmus+: tu solicitud ha quedado excluida - {{ object.call_id.name }}"
-
-#. module: ems
-#: model:mail.template,subject:ems.email_template_erasmus_claim_resolved
-msgid "Erasmus+: your claim has been answered - {{ object.call_id.name }}"
-msgstr "Erasmus+: se ha resuelto tu reclamación - {{ object.call_id.name }}"
 
 #. module: ems
 #: model:mail.template,subject:ems.email_template_erasmus_offer_answer
@@ -44023,8 +43776,8 @@ msgstr "%s (carga manual)"
 
 #. module: ems
 #: model:ir.actions.report,print_report_name:ems.action_report_erasmus_quality
-msgid "'Erasmus+ - ' + (object.course_id.name or object.call_id.name or '')"
-msgstr "'Erasmus+ - ' + (object.course_id.name or object.call_id.name or '')"
+msgid "'Erasmus+ quality report' + ((' - ' + (object.course_id.name or object.call_id.name)) if (object.course_id or object.call_id) else '')"
+msgstr "'Informe de calidad Erasmus+' + ((' - ' + (object.course_id.name or object.call_id.name)) if (object.course_id or object.call_id) else '')"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_diffusion__attachment_ids
@@ -47427,6 +47180,7 @@ msgstr "Gasto"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_undo_transfer_wizard__expense_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_search
+#: code:addons/ems/models/erasmus/export.py:0
 msgid "Expenses"
 msgstr "Gastos"
 
@@ -48716,7 +48470,9 @@ msgid "Course of the call"
 msgstr "Curso de la convocatoria"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Commission's rating deadline"
 msgstr "Plazo de la comisión"
 
@@ -51077,16 +50833,6 @@ msgid "Nothing to hand in"
 msgstr "No tienes que entregar nada"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__grant_paid
-msgid "Paid to you"
-msgstr "Ya cobrado"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__grant_to_receive
-msgid "Still to receive"
-msgstr "Pendiente de cobrar"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_invoice__project_label
 msgid "Project shown"
 msgstr "Proyecto que se muestra"
@@ -51114,16 +50860,6 @@ msgstr ""
 #: code:addons/ems/models/erasmus/grant.py:0
 msgid "Various"
 msgstr "Varios"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__grant_paid
-msgid "What the Secretary has already transferred to your account."
-msgstr "Lo que Secretaría ya te ha transferido a la cuenta."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__grant_to_receive
-msgid "What you are due minus what has already been transferred to you."
-msgstr "Lo que te corresponde menos lo que ya te han transferido."
 
 #. module: ems
 #. odoo-python
@@ -63901,7 +63637,6 @@ msgid "Waiting for the signatures of %s."
 msgstr "Pendiente de las firmas de %s."
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__refund_pending
 #: model:ir.model.fields,help:ems.field_ems_erasmus_mobility_refund_wizard__refund_pending
 msgid "What the participant has to return: more was transferred than what they receive, or the mobility was cancelled after a payment. It goes down with every refund recorded."
 msgstr "Lo que tiene que devolver el participante: se ha transferido más de lo que recibe, o la movilidad se canceló después de un pago. Baja con cada devolución registrada."
@@ -65923,3 +65658,27 @@ msgstr "Qué proyecto, equipo de mejora o comisión, y en qué curso. Hace falta
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility_ems
 msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then. Staff: yes only if they also declare they have done none, since EMS does not know the ones before it."
 msgstr "Se calcula al cerrar la convocatoria, con las participaciones Erasmus+ que EMS tiene hasta entonces. Personal: sí solo si también declara que no ha hecho ninguna, porque EMS no conoce las de antes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution.py:0
+msgid "Only the Erasmus team prepares the lists."
+msgstr "Solo el equipo Erasmus prepara las listas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_path.py:0
+msgid "Some students have no grades in EMS: their average has to be entered."
+msgstr "Algunos alumnos no tienen notas en EMS: hay que introducir su media."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_path.py:0
+msgid "A place is free: the next reserve is proposed and the coordinator decides it."
+msgstr "Hay una plaza libre: se propone al siguiente de la reserva y lo decide el coordinador."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_path.py:0
+msgid "A substitute is proposed for a free place: the coordinator decides it."
+msgstr "Hay una sustitución propuesta para una plaza libre: la decide el coordinador."

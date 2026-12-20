@@ -427,6 +427,19 @@ class TestErasmusResolution(ErasmusResolutionCase):
         self.assertEqual(emails.split(', '), ['mother@example.com' if name == mother.name else '' for name in order])
         self.assertEqual(phones.split(', '), ['600' if name == mother.name else '700' for name in order])
 
+    def test_only_the_erasmus_team_prepares_a_list(self):
+        """Issue #1047: the button is the team's; whoever only reads the lists could call it by RPC."""
+        self._admitted()
+        self.call.action_close()
+        resolution = self._resolution('admission')
+        director = create_role_user(self, 'director', 'test_resolution_director')
+        for user in (self.hos_user, director):
+            with self.assertRaises(AccessError, msg=user.login):
+                resolution.with_user(user).action_prepare()
+        self.assertFalse(resolution.line_ids)
+        resolution.action_prepare()
+        self.assertTrue(resolution.line_ids)
+
     def test_head_of_studies_reads_but_does_not_publish(self):
         self._admitted()
         self.call.action_close()

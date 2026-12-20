@@ -14,7 +14,7 @@ La convocatoria del personal funciona como la del alumnado (ver [Convocatorias y
 
 ## 1. Abrir la convocatoria
 
-En **Erasmus+ > Convocatorias > Convocatorias**, crea la convocatoria, pon *Personal* en **Solicitantes**, rellena las fechas, adjunta la convocatoria publicada y publícala. Nada más:
+En **Erasmus+ > Convocatorias**, crea la convocatoria, pon *Personal* en **Solicitantes**, rellena las fechas, adjunta la convocatoria publicada y publícala. Nada más:
 
 - Los **documentos** del artículo 8 se añaden solos: solo los certificados de idiomas, opcionales (ningún currículum; el documento de identidad se pide a quien va, con los documentos de la movilidad). El **plan de movilidad** no es un documento: las personas solicitantes lo escriben en el formulario (anexo 1), y es la única parte de la solicitud que ve la comisión. Puedes cambiarlos antes de publicar.
 - No hay **Puntuación mínima**: la convocatoria del personal no tiene, así que EMS la pone a 0 y la oculta.
@@ -43,7 +43,7 @@ Revisa los documentos y admite o excluye como en la convocatoria del alumnado (l
 
 Una vez cerradas las solicitudes (EMS las cierra solo al llegar la fecha de cierre), rellena la pestaña **Comisión** de la convocatoria: las personas que valoran los planes de movilidad (la dirección y las jefaturas de departamento y de seminario). Después haz clic en **Acciones > Enviar los planes a la comisión**. Cada miembro recibe una tarea para valorar todos los planes desde **Erasmus+ > Mi participación > Planes por valorar**, que vence el **Plazo de la comisión** (el botón lo pide si está vacío; si lo cambias después, las tareas abiertas lo siguen). Puedes volver a hacer clic después de admitir más solicitudes: solo crea las valoraciones que faltan. El botón solo aparece hasta que se publica la resolución provisional, que fija las puntuaciones.
 
-**Erasmus+ > Convocatorias > Valoraciones del plan de movilidad** se abre con una fila por solicitante: cuántos han valorado y la media del plan. Haz clic en una fila para ver la valoración de cada miembro.
+El botón **Valoraciones de planes** de la convocatoria se abre con una fila por solicitante: cuántos han valorado y la media del plan. Haz clic en una fila para ver la valoración de cada miembro.
 
 El botón **Valoraciones de planes** de la convocatoria muestra cómo va la comisión: valoraciones hechas sobre el total, por ejemplo *0 / 28* (una abstención cuenta como hecha).
 

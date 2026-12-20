@@ -28,15 +28,30 @@ function listFits(field) {
     };
 }
 
+/** Issue #1047: the deadline to apply shows its hour, not only its day. */
+function closesWithItsHour(trigger) {
+    return {
+        trigger,
+        content: "Until what time one can apply",
+        run() {
+            if (!/\d{1,2}:\d{2}/.test(this.anchor.textContent)) {
+                throw new Error(`The closing date has no hour: ${this.anchor.textContent}`);
+            }
+        },
+    };
+}
+
 registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
     test: true,
     url: "/odoo/action-ems.action_erasmus_staff_calls",
     steps: () => [
+        closesWithItsHour(`.o_list_view .o_data_row:has(td:contains('${STAFF_CALL}')) td[name='date_close']`),
         {
             trigger: `.o_list_view .o_data_row td[name='name']:contains('${STAFF_CALL}')`,
             content: "The open staff call is listed",
             run: "click",
         },
+        closesWithItsHour(".o_form_view .o_field_widget[name='date_close']"),
         ...clickAction("action_staff_apply", "Apply"),
         // Issue #802: nothing filled in yet, so the form's dialog opens straight away.
         {

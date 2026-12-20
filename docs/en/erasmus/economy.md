@@ -12,7 +12,7 @@ For each Erasmus+ project EMS shows how much grant it has, how much has been rec
 
 ## The projects
 
-**Erasmus+ > Projects**, its own entry in the bar between Mobilities and Financial management, shows one row per project: *Awarded*, *Committed*, *Paid*, *Available*, *Support generated* and how many warnings it has. You can filter by kind (KA121-VET, KA131-HED), by whether the final payment has been received, or the projects *Above the grant*, and group them by call year. The **pivot** view compares calls and kinds of project side by side: it opens with the grant, what is committed and what is available (the other figures, under **Measures**). To see older, archived projects, use the **Archived too** filter.
+**Erasmus+ > Projects**, its own entry in the bar after Mobilities, shows one row per project: *Awarded*, *Committed*, *Paid*, *Available*, *Support generated* and how many warnings it has. You can filter by kind (KA121-VET, KA131-HED), by whether the final payment has been received, or the projects *Above the grant*, and group them by call year. The **pivot** view compares calls and kinds of project side by side: it opens with the grant, what is committed and what is available (the other figures, under **Measures**). To see older, archived projects, use the **Archived too** filter.
 
 Click a project to open it on its path.
 
@@ -81,7 +81,7 @@ On the **Grant** tab of a mobility, the *economic state* (forecast, committed, p
 
 ## Services paid by the centre
 
-**Financial management > Services paid by the centre** holds the invoices the centre pays for someone: flights, accommodation, course fees... They are deducted from the grant of whoever they are for, so they are not project expenses (an expense that is nobody's goes in *Project expenses*). The Erasmus team and the Secretary both enter them, whoever receives the invoice.
+The project's **Services paid by the centre** tab holds the invoices the centre pays for someone: flights, accommodation, course fees... They are deducted from the grant of whoever they are for, so they are not project expenses (an expense that is nobody's goes in *Project expenses*). The Erasmus team and the Secretary both enter them, whoever receives the invoice.
 
 1. Click **New** and fill in the invoice number, the supplier, the concept, the amount and the project.
 2. Answer **Who it is for**: *Participants* (choose them: the amount is split equally among them and shows in their *Paid directly by the centre*) or *A group mobility* (choose it: the amount is split among its participants through their pocket money). Only the field of the answer shows. While nobody is chosen, a warning suggests registering it as a project expense instead.
@@ -94,7 +94,7 @@ In the list, the **Project** column shows the invoice's project or, for a partic
 
 ## Project expenses
 
-**Financial management > Project expenses** (or the project's **Project expenses** tab, next to *Services paid by the centre*) holds the project's expenses that are not part of a participant's grant: working meals, merchandising, dissemination services, language preparation...
+The project's **Project expenses** tab, next to *Services paid by the centre*, holds the project's expenses that are not part of a participant's grant: working meals, merchandising, dissemination services, language preparation...
 
 1. Click **New** and fill in the project, the concept, the category (*Organisational support* or *Other project expenses*), the date and the amount. Optionally, the supplier, the mobility it is about (only the Erasmus team can choose it) and the invoice or receipt.
 2. The expense counts as committed as soon as it is saved, and the Secretary gets a task to pay it. Paying it doesn't take it off the budget again.
@@ -132,7 +132,7 @@ The difference is an internal indicator, not a certification of SEPIE. The suppo
 
 If something has to be corrected, **Actions > Reopen the project** and write why; the reason stays in the history.
 
-The downloads are in **Actions**, with the project closed too: the economy in Excel and the project's archive (ZIP). Confidential documents never go out in either of them: only in the export for an audit, which asks for a reason. Every download is logged on the **Exports** tab, with who made it and when.
+The downloads are in **Actions**, with the project closed too: the economy in Excel and the project's archive (ZIP). The ZIP holds each participant's record and, in *03_Economia*, the project's documents, the invoices (those of participants with no project yet too) and the expenses with their receipt (the index says which ones have none). Confidential documents never go out in either of them: only in the export for an audit, which asks for a reason. Every download is logged on the **Exports** tab, with who made it and when.
 
 ## Warnings
 

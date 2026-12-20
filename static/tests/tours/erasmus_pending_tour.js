@@ -10,6 +10,17 @@ import { registry } from "@web/core/registry";
 registry.category("web_tour.tours").add("ems_erasmus_pending_teacher", {
     steps: () => [
         {
+            trigger: ".o_ems_erasmus_pending .o_ems_ep_wrap",
+            content: "As wide with one task as with many (issue #1047)",
+            run() {
+                const page = getComputedStyle(this.anchor.parentElement);
+                const room = this.anchor.parentElement.clientWidth - parseFloat(page.paddingLeft) - parseFloat(page.paddingRight);
+                if (this.anchor.offsetWidth < Math.min(900, Math.floor(room))) {
+                    throw new Error(`The page shrinks to its content: ${this.anchor.offsetWidth} of ${room}`);
+                }
+            },
+        },
+        {
             trigger: ".o_ems_erasmus_pending .o_ems_ep_now_title:contains('Tour teacher task')",
             content: "One's task is Ara toca",
         },

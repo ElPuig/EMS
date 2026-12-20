@@ -212,6 +212,16 @@
     }
 
     @media (max-width: 767.98px) {
+        // Issue #1047: three figures in a row did not fit a phone.
+        .o_ems_path_figures {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+
+            .o_field_widget {
+                font-size: 1.1rem;
+            }
+        }
+
         .o_ems_path_banner {
             // The drawing under the text, never behind the dates.
             padding: 20px 20px 84px;

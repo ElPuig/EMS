@@ -135,7 +135,10 @@ sequenceDiagram
   (`01_Projecte/Calls/<call>/`), every non-cancelled mobility's record under
   `02_Mobilitats/<ALU|PROF><mobility id>_<name>/`, every group mobility that is neither draft nor
   cancelled under `02_Mobilitats/GRUP<id>_<name>/`, invoices (`03_Economia/Invoices/<number>/`, the
-  group's collective invoices included, once) and transfer receipts (`03_Economia/Transfers/<record>/`).
+  group's collective invoices included, once; `_ems_invoices()`, so also the ones of its participants
+  that name no project), the project's expenses with their receipts (`03_Economia/Expenses/<number
+  concept>/`, `_ems_expense_entries()`) and transfer receipts (`03_Economia/Transfers/<record>/`).
+  An expense with no file is an index row that says so.
 - Per record: every file of each line, numbered `v1_`, `v2_`... (`team_v1_` for the team's file);
   the commitment letter signed in EMS as an HTML page with who signed, when and from which IP (and
   every earlier version, see below); the

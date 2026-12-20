@@ -68,5 +68,5 @@ class TestErasmusQualityDashboardTour(HttpCase, ErasmusSatisfactionCase):
         self.env.company.current_course_id = course
         self.env['ems.erasmus.diffusion'].create({'name': 'Information session', 'course_id': course.id})
         self.technician_user.lang = 'en_US'
-        self.start_tour('/odoo/action-ems.action_erasmus_quality_panel_open', 'ems_erasmus_polish_quality_dashboard',
+        self.start_tour('/odoo/action-ems.action_erasmus_satisfaction', 'ems_erasmus_polish_quality_dashboard',
                         login=self.technician_user.login)

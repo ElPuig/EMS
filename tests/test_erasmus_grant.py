@@ -260,6 +260,18 @@ class TestErasmusGrant(ErasmusGrantCase):
         host.write({'street': 'Hauptstrasse 1', 'erasmus_oid': 'E10150031'})
         self.assertEqual(host.erasmus_oid, 'E10150031')
 
+    def test_secretary_changes_only_the_concept_of_a_split_invoice(self):
+        """Issue #1047: the shares follow the invoice, whoever edits it; the amounts stay as they were."""
+        first, second = self._preparing()
+        invoice = self._invoice(first | second, 301)
+        shares = invoice.provision_ids.mapped('amount')
+        invoice.with_user(self.secretary_user).write({'concept': 'accommodation', 'description': 'Hotel'})
+        self.assertEqual(set(invoice.provision_ids.mapped(lambda share: (share.concept, share.description))),
+                         {('accommodation', 'Hotel')})
+        self.assertEqual(invoice.provision_ids.mapped('amount'), shares)
+        with self.assertRaises(AccessError):
+            invoice.provision_ids.with_user(self.secretary_user).write({'amount': 1})
+
     def test_an_invoice_is_for_a_group_mobility_or_for_participants_never_both(self):
         """Issue #777 (11.2): a group's invoice is split among the group's participants, a
         participants' invoice into shares of their grants: both at once would count it twice. A

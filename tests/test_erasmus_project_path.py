@@ -448,6 +448,12 @@ class TestErasmusProjectPathTour(HttpCase, ErasmusProjectPathCase):
     """Issue #1017 - the Erasmus team goes from the grant to the agreement, reviews an invoice and
     reconciles an expense; the Secretary only reads the path."""
 
+    def test_the_figures_fit_a_phone(self):
+        self.browser_size = '375x812'
+        self.vet.budget = 234567.89
+        self.start_tour(f'/odoo/action-ems.action_erasmus_project/{self.vet.id}', 'ems_erasmus_project_path_phone',
+                        login=self.erasmus_user.login)
+
     def test_team_and_secretary(self):
         self.vet.budget = 0
         expense = self._expense(self.vet, 220, concept='Tour translation')

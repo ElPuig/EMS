@@ -81,7 +81,7 @@ Si un alumne no es presenta a l'entrevista, escriu-ne el motiu i fes clic a **Ac
 
 ## 4. La classificació
 
-Fes clic a **Classificació** a la convocatòria: les sol·licituds admeses, agrupades per modalitat i per ordre, amb la puntuació de cada criteri. **Erasmus+ > Convocatòries > Classificació** mostra totes les convocatòries agrupades, només amb el que tenen totes: posició, sol·licitant, total, resultat i situació actual.
+Fes clic a **Classificació** a la convocatòria: les sol·licituds admeses, agrupades per modalitat i per ordre, amb la puntuació de cada criteri.
 
 ![La classificació d'una convocatòria, agrupada per modalitat](../../assets/erasmus/classificacio-convocatoria.png)
 

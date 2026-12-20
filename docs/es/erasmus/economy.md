@@ -12,7 +12,7 @@ Para cada proyecto Erasmus+, EMS muestra qué subvención tiene, cuánto se ha r
 
 ## Los proyectos
 
-**Erasmus+ > Proyectos**, una entrada propia en la barra entre Movilidades y Gestión económica, muestra una fila por proyecto: *Concedido*, *Comprometido*, *Pagado*, *Disponible*, *Apoyo generado* y cuántos avisos tiene. Puedes filtrar por tipo (KA121-VET, KA131-HED), según si se ha recibido el pago final, o los proyectos *Por encima de la subvención*, y agruparlos por año de convocatoria. La vista **tabla dinámica** compara convocatorias y tipos de proyecto: se abre con la subvención, lo comprometido y lo disponible (las demás cifras, en **Medidas**). Para ver proyectos antiguos archivados, usa el filtro **También los archivados**.
+**Erasmus+ > Proyectos**, una entrada propia en la barra después de Movilidades, muestra una fila por proyecto: *Concedido*, *Comprometido*, *Pagado*, *Disponible*, *Apoyo generado* y cuántos avisos tiene. Puedes filtrar por tipo (KA121-VET, KA131-HED), según si se ha recibido el pago final, o los proyectos *Por encima de la subvención*, y agruparlos por año de convocatoria. La vista **tabla dinámica** compara convocatorias y tipos de proyecto: se abre con la subvención, lo comprometido y lo disponible (las demás cifras, en **Medidas**). Para ver proyectos antiguos archivados, usa el filtro **También los archivados**.
 
 Haz clic en un proyecto para abrirlo por su camino.
 
@@ -81,7 +81,7 @@ En la pestaña **Beca** de una movilidad, el *estado económico* (previsto, comp
 
 ## Servicios pagados por el centro
 
-**Gestión económica > Servicios pagados por el centro** recoge las facturas que el centro paga para alguien: vuelos, alojamiento, matrícula de cursos... Se descuentan de la beca de la persona para quien son, así que no son gastos del proyecto (un gasto que no es de nadie va en *Gastos del proyecto*). Las introducen tanto el equipo Erasmus como la Secretaría, según quién reciba la factura.
+La pestaña **Servicios pagados por el centro** del proyecto recoge las facturas que el centro paga para alguien: vuelos, alojamiento, matrícula de cursos... Se descuentan de la beca de la persona para quien son, así que no son gastos del proyecto (un gasto que no es de nadie va en *Gastos del proyecto*). Las introducen tanto el equipo Erasmus como la Secretaría, según quién reciba la factura.
 
 1. Haz clic en **Nuevo** y rellena el número de factura, el proveedor, el concepto, el importe y el proyecto.
 2. Responde **Para quién es**: *Participantes* (elígelos: el importe se reparte a partes iguales entre ellos y sale en su *Pagado directamente por el centro*) o *Una movilidad de grupo* (elígela: el importe se reparte entre sus participantes a través del dinero de bolsillo). Solo sale el campo de la respuesta. Mientras no hay nadie elegido, un aviso sugiere registrarla como gasto del proyecto.
@@ -94,7 +94,7 @@ En la lista, la columna **Proyecto** muestra el proyecto de la factura o, si es 
 
 ## Gastos del proyecto
 
-**Gestión económica > Gastos del proyecto** (o la pestaña **Gastos del proyecto** del proyecto, junto a *Servicios pagados por el centro*) recoge los gastos del proyecto que no forman parte de la beca de ningún participante: comidas de trabajo, merchandising, servicios de difusión, preparación lingüística...
+La pestaña **Gastos del proyecto** del proyecto, junto a *Servicios pagados por el centro*, recoge los gastos del proyecto que no forman parte de la beca de ningún participante: comidas de trabajo, merchandising, servicios de difusión, preparación lingüística...
 
 1. Haz clic en **Nuevo** y rellena el proyecto, el concepto, la categoría (*Apoyo organizativo* u *Otros gastos del proyecto*), la fecha y el importe. Opcionalmente, el proveedor, la movilidad a la que se refiere (solo el equipo Erasmus la puede elegir) y la factura o el justificante.
 2. El gasto cuenta como comprometido desde que se guarda, y Secretaría recibe una tarea para pagarlo. Pagarlo no lo vuelve a descontar.
@@ -132,7 +132,7 @@ La diferencia es un indicador interno, no una certificación del SEPIE. El apoyo
 
 Si hay que corregir algo, **Acciones > Reabrir el proyecto** y escribe el motivo, que queda en el historial.
 
-En **Acciones** están las descargas, también con el proyecto cerrado: la economía en Excel y el archivo del proyecto (ZIP). Los documentos confidenciales no salen nunca ni en uno ni en otro: solo en la exportación para una auditoría, que pide el motivo. Cada descarga queda registrada en la pestaña **Exportaciones**, con quién la ha hecho y cuándo.
+En **Acciones** están las descargas, también con el proyecto cerrado: la economía en Excel y el archivo del proyecto (ZIP). El ZIP lleva el expediente de cada participante y, en *03_Economia*, los documentos del proyecto, las facturas (también las de los participantes que aún no tienen proyecto) y los gastos con su justificante (el índice dice cuáles no tienen). Los documentos confidenciales no salen nunca ni en uno ni en otro: solo en la exportación para una auditoría, que pide el motivo. Cada descarga queda registrada en la pestaña **Exportaciones**, con quién la ha hecho y cuándo.
 
 ## Avisos
 

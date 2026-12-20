@@ -4,7 +4,7 @@
 
 # Erasmus+: servicios pagados por el centro, gastos y proyectos
 
-Además de pagar las becas (**Erasmus+ > Gestión económica > Pagos de becas**), Secretaría registra las facturas que el centro paga para los participantes (**Servicios pagados por el centro**), registra y paga los otros gastos de los proyectos Erasmus+ (**Gastos del proyecto**), y puede consultar el presupuesto de cada proyecto (**Erasmus+ > Proyectos**).
+Además de pagar las becas (**Erasmus+ > Pagos > Pagos de becas**), Secretaría registra las facturas que el centro paga para los participantes (**Servicios pagados por el centro**), registra y paga los otros gastos de los proyectos Erasmus+ (**Gastos del proyecto**), y puede consultar el presupuesto de cada proyecto (**Erasmus+ > Proyectos**).
 
 **Rol necesario:** Secretaría.
 
@@ -14,14 +14,14 @@ Además de pagar las becas (**Erasmus+ > Gestión económica > Pagos de becas**)
 
 Cuando te llega la factura del vuelo, el alojamiento o el curso de alguien, regístrala tú: su importe se descuenta de la beca de la persona para quien es, para que no cobre dos veces.
 
-1. Ve a **Erasmus+ > Gestión económica > Servicios pagados por el centro** y haz clic en **Nuevo**.
+1. Ve a **Erasmus+ > Pagos > Servicios pagados por el centro** y haz clic en **Nuevo**.
 2. Rellena el **número de factura**, el **proveedor**, el **concepto**, el **importe** y el **proyecto**, y adjunta la factura.
 3. Responde **Para quién es**: *Participantes* (elígelos; el importe se reparte a partes iguales entre ellos) o *Una movilidad de grupo* (elígela; el importe se reparte entre sus participantes a través del dinero de bolsillo). Mientras no hay nadie elegido, un aviso sugiere registrarla como gasto del proyecto: hazlo solo si no es de nadie.
 4. Guárdala. Queda *Por revisar*: el equipo Erasmus comprueba el importe y para quién es, y solicita su pago. Cuando lo hace, pasa a *Pago solicitado*, recibes la tarea y puedes pagarla como cualquier pago de beca (consulta más abajo). Si después cambias el importe, el proveedor, el proyecto o para quién es, el equipo la tiene que volver a revisar. No puedes borrarla: si es un error, díselo a la coordinación Erasmus. Su historial, en la parte de abajo de la ficha, muestra cada cambio, como una transferencia deshecha con el motivo.
 
 ## Registrar un gasto del proyecto
 
-1. Ve a **Erasmus+ > Gestión económica > Gastos del proyecto** y haz clic en **Nuevo**.
+1. Ve a **Erasmus+ > Pagos > Gastos del proyecto** y haz clic en **Nuevo**.
 2. Rellena el **proyecto**, el **concepto** (p. ej. *Comida de trabajo con la empresa de acogida*), la **categoría** (*Apoyo organizativo* u *Otros gastos del proyecto*; si no lo tienes claro, pregúntalo a la coordinación Erasmus), la **fecha** y el **importe**.
 3. Adjunta la **factura o el justificante**, y el **proveedor** si lo hay. Un gasto sin justificante sale como aviso en el proyecto. Vincular el gasto a una movilidad lo hace la coordinación Erasmus.
 4. Guarda. EMS le da una referencia (DESP-año-número) y te añade una tarea pendiente para pagarlo.
@@ -43,7 +43,7 @@ Un gasto cuenta en el presupuesto del proyecto desde que se registra: pagarlo no
 
 Cada participante de una movilidad de grupo Erasmus+ (alumnos y docentes acompañantes) recibe parte de su beca como **dinero de bolsillo**. Cuando el equipo Erasmus lo solicita, recibes **una sola tarea para todo el grupo** («pagar el dinero de bolsillo de …: N pagos, total»), no una por persona. Para pagarlo:
 
-1. Ve a **Erasmus+ > Gestión económica > Pagos de becas**. Para ver a qué grupo pertenece cada pago, añade la columna **Movilidad de grupo** desde el selector de columnas, o agrupa la lista por ella.
+1. Ve a **Erasmus+ > Pagos > Pagos de becas**. Para ver a qué grupo pertenece cada pago, añade la columna **Movilidad de grupo** desde el selector de columnas, o agrupa la lista por ella.
 2. Selecciona los pagos del grupo y haz clic en **Registrar la transferencia**, o abre uno y usa **Acciones > Registrar la transferencia de todo el grupo**.
 3. Introduce la fecha de la transferencia y la referencia del banco, y adjunta el justificante. La tarea se da por hecha cuando no queda nada del grupo por pagar; si solo pagas una parte, sigue con el número y el importe que faltan.
 

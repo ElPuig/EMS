@@ -120,7 +120,10 @@ class EmsErasmusResolution(models.Model):
         return self.env.ref('ems.action_report_erasmus_resolution').report_action(self)
 
     def action_prepare(self):
-        """Freeze the lines as the applications are now. Can be repeated while it is a draft."""
+        """Freeze the lines as the applications are now. Can be repeated while it is a draft. Only the
+        Erasmus team: the Head of Studies and the Director read the lists (issue #1047)."""
+        if not self.env['ems.erasmus.application']._ems_can_manage():
+            raise AccessError(_("Only the Erasmus team prepares the lists."))
         Line = self.env['ems.erasmus.resolution.line'].sudo()  # the lines are never edited by hand
         for resolution in self:
             if resolution.state != 'draft':

@@ -322,7 +322,7 @@ class EmsErasmusCall(models.Model):
             call.places_without_project = call.audience == 'staff' and len(call.mobility_ids.filtered(
                 lambda mobility: mobility.state != 'cancelled' and not mobility.project_id))
 
-    @api.depends(*PROCESS_DATES)
+    @api.depends('audience', *PROCESS_DATES)
     def _compute_date_order_warning(self):
         """Note 2.4 of the 46.0 review: the dates set, in the order of the process (e.g. the claims
         deadline after the corrections one). A warning, not an error: a deadline is sometimes moved
@@ -333,10 +333,16 @@ class EmsErasmusCall(models.Model):
             wrong = [(next(earlier for earlier, before in dates[:index] if before > after), later)
                      for index, (later, after) in enumerate(dates)
                      if any(before > after for _name, before in dates[:index])]
+            label = call._ems_date_label
             call.date_order_warning = "; ".join(
-                _("%(later)s is before %(earlier)s", later=self._fields[later]._description_string(self.env),
-                  earlier=self._fields[earlier]._description_string(self.env).lower())
+                self.env._("%(later)s is before %(earlier)s", later=label(later), earlier=label(earlier).lower())
                 for earlier, later in wrong)
+
+    def _ems_date_label(self, name):
+        """A date as this call's form names it: in a staff call the interviews' one is the commission's."""
+        if name == 'interview_deadline' and self.audience == 'staff':
+            return _("Commission's rating deadline")
+        return self._fields[name]._description_string(self.env)
 
     @api.depends('state', 'date_open', 'date_close')
     def _compute_is_accepting(self):

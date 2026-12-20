@@ -228,7 +228,7 @@ enough information for the organisational support.
   calls; a row opens the project's form.
 - The project's form has the mobilities' shape: banner, blocks, the current step with its one button and
   its work open, the warnings, **six figures** that add up (granted = committed + available, committed = paid +
-  pending, forecast apart) with "How is it calculated?" folded, and the folded *Record* with the tabs.
+  pending, forecast apart; three per row, two on a phone) with "How is it calculated?" folded, and the folded *Record* with the tabs.
   A new project only asks what it is.
 - The project's **Economy** tab: the **Subsidy** block in the order the money flows
   (awarded `budget`, current, received, to receive, and `final_grant` only once the

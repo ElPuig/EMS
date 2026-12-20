@@ -32,7 +32,7 @@ Each one needs the previous one published. A published resolution can never be c
 
 ## 3. Prepare and publish a resolution
 
-1. When the call's path reaches the list (admission, provisional or definitive), its button opens it **already prepared**: EMS creates it if it doesn't exist yet and freezes the list as the applications are now. If something is missing (an application not decided, a score incomplete, an identity document), EMS tells you who. A rectification is created from **Erasmus+ > Calls > Resolutions**, choosing its **Kind**.
+1. When the call's path reaches the list (admission, provisional or definitive), its button opens it **already prepared**: EMS creates it if it doesn't exist yet and freezes the list as the applications are now. If something is missing (an application not decided, a score incomplete, an identity document), EMS tells you who. A rectification is created from the call's **Resolutions** button, choosing its **Kind**.
 2. If the applications change before publishing, click the path's button again, or **Actions > Update the list** on the list: it is prepared again as many times as you need while it is a draft.
 3. For a rectification, explain in **Notes for applicants** what it corrects. The notes are published with the list and emailed to everyone on it: never write anyone's name.
 4. The Erasmus coordinator reviews the list and clicks **Actions > Publish**. EMS keeps who published it and when, and the published list shows that date as the approval date.
@@ -50,7 +50,7 @@ In the resolution, the lines are coloured: green, admitted or selected; orange, 
 
 ## 4. Claims and appeals
 
-Applicants claim from the portal, under their provisional result, until the claims deadline: EMS records the claim with its files and the moment it arrived, and everyone in the Erasmus team gets a task to answer it, marked done when it is resolved. A claim that arrives by email is recorded by hand in **Erasmus+ > Calls > Claims** (or on the **Results** tab of the application):
+Applicants claim from the portal, under their provisional result, until the claims deadline: EMS records the claim with its files and the moment it arrived, and everyone in the Erasmus team gets a task to answer it, marked done when it is resolved. A claim that arrives by email is recorded by hand from the call's **Claims** button (or on the **Results** tab of the application):
 
 1. **Application**, **Against** (the resolution), **Kind** (claim or appeal before the Head of Studies), **Received on**, **What is claimed** and the files.
 2. Choose the **Result** (*Upheld*, *Partially upheld* or *Dismissed*), write the **Response** and click **Actions > Resolve**. It cannot be resolved without both.
@@ -63,7 +63,7 @@ If a claim is upheld, correct the application's data (for example the language c
 
 ## 5. Place offers
 
-**Erasmus+ > Calls > Place offers** lists every offer and its answer: *Waiting for an answer*, *Place accepted*, *Renounced*, *No answer* or *Withdrawn*. On the pending ones, **Time left** says how many days are left to answer.
+The call's **Places accepted** button lists every offer and its answer: *Waiting for an answer*, *Place accepted*, *Renounced*, *No answer* or *Withdrawn*. On the pending ones, **Time left** says how many days are left to answer.
 
 - Students accept or renounce on the portal before the deadline, and receive an email confirming their answer (with a copy to the family of a minor). Without an answer by then, EMS marks the place as renounced and tells the student by email that the deadline passed; the portal says they did not answer in time, not that they renounced.
 - When a student accepts, their group tutor gets a notice (not a task) saying they will go on an Erasmus+ stay.

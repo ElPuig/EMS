@@ -112,18 +112,22 @@ Only the fact that somebody is away is shown here. The type of absence, its reas
 
 ## Changes of the day
 
-When the teachers have rearranged their lessons that day instead of sending a guard (a swap, a lesson moved to a free hour, two groups taught together or an arrangement described by hand), the third tab, **Changes of the day** (next to **Absences table** and **Guard duty schedule**), draws them, and a number beside its name says how many changes there are. Only arrangements in effect count; one still waiting for its notice to the families does not count yet, and a guard teacher sent to a class is not an arrangement by itself.
+The third tab, **Changes of the day** (next to **Absences table** and **Guard duty schedule**), draws what is different from the usual timetable that day: the arrangements the teachers agreed instead of sending a guard (a swap, a lesson moved to a free hour, two groups taught together or an arrangement described by hand), the guard teachers sent to a group, and the permissions the families were told to come in later or leave earlier. A number beside its name says how many changes there are. Only what is in effect counts: an arrangement still waiting for its notice to the families, or a notice that has not been sent yet, does not count.
 
 ![Changes of the day: two groups, each with its timetable as it was on the left and as it is now on the right, with an arrow for every lesson that moves](../../assets/teachers/guard-duty-15-memoria-canvis.png)
 
-The tab follows the filters above: the day, the shift (**Morning** or **Afternoon**) and the checked areas. The line at the top sums up what is shown: how many lessons moved or swapped, how many hours stay a normal class instead of being covered by a guard teacher, and how many arrangements were agreed by hand. Then comes one box per group the arrangements touched, side by side when the screen is wide enough:
+The tab follows the filters above: the day, the shift (**Morning** or **Afternoon**) and the checked areas. The line at the top sums up what is shown: how many lessons moved or swapped, how many hours stay a normal class instead of being covered by a guard teacher, how many arrangements were agreed by hand, how many timetable changes were told to the families and how many guard teachers are assigned to groups. Then comes one box per group with something that day, side by side when the screen is wide enough:
 
 - On the left, **Original timetable**; on the right, **New timetable**.
 - A **pink** lesson is one whose teacher is away.
 - One **arrow** for every lesson that moves, from the hour it had to the hour it goes to. Each teacher who moves has their own colour, and the lesson at the end of the arrow has a border of that colour.
 - A **dashed** lesson with the words **Guard:** is a class a guard teacher covers that day.
 - A **grey dashed** hour with the words **No class** is the hour a moved lesson leaves with nobody.
+- Each lesson shows when it starts and ends (for example **09:00-10:00**).
 - A **yellow dotted** hour is an arrangement described by hand: it shows what was written, without an arrow, because free text has no hour to start from.
+- An **orange** box with an arrow, such as **↓ Starts at 09:00** or **↑ Leaves at 10:00**, is a permission the families were told: the group comes in later or leaves earlier. The lessons before the entry, or from the leave on, are not given, so they are not drawn in the new timetable (the box takes the place of the first of them) and in the original one they are pink, because their teacher is away. The arrow points to where the day starts, or ends.
+
+![Changes of the day: four groups, one with a guard teacher, one that comes in later with a guard teacher, one with a lesson moved that leaves earlier and one that comes in later and leaves earlier](../../assets/teachers/guard-duty-19-memoria-guardies-permisos.png)
 
 It is only a memory to read: arrangements are decided, and taken back, by whoever organises the absence (see [Organising an absence](#organising-an-absence)).
 

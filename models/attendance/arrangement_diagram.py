@@ -230,9 +230,10 @@ class EmsArrangementDiagram(models.AbstractModel):
     @api.model
     def _day_memory(self, day, shift=None, area_ids=None):
         """What the guard duty board's "Changes of the day" tab shows for `day`, `shift` and
-        `area_ids` (issue #991): the groups with an effective internal arrangement, each as its timetable before and after with an
-        arrow per lesson that moves, and a summary of the day. False when no arrangement is in
-        effect. JSON-safe; only classes of those groups are read."""
+        `area_ids` (issues #991, #1033): the groups with an effective internal arrangement, an
+        assigned guard teacher or a sent permission to come in later or leave earlier, each as its
+        timetable before and after with an arrow per lesson that moves, and a summary of the day.
+        False when there is none. JSON-safe; only classes of those groups are read."""
         covers, permissions, days = self._build_day(day, shift, area_ids)
         if not days:
             return False

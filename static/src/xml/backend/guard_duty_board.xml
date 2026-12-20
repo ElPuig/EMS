@@ -462,10 +462,14 @@
                 <t t-foreach="props.memory.groups" t-as="group" t-key="group.id">
                     <div class="o_guard_memory_group">
                         <div class="o_guard_memory_group_name" t-esc="group.name"/>
-                        <t t-if="group.rows.length">
                         <div class="o_guard_memory_heads">
                             <span t-esc="labels.original"/>
                             <span t-esc="labels.current"/>
+                        </div>
+                        <!-- Issue #1033: the permissions the families were told: coming in later above the
+                             new timetable, leaving earlier below it. -->
+                        <div t-if="group.entry" class="o_guard_memory_mark o_guard_memory_mark_entry">
+                            <i class="fa fa-sign-in me-1"/><t t-esc="group.entry"/>
                         </div>
                         <div class="o_guard_memory_diagram" t-att-style="'height:' + height(group) + 'px'">
                             <t t-foreach="group.rows" t-as="row" t-key="row_index">
@@ -489,13 +493,9 @@
                                 </t>
                             </svg>
                         </div>
-                        </t>
-                        <!-- Issue #1033: the guards assigned to the group and the permissions its families were told. -->
-                        <ul t-if="group.notes.length" class="o_guard_memory_notes list-unstyled">
-                            <li t-foreach="group.notes" t-as="note" t-key="note_index" t-att-class="'o_guard_memory_note o_guard_memory_note_' + note.kind">
-                                <i t-att-class="'fa me-1 ' + (note.kind === 'guard' ? 'fa-shield' : 'fa-clock-o')"/><t t-esc="note.text"/>
-                            </li>
-                        </ul>
+                        <div t-if="group.leave" class="o_guard_memory_mark o_guard_memory_mark_leave">
+                            <i class="fa fa-sign-out me-1"/><t t-esc="group.leave"/>
+                        </div>
                     </div>
                 </t>
             </div>

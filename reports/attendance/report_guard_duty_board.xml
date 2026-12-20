@@ -150,8 +150,7 @@
                                     /* The "Changes of the day" tab: the groups' pictures two by two. */
                                     .gdb-changes-group { display: inline-block; width: 49%; margin: 0 0.5% 12px 0; vertical-align: top; page-break-inside: avoid; }
                                     .gdb-changes-group img { width: 100%; }
-                                    .gdb-changes-name { background: #970a2c; border-bottom: 4px solid #ef902a; color: #fff; font-weight: 700; padding: 6px 12px; }
-                                    .gdb-changes-notes { font-size: 11px; margin: 4px 0 0; padding-left: 18px; }
+                                    .gdb-changes-mark { background: #fdeedc; border: 1px solid #ef902a; color: #a8520c; font-size: 11px; font-weight: bold; margin: 3px 0; padding: 2px 8px; }
                                     .gdb-guard-badge.gdb-cover-partial { border-style: dotted; }
                                 </style>
 
@@ -177,11 +176,9 @@
                                         <p t-if="not images">No changes with these filters.</p>
                                         <div t-else="" class="gdb-changes">
                                             <div t-foreach="images" t-as="group" class="gdb-changes-group">
-                                                <img t-if="group['image']" t-att-src="group['image']"/>
-                                                <div t-else="" class="gdb-changes-name" t-esc="group['name']"/>
-                                                <ul class="gdb-changes-notes">
-                                                    <li t-foreach="group['notes']" t-as="note"><t t-esc="note['text']"/></li>
-                                                </ul>
+                                                <div t-if="group['entry']" class="gdb-changes-mark" t-esc="group['entry']"/>
+                                                <img t-att-src="group['image']"/>
+                                                <div t-if="group['leave']" class="gdb-changes-mark" t-esc="group['leave']"/>
                                             </div>
                                         </div>
                                     </t>

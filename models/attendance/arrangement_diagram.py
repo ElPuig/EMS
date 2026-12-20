@@ -5,7 +5,7 @@ import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.tools import format_list
 
 from .absence_coverage import CHANGE_SIDES, COMMUNICATED_NOTICE_STATES
@@ -38,14 +38,16 @@ class EmsArrangementDiagram(models.AbstractModel):
     _description = "Picture of an internal arrangement: the group's day before and after"
 
     @api.model
-    def _build_days(self, covers, shift=None):
+    def _build_days(self, covers, shift=None, day=None, groups=None):
         """`[(group, rows, arrows)]`: for each group of `covers` (the covers of one decision, siblings
         included), its day with every effective cover of that group applied. `rows` is one
         `{'slot', 'before', 'after'}` per lesson period, each cell a dict (see _cell) or None;
-        `arrows` is `[(from row, to row, teacher)]`. With `shift`, only that shift's hours."""
+        `arrows` is `[(from row, to row, teacher)]`. With `shift`, only that shift's hours. The
+        board's tab also builds the day of `groups` that have no cover at all (issue #1033): `day`
+        is then needed, since there is no cover to read it from."""
         covers = covers.sudo()
-        day = covers[:1].date
-        groups = covers.group_id.sorted('name')
+        day = day or covers[:1].date
+        groups = (covers.group_id | (groups or covers.group_id.browse())).sorted('name')
         course = self.env['ems.course']
         # Only the lessons of these groups that weekday: filtered in the search, not afterwards.
         hours = self._shift_domain(shift)
@@ -66,11 +68,13 @@ class EmsArrangementDiagram(models.AbstractModel):
         return [('hour_from', '>=', start), ('hour_to', '<=', end)]
 
     @api.model
-    def _day_arrangements(self, day, shift=None, area_ids=None):
-        """The internal arrangements in effect on `day`, narrowed down as the guard duty board is:
-        to its shift and to the groups of its areas."""
+    def _day_arrangements(self, day, shift=None, area_ids=None, with_guards=False):
+        """The internal arrangements in effect on `day` (and, with `with_guards`, the guard
+        teachers assigned to a group), narrowed down as the guard duty board is: to its shift and
+        to the groups of its areas."""
+        cover_types = ('arrangement', 'guard') if with_guards else ('arrangement',)
         covers = self.env['ems.absence_cover'].sudo().search([
-            ('date', '=', day), ('state', '=', 'assigned'), ('cover_type', '=', 'arrangement'),
+            ('date', '=', day), ('state', '=', 'assigned'), ('cover_type', 'in', cover_types), ('group_id', '!=', False),
         ] + self._shift_domain(shift)).filtered('is_effective')
         groups = self._groups_in_scope(covers.group_id, area_ids)
         covers = covers.filtered(lambda cover: cover.group_id in groups)
@@ -88,35 +92,25 @@ class EmsArrangementDiagram(models.AbstractModel):
         return groups.filtered(lambda group: areas[group.id].id in area_ids)
 
     @api.model
-    def _day_notes(self, day, shift=None, area_ids=None):
-        """`{group: [note]}` of what the groups of `day` have besides their arrangements (issue
-        #1033), to show next to them: the guard teachers assigned to them, and the permissions to
-        come in later or leave earlier their families were told - the latest notice that was sent
-        about each side of the day, never a draft nor a change taken back to the usual timetable.
-        A note is `{'kind': 'guard' | 'permission', 'text': ...}`, in the order of the day."""
+    def _day_permissions(self, day, shift=None, area_ids=None):
+        """`{group: {'entry': text, 'leave': text}}` (issue #1033): what the families of each group
+        were told about coming in later or leaving earlier - the latest notice that was sent about
+        each side of the day, never a draft nor a change taken back to the usual timetable."""
         course = self.env['ems.course']
-        guards = self.env['ems.absence_cover'].sudo().search([
-            ('date', '=', day), ('state', '=', 'assigned'), ('cover_type', '=', 'guard'), ('group_id', '!=', False),
-        ] + self._shift_domain(shift), order='hour_from, id')
-        notice_domain = [('absence_date', '=', day), ('state', 'in', COMMUNICATED_NOTICE_STATES)]
+        domain = [('absence_date', '=', day), ('state', 'in', COMMUNICATED_NOTICE_STATES)]
         if shift:
-            notice_domain += ['|', ('absence_group_id.shift', '=', shift), ('absence_group_id.shift', '=', False)]
-        notices = self.env['ems.notice'].sudo().search(notice_domain, order='id')
-        groups = self._groups_in_scope(guards.group_id | notices.absence_group_id, area_ids)
+            domain += ['|', ('absence_group_id.shift', '=', shift), ('absence_group_id.shift', '=', False)]
+        notices = self.env['ems.notice'].sudo().search(domain, order='id')
+        groups = self._groups_in_scope(notices.absence_group_id, area_ids)
         told = {}
         for notice in notices.filtered(lambda notice: notice.absence_group_id in groups):
             for change in notice._absence_change_tuples():
                 if CHANGE_SIDES[change[0]] in ('entry', 'leave'):
-                    told[notice.absence_group_id, CHANGE_SIDES[change[0]]] = change
-        notes = {}
-        for (group, side), change in sorted(told.items(), key=lambda item: (item[0][0].name, item[0][1] != 'entry')):
-            if change[0] not in ('normal_entry', 'normal_leave'):
-                notes.setdefault(group, []).append({'kind': 'permission', 'text': course._absence_change_label(change)})
-        for cover in guards.filtered(lambda cover: cover.group_id in groups):
-            hours = f"{course._format_report_time(cover.hour_from)}-{course._format_report_time(cover.hour_to)}"
-            notes.setdefault(cover.group_id, []).append({
-                'kind': 'guard', 'text': self.env._("Guard %(hours)s: %(teacher)s", hours=hours, teacher=cover.guard_employee_id.name)})
-        return notes
+                    told.setdefault(notice.absence_group_id, {})[CHANGE_SIDES[change[0]]] = change
+        permissions = {group: {side: course._absence_change_label(change) for side, change in sides.items()
+                               if change[0] not in ('normal_entry', 'normal_leave')}
+                       for group, sides in told.items()}
+        return {group: sides for group, sides in permissions.items() if sides}
 
     @api.model
     def _group_day(self, group, entries, covers):
@@ -199,14 +193,15 @@ class EmsArrangementDiagram(models.AbstractModel):
         `area_ids` (issue #991): the groups with an effective internal arrangement, each as its timetable before and after with an
         arrow per lesson that moves, and a summary of the day. False when no arrangement is in
         effect. JSON-safe; only classes of those groups are read."""
-        covers = self._day_arrangements(day, shift, area_ids)
-        notes = self._day_notes(day, shift, area_ids)
-        if not covers and not notes:
+        covers = self._day_arrangements(day, shift, area_ids, with_guards=True)
+        permissions = self._day_permissions(day, shift, area_ids)
+        if not covers and not permissions:
             return False
         course = self.env['ems.course']
-        days = self._build_days(covers, shift) if covers else []
+        days = self._build_days(covers, shift, day, self.env['ems.group'].union(*permissions))
         colours = self._colours(days)
-        moves = covers.filtered(lambda cover: cover.arrangement_type in ('swap', 'move'))
+        arrangements = covers.filtered(lambda cover: cover.cover_type == 'arrangement')
+        moves = arrangements.filtered(lambda cover: cover.arrangement_type in ('swap', 'move'))
         groups = []
         for group, rows, arrows in days:
             arrival = {end: colours[teacher.id] for _start, end, teacher in arrows}
@@ -222,21 +217,16 @@ class EmsArrangementDiagram(models.AbstractModel):
                     'after': dict(zip(('title', 'who'), self._cell_labels(after, hour, subjects)),
                                   state=after.get('kind') or '', colour=arrival.get(row, '')),
                 })
-            groups.append({'id': group.id, 'name': group.name, 'rows': cells, 'notes': notes.pop(group, []),
+            groups.append({'id': group.id, 'name': group.name, 'rows': cells, **permissions.get(group, {}),
                            'arrows': [{'from': start, 'to': end, 'colour': colours[teacher.id]} for start, end, teacher in arrows]})
-        # What is left are the groups with no arrangement at all: only their notes.
-        groups += [{'id': group.id, 'name': group.name, 'rows': [], 'arrows': [], 'notes': group_notes}
-                   for group, group_notes in notes.items()]
-        groups.sort(key=lambda group: group['name'])
-        all_notes = [note['kind'] for group in groups for note in group['notes']]
         return {
             'groups': groups,
             'summary': {
-                'permissions': all_notes.count('permission'),
-                'guards': all_notes.count('guard'),
                 'moves': len(self._decisions(moves)),
-                'manual': len(covers.filtered(lambda cover: cover.arrangement_type == 'manual')),
+                'manual': len(arrangements.filtered(lambda cover: cover.arrangement_type == 'manual')),
                 'hours': self._moved_hours(moves),
+                'guards': len(covers - arrangements),
+                'permissions': sum(len(sides) for sides in permissions.values()),
             },
         }
 
@@ -254,18 +244,18 @@ class EmsArrangementDiagram(models.AbstractModel):
 
     @api.model
     def _day_images(self, day, shift=None, area_ids=None):
-        """What the board's "Changes of the day" tab shows, for its PDF: per group, its name, the
-        same picture as the email's (one PNG data URI, False for a group with no arrangement) and
-        its notes (see _day_notes). A group is never cut by a page break."""
-        covers = self._day_arrangements(day, shift, area_ids)
-        notes = self._day_notes(day, shift, area_ids)
-        days = self._build_days(covers, shift) if covers else []
+        """What the board's "Changes of the day" tab shows, for its PDF: per group, the same
+        picture as the email's (one PNG data URI) and the permissions its families were told
+        (`entry` goes above the picture, `leave` below). A group is never cut by a page break."""
+        day = fields.Date.to_date(day)
+        covers = self._day_arrangements(day, shift, area_ids, with_guards=True)
+        permissions = self._day_permissions(day, shift, area_ids)
+        days = self._build_days(covers, shift, day, self.env['ems.group'].union(*permissions))
         colours = self._colours(days)
-        groups = [{'name': group_day[0].name, 'notes': notes.pop(group_day[0], []),
-                   'image': f"data:image/png;base64,{base64.b64encode(self._draw([group_day], colours)).decode()}"}
-                  for group_day in days]
-        groups += [{'name': group.name, 'notes': group_notes, 'image': False} for group, group_notes in notes.items()]
-        return sorted(groups, key=lambda group: group['name'])
+        return [{'name': group_day[0].name, 'entry': permissions.get(group_day[0], {}).get('entry'),
+                 'leave': permissions.get(group_day[0], {}).get('leave'),
+                 'image': f"data:image/png;base64,{base64.b64encode(self._draw([group_day], colours)).decode()}"}
+                for group_day in days]
 
     @api.model
     def _render_png(self, days):

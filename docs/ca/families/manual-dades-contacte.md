@@ -18,7 +18,7 @@ La pestanya **Perfil** mostra les dades que consten al centre, en un màxim de t
 
 ## Obrir les dades de contacte
 
-Obriu el portal, feu clic a **Perfil** i després a **Actualitza les dades de contacte** (1). Quan el centre us les ha demanat, l'avís de dalt de tot de la pàgina d'inici també té un botó **Revisa**, i el correu del centre porta un enllaç a la mateixa pàgina.
+Obriu el portal i entreu al **Perfil**, des del vostre nom, a dalt a la dreta, o des de la targeta **Perfil** de la pàgina d'inici. Després feu clic a **Actualitza les dades de contacte** (1). Quan el centre us les ha demanat, l'avís de dalt de tot de la pàgina d'inici també té un botó **Revisa**, i el correu del centre porta un enllaç a la mateixa pàgina.
 
 ![Pestanya Perfil amb el botó Actualitza les dades de contacte](../../assets/families/dades-contacte-01-perfil.png)
 

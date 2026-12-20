@@ -12,6 +12,23 @@ from .google_workspace_integration import EX_STUDENT_TYPES
 # Contact types that are (or were) a student: the only ones with family contacts.
 STUDENT_LIKE_TYPES = ('student', 'applicant', 'alumni', 'withdrawal', 'expelled')
 
+# The portal header's entries, in display order (issue #1037): key, URL, other paths that mark it
+# active, and its group (None: in the open). res.partner._ems_portal_menu_keys() decides which ones
+# a user sees; a group takes the place of its first entry.
+PORTAL_MENU = (
+    ('home', '/my/home', (), None),
+    ('schedule', '/my/asistencia', (), 'attendance'),
+    ('walkouts', '/my/vagues', (), 'attendance'),
+    ('grades', '/my/calificaciones', (), None),
+    ('communications', '/my/comunicaciones', (), None),
+    # The native quotation and order pages are part of the family's enrollment.
+    ('enrollment', '/my/gestion-matriculas', ('/my/quotes', '/my/orders'), 'paperwork'),
+    ('documentation', '/my/documentacion', (), 'paperwork'),
+    ('convalidations', '/my/convalidaciones', (), 'paperwork'),
+    ('certificates', '/my/certificats', (), 'paperwork'),
+    ('erasmus', '/my/erasmus', (), None),
+)
+
 
 class ems_contact_portal(models.Model):
     _inherit = 'res.partner'
@@ -343,6 +360,74 @@ class ems_contact_portal(models.Model):
         recordset when it is not a student (an applicant, a family without children)."""
         student = self.get_portal_student().sudo()
         return student if student.contact_type == 'student' else student.browse()
+
+    # ------------------------------------------------------------------
+    # The portal header's menu (issue #1037)
+    # ------------------------------------------------------------------
+    def _ems_portal_menu_keys(self):
+        """The keys of the PORTAL_MENU entries this portal partner sees, for the student he is
+        looking at now (get_portal_student): the one rule the header, the home cards and the
+        header's cache key share. See docs/en/developers/contacts/portal_menu.md."""
+        self.ensure_one()
+        managing = not self._ems_portal_is_view_only()
+        visible = {
+            'enrollment': managing,
+            'documentation': managing,
+            'convalidations': self._ems_convalidation_portal_visible(),
+            'certificates': self._ems_certificate_portal_visible(),
+            'erasmus': self._ems_erasmus_portal_visible(),
+            'walkouts': self._ems_walkout_portal_visible(),
+        }
+        return tuple(key for key, __, __, __ in PORTAL_MENU if visible.get(key, True))
+
+    def _ems_portal_menu(self, path):
+        """The portal header's menu for the page at `path`: a list of items, each a dict with
+        key, label, url, active and children (empty for a link). A group with several visible
+        entries is a dropdown, with only one it is that entry, and with none it is left out.
+        Attendance keeps its own name with the schedule alone, as its home card does."""
+        self.ensure_one()
+        labels = {
+            'home': _("Home"),
+            'schedule': _("Schedule"),
+            'walkouts': _("Student walkouts"),
+            'grades': _("Grades"),
+            'communications': _("Communications"),
+            'enrollment': _("Enrollment and authorizations"),
+            'documentation': _("Documentation"),
+            'convalidations': _("Convalidations"),
+            'certificates': _("Certificates"),
+            'erasmus': _("Erasmus+"),
+            'attendance': _("Attendance"),
+            'paperwork': _("Paperwork"),
+        }
+        path = (path or '').rstrip('/') or '/my'
+        keys = self._ems_portal_menu_keys()
+        items, groups = [], {}
+        for key, url, other_paths, group in PORTAL_MENU:
+            if key not in keys:
+                continue
+            if key == 'home':
+                active = path in ('/my', '/my/home')
+            else:
+                active = any(path == prefix or path.startswith(f'{prefix}/') for prefix in (url, *other_paths))
+            entry = {'key': key, 'label': labels[key], 'url': url, 'active': active, 'children': []}
+            if not group:
+                items.append(entry)
+            elif group in groups:
+                groups[group]['children'].append(entry)
+            else:
+                groups[group] = {'key': group, 'label': labels[group], 'url': '#', 'active': False,
+                                 'children': [entry]}
+                items.append(groups[group])
+        for index, item in enumerate(items):
+            if item['key'] in groups:
+                if len(item['children']) == 1:
+                    items[index] = item['children'][0]
+                    if item['key'] == 'attendance':
+                        items[index]['label'] = item['label']
+                else:
+                    item['active'] = any(child['active'] for child in item['children'])
+        return items
 
     # ------------------------------------------------------------------
     # A student sharing the main email with the family (issue #833)

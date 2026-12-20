@@ -84,10 +84,17 @@ This message officially confirms that the registration process has been complete
 Once registered, you will go directly to the main dashboard or home page of the student portal.
 
 The web interface is optimized and designed to provide clean and intuitive navigation:
-* **Top menu:** You have permanent access to all the school's management areas.
+* **Top menu:** it has **Home**, **Attendance**, **Grades**, **Communications**, the **Paperwork** dropdown (1), with **Enrollment and authorizations**, **Documentation**, **Convalidations** and **Certificates**, and **Erasmus+**. Only what concerns you appears: if a single **Paperwork** section applies to you, it shows directly under its own name. **Attendance** opens the student's schedule; when **Student walkouts** concern you too, it is a dropdown with **Schedule** and **Student walkouts**.
+* **Your name, at the top right (3):** gives access to **Profile** and **Logout**.
 * **Centralized cards:** You have visual buttons to access each of the key services (**Attendance**, **Grades**, **Enrollment and authorizations**, **Convalidations**, **Documentation**, **Communications** and **Profile**).
 * **User profile:** On the right side you will always see the basic information of the active student profile along with their ID photo from the record.
-* **Several children at the school:** the top menu shows the name of the child you are viewing; click it to choose another one. Every page, and the menu itself, shows only that child's information. The links in the school's emails about one of your children open the portal directly on that child.
+* **Several children at the school:** the right of the header shows the name of the child you are viewing (2); click it to choose another one. Every page, and the menu itself, shows only that child's information. The links in the school's emails about one of your children open the portal directly on that child.
+
+![Portal header with the Paperwork menu open, the child selector and the user's name](../../assets/families/manual-portal-alumne-03-menu.png)
+
+On a phone, the menu folds into the ☰ button on the right, with the same sections grouped. The child selector and your user (the person icon) stay in view.
+
+![Portal menu on a phone, opened from the ☰ button](../../assets/families/manual-portal-alumne-04-mobil.png)
 
 ![Portal header with the student selector open](../../assets/families/documentacio-01-seleccio-alumne.png)
 
@@ -99,7 +106,7 @@ The web interface is optimized and designed to provide clean and intuitive navig
 
 New authorizations may arrive during the school year: a museum visit, an outing agreed in a tutoring meeting, a form published by the Departament d'Educació. You will receive an email listing them, with a link to the portal.
 
-Open **Enrollment and authorizations** from the top menu. The authorizations appear in their own block, whether or not the enrollment for that year is already confirmed.
+Open **Enrollment and authorizations** from the **Paperwork** menu. The authorizations appear in their own block, whether or not the enrollment for that year is already confirmed.
 
 ![Authorizations block on the portal](../../assets/families/authorizations-portal.png)
 

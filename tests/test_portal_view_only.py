@@ -176,8 +176,8 @@ class TestPortalViewOnly(HttpCase):
         self._login(self.family_user)
         page = self._lands_on('/my/home', '/my/home').text
         for url in ('/my/gestion-matriculas', '/my/documentacion', '/my/convalidaciones'):
-            # One link in the (cached) header menu, one on the home card.
-            self.assertEqual(page.count(f'href="{url}"'), 2, url)
+            # In the (cached) header's desktop and mobile menus, and on the home card.
+            self.assertEqual(page.count(f'href="{url}"'), 3, url)
         self._lands_on('/my/gestion-matriculas', '/my/gestion-matriculas')
         self._lands_on('/my/documentacion', '/my/documentacion')
 

@@ -1993,6 +1993,7 @@ msgstr "Cantidad de adjuntos"
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_attendance
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_status__issue_kind__attendance
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Attendance"
 msgstr "Asistencia"
 
@@ -2821,7 +2822,11 @@ msgid "Communication subject"
 msgstr "Asunto"
 
 #. module: ems
-#: model:ir.ui.menu,name:ems.menu_communications model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_communications model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#. odoo-python
+#: model:ir.ui.menu,name:ems.menu_communications
+#: model_terms:ir.ui.view,arch_db:ems.portal_communications
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Communications"
 msgstr "Comunicaciones"
 
@@ -4148,6 +4153,7 @@ msgstr "Tipo de documento"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/js/backend/user_menu_documentation.js:0
 #: model:ir.ui.menu,name:ems.menu_quality_documentation
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
@@ -4156,6 +4162,7 @@ msgstr "Tipo de documento"
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__document_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Documentation"
 msgstr "Documentación"
 
@@ -5240,10 +5247,11 @@ msgstr "Línea de asignatura: la nota de asignatura de un alumno dentro de una s
 #. module: ems
 #. odoo-python
 #: code:addons/ems/controllers/portal_grades.py:0
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Grades"
 msgstr "Calificaciones"
 
@@ -5519,7 +5527,8 @@ msgid "Holder"
 msgstr "Titular"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
+#. odoo-python
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Home"
 msgstr "Inicio"
 
@@ -9162,6 +9171,7 @@ msgstr "Guardar"
 #. module: ems
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_group__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee_base__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee_public__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_attendance_schedule_form model_terms:ir.ui.view,arch_db:ems.view_employee_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_notice_form model:ir.model.fields,field_description:ems.field_ems_guard_duty_board__board_attendance_ids model:ir.model.fields,field_description:ems.field_res_partner__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_contact_form model:ir.model.fields,field_description:ems.field_res_users__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_users_form_profile_ems_restrictions model_terms:ir.ui.view,arch_db:ems.portal_schedule code:addons/ems/controllers/portal_schedule.py:0 model:ir.model.fields,field_description:ems.field_ems_space__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_space_form
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Schedule"
 msgstr "Horario"
 
@@ -18015,9 +18025,9 @@ msgid "Convalidation request: a student asks for some of their study's subjects 
 msgstr "Solicitud de convalidación: un alumno pide convalidar algunos módulos de sus estudios."
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_convalidation
 #: model:ir.ui.menu,name:ems.menu_ems_convalidations
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
 #: model_terms:ir.ui.view,arch_db:ems.portal_convalidations
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_list
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_search
@@ -18025,6 +18035,7 @@ msgstr "Solicitud de convalidación: un alumno pide convalidar algunos módulos 
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model:ir.ui.menu,name:ems.menu_ems_configuration_convalidations
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_convalidations
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Convalidations"
 msgstr "Convalidaciones"
 
@@ -31754,16 +31765,17 @@ msgstr ""
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: model:ir.module.category,name:ems.category_erasmus
 #: model:ir.ui.menu,name:ems.menu_erasmus
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form_erasmus_history
 #: code:addons/ems/static/src/js/backend/user_menu_erasmus.js:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_breadcrumbs
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_erasmus
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Erasmus+"
 msgstr "Erasmus+"
 
@@ -50206,7 +50218,15 @@ msgid "Student walkout on {{ format_date(object.walkout_id.walkout_date) }}: {{ 
 msgstr "Inasistencia colectiva del {{ format_date(object.walkout_id.walkout_date) }}: {{ object.student_id.name }}"
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_student_walkout model:ir.ui.menu,name:ems.menu_student_walkout model:ir.ui.menu,name:ems.menu_attendance_config_walkouts model_terms:ir.ui.view,arch_db:ems.view_student_walkout_list model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing model_terms:ir.ui.view,arch_db:ems.portal_student_walkouts model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_family
+#. odoo-python
+#: model:ir.actions.act_window,name:ems.action_student_walkout
+#: model:ir.ui.menu,name:ems.menu_student_walkout
+#: model:ir.ui.menu,name:ems.menu_attendance_config_walkouts
+#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_list
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkouts
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_family
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Student walkouts"
 msgstr "Inasistencias colectivas"
 
@@ -53034,15 +53054,16 @@ msgid "Certificate types"
 msgstr "Tipos de certificado"
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_certificate
 #: model:ir.ui.menu,name:ems.menu_ems_certificates
 #: model:ir.ui.menu,name:ems.menu_ems_configuration_certificates
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificates
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_list
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_search
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_certificate
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Certificates"
 msgstr "Certificados"
 
@@ -66883,3 +66904,37 @@ msgstr "No tenéis matrícula de ningún módulo de vuestros estudios que se pue
 #: code:addons/ems/models/grades/convalidation.py:0
 msgid "%(student)s is not enrolled in: %(subjects)s. Only enrolled subjects can be requested."
 msgstr "%(student)s no tiene matrícula en: %(subjects)s. Solo se pueden solicitar las asignaturas en las que hay matrícula."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/portal.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+msgid "Enrollment and authorizations"
+msgstr "Matrícula y autorizaciones"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/portal.py:0
+msgid "Paperwork"
+msgstr "Trámites"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+msgid "Profile"
+msgstr "Perfil"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ir_ui_menu
+#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
+msgid "Menu"
+msgstr "Menú"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.ems_portal_user_dropdown_profile
+msgid "<i class=\"fa fa-fw fa-user me-1 small text-primary text-primary-emphasis\"/> Profile"
+msgstr "<i class=\"fa fa-fw fa-user me-1 small text-primary text-primary-emphasis\"/> Perfil"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
+msgid "<i class=\"fa fa-graduation-cap me-1\" role=\"img\" aria-label=\"Student\" title=\"Student\"/>"
+msgstr "<i class=\"fa fa-graduation-cap me-1\" role=\"img\" aria-label=\"Alumno\" title=\"Alumno\"/>"

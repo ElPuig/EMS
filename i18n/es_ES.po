@@ -18775,6 +18775,7 @@ msgid "Direction: pending"
 msgstr "Dirección: pendiente"
 
 #. module: ems
+#: model:ir.actions.server,name:ems.action_student_walkout_validate_selected
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_tree_ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
@@ -54524,8 +54525,8 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "There is nothing to validate: the vote is not closed, the group did not support the walkout, nobody joined it or it is already validated."
-msgstr "No hay nada que validar: la votación no se ha cerrado, el grupo no la ha apoyado, nadie se ha sumado o ya está validada."
+msgid "There is nothing to validate: the vote is not closed, the group did not support the walkout or it is already validated."
+msgstr "No hay nada que validar: la votación no se ha cerrado, el grupo no la ha apoyado o ya está validada."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_search
@@ -67443,3 +67444,15 @@ msgstr "El tutor está de baja laboral y no tiene sustituto. El jefe de estudios
 #: model:ir.actions.server,name:ems.ir_cron_grade_claim_answer_tasks_ir_actions_server
 msgid "EMS: Grade claims answering tasks"
 msgstr "EMS: Tareas de respuesta de las reclamaciones de notas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "%s walkout(s) validated."
+msgstr "Validadas: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "%(done)s of %(total)s walkout(s) validated"
+msgstr "Validadas: %(done)s de %(total)s"

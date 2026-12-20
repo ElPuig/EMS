@@ -267,6 +267,46 @@ registry.category("web_tour.tours").add("ems_student_walkout_validate", {
     ],
 });
 
+// Issue #1039 (test_student_walkout_tour.py): a call nobody joined is validated like any other, from
+// its form, and several calls are validated at once from the list's Actions menu: the ones that do
+// not apply (a call still being voted) are named in a warning, not skipped in silence.
+const NOBODY_ROW = `${ROW}:has(.o_field_badge:contains('Closed')):has(td[name='joining_count']:contains('0'))`;
+
+registry.category("web_tour.tours").add("ems_student_walkout_validate_nobody", {
+    test: true,
+    url: "/odoo/action-ems.action_student_walkout",
+    steps: () => [
+        {
+            trigger: `${NOBODY_ROW} .o_field_badge:contains('Closed')`,
+            content: "Open the closed call nobody joined",
+            run: "click",
+        },
+        ...clickAction("action_validate", "Validate"),
+        {
+            trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current:contains('Validated')",
+            content: "It is validated, as any other call",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_student_walkout_validate_selected", {
+    test: true,
+    url: "/odoo/action-ems.action_student_walkout",
+    steps: () => [
+        {
+            trigger: ".o_list_view thead .o_list_record_selector input",
+            content: "Select every call of the list",
+            run: "click",
+        },
+        { trigger: ".o_cp_action_menus button:has(.fa-cog)", content: "Open the list's action menu", run: "click" },
+        { trigger: ".o-dropdown--menu .dropdown-item:contains('Validate')", content: "Validate them", run: "click" },
+        {
+            trigger: ".o_notification:contains('2 of 3 walkout(s) validated')",
+            content: "The two closed calls are validated and the call still being voted is reported",
+        },
+    ],
+});
+
 // Settings > Student Walkout Settings > Levels and courses, as a settings administrator who is not
 // an academic administrator (test_student_walkout_tour.py): the list is editable and saves.
 registry.category("web_tour.tours").add("ems_student_walkout_levels", {

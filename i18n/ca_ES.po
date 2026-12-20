@@ -66835,3 +66835,14 @@ msgstr "Canvis d'horari comunicats a les famílies: %(permissions)s"
 #: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
 msgid "Guards assigned to groups: %(guards)s"
 msgstr "Guàrdies assignades a grups: %(guards)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_convalidations
+msgid "You are not enrolled in any subject of your study that can be convalidated. Only the subjects you are enrolled in can be requested."
+msgstr "No teniu matrícula de cap mòdul dels vostres estudis que es pugui convalidar. Només es poden sol·licitar els mòduls en què teniu matrícula."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "%(student)s is not enrolled in: %(subjects)s. Only enrolled subjects can be requested."
+msgstr "%(student)s no té matrícula a: %(subjects)s. Només es poden sol·licitar les assignatures en què hi ha matrícula."

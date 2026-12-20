@@ -66872,3 +66872,14 @@ msgstr "Cambios de horario comunicados a las familias: %(permissions)s"
 #: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
 msgid "Guards assigned to groups: %(guards)s"
 msgstr "Guardias asignadas a grupos: %(guards)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_convalidations
+msgid "You are not enrolled in any subject of your study that can be convalidated. Only the subjects you are enrolled in can be requested."
+msgstr "No tenéis matrícula de ningún módulo de vuestros estudios que se pueda convalidar. Solo se pueden solicitar los módulos en los que tenéis matrícula."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "%(student)s is not enrolled in: %(subjects)s. Only enrolled subjects can be requested."
+msgstr "%(student)s no tiene matrícula en: %(subjects)s. Solo se pueden solicitar las asignaturas en las que hay matrícula."

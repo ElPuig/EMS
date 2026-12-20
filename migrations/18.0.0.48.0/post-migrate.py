@@ -48,7 +48,7 @@ def _staff_places_per_project(env):
         elif places:
             # In Catalan, the centre's language: a one-off note for the Erasmus team.
             env['ems.erasmus.call'].browse(call_id).message_post(body=Markup(
-                "<p>Places per projecte (#772): les %s places de <b>%s</b> no s'han pogut donar a un sol "
+                "<p>Places per projecte: les %s places de <b>%s</b> no s'han pogut donar a un sol "
                 "projecte. Afegiu-les a la pestanya «Places per projecte».</p>") % (places, name))
             _logger.warning("Staff call %s: %s places of modality %s left without a project.", call_id, places, name)
     ids = [row[0] for row in modalities]

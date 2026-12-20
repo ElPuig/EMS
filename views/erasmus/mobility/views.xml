@@ -63,7 +63,11 @@
             <field name="name">ems.erasmus.mobility.form</field>
             <field name="model">ems.erasmus.mobility</field>
             <field name="arch" type="xml">
-                <form string="Mobility" create="false">
+                <!-- Issue #1002: the V13 prototype's mobility ("Bruna Vidal", "Jan Costa Martí"): a banner, the
+                     path's six blocks in a row, the "Ara toca" card with the current step's one button and
+                     its work open, and the rest folded (the record, the summary). Every individual mobility
+                     has this same shape; the steps come from ems.erasmus.steps.mixin. -->
+                <form string="Mobility" create="false" class="o_ems_erasmus_path">
                     <header>
                         <field name="can_validate" invisible="1"/>
                         <div name="ems_actions" string="Actions">
@@ -124,20 +128,31 @@
                         <field name="can_request_prefinancing" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin"/>
                         <field name="can_request_final" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin"/>
                         <field name="state" invisible="1"/>
-                        <field name="grant_missing" invisible="1"/>
-                        <field name="phase" widget="statusbar" statusbar_visible="choosing,preparing,stay,return,done"/>
+                        <field name="phase" invisible="1"/>
                     </header>
                     <sheet>
-                        <!-- Issue #787 (5.3, 8.1): the step in progress and who has it. -->
-                        <div class="alert alert-info" role="status" invisible="not step_note">
-                            <field name="step_note" class="d-inline" readonly="1"/>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_application" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                    string="Application" invisible="not application_id"
+                                    groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin"/>
                         </div>
-                        <!-- Issue #787 (5.12): nothing calculates the grant, so its absence is said. -->
-                        <div class="alert alert-warning" role="alert" invisible="not grant_missing"
-                             groups="ems.group_erasmus,ems.group_academic_admin">
-                            The grant amount is missing: copy it from the Beneficiary Module (Grant tab).
+                        <div class="o_ems_path_banner">
+                            <field name="path_eyebrow" class="o_ems_path_eyebrow" nolabel="1"/>
+                            <h1><field name="partner_id" readonly="1" options="{'no_open': True}"/></h1>
+                            <field name="path_subtitle" class="o_ems_path_subtitle" nolabel="1"/>
                         </div>
-                        <!-- Issue #786 (5.15, 8.11): the reason only once cancelled, instead of a tab always there. -->
+                        <field name="steps_rail_html" nolabel="1" class="o_ems_path_rail d-block"
+                               groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <field name="step_key" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <field name="step_action" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <field name="step_state" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <field name="refund_pending" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="application_id" invisible="1"/>
+                        <field name="audience" invisible="1"/>
+                        <field name="project_kind" invisible="1"/>
+                        <field name="allowed_project_ids" invisible="1"/>
+                        <field name="project_places_over" invisible="1"/>
                         <div class="alert alert-secondary" role="alert" invisible="state != 'cancelled' or not cancel_reason">
                             <strong>Reason for cancelling:</strong> <field name="cancel_reason" class="d-inline" readonly="1"/>
                         </div>
@@ -146,53 +161,127 @@
                             The project has more mobilities assigned than places in the call: add a place to it
                             (Places per project) or choose another project.
                         </div>
-                        <!-- Issue #784 (5.4): the application as a button; (8.5) its position stays there. -->
-                        <div class="oe_button_box" name="button_box">
-                            <button name="action_open_application" type="object" class="oe_stat_button" icon="fa-file-text-o"
-                                    string="Application" invisible="not application_id"
-                                    groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin"/>
+                        <!-- Ara toca: the current step, who has it and its one button (the team's only). -->
+                        <div class="o_ems_path_card" invisible="not id or not step_key"
+                             groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary">
+                            <div class="o_ems_path_now">
+                                <div class="o_ems_path_now_eyebrow"><i class="fa fa-magic me-2"/>Your turn</div>
+                                <field name="step_label" class="o_ems_path_now_title" nolabel="1"/>
+                                <div class="o_ems_path_now_text">
+                                    <span invisible="step_state != 'blocked'" class="o_ems_path_waiting"><i class="fa fa-clock-o me-1" title="Waiting for somebody else"/></span>
+                                    <span invisible="step_state != 'late'" class="o_ems_path_late"><i class="fa fa-exclamation-circle me-1" title="Late: it is up to you"/></span>
+                                    <field name="step_text" class="d-inline" nolabel="1"/>
+                                    <span invisible="not step_deadline" class="o_ems_path_until"> Until
+                                        <field name="step_deadline" class="d-inline" options="{'show_time': False}"/>.</span>
+                                </div>
+                                <div class="o_ems_path_now_buttons" invisible="not step_action" groups="ems.group_erasmus,ems.group_academic_admin">
+                                    <button name="action_open_recover_turn_wizard" type="object" string="Recover the turn" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_open_recover_turn_wizard'"/>
+                                    <button name="action_validate_proposal" type="object" string="Validate the proposal" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_validate_proposal' or not can_validate"/>
+                                    <button name="action_ems_confirm_host" type="object" string="Confirm the host entity" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_ems_confirm_host'"/>
+                                    <button name="action_ems_confirm_grant" type="object" string="Confirm the amounts" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_ems_confirm_grant'"/>
+                                    <button name="action_open_review_wizard" type="object" string="Review the documents" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_open_review_wizard'"/>
+                                    <button name="action_request_prefinancing" type="object" string="Request the advance" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_request_prefinancing'"
+                                            confirm="The Secretary will see this payment to transfer it. Continue?"/>
+                                    <button name="action_eu_survey_validate" type="object" string="Validate the EU Survey" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_eu_survey_validate'"/>
+                                    <button name="action_open_refund_wizard" type="object" string="Record a refund" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_open_refund_wizard'"/>
+                                    <button name="action_request_final_payment" type="object" string="Request the final payment" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_request_final_payment'"
+                                            confirm="The Secretary will see this payment to transfer it. Continue?"/>
+                                    <button name="action_close" type="object" string="Close the mobility" class="o_ems_path_primary"
+                                            invisible="step_action != 'action_close'"/>
+                                </div>
+                            </div>
+                            <!-- The current step's work, open: what it needs, editable where the team fills it in. -->
+                            <div class="o_ems_path_work">
+                                <group invisible="step_key not in ('turn', 'proposal', 'propose', 'direction')">
+                                    <group>
+                                        <field name="turn_deadline" options="{'show_seconds': False}" invisible="not turn_deadline"/>
+                                        <field name="turn_missed" invisible="not turn_missed"/>
+                                        <field name="free_choice" invisible="not free_choice"/>
+                                        <field name="proposal_activity" invisible="audience != 'staff' or not proposal_activity"/>
+                                        <field name="proposal_host" invisible="not proposal_host"/>
+                                        <field name="proposal_contact" invisible="not proposal_contact"/>
+                                        <field name="proposal_country_id" invisible="not proposal_country_id"/>
+                                        <field name="proposal_city" invisible="not proposal_city"/>
+                                        <field name="proposal_date_start" invisible="not proposal_date_start"/>
+                                        <field name="proposal_date_end" invisible="not proposal_date_end"/>
+                                    </group>
+                                    <group invisible="proposal_state != 'pending'">
+                                        <field name="proposal_attachment_ids" widget="ems_attachments" readonly="1"/>
+                                        <field name="decision_note" readonly="not can_validate"
+                                               placeholder="Required to reject: the participant reads it"/>
+                                        <button name="action_reject_proposal" type="object" string="Reject the proposal"
+                                                class="btn-link p-0" invisible="not can_validate"/>
+                                    </group>
+                                </group>
+                                <!-- What they proposed, to copy into the confirmed entity: EMS has none yet for it. -->
+                                <group name="host_proposal" string="Proposed by the participant"
+                                       invisible="step_key != 'host' or proposal_state != 'validated'">
+                                    <group>
+                                        <field name="proposal_host" readonly="1"/>
+                                        <field name="proposal_contact" readonly="1"/>
+                                    </group>
+                                    <group>
+                                        <field name="proposal_attachment_ids" widget="ems_attachments" readonly="1"
+                                               invisible="not proposal_attachment_ids"/>
+                                        <field name="proposal_notes" readonly="1" invisible="not proposal_notes"/>
+                                    </group>
+                                </group>
+                                <group invisible="step_key != 'host'">
+                                    <group>
+                                        <field name="host_partner_id" options="{'no_quick_create': True}"
+                                               context="{'form_view_ref': 'ems.view_partner_erasmus_host_form', 'default_is_company': True, 'default_is_erasmus_host': True, 'default_contact_type': 'provider'}"/>
+                                        <field name="host_contact_id" context="{'default_parent_id': host_partner_id}"
+                                               invisible="not host_partner_id"/>
+                                        <field name="host_contact_email" widget="email" invisible="not host_contact_id"/>
+                                        <field name="placement_type" invisible="audience != 'student'"/>
+                                    </group>
+                                    <group>
+                                        <field name="date_start"/>
+                                        <field name="date_end"/>
+                                        <field name="project_id" options="{'no_create': True}"/>
+                                        <field name="project_places" invisible="not project_places"
+                                               decoration-danger="project_places_over"/>
+                                    </group>
+                                </group>
+                                <group invisible="step_key not in ('grant', 'prefinancing', 'transfer', 'final_payment')"
+                                       groups="ems.group_erasmus,ems.group_academic_admin">
+                                    <group>
+                                        <field name="grant_amount"/>
+                                        <field name="provision_amount"/>
+                                        <field name="grant_net" class="fw-bold"/>
+                                    </group>
+                                    <group>
+                                        <field name="prefinancing_percent"/>
+                                        <field name="grant_paid"/>
+                                        <field name="grant_to_receive"/>
+                                    </group>
+                                </group>
+                                <group invisible="step_key != 'refund'" groups="ems.group_erasmus,ems.group_academic_admin">
+                                    <group>
+                                        <field name="grant_net" invisible="state == 'cancelled'"/>
+                                        <field name="grant_paid"/>
+                                        <field name="recovered_amount"/>
+                                        <field name="refund_pending" class="fw-bold" decoration-danger="refund_pending"/>
+                                    </group>
+                                </group>
+                                <field name="path_documents_html" nolabel="1" class="d-block"/>
+                                <details class="o_ems_path_fold o_ems_path_all_steps">
+                                    <summary>Every step</summary>
+                                    <field name="steps_html" nolabel="1" class="d-block mt-2"/>
+                                </details>
+                            </div>
                         </div>
-                        <div class="oe_title">
-                            <h1><field name="partner_id" readonly="1"/></h1>
-                        </div>
-                        <group>
-                            <group>
-                                <field name="application_id" invisible="1"/>
-                                <field name="call_id"/>
-                                <field name="audience" invisible="1"/>
-                                <field name="modality_id" invisible="audience == 'staff'"/>
-                                <field name="level_id" invisible="audience != 'student'"/>
-                            </group>
-                            <group>
-                                <field name="destination_id" invisible="audience != 'student'"/>
-                                <field name="turn_deadline" options="{'show_seconds': False}" invisible="not turn_deadline"/>
-                                <field name="turn_missed" invisible="not turn_missed"/>
-                                <field name="free_choice" invisible="not free_choice"/>
-                                <field name="country_id" invisible="state == 'choosing' and not country_id"/>
-                                <field name="city" invisible="state == 'choosing' and not city"/>
-                                <!-- Issue #784 (D02, C09): while the destination or the activity is being
-                                     defined, its empty fields stay out of the way (the proposal is in its tab). -->
-                                <field name="host_partner_id" invisible="state == 'choosing' and not host_partner_id"
-                                       context="{'default_is_company': True, 'default_is_erasmus_host': True, 'default_contact_type': 'provider'}"/>
-                                <field name="host_contact_id" context="{'default_parent_id': host_partner_id}"
-                                       invisible="not host_partner_id"/>
-                                <field name="host_contact_email" widget="email" invisible="not host_contact_id"/>
-                                <field name="date_start" invisible="state == 'choosing' and not date_start"/>
-                                <field name="date_end" invisible="state == 'choosing' and not date_end"/>
-                                <field name="project_kind" invisible="1"/>
-                                <field name="allowed_project_ids" invisible="1"/>
-                                <field name="project_id" options="{'no_create': True}"/>
-                                <!-- Issue #772: how many places of the project are left in the staff call. -->
-                                <field name="project_places_over" invisible="1"/>
-                                <field name="project_places" invisible="not project_places"
-                                       decoration-danger="project_places_over"
-                                       groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                <field name="placement_type" invisible="audience != 'student'" required="audience == 'student'"/>
-                                <field name="is_short_blended" invisible="project_kind != 'ka131_hed'"/>
-                                <field name="destination_date" invisible="not destination_date"/>
-                                <field name="leave_id" invisible="audience != 'staff' or not leave_id"/>
-                            </group>
-                        </group>
+                        <details class="o_ems_path_fold o_ems_path_record">
+                            <summary>Record</summary>
                         <notebook>
                             <page string="Proposal" name="proposal" invisible="not proposal_state">
                                 <group>
@@ -217,9 +306,10 @@
                                     </group>
                                 </group>
                             </page>
+                            <!-- The Secretary opens a mobility from a payment or an expense, without the tabs they do not read. -->
                             <!-- The participant's record: the call's documents that apply, in the four
                                  categories, and the project's documents about them. -->
-                            <page string="Record" name="documents">
+                            <page string="Record" name="documents" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_teacher">
                                 <!-- Issue #784 (5.6, 8.6): one count, as a bar; red only when something is overdue.
                                      (5.7) The EU Survey once the stay is over. -->
                                 <group>
@@ -270,7 +360,7 @@
                                         <field name="review_state" optional="hide"/>
                                         <field name="review_comment" optional="hide" width="240px" placeholder="Write what to correct" class="o_ems_review_comment"/>
                                         <button name="action_mark_valid" type="object" string="Valid" icon="fa-check"
-                                                invisible="file_state != 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                                invisible="todo_state != 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <!-- Only on a file to correct: nothing to correct in a missing or not applicable document. -->
                                         <button name="action_mark_needs_change" type="object" string="Needs changes"
                                                 icon="fa-pencil" invisible="not can_mark_needs_change or not attachment_ids" groups="ems.group_erasmus,ems.group_academic_admin"/>
@@ -339,7 +429,7 @@
                                     </group>
                                 </group>
                             </page>
-                            <page string="Checklist" name="checklist">
+                            <page string="Checklist" name="checklist" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_teacher">
                                 <field name="task_ids">
                                     <list editable="bottom" create="false" delete="false">
                                         <field name="stage"/>
@@ -353,7 +443,7 @@
                                 </field>
                             </page>
                             <!-- Issue #697: what the participant answers every week of the stay, on the portal. -->
-                            <page string="Self-assessment" name="self_assessment" invisible="audience == 'staff' or not self_assessment_progress">
+                            <page string="Self-assessment" name="self_assessment" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_teacher" invisible="audience == 'staff' or not self_assessment_progress">
                                 <group>
                                     <field name="self_assessment_progress"/>
                                 </group>
@@ -385,11 +475,13 @@
                                         <field name="currency_id" invisible="1"/>
                                         <field name="grant_amount"/>
                                         <field name="provision_amount"/>
-                                        <field name="grant_net" class="fw-bold"/>
+                                        <field name="grant_net" class="fw-bold" invisible="state == 'cancelled'"/>
                                     </group>
                                     <group string="Payments to the person" name="payments_block">
                                         <field name="grant_paid"/>
-                                        <field name="grant_to_receive"/>
+                                        <field name="recovered_amount" invisible="not recovered_amount"/>
+                                        <field name="refund_pending" invisible="not refund_pending"/>
+                                        <field name="grant_to_receive" invisible="state == 'cancelled'"/>
                                         <field name="prefinancing_percent"/>
                                     </group>
                                 </group>
@@ -418,6 +510,36 @@
                                 </field>
                             </page>
                         </notebook>
+                        </details>
+                        <!-- Everything about the mobility, folded: where, when, who and on which project. -->
+                        <details class="o_ems_path_fold o_ems_path_summary">
+                            <summary>Summary of the mobility</summary>
+                            <group>
+                                <group>
+                                    <field name="call_id"/>
+                                    <field name="modality_id" invisible="audience == 'staff'"/>
+                                    <field name="level_id" invisible="audience != 'student'"/>
+                                    <field name="destination_id" invisible="audience != 'student'"/>
+                                    <field name="destination_date" invisible="not destination_date"/>
+                                    <field name="leave_id" invisible="audience != 'staff' or not leave_id"/>
+                                </group>
+                                <group>
+                                    <field name="country_id"/>
+                                    <field name="city"/>
+                                    <field name="host_partner_id" options="{'no_quick_create': True}"
+                                           context="{'form_view_ref': 'ems.view_partner_erasmus_host_form', 'default_is_company': True, 'default_is_erasmus_host': True, 'default_contact_type': 'provider'}"/>
+                                    <field name="host_contact_id" context="{'default_parent_id': host_partner_id}"
+                                           invisible="not host_partner_id"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="project_id" options="{'no_create': True}"/>
+                                    <field name="project_places" invisible="not project_places"
+                                           decoration-danger="project_places_over"/>
+                                    <field name="placement_type" invisible="audience != 'student'" required="audience == 'student'"/>
+                                    <field name="is_short_blended" invisible="project_kind != 'ka131_hed'"/>
+                                </group>
+                            </group>
+                        </details>
                     </sheet>
                     <chatter/>
                 </form>
@@ -440,6 +562,78 @@
                     <footer>
                         <button name="action_confirm" type="object" string="Cancel the mobility" class="btn-danger"/>
                         <button string="Discard" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- Issue #1002: the path's dialogs. -->
+        <record id="view_erasmus_mobility_turn_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.mobility.turn.wizard.form</field>
+            <field name="model">ems.erasmus.mobility.turn.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Recover the turn">
+                    <field name="mobility_id" invisible="1"/>
+                    <p>They go back to the queue in their rank order, and get the turn now if nobody else holds one.</p>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="reason" placeholder="e.g. they were ill and could not choose"/>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Recover the turn" class="btn-primary"/>
+                        <button string="Discard" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_mobility_refund_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.mobility.refund.wizard.form</field>
+            <field name="model">ems.erasmus.mobility.refund.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Record a refund">
+                    <field name="mobility_id" invisible="1"/>
+                    <field name="owing_participant_ids" invisible="1"/>
+                    <group>
+                        <field name="group_participant_id" string="Participant" invisible="not group_participant_id"
+                               domain="[('id', 'in', owing_participant_ids)]" options="{'no_create': True, 'no_open': True}"
+                               context="{'ems_participant_name_only': True}"/>
+                        <field name="partner_id" invisible="group_participant_id"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="refund_pending"/>
+                        <field name="amount"/>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Record the refund" class="btn-primary"/>
+                        <button string="Discard" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- One document after the other: valid and the next, send it back, or skip it. -->
+        <record id="view_erasmus_mobility_review_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.mobility.review.wizard.form</field>
+            <field name="model">ems.erasmus.mobility.review.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Review the documents">
+                    <field name="mobility_id" invisible="1"/>
+                    <field name="group_mobility_id" invisible="1"/>
+                    <field name="line_id" invisible="1"/>
+                    <h3><field name="position"/></h3>
+                    <group>
+                        <field name="partner_id" invisible="not partner_id"/>
+                        <field name="responsible"/>
+                        <field name="signature_progress" invisible="not signature_progress"/>
+                        <field name="current_attachment_ids" widget="ems_attachments" readonly="1"/>
+                        <field name="description" invisible="not description"/>
+                        <field name="comment" placeholder="Only to send it back: the participant reads it"/>
+                    </group>
+                    <footer>
+                        <button name="action_valid_next" type="object" string="Valid, next" class="btn-primary"/>
+                        <button name="action_correction_next" type="object" string="Ask for a correction" class="btn-secondary"/>
+                        <button name="action_skip" type="object" string="Skip" class="btn-secondary"/>
+                        <button string="Close" special="cancel" class="btn-link"/>
                     </footer>
                 </form>
             </field>

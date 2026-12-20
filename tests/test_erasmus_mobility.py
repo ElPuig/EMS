@@ -1,6 +1,8 @@
 import base64
 from datetime import date, timedelta
 
+from lxml import html
+
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import Request
@@ -873,6 +875,24 @@ class TestPortalErasmusMobility(HttpCase, ErasmusMobilityCase):
         page = self.url_open(f'/my/erasmus/call/{self.call.id}').text
         self.assertIn('o_ems_erasmus_mobility_documents', page)
         self.assertIn('signed.pdf', page)
+
+    def test_the_student_sees_what_to_correct_and_what_waits_for_a_signature(self):
+        """Issue #1002: the reason of a correction next to its document; one handed in that lacks a
+        signature says so, instead of "Pending review"."""
+        first, _second = self._accepted()
+        first._ems_set_state('preparing')
+        corrected, unsigned = (first.document_ids.filtered(lambda line: line.stage == 'preparation' and line.is_required
+                                                           and bool(line.signers) == signed)[:1] for signed in (False, True))
+        first._ems_portal_upload({line.call_document_id.id: [('doc.pdf', PDF)] for line in corrected | unsigned})
+        corrected.review_comment = 'The photo is cut off'
+        corrected.with_user(self.erasmus_user).action_mark_needs_change()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        page = html.fromstring(self.url_open(f'/my/erasmus/call/{self.call.id}').text)
+        shown = {item.xpath('string(.//strong)').strip(): ' '.join(item.text_content().split())
+                 for item in page.xpath("//li[contains(@class, 'o_ems_erasmus_mobility_document')]")}
+        self.assertIn('Needs changes', shown[corrected.name])
+        self.assertIn('The photo is cut off', shown[corrected.name])
+        self.assertIn('Pending signature', shown[unsigned.name])
 
     def test_the_virtual_component_is_shown_only_when_asked_for(self):
         self.modality.project = 'ka131_hed'

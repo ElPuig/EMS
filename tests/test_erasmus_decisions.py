@@ -218,6 +218,10 @@ class TestErasmusDecisionsRecords(ErasmusRecordsCase):
             team.action_close()
         self._transfer(first.payment_ids.filtered(lambda payment: payment.state == 'to_pay'), self.secretary_user)
         invoice = self._invoice(first | second, 100, project_id=self.project.id)
+        # The grant was already transferred in full: their share of the invoice comes back (issue #1002).
+        with self.assertRaisesRegex(UserError, 'give back'):
+            team.action_close()
+        team._ems_record_refund(50)
         with self.assertRaisesRegex(UserError, 'pay'):
             team.action_close()
         self._transfer(invoice, self.secretary_user)

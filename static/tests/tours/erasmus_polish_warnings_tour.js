@@ -34,8 +34,8 @@ registry.category("web_tour.tours").add("ems_erasmus_warnings_team_step", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view .alert-info .o_field_widget[name='step_note']",
-            content: "The step in progress, on top",
+            trigger: ".o_form_view .o_ems_path_card .o_field_widget[name='step_label']",
+            content: "The step in progress, on top (issue #1002: the path's Ara toca card)",
         },
     ],
 });

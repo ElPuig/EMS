@@ -158,9 +158,9 @@
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
         <record id="rule_erasmus_group_participant_head_of_studies" model="ir.rule">
-            <field name="name">Erasmus group participant: all, read only (Head of Studies)</field>
+            <field name="name">Erasmus group participant: all, read only (Head of Studies, Secretary)</field>
             <field name="model_id" ref="ems.model_ems_erasmus_group_participant"/>
-            <field name="groups" eval="[(4, ref('ems.group_head_of_studies'))]"/>
+            <field name="groups" eval="[(4, ref('ems.group_head_of_studies')), (4, ref('ems.group_secretary'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="False"/>

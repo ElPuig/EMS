@@ -886,9 +886,7 @@ class EmsErasmusCall(models.Model):
         days before the closing day on, to whoever can apply and has not submitted an application
         (a draft counts as not submitted), as the notice goes (_ems_announce). Only for a call whose
         notice was sent, so that a call announced some other way never tells anybody on its own.
-        Hourly, from 9:00 in the centre: never a mass email at night. The call's history in the centre
-        language (issue #999): the cron runs as OdooBot, in English."""
-        self = self.with_env(self.env['res.company']._ems_centre_env())
+        Hourly, from 9:00 in the centre: never a mass email at night."""
         local_now = self.env['ems.datetime_utils'].get_local_datetime()
         if local_now.hour < REMINDER_HOUR:
             return
@@ -1214,7 +1212,7 @@ class EmsErasmusCall(models.Model):
         def add(key, block, label, done, text, skip=False, count=None, total=None, count_text=None,
                 deadline=False, by=False, action=False, optional=False):
             if count_text is None and count is not None:
-                count_text = _("%(count)s of %(total)s", count=count, total=total) if total is not None \
+                count_text = self.env._("%(count)s of %(total)s", count=count, total=total) if total is not None \
                     else str(count)
             steps.append({'key': key, 'block': block, 'label': label, 'text': text,
                           'state': 'skip' if skip else 'done' if done else 'pending',
@@ -1384,9 +1382,7 @@ class EmsErasmusCall(models.Model):
     def _cron_call_path(self):
         """Issue #1000, hourly. Closes every published call whose closing date has passed (decision
         2: the one phase EMS changes by itself, there is no decision in it), then keeps the Erasmus
-        team's task for each call's current step (_ems_sync_step_tasks). In the centre language (issue
-        #999): the cron runs as OdooBot, in English."""
-        self = self.with_env(self.env['res.company']._ems_centre_env())
+        team's task for each call's current step (_ems_sync_step_tasks)."""
         for call in self.sudo().search([('state', '=', 'published'), ('date_close', '<=', self._ems_now())]):
             call.action_close()
             call.chatter(_("Applications closed by EMS at the closing date."))
@@ -1394,7 +1390,7 @@ class EmsErasmusCall(models.Model):
         calls = self.sudo().search(['|', ('phase', '!=', 'finished'),
                                     ('activity_ids.activity_type_id', '=', activity_type.id)])
         calls.invalidate_recordset()
-        calls._ems_sync_step_tasks(activity_type, self._ems_erasmus_team())
+        calls._ems_sync_step_tasks(activity_type)
 
     def _ems_set_state(self, from_state, to_state):
         self._ems_check_manager()

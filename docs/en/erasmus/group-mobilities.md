@@ -12,17 +12,60 @@ Group mobilities (KA121-VET) are stays of a group of students of one or more of 
 
 ## Creating a group mobility
 
-1. Go to **Erasmus+ > Mobilities > Group mobilities** and click **New**.
-2. Fill in the name (e.g. *SMX2 morning*), the KA121-VET **project**, the **shift** (it only helps to find the groups) and the **eligible groups** (the centre's real groups, e.g. SMX2A and SMX2B).
-3. Set the student places (8 by default), the accompanying teachers (2), the **leader teacher** and the other accompanying teacher.
-4. In the **Enrolment** tab, set the enrolment period, check the **selection criteria** (published on the portal, in each family's language: a new group mobility brings them, and its documents, in Catalan, Spanish and English) and, if needed, the information for students (to paste a card prepared elsewhere, use the **`</>`** button, as in the call's information for applicants).
+1. Go to **Erasmus+ > Mobilities > Group mobilities** and click **New group**.
+2. Fill in the name (e.g. *SMX2 morning*), the KA121-VET **project**, the **eligible groups** (the centre's real groups, e.g. SMX2A and SMX2B), the student places, the **leader teacher** and the accompanying teachers. The dates can wait.
+3. Answer the two questions:
+   - **Who pays the journey?** *The centre* (the pocket money is what is left of each grant) or *Each participant* (they receive their whole grant).
+   - **Where do the averages come from?** *From the grades in EMS* or *The groups have no grades: entered by hand*. In the second case, write where they come from (for example, the previous centre's record), and when the enrolment closes EMS asks you for each student's average.
+
+   ![The new group dialog](../../assets/erasmus/mobilitat-grup-nou.png)
+
+   *The screenshots are in Catalan, the centre's working language.*
+
+4. Click **Create the group**. In the **Enrolment** tab (inside **Record**), set the enrolment period, check the **selection criteria** (published on the portal, in each family's language: a new group mobility brings them, and its documents, in Catalan, Spanish and English) and, if needed, the information for students (to paste a card prepared elsewhere, use the **`</>`** button, as in the call's information for applicants).
 
    ![A new group mobility's selection criteria, in Catalan although an account in English created it](../../assets/erasmus/mobilitat-grup-criteris.png)
 
 5. The destination, host entity and dates can stay pending until they are confirmed.
-6. In **Actions**, click **Open the enrolment**.
+6. At the **Prepare the group** step, click **Open the enrolment**. If something is missing, the step says what.
 
 Teachers go through no staff call: once saved, they see the mobility in **Erasmus+ > My participation > My group mobilities**.
+
+## The group's path
+
+Opening a group mobility shows its **path** in six blocks: **Enrolment**, **Selection**, **Record**, **Payment**, **Mobility stay** and **Return home**. It works as in the individual mobilities (see [Preparing the mobilities](mobility-preparation.md)): the **Your turn** card shows one step with its button, and **Every step** and **Record** (the tabs) are folded below.
+
+![A group mobility's path](../../assets/erasmus/mobilitat-grup-cami.png)
+
+Each step belongs to one person: only they see its button and get the task, and everybody else reads who it is waiting for. If the leader teacher has no user, their steps are the team's.
+
+| Step | Who does it | What to do |
+|---|---|---|
+| <a id="step-setup"></a>**Prepare the group** | The team | Fill in what is missing and **Open the enrolment**. |
+| <a id="step-enrol"></a>**Students enrol** | The students | On the portal; EMS closes the enrolment by itself. |
+| <a id="step-grades"></a>**Enter the averages missing** | The team | Only if there are students with no grades. **Open the enrolments** and write them in the list: the order changes at once. |
+| <a id="step-fewer_opportunities"></a>**Check the fewer opportunities** | The team | Only if somebody declared a situation: accredit it or not. |
+| <a id="step-draw"></a>**Draw the ties** | The coordinator | Only if ties remain. |
+| <a id="step-proposal"></a>**Send the proposal** | The leader teacher | Review who is selected and who is a reserve. |
+| <a id="step-provisional"></a>**Publish the provisional list** | The coordinator | Choose until when students can claim, or **Send the proposal back** with the reason. |
+| <a id="step-claims"></a>**Claims** | The students, and the team if there are any | Wait for the deadline and answer each claim. |
+| <a id="step-approve"></a>**Approve the selection** | The coordinator | Publishes the definitive list and opens the files. |
+| <a id="step-substitute"></a><a id="step-substitution"></a>**Propose a substitute** and **Decide the substitution** | The leader teacher and the coordinator | Only if a place is free. |
+| <a id="step-destination"></a>**Confirm the destination** | The team | Host entity and final dates: the commitment letters state them. |
+| <a id="step-preparation_review"></a><a id="step-preparation_team"></a><a id="step-preparation_hand_in"></a><a id="step-preparation_signatures"></a>**Documents before leaving** | The team, the participants and the signers | **Review the documents** one after the other, upload the team's and wait for the rest. |
+| <a id="step-commitment"></a>**Commitment letters** | The students and their families | The step says whose are missing. |
+| <a id="step-grants"></a>**Record the grants** | The team | **Enter the grants**: one list with every participant. |
+| <a id="step-expenses"></a>**Enter the group's expenses** | The team | Only if the centre pays. If someone's share is above their grant, the step names them. |
+| <a id="step-accounts"></a>**Bank accounts** | The participants | Who still has to give their account. |
+| <a id="step-pocket_money"></a><a id="step-transfer"></a>**Request the pocket money** and **The Secretary pays** | The team and the Secretary | One single payment for the whole group. |
+| <a id="step-leave"></a><a id="step-back"></a>**The group leaves** and **Return of the group** | The leader teacher | They say so when the day comes. During the stay, the teachers write the follow-up. |
+| <a id="step-programme"></a>**Say how the programme went** | The leader teacher | As planned, or what changed. |
+| <a id="step-return_review"></a><a id="step-return_team"></a><a id="step-return_hand_in"></a><a id="step-return_signatures"></a>**Documents on return** | The team, the participants and the signers | As before leaving. |
+| <a id="step-eu_survey"></a>**EU Survey** | The leader teacher, then the team | A single one for the whole group. |
+| <a id="step-satisfaction"></a>**Satisfaction surveys** | Every participant, teachers too | The centre's own, on the portal or from EMS. |
+| <a id="step-final_pocket_money"></a><a id="step-final_transfer"></a>**Request the rest of the pocket money** and **Transfer of the rest** | The team and the Secretary | Only if part of it was paid before leaving. |
+| <a id="step-refund"></a>**Refund** | The Secretary or the team | Only if someone has to give money back (see *Grants and pocket money*). |
+| <a id="step-closure"></a><a id="step-close"></a>**Propose the closure** and **Close the group** | The leader teacher and the team | The last steps. |
 
 ## Ranking and selection
 
@@ -32,12 +75,12 @@ The **Selection** tab starts with the students' table: rank, name, group, the **
 
 - During the enrolment, the **Selection** tab already lists who has enrolled (only the Erasmus team sees it).
 - When the enrolment period ends (or with **Close the enrolment now**), EMS freezes each enrolment's data: the group, the **record average** (the same formula as the internship call) and this course's conduct warnings. A student not in an eligible group is excluded. Conduct warnings exclude nobody on their own: with a serious conduct record, the coordinator may exclude the student with an **Exception**, giving the reason, after hearing the teaching team and the coexistence team.
-- If a student has as many conduct warnings this course as the number that sends the case to the coexistence team, or more, the mobility shows a warning and the *Conduct to review* column marks them. It is a warning, not an exclusion: the coordinator decides.
+- If a student has as many conduct warnings this course as the number that sends the case to the coexistence team, or more, the **Publish the provisional list** step says how many there are and the *Conduct to review* column marks them. It is a warning, not an exclusion: the coordinator decides.
 - The order is by **score**, from highest to lowest: the record average (0 to 10, also an average entered by hand), plus 1 point for fewer opportunities accredited by the Erasmus team, minus 0.5 points per conduct warning this course (at most 1.5), as art. 16 of the call says. For example, an average of 7.5 with fewer opportunities accredited and one conduct warning scores 8.0. In a tie (the same score), the student with fewer opportunities accredited goes first. A mobility ranked before the score existed keeps its ranking by the average. If somebody declared fewer opportunities, check it in the **Selection** tab (*Fewer opportunities accredited* column). If a tie remains, it is resolved by a **draw**: EMS flags it and the proposal cannot be sent until the Erasmus coordinator clicks **Draw the ties** in **Actions**. EMS orders only the tied students at random. Each draw is kept in the **Selection** tab, under **Draws**: who ran it, when, what the students were tied on and the order drawn. Nobody can change or delete it. If another student joins a tie already drawn (for example, after entering their average), the tie has to be drawn again, and both draws are kept.
-- **Students with no grades:** if an eligible student has no evaluated module, EMS does not give them a 0: they are left out of the ranking and the mobility shows a red warning. Neither the proposal nor the approval can go ahead until it is solved, in the **Selection** tab: tick *Average entered by hand* and write the average and *Where the average comes from* (for example, the academic record), or the coordinator excludes the student with an *Exception* and its reason.
+- **Students with no grades:** if an eligible student has no evaluated module, EMS does not give them a 0: they are left out of the ranking and the **Enter the averages missing** step names them. Neither the proposal nor the approval can go ahead until it is solved: at that step, click **Open the enrolments** and write the *New average* and *Where the average comes from* (for example, the academic record), or the coordinator excludes the student with an *Exception* and its reason.
 - The leader teacher reviews the ranking and sends the proposal. If they ask for an exception, the coordinator gets a task that stays pending until they set the exception or approve the selection. You get a task: publish the lists or, in **Actions**, **Send the proposal back** with the reason.
 - **Provisional list:** in the **Selection** tab, set the *Claims deadline*. Then, in **Actions**, **Publish the provisional list**: each student receives their provisional result by email and can claim from the portal until that deadline. Each claim arrives with its files, the whole Erasmus team gets a task to answer it, and it appears in the **Selection** tab (*Claims*) and in **Erasmus+ > Calls > Claims**: write the *Response* and click **Resolve**; the student receives it by email. The list shows each student only by four digits of their identity document, with their rank, score and result (selected, reserve or excluded); EMS refuses to publish it while a student has no identity document recorded.
-- To make an exception to the ranking (for example, after accepting a claim), set the *Exception* and its *Reason for the exception* in the **Selection** tab (add both columns from the column selector) before approving. If a claim shows that an average was wrong, correct it with *Average entered by hand* and *Where the average comes from*, also for a student who has grades: the score uses the *Average used* column. A student excluded with an exception leaves the ranking and their place goes to the next one. If you select someone with an exception instead, move someone else to reserve: EMS does not approve more selected students than places, and the mobility warns you while there are more.
+- To make an exception to the ranking (for example, after accepting a claim), set the *Exception* and its *Reason for the exception* in the **Selection** tab (add both columns from the column selector) before approving. If a claim shows that an average was wrong, correct it from **Actions > Enrolments and averages** (tick *By hand* and write the *New average* and *Where the average comes from*), also for a student who has grades: the score uses the *Average used* column. A student excluded with an exception leaves the ranking and their place goes to the next one. If you select someone with an exception instead, move someone else to reserve: EMS does not approve more selected students than places, and the mobility warns you while there are more.
 - **Definitive list:** in **Actions**, **Approve and publish the selection** publishes the definitive list, emails each student their own result and opens the files. It is not available until the provisional list is published, its claims deadline has passed and every claim is answered. Both lists stay in the **Selection** tab (*Published lists*), on the portal of the students who enrolled, as a PDF, and in the documents export.
 
 ## Withdrawals and substitutions
@@ -80,13 +123,11 @@ In **Actions**, **Export participants (Excel)** downloads the selected students 
 
 ## Stay, EU Survey and closure
 
-While the mobility is in preparation, a warning says what to check before clicking **The stay starts**: whether there is no host entity yet, or the planned start date has not come yet. It is a warning: the stay can be started anyway.
-
-Before leaving, the mobility lists who is not ready yet (a required document or the commitment letter pending), and **The stay starts** asks for confirmation. The leader teacher says when the stay starts and when they are back. Then EMS creates the **EU Survey** task for the leader teacher (or the person set) with its deadline. When they say it is answered, you validate it. The group's expenses (flights, accommodation...) are recorded as invoices in the **Grant and expenses** tab (see *Grants and pocket money* below). On return the leader teacher also gets the task of saying whether the **programme was carried out as planned** (**Return and closure** tab): yes, or no and what changed. The closure cannot be proposed nor done without that answer. When the leader teacher proposes the closure, every required document is valid (the executed group learning agreement among them) and every participant's pocket money and every collective invoice is paid, click **Close the mobility**.
+The **Record** steps say who is not ready to leave yet (a required document or the commitment letter pending). **The stay starts** asks for confirmation, and can be done even if something is missing. The leader teacher says when the stay starts and when they are back. Then EMS creates the **EU Survey** task for the leader teacher (or the person set) with its deadline. When they say it is answered, you validate it. The group's expenses (flights, accommodation...) are recorded as invoices in the **Grant and expenses** tab (see *Grants and pocket money* below). On return the leader teacher also gets the task of saying whether the **programme was carried out as planned** (**Return and closure** tab): yes, or no and what changed. The closure cannot be proposed nor done without that answer. When the leader teacher proposes the closure, every required document is valid (the executed group learning agreement among them) and every participant's pocket money and every collective invoice is paid, click **Close the mobility**.
 
 ## Grants and pocket money
 
-If any participant has no grant amount, a warning at the top of the form names them. When the centre pays the travel and accommodation, **Request the pocket money** first asks whether every invoice of the group is already in, because the pocket money is the grant minus each one's share of the invoices; if it comes out negative for someone (their share is larger than their grant), a red warning names them.
+If any participant has no grant amount, the **Record the grants** step names them. When the centre pays the travel and accommodation, **Request the pocket money** first asks whether every invoice of the group is already in, because the pocket money is the grant minus each one's share of the invoices; if it comes out negative for someone (their share is larger than their grant), the expenses step names them.
 
 In the **Grant and expenses** tab you enter each participant's **grant** (students and accompanying teachers), as calculated in the Beneficiary Module. The centre usually pays the flights and the accommodation of the whole group: record them as **collective invoices** (a *Service paid by the centre* for *A group mobility*, entered here or from **Financial management > Services paid by the centre**). EMS splits every collective invoice **equally among the participants taking part** and shows, for each one, their share and their **pocket money**: their grant minus their share. That is what the Secretary transfers to them. An invoice is either the group's or for some individual participants, never both, because it would count twice: the invoice asks *Who it is for* and only shows the field of the answer. On top of the tab, the group's sums read in the same order as an individual mobility's grant: **Grants**, **Paid directly by the centre**, **To transfer**, **Transferred** and **Pending transfer**; the participants' table has the same columns (*Requested* and the IBAN, from the column selector).
 
@@ -96,8 +137,10 @@ In the **Grant and expenses** tab you enter each participant's **grant** (studen
 - **Who pays the travel and accommodation**: *The centre* or *Each participant*. Choose *Each participant* when the centre pays no flight nor hotel; each participant then receives their whole grant. Such a group cannot have collective invoices (EMS stops you, and it cannot be chosen while the group has some). The dates show on one line: the planned ones until you set the final **Stay dates**, and the **Travel** only when it differs from the stay.
 - Once the selection is approved, in **Actions**, **Request the pocket money** creates one payment for each participant with something to receive. The Secretary gets **one task for the whole group** and pays them from **Financial management > Grant payments**, all at once with one receipt. With a percentage below 100, on return use **Request the final pocket money** for the rest.
 - Each participant needs a **bank account**: students give it on the portal (if they don't, the one of their enrolment is used), teachers with **My bank account** on the group mobility, and you can also write it in their file. If someone has none, EMS names them and requests nothing.
-- If a participant withdraws after being paid, the project's economy shows a warning: record what they give back in the group's *Given back by the participant*. A warning also shows if the collective invoices are above someone's grant.
+- If a participant withdraws after being paid, the path shows the **Refund** step with what they owe. When the money arrives, the Secretary or the team click **Record a refund** and write who gives it back and the amount. The group cannot be closed while somebody owes money, and a cancelled group keeps only this step. A warning also shows if the collective invoices are above someone's grant.
 
 The leader teacher sees this tab too (the invoices, the grants, the pocket money and whether it is paid), never the bank accounts.
 
-The kanban and list of **Group mobilities** show the state of all of them: enrolled, selected, documents missing or to review, ties and late tasks.
+The list of **Group mobilities** shows, for each group, the step it is at (**Next step**), the leader teacher, the dates and the state; the other data is added from the column selector. The kanban view has one column per state, in the order of the process (from *Draft* to *Closed*), with the students enrolled and selected, the documents missing or to review and the ties. The pending documents are only those of the stage the group is at: the ones for the return do not count until then.
+
+![The group mobilities, one column per state](../../assets/erasmus/mobilitat-grup-kanban.png)

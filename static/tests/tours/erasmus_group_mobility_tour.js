@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord, pathBlock } from "@ems/../tests/tours/erasmus_path_helpers";
 import { checkActions, clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issues #701-#704 - Erasmus+ group mobilities. Records are seeded by
@@ -16,10 +17,7 @@ function openMyMobility() {
             content: "Open the group mobility from its card",
             run: "click",
         },
-        {
-            trigger: ".o_form_view .o_notebook",
-            content: "The mobility's panel is open",
-        },
+        openRecord(),
     ];
 }
 
@@ -51,7 +49,7 @@ registry.category("web_tour.tours").add("ems_erasmus_group_leader", {
             "The leader sends the proposal, never approves it"),
         ...clickAction("action_submit_proposal", "Send the proposal to the coordinator"),
         {
-            trigger: ".o_form_view .o_statusbar_status button.o_arrow_button_current[data-value='validation']",
+            trigger: ".o_form_view .o_ems_path_now:not(:has(.o_ems_path_primary)) .o_ems_path_waiting",
             content: "The proposal waits for the coordinator",
         },
     ],
@@ -131,6 +129,7 @@ registry.category("web_tour.tours").add("ems_erasmus_group_coordinator", {
             content: "Confirm",
             run: "click",
         },
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook a.nav-link[name='selection']",
             content: "Open the Selection tab",
@@ -140,10 +139,7 @@ registry.category("web_tour.tours").add("ems_erasmus_group_coordinator", {
             trigger: ".o_form_view .o_field_widget[name='resolution_ids'] .o_data_row",
             content: "The provisional list is published",
         },
-        {
-            trigger: ".o_form_view .o_statusbar_status button.o_arrow_button_current[data-value='validation']",
-            content: "The selection waits for the claims deadline",
-        },
+        pathBlock("selection", "now", "The selection waits for the claims deadline"),
     ],
 });
 
@@ -163,10 +159,8 @@ registry.category("web_tour.tours").add("ems_erasmus_group_coordinator_approve",
             content: "Confirm",
             run: "click",
         },
-        {
-            trigger: ".o_form_view .o_statusbar_status button.o_arrow_button_current[data-value='preparation']",
-            content: "The selection is published and the files open",
-        },
+        pathBlock("record", "now", "The selection is published and the files open"),
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook a.nav-link[name='participants']",
             content: "Open the Participants tab",

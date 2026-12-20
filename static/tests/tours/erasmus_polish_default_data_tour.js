@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #780 - the default texts of a call and a group mobility created by someone whose language
 // is English, read by a Spanish-speaking Mobility technician. Records seeded by
@@ -43,6 +44,7 @@ registry.category("web_tour.tours").add("ems_erasmus_default_data_group", {
             content: "Open the group mobility from the list",
             run: "click",
         },
+        openRecord(),
         {
             trigger: ".o_field_widget[name='tie_break']:contains('Inscrito dentro del plazo')",
             content: "The default selection criteria, in the reader's language",

@@ -2,13 +2,10 @@
 // coordination repo): every section 900 px wide at most, background #F3F7FD, the "Ara toca" card in
 // the programme's blue #003399 and its one button in #FFCC00. Two columns on a computer, one under
 // the other on a phone.
-$ems-ep-blue: #003399;
-$ems-ep-yellow: #FFCC00;
-$ems-ep-ink: #1c2434;
-$ems-ep-muted: #5b6577;
+// The colours are in erasmus_colors.scss, shared with the mobility forms (issue #1002).
 
 .o_ems_erasmus_pending {
-    background: #F3F7FD;
+    background: $ems-ep-background;
     overflow: auto;
     height: 100%;
     padding: 32px 16px 48px;

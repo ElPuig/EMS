@@ -20,8 +20,15 @@ from . import document_review
 from . import attachment, binary
 # electronic_signature after document_review: it signs the documents' signature lines through sign_oca.
 from . import electronic_signature
-from . import history, ir_http
+from . import history, ir_actions_server, ir_http
 from . import satisfaction, quality
 # The backend screens of staff calls, after every model they extend.
 from . import staff_backend, staff_wizards
 from . import mobility_wizards
+# The paths (issue #1002), after satisfaction and economy, whose fields they read: what both share
+# first.
+from . import path_shared
+from . import mobility_path, group_path
+from . import group_wizard
+# What a change on the path comes from, after every model it extends.
+from . import step_sources

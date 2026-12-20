@@ -7,15 +7,7 @@
             <div t-if="state.data" class="o_ems_ep_wrap">
                 <t t-set="now" t-value="state.data.now"/>
                 <section class="o_ems_ep_hero">
-                    <svg class="o_ems_ep_art" viewBox="0 0 480 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-                        <circle cx="350" cy="90" r="70" fill="#2a4fb0" opacity="0.6"/>
-                        <circle cx="350" cy="90" r="52" fill="#FFCC00"/>
-                        <path d="M140 200 L260 120 L320 150 L390 95 L480 140 L480 200 Z" fill="#4a78e0"/>
-                        <path d="M60 200 L210 150 L300 175 L400 130 L480 165 L480 200 Z" fill="#2c5bd0"/>
-                        <path d="M0 200 L180 180 L330 190 L480 175 L480 200 Z" fill="#163f9f"/>
-                        <path d="M300 60 L360 40 L330 75 Z" fill="#ffffff"/>
-                        <path d="M150 120 Q220 60 300 62" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" opacity="0.8"/>
-                    </svg>
+                    <img class="o_ems_ep_art" src="/ems/static/src/img/erasmus/banner_art.svg" alt="" aria-hidden="true"/>
                     <div class="o_ems_ep_eyebrow"><i class="fa fa-magic me-2"/>Your turn</div>
                     <t t-if="now">
                         <h1 class="o_ems_ep_now_title" t-esc="now.title"/>

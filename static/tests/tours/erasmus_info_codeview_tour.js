@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #774 - the Erasmus team pastes a prepared information card (Bootstrap classes) into the
 // text the portal shows: the call's "Information for applicants" and the group mobility's
@@ -87,6 +88,7 @@ registry.category("web_tour.tours").add("ems_erasmus_group_info_codeview", {
             content: "Open the mobility from the list",
             run: "click",
         },
+        openRecord(),
         {
             trigger: ".o_form_view .o_notebook a.nav-link[name='enrolment']",
             content: "Open the Enrolment tab",

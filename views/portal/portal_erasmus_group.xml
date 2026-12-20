@@ -314,7 +314,7 @@
                                     <t t-set="team_pending" t-value="line.file_state == 'missing' and (line.handled_by == 'team' or (line.handled_by == 'team_to_sign' and not line.prepared_attachment_ids))"/>
                                     <span t-if="team_pending" class="badge text-bg-light o_ems_erasmus_file_state o_ems_erasmus_team_pending">The Erasmus team uploads it</span>
                                     <span t-else="" t-attf-class="badge o_ems_erasmus_file_state #{'text-bg-success' if line.file_state == 'complete' else 'text-bg-danger' if line.file_state in ('missing', 'needs_change') else 'text-bg-warning' if line.file_state == 'to_review' else 'text-bg-light'}"
-                                          t-esc="file_state_labels.get(line.file_state)"/>
+                                          t-esc="line._ems_file_state_label()"/>
                                 </div>
                                 <p t-if="line.description" class="small text-muted mb-1" t-esc="line.description"/>
                                 <p t-if="line.signers" class="small mb-1 o_ems_erasmus_signers">Signed by:

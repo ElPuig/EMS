@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issues #783 and #784 - empty lists, help texts, form headers and smart buttons. Records seeded by
@@ -78,6 +79,7 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_mobility", {
             trigger: ".o_form_view .o_inner_group:first:not(:has(.o_field_widget[name='rank']))",
             content: "No rank on the mobility",
         },
+        openRecord(),
         openTab("documents"),
         {
             trigger: ".o_field_widget[name='record_done'] .o_progressbar",
@@ -138,9 +140,8 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_host", {
             trigger: ".o_form_view:not(:has(button[name='schedule_meeting']))",
             content: "No meetings button on a host entity",
         },
-        openTab("internal_notes"),
         {
-            trigger: ".o_notebook .tab-pane.active .fa-eye",
+            trigger: ".o_form_view .o_ems_host_notes .fa-eye",
             content: "Who reads the notes",
         },
     ],
@@ -150,6 +151,7 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_host", {
 registry.category("web_tour.tours").add("ems_erasmus_form_headers_group", {
     test: true,
     steps: () => [
+        openRecord(),
         openTab("expenses"),
         {
             trigger: ".o_field_widget[name='travel_paid_by'] input[data-value='centre']:checked",

@@ -365,6 +365,14 @@ class TestErasmusPendingJointReview(ErasmusPendingMixin, ErasmusMobilityCase):
     """"Revisió conjunta": the mobilities' documents not valid yet, by type, with one reminder to
     the whole batch."""
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # The panel lists every mobility in preparation: the database's own (e.g. test cases somebody
+        # is trying by hand) are left out.
+        cls.env.cr.execute("UPDATE ems_erasmus_mobility SET state = 'cancelled' WHERE state = 'preparing'")
+        cls.env.invalidate_all()
+
     def _preparing(self):
         first, second = self._accepted()
         self._destinations(2)

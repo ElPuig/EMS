@@ -20,6 +20,8 @@
 
 Les tasques del camí de la convocatòria (per exemple, **Admetre o excloure les sol·licituds** o **Llista d'admesos**) són de tot l'equip: cada membre en té una còpia, però **Pendent** en mostra una sola fila. Si la té un altre membre de l'equip, també la veus a **Per fer**, mai a **En espera**: és feina de l'equip.
 
+Els passos de les mobilitats individuals i de grup funcionen igual: els que són de l'equip surten a **Ara toca** o **Per fer** (per exemple, **Confirma l'entitat d'acollida**), i els que esperen el participant, la família, una signatura o una data, a **En espera**. **Continua** obre la mobilitat al seu camí (vegeu [Preparar les mobilitats](mobility-preparation.md) i [Mobilitats de grup](group-mobilities.md)).
+
 Només hi surten les tasques de registres que pots obrir. Els noms de les tasques no porten «Erasmus+:» al davant, perquè aquí tot és Erasmus+; al resum diari i a les activitats d'Odoo sí que el porten.
 
 ## Ajornar una tasca

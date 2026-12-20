@@ -12,17 +12,58 @@ Les mobilitats de grup (KA121-VET) són estades d'un grup d'alumnes d'un o més 
 
 ## Crear una mobilitat de grup
 
-1. Ves a **Erasmus+ > Mobilitats > Mobilitats de grup** i fes clic a **Nou**.
-2. Omple el nom (p. ex. *SMX2 matí*), el **projecte** KA121-VET, el **torn** (només serveix per trobar els grups) i els **grups que s'hi poden inscriure** (els grups reals del centre, p. ex. SMX2A i SMX2B).
-3. Indica les places d'alumnat (8 per defecte), els docents acompanyants (2), el **docent responsable** i l'altre docent acompanyant.
-4. A la pestanya **Inscripció**, posa el període d'inscripció, revisa els **criteris de selecció** (es publiquen al portal, en la llengua de cada família: una mobilitat de grup nova els porta, com els seus documents, en català, castellà i anglès) i, si cal, la informació per a l'alumnat (per enganxar-hi una fitxa preparada en un altre lloc, fes servir el botó **`</>`**, com a la informació per als sol·licitants de la convocatòria).
+1. Ves a **Erasmus+ > Mobilitats > Mobilitats de grup** i fes clic a **Grup nou**.
+2. Omple el nom (p. ex. *SMX2 matí*), el **projecte** KA121-VET, els **grups que s'hi poden inscriure** (els grups reals del centre, p. ex. SMX2A i SMX2B), les places d'alumnat, el **docent responsable** i els docents acompanyants. Les dates poden esperar.
+3. Respon les dues preguntes:
+   - **Qui paga el viatge?** *El centre* (els diners de butxaca són el que queda de cada beca) o *Cada participant* (rep la beca sencera).
+   - **D'on surten les mitjanes?** *De les notes de l'EMS* o *Els grups no tenen notes: es posen a mà*. En aquest segon cas, escriu d'on surten (per exemple, de l'expedient del centre anterior), i en tancar la inscripció l'EMS et demanarà la mitjana de cada alumne.
+
+   ![La finestra de grup nou](../../assets/erasmus/mobilitat-grup-nou.png)
+
+4. Fes clic a **Crea el grup**. A la pestanya **Inscripció** (dins d'**Expedient**), posa el període d'inscripció, revisa els **criteris de selecció** (es publiquen al portal, en la llengua de cada família: una mobilitat de grup nova els porta, com els seus documents, en català, castellà i anglès) i, si cal, la informació per a l'alumnat (per enganxar-hi una fitxa preparada en un altre lloc, fes servir el botó **`</>`**, com a la informació per als sol·licitants de la convocatòria).
 
    ![Els criteris de selecció d'una mobilitat de grup nova, en català encara que l'hagi creada un compte en anglès](../../assets/erasmus/mobilitat-grup-criteris.png)
 
 5. La destinació, l'entitat d'acollida i les dates poden quedar pendents fins que estiguin confirmades.
-6. A **Accions**, fes clic a **Obre la inscripció**.
+6. Al pas **Prepara el grup**, fes clic a **Obre la inscripció**. Si falta alguna cosa, el pas diu què és.
 
 Els docents no passen per cap convocatòria de personal: en desar-los, ja veuen la mobilitat a **Erasmus+ > La meva participació > Les meves mobilitats de grup**.
+
+## El camí del grup
+
+En obrir una mobilitat de grup es veu el seu **camí** en sis blocs: **Inscripció**, **Selecció**, **Expedient**, **Pagament**, **Estada** i **Tornada**. Funciona com a les mobilitats individuals (vegeu [Preparar les mobilitats](mobility-preparation.md)): la targeta **Ara toca** mostra un sol pas amb el seu botó, i **Tots els passos** i **Expedient** (les pestanyes) estan plegats a sota.
+
+![El camí d'una mobilitat de grup](../../assets/erasmus/mobilitat-grup-cami.png)
+
+Cada pas té una persona: només ella en veu el botó i rep la tasca, i la resta llegeix a qui s'espera. Si el docent responsable no té usuari, els seus passos són de l'equip.
+
+| Pas | Qui el fa | Què cal fer |
+|---|---|---|
+| <a id="step-setup"></a>**Prepara el grup** | L'equip | Omple el que falta i **Obre la inscripció**. |
+| <a id="step-enrol"></a>**L'alumnat s'inscriu** | L'alumnat | S'hi apunta al portal; l'EMS tanca la inscripció sola. |
+| <a id="step-grades"></a>**Posa les mitjanes que falten** | L'equip | Només si hi ha alumnes sense notes. **Obre les inscripcions** i escriu-les a la llista: l'ordre canvia a l'instant. |
+| <a id="step-fewer_opportunities"></a>**Comprova les situacions de menys oportunitats** | L'equip | Només si algú n'ha declarat: acredita-les o no. |
+| <a id="step-draw"></a>**Sorteja els empats** | La coordinació | Només si queden empats. |
+| <a id="step-proposal"></a>**Envia la proposta** | El docent responsable | Revisa qui queda seleccionat i qui en reserva. |
+| <a id="step-provisional"></a>**Publica la llista provisional** | La coordinació | Tria fins quan es pot reclamar, o **Retorna la proposta** amb el motiu. |
+| <a id="step-claims"></a>**Reclamacions** | L'alumnat, i l'equip si n'hi ha | S'espera el termini i es respon cada reclamació. |
+| <a id="step-approve"></a>**Aprova la selecció** | La coordinació | Publica la llista definitiva i obre els expedients. |
+| <a id="step-substitute"></a><a id="step-substitution"></a>**Proposa un substitut** i **Decideix la substitució** | El docent responsable i la coordinació | Només si queda una plaça lliure. |
+| <a id="step-destination"></a>**Confirma la destinació** | L'equip | Entitat d'acollida i dates definitives: surten a les cartes de compromís. |
+| <a id="step-preparation_review"></a><a id="step-preparation_team"></a><a id="step-preparation_hand_in"></a><a id="step-preparation_signatures"></a>**Documents d'abans de marxar** | L'equip, els participants i qui signa | **Revisa els documents** un darrere l'altre, puja els de l'equip i espera els altres. |
+| <a id="step-commitment"></a>**Cartes de compromís** | L'alumnat i les famílies | El pas diu de qui falten. |
+| <a id="step-grants"></a>**Registra les beques** | L'equip | **Posa les beques**: una llista amb tots els participants. |
+| <a id="step-expenses"></a>**Posa les despeses del grup** | L'equip | Només si paga el centre. Si la part d'algú supera la seva beca, el pas en diu el nom. |
+| <a id="step-accounts"></a>**Comptes bancaris** | Els participants | Qui falta per indicar el compte. |
+| <a id="step-pocket_money"></a><a id="step-transfer"></a>**Demana els diners de butxaca** i **La secretaria paga** | L'equip i la Secretaria | Un sol pagament per a tot el grup. |
+| <a id="step-leave"></a><a id="step-back"></a>**El grup marxa** i **Tornada del grup** | El docent responsable | Ho diu quan arriba el dia. Durant l'estada, els docents escriuen el seguiment. |
+| <a id="step-programme"></a>**Digues com ha anat el programa** | El docent responsable | Tal com estava previst, o què ha canviat. |
+| <a id="step-return_review"></a><a id="step-return_team"></a><a id="step-return_hand_in"></a><a id="step-return_signatures"></a>**Documents de la tornada** | L'equip, els participants i qui signa | Com abans de marxar. |
+| <a id="step-eu_survey"></a>**EU Survey** | El docent responsable, després l'equip | Una de sola per a tot el grup. |
+| <a id="step-satisfaction"></a>**Enquestes de satisfacció** | Tots els participants, també els docents | Les del centre, al portal o des de l'EMS. |
+| <a id="step-final_pocket_money"></a><a id="step-final_transfer"></a>**Demana la resta dels diners de butxaca** i **Transferència de la resta** | L'equip i la Secretaria | Només si abans de marxar se n'havia pagat una part. |
+| <a id="step-refund"></a>**Devolució** | La Secretaria o l'equip | Només si algú ha de retornar diners (vegeu *Beques i diners de butxaca*). |
+| <a id="step-closure"></a><a id="step-close"></a>**Proposa el tancament** i **Tanca el grup** | El docent responsable i l'equip | Els últims passos. |
 
 ## Classificació i selecció
 
@@ -32,12 +73,12 @@ La pestanya **Selecció** comença per la taula de l'alumnat: ordre, nom, grup, 
 
 - Durant la inscripció, la pestanya **Selecció** ja mostra qui s'hi ha inscrit (només ho veu l'equip Erasmus).
 - En acabar el període d'inscripció (o amb **Tanca la inscripció ara**), l'EMS congela les dades de cada inscripció: el grup, la **mitjana de l'expedient** (la mateixa fórmula que la convocatòria de pràctiques) i les amonestacions d'aquest curs. Queda exclòs qui no és d'un grup que s'hi pot inscriure. Les amonestacions no exclouen ningú per si soles: amb incidències greus de convivència, la coordinació pot excloure l'alumne amb una **Excepció**, indicant-ne el motiu, escoltats l'equip docent i l'equip de convivència.
-- Si un alumne té tantes amonestacions aquest curs com el nombre que porta el cas a l'equip de convivència, o més, la mobilitat mostra un avís i la columna *Conducta per revisar* el marca. És un avís, no una exclusió: ho decideix la coordinació.
+- Si un alumne té tantes amonestacions aquest curs com el nombre que porta el cas a l'equip de convivència, o més, el pas **Publica la llista provisional** en diu quants n'hi ha i la columna *Conducta per revisar* els marca. És un avís, no una exclusió: ho decideix la coordinació.
 - L'ordre és per **puntuació**, de més alta a més baixa: la mitjana de l'expedient (de 0 a 10, també una mitjana introduïda a mà), més 1 punt per menys oportunitats acreditades per l'equip Erasmus, menys 0,5 punts per cada amonestació d'aquest curs (com a màxim 1,5), com diu l'article 16 de la convocatòria. Per exemple, una mitjana de 7,5 amb menys oportunitats acreditades i una amonestació té 8,0 punts. En cas d'empat (la mateixa puntuació), passa davant l'alumne amb menys oportunitats acreditades. Una mobilitat classificada abans que existís la puntuació manté la classificació per mitjana. Si alguna persona ha declarat menys oportunitats, revisa-ho a la pestanya **Selecció** (columna *Menys oportunitats acreditades*). Si encara hi ha un empat, es resol per **sorteig**: l'EMS l'assenyala i no deixa enviar la proposta fins que el coordinador Erasmus, a **Accions**, fa clic a **Sorteja els empats**. L'EMS ordena a l'atzar només els alumnes empatats. Cada sorteig queda a la pestanya **Selecció**, a **Sortejos**: qui l'ha fet, quan, en què estaven empatats i l'ordre sortejat. Ningú no el pot modificar ni eliminar. Si un altre alumne s'afegeix a un empat ja sortejat (per exemple, en introduir-ne la mitjana), cal tornar a sortejar-lo, i es conserven tots dos sortejos.
-- **Alumnes sense notes:** si un alumne que s'hi pot inscriure no té cap mòdul avaluat, l'EMS no li posa un 0: queda fora de la classificació i la mobilitat mostra un avís vermell. No es pot enviar ni aprovar la proposta fins que es resol, a la pestanya **Selecció**: marca *Mitjana introduïda a mà* i escriu la mitjana i *D'on surt la mitjana* (per exemple, de l'expedient acadèmic), o bé el coordinador exclou l'alumne amb una *Excepció* i el seu motiu.
+- **Alumnes sense notes:** si un alumne que s'hi pot inscriure no té cap mòdul avaluat, l'EMS no li posa un 0: queda fora de la classificació i el pas **Posa les mitjanes que falten** en diu el nom. No es pot enviar ni aprovar la proposta fins que es resol: en aquest pas, fes clic a **Obre les inscripcions** i escriu la *Mitjana nova* i *D'on surt la mitjana* (per exemple, de l'expedient acadèmic), o bé el coordinador exclou l'alumne amb una *Excepció* i el seu motiu.
 - El docent responsable revisa la classificació i envia la proposta. Si demana una excepció, la coordinació rep una tasca que queda pendent fins que posa l'excepció o aprova la selecció. Rebràs una tasca: publicar les llistes o, a **Accions**, **Retorna la proposta** amb el motiu.
 - **Llista provisional:** a la pestanya **Selecció**, posa el *Termini de reclamacions*. Després, a **Accions**, **Publica la llista provisional**: cada alumne rep el seu resultat provisional per correu i pot reclamar des del portal fins a aquest termini. Cada reclamació arriba amb els fitxers, tot l'equip Erasmus rep una tasca per respondre-la, i surt a la pestanya **Selecció** (*Reclamacions*) i a **Erasmus+ > Convocatòries > Reclamacions**: escriu-hi la *Resposta* i fes clic a **Resol**; l'alumne la rep per correu. La llista només mostra quatre xifres del document d'identitat de cada alumne, amb la posició, la puntuació i el resultat (seleccionat, reserva o exclòs). L'EMS no la publica mentre algun alumne no tingui el document d'identitat registrat.
-- Per fer una excepció a la classificació (per exemple, després d'acceptar una reclamació), a la pestanya **Selecció** posa l'*Excepció* i el *Motiu de l'excepció* (afegeix les dues columnes des del selector de columnes) abans d'aprovar. Si una reclamació mostra que una mitjana era errònia, corregeix-la amb *Mitjana introduïda a mà* i *D'on surt la mitjana*, també per a un alumne que té notes: la puntuació fa servir la columna *Mitjana aplicada*. Un alumne exclòs amb una excepció surt de la classificació i la seva plaça passa al següent. Si, en canvi, selecciones algú amb una excepció, has de passar algú altre a reserva: l'EMS no deixa aprovar més seleccionats que places, i la mobilitat t'avisa mentre n'hi hagi més.
+- Per fer una excepció a la classificació (per exemple, després d'acceptar una reclamació), a la pestanya **Selecció** posa l'*Excepció* i el *Motiu de l'excepció* (afegeix les dues columnes des del selector de columnes) abans d'aprovar. Si una reclamació mostra que una mitjana era errònia, corregeix-la des d'**Accions > Inscripcions i mitjanes** (marca *A mà* i escriu la *Mitjana nova* i *D'on surt la mitjana*), també per a un alumne que té notes: la puntuació fa servir la columna *Mitjana aplicada*. Un alumne exclòs amb una excepció surt de la classificació i la seva plaça passa al següent. Si, en canvi, selecciones algú amb una excepció, has de passar algú altre a reserva: l'EMS no deixa aprovar més seleccionats que places, i la mobilitat t'avisa mentre n'hi hagi més.
 - **Llista definitiva:** a **Accions**, **Aprova i publica la selecció** publica la llista definitiva, envia a cada alumne el seu resultat per correu i obre els expedients. No es pot fer fins que la llista provisional està publicada, el seu termini de reclamacions ha acabat i totes les reclamacions estan respostes. Totes dues llistes queden a la pestanya **Selecció** (*Llistes publicades*), al portal de l'alumnat que s'hi va inscriure, en PDF i a l'exportació dels documents.
 
 ## Renúncies i substitucions
@@ -81,13 +122,11 @@ A **Accions**, **Exporta els participants (Excel)** descarrega els alumnes selec
 
 ## Estada, EU Survey i tancament
 
-Mentre la mobilitat és en preparació, un avís diu el que convé revisar abans de fer clic a **Comença l'estada**: si encara no hi ha entitat d'acollida o si la data d'inici prevista encara no ha arribat. És un avís: l'estada es pot començar igualment.
-
-Abans de marxar, la mobilitat mostra qui encara no està a punt (falta un document obligatori o la carta de compromís), i **Comença l'estada** demana confirmació. El docent responsable indica quan comença l'estada i quan tornen. Aleshores l'EMS crea la tasca de l'**EU Survey** per al docent responsable (o la persona indicada) amb el termini. Quan diu que està resposta, la valides. Les despeses del grup (vols, allotjament...) es registren com a factures a la pestanya **Beca i despeses** (vegeu *Beques i diners de butxaca* més avall). En tornar, el docent responsable també rep la tasca de dir si **el programa s'ha fet tal com estava previst** (pestanya **Retorn i tancament**): sí, o no i què ha canviat. Sense aquesta resposta no es pot proposar ni fer el tancament. Quan el docent responsable proposa el tancament, tots els documents obligatoris són vàlids (entre ells, l'acord d'aprenentatge del grup executat) i els diners de butxaca de cada participant i totes les factures col·lectives estan pagats, fes clic a **Tanca la mobilitat**.
+Els passos d'**Expedient** diuen qui encara no està a punt per marxar (falta un document obligatori o la carta de compromís). **Comença l'estada** demana confirmació, i es pot fer encara que falti alguna cosa. El docent responsable indica quan comença l'estada i quan tornen. Aleshores l'EMS crea la tasca de l'**EU Survey** per al docent responsable (o la persona indicada) amb el termini. Quan diu que està resposta, la valides. Les despeses del grup (vols, allotjament...) es registren com a factures a la pestanya **Beca i despeses** (vegeu *Beques i diners de butxaca* més avall). En tornar, el docent responsable també rep la tasca de dir si **el programa s'ha fet tal com estava previst** (pestanya **Retorn i tancament**): sí, o no i què ha canviat. Sense aquesta resposta no es pot proposar ni fer el tancament. Quan el docent responsable proposa el tancament, tots els documents obligatoris són vàlids (entre ells, l'acord d'aprenentatge del grup executat) i els diners de butxaca de cada participant i totes les factures col·lectives estan pagats, fes clic a **Tanca la mobilitat**.
 
 ## Beques i diners de butxaca
 
-Si a algun participant li falta l'import de la beca, un avís a dalt de la fitxa en diu els noms. Quan el centre paga el viatge i l'allotjament, **Demana els diners de butxaca** pregunta abans si ja hi ha totes les factures del grup, perquè els diners de butxaca són la beca menys la part de factures de cadascú; si a algú li surt negatiu (la seva part supera la beca), un avís vermell en diu el nom.
+Si a algun participant li falta l'import de la beca, el pas **Registra les beques** en diu els noms. Quan el centre paga el viatge i l'allotjament, **Demana els diners de butxaca** pregunta abans si ja hi ha totes les factures del grup, perquè els diners de butxaca són la beca menys la part de factures de cadascú; si a algú li surt negatiu (la seva part supera la beca), el pas de les despeses en diu el nom.
 
 A la pestanya **Beca i despeses** introduïu la **beca** de cada participant (alumnes i docents acompanyants), tal com la calcula el Beneficiary Module. El centre acostuma a pagar els vols i l'allotjament de tot el grup: registreu-los com a **factures col·lectives** (un *Servei pagat pel centre* per a *Una mobilitat de grup*, introduït aquí o des de **Gestió econòmica > Serveis pagats pel centre**). L'EMS reparteix cada factura col·lectiva **a parts iguals entre els participants que hi van** i mostra, per a cadascun, la seva part i els seus **diners de butxaca**: la seva beca menys la seva part. És el que la Secretaria els transfereix. Una factura és o bé del grup o bé d'uns participants concrets, mai de totes dues coses, perquè comptaria dues vegades: la factura pregunta *Per a qui és* i només mostra el camp de la resposta. A dalt de la pestanya, les sumes del grup es llegeixen en el mateix ordre que la beca d'una mobilitat individual: **Beques**, **Pagat directament pel centre**, **A transferir**, **Transferit** i **Pendent de transferir**; la taula dels participants té les mateixes columnes (*Sol·licitat* i l'IBAN, des del selector de columnes).
 
@@ -97,8 +136,10 @@ A la pestanya **Beca i despeses** introduïu la **beca** de cada participant (al
 - **Qui paga el viatge i l'allotjament**: *El centre* o *Cada participant*. Trieu *Cada participant* quan el centre no paga ni vols ni hotel; cada participant rep aleshores tota la seva beca. Un grup així no pot tenir factures col·lectives (l'EMS ho impedeix, i no es pot triar mentre el grup en tingui). Les dates surten en una sola línia: les previstes fins que hi poseu les **Dates de l'estada** definitives, i el **Viatge** només quan és diferent de l'estada.
 - Un cop aprovada la selecció, a **Accions**, **Demana els diners de butxaca** crea un pagament per a cada participant que tingui res a rebre. La Secretaria rep **una sola tasca per a tot el grup** i els paga des de **Gestió econòmica > Pagaments de beques**, tots alhora amb un sol justificant. Amb un percentatge inferior a 100, en tornar feu servir **Demana la resta dels diners de butxaca** per a la resta.
 - Cada participant necessita un **compte bancari**: els alumnes l'indiquen al portal (si no ho fan, s'usa el de la seva matrícula), els docents amb **El meu compte bancari** a la mobilitat de grup, i també podeu escriure'l a la seva fitxa. Si algú no en té, l'EMS el nomena i no demana res.
-- Si un participant es dona de baixa després d'haver cobrat, l'economia del projecte mostra un avís: registreu el que retorna a *Retornat pel participant* del grup. També surt un avís si les factures col·lectives superen la beca d'algú.
+- Si un participant es dona de baixa després d'haver cobrat, el camí mostra el pas **Devolució** amb el que deu. Quan arribin els diners, la Secretaria o l'equip fan clic a **Registra una devolució** i escriuen qui la fa i l'import. El grup no es pot tancar mentre algú en degui, i un grup cancel·lat conserva només aquest pas. També surt un avís si les factures col·lectives superen la beca d'algú.
 
 El docent responsable també veu aquesta pestanya (les factures, les beques, els diners de butxaca i si està pagat), però mai els comptes bancaris.
 
-La vista kanban i la llista de **Mobilitats de grup** mostren l'estat de totes: inscrits, seleccionats, documents que falten o per revisar, empats i tasques endarrerides.
+La llista de **Mobilitats de grup** mostra, de cada grup, el pas que toca (**Ara toca**), el docent responsable, les dates i l'estat; les altres dades s'afegeixen des del selector de columnes. La vista kanban té una columna per estat, en l'ordre del procés (d'*Esborrany* a *Tancada*), amb els inscrits, els seleccionats, els documents que falten o per revisar i els empats. Els documents pendents són només els de l'etapa en què és el grup: els de la tornada no compten fins que toca.
+
+![Les mobilitats de grup, una columna per estat](../../assets/erasmus/mobilitat-grup-kanban.png)

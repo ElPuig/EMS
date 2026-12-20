@@ -361,13 +361,75 @@
             </field>
         </record>
 
+        <!-- Issue #1002: the host entity in a short form, only what Erasmus+ uses: name, OID, address,
+             how to reach it and its contact people (the tutors chosen on each mobility). The contact
+             form keeps everything else for whoever needs it. -->
+        <record id="view_partner_erasmus_host_form" model="ir.ui.view">
+            <field name="name">res.partner.form.erasmus.host.short</field>
+            <field name="model">res.partner</field>
+            <field name="priority">100</field>
+            <field name="arch" type="xml">
+                <form string="Host entity">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_erasmus_mobilities" type="object" class="oe_stat_button" icon="fa-plane"
+                                    invisible="not erasmus_individual_count"
+                                    groups="ems.group_erasmus,ems.group_academic_admin">
+                                <field name="erasmus_individual_count" widget="statinfo" string="Mobilities"/>
+                            </button>
+                            <button name="action_view_erasmus_group_mobilities" type="object" class="oe_stat_button" icon="fa-users"
+                                    invisible="not erasmus_group_count"
+                                    groups="ems.group_erasmus,ems.group_academic_admin">
+                                <field name="erasmus_group_count" widget="statinfo" string="Group mobilities"/>
+                            </button>
+                        </div>
+                        <field name="is_company" invisible="1"/>
+                        <field name="is_erasmus_host" invisible="1"/>
+                        <div class="oe_title">
+                            <h1><field name="name" placeholder="e.g. Oficina do Norte" required="1"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="erasmus_oid" placeholder="e.g. E10150031"/>
+                                <field name="street"/>
+                                <field name="city"/>
+                                <field name="country_id" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="email" widget="email"/>
+                                <field name="phone" widget="phone"/>
+                                <field name="website" widget="url"/>
+                            </group>
+                        </group>
+                        <separator string="Contact people"/>
+                        <field name="child_ids" context="{'default_parent_id': id, 'default_type': 'contact', 'default_is_company': False}">
+                            <list editable="bottom">
+                                <field name="type" column_invisible="1"/>
+                                <field name="name" string="Name"/>
+                                <field name="function"/>
+                                <field name="email" widget="email"/>
+                                <field name="phone" widget="phone"/>
+                            </list>
+                        </field>
+                        <separator string="Notes"/>
+                        <div class="o_ems_host_notes d-flex text-muted small mb-2">
+                            <i class="fa fa-eye me-2 mt-1" title="Who can see these notes"/>
+                            <div>Visible to all teaching staff.</div>
+                        </div>
+                        <field name="comment"/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
         <!-- Issue #697 - the host entities (companies, schools, course providers) and their tutors. -->
         <record id="action_erasmus_host_entity" model="ir.actions.act_window">
             <field name="name">Host entities</field>
             <field name="res_model">res.partner</field>
             <field name="view_mode">list,kanban,form</field>
             <field name="view_ids" eval="[(5, 0, 0),
-                (0, 0, {'view_mode': 'list', 'view_id': ref('view_partner_erasmus_host_list')})]"/>
+                (0, 0, {'view_mode': 'list', 'view_id': ref('view_partner_erasmus_host_list')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('view_partner_erasmus_host_form')})]"/>
             <field name="search_view_id" ref="view_partner_erasmus_host_search"/>
             <field name="domain">[('is_erasmus_host', '=', True)]</field>
             <field name="context">{'default_is_company': True, 'default_is_erasmus_host': True, 'default_contact_type': 'provider'}</field>

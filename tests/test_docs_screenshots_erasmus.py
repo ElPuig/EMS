@@ -20,6 +20,8 @@ from .test_erasmus_staff import STAFF_PLAN, create_staff_call_fixtures
 from .test_erasmus import PDF
 from .test_portal_erasmus import create_portal_erasmus_fixtures
 
+# The tabs of a mobility are folded under its path (issue #1002).
+OPEN_RECORD = "document.querySelector('.o_ems_path_record').open = true"
 INFO_CARD = (
     '<div class="card border-primary"><div class="card-body">'
     '<h5 class="card-title">Mobilitats Erasmus+ 2026-2027</h5>'
@@ -76,7 +78,7 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
 
     def test_capture_host_entity(self):
         """Issue #777: the host entity's address, country, website and OID, for the Erasmus team."""
-        self._capture(f'/odoo/res.partner/{self.host.id}', '.o_form_sheet', 'entitat-acollida-dades.png',
+        self._capture(f'/odoo/action-ems.action_erasmus_host_entity/{self.host.id}', '.o_form_sheet', 'entitat-acollida-dades.png',
                       login=self.TECHNICIAN, wait_for='.o_field_widget[name=erasmus_oid]', max_height=540)
 
     def test_capture_support_rates(self):
@@ -129,21 +131,6 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
         self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '.o_form_sheet',
                       'sollicitud-capcalera.png', login=self.TECHNICIAN,
                       wait_for='.o_field_widget[name=score_total]', max_height=420)
-
-    def test_capture_mobility_phases(self):
-        """Issue #785 (5.5): the mobility's real phases, here during the stay."""
-        today = self.env['ems.datetime_utils'].get_local_today()
-        application = self.env['ems.erasmus.application'].create({
-            'call_id': self.call.id, 'partner_id': self.student.id, 'modality_id': self.call.modality_ids.id,
-            'state': 'accepted'})
-        mobility = self.env['ems.erasmus.mobility'].create({
-            'application_id': application.id, 'state': 'preparing', 'country_id': self.env.ref('base.de').id,
-            'city': 'Reutlingen', 'host_partner_id': self.host.id, 'date_start': today - timedelta(days=10),
-            'date_end': today + timedelta(days=20)})
-        self.assertEqual(mobility.phase, 'stay')
-        self._capture(f'/odoo/action-ems.action_erasmus_mobility/{mobility.id}', '.o_form_view .o_form_renderer',
-                      'mobilitat-fases.png', login=self.TECHNICIAN,
-                      wait_for=".o_statusbar_status button[data-value=stay].o_arrow_button_current", max_height=330)
 
     def test_capture_ranking_of_a_call(self):
         """Issue #781: a call's ranking, grouped by modality, the row with no colour."""
@@ -280,10 +267,12 @@ class TestDocsScreenshotsErasmusGroup(DocsScreenshotMixin, HttpCase):
         field = '.o_field_widget[name=tie_break]'
         self._capture(f'/odoo/action-ems.action_erasmus_group_mobility/{self.mobility.id}',
                       '.o_notebook .tab-content', 'mobilitat-grup-criteris.png', login=TestDocsScreenshotsErasmus.TECHNICIAN,
-                      wait_for=field, max_height=260)
+                      wait_for='.o_ems_path_record', run=[OPEN_RECORD], wait_after=[field], max_height=260)
 
     def test_capture_selection_score(self):
         """Issue #773: the selection ranked by the score, next to the average."""
+        for student, name in zip(self.students, ('Marina Model', 'Arnau Mostra', 'Jana Prova', 'Pol Fictici')):
+            student.name = name
         Registration = self.env['ems.erasmus.group.registration']
         first = Registration._ems_portal_enrol(self.mobility, self.students[0], fewer_opportunities=True)
         for student in self.students[1:4]:
@@ -298,5 +287,6 @@ class TestDocsScreenshotsErasmusGroup(DocsScreenshotMixin, HttpCase):
         field = '.o_field_widget[name=registration_ids]'
         self._capture(f'/odoo/action-ems.action_erasmus_group_mobility/{self.mobility.id}', field,
                       'mobilitat-grup-puntuacio.png', login=TestDocsScreenshotsErasmus.TECHNICIAN,
-                      wait_for='.o_notebook a.nav-link[name=selection]',
-                      click=['.o_notebook a.nav-link[name=selection]'], wait_after=[f'{field} .o_data_row'])
+                      wait_for='.o_ems_path_record',
+                      run=[OPEN_RECORD, "document.querySelector('.o_notebook a.nav-link[name=selection]').click()"],
+                      wait_after=['.o_notebook a.nav-link[name=selection]', f'{field} .o_data_row'])

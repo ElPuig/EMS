@@ -65,7 +65,7 @@ class EmsErasmusGroupMobility(models.Model):
     _name = 'ems.erasmus.group.mobility'
     _description = 'Erasmus+ group mobility'
     _inherit = ['ems.base', 'ems.erasmus.eu.survey']
-    _order = 'date_start_planned desc, id desc'
+    _order = 'stay_start desc, id desc'
 
     name = fields.Char(string="Name", required=True, tracking=True)
     course_id = fields.Many2one(string="Course", comodel_name='ems.course', ondelete='restrict', tracking=True,
@@ -74,7 +74,7 @@ class EmsErasmusGroupMobility(models.Model):
                                  ondelete='restrict', domain=[('kind', '=', 'ka121_vet')],
                                  help="The KA121-VET project the mobility is charged to.")
     state = fields.Selection(string="State", selection=STATES, required=True, default='draft', tracking=True,
-                             readonly=True, copy=False, index=True)
+                             readonly=True, copy=False, index=True, group_expand='_group_expand_state')
     shift = fields.Selection(string="Shift", selection=[('morning', "Morning"), ('afternoon', "Afternoon")],
                              help="Only to find the groups: the eligible groups are what counts.")
     group_ids = fields.Many2many(string="Eligible groups", comodel_name='ems.group', tracking=True,
@@ -108,6 +108,9 @@ class EmsErasmusGroupMobility(models.Model):
     date_end_planned = fields.Date(string="Planned end", tracking=True)
     date_start = fields.Date(string="Start", tracking=True, help="The final dates of the stay.")
     date_end = fields.Date(string="End", tracking=True)
+    stay_start = fields.Date(string="Stay from", compute='_compute_stay', store=True,
+                             help="The final dates of the stay or, until they are set, the planned ones.")
+    stay_end = fields.Date(string="Stay until", compute='_compute_stay', store=True)
     travel_date_out = fields.Date(string="Outbound travel", tracking=True)
     travel_date_back = fields.Date(string="Return travel", tracking=True)
     programme = fields.Html(string="Activity programme", help="The group's programme and calendar.")
@@ -122,6 +125,15 @@ class EmsErasmusGroupMobility(models.Model):
         help="Added to the common commitment letter of this mobility, which each student (and the family of a minor) "
              "accepts on the portal. A letter already accepted keeps the text it was accepted with.")
     cancel_reason = fields.Text(string="Reason for cancelling", tracking=True)
+    # Issue #1002: where the record averages come from, asked when the group is created.
+    grade_source = fields.Selection(
+        string="Record averages", required=True, default='ems', tracking=True,
+        selection=[('ems', "From the grades in EMS"), ('manual', "The groups have no grades: entered by hand")],
+        help="By hand: EMS reads no grades when the enrolment closes, and the Erasmus team enters each student's "
+             "average with where it comes from.")
+    grade_source_note = fields.Char(string="Where the averages come from", tracking=True,
+                                    help="E.g. the final records of the previous course. It is written on each "
+                                         "average entered by hand.")
 
     registration_ids = fields.One2many(string="Enrolments", comodel_name='ems.erasmus.group.registration',
                                        inverse_name='group_mobility_id')
@@ -174,16 +186,11 @@ class EmsErasmusGroupMobility(models.Model):
     selected_count = fields.Integer(string="Selected students", compute='_compute_counts')
     reserve_count = fields.Integer(string="Reserves", compute='_compute_counts')
     documents_missing = fields.Integer(string="Documents missing", compute='_compute_counts',
-                                       help="Required documents with no file, or needing changes.")
+                                       help="Required documents of the current stage (before leaving, or back home) "
+                                            "with no file, or needing changes.")
     documents_to_review = fields.Integer(string="Documents to review", compute='_compute_counts')
     is_enrolling = fields.Boolean(string="Accepting enrolments", compute='_compute_is_enrolling')
     needs_draw = fields.Boolean(string="Tie to resolve", compute='_compute_counts')
-    grade_incidents = fields.Integer(string="Students with no grades", compute='_compute_counts',
-                                     help="Eligible enrolments with no evaluated module: the Erasmus team resolves "
-                                          "each one before the ranking can be closed.")
-    commitments_pending = fields.Integer(string="Commitment letters pending", compute='_compute_counts',
-                                         help="Selected students whose letter is not accepted yet, by them or, for a "
-                                              "minor, by their family.")
     draw_ids = fields.One2many(string="Draws", comodel_name='ems.erasmus.group.draw',
                                inverse_name='group_mobility_id', readonly=True)
     conduct_reviews = fields.Integer(
@@ -191,10 +198,6 @@ class EmsErasmusGroupMobility(models.Model):
         groups='ems.group_erasmus,ems.group_academic_admin',
         help="Enrolled students not excluded with as many conduct warnings this course as the number that sends the "
              "case to the coexistence team, or more.")
-    # Issue #787 (9.5): a warning, never a block (a real stay can start before the dates say).
-    start_warning = fields.Char(string="Before the stay starts", compute='_compute_start_warning')
-    not_ready = fields.Char(string="Not ready to leave", compute='_compute_not_ready',
-                            help="Participants with a required document or the commitment letter still pending.")
     next_reserve = fields.Char(string="Next reserve", compute='_compute_counts',
                                help="With a place free, the best-ranked reserve without a substitution proposed.")
     user_role = fields.Selection(string="Your role", selection=[('team', "Erasmus team"), *ROLES[1:]],
@@ -204,10 +207,8 @@ class EmsErasmusGroupMobility(models.Model):
                                      help="The group's collective invoices (travel, accommodation...).")
 
     @api.depends('registration_ids.state', 'registration_ids.result', 'registration_ids.proposed_result',
-                 'registration_ids.needs_draw', 'registration_ids.grade_incident',
-                 'registration_ids.substitution_state', 'participant_ids.state',
-                 'participant_ids.commitment_pending', 'participant_ids.commitment_guardian_pending',
-                 'participant_ids.document_ids.file_state', 'document_ids.file_state', 'student_places')
+                 'registration_ids.needs_draw', 'registration_ids.substitution_state', 'participant_ids.state',
+                 'participant_ids.document_ids.file_state', 'document_ids.file_state', 'student_places', 'state')
     def _compute_counts(self):
         """Counted as the Erasmus team: an accompanying teacher sees the figures, never the
         enrolments themselves."""
@@ -221,15 +222,17 @@ class EmsErasmusGroupMobility(models.Model):
             mobility.selected_count = results.count('selected')
             mobility.reserve_count = results.count('reserve')
             mobility.needs_draw = any(registrations.mapped('needs_draw'))
-            mobility.grade_incidents = len(registrations.filtered('grade_incident'))
-            mobility.commitments_pending = len(mobility.participant_ids.filtered(
-                lambda participant: participant.state == 'active' and participant.role == 'student'
-                and (participant.commitment_pending or participant.commitment_guardian_pending)))
-            lines = mobility.document_ids | mobility.participant_ids.filtered(
-                lambda participant: participant.state == 'active').document_ids
-            mobility.documents_missing = len(lines.filtered(lambda line: line.file_state in MISSING_STATES))
+            lines, stage = mobility._ems_path_lines(), mobility._ems_path_stage()
+            mobility.documents_missing = len(lines.filtered(
+                lambda line: line.stage == stage and line.file_state in MISSING_STATES))
             mobility.documents_to_review = len(lines.filtered(lambda line: line.file_state == 'to_review'))
             mobility.next_reserve = role in ('team', 'leader') and mobility._ems_next_reserve().partner_id.name
+
+    @api.depends('date_start', 'date_end', 'date_start_planned', 'date_end_planned')
+    def _compute_stay(self):
+        for mobility in self:
+            mobility.stay_start, mobility.stay_end = (mobility.date_start, mobility.date_end) if mobility.date_start \
+                else (mobility.date_start_planned, mobility.date_end_planned)
 
     @api.depends('registration_ids.strike_count', 'registration_ids.result_override', 'registration_ids.state')
     def _compute_conduct_reviews(self):
@@ -238,26 +241,6 @@ class EmsErasmusGroupMobility(models.Model):
             mobility.conduct_reviews = len(mobility.sudo().registration_ids.filtered(
                 lambda registration: registration.state == 'enrolled' and registration.conduct_review
                 and registration.result_override != 'excluded'))
-
-    @api.depends('participant_ids.preparation_complete', 'participant_ids.state')
-    def _compute_not_ready(self):
-        """Who is not ready to leave, shown before the stay starts (the 2026-11-05 usage test: it
-        started with commitment letters still pending)."""
-        for mobility in self:
-            participants = mobility.sudo().participant_ids.filtered(
-                lambda participant: participant.state == 'active' and not participant.preparation_complete)
-            mobility.not_ready = ", ".join(participants.partner_id.mapped('name'))
-
-    @api.depends('state', 'host_partner_id', 'date_start')
-    def _compute_start_warning(self):
-        today = self.env['ems.datetime_utils'].get_local_today()
-        for mobility in self:
-            parts = []
-            if mobility.state == 'preparation' and not mobility.host_partner_id:
-                parts.append(_("there is no host entity yet"))
-            if mobility.state == 'preparation' and mobility.date_start and mobility.date_start > today:
-                parts.append(_("the stay is planned to start on %s", mobility.date_start.strftime('%d/%m/%Y')))
-            mobility.start_warning = ", ".join(parts)
 
     @api.depends('resolution_ids.kind', 'resolution_ids.state')
     def _compute_provisional_published(self):
@@ -285,6 +268,12 @@ class EmsErasmusGroupMobility(models.Model):
     def _compute_expense_amount(self):
         for mobility in self:
             mobility.expense_amount = sum(mobility.invoice_ids.mapped('amount'))
+
+    @api.model
+    def _group_expand_state(self, states, domain):
+        """Issue #1002: the kanban's columns in the order of the process; Odoo sorts them by the
+        state's technical name. Only those with groups: `group_expand=True` would add the empty ones."""
+        return [state for state, _label in STATES if state in states]
 
     @api.constrains('student_places', 'teacher_places')
     def _check_places(self):
@@ -459,8 +448,10 @@ class EmsErasmusGroupMobility(models.Model):
     def _ems_activities_done(self, keep_exceptions=False):
         """Mark the mobility's tasks done. `keep_exceptions`: not the coordinator's tasks to answer an
         exception the leader requested (the 2026-11-05 usage test: sending the proposal closed them,
-        so the coordinator never had them pending); they close once the coordinator decides it."""
-        activities = self.sudo().activity_ids
+        so the coordinator never had them pending); they close once the coordinator decides it. The
+        path's own tasks follow its steps by themselves (group_path.py)."""
+        step = self.env.ref('ems.mail_activity_erasmus_group_step')
+        activities = self.sudo().activity_ids.filtered(lambda activity: activity.activity_type_id != step)
         if keep_exceptions:
             activities -= self.sudo().registration_ids.exception_activity_ids
         activities.action_feedback()
@@ -472,14 +463,23 @@ class EmsErasmusGroupMobility(models.Model):
         self.ensure_one()
         return partner.contact_type == 'student' and partner.main_group_id in self.sudo().group_ids
 
+    def _ems_setup_missing(self):
+        """What a new group still needs before its enrolment opens: the path's first step and the
+        action's own check read the same list."""
+        self.ensure_one()
+        return [label for value, label in (
+            (self.group_ids, _("the eligible groups")), (self.leader_id, _("the leader teacher")),
+            (self.enrolment_open and self.enrolment_close, _("the enrolment period")),
+            ((self.tie_break or '').strip(), _("the selection criteria"))) if not value]
+
     def action_open_enrolment(self):
         self._ems_check_role('team')
         self._ems_check_state('draft')
         for mobility in self:
-            if not (mobility.group_ids and mobility.enrolment_open and mobility.enrolment_close):
-                raise UserError(_("Say the eligible groups and the enrolment period of %s first.", mobility.name))
-            if not (mobility.tie_break or '').strip():
-                raise UserError(_("Publish the selection criteria before opening the enrolment."))
+            missing = mobility._ems_setup_missing()
+            if missing:
+                raise UserError(_("Before opening the enrolment of %(name)s, still to fill in: %(missing)s.",
+                                  name=mobility.name, missing=", ".join(missing)))
         self._ems_set_state('enrolment')
 
     def action_back_to_draft(self):
@@ -498,7 +498,6 @@ class EmsErasmusGroupMobility(models.Model):
 
     @api.model
     def _cron_close_enrolments(self):
-        self = self.with_env(self.env['res.company']._ems_centre_env())  # Issue #999: its history in the centre language
         self.sudo().search([('state', '=', 'enrolment'), ('enrolment_close', '<=', self.env[
             'ems.erasmus.call']._ems_now())])._ems_close_enrolment()
 
@@ -511,8 +510,6 @@ class EmsErasmusGroupMobility(models.Model):
             mobility._ems_rank()
             mobility.chatter(_("Enrolment closed: %s students enrolled, ranking calculated.",
                                mobility.registration_count))
-            leader = mobility.leader_id.user_id or mobility._ems_team_users()
-            mobility._ems_schedule(leader, self.env['ems.base'].ems_elide(_("Erasmus+: review the selection of %s", mobility.name)))
 
     # --- ranking and selection (issue #702) ------------------------------------------------------
 
@@ -575,9 +572,6 @@ class EmsErasmusGroupMobility(models.Model):
         self._ems_activities_done(keep_exceptions=True)
         self._ems_set_state('validation', proposal_date=fields.Datetime.now(), proposal_user_id=self.env.uid,
                             return_note=False)
-        for mobility in self:
-            mobility._ems_schedule(mobility._ems_coordinators(),
-                                   self.env['ems.base'].ems_elide(_("Erasmus+: validate the selection of %s", mobility.name)))
 
     def action_draw_ties(self):
         """The Erasmus coordinator resolves the ties that remain after the record average and the
@@ -608,21 +602,19 @@ class EmsErasmusGroupMobility(models.Model):
                 raise UserError(_("Write why the proposal goes back first."))
         self._ems_activities_done(keep_exceptions=True)
         self._ems_set_state('selection')
-        for mobility in self:
-            leader = mobility.leader_id.user_id or mobility._ems_team_users()
-            mobility._ems_schedule(leader, self.env['ems.base'].ems_elide(_("Erasmus+: review the selection of %s again", mobility.name)))
 
     def _ems_published_list(self, kind):
         self.ensure_one()
         return self.resolution_ids.filtered(lambda resolution: resolution.state == 'published'
                                             and resolution.kind == kind)
 
-    def _ems_publish_list(self, kind):
+    def _ems_publish_list(self, kind, notes=False):
         """Publish the provisional or the definitive list of admitted, excluded and reserves with the
         calls' resolutions (ems.erasmus.resolution): frozen lines, identity documents masked, a PDF
         for the project's dossier, approved by the coordinator."""
         self.ensure_one()
-        resolution = self.env['ems.erasmus.resolution'].sudo().create({'group_mobility_id': self.id, 'kind': kind})
+        resolution = self.env['ems.erasmus.resolution'].sudo().create(
+            {'group_mobility_id': self.id, 'kind': kind, 'notes': notes})
         resolution.action_prepare()
         resolution.action_publish()
         return resolution
@@ -706,9 +698,6 @@ class EmsErasmusGroupMobility(models.Model):
             mobility.sudo().chatter(_("Substitution proposed: %(reserve)s (reserve %(rank)s) for %(vacancy)s.",
                                reserve=reserve.partner_id.name, rank=reserve.reserve_position,
                                vacancy=vacancy.partner_id.name or _("a free place")))
-            mobility._ems_activities_done()
-            mobility._ems_schedule(mobility._ems_coordinators(),
-                                   _("Erasmus+: validate the substitution in %s", mobility.name))
 
     # --- the files (issue #703) ------------------------------------------------------------------
 
@@ -822,12 +811,8 @@ class EmsErasmusGroupMobility(models.Model):
         self._ems_check_state('stay')
         today = self.env['ems.datetime_utils'].get_local_today()
         for mobility in self:
-            deadline = mobility.eu_survey_deadline or today + timedelta(days=30)
-            mobility._ems_set_state('return', eu_survey_deadline=deadline)
-            mobility._ems_schedule(mobility._ems_eu_survey_user(), self.env['ems.base'].ems_elide(
-                _("Erasmus+: answer the EU Survey of %s", mobility.name)), deadline)
-            mobility._ems_schedule(mobility.leader_id.user_id or mobility._ems_team_users(), self.env['ems.base'].ems_elide(_(
-                "Erasmus+: say whether the programme of %s was carried out as planned", mobility.name)))
+            mobility._ems_set_state('return', eu_survey_deadline=mobility.eu_survey_deadline or today + timedelta(
+                days=30))
 
     def _ems_check_programme_answered(self):
         """On return the leader says whether the programme went as planned, and what changed."""
@@ -864,7 +849,6 @@ class EmsErasmusGroupMobility(models.Model):
         self._ems_set_state('return', closure_proposed_date=fields.Datetime.now())
         for mobility in self:
             mobility.sudo().chatter(_("Closure proposed by the leader teacher."))
-            mobility._ems_schedule(mobility._ems_team_users(), _("Erasmus+: close %s", mobility.name))
 
     def action_close(self):
         self._ems_check_role('team')
@@ -1113,6 +1097,12 @@ class EmsErasmusGroupRegistration(models.Model):
             self.group_mobility_id._ems_rank()
         return result
 
+    @api.onchange('grade_average_manual')
+    def _onchange_grade_average_manual(self):
+        """Writing an average is entering it by hand: no need to tick the box first."""
+        if self.grade_average_manual:
+            self.grade_manual = True
+
     @api.constrains('grade_manual', 'grade_average_manual', 'grade_manual_reason')
     def _check_grade_manual(self):
         for registration in self.filtered('grade_manual'):
@@ -1173,7 +1163,8 @@ class EmsErasmusGroupRegistration(models.Model):
         for registration in self.sudo():
             mobility, partner = registration.group_mobility_id, registration.partner_id
             course = mobility.course_id or self.env.company.current_course_id
-            grades = Application._ems_partner_grade_values(partner, course.name)
+            by_hand = mobility.grade_source == 'manual'
+            grades = [] if by_hand else Application._ems_partner_grade_values(partner, course.name)
             average, hours = Application._ems_grade_average(grades)
             strikes = self.env['ems.erasmus.call']._ems_partner_course_strike_count(partner, course)
             exclusion = False if mobility._ems_is_eligible(partner) else 'group'
@@ -1181,6 +1172,7 @@ class EmsErasmusGroupRegistration(models.Model):
                 'frozen_date': fields.Datetime.now(), 'frozen_group_id': partner.main_group_id.id,
                 'grade_average': average, 'grade_found': bool(hours), 'strike_count': strikes,
                 'exclusion': exclusion, 'eligible': not exclusion,
+                **({'grade_manual_reason': mobility.grade_source_note} if by_hand else {}),
             })
 
     def _ems_average(self):
@@ -1286,16 +1278,12 @@ class EmsErasmusGroupRegistration(models.Model):
                     or registration.group_mobility_id.state not in ('preparation', 'stay'):
                 raise UserError(_("Only a selected student or a reserve renounces, before the mobility ends."))
         for registration in self:
-            frees_place = registration.result == 'selected' or registration.substitution_state == 'proposed'
             registration._ems_write({'result': 'renounced', 'renounce_date': fields.Datetime.now(),
                                      'renounce_reason': reason or _("Renounced by the student."),
                                      'substitution_state': False, 'substitute_for_id': False})
             registration.participant_id.sudo().write({'state': 'withdrawn'})
             mobility = registration.group_mobility_id
             mobility.sudo().chatter(_("%s renounced the place.", registration.partner_id.name))
-            if frees_place:
-                leader = mobility.sudo().leader_id.user_id or mobility._ems_team_users()
-                mobility._ems_schedule(leader, _("Erasmus+: propose a substitute in %s", mobility.name))
 
     def action_open_renounce(self):
         """The team or the leader records the renouncement a student told them about, with the reason."""
@@ -1319,6 +1307,10 @@ class EmsErasmusGroupRegistration(models.Model):
             registration.group_mobility_id.sudo().chatter(_("Substitution approved: %s joins the group.",
                                                      registration.partner_id.name))
         self._ems_open_file()
+        for mobility in self.group_mobility_id:
+            # The published list changes only with a resolution, never by hand (issue #1002).
+            mobility._ems_publish_list('rectification', notes=_(
+                "A participant gave up their place: the next reserve takes it."))
         self._ems_send_result()
 
     def action_reject_substitution(self):
@@ -1329,12 +1321,9 @@ class EmsErasmusGroupRegistration(models.Model):
         self.group_mobility_id._ems_activities_done()
         self._ems_write({'substitution_state': False, 'substitute_for_id': False})
         for registration in self:
-            mobility = registration.group_mobility_id
-            mobility.sudo().chatter(_("Substitution of %s not approved.", registration.partner_id.name))
-            # The place is still free: the leader proposes again (the 2026-11-03 review).
-            leader = mobility.sudo().leader_id.user_id or mobility._ems_team_users()
-            mobility._ems_schedule(leader, _("Erasmus+: the substitution in %s was not approved, propose a "
-                                             "substitute again", mobility.name))
+            # The place is still free: the path asks the leader to propose again.
+            registration.group_mobility_id.sudo().chatter(_("Substitution of %s not approved.",
+                                                            registration.partner_id.name))
 
 
 class EmsErasmusGroupParticipant(models.Model):
@@ -1378,7 +1367,8 @@ class EmsErasmusGroupParticipant(models.Model):
     registration_ids = fields.One2many(string="Enrolment", comodel_name='ems.erasmus.group.registration',
                                        inverse_name='participant_id')
     documents_missing = fields.Integer(string="Documents missing", compute='_compute_documents',
-                                       help="Required documents with no file yet, or needing changes.")
+                                       help="Required documents of the current stage (before leaving, or back home) "
+                                            "with no file yet, or needing changes.")
     documents_valid = fields.Integer(string="Documents complete", compute='_compute_documents')
     record_progress = fields.Char(string="Record", compute='_compute_documents',
                                   help="Required documents complete out of those required.")
@@ -1397,7 +1387,7 @@ class EmsErasmusGroupParticipant(models.Model):
             participant.audience = 'student' if participant.role == 'student' else 'staff'
 
     @api.depends('document_ids.file_state', 'document_ids.is_required', 'commitment_pending',
-                 'commitment_guardian_pending', 'commitment_provisional')
+                 'commitment_guardian_pending', 'commitment_provisional', 'group_mobility_id.state')
     def _compute_documents(self):
         """Ready to leave: every required document before leaving complete (`file_state`, the same as
         the individual mobilities: a document to sign only once the team checked it) and, for a
@@ -1407,7 +1397,9 @@ class EmsErasmusGroupParticipant(models.Model):
             lines = participant.sudo().document_ids
             required = lines.filtered('is_required')
             complete = required.filtered(lambda line: line.file_state == 'complete')
-            participant.documents_missing = len(lines.filtered(lambda line: line.file_state in MISSING_STATES))
+            stage = participant.sudo().group_mobility_id._ems_path_stage()
+            participant.documents_missing = len(lines.filtered(
+                lambda line: line.stage == stage and line.file_state in MISSING_STATES))
             participant.documents_valid = len(lines.filtered(lambda line: line.file_state == 'complete'))
             participant.record_progress = f"{len(complete)} / {len(required)}"
             participant.record_missing = len(required - complete)
@@ -1980,21 +1972,24 @@ class EmsErasmusResolution(models.Model):
 
     def _ems_check_can_prepare(self):
         """A group mobility: its provisional list while the coordinator validates the selection, its
-        definitive one once approved, each published once."""
+        definitive one once approved, each published once; a rectification per substitution approved
+        afterwards (issue #1002)."""
         if not self.group_mobility_id:
             return super()._ems_check_can_prepare()
         mobility = self.group_mobility_id.sudo()
         kinds = self._ems_kind_labels()
-        if self.kind not in ('provisional', 'definitive'):
-            raise UserError(_("A group mobility publishes a provisional and a definitive list only."))
+        if self.kind not in ('provisional', 'definitive', 'rectification'):
+            raise UserError(_("A group mobility has no admission list."))
         published = mobility.resolution_ids.filtered(lambda resolution: resolution.state == 'published') - self
-        if self.kind in published.mapped('kind'):
+        if self.kind != 'rectification' and self.kind in published.mapped('kind'):
             raise UserError(_("This group mobility already has a published %s.", kinds[self.kind].lower()))
         if self.kind == 'provisional' and mobility.state != 'validation':
             raise UserError(_("The provisional list is published while the coordinator validates the selection."))
         if self.kind == 'definitive' and ('provisional' not in published.mapped('kind')
                                           or mobility.state not in FILE_STATES):
             raise UserError(_("The definitive list is published when the coordinator approves the selection."))
+        if self.kind == 'rectification' and 'definitive' not in published.mapped('kind'):
+            raise UserError(_("The list is corrected once the definitive one is published."))
         missing = self._ems_registrations().filtered(
             lambda registration: not mask_document_id(registration._ems_identity_document()))
         if missing:
@@ -2016,8 +2011,9 @@ class EmsErasmusResolution(models.Model):
             self.line_ids, 'ems.email_template_erasmus_resolution_published', family_copy=True)
 
     def _ems_registrations(self):
+        # Nobody who gave up their place is on the list that corrects it.
         return self.group_mobility_id.sudo().registration_ids.filtered(
-            lambda registration: registration.state == 'enrolled')
+            lambda registration: registration.state == 'enrolled' and registration.result != 'renounced')
 
     def _ems_list_groups(self):
         return [('', self.line_ids)] if self.group_mobility_id else super()._ems_list_groups()

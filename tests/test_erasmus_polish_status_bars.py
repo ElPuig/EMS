@@ -53,12 +53,13 @@ class TestErasmusStatusBars(ErasmusMobilityCase):
         self.assertEqual(first.phase, 'cancelled')
 
     def test_status_bars_show_the_phases(self):
-        """2.8, 4.11, 5.5, 5.7: the bars, and the two checkboxes gone."""
-        for xmlid in ('view_erasmus_call_form', 'view_erasmus_mobility_form', 'view_erasmus_mobility_staff_form'):
+        """2.8, 4.11, 5.5, 5.7: the bars, and the two checkboxes gone. The team's mobility form
+        shows the path's blocks instead of the bar (issue #1002)."""
+        for xmlid in ('view_erasmus_call_form', 'view_erasmus_mobility_staff_form'):
             self.assertTrue(view_arch(self.env, xmlid).xpath("//header/field[@name='phase'][@widget='statusbar']"), xmlid)
         mobility = view_arch(self.env, 'view_erasmus_mobility_form')
-        self.assertEqual(mobility.xpath("//header/field[@name='phase']")[0].get('statusbar_visible'),
-                         'choosing,preparing,stay,return,done')
+        self.assertFalse(mobility.xpath("//field[@widget='statusbar']"))
+        self.assertTrue(mobility.xpath("//field[@name='steps_rail_html']"))
         for xmlid in ('view_erasmus_mobility_form', 'view_erasmus_mobility_list'):
             arch = view_arch(self.env, xmlid)
             self.assertFalse(arch.xpath("//field[@name='preparation_complete' or @name='return_complete']"), xmlid)

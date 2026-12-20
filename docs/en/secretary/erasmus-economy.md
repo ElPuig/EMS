@@ -44,6 +44,18 @@ Each participant of an Erasmus+ group mobility (students and accompanying teache
 
 Each payment shows the **IBAN** and the **holder** the participant gave (a student without one uses the account of their enrolment). If a transfer was registered by mistake, **Undo the transfer** works as for any other payment and the group's task comes back.
 
+## Recording a refund of a group mobility
+
+If a participant withdraws after being paid, or the group is cancelled, they have to give the money back. You get a task (**Refund**) in **Erasmus+ > Pending**. When the money reaches the centre's account:
+
+1. Click **Carry on**: the group mobility opens, and the **Refund** step says who has to give money back and how much.
+2. Click **Record a refund**, choose who gives it back and write the amount.
+3. Click **Record the refund**. If only part of it has arrived, the task stays with what is left.
+
+![Recording a refund](../../assets/erasmus/mobilitat-devolucio.png)
+
+*The screenshot is in Catalan, the centre's working language.*
+
 ## Checking a project's budget
 
 **Erasmus+ > Projects** shows each project's grant, what is committed, what has been paid and what is available. Open a project to see its **Economy** tab, and use **Actions > Download the economy (Excel)** to download its economic report (summary, grants and payments, expenses, organisational support and SEPIE's transfers). The warnings and the Excel show each participant's name and grant, because you pay them.

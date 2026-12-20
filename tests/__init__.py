@@ -349,6 +349,7 @@ from . import test_erasmus_call_steps
 from . import test_erasmus_call_path_tour
 from . import test_erasmus_pending_tour
 from . import test_docs_screenshots_erasmus_pending
+from . import test_docs_screenshots_erasmus_paths
 from . import test_erasmus_staff
 from . import test_erasmus_mobility
 from . import test_portal_erasmus
@@ -367,6 +368,7 @@ from . import test_erasmus_staff_places_tour
 from . import test_erasmus_staff_places_migration
 from . import test_erasmus_group_mobility_tour
 from . import test_erasmus_group_mobility_e2e
+from . import test_erasmus_group_path
 from . import test_erasmus_integration
 from . import test_erasmus_integrity
 from . import test_erasmus_decisions
@@ -448,3 +450,5 @@ from . import test_student_phone_check_tour
 from . import test_docs_screenshots_phone
 from . import test_erasmus_menu
 from . import test_erasmus_pending
+from . import test_erasmus_mobility_path
+from . import test_erasmus_step_manuals

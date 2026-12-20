@@ -8,6 +8,19 @@ Si eres **docente responsable** o **docente acompañante** de una movilidad de g
 
 ---
 
+## El camino del grupo
+
+Al abrir la movilidad ves su camino en seis bloques (**Inscripción**, **Selección**, **Expediente**, **Pago**, **Estancia** y **Regreso**) y la tarjeta **Ahora toca** con el paso de ahora. Cuando el paso es tuyo, está el **botón** para hacerlo y recibes una tarea, que también ves en [Pendiente](erasmus-pending.md). Si es de otra persona, la tarjeta dice a quién se espera. Las pestañas que se mencionan en este manual están dentro de **Expediente**, plegado debajo del camino.
+
+![Un paso del docente responsable](../../assets/erasmus/mobilitat-grup-responsable.png)
+
+*La captura está en catalán, el idioma de trabajo del centro.*
+
+- **Pasos del docente responsable:** enviar la propuesta de selección, proponer un sustituto si queda una plaza libre, decir que el grupo sale y que ha vuelto, explicar cómo ha ido el programa, responder la EU Survey y proponer el cierre.
+- **Pasos de todos los docentes que van:** entregar tus documentos (**Abrir mis documentos**), indicar tu cuenta bancaria (**Mi cuenta bancaria**) y responder la encuesta de satisfacción.
+
+Durante la estancia, **Escribir en el seguimiento** abre directamente una entrada nueva del seguimiento.
+
 ## Docente responsable
 
 - **Selección:** cuando se cierra la inscripción, en la pestaña **Selección** verás la clasificación que hace EMS: la posición, la nota media del expediente, la **puntuación** por la que se ordena y si el alumno cumple los requisitos. Ves la puntuación, pero no cómo se compone: suma un punto por menos oportunidades y resta puntos por amonestaciones, que nunca verás, como tampoco otros datos confidenciales. No puedes cambiar notas ni posiciones. Si crees que hace falta una excepción, añade la columna *Excepción solicitada por el docente responsable* desde el selector de columnas (en el extremo derecho de la cabecera de la tabla), escríbela allí y haz clic en **Solicitar la excepción**. Cuando todo esté bien, en **Acciones**, **Enviar la propuesta a la coordinación**. La coordinación publica la lista provisional (el alumnado puede reclamar hasta el plazo de reclamaciones) y después aprueba la selección con la lista definitiva. Si queda un empate o un alumno no tiene notas, no se puede enviar la propuesta hasta que el equipo Erasmus lo resuelve. La tarea de la coordinación para responder tu petición queda pendiente hasta que decide, aunque ya hayas enviado la propuesta.
@@ -15,7 +28,7 @@ Si eres **docente responsable** o **docente acompañante** de una movilidad de g
 - **Documentos:** en la pestaña **Documentos** y en el expediente de cada participante puedes revisar los documentos (marcarlos como válidos o que hay que corregir) y subir los documentos compartidos del grupo. Un documento que alguien firma solo queda completo cuando lo marcas como válido después de comprobar sus firmas. Los documentos confidenciales (por ejemplo la tarjeta sanitaria europea) solo los ve el equipo Erasmus. El botón **Documentos pendientes** muestra los documentos de todos los participantes en una lista, agrupados por documento.
 - **Programa y estancia:** escribe el programa de actividades y, durante la estancia, el **seguimiento** (asistencia, incidencias, cambios, evidencias). Las incidencias de la movilidad no son amonestaciones.
 - **Becas y dinero de bolsillo:** la pestaña **Beca y gastos** muestra las facturas del grupo (vuelos, alojamiento...), la beca de cada participante, su parte de las facturas, su **dinero de bolsillo** y si ya está pagado. Solo lo consultas: el equipo Erasmus lo introduce y la Secretaría lo paga. Nunca ves las cuentas bancarias.
-- **Regreso:** en **Acciones**, **Empieza la estancia** y **De vuelta**. Al volver recibirás dos tareas. Indica si **el programa se ha realizado según lo previsto** (pestaña **Regreso y cierre**): sí, o no y qué ha cambiado; después el equipo sube el acuerdo de aprendizaje del grupo ejecutado, firmado por los dos centros. Y responde la **EU Survey** en nombre de todo el grupo: cuando la hayas respondido, haz clic en **EU Survey respondida** (puedes adjuntar una evidencia). Al final, **Proponer el cierre** (hace falta haber respondido la pregunta del programa). Antes de **Empieza la estancia** (pide confirmación), revisa el aviso de arriba de la movilidad: dice quién todavía no está listo para marchar.
+- **Regreso:** en **Acciones**, **Empieza la estancia** y **De vuelta**. Al volver recibirás dos tareas. Indica si **el programa se ha realizado según lo previsto** (pestaña **Regreso y cierre**): sí, o no y qué ha cambiado; después el equipo sube el acuerdo de aprendizaje del grupo ejecutado, firmado por los dos centros. Y responde la **EU Survey** en nombre de todo el grupo: cuando la hayas respondido, haz clic en **EU Survey respondida** (puedes adjuntar una evidencia). Al final, **Proponer el cierre** (hace falta haber respondido la pregunta del programa). Antes de **Empieza la estancia** (pide confirmación), abre **Todos los pasos**: los de **Expediente** dicen qué falta todavía para salir.
 
 ## Tu cuenta bancaria
 

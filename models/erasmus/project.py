@@ -129,7 +129,6 @@ class EmsErasmusProject(models.Model):
     def _cron_retention_notice(self):
         """Audit D-12, daily: a task for the Erasmus coordination on each project whose documents are
         past their keeping date and not held for an audit, once. Nothing is ever deleted automatically."""
-        self = self.with_env(self.env['res.company']._ems_centre_env())  # Issue #999: its history in the centre language
         today = self.env['ems.datetime_utils'].get_local_today()
         projects = self.sudo().with_context(active_test=False).search([
             ('keep_until', '<', today), ('retention_hold', '=', False), ('retention_notice_date', '=', False)])

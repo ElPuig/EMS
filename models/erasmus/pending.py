@@ -74,7 +74,9 @@ class EmsErasmusPending(models.AbstractModel):
             # Postponing one's copy of a team's task postpones the team's.
             for item in todo + waiting + upcoming:
                 item['activity_ids'] += copies.get(item['activity_id'], [])
-            waiting += others_waiting + self._ems_waiting_steps()
+            shown = {activity_id for item in todo + team_todo + waiting + others_waiting + upcoming
+                     for activity_id in item['activity_ids']}
+            waiting += others_waiting + self._ems_waiting_steps(shown)
             waiting.sort(key=lambda item: (item['date'] or '9999', item['key']))
         # Ara toca is one's own task first; the team's tasks held by another member come after.
         queue = todo + team_todo
@@ -209,20 +211,30 @@ class EmsErasmusPending(models.AbstractModel):
                 or (_("Participant") if user.share else user.name) for user in users}
 
     @api.model
-    def _ems_waiting_steps(self):
-        """The calls whose path waits for somebody else (#1000): the closing date, the panel, the
-        selected people's answers."""
+    def _ems_waiting_steps(self, shown):
+        """The calls (#1000) and mobilities, individual and of a group (#1002), whose path waits for
+        somebody else: the closing date, the panel, the selected people's answers; a signature, the
+        Direction, the family. Not a step somebody's task among the `shown` ones already asks for: one
+        thing pending, one row."""
         items = []
         utils = self.env['ems.datetime_utils']
-        calls = self.env['ems.erasmus.call'].search([('state', 'in', ('published', 'closed'))])
-        for call, (_steps, current) in calls._ems_current_steps().items():
-            if not current or current['state'] != 'blocked':
+        # Imported here: this module loads before the mobility's (models/erasmus/__init__.py).
+        from .mobility import OPEN_STATES
+        current_steps = {
+            **self.env['ems.erasmus.call'].search([('state', 'in', ('published', 'closed'))])._ems_current_steps(),
+            **self.env['ems.erasmus.mobility'].search([('state', 'in', OPEN_STATES)])._ems_current_steps(),
+            **self.env['ems.erasmus.group.mobility'].search(
+                [('state', 'not in', ('done', 'cancelled'))])._ems_current_steps()}
+        for record, (_steps, current) in current_steps.items():
+            # A step of somebody of the staff (`role`) is already a row: their own task.
+            if not current or current['state'] != 'blocked' or current.get('role') or \
+                    not shown.isdisjoint(record._ems_step_activities(current['key']).ids):
                 continue
             deadline = current.get('deadline')
             items.append({
-                'key': f"step-{call.id}-{current['key']}", 'activity_id': False,
-                'title': current['label'], 'subtitle': call.display_name,
-                'res_model': call._name, 'res_id': call.id,
+                'key': f"step-{record._name}-{record.id}-{current['key']}", 'activity_id': False,
+                'title': current['label'], 'subtitle': record.display_name,
+                'res_model': record._name, 'res_id': record.id,
                 'date': deadline and str(utils.utc_datetime_to_local(UTC.localize(deadline)).date()) or False,
                 'late': False, 'waiting_for': current['by'], 'postponed_until': False, 'postpone_reason': False,
             })
@@ -231,7 +243,7 @@ class EmsErasmusPending(models.AbstractModel):
     @api.model
     def _ems_joint_review_domain(self):
         """The documents of the individual mobilities in preparation not valid yet, except the
-        confidential ones (the group mobilities' are #1016)."""
+        confidential ones. A group mobility's are reviewed together from its own path."""
         return [('mobility_id.state', '=', 'preparing'), ('stage', '=', 'preparation'),
                 ('confidential', '=', False), ('review_state', '!=', 'valid')]
 

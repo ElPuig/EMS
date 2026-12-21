@@ -204,6 +204,20 @@ class EmsQualityAction(models.Model):
         if self.department_id or self.workgroup_id or self.group_id:
             self.is_centre = False
 
+    @api.onchange('responsible_role_id')
+    def _onchange_responsible_role_id(self):
+        """Every holder of the post gets the agreement's task: warn when that is several people,
+        since a post such as Tutor reaches the whole centre, not only the scope's own tutor."""
+        role = self.responsible_role_id
+        count = len(self._ems_task_users(role.employee_ids)) if role else 0
+        if count > 1:
+            return {'warning': {
+                'title': _("The task will reach %(count)s people", count=count),
+                'message': _("Everybody holding the post \"%(post)s\" gets the task \"Carry out the agreement\". "
+                             "If only some of them have to carry it out, leave the post empty and choose them "
+                             "in Responsible people.", post=role.display_name),
+            }}
+
     @api.model
     def default_get(self, fields_list):
         """An agreement added from a department's minute comes with its chiefs as responsible."""
@@ -289,8 +303,12 @@ class EmsQualityAction(models.Model):
         responsible post. Not their chain of command, which oversees it from the agreements screen."""
         self.ensure_one()
         action = self.sudo()
-        users = action.responsible_employee_ids.user_id | action.responsible_role_id.employee_ids.user_id
-        return users.filtered(lambda user: user.active and not user.share)
+        return self._ems_task_users(action.responsible_employee_ids | action.responsible_role_id.employee_ids)
+
+    @api.model
+    def _ems_task_users(self, employees):
+        """The users of `employees` who get the agreement's task: the active, internal ones."""
+        return employees.sudo().user_id.filtered(lambda user: user.active and not user.share)
 
     def _ems_is_announced(self):
         """An agreement taken in a minute is told to its people once the minute is approved: until

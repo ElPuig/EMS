@@ -123,6 +123,23 @@ class TestQualityDailySummary(TransactionCase):
         action = self._action(responsible_role_id=role.id)
         self.assertEqual(self._tasks(action, self.task_type).user_id, self.responsible | self.other_responsible)
 
+    def _post_warning(self, role):
+        """The warning the minute's writer gets when choosing `role` as the agreement's post."""
+        action = self.env['ems.quality.action'].with_user(self.writer).new({'responsible_role_id': role.id})
+        return action._onchange_responsible_role_id()
+
+    def test_choosing_a_post_held_by_several_people_warns_how_many_get_the_task(self):
+        role = self.env['ems.role'].create({'name': 'QSum Shared Post', 'employee_type': 'teacher', 'unipersonal': False, 'employee_ids': [
+            (6, 0, (self.responsible_employee | self.other_responsible_employee).ids)]})
+        warning = self._post_warning(role)['warning']
+        self.assertIn('2', warning['title'])
+        self.assertIn('QSum Shared Post', warning['message'])
+
+    def test_choosing_a_post_held_by_one_person_does_not_warn(self):
+        role = self.env['ems.role'].create({'name': 'QSum Single Post', 'employee_type': 'teacher',
+                                            'employee_ids': [(6, 0, self.responsible_employee.ids)]})
+        self.assertFalse(self._post_warning(role))
+
     def test_tasks_follow_the_responsible_people_and_the_deadline(self):
         action = self._action()
         action.responsible_employee_ids = self.other_responsible_employee

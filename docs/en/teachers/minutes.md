@@ -147,7 +147,10 @@ meeting goes on.
   underline, lists). Type `/` to insert a table. A long item scrolls inside its own box. **Add an item** adds one that was not planned.
 - **Any other business:** another text box.
 - **Agreements:** each new agreement is a card, with its content at full width and, in the header, the
-  deadline and who is responsible (by default, the department's chief and its seminar chief). An agreement
+  deadline and who is responsible (by default, the department's chief and its seminar chief). If you choose
+  a responsible post held by several people (such as *Tutor*), all of them get the task, across the whole
+  centre, and EMS tells you how many they are: to give it only to the tutor of the group, choose that
+  person in the responsible people and leave the post empty. An agreement
   that is simply a decision, which nobody has to carry out, can be closed right there: tick **Done** and it
   is not brought to the next meeting.
 

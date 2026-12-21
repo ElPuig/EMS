@@ -22,9 +22,9 @@ class EmsMeetingPresenceController(http.Controller):
         """The meetings page (issue #526): a fixed address the computers with a reader keep open.
         It reads tags as a kiosk does, and each one gets the list of meetings its owner can open
         today, a link to each kiosk. No token: the tag is the credential, which is enough for
-        pages that only register attendance."""
-        presences = request.env['ems.meeting.presence'].sudo().with_context(
-            lang=request.env.company.sudo().partner_id.lang or 'en_US')
+        pages that only register attendance. Nobody is logged in, so it speaks the centre language
+        (issue #746), not the one of the company's own contact."""
+        presences = request.env['res.company'].sudo()._ems_centre_env()['ems.meeting.presence']
         return request.render('ems.meeting_presence_hub', {
             'props': json.dumps({
                 'labels': presences._ems_hub_labels(),

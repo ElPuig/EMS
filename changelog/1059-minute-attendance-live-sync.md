@@ -7,3 +7,7 @@
 - The "(justified)" note that EMS writes in the minute's absence notes is now always in the centre's language, since it can be triggered from the anonymous kiosk page in any language.
 - Cost: about 10 ms and 12 queries more per tag (measured on a 124-person session); the form's reading is about 5 ms warm, 30 ms cold, every 15 seconds.
 - Teachers' minutes manual (three languages) and developer doc updated; backend tests and a browser tour (department chief writing a minute while tags are passed at the kiosk).
+
+## Meetings page in the centre language (it showed in English):
+
+- The meetings page (`/ems/meetings`) took its language from the company's own contact (`partner_id.lang`), English on the dev database, so the whole page, the #1058 question about when to open the kiosk included, showed in English. Nobody is logged in there, so it now speaks the centre language (`ems_lang`, issue #746), like every other text EMS writes for an anonymous visitor. The kiosk itself was not affected: it keeps the language chosen for its session.

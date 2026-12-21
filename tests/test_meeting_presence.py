@@ -932,6 +932,16 @@ class TestMeetingPresenceController(MeetingPresenceFixtures, HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('ems.meeting_presence_hub', response.text)
 
+    def test_meetings_page_speaks_the_centre_language(self):
+        """Nobody is logged in on the meetings page, so it speaks the centre language (ems_lang,
+        issue #746), not the one of the company's own contact, which can be any other."""
+        self.authenticate(None, None)
+        self.env.company.ems_lang = 'ca_ES'
+        self.env.company.partner_id.lang = 'en_US'
+        response = self.url_open('/ems/meetings')
+        props = json.loads(html.unescape(re.search(r'props="([^"]*)"', response.text).group(1)))
+        self.assertEqual(props['labels']['prompt'], "Passeu la targeta per veure les reunions que podeu obrir")
+
     def test_meetings_scan_route_lists_what_the_tag_can_open(self):
         self.presence.manager_ids = [(6, 0, [self.asp.id])]
         self.authenticate(None, None)

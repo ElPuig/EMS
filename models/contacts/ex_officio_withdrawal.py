@@ -250,6 +250,14 @@ class EmsExOfficioWithdrawal(models.Model):
     current_step_id = fields.Many2one(string="Current step", comodel_name='ems.ex_officio_withdrawal.step',
                                       compute='_compute_current_step_id', store=True)
     next_due_date = fields.Date(string="Next deadline", related='current_step_id.due_date')
+    # Issue #1023: whether that day is past, so the list and the form show it in red. On the
+    # server, from the company's day: a decoration comparing it with the browser's date would go
+    # by the computer's clock.
+    next_due_overdue = fields.Boolean(string="Next deadline passed", compute='_compute_next_due_overdue')
+    # The state, followed by whose turn it is while "In progress", which covers steps of several
+    # responsibles (the tutor's, Coexistence's, the Secretariat's warning). The status bar keeps
+    # the five states; the list and the form header show this one.
+    state_label = fields.Char(string="Status", compute='_compute_state_label')
     can_decide_proposal = fields.Boolean(string="Can decide the proposal", compute='_compute_can_decide_proposal')
     can_accept_step = fields.Boolean(string="Can do the current step", compute='_compute_can_accept_step')
     current_step_code = fields.Selection(string="Current step code", related='current_step_id.code')
@@ -333,6 +341,26 @@ class EmsExOfficioWithdrawal(models.Model):
                 and not withdrawal.attendance_pending and self.env['ems.withdrawal_wizard'].has_access('create') \
                 and all(step.check_ids.mapped('done'))
             withdrawal.can_close_without_withdrawal = open_step and step.code == 'direction_approval'
+
+    @api.depends('current_step_id.due_date')
+    def _compute_next_due_overdue(self):
+        today = self.env['ems.datetime_utils'].get_local_today()
+        for withdrawal in self:
+            withdrawal.next_due_overdue = bool(withdrawal.next_due_date) and withdrawal.next_due_date < today
+
+    @api.depends('state', 'current_step_id.responsible')
+    @api.depends_context('lang')
+    def _compute_state_label(self):
+        states = dict(self._fields['state']._description_selection(self.env))
+        responsibles = dict(self.env['ems.ex_officio_withdrawal.step']._fields['responsible']
+                            ._description_selection(self.env))
+        for withdrawal in self:
+            responsible = withdrawal.current_step_id.responsible
+            if withdrawal.state == 'in_progress' and responsible:
+                withdrawal.state_label = _("%(state)s: %(responsible)s", state=states['in_progress'],
+                                           responsible=responsibles[responsible])
+            else:
+                withdrawal.state_label = states.get(withdrawal.state, '')
 
     @api.depends('current_step_id.due_date')
     def _compute_current_step_open(self):

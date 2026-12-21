@@ -518,9 +518,9 @@ class EmsCourseGuardDutyBoard(models.Model):
           'tutor_scope_user_ids' resolves for tutor-scoped rights. Or the Chiefs of the
           department the employee belongs to and the manager of the area it hangs from: the
           management team (e.g. the Secretary) reports to the Director, out of their department's
-          chain (issue #604, the criterion of rule_absence_pending_hierarchy, issue #569). Or
-          those of the departments named on the employee as also managing them
-          (hr.employee.managing_department_ids, issue #622).
+          chain (issue #604, the criterion of rule_absence_pending_hierarchy, issue #569). With
+          their management transferred to another area (hr.employee.transferred_area_id, issue
+          #1007), its manager instead of their own area's one (released_user_ids).
 
         The administrator always can.
 
@@ -557,7 +557,9 @@ class EmsCourseGuardDutyBoard(models.Model):
     def _is_teacher_absence_manager(self, employee):
         """The teacher's side of _is_absence_manager: the user answers for `employee` (sudo)."""
         user = self.env.user
-        if user in employee.tutor_scope_user_ids or user in employee.managing_department_ids._chief_users():
+        if user in employee.released_user_ids:
+            return False
+        if user in employee.tutor_scope_user_ids or user in employee.transferred_area_id._chief_users():
             return True
         chiefs = user.sudo().employee_ids
         departments = chiefs.headed_department_ids | chiefs.seminar_department_ids
@@ -597,8 +599,9 @@ class EmsCourseGuardDutyBoard(models.Model):
     def _can_move_teacher(self, teacher, context=None):
         """Whether the current user may change `teacher`'s day from the board: move, swap or join a
         lesson of theirs, name them in a manual arrangement or send them to cover a class. Only
-        someone of the teacher's area - that of their department, or of one named on them as also
-        managing them (hr.employee.managing_department_ids) - may: ESO/BTX and the vocational
+        someone of the teacher's area (hr.employee._ems_area: their department's, or the one their
+        management is transferred to, issue #1007) may, and then also their own Department and
+        Seminar Chief: ESO/BTX and the vocational
         families share some teachers, and each area organises its own; an area that does not use
         the board would otherwise lose them without knowing. Both ways: the area deciding is the
         user's, whatever group the class is of. A teacher with no area is anybody's. `context`, a
@@ -612,10 +615,13 @@ class EmsCourseGuardDutyBoard(models.Model):
             return True
         if teacher.id not in cache['teacher_areas']:
             employee = teacher.sudo()
-            cache['teacher_areas'][teacher.id] = self._department_areas(
-                employee.department_id | employee.managing_department_ids)
-        own = cache['teacher_areas'][teacher.id]
-        return not own or bool(own & areas)
+            area = employee._ems_area()
+            # Transferred to another area (issue #1007), their own chiefs still organise them.
+            chiefs = self.env.user.sudo().employee_ids
+            cache['teacher_areas'][teacher.id] = not area or area.id in areas or bool(
+                employee.transferred_area_id
+                and employee.department_id in (chiefs.headed_department_ids | chiefs.seminar_department_ids))
+        return cache['teacher_areas'][teacher.id]
 
     def _check_can_move_teacher(self, teacher):
         if not self._can_move_teacher(teacher):

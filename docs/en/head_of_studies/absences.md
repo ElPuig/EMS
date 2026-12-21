@@ -36,6 +36,24 @@ An Area Manager is the approver of their own absence too: you validate your own 
 
 ---
 
+### Teachers managed by another area
+
+Some teachers belong to a department of one area but are on the staff of another, for example a language teacher of ESO / BTX who only teaches in VET. Open the teacher's form (**Educational Community > Teachers**) and choose that area in **Management transferred to**, below **Manager**.
+
+![Teacher form with the Management transferred to field below Manager](../../assets/head_of_studies/hos-staff-management-transfer.png)
+
+From then on, the manager of the chosen area:
+
+- approves their absences and check-in corrections, and reviews their detected absences (the tasks still pending are handed over),
+- acts as their Head of Studies or Deputy everywhere else in EMS,
+- organises their covers and guard duties, and counts them in that area in the staff walkout reports.
+
+The Head of Studies of their own area no longer manages them: their requests can still be read, but not decided, changed or withdrawn, and their schedule cannot be organised. Their Seminar Chief and Department Chief stay the same.
+
+> **Management transferred to** was introduced in version 18.0.0.57.0. It replaces the previous **Also managed by the departments** field.
+
+---
+
 ## Approving or refusing
 
 When somebody in your area sends a request you receive an email with the employee, the absence type, the dates and the hours, so you can arrange the cover, and the request is added to your activities.
@@ -252,7 +270,7 @@ This list holds the teachers' absences that nobody has requested yet. They come 
 ### Entering one
 
 1. Click **New**.
-2. Choose the **Teacher**. Only the teachers in your own area are offered: a Head of Studies or Deputy sees their own teachers, and Direction sees everyone. Department and Seminar Chiefs can also enter them, for the teachers of their own department. Members of the management team (such as the Secretary) count as teachers of the area their department belongs to: the Secretary, who teaches in a VET department, is offered to the Head of Studies or Deputy in charge of VET. Teachers of other departments who teach a group the department manages (the **Managed by the department** field of the group's study), or who name the department in the **Also managed by the departments** field of their form, are offered too.
+2. Choose the **Teacher**. Only the teachers in your own area are offered: a Head of Studies or Deputy sees their own teachers, and Direction sees everyone. Department and Seminar Chiefs can also enter them, for the teachers of their own department. Members of the management team (such as the Secretary) count as teachers of the area their department belongs to: the Secretary, who teaches in a VET department, is offered to the Head of Studies or Deputy in charge of VET. Teachers of other departments who teach a group the department manages (the **Managed by the department** field of the group's study), and those whose management is transferred to your area (**Management transferred to**), are offered too.
 3. Set **From** and **To**, date and time. They start out as today, 08:00 to 15:00. An absence can span several days.
 4. Optionally, add **Notes** for your own reference. The teacher can open the entry but never sees the notes.
 5. Save.

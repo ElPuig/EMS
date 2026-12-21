@@ -5,6 +5,13 @@ from collections import defaultdict
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
+from ..shared.server_flag import server_flag
+
+# Context flag only server code can raise (shared/server_flag.py): who may mark one student's grade.
+STUDENT_MARK_FLAG = "ems_provisional_student"
+STUDENT_MARK_FIELDS = ("is_provisional_student", "provisional_student_note")
+
+
 class EmsGradeOutcomeLine(models.Model):
     _name = "ems.grade_outcome_line"
     _description = "Grade outcome line: a student's score for a single learning outcome within a grade session."
@@ -26,6 +33,11 @@ class EmsGradeOutcomeLine(models.Model):
     is_locked = fields.Boolean(string="Locked", compute="_compute_earlier_grade_flags", store=False, help="Whether this outcome was already passed (score >= 5, not orientative) in an earlier round for the same student, group and subject; a passed outcome cannot be re-evaluated.")
     is_lock_released = fields.Boolean(string="Lock released", default=False, help="Set when the official grade import overwrites this line: the cross-round lock is released for this line only, so the imported grade is shown without the padlock. Earlier rounds are left untouched, preserving their history.")
     is_provisional = fields.Boolean(string="Orientative", default=False, help="The grade is not final yet; the student sees it as such. Set by ticking the whole outcome column on the session, never one grade at a time.")
+    # Issue #1041: one student's grade marked as orientative apart from its column (a claim deferred
+    # because the teacher is on sick leave). Only the claims' server code writes it.
+    is_provisional_student = fields.Boolean(string="Orientative for this student", default=False, copy=False,
+                                            help="This student's grade is orientative whatever the column says. Set when a grade claim is deferred; it is corrected in the next evaluation.")
+    provisional_student_note = fields.Char(string="Why it is orientative", copy=False)
     is_auto_generated = fields.Boolean(default=False)
     # PDAC (issue #934): typed as "P" in the grids. A definitive 1 that only who may override the
     # centre grade takes back, carried to the later evaluations up to the second sitting.
@@ -125,10 +137,25 @@ class EmsGradeOutcomeLine(models.Model):
             vals = self._ems_pdac_vals({**vals, "is_pdac": bool(marking)})
         # The mark is the column's, never one grade's (issue #931): whatever is sent is dropped.
         vals = {name: value for name, value in vals.items() if name != "is_provisional"}
+        vals = self._ems_without_student_mark(vals)
         result = super().write(vals)
         if scoring:
             self._ems_apply_column_mark()
         return result
+
+    def _ems_without_student_mark(self, vals):
+        """The per-student mark is never the client's to send (issue #1041): only server code, with
+        the flag, sets it (a claim's deferral, a new evaluation carrying it over)."""
+        if server_flag(self.env, STUDENT_MARK_FLAG):
+            return vals
+        return {name: value for name, value in vals.items() if name not in STUDENT_MARK_FIELDS}
+
+    def _ems_set_student_mark(self, marked, note=False):
+        """Mark these grades orientative for their student, or take the mark back. Past write(): the
+        caller (the claim) has checked who may."""
+        lines = self.sudo()
+        super(EmsGradeOutcomeLine, lines).write({"is_provisional_student": marked, "provisional_student_note": note if marked else False})
+        lines._ems_apply_column_mark()
 
     @api.model
     def _ems_pdac_vals(self, vals):
@@ -139,7 +166,7 @@ class EmsGradeOutcomeLine(models.Model):
     def create(self, vals_list):
         self.env["ems.grade_subject"].browse(
             [vals["grade_subject_id"] for vals in vals_list if vals.get("is_pdac")])._ems_check_pdac_allowed()
-        lines = super().create([self._ems_pdac_vals(vals) for vals in vals_list])
+        lines = super().create([self._ems_without_student_mark(self._ems_pdac_vals(vals)) for vals in vals_list])
         lines._ems_apply_column_mark()
         return lines
 
@@ -155,14 +182,14 @@ class EmsGradeOutcomeLine(models.Model):
             line.display_name = "%s | %s" % (line.student_id.display_name or "", line.outcome_id.display_name or "")
 
     def _ems_apply_column_mark(self):
-        """A grade is provisional exactly when its outcome's column is ticked on the session: every
-        grade of the column or none, whoever writes it (teacher, claim, official import, a student
-        added later). A passed outcome locked from an earlier round stays definitive. Past write():
+        """A grade is provisional exactly when its outcome's column is ticked on the session (every
+        grade of the column or none, whoever writes it: teacher, claim, official import, a student
+        added later) or when it is marked for its student alone (issue #1041). A passed outcome locked from an earlier round stays definitive. Past write():
         the caller has checked who may. sudo: the student's tutor may grade a session of another
         group they cannot read."""
         lines = self.sudo()
         marked = lines.filtered(lambda line: line.is_scored and line.grade_subject_id.allow_provisional
-                                and line.outcome_id in line.grade_subject_id.provisional_outcome_ids
+                                and (line.outcome_id in line.grade_subject_id.provisional_outcome_ids or line.is_provisional_student)
                                 and not line.is_locked and not line.is_pdac)
         for provisional, changed in ((True, marked.filtered(lambda line: not line.is_provisional)),
                                      (False, (lines - marked).filtered("is_provisional"))):

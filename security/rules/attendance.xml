@@ -438,7 +438,8 @@
          of any department who teaches a group managed by one of those departments
          (ems.group.managing_department_ids: its study's or, for a reinforcement group, its main
          groups' studies'), since its chiefs organise that class's absences, or a teacher who names one
-         of those departments as also managing them (hr.employee.managing_department_ids).
+         of those departments as the area their management is transferred to (hr.employee.transferred_area_id,
+         issue #1007), and never the manager of the area they were transferred from (released_user_ids).
          Mirrored by ems.absence_pending._domain_employee_id() for the teacher picker.
          Issue #707: never the user's own entry still waiting for review, which the teacher must
          not see until their Head of Studies asks them to justify it. -->
@@ -446,7 +447,7 @@
         <field name="name">Detected absence: teachers in the user's own hierarchy</field>
         <field name="model_id" ref="ems.model_ems_absence_pending"/>
         <field name="groups" eval="[(6, 0, [ref('ems.group_department_chief')])]"/>
-        <field name="domain_force">['|', '|', '|', '|', ('employee_id.managing_department_ids', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id', 'child_of', user.employee_ids.ids), ('employee_id.department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.teaching_ids.group_id.study_id.managing_department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.teaching_ids.group_id.parent_group_ids.study_id.managing_department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.employee_type', '=', 'teacher'), '|', ('employee_id.user_id', '!=', user.id), ('state', '!=', 'pending')]</field>
+        <field name="domain_force">['|', '|', '|', '|', ('employee_id.transferred_area_id', 'in', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id', 'child_of', user.employee_ids.ids), ('employee_id.department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.teaching_ids.group_id.study_id.managing_department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.teaching_ids.group_id.parent_group_ids.study_id.managing_department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.employee_type', '=', 'teacher'), ('employee_id.released_user_ids', 'not in', [user.id]), '|', ('employee_id.user_id', '!=', user.id), ('state', '!=', 'pending')]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -461,7 +462,7 @@
         <field name="name">Detected absence: teachers in the user's own hierarchy, not their own (change)</field>
         <field name="model_id" ref="ems.model_ems_absence_pending"/>
         <field name="groups" eval="[(6, 0, [ref('ems.group_department_chief')])]"/>
-        <field name="domain_force">[('employee_id.user_id', '!=', user.id)] + ['|', '|', '|', '|', ('employee_id.managing_department_ids', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id', 'child_of', user.employee_ids.ids), ('employee_id.department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.teaching_ids.group_id.study_id.managing_department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.teaching_ids.group_id.parent_group_ids.study_id.managing_department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.employee_type', '=', 'teacher'), '|', ('employee_id.user_id', '!=', user.id), ('state', '!=', 'pending')]</field>
+        <field name="domain_force">[('employee_id.user_id', '!=', user.id)] + ['|', '|', '|', '|', ('employee_id.transferred_area_id', 'in', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id', 'child_of', user.employee_ids.ids), ('employee_id.department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.teaching_ids.group_id.study_id.managing_department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.teaching_ids.group_id.parent_group_ids.study_id.managing_department_id', 'child_of', user.employee_ids.headed_department_ids.ids + user.employee_ids.seminar_department_ids.ids), ('employee_id.employee_type', '=', 'teacher'), ('employee_id.released_user_ids', 'not in', [user.id]), '|', ('employee_id.user_id', '!=', user.id), ('state', '!=', 'pending')]</field>
         <field name="perm_read" eval="False"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="True"/>

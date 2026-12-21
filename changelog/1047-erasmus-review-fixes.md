@@ -46,7 +46,7 @@
 
 ## Migration (issue #1047):
 
-- `migrations/18.0.0.57.4/pre-migrate.py` drops the old Catalan and Spanish translations of a few texts so the new ones load. Fold it into the release version's folder if that one is lower.
+- `migrations/18.0.0.58.1/pre-migrate.py` drops the old Catalan and Spanish translations of a few texts so the new ones load. Fold it into the release version's folder if that one is lower.
 
 # Related with
 

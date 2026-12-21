@@ -57,7 +57,7 @@ When you register it:
 
 1. Click **New**.
 2. Choose the **Student**, **Study**, **Course** and **Grounds** (for prior studies, also **Studies passed**: at this centre or elsewhere), and write the applicant's comments if there are any. Unlike on the portal, a request registered here can be saved without supporting documents, to ask for them afterwards.
-3. On the **Subjects** tab, add one line for each module requested and, in **Attendance meanwhile**, say whether the student will attend it until the resolution (by default, **I will attend**). It can't be changed once the line is saved.
+3. On the **Subjects** tab, add one line for each module requested (only modules the student is enrolled in are accepted) and, in **Attendance meanwhile**, say whether the student will attend it until the resolution (by default, **I will attend**). It can't be changed once the line is saved.
 4. On the **Supporting documents** tab, upload the documents.
 5. Click **Save**.
 

@@ -10,7 +10,7 @@ from odoo.http import Request
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 from .common import create_role_employee, create_role_user, mock_outgoing_email
-from .test_erasmus import PDF, create_erasmus_fixtures, upload
+from .test_erasmus import PDF, create_erasmus_fixtures, publish_resolution
 
 
 # The mobility plan (annex 1), written in the form and required to submit (issue #697).
@@ -103,11 +103,8 @@ class ErasmusStaffCase(TransactionCase):
                            'merits_checked': True})
 
     def _publish(self, kind):
-        resolution = self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
-            'call_id': self.staff_call.id, 'kind': kind})
-        resolution.action_prepare()
-        resolution.action_publish()
-        return resolution
+        return publish_resolution(self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
+            'call_id': self.staff_call.id, 'kind': kind}))
 
 
 @tagged('post_install', '-at_install')

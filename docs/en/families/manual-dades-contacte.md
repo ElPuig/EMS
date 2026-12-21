@@ -18,7 +18,7 @@ The **Profile** tab shows the details on file, in up to three blocks:
 
 ## Open the contact details
 
-Open the portal, click **Profile** and then **Update contact details** (1). When the school has asked you for them, the notice at the top of the home page also has a **Review** button, and the school's email has a link to the same page.
+Open the portal and go to **Profile**, from your name at the top right or from the **Profile** card on the home page. Then click **Update contact details** (1). When the school has asked you for them, the notice at the top of the home page also has a **Review** button, and the school's email has a link to the same page.
 
 ![Profile tab with the Update contact details button](../../assets/families/dades-contacte-01-perfil.png)
 

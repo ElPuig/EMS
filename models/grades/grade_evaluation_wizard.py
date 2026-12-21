@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 
+from datetime import timedelta
+
 from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError
 from ..shared.server_flag import SERVER_FLAG
 from .grade_analysis import SKIP_ANALYSIS
-from .grade_evaluation import DEFER_SYNC
+from .grade_evaluation import DEFER_SYNC, capped_lines
 from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
 
 class EmsGradeScopeMixin(models.AbstractModel):
@@ -71,10 +73,6 @@ def _evaluation_labels(env, evaluations):
                      for number, states in sorted(evaluations.items()))
 
 
-# Groups listed before the rest are only counted: a whole level has dozens.
-LISTED_GROUPS = 10
-
-
 def _usage_lines(uses):
     """ems.grade_subject._ems_uses() as text, one line per group: "SMX2A: grades or comments (M01,
     M02); board minute"."""
@@ -86,9 +84,7 @@ def _usage_lines(uses):
     lines = [f"{group}: " + "; ".join(f"{what} ({', '.join(sorted(subjects))})" if subjects else what
                                       for what, subjects in found.items())
              for group, found in sorted(by_group.items())]
-    if len(lines) > LISTED_GROUPS:
-        lines[LISTED_GROUPS:] = [_("... and %(count)s more group(s).", count=len(lines) - LISTED_GROUPS)]
-    return "\n".join(lines)
+    return capped_lines(lines)
 
 
 # A proposal line left out of the creation.
@@ -104,7 +100,10 @@ class EmsGradeBoardLineMixin(models.AbstractModel):
     group_id = fields.Many2one(string="Group", comodel_name="ems.group", required=True, ondelete="cascade")
     is_reinforcement = fields.Boolean(string="Reinforcement group", compute="_compute_is_reinforcement",
                                       help="A reinforcement group has no evaluation board: its students' grades go to the board of their main group.")
-    start_datetime = fields.Datetime(string="Date and time")
+    start_datetime = fields.Datetime(string="Starts")
+    end_datetime = fields.Datetime(string="Ends", compute="_compute_end_datetime", store=True, readonly=False)
+    # In hours: a later start keeps the board's length.
+    duration = fields.Float(string="Duration", default=1.0)
     space_id = fields.Many2one(string="Room", comodel_name="ems.space", domain="[('reservable', '=', True)]")
 
     @api.depends("group_id.group_type")
@@ -112,13 +111,35 @@ class EmsGradeBoardLineMixin(models.AbstractModel):
         for line in self:
             line.is_reinforcement = line.group_id.group_type == "reinforcement"
 
+    @api.depends("start_datetime", "duration")
+    def _compute_end_datetime(self):
+        for line in self:
+            line.end_datetime = line.start_datetime and line.start_datetime + timedelta(hours=line.duration)
+
+    @api.onchange("end_datetime")
+    def _onchange_end_datetime(self):
+        for line in self:
+            if line.start_datetime and line.end_datetime and line.end_datetime > line.start_datetime:
+                line.duration = self.env["ems.datetime_utils"].hours_between(line.start_datetime, line.end_datetime)
+
     def _ems_typed_boards(self):
-        """{group id: (start, room)} of the lines with something typed, kept while the list is rebuilt."""
-        return {line.group_id.id: (line.start_datetime, line.space_id)
+        """{group id: (start, room, end)} of the lines with something typed, kept while the list is rebuilt."""
+        return {line.group_id.id: (line.start_datetime, line.space_id, line.end_datetime)
                 for line in self if line.start_datetime or line.space_id}
 
+    @api.model
+    def _ems_line_vals(self, start, space, end):
+        """A line's values for a board already typed or dated."""
+        vals = {"start_datetime": start, "space_id": space.id}
+        if start and end and end > start:
+            vals.update(end_datetime=end, duration=self.env["ems.datetime_utils"].hours_between(start, end))
+        elif start and end:
+            # Kept as typed: dating it says what is wrong.
+            vals["end_datetime"] = end
+        return vals
+
     def _ems_board_schedule(self):
-        """{group id: (start, room)} of the lines with a date."""
+        """{group id: (start, room, end)} of the lines with a date."""
         return {group_id: board for group_id, board in self._ems_typed_boards().items() if board[0]}
 
 
@@ -147,8 +168,8 @@ class EmsGradeEvaluationWizard(models.TransientModel):
             pending = any(group_data["last"] < highest for group_data in data.values())
             batch = highest if highest and pending else min(highest + 1, last_round)
             # The boards already typed are kept while the scope changes.
-            typed = {group_id: {"start_datetime": start, "space_id": space.id}
-                     for group_id, (start, space) in wizard.line_ids._ems_typed_boards().items()}
+            typed = {group_id: self.env["ems.grade_board_line_mixin"]._ems_line_vals(*board)
+                     for group_id, board in wizard.line_ids._ems_typed_boards().items()}
             commands = [Command.clear()]
             for group, group_data in sorted(data.items(), key=lambda item: item[0].name or ""):
                 # A group has an evaluation or it does not: it only gets its next one, never
@@ -292,8 +313,11 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     # Issue #917: the board needs every analysis unless forced; finalising always does.
     analysis_warning = fields.Text(string="Missing analyses", compute="_compute_analysis_warning")
     # Asked when publishing (issue #916): the claims open then, so that is when the dates are known.
-    claim_date_from = fields.Date(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False)
-    claim_date_to = fields.Date(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False)
+    claim_date_from = fields.Datetime(string="Claims from", compute="_compute_claim_dates", store=True, readonly=False,
+                                      help="Moment from which students may claim. Without a time, the day starts at 00:00.")
+    claim_date_to = fields.Datetime(string="Claims until", compute="_compute_claim_dates", store=True, readonly=False,
+                                    help="Last moment students may claim. Without a time, the day ends at 00:00, so the day itself "
+                                         "is not included: write 23:59 to keep it open the whole day.")
 
     # When and where each group's board is held (issues #958, #976), while it has not started.
     meeting_ids = fields.One2many(string="Boards", comodel_name="ems.grade_evaluation_state_wizard.meeting", inverse_name="wizard_id",
@@ -305,8 +329,10 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
             typed = wizard.meeting_ids._ems_typed_boards()
             commands = [Command.clear()]
             for group, dated in wizard._ems_boards_to_schedule().items():
-                start, space = typed.get(group.id, (dated.start_datetime, dated.space_id))
-                commands.append(Command.create({"group_id": group.id, "start_datetime": start, "space_id": space.id}))
+                start, space, end = typed.get(group.id, (dated.start_datetime, dated.space_id, dated.start_datetime
+                                                         and dated.start_datetime + timedelta(hours=dated.duration)))
+                commands.append(Command.create(dict(
+                    self.env["ems.grade_board_line_mixin"]._ems_line_vals(start, space, end), group_id=group.id)))
             wizard.meeting_ids = commands
 
     def _ems_boards_to_schedule(self):

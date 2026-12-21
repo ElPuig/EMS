@@ -1,0 +1,7 @@
+"id","name","is_required","acceptance_only","auth_type","apply_on_enrollment","sendable_during_course","legal_text"
+"__import__.auth_template_phone","DECLARACIÓ DE NO PORTAR TELÈFON MÒBIL AL CENTRE","False","True","phone","True","True","                <p>Declaro que {{student_name}}, alumne o alumna de {{study_name}} durant el curs {{academic_year}}, no portarà cap telèfon mòbil a l'Institut Puig Castellar.</p>
+                <p>Qui signa aquesta declaració és el pare, la mare o el tutor legal de l'alumne o l'alumna o, si és major d'edat, la mateixa persona.</p>
+                <p>Sé que, d'acord amb les normes del centre, l'alumnat que porta telèfon mòbil l'ha de guardar a l'armari dels mòbils en començar la jornada, i que, si no ho fa, s'avisa el tutor, l'alumne o l'alumna i la seva família.</p>
+                <p>Atès que he declarat que no en porta cap, entenc que no se li demanarà guardar-lo i que no rebré cap avís per aquest motiu.</p>
+                <p>Entenc també que, si l'alumne o l'alumna fa servir un telèfon mòbil, se li aplicarà l'amonestació corresponent, que pot comportar l'expulsió de l'aula, i que se me n'informarà.</p>
+            "

@@ -11,6 +11,7 @@
                         <group>
                             <field name="name"/>
                             <field name="sequence"/>
+                            <field name="notify_family_now"/>
                         </group>
                     </sheet>
                 </form>

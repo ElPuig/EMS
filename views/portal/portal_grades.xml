@@ -50,7 +50,7 @@
                                                     <option t-att-value="'%s-%s' % (claimable_item[1], claim_line.id)">
                                                         <t t-out="claim_session.subject_id.code"/> - <t t-out="claim_session.subject_id.name"/>:
                                                         <t t-if="claimable_item[1] == 'outcome'" t-out="claim_line.outcome_id.acronym"/><t t-else="">Final grade</t>
-                                                        (<t t-out="claimable_item[3]"/>)
+                                                        (<t t-out="claimable_item[3]"/><t t-if="claim_line.is_provisional if claimable_item[1] == 'outcome' else claim_line.internal_is_provisional">, orientative</t>)
                                                     </option>
                                                 </t>
                                             </select>
@@ -108,31 +108,28 @@
                 <tr t-foreach="round_claims" t-as="claim">
                     <td><t t-out="claim.subject_id.code"/> - <t t-out="claim.subject_id.name"/></td>
                     <td class="text-center"><t t-if="claim.kind == 'outcome'" t-out="claim.outcome_id.acronym"/><t t-else="">Final grade</t></td>
-                    <td class="text-center" t-out="claim.claimed_score"/>
+                    <td class="text-center"><t t-out="claim.claimed_score"/><span t-if="claim.grade_is_provisional" title="Orientative grade"> *</span></td>
                     <td>
-                        <span t-attf-class="badge {{ 'text-bg-success' if claim.state == 'accepted' else ('text-bg-danger' if claim.state in ('denied', 'teacher_denied') else 'text-bg-info') }}"
+                        <span t-attf-class="badge {{ 'text-bg-success' if claim.state == 'accepted' else ('text-bg-danger' if claim.state in ('denied', 'teacher_denied', 'teacher_denied_final', 'tutor_denied') else ('text-bg-warning' if claim.state == 'deferred' else 'text-bg-info')) }}"
                               t-out="dict(claim._fields['state']._description_selection(claim.env)).get(claim.state)"/>
                     </td>
                     <td class="small">
                         <!-- Each instance's answer with who gave it (Juan, 2026-11-30): the Head of Studies can
-                             answer for the teacher. The labels are set apart so the names stay out of the terms. -->
-                        <t t-set="teacher_label">Teacher</t>
-                        <t t-set="tutor_label">Tutor</t>
-                        <t t-foreach="[(teacher_label, claim.teacher_answered_by_id, claim.teacher_reason_id, claim.teacher_details, claim.state == 'accepted' and not claim.tutor_answered_by_id),
-                                       (tutor_label, claim.tutor_answered_by_id, claim.tutor_reason_id, claim.tutor_details, claim.state == 'accepted' and claim.tutor_answered_by_id)]"
-                           t-as="answer">
-                            <div t-if="answer[1]">
-                                <strong><t t-out="answer[0]"/> (<t t-out="answer[1].name"/>):</strong>
-                                <t t-if="answer[4]">New grade: <strong t-out="claim.new_score"/></t>
-                                <t t-else=""><t t-out="answer[2].name"/><t t-if="answer[3]">. <t t-out="answer[3]"/></t></t>
-                            </div>
-                        </t>
-                        <form t-if="current and can_claim and claim.state == 'teacher_denied' and claim.grade_subject_id.state == 'published' and claim.escalation_deadline and today &lt;= claim.escalation_deadline"
-                              t-attf-action="/my/calificaciones/reclamar/{{ claim.id }}/tutor" method="post" class="mt-2 o_ems_grade_claim_escalate">
+                             answer for the teacher. The labels are built by the claim (issue #1041). -->
+                        <div t-foreach="claim._ems_portal_answers()" t-as="answer">
+                            <strong><t t-out="answer[0]"/> (<t t-out="answer[1]"/>):</strong> <t t-out="answer[2]"/>
+                        </div>
+                        <div t-if="claim.state == 'deferred'">The claim will be answered in the next evaluation. Meanwhile the grade is orientative.</div>
+                        <t t-set="escalation_target" t-value="{'teacher_denied': 'tutor', 'teacher_denied_final': 'head', 'tutor_denied': 'head'}.get(claim.state)"/>
+                        <form t-if="current and can_claim and escalation_target and claim.grade_subject_id.state == 'published' and claim.escalation_deadline and now &lt;= claim.escalation_deadline"
+                              t-attf-action="/my/calificaciones/reclamar/{{ claim.id }}/{{ 'tutor' if escalation_target == 'tutor' else 'jefatura' }}" method="post" class="mt-2 o_ems_grade_claim_escalate">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <label class="form-label" t-attf-for="escalate_{{ claim.id }}">If the grade still does not match, you can take the claim to the tutor until <t t-out="claim.escalation_deadline" t-options="{'widget': 'date'}"/>:</label>
+                            <label class="form-label" t-attf-for="escalate_{{ claim.id }}">
+                                <t t-if="escalation_target == 'tutor'">If the grade still does not match, you can take the claim to the tutor until <t t-out="request.env['ems.datetime_utils'].format_local_datetime(claim.escalation_deadline)"/>:</t>
+                                <t t-else="">If the grade still does not match, you can take the claim to the Head of Studies until <t t-out="request.env['ems.datetime_utils'].format_local_datetime(claim.escalation_deadline)"/>:</t>
+                            </label>
                             <textarea t-attf-id="escalate_{{ claim.id }}" name="reason" class="form-control form-control-sm mb-2" rows="2" required="required"/>
-                            <button type="submit" class="btn btn-sm btn-outline-primary">Take it to the tutor</button>
+                            <button type="submit" class="btn btn-sm btn-outline-primary"><t t-if="escalation_target == 'tutor'">Take it to the tutor</t><t t-else="">Take it to the Head of Studies</t></button>
                         </form>
                     </td>
                 </tr>

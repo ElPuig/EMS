@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
 from odoo import Command, fields
@@ -9,7 +9,8 @@ from odoo.tests.common import Form, TransactionCase
 from .common import write_grade_analysis, create_head_of_studies_branch, create_level_study, create_role_user, mock_outgoing_email, next_student_id, start_board
 
 # A claims period still ahead: publishing refuses an ended one (issue #916).
-CLAIMS = {'claim_date_from': date.today() + timedelta(days=30), 'claim_date_to': date.today() + timedelta(days=35)}
+NOW = datetime.now().replace(microsecond=0)
+CLAIMS = {'claim_date_from': NOW + timedelta(days=30), 'claim_date_to': NOW + timedelta(days=35)}
 
 
 class TestGradeSubject(TransactionCase):
@@ -1690,7 +1691,54 @@ class TestGradeSubject(TransactionCase):
         self._dated(self._state_wizard(target_state='open')).action_apply_state()
         self.assertEqual((session.state, sibling.state), ('open', 'open'))
 
+    def _modify_selected(self, evaluations, user=None):
+        return evaluations.with_user(user or self._head_of_studies()).action_modify_selected()
+
+    def test_selected_evaluations_open_the_wizard_with_their_groups(self):
+        # Issue #1020.
+        other = self._second_group()
+        sessions = self._new_session() | self.env['ems.grade_subject'].create(
+            {'group_id': other.id, 'subject_id': self.subject.id, 'round': '1'})
+        action = self._modify_selected(sessions.evaluation_id)
+        self.assertEqual(action['res_model'], 'ems.grade_evaluation_state_wizard')
+        self.assertEqual(action['context']['default_mode'], 'group')
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self._head_of_studies()).with_context(
+            action['context']).create({})
+        self.assertEqual(wizard._target_sessions(), sessions)
+
+    def test_selected_evaluation_must_be_the_one_in_progress(self):
+        first = self._new_session(grade_round='1')
+        first.write(dict(CLAIMS, state='final'))
+        # Everything finalised: the latest one is still in progress (its finalisation can be undone).
+        self._modify_selected(first.evaluation_id)
+        second = self._new_session(grade_round='2')
+        with self.assertRaisesRegex(UserError, self.group.name):
+            self._modify_selected(first.evaluation_id | second.evaluation_id)
+        self._modify_selected(second.evaluation_id)
+
+    def test_selected_evaluation_of_a_group_without_subjects_of_its_own(self):
+        # Its students are graded elsewhere: nothing of its own to change, so it is not refused.
+        tutored_group = self.env['ems.group'].create({'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
+        self.student2.main_group_id = tutored_group
+        session = self._new_session()
+        session.fill_students()
+        evaluation = self.env['ems.grade_evaluation'].search([('group_id', '=', tutored_group.id)])
+        self.assertFalse(evaluation.grade_subject_ids)
+        action = self._modify_selected(evaluation | session.evaluation_id)
+        self.assertIn(tutored_group.id, action['context']['default_group_ids'])
+
+    def test_selected_evaluations_only_for_who_manages_them(self):
+        evaluation = self._new_session().evaluation_id
+        action = self.env.ref('ems.action_grade_evaluation_modify_selected')
+        for user, allowed in ((self.teacher_user, False), (self._head_of_studies(), True)):
+            bound = self.env['ems.grade_evaluation'].with_user(user).get_views(
+                [(False, 'list')], {'toolbar': True})['views']['list']['toolbar'].get('action', [])
+            self.assertEqual(action.id in [item['id'] for item in bound], allowed)
+        with self.assertRaises(UserError):
+            self._modify_selected(evaluation, self.teacher_user)
+
     def test_state_is_not_changed_from_a_session_or_a_selection(self):
+        # A selection of sessions (subjects): whole evaluations are selected from their own list (#1020).
         self.assertFalse(self.env.ref('ems.action_grade_evaluation_state_wizard_selection', raise_if_not_found=False))
         # The form's own Actions (issue #961: the spreadsheet) never change the state.
         self.assertNotIn('action_open_state_wizard', self.env['ems.grade_subject'].get_view(
@@ -1789,26 +1837,26 @@ class TestGradeSubject(TransactionCase):
         self.assertFalse(wizard.claim_date_from or wizard.claim_date_to)
 
     def test_publish_refuses_an_ended_claim_period(self):
-        today = self.env['ems.datetime_utils'].get_local_today()
+        now = fields.Datetime.now()
         session = self._new_session()
-        session.write({'state': 'ready', 'claim_date_from': today - timedelta(days=5),
-                       'claim_date_to': today - timedelta(days=1)})
+        session.write({'state': 'ready', 'claim_date_from': now - timedelta(days=5),
+                       'claim_date_to': now - timedelta(hours=1)})
         with self.assertRaises(UserError):
             session.with_user(self._head_of_studies()).write({'state': 'published'})
         with self.assertRaises(UserError):
             self._dated(self._publish_wizard()).action_apply_state()
-        # Its last day still counts.
+        # Ending later today (issue #1031: the time counts) is not ended.
         wizard = self._publish_wizard()
-        wizard.claim_date_to = today
+        wizard.claim_date_to = now + timedelta(hours=1)
         self._dated(wizard).action_apply_state()
         self.assertEqual(session.state, 'published')
 
     def test_reopening_a_finalised_session_keeps_its_ended_claim_period(self):
         # Undoing "final" must not force the claims to open again.
-        today = self.env['ems.datetime_utils'].get_local_today()
+        now = fields.Datetime.now()
         session = self._new_session()
-        session.write({'state': 'final', 'claim_date_from': today - timedelta(days=5),
-                       'claim_date_to': today - timedelta(days=1)})
+        session.write({'state': 'final', 'claim_date_from': now - timedelta(days=5),
+                       'claim_date_to': now - timedelta(days=1)})
         self._dated(self._publish_wizard()).action_apply_state()
         self.assertEqual(session.state, 'published')
 
@@ -1986,8 +2034,23 @@ class TestGradeSubject(TransactionCase):
         session.state = 'board'
         lines = session.grade_outcome_line_ids
         repeater_line = lines.filtered(lambda line: line.student_id == repeater)[0]
-        repeater_line.with_user(tutor_user).write({'score': 7, 'is_scored': True})
+        # Issue #1021: saved as the screen does, with what it loaded and nothing cached (a real
+        # request), since the check for somebody else's changes names the session the tutor cannot read.
+        Session = self.env['ems.grade_subject'].with_user(tutor_user)
+
+        def save(loaded_score, score):
+            self.env.invalidate_all()
+            return Session.apply_grade_changes(
+                {str(repeater_line.id): {'score': score, 'is_scored': True}}, {},
+                loaded={'outcomes': {str(repeater_line.id): {'score': loaded_score, 'is_scored': bool(loaded_score)}}})
+
+        self.assertIs(save(0, 7), True)
         self.assertEqual(repeater_line.score, 7)
+        repeater_line.score = 8
+        conflicts = save(7, 6)['conflicts']
+        self.assertEqual([conflict['column'] for conflict in conflicts],
+                         [f"{self.subject.acronym} {repeater_line.outcome_id.acronym}"])
+        self.assertEqual(repeater_line.score, 8)
         other_line = lines.filtered(lambda line: line.student_id == self.student1)[0]
         with self.assertRaises(AccessError):
             other_line.with_user(tutor_user).write({'score': 7, 'is_scored': True})

@@ -24,6 +24,8 @@ This guide explains what Direction (the green light), the Head of Studies (follo
 
 Go to: **Academic management → Ex officio withdrawals**. You see every case file of the centre, with the step each one is at. How they start and what the tutor does is explained in the [tutor's manual](../tutors/ex-officio-withdrawal.md); the Secretariat's steps, in the [Secretariat's](../secretary/ex-officio-withdrawal.md).
 
+The list opens on **Waiting on me**: the case files where you have a pending task. Remove that filter to see the rest (the **Open** filter keeps only those still in progress). The **State** column says whose turn it is while the case file is in progress (for example, *In progress: Secretariat*), and the next deadline turns red once it has passed. Inside the case file, the same state appears next to the steps at the top.
+
 ---
 
 ## What the Head of Studies can do

@@ -40,6 +40,7 @@ class ems_settings(models.TransientModel):
    walkout_calendar_example = fields.Html(string="Student walkout calendar example",
                                           compute="_compute_walkout_calendar_example", sanitize=False)
    walkout_level_count = fields.Integer(compute="_compute_walkout_level_count")
+   phone_storage_level_ids = fields.Many2many(related="company_id.phone_storage_level_ids", readonly=False)
    strike_duplicate_window = fields.Integer(related="company_id.strike_duplicate_window", readonly=False)
    strike_family_notification_mode = fields.Selection(related="company_id.strike_family_notification_mode", readonly=False)
    auto_checkin_mode = fields.Selection(related="company_id.auto_checkin_mode", readonly=False)
@@ -110,6 +111,7 @@ class ems_settings(models.TransientModel):
    google_ws_dry_run  = fields.Boolean(related="company_id.google_ws_dry_run", readonly=False)
    google_ws_sa_json  = fields.Text(related="company_id.google_ws_sa_json", readonly=False)
    minute_drive_folder_url = fields.Char(related="company_id.minute_drive_folder_url", readonly=False)
+   backup_drive_folder_url = fields.Char(related="company_id.backup_drive_folder_url", readonly=False, groups='base.group_system')
 
    # A default, not a compute: the settings form gets its values from onchange(), which never
    # computes a field with no dependencies. latest_version is the version the database was last

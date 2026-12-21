@@ -234,7 +234,7 @@ msgid ""
 "                        </p>\n"
 "                        <p>To complete the enrollment, please follow these steps:</p>\n"
 "                        <ol>\n"
-"                            <li>Access the school portal: <a t-attf-href=\"{{ object.get_base_url() }}/ca/my/gestion-matriculas\">my enrollment</a></li>\n"
+"                            <li>Access the school portal: <a t-attf-href=\"{{ object.partner_id._ems_portal_url('/ca/my/gestion-matriculas') }}\">my enrollment</a></li>\n"
 "                            <li>Respond to the required authorizations.</li>\n"
 "                            <li>Review the enrollment fees.</li>\n"
 "                            <li>Review the possible discounts or exemptions (CFGS).</li>\n"
@@ -267,7 +267,7 @@ msgstr ""
 "                        </p>\n"
 "                        <p>Para completar la matrícula, siga los siguientes pasos:</p>\n"
 "                        <ol>\n"
-"                            <li>Acceda al portal del centro: <a t-attf-href=\"{{ object.get_base_url() }}/ca/my/gestion-matriculas\">mi matrícula</a></li>\n"
+"                            <li>Acceda al portal del centro: <a t-attf-href=\"{{ object.partner_id._ems_portal_url('/ca/my/gestion-matriculas') }}\">mi matrícula</a></li>\n"
 "                            <li>Responda las autorizaciones requeridas.</li>\n"
 "                            <li>Revise los conceptos económicos de la matrícula.</li>\n"
 "                            <li>Revise las posibles bonificaciones o exenciones (CFGS).</li>\n"
@@ -1141,6 +1141,7 @@ msgstr "Acrónimo"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__action
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_step__action
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_wizard__mode
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__action
 msgid "Action"
 msgstr "Acción"
 
@@ -1998,6 +1999,8 @@ msgstr "Cantidad de adjuntos"
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal_review__kind__attendance
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_attendance
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_status__issue_kind__attendance
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Attendance"
 msgstr "Asistencia"
 
@@ -2480,6 +2483,7 @@ msgstr "Puede cancelarse"
 msgid "Can edit"
 msgstr "Puede editar"
 
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_apply.js:0
@@ -2550,7 +2554,6 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 #. module: ems
-#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_document__status__cancelled model_terms:ir.ui.view,arch_db:ems.view_student_document_search
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__is_cancelled
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__cancelled
@@ -2578,6 +2581,7 @@ msgstr "Cancelar"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__econ_state__cancelled
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__cancelled
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__cancelled
+#. odoo-python
 #: code:addons/ems/models/erasmus/project_money.py:0
 msgid "Cancelled"
 msgstr "Cancelado"
@@ -2829,7 +2833,11 @@ msgid "Communication subject"
 msgstr "Asunto"
 
 #. module: ems
-#: model:ir.ui.menu,name:ems.menu_communications model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_communications model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#. odoo-python
+#: model:ir.ui.menu,name:ems.menu_communications
+#: model_terms:ir.ui.view,arch_db:ems.portal_communications
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Communications"
 msgstr "Comunicaciones"
 
@@ -3116,6 +3124,7 @@ msgstr "Crear sesiones"
 msgid "Create your first Authorization Template!"
 msgstr "¡Crea tu primera plantilla de autorización!"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_uid
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__create_uid
@@ -3308,6 +3317,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_refund_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_turn_wizard__create_uid
@@ -3321,6 +3331,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 msgid "Created by"
 msgstr "Creado por"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_date
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__create_date
@@ -3513,6 +3524,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_refund_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_turn_wizard__create_date
@@ -3660,6 +3672,7 @@ msgstr "Datos descargados"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__value_date
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate_type_field__field_type__date
 #: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconcile_wizard__date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__date
@@ -3672,9 +3685,6 @@ msgstr "Fecha"
 #: model:ir.model.fields,field_description:ems.field_ems_strike__date model_terms:ir.ui.view,arch_db:ems.report_authorization_certificate
 #: model:ir.model.fields,field_description:ems.field_ems_minute__start_datetime
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
-#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__start_datetime
-#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__start_datetime
-#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__start_datetime
 msgid "Date and time"
 msgstr "Fecha y hora"
 
@@ -3866,6 +3876,7 @@ msgstr "Desactivar la foto de perfil"
 msgid "Disabled"
 msgstr "Desactivado"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__display_name
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__display_name
@@ -4060,6 +4071,7 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_refund_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_turn_wizard__display_name
@@ -4160,6 +4172,7 @@ msgstr "Tipo de documento"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/js/backend/user_menu_documentation.js:0
 #: model:ir.ui.menu,name:ems.menu_quality_documentation
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
@@ -4167,6 +4180,8 @@ msgstr "Tipo de documento"
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__document_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Documentation"
 msgstr "Documentación"
 
@@ -5254,10 +5269,11 @@ msgstr "Línea de asignatura: la nota de asignatura de un alumno dentro de una s
 #. module: ems
 #. odoo-python
 #: code:addons/ems/controllers/portal_grades.py:0
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Grades"
 msgstr "Calificaciones"
 
@@ -5500,6 +5516,7 @@ msgstr "Jefe de estudios"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__head_of_studies_id
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_grades
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/grades/grade_claim.py:0
 msgid "Head of Studies"
 msgstr "Jefe de estudios"
 
@@ -5534,7 +5551,8 @@ msgid "Holder"
 msgstr "Titular"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
+#. odoo-python
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Home"
 msgstr "Inicio"
 
@@ -5571,6 +5589,7 @@ msgstr "IBAN"
 msgid "IBAN data"
 msgstr "Datos IBAN"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__id
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__id
@@ -5765,6 +5784,7 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_refund_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_turn_wizard__id
@@ -6388,6 +6408,7 @@ msgstr "Familia numerosa (General)"
 msgid "Large Family (Special)"
 msgstr "Familia numerosa (Especial)"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_uid
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__write_uid
@@ -6580,6 +6601,7 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_refund_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_turn_wizard__write_uid
@@ -6593,6 +6615,7 @@ msgstr "Familia numerosa (Especial)"
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_date
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__write_date
@@ -6785,6 +6808,7 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_refund_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_turn_wizard__write_date
@@ -8300,6 +8324,7 @@ msgstr "Plan de pago"
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 #: code:addons/ems/static/src/js/backend/grade_input.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__pending
 #: model:ir.actions.client,name:ems.action_erasmus_pending
 #: model:ir.ui.menu,name:ems.menu_erasmus_pending
 #: code:addons/ems/models/erasmus/group_path.py:0
@@ -8351,6 +8376,7 @@ msgstr "Correo personal"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__phone model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__col_phone model:ir.model.fields,field_description:ems.field_res_partner_relation_all__other_partner_phone model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__phone
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__phone_state
 msgid "Phone"
 msgstr "Teléfono"
 
@@ -9198,6 +9224,7 @@ msgstr "Guardar"
 #. module: ems
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_group__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee_base__schedule_attendance_ids model:ir.model.fields,field_description:ems.field_hr_employee_public__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_attendance_schedule_form model_terms:ir.ui.view,arch_db:ems.view_employee_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_notice_form model:ir.model.fields,field_description:ems.field_ems_guard_duty_board__board_attendance_ids model:ir.model.fields,field_description:ems.field_res_partner__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_contact_form model:ir.model.fields,field_description:ems.field_res_users__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_users_form_profile_ems_restrictions model_terms:ir.ui.view,arch_db:ems.portal_schedule code:addons/ems/controllers/portal_schedule.py:0 model:ir.model.fields,field_description:ems.field_ems_space__schedule_attendance_ids model_terms:ir.ui.view,arch_db:ems.view_space_form
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Schedule"
 msgstr "Horario"
 
@@ -9806,6 +9833,9 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__state
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
+#: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_list
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__state
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__claim_state
 #: code:addons/ems/models/erasmus/project_money.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__project_state
@@ -9835,6 +9865,7 @@ msgstr "Estado / Provincia"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__result_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__preview_result_state
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__state_label
 msgid "Status"
 msgstr "Estado"
 
@@ -9910,6 +9941,7 @@ msgstr "Calle"
 msgid "Street 2"
 msgstr "Calle 2"
 
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__partner_id
 #. module: ems
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__student_id model:ir.model.fields,field_description:ems.field_ems_attendance_justification__student_id model:ir.model.fields,field_description:ems.field_ems_attendance_report_wizard__student_id model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__student_id model:ir.model.fields,field_description:ems.field_ems_authorization__partner_id model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__student_id model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__student_id model:ir.model.fields,field_description:ems.field_ems_enrollment__student_id model:ir.model.fields,field_description:ems.field_ems_enrollment_view__student_id model:ir.model.fields,field_description:ems.field_ems_grade_outcome__student_id model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__student_id model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__student_id model:ir.model.fields,field_description:ems.field_ems_graduation_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__student_id model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__student_id model:ir.model.fields,field_description:ems.field_ems_notice_line__student_id model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__student_id model:ir.model.fields,field_description:ems.field_ems_strike__student_id model:ir.model.fields,field_description:ems.field_ems_student_benefit__student_id model:ir.model.fields,field_description:ems.field_ems_student_year_record__student_id model:ir.model.fields,field_description:ems.field_ems_tracking__student_id model:ir.model.fields,field_description:ems.field_ems_withdrawal_wizard_line__student_id model:ir.model.fields.selection,name:ems.selection__ems_notice_line__recipient_type__student model:ir.model.fields.selection,name:ems.selection__res_partner__contact_type__student model:res.partner.category,name:ems.partner_category_student model:res.partner.relation.type,name_inverse:ems.relation_type_tutor model_terms:ir.ui.view,arch_db:ems.attendance_report_session model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.report_authorization_certificate model_terms:ir.ui.view,arch_db:ems.report_google_credentials model_terms:ir.ui.view,arch_db:ems.view_attendance_report_analysis_search model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_contact_form model_terms:ir.ui.view,arch_db:ems.view_contact_list_tutor model_terms:ir.ui.view,arch_db:ems.view_contact_relation_wizard_form model_terms:ir.ui.view,arch_db:ems.view_ems_authorization_search model_terms:ir.ui.view,arch_db:ems.view_enrollment_collection_list model_terms:ir.ui.view,arch_db:ems.view_enrollment_search model_terms:ir.ui.view,arch_db:ems.view_order_form_inherit_ems_enrollment model_terms:ir.ui.view,arch_db:ems.view_order_tree_inherit_ems_enrollment model_terms:ir.ui.view,arch_db:ems.view_portal_access_wizard_form model_terms:ir.ui.view,arch_db:ems.view_sales_order_filter_inherit_ems_enrollment model_terms:ir.ui.view,arch_db:ems.view_student_document_list model_terms:ir.ui.view,arch_db:ems.view_student_document_search model_terms:ir.ui.view,arch_db:ems.view_student_list_no_destination model_terms:ir.ui.view,arch_db:ems.view_student_search model_terms:ir.ui.view,arch_db:ems.view_student_search_no_destination model_terms:ir.ui.view,arch_db:ems.view_student_search_tutor
@@ -9951,6 +9983,7 @@ msgstr "Calle 2"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__student_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__student_id
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__student_id
 msgid "Student"
 msgstr "Alumno"
 
@@ -10384,6 +10417,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ems.selection__ems_staff_walkout_report_line__employee_type__teacher
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+#: code:addons/ems/models/grades/grade_claim.py:0
 msgid "Teacher"
 msgstr "Profesor"
 
@@ -10636,6 +10670,7 @@ msgstr "<strong>El informe puede llegar a ser muy grande.</strong> Añadir estad
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_outcome_line.py:0
+#: code:addons/ems/models/grades/grade_claim.py:0
 msgid "The score must be within the range [0, 10]."
 msgstr "La nota debe estar en el rango [0, 10]."
 
@@ -10903,12 +10938,14 @@ msgid "Tuesday"
 msgstr "Martes"
 
 #. module: ems
+#. odoo-python
 #: model:ems.role,name:ems.role_tutor model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__tutor_id model:ir.model.fields,field_description:ems.field_ems_attendance_justification__tutor_id model:ir.model.fields,field_description:ems.field_ems_attendance_report_group_wizard__tutor_id model:ir.model.fields,field_description:ems.field_ems_attendance_report_student_wizard__tutor_id model:ir.model.fields,field_description:ems.field_ems_group__tutor_id model:ir.model.fields,field_description:ems.field_res_partner__tutor_id model:ir.model.fields,field_description:ems.field_res_users__tutor_id model:res.groups,name:ems.group_tutor model:res.partner.relation.type,name:ems.relation_type_tutor model_terms:ir.ui.view,arch_db:ems.view_student_search_tutor model:ir.model.fields,field_description:ems.field_ems_student_year_record__tutor_id
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__tutor_id
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__tutor_id
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal_step__responsible__tutor
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+#: code:addons/ems/models/grades/grade_claim.py:0
 msgid "Tutor"
 msgstr "Tutor/a"
 
@@ -12979,6 +13016,7 @@ msgstr "Esto expulsa inmediatamente a los estudiantes seleccionados. ¿Quieres c
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__kind
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_search
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__issue_kind
 msgid "Kind"
 msgstr "Tipo"
 
@@ -15133,6 +15171,7 @@ msgstr "Previsualizar"
 #: code:addons/ems/models/erasmus/export.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__outcome
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__result_id
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__result
 msgid "Result"
 msgstr "Resultado"
 
@@ -17098,7 +17137,6 @@ msgid "Google account deleted"
 msgstr "Cuenta de Google eliminada"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model_terms:ir.ui.view,arch_db:ems.view_employee_form
 msgid "Cancel scheduled deactivation"
 msgstr "Cancelar la desactivación programada"
@@ -17153,6 +17191,7 @@ msgid ""
 "archived. Until then the account keeps working; unarchiving cancels it."
 msgstr "Fecha en la que se suspenderá la cuenta corporativa, fijada al archivar al empleado. Hasta entonces la cuenta sigue funcionando; desarchivarlo la anula."
 
+#: model:ir.model.fields,help:ems.field_ems_google_deactivation_postpone_wizard__current_date
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_partner__google_ws_deactivation_date
 #: model:ir.model.fields,help:ems.field_res_users__google_ws_deactivation_date
@@ -18054,9 +18093,9 @@ msgid "Convalidation request: a student asks for some of their study's subjects 
 msgstr "Solicitud de convalidación: un alumno pide convalidar algunos módulos de sus estudios."
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_convalidation
 #: model:ir.ui.menu,name:ems.menu_ems_convalidations
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
 #: model_terms:ir.ui.view,arch_db:ems.portal_convalidations
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_list
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_search
@@ -18064,6 +18103,7 @@ msgstr "Solicitud de convalidación: un alumno pide convalidar algunos módulos 
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model:ir.ui.menu,name:ems.menu_ems_configuration_convalidations
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_convalidations
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Convalidations"
 msgstr "Convalidaciones"
 
@@ -18798,6 +18838,7 @@ msgid "Direction: pending"
 msgstr "Dirección: pendiente"
 
 #. module: ems
+#: model:ir.actions.server,name:ems.action_student_walkout_validate_selected
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_tree_ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
@@ -20934,11 +20975,17 @@ msgstr "o escriba su código y pulse Intro"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__duration
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__duration
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__duration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__duration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__duration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__duration
 msgid "Duration"
 msgstr "Duración"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__date_end
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__end_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__end_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__end_datetime
 msgid "Ends"
 msgstr "Finaliza"
 
@@ -20954,6 +21001,9 @@ msgstr "Indique el final o la duración, lo que le resulte más fácil: cada uno
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__start_datetime
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__start_datetime
 msgid "Starts"
 msgstr "Comienza"
 
@@ -22053,8 +22103,8 @@ msgstr "Ausencias detectadas"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_absence_pending__employee_id
-msgid "Only the teachers below you in the hierarchy, teaching in your area, teaching a group your department manages or also managed by your department."
-msgstr "Solo los docentes que tienes por debajo en la jerarquía, que dan clase en tu área, que dan clase a un grupo que gestiona tu departamento o que también gestiona tu departamento."
+msgid "Only the teachers below you in the hierarchy, teaching in your area, teaching a group your department manages or whose management is transferred to your area."
+msgstr "Solo los docentes que tienes por debajo en la jerarquía, que dan clase en tu área, que dan clase a un grupo que gestiona tu departamento o que tienen la gestión traspasada a tu área."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_absence_pending__state__linked
@@ -22450,6 +22500,7 @@ msgstr "sesión(es) del horario personalizado de este alumno ya no están en el 
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__day
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__date
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__day
 msgid "Day"
 msgstr "Día"
 
@@ -25913,32 +25964,6 @@ msgid "Only the chiefs of the department that manages %(group)s (%(department)s)
 msgstr "Solo los jefes del departamento que gestiona %(group)s (%(department)s), el jefe de departamento de %(teacher)s, o alguien por encima, pueden gestionar esta ausencia."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_hr_employee__managing_department_ids
-#: model:ir.model.fields,field_description:ems.field_hr_employee_base__managing_department_ids
-#: model:ir.model.fields,field_description:ems.field_hr_employee_public__managing_department_ids
-msgid "Also managed by the departments"
-msgstr "También gestionado por los departamentos"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_hr_employee__managing_department_ids
-#: model:ir.model.fields,help:ems.field_hr_employee_base__managing_department_ids
-#: model:ir.model.fields,help:ems.field_hr_employee_public__managing_department_ids
-msgid ""
-"The chiefs of these departments, and whoever is above them, can also "
-"organise this employee's guards and absences (covering their classes and "
-"guard duties, entering a detected absence), besides the Manager above and "
-"their own chain of command. For someone who in practice works for another "
-"department or area than the one they belong to. It does not change who "
-"approves their absences."
-msgstr ""
-"Los jefes de estos departamentos, y quienes tienen por encima, también "
-"pueden organizar las guardias y las ausencias de esta persona (cubrir sus "
-"clases y sus guardias, introducir una ausencia detectada), además del gestor"
-" de arriba y de su cadena de mando. Para quien en la práctica trabaja para "
-"otro departamento o área que no es el suyo. No cambia quién aprueba sus "
-"ausencias."
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_absence_document_return_wizard__kind__atri_document
 msgid "Documentation in ATRI"
 msgstr "Documentación en ATRI"
@@ -27573,6 +27598,7 @@ msgstr "Actas y registros"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__step_state__skip
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_steps_mixin__step_state__skip
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__step_state__skip
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__skip
@@ -30692,17 +30718,7 @@ msgid ""
 msgstr "Sale en el horario de guardias como ausencia pendiente hasta que se resuelve. Los días que un docente no ficha se añaden solos. El jefe de estudios las revisa primero: el docente solo se entera cuando se le pide que la regularice."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "(due"
-msgstr "(fecha límite"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid ", overdue"
-msgstr ", vencida"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "... and"
 msgstr "... y"
 
@@ -30805,12 +30821,7 @@ msgid "Notice text"
 msgstr "Texto del aviso"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "Open EMS"
-msgstr "Abrir EMS"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "Other tasks"
 msgstr "Otras tareas"
 
@@ -30879,13 +30890,6 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "You will find them all in the to-do tray (🕒) at the top of EMS."
-msgstr ""
-"Las encontrarás todas en la bandeja de tareas (🕒) de la parte superior de "
-"EMS."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
 msgid "Your students' attendance issues"
 msgstr "Incidencias de asistencia de tus alumnos"
 
@@ -30896,7 +30900,7 @@ msgid "attendance issues"
 msgstr "incidencias de asistencia"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
 msgid "more."
 msgstr "más."
 
@@ -31310,11 +31314,6 @@ msgid ". Nobody is expected, so nobody is missing."
 msgstr ". No se espera a nadie, así que no falta nadie."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
-msgid "Only the ones due today or overdue are listed here. To postpone one, open \"View all activities\" in the to-do tray and press its bell (Snooze): it will be back in your summary on its new due date."
-msgstr "Aquí solo aparecen las que vencen hoy o ya han vencido. Para posponer una, abre «Ver todas las actividades» en la bandeja de tareas y pulsa su campana (Posponer): volverá a aparecer en tu resumen el día de su nuevo vencimiento."
-
-#. module: ems
 #. odoo-python
 #. odoo-javascript
 #: code:addons/ems/models/shared/mail_activity.py:0
@@ -31403,8 +31402,50 @@ msgstr ", antes del"
 
 #. module: ems
 #: model:mail.template,body_html:ems.email_template_erasmus_application_submitted
-msgid "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n                        <p>\n                            We have received your application to <strong t-out=\"object.call_id.name\"/>.\n                        </p>\n                        <t t-set=\"documents\" t-value=\"object.document_ids.filtered('attachment_ids')\"/>\n                        <t t-if=\"documents\">\n                            <p>These are the documents you sent:</p>\n                            <t t-out=\"object._ems_mail_document_list(documents)\"/>\n                        </t>\n                        <p>\n                            You can follow your application <t t-out=\"object._ems_mail_place()\"/>:\n                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n                        </p>\n                        <p>\n                            Kind regards,<br/>\n                            <t t-out=\"user.company_id.name\"/>\n                        </p>\n                    </div>\n                \n            "
-msgstr "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n                        <p>Hola <t t-out=\"object.partner_id.name\"/>,</p>\n                        <p>\n                            Hemos recibido tu solicitud a la convocatoria <strong t-out=\"object.call_id.name\"/>.\n                        </p>\n                        <t t-set=\"documents\" t-value=\"object.document_ids.filtered('attachment_ids')\"/>\n                        <t t-if=\"documents\">\n                            <p>Estos son los documentos que has enviado:</p>\n                            <t t-out=\"object._ems_mail_document_list(documents)\"/>\n                        </t>\n                        <p>\n                            Puedes seguir tu solicitud <t t-out=\"object._ems_mail_place()\"/>:\n                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n                        </p>\n                        <p>\n                            Un saludo,<br/>\n                            <t t-out=\"user.company_id.name\"/>\n                        </p>\n                    </div>\n                \n            "
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            We have received your application to <strong t-out=\"object.call_id.name\"/>.\n"
+"                        </p>\n"
+"                        <t t-set=\"documents\" t-value=\"object._ems_mail_received_documents()\"/>\n"
+"                        <t t-if=\"documents\">\n"
+"                            <p>These are the documents you sent:</p>\n"
+"                            <t t-out=\"documents\"/>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            You can follow your application <t t-out=\"object._ems_mail_place()\"/>:\n"
+"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola <t t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            Hemos recibido tu solicitud a la convocatoria <strong t-out=\"object.call_id.name\"/>.\n"
+"                        </p>\n"
+"                        <t t-set=\"documents\" t-value=\"object._ems_mail_received_documents()\"/>\n"
+"                        <t t-if=\"documents\">\n"
+"                            <p>Estos son los documentos que has enviado:</p>\n"
+"                            <t t-out=\"documents\"/>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            Puedes seguir tu solicitud <t t-out=\"object._ems_mail_place()\"/>:\n"
+"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Un saludo,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
 
 #. module: ems
 #: model:mail.template,body_html:ems.email_template_erasmus_application_subsanation
@@ -31795,16 +31836,17 @@ msgstr ""
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: model:ir.module.category,name:ems.category_erasmus
 #: model:ir.ui.menu,name:ems.menu_erasmus
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form_erasmus_history
 #: code:addons/ems/static/src/js/backend/user_menu_erasmus.js:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_breadcrumbs
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_erasmus
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Erasmus+"
 msgstr "Erasmus+"
 
@@ -31868,7 +31910,6 @@ msgid "Exclusion reason"
 msgstr "Motivo de exclusión"
 
 #. module: ems
-#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_document__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__file_count
@@ -31884,6 +31925,7 @@ msgstr "Motivo de exclusión"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_line__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_document__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__current_attachment_ids
+#. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
 msgid "Files"
 msgstr "Archivos"
@@ -35238,14 +35280,14 @@ msgid ""
 "                        </p>\n"
 "                        <p t-if=\"object.turn_deadline\">\n"
 "                            Choose it on the school portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>)\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>)\n"
 "                            before <strong t-out=\"object._ems_local_format(object.turn_deadline)\"/>.\n"
 "                            Without an answer by then, the turn passes to the next person and you will choose among\n"
 "                            the destinations left at the end.\n"
 "                        </p>\n"
 "                        <p t-else=\"\">\n"
 "                            Everyone else has already chosen: choose it on the school portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>) as soon as you can.\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>) as soon as you can.\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Kind regards,<br/>\n"
@@ -35263,14 +35305,14 @@ msgstr ""
 "                        </p>\n"
 "                        <p t-if=\"object.turn_deadline\">\n"
 "                            Elígelo en el portal del centro\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>)\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>)\n"
 "                            antes del <strong t-out=\"object._ems_local_format(object.turn_deadline)\"/>.\n"
 "                            Si no respondes antes, el turno pasa a la persona siguiente y elegirás entre\n"
 "                            los destinos que queden al final.\n"
 "                        </p>\n"
 "                        <p t-else=\"\">\n"
 "                            Todas las demás personas ya han elegido: elígelo en el portal del centro\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>) en cuanto puedas.\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>) en cuanto puedas.\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Saludos cordiales,<br/>\n"
@@ -35963,7 +36005,7 @@ msgid ""
 "                        </p>\n"
 "                        <p>\n"
 "                            You will find it on the school portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>). Until it is signed,\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>). Until it is signed,\n"
 "                            you will receive this reminder every week.\n"
 "                        </p>\n"
 "                        <p>\n"
@@ -35983,7 +36025,7 @@ msgstr ""
 "                        </p>\n"
 "                        <p>\n"
 "                            La encontraréis en el portal del centro\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>). Hasta que esté\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>). Hasta que esté\n"
 "                            firmada, recibiréis este recordatorio cada semana.\n"
 "                        </p>\n"
 "                        <p>\n"
@@ -37008,7 +37050,7 @@ msgid ""
 "                        </p>\n"
 "                        <p t-else=\"\">\n"
 "                            You can choose one of the centre's destinations on the school portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>) when your turn comes.\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>) when your turn comes.\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Kind regards,<br/>\n"
@@ -37035,7 +37077,7 @@ msgstr ""
 "                        </p>\n"
 "                        <p t-else=\"\">\n"
 "                            Puedes elegir uno de los destinos que ofrece el instituto en el portal del centro\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>) cuando te toque.\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>) cuando te toque.\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Saludos cordiales,<br/>\n"
@@ -39774,11 +39816,6 @@ msgstr ""
 "Erasmus). El más bajo va primero."
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__tie_break
-msgid "Published on the portal before the enrolment opens. EMS ranks by the score (the record average, +1 for fewer opportunities accredited, -0.5 per conduct warning this course, at most -1.5), then the fewer opportunities accredited, then the draw the Erasmus coordinator runs in EMS for a remaining tie."
-msgstr "Se publica en el portal antes de abrir la inscripción. EMS ordena por la puntuación (la nota media del expediente, +1 por menos oportunidades acreditadas, -0,5 por cada amonestación de este curso, como máximo -1,5), después por las menos oportunidades acreditadas y, si queda un empate, por el sorteo que hace el coordinador Erasmus en EMS."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid ""
@@ -39829,7 +39866,7 @@ msgid ""
 "                        </p>\n"
 "                        <p>\n"
 "                            You will find it on the school portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>).\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>).\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Kind regards,<br/>\n"
@@ -39848,7 +39885,7 @@ msgstr ""
 "                        </p>\n"
 "                        <p>\n"
 "                            La encontraréis en el portal del centro\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>).\n"
+"                            (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>).\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Saludos cordiales,<br/>\n"
@@ -40385,6 +40422,7 @@ msgstr "Provisional"
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_list
 msgid "Orientative"
 msgstr "Orientativa"
 
@@ -42331,7 +42369,11 @@ msgid ""
 "                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n"
 "                        <p>Your application to <strong t-out=\"object.call_id.name\"/> has been excluded from the selection.</p>\n"
 "                        <p>Reason: <t t-out=\"object.exclusion_reason\"/></p>\n"
-"                        <p t-if=\"'provisional' in object.call_id._ems_published_resolutions().mapped('kind')\">\n"
+"                        <p t-if=\"object._ems_portal_claimable()\">\n"
+"                            The exclusion will appear in the next published list. If you disagree, you can claim <t t-out=\"object._ems_mail_place()\"/>\n"
+"                            until <strong t-out=\"object.call_id._ems_local_format(object.call_id.claims_deadline)\"/> (<a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>).\n"
+"                        </p>\n"
+"                        <p t-elif=\"'provisional' in object.call_id._ems_published_resolutions().mapped('kind')\">\n"
 "                            The exclusion will appear in the next published list. If you think it is a mistake, talk to the Erasmus team.\n"
 "                        </p>\n"
 "                        <p t-else=\"\">\n"
@@ -42350,7 +42392,11 @@ msgstr ""
 "                        <p>Hola, <t t-out=\"object.partner_id.name\"/>:</p>\n"
 "                        <p>Tu solicitud a <strong t-out=\"object.call_id.name\"/> ha quedado excluida del proceso de selección.</p>\n"
 "                        <p>Motivo: <t t-out=\"object.exclusion_reason\"/></p>\n"
-"                        <p t-if=\"'provisional' in object.call_id._ems_published_resolutions().mapped('kind')\">\n"
+"                        <p t-if=\"object._ems_portal_claimable()\">\n"
+"                            La exclusión aparecerá en la próxima lista que se publique. Si no estás de acuerdo, puedes reclamar <t t-out=\"object._ems_mail_place()\"/>\n"
+"                            hasta el <strong t-out=\"object.call_id._ems_local_format(object.call_id.claims_deadline)\"/> (<a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>).\n"
+"                        </p>\n"
+"                        <p t-elif=\"'provisional' in object.call_id._ems_published_resolutions().mapped('kind')\">\n"
 "                            La exclusión aparecerá en la próxima lista que se publique. Si crees que es un error, habla con el equipo Erasmus.\n"
 "                        </p>\n"
 "                        <p t-else=\"\">\n"
@@ -42376,7 +42422,7 @@ msgid ""
 "                                <strong t-out=\"object.group_mobility_id.name\"/>.\n"
 "                            </p>\n"
 "                            <p>\n"
-"                                On the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>)\n"
+"                                On the school portal (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>)\n"
 "                                you will find the documents to hand in and their deadlines. If you cannot go, say so\n"
 "                                there as soon as possible, so that the next person on the reserve list can take the place.\n"
 "                            </p>\n"
@@ -42408,7 +42454,7 @@ msgstr ""
 "                                <strong t-out=\"object.group_mobility_id.name\"/>.\n"
 "                            </p>\n"
 "                            <p>\n"
-"                                En el portal del centro (<a t-attf-href=\"{{ object.get_base_url() }}/my/erasmus\">Erasmus+</a>)\n"
+"                                En el portal del centro (<a t-attf-href=\"{{ object.partner_id._ems_portal_url('/my/erasmus') }}\">Erasmus+</a>)\n"
 "                                encontrarás los documentos que tienes que entregar y los plazos. Si no puedes ir, indícalo\n"
 "                                allí cuanto antes, para que la siguiente persona de la lista de reserva pueda ocupar la plaza.\n"
 "                            </p>\n"
@@ -42606,8 +42652,8 @@ msgstr "Erasmus+: hemos recibido tu reclamación - {{ (object.call_id or object.
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/interview.py:0
-msgid "Erasmus+: you have %(count)s interviews to score in %(call)s. Each one is a task in Erasmus+ > My evaluations."
-msgstr "Erasmus+: tienes %(count)s entrevistas por puntuar en %(call)s. Cada una es una tarea en Erasmus+ > Mis evaluaciones."
+msgid "Erasmus+: you have %(count)s interviews to score in %(call)s. EMS will remind you on the day of each interview. Until then, you will find them in Erasmus+ > My participation > Interviews to score."
+msgstr "Erasmus+: tienes %(count)s entrevistas por puntuar en %(call)s. EMS te lo recordará el día de cada entrevista. Hasta entonces, las encontrarás en Erasmus+ > Mi participación > Entrevistas por puntuar."
 
 #. module: ems
 #: model:mail.template,subject:ems.email_template_erasmus_claim_resolved
@@ -42762,7 +42808,7 @@ msgstr "amonestaciones): el equipo Erasmus puede excluir la solicitud (art. 6 de
 msgid ""
 "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
 "                        <t t-set=\"call\" t-value=\"object.resolution_id.call_id\"/>\n"
-"                        <t t-set=\"claims_deadline\" t-value=\"call.claims_deadline or object.resolution_id.group_mobility_id.claims_deadline\"/>\n"
+"                        <t t-set=\"claims_deadline\" t-value=\"object._ems_claims_deadline()\"/>\n"
 "                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n"
 "                        <p>\n"
 "                            A new list has been published: <strong t-out=\"object.resolution_id.name\"/>.\n"
@@ -42783,7 +42829,8 @@ msgid ""
 "                                Position <strong t-out=\"object.rank\"/>, <strong t-out=\"object._ems_format_score()\"/> points.\n"
 "                            </p>\n"
 "                            <p t-elif=\"object.group_registration_id\">\n"
-"                                Position <strong t-out=\"object.rank\"/>, record average <strong t-out=\"object._ems_format_score()\"/>.\n"
+"                                Position <strong t-out=\"object.rank\"/>,\n"
+"                                <t t-if=\"object.resolution_id.group_mobility_id.rank_by_score\">score</t><t t-else=\"\">average</t> <strong t-out=\"object._ems_format_score()\"/>.\n"
 "                            </p>\n"
 "                            <p t-else=\"\">\n"
 "                                Modality <strong t-out=\"object.modality_id.name\"/>: position <strong t-out=\"object.rank\"/>,\n"
@@ -42793,10 +42840,6 @@ msgid ""
 "                                <p t-if=\"object.result == 'selected'\">With this provisional result you would get a place.</p>\n"
 "                                <p t-elif=\"object.result == 'reserve'\">With this provisional result you would be on the reserve list.</p>\n"
 "                                <p t-else=\"\">With this provisional result you do not reach the minimum score.</p>\n"
-"                                <p>\n"
-"                                    If you disagree, you can claim from the Erasmus+ page of the EMS portal\n"
-"                                    <t t-if=\"claims_deadline\">until <strong t-out=\"object.env['ems.erasmus.call']._ems_local_format(claims_deadline)\"/></t>.\n"
-"                                </p>\n"
 "                            </t>\n"
 "                            <t t-else=\"\">\n"
 "                                <p t-if=\"object.application_id.state == 'accepted'\">\n"
@@ -42829,6 +42872,9 @@ msgid ""
 "                                <p t-else=\"\">You have not been selected: you do not reach the minimum score.</p>\n"
 "                            </t>\n"
 "                        </t>\n"
+"                        <p t-if=\"claims_deadline\">\n"
+"                            If you disagree, you can claim <t t-out=\"object._ems_mail_place()\"/> until <strong t-out=\"object.env['ems.erasmus.call']._ems_local_format(claims_deadline)\"/>.\n"
+"                        </p>\n"
 "                        <p t-if=\"object.resolution_id.kind in ('definitive', 'rectification')\" t-out=\"object.resolution_id._ems_appeal_notice()\"/>\n"
 "                        <p t-if=\"object.result in ('excluded', 'admitted')\">\n"
 "                            You can see the published list <t t-out=\"object._ems_mail_place()\"/>:\n"
@@ -42848,7 +42894,7 @@ msgid ""
 msgstr ""
 "<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
 "                        <t t-set=\"call\" t-value=\"object.resolution_id.call_id\"/>\n"
-"                        <t t-set=\"claims_deadline\" t-value=\"call.claims_deadline or object.resolution_id.group_mobility_id.claims_deadline\"/>\n"
+"                        <t t-set=\"claims_deadline\" t-value=\"object._ems_claims_deadline()\"/>\n"
 "                        <p>Hola, <t t-out=\"object.partner_id.name\"/>:</p>\n"
 "                        <p>\n"
 "                            Se ha publicado una nueva lista: <strong t-out=\"object.resolution_id.name\"/>.\n"
@@ -42869,7 +42915,8 @@ msgstr ""
 "                                Posición <strong t-out=\"object.rank\"/>, <strong t-out=\"object._ems_format_score()\"/> puntos.\n"
 "                            </p>\n"
 "                            <p t-elif=\"object.group_registration_id\">\n"
-"                                Posición <strong t-out=\"object.rank\"/>, nota media del expediente <strong t-out=\"object._ems_format_score()\"/>.\n"
+"                                Posición <strong t-out=\"object.rank\"/>,\n"
+"                                <t t-if=\"object.resolution_id.group_mobility_id.rank_by_score\">puntuación</t><t t-else=\"\">media</t> <strong t-out=\"object._ems_format_score()\"/>.\n"
 "                            </p>\n"
 "                            <p t-else=\"\">\n"
 "                                Modalidad <strong t-out=\"object.modality_id.name\"/>: posición <strong t-out=\"object.rank\"/>,\n"
@@ -42879,10 +42926,6 @@ msgstr ""
 "                                <p t-if=\"object.result == 'selected'\">Con este resultado provisional obtendrías plaza.</p>\n"
 "                                <p t-elif=\"object.result == 'reserve'\">Con este resultado provisional quedarías en reserva.</p>\n"
 "                                <p t-else=\"\">Con este resultado provisional no llegas a la puntuación mínima.</p>\n"
-"                                <p>\n"
-"                                    Si no estás de acuerdo, puedes reclamar desde la página Erasmus+ del portal de EMS\n"
-"                                    <t t-if=\"claims_deadline\">hasta el <strong t-out=\"object.env['ems.erasmus.call']._ems_local_format(claims_deadline)\"/></t>.\n"
-"                                </p>\n"
 "                            </t>\n"
 "                            <t t-else=\"\">\n"
 "                                <p t-if=\"object.application_id.state == 'accepted'\">\n"
@@ -42915,6 +42958,9 @@ msgstr ""
 "                                <p t-else=\"\">No has obtenido plaza: no llegas a la puntuación mínima.</p>\n"
 "                            </t>\n"
 "                        </t>\n"
+"                        <p t-if=\"claims_deadline\">\n"
+"                            Si no estás de acuerdo, puedes reclamar <t t-out=\"object._ems_mail_place()\"/> hasta el <strong t-out=\"object.env['ems.erasmus.call']._ems_local_format(claims_deadline)\"/>.\n"
+"                        </p>\n"
 "                        <p t-if=\"object.resolution_id.kind in ('definitive', 'rectification')\" t-out=\"object.resolution_id._ems_appeal_notice()\"/>\n"
 "                        <p t-if=\"object.result in ('excluded', 'admitted')\">\n"
 "                            Puedes consultar la lista publicada <t t-out=\"object._ems_mail_place()\"/>:\n"
@@ -43855,11 +43901,6 @@ msgstr "sobre 10. ¿Es correcto?"
 #: code:addons/ems/models/erasmus/quality.py:0
 msgid "%s (manual load)"
 msgstr "%s (carga manual)"
-
-#. module: ems
-#: model:ir.actions.report,print_report_name:ems.action_report_erasmus_quality
-msgid "'Erasmus+ quality report' + ((' - ' + (object.course_id.name or object.call_id.name)) if (object.course_id or object.call_id) else '')"
-msgstr "'Informe de calidad Erasmus+' + ((' - ' + (object.course_id.name or object.call_id.name)) if (object.course_id or object.call_id) else '')"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_diffusion__attachment_ids
@@ -48519,8 +48560,8 @@ msgid "Course of the call"
 msgstr "Curso de la convocatoria"
 
 #. module: ems
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+#. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "Commission's rating deadline"
 msgstr "Plazo de la comisión"
@@ -50030,7 +50071,15 @@ msgid "Student walkout on {{ format_date(object.walkout_id.walkout_date) }}: {{ 
 msgstr "Inasistencia colectiva del {{ format_date(object.walkout_id.walkout_date) }}: {{ object.student_id.name }}"
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_student_walkout model:ir.ui.menu,name:ems.menu_student_walkout model:ir.ui.menu,name:ems.menu_attendance_config_walkouts model_terms:ir.ui.view,arch_db:ems.view_student_walkout_list model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing model_terms:ir.ui.view,arch_db:ems.portal_student_walkouts model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_family
+#. odoo-python
+#: model:ir.actions.act_window,name:ems.action_student_walkout
+#: model:ir.ui.menu,name:ems.menu_student_walkout
+#: model:ir.ui.menu,name:ems.menu_attendance_config_walkouts
+#: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_list
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkouts
+#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_family
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Student walkouts"
 msgstr "Inasistencias colectivas"
 
@@ -52838,15 +52887,16 @@ msgid "Certificate types"
 msgstr "Tipos de certificado"
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_certificate
 #: model:ir.ui.menu,name:ems.menu_ems_certificates
 #: model:ir.ui.menu,name:ems.menu_ems_configuration_certificates
-#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificates
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_list
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_search
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_certificate
+#: code:addons/ems/models/contacts/portal.py:0
 msgid "Certificates"
 msgstr "Certificados"
 
@@ -54300,8 +54350,8 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/student_walkout.py:0
-msgid "There is nothing to validate: the vote is not closed, the group did not support the walkout, nobody joined it or it is already validated."
-msgstr "No hay nada que validar: la votación no se ha cerrado, el grupo no la ha apoyado, nadie se ha sumado o ya está validada."
+msgid "There is nothing to validate: the vote is not closed, the group did not support the walkout or it is already validated."
+msgstr "No hay nada que validar: la votación no se ha cerrado, el grupo no la ha apoyado o ya está validada."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_student_walkout_search
@@ -54402,7 +54452,7 @@ msgid ""
 "                            absence.\n"
 "                        </p>\n"
 "                        <p>\n"
-"                            The minute is on the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>).\n"
+"                            The minute is on the school portal (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}\">student walkouts</a>).\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Kind regards,<br/>\n"
@@ -54421,7 +54471,7 @@ msgstr ""
 "                            Ese día se espera en clase a todo el grupo, y una clase a la que no se asista cuenta como falta.\n"
 "                        </p>\n"
 "                        <p>\n"
-"                            El acta está en el portal del centro (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>).\n"
+"                            El acta está en el portal del centro (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}\">inasistencias colectivas</a>).\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Un cordial saludo,<br/>\n"
@@ -56003,7 +56053,7 @@ msgid ""
 "                        <p>\n"
 "                            The school only informs you: it is a collective decision of the students that nobody can revoke,\n"
 "                            and the classes of that day do not count as absences. As they are a minor, we ask you to acknowledge receipt of this notice\n"
-"                            on the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues\">student walkouts</a>)\n"
+"                            on the school portal (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues') }}\">student walkouts</a>)\n"
 "                            until <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/>, and to say whether\n"
 "                            you agree or not. If you agree, we will not tell you of any class they do not attend that day; if you do not agree, or do not answer, we will tell you of each class they do not attend, for information only.\n"
 "                        </p>\n"
@@ -56034,7 +56084,7 @@ msgstr ""
 "                        <p>\n"
 "                            El centro solo os informa: es una decisión colectiva del alumnado que nadie puede revocar, y las clases de ese día no cuentan como faltas. Como es menor de edad, os pedimos que acuséis recibo\n"
 "                            en el portal del centro\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues\">inasistencias colectivas</a>) hasta el\n"
+"                            (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues') }}\">inasistencias colectivas</a>) hasta el\n"
 "                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/>, y que digáis si estáis de acuerdo o no. Si estáis de acuerdo, no os avisaremos de ninguna clase a la que no asista ese día; si no lo estáis, o no respondéis, os avisaremos de cada clase a la que no asista, solo a título informativo.\n"
 "                            </p>\n"
 "                            <p>\n"
@@ -56173,7 +56223,7 @@ msgid ""
 "                            on <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>, because of: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
 "                        </p>\n"
 "                        <p>\n"
-"                            On the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>)\n"
+"                            On the school portal (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}\">student walkouts</a>)\n"
 "                            you will find the document that supports it and you can vote whether the group walks out (an\n"
 "                            anonymous vote), until\n"
 "                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.vote_until)\"/>.\n"
@@ -56197,7 +56247,7 @@ msgstr ""
 "                            <t t-out=\"object.walkout_id.opener_id.name\"/>, el delegado de tu grupo, ha propuesto que tu grupo haga una inasistencia colectiva el <strong t-out=\"format_date(object.walkout_id.walkout_date)\"/>, a raíz de: «<t t-out=\"(object.walkout_id.notes or '').strip().rstrip('.')\"/>».\n"
 "                        </p>\n"
 "                        <p>\n"
-"                            En el portal del centro (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>)\n"
+"                            En el portal del centro (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}\">inasistencias colectivas</a>)\n"
 "                            encontrarás el documento que la justifica y podrás votar si el grupo la hace (un voto anónimo), hasta el\n"
 "                            <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.vote_until)\"/>.\n"
 "                            La votación acaba antes si los votos que faltan ya no pueden cambiar el resultado. Votar a favor no quiere decir que te sumes: si el grupo vota a favor, después viene una segunda fase en la que cada alumno dice personalmente si se suma, como muy tarde hasta el\n"
@@ -56228,7 +56278,7 @@ msgid ""
 "                        </p>\n"
 "                        <p>\n"
 "                            <strong>What you have to do:</strong> go to the school portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>)\n"
+"                            (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}\">student walkouts</a>)\n"
 "                            before <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/> and answer\n"
 "                            whether you join it or not. You can change your answer until then. If you cannot use the portal, ask\n"
 "                            your group's tutor before that moment.\n"
@@ -56267,7 +56317,7 @@ msgstr ""
 "                        </p>\n"
 "                        <p>\n"
 "                            <strong>Qué tienes que hacer:</strong> entra en el portal\n"
-"                            (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>)\n"
+"                            (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}\">inasistencias colectivas</a>)\n"
 "                            antes del <strong t-out=\"object.walkout_id.format_local_datetime(object.walkout_id.join_until)\"/> y responde si te sumas o no. Puedes cambiar tu respuesta hasta ese momento. Si no puedes usar el portal, pídelo a tu tutor antes de ese momento.\n"
 "                        </p>\n"
 "                        <p>\n"
@@ -56320,7 +56370,7 @@ msgid ""
 "                            if you are a minor, by yourself if you are an adult.\n"
 "                        </p>\n"
 "                        <p>\n"
-"                            The minute is on the school portal (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">student walkouts</a>).\n"
+"                            The minute is on the school portal (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}\">student walkouts</a>).\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Kind regards,<br/>\n"
@@ -56343,7 +56393,7 @@ msgstr ""
 "                            <strong>No te sumas:</strong> ese día te esperamos en clase. Ya no es posible sumarse, y una falta es ordinaria y se puede justificar por la vía habitual: tu familia si eres menor de edad, tú si eres mayor de edad.\n"
 "                        </p>\n"
 "                        <p>\n"
-"                            El acta está en el portal del centro (<a t-attf-href=\"{{ object.get_base_url() }}/my/vagues/{{ object.walkout_id.id }}\">inasistencias colectivas</a>).\n"
+"                            El acta está en el portal del centro (<a t-attf-href=\"{{ object.student_id._ems_portal_url('/my/vagues/%s' % object.walkout_id.id) }}\">inasistencias colectivas</a>).\n"
 "                        </p>\n"
 "                        <p>\n"
 "                            Un cordial saludo,<br/>\n"
@@ -57392,13 +57442,13 @@ msgstr "Segunda convocatoria"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__claim_date_from
-msgid "First day students may claim a grade of this session once it is published."
-msgstr "Primer día en que el alumnado puede reclamar una nota de esta sesión una vez publicada."
+msgid "Moment from which students may claim a grade of this session once it is published."
+msgstr "Momento a partir del cual el alumnado puede reclamar una nota de esta sesión una vez publicada."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__claim_date_to
-msgid "Last day students may claim a grade of this session."
-msgstr "Último día en que el alumnado puede reclamar una nota de esta sesión."
+msgid "Last moment students may claim a grade of this session."
+msgstr "Último momento en que el alumnado puede reclamar una nota de esta sesión."
 
 #. module: ems
 #. odoo-javascript
@@ -57422,6 +57472,8 @@ msgstr "Solo el jefe de estudios o un administrador pueden crear sesiones de eva
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__grade_is_provisional
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 msgid "Orientative grade"
 msgstr "Nota orientativa"
 
@@ -57616,7 +57668,7 @@ msgid ""
 "        <t t-set=\"answer_details\" t-value=\"object.teacher_details if ctx.get('ems_claim_instance') == 'teacher' else object.tutor_details\"/>\n"
 "        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">It has been <strong>denied</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
 "        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
-"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If the grade still does not match the calculation, you can take the claim to the tutor from the portal until <strong t-out=\"object.escalation_deadline\" t-options=\"{'widget': 'date'}\"/>.</p>\n"
+"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If the grade still does not match the calculation, you can take the claim to the tutor from the portal until <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
 "    </t>\n"
 "</div>\n"
 "                \n"
@@ -57634,7 +57686,7 @@ msgstr ""
 "        <t t-set=\"answer_details\" t-value=\"object.teacher_details if ctx.get('ems_claim_instance') == 'teacher' else object.tutor_details\"/>\n"
 "        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Se ha <strong>denegado</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
 "        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
-"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si la nota sigue sin cuadrar con el cálculo, podéis llevar la reclamación al tutor desde el portal hasta el <strong t-out=\"object.escalation_deadline\" t-options=\"{'widget': 'date'}\"/>.</p>\n"
+"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si la nota sigue sin cuadrar con el cálculo, podéis llevar la reclamación al tutor desde el portal hasta el <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
 "    </t>\n"
 "</div>\n"
 "                \n"
@@ -58946,6 +58998,8 @@ msgid "Applies to"
 msgstr "Destinatario"
 
 #. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
 #: model:ir.model.fields.selection,name:ems.selection__resource_calendar__schedule_audience__teachers
 msgid "Teaching staff"
 msgstr "Profesorado"
@@ -59119,11 +59173,11 @@ msgstr "Indique el plazo de reclamaciones."
 #. odoo-python
 #: code:addons/ems/models/grades/grade_subject.py:0
 msgid ""
-"The claims period of %(session)s has already ended: it must end today or "
-"later to publish the grades."
+"The claims period of %(session)s has already ended: it must end later than now to "
+"publish the grades."
 msgstr ""
 "El plazo de reclamaciones de %(session)s ya ha terminado: para publicar las "
-"notas debe terminar hoy o más adelante."
+"notas debe terminar más tarde que ahora."
 
 #. module: ems
 #. odoo-python
@@ -59453,6 +59507,7 @@ msgstr "Escribe aquí..."
 #: model:ir.actions.act_window,name:ems.action_grade_evaluation_state_wizard
 #: model:ir.ui.menu,name:ems.menu_grade_evaluation_state_wizard
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+#: model:ir.actions.server,name:ems.action_grade_evaluation_modify_selected
 msgid "Modify evaluation"
 msgstr "Modificar la evaluación"
 
@@ -59548,6 +59603,7 @@ msgstr "Notas orientativas que pasarán a definitivas: %(count)s. Todavía se pu
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "Only the Head of Studies or an administrator can modify an evaluation."
 msgstr "Solo el jefe de estudios o un administrador pueden modificar una evaluación."
 
@@ -59695,7 +59751,7 @@ msgstr "análisis de la evaluación"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "... and %(count)s more group(s)."
 msgstr "... y más grupos: %(count)s."
 
@@ -62925,6 +62981,900 @@ msgid "No changes with these filters."
 msgstr "Ningún cambio con estos filtros."
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__transferred_area_id
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__transferred_area_id
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__transferred_area_id
+msgid "Management transferred to"
+msgstr "Gestión traspasada a"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__transferred_area_id
+#: model:ir.model.fields,help:ems.field_hr_employee_base__transferred_area_id
+#: model:ir.model.fields,help:ems.field_hr_employee_public__transferred_area_id
+msgid "For someone who is on the staff of another area than their department's. The manager of that area acts as their Head of Studies instead of their own area's one, who no longer manages them: absences, check-in corrections, guards and walkouts. Their Department and Seminar Chief stay."
+msgstr "Para quien forma parte de la plantilla de un área distinta a la de su departamento. El responsable de esa área hace de jefe de estudios de esta persona en lugar del responsable de su área, que deja de gestionarla: ausencias, correcciones de fichaje, guardias y huelgas. Su jefe de departamento y de seminario se mantienen."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_employee__released_user_ids
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__released_user_ids
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__released_user_ids
+msgid "Users no longer managing"
+msgstr "Usuarios que ya no gestionan"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence.py:0
+msgid "The management of this teacher has been transferred to another area: their absences are handled there."
+msgstr "La gestión de este docente se ha traspasado a otra área: sus ausencias se gestionan allí."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/employee.py:0
+msgid "The management can only be transferred to an area (a top-level department)."
+msgstr "La gestión solo se puede traspasar a un área (un departamento de primer nivel)."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Open the student's form in a new tab"
+msgstr "Abre la ficha del alumno/a en una pestaña nueva"
+
+#. module: ems
+#: model:mail.template,body_html:ems.mail_template_google_deactivation_postponed_student
+msgid ""
+"\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#fff0ee;border:1px solid #f5cbc6;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#b33126;\">DEACTIVATION POSTPONED</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">Your account will be deactivated later</h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hello <t t-out=\"object.firstname or object.name or ''\"/>, the deactivation of your school corporate Google Workspace account has been postponed: you can keep using it until the new date.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:21px 21px 18px 21px;border-bottom:1px solid #e8ebf0;background-color:#fafbfc;border-radius:9px 9px 0 0;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Corporate account</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.student_email or ''\"/></p></td></tr><tr><td style=\"padding:18px 21px 20px 21px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Deactivation</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><span style=\"text-decoration:line-through;color:#8894a3;font-weight:normal;\"><t t-out=\"format_date(ctx.get('gw_previous_date'))\"/></span> <t t-out=\"format_date(object.google_ws_deactivation_date)\"/></p></td><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Permanent deletion</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/></p></td></tr></table><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;margin-top:16px;background-color:#fff0ee;border-left:3px solid #d9534f;border-radius:4px;\"><tr><td style=\"padding:13px 15px 15px 15px;font-size:14px;line-height:22px;color:#6b2620;\">You can use your account as usual until the day before <t t-out=\"format_date(object.google_ws_deactivation_date)\"/>. From <t t-out=\"format_date(object.google_ws_deactivation_date)\"/> you will no longer be able to access it, and on <t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/> it will be deleted for good: after that date your email and your Drive files <strong>cannot be recovered</strong>. Download everything you want to keep before then.</td></tr></table></td></tr></table>\n"
+"    <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If you enrol again at the school before those dates, the account is kept and nothing is lost.</p>\n"
+msgstr ""
+"\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#fff0ee;border:1px solid #f5cbc6;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#b33126;\">DESACTIVACIÓN APLAZADA</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\">Tu cuenta se desactivará más adelante</h1>\n"
+"    <p style=\"margin:0 0 20px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, <t t-out=\"object.firstname or object.name or ''\"/>. Se ha aplazado la desactivación de tu cuenta corporativa de Google Workspace del centro: puedes seguir usándola hasta la nueva fecha.</p>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;border:1px solid #e1e5eb;border-radius:9px;margin:0 0 20px 0;\"><tr><td style=\"padding:21px 21px 18px 21px;border-bottom:1px solid #e8ebf0;background-color:#fafbfc;border-radius:9px 9px 0 0;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Cuenta corporativa</p><p style=\"margin:0;font-size:20px;line-height:26px;font-weight:bold;color:#1a324f;\"><t t-out=\"object.student_email or ''\"/></p></td></tr><tr><td style=\"padding:18px 21px 20px 21px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Desactivación</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><span style=\"text-decoration:line-through;color:#8894a3;font-weight:normal;\"><t t-out=\"format_date(ctx.get('gw_previous_date'))\"/></span> <t t-out=\"format_date(object.google_ws_deactivation_date)\"/></p></td><td valign=\"top\" style=\"padding-right:12px;\"><p style=\"margin:0 0 5px 0;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase;color:#7b8798;\">Eliminación definitiva</p><p style=\"margin:0;font-size:15px;line-height:22px;font-weight:bold;color:#243044;\"><t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/></p></td></tr></table><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:separate;margin-top:16px;background-color:#fff0ee;border-left:3px solid #d9534f;border-radius:4px;\"><tr><td style=\"padding:13px 15px 15px 15px;font-size:14px;line-height:22px;color:#6b2620;\">Puedes usar la cuenta con normalidad hasta el día antes del <t t-out=\"format_date(object.google_ws_deactivation_date)\"/>. A partir del <t t-out=\"format_date(object.google_ws_deactivation_date)\"/> ya no podrás acceder a ella, y el <t t-out=\"format_date(ctx.get('gw_deletion_date'))\"/> se eliminará definitivamente: a partir de esa fecha tu correo y tus archivos de Drive <strong>no se podrán recuperar</strong>. Descarga antes todo lo que quieras conservar.</td></tr></table></td></tr></table>\n"
+"    <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si vuelves a matricularte en el centro antes de esas fechas, la cuenta se conserva y no se pierde nada.</p>\n"
+
+#. module: ems
+#: model:mail.template,name:ems.mail_template_google_deactivation_postponed_student
+msgid "Google Workspace - Account deactivation postponed (students)"
+msgstr "Google Workspace - Desactivación de cuenta aplazada (alumnado)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+msgid ""
+"Google Workspace: the suspension of %(email)s has been postponed from "
+"%(previous)s to %(date)s."
+msgstr ""
+"Google Workspace: la suspensión de %(email)s se ha aplazado del %(previous)s"
+" al %(date)s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__new_date
+msgid "New deactivation date"
+msgstr "Nueva fecha de desactivación"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_google_deactivation_postpone_wizard
+msgid "Postpone a Google account deactivation"
+msgstr "Aplazar la desactivación de una cuenta de Google"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
+msgid "Postpone deactivation"
+msgstr "Aplazar la desactivación"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__current_date
+msgid "Scheduled deactivation"
+msgstr "Desactivación programada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
+msgid ""
+"The corporate Google account keeps working until the new date, when it is suspended. The student\n"
+"                        is told the new date by email. It can be postponed again as often as needed."
+msgstr ""
+"La cuenta corporativa de Google sigue funcionando hasta la nueva fecha, "
+"cuando se suspende. El alumno recibe la nueva fecha por correo. Se puede "
+"volver a aplazar tantas veces como haga falta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_deactivation_postpone_wizard.py:0
+msgid "The new date must be later than the scheduled deactivation."
+msgstr "La nueva fecha debe ser posterior a la desactivación programada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_deactivation_postpone_wizard.py:0
+msgid "This student's Google account has no deactivation scheduled."
+msgstr ""
+"La cuenta de Google de este alumno no tiene ninguna desactivación "
+"programada."
+
+#. module: ems
+#: model:mail.template,subject:ems.mail_template_google_deactivation_postponed_student
+msgid ""
+"Your corporate account @{{ object.env.company.google_ws_domain }} will be "
+"deactivated later"
+msgstr ""
+"Tu cuenta corporativa @{{ object.env.company.google_ws_domain }} se "
+"desactivará más adelante"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject__teacher_names
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__teacher_names
+msgid "Teachers' names"
+msgstr "Nombres del profesorado"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grade_tutor_matrix.xml:0
+msgid "Show under each subject the teachers who graded it"
+msgstr "Muestra bajo cada asignatura el profesorado que la ha evaluado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+msgid "%(group)s: the end of the board must be after its start."
+msgstr "%(group)s: el final de la junta debe ser posterior al inicio."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "The end of an evaluation board not started yet is changed from \"Modify evaluation\"."
+msgstr "El final de una junta de evaluación no iniciada se cambia desde \"Modificar la evaluación\"."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "Only the evaluation in progress of each group can be modified. Unselect these:\n%(evaluations)s"
+msgstr "Solo se puede modificar la evaluación en curso de cada grupo. Desmarca estas:\n%(evaluations)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/ex_officio_withdrawal.py:0
+msgid "%(state)s: %(responsible)s"
+msgstr "%(state)s: %(responsible)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid ""
+", where you can postpone one with its bell (Snooze): it will be back in your"
+" summary on its new due date."
+msgstr ""
+", donde puedes posponer una con su campana (Posponer): volverá a aparecer en"
+" tu resumen el día de su nuevo vencimiento."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "DAILY SUMMARY"
+msgstr "RESUMEN DIARIO"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Due today ("
+msgstr "Vencen hoy ("
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "My Activities"
+msgstr "Mis actividades"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__next_due_overdue
+msgid "Next deadline passed"
+msgstr "Próximo plazo vencido"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid ""
+"Only the ones due today or overdue are listed here. You will find them all "
+"in"
+msgstr ""
+"Aquí solo aparecen las que vencen hoy o ya han vencido. Las encontrarás "
+"todas en"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Overdue ("
+msgstr "Vencidas ("
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_search
+msgid "Waiting on me"
+msgstr "Pendiente de mí"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "due %(date)s, %(days)s days late"
+msgstr "vencía el %(date)s, %(days)s días de retraso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "due %(date)s, 1 day late"
+msgstr "vencía el %(date)s, 1 día de retraso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/daily_summary.py:0
+msgid "pending tasks: %(count)s, %(overdue)s overdue"
+msgstr "tareas pendientes: %(count)s, vencidas: %(overdue)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+msgid "The scheduled dates of a Google account are only changed by EMS itself: use \"Postpone deactivation\" on the student's form."
+msgstr "Las fechas programadas de una cuenta de Google solo las cambia EMS: usa «Aplazar la desactivación» en la ficha del alumno."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_drive_folder_url
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_drive_folder_url
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backups folder in Drive"
+msgstr "Carpeta de copias de seguridad en Drive"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_drive_folder_url
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_drive_folder_url
+msgid ""
+"Shared drive folder where every pre-deploy backup is uploaded; the "
+"ones older than 30 days are sent to the bin."
+msgstr ""
+"Carpeta de una unidad compartida donde se sube la copia de seguridad "
+"de cada despliegue; las de más de 30 días se envían a la papelera."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid ""
+"Link to a folder of a shared drive with restricted access: the backups"
+" hold all the centre's personal data. After every successful deploy "
+"the backup taken before it is uploaded there, and the ones older than "
+"30 days are sent to the bin. The service account must be a member of "
+"the shared drive (Content manager)."
+msgstr ""
+"Enlace a una carpeta de una unidad compartida con acceso restringido: "
+"las copias de seguridad contienen todos los datos personales del "
+"centro. Tras cada despliegue correcto se sube allí la copia hecha "
+"antes y las de más de 30 días se envían a la papelera. La cuenta de "
+"servicio debe ser miembro de la unidad compartida (Gestor de "
+"contenido)."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__arguments
+msgid "Arguments"
+msgstr "Argumentos"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_guard_board_log
+msgid "Guard duty board log"
+msgstr "Registro del tablero de guardias"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_from
+msgid "Moment from which students may claim. Without a time, the day starts at 00:00."
+msgstr "Momento a partir del cual el alumnado puede reclamar. Sin hora, el día empieza a las 00:00."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__claim_date_to
+msgid "Last moment students may claim. Without a time, the day ends at 00:00, so the day itself is not included: write 23:59 to keep it open the whole day."
+msgstr "Último momento en que el alumnado puede reclamar. Sin hora, el día termina a las 00:00, así que el propio día no está incluido: escriba 23:59 para mantenerlo abierto todo el día."
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_enrollment_send
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Dear <strong t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            We are writing to inform you that the enrollment proposal for the upcoming academic year\n"
+"                            <strong t-out=\"object.ems_course_id.name\"/> is now available.\n"
+"                        </p>\n"
+"                        <p>To complete the enrollment, please follow these steps:</p>\n"
+"                        <ol>\n"
+"                            <li>Access the school portal: <a t-attf-href=\"{{ object.get_base_url() }}/ca/my/gestion-matriculas\">my enrollment</a></li>\n"
+"                            <li>Respond to the required authorizations.</li>\n"
+"                            <li>Review the enrollment fees.</li>\n"
+"                            <li>Review the possible discounts or exemptions (CFGS).</li>\n"
+"                            <li>Select the payment method.</li>\n"
+"                            <li>Click the <strong>Final Confirmation</strong> button.</li>\n"
+"                        </ol>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/ca/families/manual-confirmacio-matricula.html\">Guide to confirm the enrollment proposal.</a></p>\n"
+"                        <p><strong>Note for higher-level VET (CFGS) students:</strong> <em>Higher-level vocational training fees may qualify for a 50% discount or even a 100% exemption if you meet these requirements; send us the documentation from the student portal <strong>before</strong> confirming the enrollment:</em></p>\n"
+"                        <ul>\n"
+"                            <li>Large family</li>\n"
+"                            <li>Single-parent family</li>\n"
+"                            <li>MEC grant</li>\n"
+"                            <li>Disability &gt; 33%</li>\n"
+"                            <li>Others (Batxillerat honours enrolment, gender-based violence, minimum income, Batxillerat award, VET award, ...)</li>\n"
+"                        </ul>\n"
+"                        <p><em>Note: If you notice any issue or have any questions about the fees, you can send a comment to the Secretariat directly from the portal before confirming.</em></p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.company_id.name\"/>\n"
+"                            <t t-if=\"object.company_id.phone\"><br/>📞 <t t-out=\"object.company_id.phone\"/></t>\n"
+"                            <t t-if=\"object.company_id.email\"><br/>✉️ <t t-out=\"object.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Dear <strong t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            We are writing to inform you that the enrollment proposal for the upcoming academic year\n"
+"                            <strong t-out=\"object.ems_course_id.name\"/> is now available.\n"
+"                        </p>\n"
+"                        <p>To complete the enrollment, please follow these steps:</p>\n"
+"                        <ol>\n"
+"                            <li>Access the school portal: <a t-attf-href=\"{{ object.get_base_url() }}/ca/my/gestion-matriculas\">my enrollment</a></li>\n"
+"                            <li>Respond to the required authorizations.</li>\n"
+"                            <li>Review the enrollment fees.</li>\n"
+"                            <li>Review the possible discounts or exemptions (CFGS).</li>\n"
+"                            <li>Select the payment method.</li>\n"
+"                            <li>Click the <strong>Final Confirmation</strong> button.</li>\n"
+"                        </ol>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/ca/families/manual-confirmacio-matricula.html\">Guide to confirm the enrollment proposal.</a></p>\n"
+"                        <p><strong>Note for higher-level VET (CFGS) students:</strong> <em>Higher-level vocational training fees may qualify for a 50% discount or even a 100% exemption if you meet these requirements; send us the documentation from the student portal <strong>before</strong> confirming the enrollment:</em></p>\n"
+"                        <ul>\n"
+"                            <li>Large family</li>\n"
+"                            <li>Single-parent family</li>\n"
+"                            <li>MEC grant</li>\n"
+"                            <li>Disability &gt; 33%</li>\n"
+"                            <li>Others (Batxillerat honours enrolment, gender-based violence, minimum income, Batxillerat award, VET award, ...)</li>\n"
+"                        </ul>\n"
+"                        <p><em>Note: If you notice any issue or have any questions about the fees, you can send a comment to the Secretariat directly from the portal before confirming.</em></p>\n"
+"                        <p>\n"
+"                            Saludos cordiales,<br/>\n"
+"                            <t t-out=\"object.company_id.name\"/>\n"
+"                            <t t-if=\"object.company_id.phone\"><br/>📞 <t t-out=\"object.company_id.phone\"/></t>\n"
+"                            <t t-if=\"object.company_id.email\"><br/>✉️ <t t-out=\"object.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+msgid ", orientative"
+msgstr ", orientativa"
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_grade_claim_answered
+msgid ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">GRADE CLAIM</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"object.subject_id.name\"/></h1>\n"
+"    <p style=\"margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;\">Hello, the claim about the grade of <t t-if=\"object.kind == 'outcome'\"><strong t-out=\"object.outcome_id.acronym\"/></t><t t-else=\"\">the subject</t> of <strong t-out=\"object.student_id.name\"/> has been answered.</p>\n"
+"    <t t-set=\"instance\" t-value=\"ctx.get('ems_claim_instance')\"/>\n"
+"    <t t-if=\"instance == 'deferred'\">\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">The teacher is not available, so the claim has been <strong>deferred</strong>: it will be answered in the next evaluation. Meanwhile this grade is <strong>orientative</strong>.</p>\n"
+"    </t>\n"
+"    <t t-elif=\"object.state == 'accepted'\">\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">It has been <strong>accepted</strong>: the grade is now <strong t-out=\"object.new_score\"/>.</p>\n"
+"    </t>\n"
+"    <t t-else=\"\">\n"
+"        <t t-set=\"answer_reason\" t-value=\"object[instance + '_reason_id']\"/>\n"
+"        <t t-set=\"answer_details\" t-value=\"object[instance + '_details']\"/>\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">It has been <strong>denied</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
+"        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
+"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If the grade still does not match the calculation, you can take the claim to the tutor from the portal until <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
+"        <p t-if=\"object.state in ('teacher_denied_final', 'tutor_denied')\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If the grade still does not match the calculation, you can take the claim to the Head of Studies from the portal until <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
+"    </t>\n"
+"</div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">RECLAMACIÓN DE NOTA</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"object.subject_id.name\"/></h1>\n"
+"    <p style=\"margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, la reclamación de la nota de <t t-if=\"object.kind == 'outcome'\"><strong t-out=\"object.outcome_id.acronym\"/></t><t t-else=\"\">el módulo</t> of <strong t-out=\"object.student_id.name\"/> ya tiene respuesta.</p>\n"
+"    <t t-set=\"instance\" t-value=\"ctx.get('ems_claim_instance')\"/>\n"
+"    <t t-if=\"instance == 'deferred'\">\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">El profesor no está disponible, de modo que la reclamación se ha <strong>aplazado</strong>: se responderá en la siguiente evaluación. Mientras tanto, esta nota es <strong>orientativa</strong>.</p>\n"
+"    </t>\n"
+"    <t t-elif=\"object.state == 'accepted'\">\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Se ha <strong>aceptado</strong>: ahora la nota es <strong t-out=\"object.new_score\"/>.</p>\n"
+"    </t>\n"
+"    <t t-else=\"\">\n"
+"        <t t-set=\"answer_reason\" t-value=\"object[instance + '_reason_id']\"/>\n"
+"        <t t-set=\"answer_details\" t-value=\"object[instance + '_details']\"/>\n"
+"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Se ha <strong>denegado</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
+"        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
+"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si la nota sigue sin cuadrar con el cálculo, podéis llevar la reclamación al tutor desde el portal hasta el <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
+"        <p t-if=\"object.state in ('teacher_denied_final', 'tutor_denied')\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si la nota sigue sin cuadrar con el cálculo, podéis llevar la reclamación al jefe de estudios desde el portal hasta el <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
+"    </t>\n"
+"</div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_convalidation_resolved
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            The convalidation request <strong t-out=\"object.name\"/> of <strong t-out=\"object.student_id.name\"/>\n"
+"                            for <strong t-out=\"object.study_id.name\"/> has been resolved:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <li t-foreach=\"object.line_ids\" t-as=\"line\">\n"
+"                                <t t-out=\"line.subject_id.display_name\"/>:\n"
+"                                <strong t-if=\"line.state == 'granted'\">convalidated</strong>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'grade'\"> (grade <t t-out=\"line.grade\"/>)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'fixed_five'\"> (5)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'without_grade'\"> (CV)</t>\n"
+"                                <strong t-if=\"line.state != 'granted'\">rejected</strong>\n"
+"                                <t t-if=\"line.state != 'granted' and line._ems_rejection_text()\">: <t t-out=\"line._ems_rejection_text()\"/></t>\n"
+"                                <t t-if=\"line.resolution_notes\"> (<t t-out=\"line.resolution_notes\"/>)</t>\n"
+"                            </li>\n"
+"                        </ul>\n"
+"                        <p t-if=\"object.resolution_notes\" t-out=\"object.resolution_notes\"/>\n"
+"                        <p t-if=\"object.resolution_pdf_id\">The official resolution is attached.</p>\n"
+"                        <p>\n"
+"                            You can check it on the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
+"                        </p>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-convalidacions.html\">Requesting convalidations from the portal.</a></p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            The convalidation request <strong t-out=\"object.name\"/> of <strong t-out=\"object.student_id.name\"/>\n"
+"                            for <strong t-out=\"object.study_id.name\"/> has been resolved:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <li t-foreach=\"object.line_ids\" t-as=\"line\">\n"
+"                                <t t-out=\"line.subject_id.display_name\"/>:\n"
+"                                <strong t-if=\"line.state == 'granted'\">convalidated</strong>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'grade'\"> (grade <t t-out=\"line.grade\"/>)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'fixed_five'\"> (5)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'without_grade'\"> (CV)</t>\n"
+"                                <strong t-if=\"line.state != 'granted'\">rejected</strong>\n"
+"                                <t t-if=\"line.state != 'granted' and line._ems_rejection_text()\">: <t t-out=\"line._ems_rejection_text()\"/></t>\n"
+"                                <t t-if=\"line.resolution_notes\"> (<t t-out=\"line.resolution_notes\"/>)</t>\n"
+"                            </li>\n"
+"                        </ul>\n"
+"                        <p t-if=\"object.resolution_notes\" t-out=\"object.resolution_notes\"/>\n"
+"                        <p t-if=\"object.resolution_pdf_id\">The official resolution is attached.</p>\n"
+"                        <p>\n"
+"                            You can check it on the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
+"                        </p>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-convalidacions.html\">Requesting convalidations from the portal.</a></p>\n"
+"                        <p>\n"
+"                            Saludos cordiales,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_authorization_send
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            There are new authorizations to answer for\n"
+"                            <strong t-out=\"object.name\"/>, academic year\n"
+"                            <strong t-out=\"ctx.get('course_name')\"/>:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <li t-foreach=\"ctx.get('authorization_names', [])\" t-as=\"authorization_name\">\n"
+"                                <t t-out=\"authorization_name\"/>\n"
+"                            </li>\n"
+"                        </ul>\n"
+"                        <p>\n"
+"                            You can answer them from the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/gestion-matriculas\">Enrollment and authorizations</a>.\n"
+"                        </p>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-portal-alumne.html\">Student portal guide.</a></p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            There are new authorizations to answer for\n"
+"                            <strong t-out=\"object.name\"/>, academic year\n"
+"                            <strong t-out=\"ctx.get('course_name')\"/>:\n"
+"                        </p>\n"
+"                        <ul>\n"
+"                            <li t-foreach=\"ctx.get('authorization_names', [])\" t-as=\"authorization_name\">\n"
+"                                <t t-out=\"authorization_name\"/>\n"
+"                            </li>\n"
+"                        </ul>\n"
+"                        <p>\n"
+"                            You can answer them from the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/gestion-matriculas\">Enrollment and authorizations</a>.\n"
+"                        </p>\n"
+"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-portal-alumne.html\">Student portal guide.</a></p>\n"
+"                        <p>\n"
+"                            Saludos cordiales,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_contact_data_request
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            To keep in touch with you without problems during the academic year\n"
+"                            <strong t-out=\"ctx.get('course_name')\"/>, please review and complete the\n"
+"                            contact details of <strong t-out=\"object.name\"/> and of their family.\n"
+"                        </p>\n"
+"                        <t t-if=\"ctx.get('rejection_reason')\">\n"
+"                            <p>The details you sent need a correction:</p>\n"
+"                            <p style=\"background:#eef4fb; border-left:4px solid #4a86e8; padding:8px;\" t-out=\"ctx.get('rejection_reason')\"/>\n"
+"                        </t>\n"
+"                        <t t-if=\"ctx.get('missing_fields')\">\n"
+"                            <p>These details are still missing:</p>\n"
+"                            <ul>\n"
+"                                <li t-foreach=\"ctx.get('missing_fields')\" t-as=\"missing\"><t t-out=\"missing\"/></li>\n"
+"                            </ul>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            You can do it from the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/dades-contacte\">Contact details</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            To keep in touch with you without problems during the academic year\n"
+"                            <strong t-out=\"ctx.get('course_name')\"/>, please review and complete the\n"
+"                            contact details of <strong t-out=\"object.name\"/> and of their family.\n"
+"                        </p>\n"
+"                        <t t-if=\"ctx.get('rejection_reason')\">\n"
+"                            <p>The details you sent need a correction:</p>\n"
+"                            <p style=\"background:#eef4fb; border-left:4px solid #4a86e8; padding:8px;\" t-out=\"ctx.get('rejection_reason')\"/>\n"
+"                        </t>\n"
+"                        <t t-if=\"ctx.get('missing_fields')\">\n"
+"                            <p>These details are still missing:</p>\n"
+"                            <ul>\n"
+"                                <li t-foreach=\"ctx.get('missing_fields')\" t-as=\"missing\"><t t-out=\"missing\"/></li>\n"
+"                            </ul>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            You can do it from the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/dades-contacte\">Contact details</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Saludos cordiales,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_convalidation_info_request
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            To resolve the convalidation request of <strong t-out=\"object.student_id.name\"/>\n"
+"                            for <strong t-out=\"object.study_id.name\"/> we need some more information:\n"
+"                        </p>\n"
+"                        <p style=\"white-space: pre-line;\" t-out=\"ctx.get('ems_info_request')\"/>\n"
+"                        <p>\n"
+"                            You can answer and attach the documents on the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            To resolve the convalidation request of <strong t-out=\"object.student_id.name\"/>\n"
+"                            for <strong t-out=\"object.study_id.name\"/> we need some more information:\n"
+"                        </p>\n"
+"                        <p style=\"white-space: pre-line;\" t-out=\"ctx.get('ems_info_request')\"/>\n"
+"                        <p>\n"
+"                            You can answer and attach the documents on the school portal:\n"
+"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Saludos cordiales,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
+"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.mail_phone_not_stored_student
+msgid ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Dear <t t-out=\"object.attendance_issue_student_id.student_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            This is an automated email, only for your information: you have not stored a phone in the\n"
+"                            phone closet today, because you state that you do not bring one.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Date:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>\n"
+"                            It is not a sanction. If you do bring a phone, you must store it in the closet at the start\n"
+"                            of the day. Your family is told too.\n"
+"                        </p>\n"
+"                        <p>If you need further information, you can contact with <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> just replaying to this email.</p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola <t t-out=\"object.attendance_issue_student_id.student_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            Este es un correo automático, solo informativo: hoy no has guardado ningún teléfono en el armario\n"
+"                            de teléfonos, porque declaras que no llevas.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Fecha:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>\n"
+"                            No es ninguna sanción. Si llevas teléfono, debes guardarlo en el armario al inicio de la\n"
+"                            jornada. Tu familia también es informada.\n"
+"                        </p>\n"
+"                        <p>Si necesitáis más información, podéis contactar con <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> respondiendo a este correo.</p>\n"
+"                        <p>\n"
+"                            Saludos cordiales,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.mail_phone_not_stored_family
+msgid ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Dear family,</p>\n"
+"                        <p>\n"
+"                            This is an automated email, only for your information:\n"
+"                            <strong t-out=\"object.attendance_issue_student_id.student_id.name\"/> has not stored a phone\n"
+"                            in the phone closet today, because they state that they do not bring one.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Student:</strong> <span t-field=\"object.attendance_issue_student_id.student_id\"/></li>\n"
+"                                <li><strong>Date:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>\n"
+"                            It is not a sanction and you do not need to do anything. If they do bring a phone, please\n"
+"                            remind them that it must be stored in the closet at the start of the day.\n"
+"                        </p>\n"
+"                        <p>If you need further information, you can contact with <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> just replaying to this email.</p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Estimada familia,</p>\n"
+"                        <p>\n"
+"                            Este es un correo automático, solo informativo:\n"
+"                            <strong t-out=\"object.attendance_issue_student_id.student_id.name\"/> hoy no ha guardado ningún teléfono\n"
+"                            en el armario de teléfonos, porque declara que no lleva.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Alumno:</strong> <span t-field=\"object.attendance_issue_student_id.student_id\"/></li>\n"
+"                                <li><strong>Fecha:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>\n"
+"                            No es ninguna sanción y no tenéis que hacer nada. Si lleva teléfono, recordadle, por favor, que debe\n"
+"                            guardarlo en el armario al inicio de la jornada.\n"
+"                        </p>\n"
+"                        <p>Si necesitáis más información, podéis contactar con <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> respondiendo a este correo.</p>\n"
+"                        <p>\n"
+"                            Saludos cordiales,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model:mail.template,body_html:ems.mail_phone_not_stored_rectification
+msgid ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello,</p>\n"
+"                        <p>\n"
+"                            We're sorry, but you recently received an email saying that the phone of\n"
+"                            <strong t-out=\"object.attendance_issue_student_id.student_id.name\"/> was not stored in the\n"
+"                            phone closet. That was a mistake: the phone is recorded as stored.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Student:</strong> <span t-field=\"object.attendance_issue_student_id.student_id\"/></li>\n"
+"                                <li><strong>Date:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>If you need further information, you can contact with <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> just replaying to this email.</p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola,</p>\n"
+"                        <p>\n"
+"                            Disculpad, pero hace poco habéis recibido un correo que decía que el teléfono de\n"
+"                            <strong t-out=\"object.attendance_issue_student_id.student_id.name\"/> no se había guardado en el armario\n"
+"                            de teléfonos. Era un error: el teléfono consta como guardado.\n"
+"                            </p><ul>\n"
+"                                <li><strong>Alumno:</strong> <span t-field=\"object.attendance_issue_student_id.student_id\"/></li>\n"
+"                                <li><strong>Fecha:</strong> <span t-field=\"object.attendance_session_id.weekday\"/>, <t t-out=\"object.attendance_session_id.date\"/></li>\n"
+"                            </ul>\n"
+"                        \n"
+"                        <p>Si necesitáis más información, podéis contactar con <t t-out=\"object.attendance_issue_student_id.attendance_issue_tutor_id.tutor_id.display_name\"/> respondiendo a este correo.</p>\n"
+"                        <p>\n"
+"                            Saludos cordiales,<br/>\n"
+"                            <t t-out=\"object.create_uid.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+msgid ""
+"<span class=\"badge text-bg-success\" invisible=\"auth_phone == False\">Yes</span>\n"
+"                                <span class=\"badge text-bg-secondary\" invisible=\"auth_phone == True\">No</span>"
+msgstr ""
+"<span class=\"badge text-bg-success\" invisible=\"auth_phone == False\">Sí</span>\n"
+"                                <span class=\"badge text-bg-secondary\" invisible=\"auth_phone == True\">No</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+msgid "<span class=\"o_form_label\" title=\"The family certifies that the student does not bring a phone to the centre.\">Does not bring a phone</span>"
+msgstr "<span class=\"o_form_label\" title=\"La familia certifica que el alumno no lleva teléfono al centro.\">No lleva móvil</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "A phone is either stored or not stored."
+msgstr "Un teléfono o está guardado o no lo está."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "A signed declaration states that this student does not bring a phone."
+msgstr "Hay una declaración firmada de que este alumno no lleva teléfono."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "A signed declaration states that this student does not bring a phone: there is nothing to store."
+msgstr "Hay una declaración firmada de que este alumno no lleva teléfono: no hay nada que guardar."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_strike_reason__notify_family_now
+msgid "A strike with this reason always notifies the family immediately, whether or not the student was kicked out of class and whatever the general family notification setting says."
+msgstr "Un strike con este motivo avisa siempre a la familia de inmediato, tanto si el alumno ha sido expulsado de clase como si no, y sea cual sea el ajuste general de aviso a las familias."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_student_phone_check_student_date_unique
+msgid "A student has one phone mark per day."
+msgstr "Un alumno solo tiene una marca de teléfono por día."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_partner__auth_phone model:ir.model.fields,field_description:ems.field_res_users__auth_phone model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__authorized model:ir.model.fields.selection,name:ems.selection__ems_authorization_template__auth_type__phone
+msgid "Does not bring a phone"
+msgstr "No lleva móvil"
+
+#. module: ems
+#: model:mail.template,name:ems.mail_phone_not_stored_family
+msgid "Email notification for families: phone not stored"
+msgstr "Notificación por correo para familias: teléfono no guardado"
+
+#. module: ems
+#: model:mail.template,name:ems.mail_phone_not_stored_student
+msgid "Email notification for students: phone not stored"
+msgstr "Notificación por correo para alumnos: teléfono no guardado"
+
+#. module: ems
+#: model:mail.template,name:ems.mail_phone_not_stored_rectification
+msgid "Email notification: phone not stored (rectification)"
+msgstr "Notificación por correo: teléfono no guardado (rectificación)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__phone_storage_level_ids model:ir.model.fields,field_description:ems.field_res_config_settings__phone_storage_level_ids model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Levels that store their phones"
+msgstr "Niveles que guardan los teléfonos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__marked_at
+msgid "Marked at"
+msgstr "Fecha y hora de la marca"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__teacher_id
+msgid "Marked by"
+msgstr "Marcado por"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "Marked by %(teacher)s at %(time)s"
+msgstr "Marcado por %(teacher)s a las %(time)s"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__not_stored model:ir.model.fields.selection,name:ems.selection__ems_student_phone_check__state__not_stored
+msgid "Not stored"
+msgstr "No guardado"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Not stored (the student says they bring no phone)"
+msgstr "No guardado (el alumno dice que no lleva)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_strike_reason__notify_family_now
+msgid "Notify the family at once"
+msgstr "Aviso inmediato a la familia"
+
+#. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "All up to date"
@@ -63069,6 +64019,116 @@ msgstr "Recordatorio enviado a %s participante(s)."
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Review ·"
 msgstr "Revisar ·"
+
+#. module: ems
+#. odoo-javascript
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0 code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Only a student who is present can have the phone handled."
+msgstr "Solo se puede gestionar el teléfono de un alumno presente."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__phone_note
+msgid "Phone mark"
+msgstr "Marca del teléfono"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_status__issue_kind__phone
+msgid "Phone not stored"
+msgstr "Teléfono no guardado"
+
+#. module: ems
+#: model:mail.template,subject:ems.mail_phone_not_stored_rectification
+msgid "Phone not stored (rectification): {{object.attendance_issue_student_id.student_id.display_name}}"
+msgstr "Teléfono no guardado (rectificación): {{object.attendance_issue_student_id.student_id.display_name}}"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Phone not stored in the closet"
+msgstr "Teléfono no guardado en el armario"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.daily_summary_body
+msgid "Phone not stored in the closet (the student states they bring none)"
+msgstr "Teléfono no guardado en el armario (el alumno declara que no lleva)"
+
+#. module: ems
+#: model:mail.template,subject:ems.mail_phone_not_stored_family model:mail.template,subject:ems.mail_phone_not_stored_student
+msgid "Phone not stored: {{object.attendance_issue_student_id.student_id.display_name}}"
+msgstr "Teléfono no guardado: {{object.attendance_issue_student_id.student_id.display_name}}"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Phone stored in the closet"
+msgstr "Teléfono guardado en el armario"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Phone: not handled yet today. Click to say whether it is stored in the closet."
+msgstr "Teléfono: todavía no se ha gestionado hoy. Toca para indicar si se ha guardado en el armario."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__attendance_session_line_id
+msgid "Roll-call line"
+msgstr "Línea del pase de lista"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__stored model:ir.model.fields.selection,name:ems.selection__ems_student_phone_check__state__stored
+msgid "Stored"
+msgstr "Guardado"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Stored in the closet"
+msgstr "Guardado en el armario"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_student_phone_check
+msgid "Student phone check: whether a student's phone is stored in the closet today."
+msgstr "Comprobación del teléfono del alumno: si el teléfono de un alumno está en el armario hoy."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_partner__auth_phone model:ir.model.fields,help:ems.field_res_users__auth_phone
+msgid "The family certifies that the student does not bring a phone to the centre."
+msgstr "La familia certifica que el alumno no lleva teléfono al centro."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "The phone can only be handled on the day of the class."
+msgstr "El teléfono solo se puede gestionar el día de la clase."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__phone_storage_level_ids model:ir.model.fields,help:ems.field_res_config_settings__phone_storage_level_ids
+msgid "The students of these levels store their phones in the phone closet at the start of the day, and are asked for the declaration of not bringing a phone. Leave it empty to turn it off."
+msgstr "Los alumnos de estos niveles guardan el teléfono en el armario de teléfonos al inicio de la jornada y se les pide la declaración de no llevar teléfono. Dejadlo vacío para desactivarlo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "The students of these levels store their phones in the phone closet at the start of the day: the roll-call shows the phone button for them and they are asked for the declaration of not bringing a phone. Leave it empty to turn it off."
+msgstr "Los alumnos de estos niveles guardan el teléfono en el armario de teléfonos al inicio de la jornada: el pase de lista les muestra el botón del teléfono y se les pide la declaración de no llevar teléfono. Dejadlo vacío para desactivarlo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "The students of this level do not store their phones."
+msgstr "Los alumnos de este nivel no guardan el teléfono."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "This roll-call line no longer exists."
+msgstr "Esta línea del pase de lista ya no existe."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_phone_check.py:0
+msgid "This student is not on the roll-call."
+msgstr "Este alumno no está en la lista de la clase."
 
 #. module: ems
 #. odoo-javascript
@@ -63931,8 +64991,8 @@ msgstr ""
 "coordinación."
 
 #. module: ems
-#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+#. odoo-python
 #: code:addons/ems/models/erasmus/project_money.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
@@ -65704,6 +66764,565 @@ msgstr "Qué proyecto, equipo de mejora o comisión, y en qué curso. Hace falta
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__first_mobility_ems
 msgid "Worked out when the call closes, from the Erasmus+ participations EMS has until then. Staff: yes only if they also declare they have done none, since EMS does not know the ones before it."
 msgstr "Se calcula al cerrar la convocatoria, con las participaciones Erasmus+ que EMS tiene hasta entonces. Personal: sí solo si también declara que no ha hecho ninguna, porque EMS no conoce las de antes."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Timetable changes told to the families: %(permissions)s"
+msgstr "Cambios de horario comunicados a las familias: %(permissions)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/guard_arrangement_memory.js:0
+msgid "Guards assigned to groups: %(guards)s"
+msgstr "Guardias asignadas a grupos: %(guards)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_convalidations
+msgid "You are not enrolled in any subject of your study that can be convalidated. Only the subjects you are enrolled in can be requested."
+msgstr "No tenéis matrícula de ningún módulo de vuestros estudios que se pueda convalidar. Solo se pueden solicitar los módulos en los que tenéis matrícula."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "%(student)s is not enrolled in: %(subjects)s. Only enrolled subjects can be requested."
+msgstr "%(student)s no tiene matrícula en: %(subjects)s. Solo se pueden solicitar las asignaturas en las que hay matrícula."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/portal.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+msgid "Enrollment and authorizations"
+msgstr "Matrícula y autorizaciones"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/portal.py:0
+msgid "Paperwork"
+msgstr "Trámites"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+msgid "Profile"
+msgstr "Perfil"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ir_ui_menu
+#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
+msgid "Menu"
+msgstr "Menú"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.ems_portal_user_dropdown_profile
+msgid "<i class=\"fa fa-fw fa-user me-1 small text-primary text-primary-emphasis\"/> Profile"
+msgstr "<i class=\"fa fa-fw fa-user me-1 small text-primary text-primary-emphasis\"/> Perfil"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.ems_portal_custom_header_menu
+msgid "<i class=\"fa fa-graduation-cap me-1\" role=\"img\" aria-label=\"Student\" title=\"Student\"/>"
+msgstr "<i class=\"fa fa-graduation-cap me-1\" role=\"img\" aria-label=\"Alumno\" title=\"Alumno\"/>"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_talk_note
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__head_talk_note
+msgid "About the talk with the teacher"
+msgstr "Sobre la conversación con el profesor"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_claim_answer_wizard
+msgid ""
+"Answer a grade claim: accept it with the corrected grade, deny it with a "
+"reason, or (the tutor) ask the teacher to review it again."
+msgstr ""
+"Responde una reclamación de nota: acéptala con la nota corregida, deniégala "
+"con un motivo o (el tutor) pide al profesor que la vuelva a revisar."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_answered_by_id
+msgid "Answered by (teacher, after the review)"
+msgstr "Respondido por (profesor, tras la revisión)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_answered_by_id
+msgid "Answered by (third instance)"
+msgstr "Respondido por (tercera instancia)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__target_session_id
+msgid "Answered in the evaluation"
+msgstr "Respondida en la evaluación"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_answer_date
+msgid "Answered on (teacher, after the review)"
+msgstr "Fecha de respuesta (profesor, tras la revisión)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_answer_date
+msgid "Answered on (third instance)"
+msgstr "Fecha de respuesta (tercera instancia)"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim_answer_wizard__decision__review
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Ask the teacher to review it again"
+msgstr "Pedir al profesor que lo vuelva a revisar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Asked the teacher to review it again: %(message)s"
+msgstr "Ha pedido al profesor que lo vuelva a revisar: %(message)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"Before changing the grade, talk to the teacher and write down what you "
+"agreed (or why it was not possible)."
+msgstr ""
+"Antes de cambiar la nota, habla con el profesor y escribe lo que habéis "
+"acordado (o por qué no ha sido posible)."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__escalation_deadline
+msgid "Can be taken further until"
+msgstr "Se puede llevar a la siguiente instancia hasta el"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__can_defer
+msgid "Can defer"
+msgstr "Puede aplazar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__can_mark_provisional
+msgid "Can mark orientative"
+msgstr "Puede marcar como orientativa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Defer to the next evaluation"
+msgstr "Aplazar a la siguiente evaluación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+msgid "Deferred"
+msgstr "Aplazadas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__deferred_by_id
+msgid "Deferred by"
+msgstr "Aplazada por"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__deferred_date
+msgid "Deferred on"
+msgstr "Aplazada el"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__deferred
+msgid "Deferred to the next evaluation"
+msgstr "Aplazada a la siguiente evaluación"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__teacher_denied_final
+msgid "Denied by the teacher after the review"
+msgstr "Denegada por el profesor tras la revisión"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__tutor_denied
+msgid "Denied by the tutor"
+msgstr "Denegada por el tutor"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Explain why you take the claim further."
+msgstr "Explicad por qué lleváis la reclamación a la siguiente instancia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Grade claim: it is corrected in the next evaluation"
+msgstr "Reclamación de nota: se corrige en la siguiente evaluación"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_details
+msgid "Head of Studies' answer"
+msgstr "Respuesta del jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_reason_id
+msgid "Head of Studies' reason"
+msgstr "Motivo del jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__head_talked
+msgid "I have talked to the teacher"
+msgstr "He hablado con el profesor"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+msgid ""
+"If the grade still does not match, you can take the claim to the Head of "
+"Studies until"
+msgstr ""
+"Si la nota sigue sin cuadrar, podéis llevar la reclamación al jefe de "
+"estudios hasta el"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Mark the grade as orientative"
+msgstr "Marcar la nota como orientativa"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__provisional_marked
+msgid "Marked orientative for this student"
+msgstr "Marcada como orientativa para este alumno"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__message
+msgid "Message for the teacher"
+msgstr "Mensaje para el profesor"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "New grade: %(score)s"
+msgstr "Nota nueva: %(score)s"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_claim__teacher_unavailable
+msgid ""
+"Nobody can answer for the teachers of the session today: they are on sick "
+"leave and have no substitute."
+msgstr ""
+"Nadie puede responder por los profesores de la sesión hoy: están de baja "
+"laboral y no tienen sustituto."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Only a claim that is waiting for an answer can be changed."
+msgstr "Solo se puede cambiar una reclamación que espera respuesta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Only the tutor can ask the teacher to review a grade again."
+msgstr "Solo el tutor puede pedir al profesor que revise una nota de nuevo."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__is_provisional_student
+msgid "Orientative for this student"
+msgstr "Orientativa para este alumno"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__head
+msgid "Pending: Head of Studies"
+msgstr "Pendiente: jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__teacher_return
+msgid "Pending: teacher (review requested)"
+msgstr "Pendiente: profesor (revisión pedida)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Remove the orientative mark"
+msgstr "Quitar la marca de orientativa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+msgid "Take it to the Head of Studies"
+msgstr "Llevarla al jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_escalation_date
+msgid "Taken to the Head of Studies on"
+msgstr "Llevada al jefe de estudios el"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_talked_teacher
+msgid "Talked to the teacher"
+msgstr "Ha hablado con el profesor"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "Teacher (after the review)"
+msgstr "Profesor (tras la revisión)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__teacher_unavailable
+msgid "Teacher on sick leave"
+msgstr "Profesor de baja laboral"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_details
+msgid "Teacher's answer (after the review)"
+msgstr "Respuesta del profesor (tras la revisión)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_reason_id
+msgid "Teacher's reason (after the review)"
+msgstr "Motivo del profesor (tras la revisión)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"The Head of Studies accepted the grade claim of %(student)s in %(subject)s "
+"and set the grade to %(score)s."
+msgstr ""
+"El jefe de estudios ha aceptado la reclamación de nota de %(student)s en "
+"%(subject)s y ha fijado la nota en %(score)s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+msgid ""
+"The claim will be answered in the next evaluation. Meanwhile the grade is "
+"orientative."
+msgstr ""
+"La reclamación se responderá en la siguiente evaluación. Mientras tanto, la "
+"nota es orientativa."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_claim__grade_is_provisional
+msgid ""
+"The claimed grade is not final yet: the student sees it as orientative."
+msgstr ""
+"La nota reclamada aún no es definitiva: el alumno la ve como orientativa."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid ""
+"The grade stays orientative for this student and the claim waits for the "
+"next evaluation. Defer it?"
+msgstr ""
+"La nota sigue orientativa para este alumno y la reclamación espera a la "
+"siguiente evaluación. ¿Queréis aplazarla?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"The grades of the evaluation where this claim is answered are already final."
+msgstr ""
+"Las notas de la evaluación donde se responde esta reclamación ya son "
+"definitivas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"The next evaluation has no grade of this student for this learning outcome "
+"yet."
+msgstr ""
+"La siguiente evaluación aún no tiene ninguna nota de este alumno para este "
+"resultado de aprendizaje."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "The next evaluation has no grade of this student for this subject yet."
+msgstr ""
+"La siguiente evaluación aún no tiene ninguna nota de este alumno para este "
+"módulo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid ""
+"The teacher is on sick leave and has no substitute. The Head of Studies "
+"answers for them; if the evaluation allows orientative grades, the claim can"
+" be deferred to the next evaluation."
+msgstr ""
+"El profesor está de baja laboral y no tiene sustituto. El jefe de estudios "
+"responde por él; si la evaluación permite notas orientativas, la reclamación"
+" se puede aplazar a la siguiente evaluación."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "The teacher, after the review"
+msgstr "El profesor, tras la revisión"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"The tutor does not change the grade: ask the teacher to review it again, or "
+"deny the claim."
+msgstr ""
+"El tutor no cambia la nota: pide al profesor que lo vuelva a revisar, o "
+"deniega la reclamación."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__review_message
+msgid "The tutor's message to the teacher"
+msgstr "Mensaje del tutor al profesor"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid "Third instance: Head of Studies"
+msgstr "Tercera instancia: jefe de estudios"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "This claim can no longer be taken any further."
+msgstr "Esta reclamación ya no se puede llevar a la siguiente instancia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "This claim cannot be deferred."
+msgstr "Esta reclamación no se puede aplazar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "This evaluation does not allow orientative grades."
+msgstr "Esta evaluación no permite notas orientativas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "This grade cannot be marked as orientative."
+msgstr "Esta nota no se puede marcar como orientativa."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__is_provisional_student
+msgid ""
+"This student's grade is orientative whatever the column says. Set when a "
+"grade claim is deferred; it is corrected in the next evaluation."
+msgstr ""
+"La nota de este alumno es orientativa diga lo que diga la columna. Se marca "
+"al aplazar una reclamación; se corrige en la siguiente evaluación."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_claim__head_talk_note
+#: model:ir.model.fields,help:ems.field_ems_grade_claim_answer_wizard__head_talk_note
+msgid ""
+"What was agreed with the teacher, or why it was not possible to talk to "
+"them."
+msgstr ""
+"Lo que se ha acordado con el profesor, o por qué no ha sido posible hablar "
+"con él."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__head_escalation_reason
+msgid "Why it goes to the Head of Studies"
+msgstr "Por qué va al jefe de estudios"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__provisional_student_note
+msgid "Why it is orientative"
+msgstr "Por qué es orientativa"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid ""
+"Write the message for the teacher: why do you think the grade should be "
+"reviewed?"
+msgstr ""
+"Escribe el mensaje para el profesor: ¿por qué crees que se debería revisar "
+"la nota?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "You cannot mark this grade."
+msgstr "No podéis marcar esta nota."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_claim.py:0
+msgid "You cannot take this claim any further."
+msgstr "No podéis llevar esta reclamación a la siguiente instancia."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__answerer_unavailable
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+msgid "Waiting for someone on sick leave"
+msgstr "Esperando a alguien de baja laboral"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_claim__answerer_unavailable
+msgid ""
+"The teacher (or the tutor) the claim waits for is on sick leave and has no "
+"substitute: the Head of Studies answers for them."
+msgstr "El profesor (o el tutor) que espera la reclamación está de baja laboral y no tiene sustituto: el jefe de estudios responde por él."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+msgid ""
+"The tutor is on sick leave and has no substitute. The Head of Studies "
+"answers for them."
+msgstr "El tutor está de baja laboral y no tiene sustituto. El jefe de estudios responde por él."
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_grade_claim_answer_tasks_ir_actions_server
+msgid "EMS: Grade claims answering tasks"
+msgstr "EMS: Tareas de respuesta de las reclamaciones de notas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "%s walkout(s) validated."
+msgstr "Validadas: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/student_walkout.py:0
+msgid "%(done)s of %(total)s walkout(s) validated"
+msgstr "Validadas: %(done)s de %(total)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "If you disagree, you can claim."
+msgstr "Si no estás de acuerdo, puedes reclamar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "1 confidential document"
+msgstr "1 documento confidencial"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "%s confidential documents"
+msgstr "%s documentos confidenciales"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "The interview notice was not sent to: %s. They have no email address: tell them the day, the time and the place yourself, or add the address and send the notice again."
+msgstr "No se ha enviado la citación a la entrevista a: %s. No tienen dirección de correo electrónico: diles tú el día, la hora y el lugar, o añade la dirección y vuelve a enviar la citación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution.py:0
+msgid "The list is out of date: it would not be the same if it were prepared now (lines changed: %s). Update the list, check it and publish it."
+msgstr "La lista no está al día: si se preparara ahora, no sería la misma (líneas que cambian: %s). Actualiza la lista, revísala y publícala."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution.py:0
+msgid "Set a future claims deadline on the call before publishing the provisional resolution."
+msgstr "Pon un plazo de reclamaciones futuro en la convocatoria antes de publicar la resolución provisional."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__tie_break
+msgid "Published on the portal before the enrolment opens. EMS ranks by the score (the record average, +1 for fewer opportunities accredited, -0.5 per conduct warning this course, at most -1.5), then the fewer opportunities accredited, then the draw the Erasmus coordinator runs in EMS for a remaining tie."
+msgstr "Se publica en el portal antes de abrir la inscripción. EMS ordena por la puntuación (la nota media del expediente, +1 por menos oportunidades acreditadas, -0,5 por cada amonestación de este curso, como máximo -1,5), después por las menos oportunidades acreditadas y, si queda un empate, por el sorteo que hace el coordinador Erasmus en EMS."
+
+#. module: ems
+#: model:ir.actions.report,print_report_name:ems.action_report_erasmus_quality
+msgid "'Erasmus+ quality report' + ((' - ' + (object.course_id.name or object.call_id.name)) if (object.course_id or object.call_id) else '')"
+msgstr "'Informe de calidad Erasmus+' + ((' - ' + (object.course_id.name or object.call_id.name)) if (object.course_id or object.call_id) else '')"
 
 #. module: ems
 #. odoo-python

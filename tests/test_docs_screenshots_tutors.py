@@ -514,6 +514,11 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
                    (".o_field_widget[name='order_line'] .o_field_x2many_list_row_add a", '2', 'left')],
         )
 
+    def _board_teachers(self):
+        """One teacher per subject of the board's shots, named as a reader would see them."""
+        return self.env['hr.employee'].create([{'name': name, 'employee_type': 'teacher'}
+                                               for name in ('Marc Roca Exemple', 'Laia Puig Mostra')])
+
     def test_capture_board_and_work_placement(self):
         # Two subjects with a work-placement (EM) share, graded by outcome in round 1 (open).
         subjects = self.env['ems.subject'].create([{
@@ -541,11 +546,13 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         notes = {'BD': "Ha de repetir la pràctica de consultes SQL del RA2; la resta de lliuraments són correctes "
                        "i la participació a classe és bona. Cal que s'apunti a la recuperació de gener.",
                  'PRG': "Bona evolució."}
+        # Issue #1014: who graded each subject shows under its name.
+        teachers = self._board_teachers()
         sessions = self.env['ems.grade_subject']
-        for subject in subjects:
+        for subject, teacher in zip(subjects, teachers):
             session = self.env['ems.grade_subject'].create({
                 'group_id': self.group.id, 'subject_id': subject.id, 'round': '1',
-                'teacher_id': self.teacher.id,
+                'teacher_id': teacher.id,
             })
             session.fill_students()
             sessions |= session
@@ -574,7 +581,8 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             click='.o_data_row td[name=group_id]', wait_after='.o_grade_tutor_scroll tbody tr',
             marks=[('.o_grade_evaluation_title', '1', 'left'),
                    ('.o_grade_tutor_count', '2', 'right'),
-                   ('.o_grade_tutor_navbtn:last-of-type', '3', 'left')],
+                   ('.o_grade_tutor_navbtn:last-of-type', '3', 'left'),
+                   ('.o_grade_tutor_teachers_toggle', '4', 'right')],
             max_height=420,
         )
         edit = ("(function () { var cell = document.querySelectorAll("
@@ -692,10 +700,11 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             'parent_group_ids': [(4, self.group.id)]})
         self.student.main_group_id = self.group
         sessions = self.env['ems.grade_subject']
-        for group, subject, scores in ((self.group, own, (8, 7)), (reinforcement, reinforced, (4, 6))):
+        for group, subject, scores, teacher in zip((self.group, reinforcement), (own, reinforced), ((8, 7), (4, 6)),
+                                                   self._board_teachers()):
             self.env['ems.enrollment'].create({'student_id': self.student.id, 'group_id': group.id, 'subject_id': subject.id})
             session = self.env['ems.grade_subject'].create({
-                'group_id': group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher.id})
+                'group_id': group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': teacher.id})
             session.fill_students()
             for line, score in zip(session.grade_outcome_line_ids.sorted('id'), scores):
                 line.write({'score': score, 'is_scored': True})

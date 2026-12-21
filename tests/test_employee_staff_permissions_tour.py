@@ -31,10 +31,13 @@ class TestEmployeeStaffPermissionsTour(HttpCase):
             'private_email': 'staff.perms.teacher@example.com',
         })
         cancel_google_account_creation(cls.teacher)
+        cls.area = cls.env['hr.department'].create({
+            'name': 'Staff Perms Area', 'is_top_level': True, 'top_level_area': 'academic', 'top_level_role': 'dhos'})
 
     def test_employee_staff_permissions_tour(self):
         # To watch this tour in a real browser during development, add watch=True below.
         self.start_tour("/odoo", "ems_employee_staff_permissions", login='test_391_hos_tour')
+        self.assertEqual(self.teacher.transferred_area_id, self.area)
         # The vacancy was saved with no name typed: it took its code as name, and no Google
         # account was queued (#584).
         vacancy = self.env['hr.employee'].search([('schedule_import_code', '=', 'XPERMS')])

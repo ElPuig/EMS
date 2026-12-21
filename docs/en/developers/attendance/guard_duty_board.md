@@ -1415,20 +1415,81 @@ flowchart LR
   an inline `cid:` part at the moment of sending, only for attachments with that prefix and a valid
   token. Drawn once per decision and language.
 - **The "Changes of the day" tab** is fed by the board's own payload (`memory`, only when some
-  arrangement is in effect in the shift and areas on screen; `False` otherwise, which costs one
-  indexed query), so the bus refresh keeps it current, its count is on the tab before opening it and
-  switching tabs costs no round trip. `_day_arrangements(day, shift, area_ids)` is the one filter,
-  shared with the tab's PDF. `GuardArrangementMemory` draws the cards in HTML, as wide as the window
-  allows, and the arrows as SVG curves in the fixed gap between the two columns; it is read only.
+  arrangement, guard teacher or timetable permission is in effect in the shift and areas on screen;
+  `False` otherwise), so the bus refresh keeps it current, its count is on the tab before opening it
+  and switching tabs costs no round trip. `_build_day(day, shift, area_ids)` is the one source, shared
+  with the tab's PDF: the arrangements and the guards assigned to a group (`_day_arrangements(...,
+  with_guards=True)`), the permissions told to the families (`_day_permissions()`) and the groups'
+  days built from them. `_groups_in_scope()` is the one area filter. `GuardArrangementMemory` draws
+  the cards in HTML, as wide as the window allows, and the arrows as SVG curves in the fixed gap
+  between the two columns; it is read only.
+- **Guards and permissions in that tab (issue #1033).** A guard teacher assigned to a group is a
+  dashed card of the new timetable (the diagram already drew them), so a group with only a guard has
+  its day drawn too. A permission is the latest *sent* notice (`ems.notice.absence_changes`, states
+  in `COMMUNICATED_NOTICE_STATES`, never a draft) per side of the group's day, `entry` or `leave`,
+  unless it is the rectification back to the usual timetable; breaks are not shown. A group that
+  comes in later or leaves earlier has no class in the lessons before its entry or from its leave
+  on, so `_apply_permissions()` marks them absent in the original timetable (their teacher is why
+  they are empty), does not draw them in the new one, and puts the permission ("↓ Starts at 09:00",
+  "↑ Leaves at 10:00") in the place of the first of them; a lesson an arrangement already emptied
+  is replaced the same way without being marked absent. A group with only a permission still gets
+  its day, so the mark has a place. The notices are read with `sudo()` like the rest of the board's
+  payload; what a notice tells is already on the absences table's tags for whoever opens the board.
 - **The PDF of that tab** is the report's `guard_duty_view='changes'`: one Pillow picture per group
-  (`_day_images()`, the same drawing as the email's, with the colours of the whole day), two per row,
-  so a page break never cuts a group.
-- **The picture's cards** wrap the lesson and the teacher on two lines each (`_wrap()`), a row being
-  as tall as its longest card.
-- **Cost** (measured on a synthetic day of 10 groups, dev service under `debugpy`): `_day_memory`
-  14 queries and 24 ms cold, 4 queries and 9 ms warm; the email of that decision (picture included)
-  125 queries and 0.5 s cold. A day's memory reads only the lessons of the groups an arrangement
-  touched.
+  (`_day_images()`, the same drawing as the email's and the same marks as the screen, with the
+  colours of the whole day), two per row, so a page break never cuts a group.
+- **The picture's cards** are titled with the lesson's start and end hour (`_slot_hours()`) and wrap the
+  lesson and the teacher on two lines each (`_wrap()`), a row being as tall as its longest card.
+- **Cost** (measured with `odoo shell` on this development database's busiest days, read only, 10
+  to 12 groups with arrangements, guards and permissions): `_day_memory` 39-48 queries and 57-73 ms
+  cold, 5 queries and 12-17 ms warm; two indexed searches by day (covers and notices) plus one read
+  of the lessons of the groups shown, whatever their number. The email of one decision (picture
+  included) is 125 queries and 0.5 s cold (synthetic day). A day's memory reads only the lessons of
+  the groups it shows.
+
+### Audit log (issue #1027)
+
+Every board action that changes something is recorded in `ems.guard_board_log`
+(`models/attendance/guard_board_log.py`), so a day's decisions can be followed afterwards (an
+arrangement once ended with a notice for one group of a pair and none for the other, and nothing
+said who had unchecked what). It is invisible to users: no screen, no setting. The administrator
+reads it from a database dump or the shell (`base.group_system`, read only); the rows are written
+with `sudo()` by the decorator, never with a user's own rights.
+
+Why a model of its own and not what Odoo or OCA already offer: `ir.logging` keeps one text line per
+server log record, with no structured arguments to query; the OCA `auditlog` module (not installed
+here, and not among EMS's OCA repositories) records the create/write/unlink of a model's rows, and
+what is missing here is not what changed but what the board offered and what the user left unchecked,
+which only exists in the RPC's arguments. A `fields.Json` row written by the decorator is the
+smallest thing that keeps that.
+
+```mermaid
+flowchart LR
+    UI[Board action] --> M["board_assign / board_arrange / board_apply_plan / board_support /<br/>board_release / board_self_assign / board_self_release /<br/>board_mark_present / ems.notice.board_send_absence_change"]
+    M -->|"@board_audited, once it succeeded"| L[(ems.guard_board_log)]
+    V["@api.autovacuum"] -->|"older than 90 days"| L
+```
+
+| Field | Content |
+|---|---|
+| `create_uid`, `create_date` | who and when |
+| `action` | the method's name |
+| `day` | the board day it was about |
+| `arguments` | the call's arguments by name, as plain JSON (dates as text, records as ids) |
+| `result` | what it returned (`cover_ids`, `gaps`, notice action...) |
+
+- **What a plan application records:** `board_apply_plan(day, steps, reopen, offered)` receives
+  `offered`, every step the board showed for the plan (or the "Only tell the families" rows),
+  checked or not, next to `steps`, the ones sent. Comparing the two shows what was left out. The
+  server does not use `offered` for anything else.
+- **Only successes:** an action that fails rolls back with its whole transaction, and so does its
+  row.
+- **Cost:** one insert of a few KB per action (a few dozen a day), nothing on the board's load.
+  The daily vacuum (`_gc_old_records`, `RETENTION_DAYS = 90`) deletes the older rows, so the table
+  never grows without bound. Odoo's own autovacuum cron runs it: no cron of ours.
+- **Why not the chatter or `mail.tracking`:** an action spans several records (covers, notices, a
+  plan's unchecked steps that created nothing), so there is no one record to hang it from, and
+  the unchecked steps exist only in the call's arguments.
 
 ### Pending actions
 
@@ -1499,7 +1560,7 @@ flowchart TD
     SELF -->|"yes: no post"| NO["cannot"]
     SELF -->|no| GRP{"user in group._absence_manager_users()?<br/>(chiefs of the departments managing the group's study,<br/>of every department/area above them, and the Director)"}
     GRP -->|yes| YES
-    GRP -->|"no, or no group (a guard duty)"| CHAIN{"the teacher's side:<br/>chain of command (tutor_scope_user_ids),<br/>chiefs of their own department (#604),<br/>chiefs of employee.managing_department_ids"}
+    GRP -->|"no, or no group (a guard duty)"| CHAIN{"the teacher's side:<br/>chain of command (tutor_scope_user_ids),<br/>chiefs of their own department (#604),<br/>a transferred management (issue #1007): the new area's manager, not the released one"}
     CHAIN -->|yes| YES
     CHAIN -->|no| NO
 ```
@@ -1519,12 +1580,10 @@ flowchart TD
   for the department the teacher belongs to (issue #604): whoever heads it or leads it as Seminar
   Chief, or heads a department or area it hangs from (`headed_department_ids`/
   `seminar_department_ids`, `child_of`); that is what reaches the management team (e.g. the
-  Secretary), who report to the Director, out of their department's chain. Or the chiefs of the
-  departments named on the employee's form, `hr.employee.managing_department_ids` ("Also managed
-  by the departments", below Manager): for a teacher who in practice works for another department
-  or area than the one they belong to (an ESO/BTX language teacher assigned to the vocational
-  families), whose fixed guard duties would otherwise only be reachable by their nominal chain. It
-  does not touch `parent_id` or who approves their absences.
+  Secretary), who report to the Director, out of their department's chain. With their management
+  transferred to another area (`hr.employee.transferred_area_id`, issue #1007), that area's manager
+  takes the place of their own area's one; their Seminar Chief and Department Chief stay (see
+  [Management transferred to another area](../employees/employee.md#management-transferred-to-another-area)).
 
 Never every holder of those roles centre-wide. The absent teacher themselves only if they hold one of those posts (`ems.group_department_chief`, `group_head_of_studies`, `group_director`, issue #952), who organise their own covers without the hierarchy checks above (the chain of command always includes the teacher); they still cannot check themselves in from the board (`_can_mark_present`). The administrator
 (`base.group_system` or `ems.group_academic_admin`) always can: they sit above Direction although,
@@ -1572,24 +1631,23 @@ board treats a regular guard as free (#709), so a VET chief could take an ESO te
 to the hour of their ESO guard. `ems.course._can_move_teacher(teacher, context=None)` decides it
 from **who is deciding**, whatever group the class is of, so it works both ways:
 
-- The teacher's areas: the top-level department (`_top_level_department()`) of their own
-  department and of each department on `hr.employee.managing_department_ids` ("Also managed by the
-  departments", issue #622). That field is the switch: naming a department of the other area is
-  what lets that area move them too.
+- The teacher's area: `teacher._ems_area()`, the top-level department of their department or the
+  one their management is transferred to (issue #1007). Their own Department and Seminar Chief may
+  always move them.
 - The user's areas (`_organiser_areas()`): those of the departments they chief
   (`headed_department_ids`, `seminar_department_ids`) and of their own department (a Deputy Head of
   Studies may chief none). Direction (`ems.group_director`) and the administrator: every area.
-- Allowed when they share an area, or when the teacher has none (nothing to protect).
+- Allowed when the teacher's area is one of the user's, or when the teacher has none.
 
 ```mermaid
 flowchart TD
     Q["_can_move_teacher(teacher)"] --> ALL{"Direction or administrator?"}
     ALL -->|yes| YES["may move / send"]
-    ALL -->|no| NONE{"teacher has an area?"}
-    NONE -->|no| YES
-    NONE -->|yes| SHARE{"teacher's areas (own department +<br/>Also managed by) ∩ user's areas<br/>(departments chiefed + own department)"}
-    SHARE -->|not empty| YES
-    SHARE -->|empty| NO["cannot"]
+    ALL -->|no| SHARE{"teacher has no area, or their area<br/>is one of the user's?"}
+    SHARE -->|yes| YES
+    SHARE -->|no| OWN{"transferred, and the user chiefs<br/>their department?"}
+    OWN -->|yes| YES
+    OWN -->|no| NO["cannot"]
 ```
 
 Where it applies:

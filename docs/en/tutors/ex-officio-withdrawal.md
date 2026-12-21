@@ -36,6 +36,8 @@ Each step gives you a **task** on its day, which you see in your daily summary.
 
 Go to: **Academic management → Ex officio withdrawals**. You see your students' case files, the step each one is at and when the next deadline ends.
 
+The list opens on **Waiting on me**: the case files where you have a pending task. Remove that filter to see the rest (the **Open** filter keeps only those still in progress). The **State** column says whose turn it is while the case file is in progress (for example, *In progress: Secretariat*), and the next deadline turns red once it has passed. Inside the case file, the same state appears next to the steps at the top.
+
 ![The list of ex officio withdrawals](../../assets/tutors/baixa-ofici-01-llista.png)
 
 ---
@@ -88,7 +90,7 @@ When you accept your step, the case file goes to the next responsible (Coexisten
 
 If the student asks for a voluntary withdrawal or is expelled, the case file closes on its own.
 
-Once the Secretariat has processed the withdrawal the student has no group any more, but the case file stays yours (and the Department or Seminar Chief's, the Head of Studies' and Direction's above you) for the rest of that course: it keeps the tutor the student had when they left. The list shows only open case files at first, so remove the **Open** filter to see a closed one. From the next course on, only the Secretariat, Coexistence, Guidance, Direction, the Head of Studies and the administrators see it.
+Once the Secretariat has processed the withdrawal the student has no group any more, but the case file stays yours (and the Department or Seminar Chief's, the Head of Studies' and Direction's above you) for the rest of that course: it keeps the tutor the student had when they left. To see a closed one, remove the list's filters. From the next course on, only the Secretariat, Coexistence, Guidance, Direction, the Head of Studies and the administrators see it.
 
 ## Videos
 

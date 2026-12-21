@@ -14,7 +14,7 @@ No hay que confundirla con los **Strikes** (Convivencia), el registro disciplina
 
 - **Nada cuando se hace una propuesta**: vela por ella el tutor.
 - **Un aviso en tu resumen diario** cuando un tutor (o alguien por encima de él) aborta una propuesta, con el motivo.
-- **El acta, por correo**, cuando la propuesta se cierra: como mínimo 48 horas antes de la inasistencia colectiva (por defecto), con el recuento de votos, los alumnos que se suman y un enlace para descargar el documento que la justifica (si te lo pide, inicia sesión en EMS). Si alguien se suma, también recibes la tarea **Validar la inasistencia colectiva**.
+- **El acta, por correo**, cuando la propuesta se cierra: como mínimo 48 horas antes de la inasistencia colectiva (por defecto), con el recuento de votos, los alumnos que se suman y un enlace para descargar el documento que la justifica (si te lo pide, inicia sesión en EMS). Si el grupo la apoya, también recibes la tarea **Validar la inasistencia colectiva**, se sume alguien o no.
 
 El acta llega al jefe de estudios o al jefe de estudios adjunto por encima del tutor del grupo; la de un grupo sin tutor, a todos los jefes de estudios y jefes de estudios adjuntos.
 
@@ -26,7 +26,10 @@ Abre la propuesta desde el correo o desde **Asistencia de los estudiantes > Inas
 
 ![Propuesta cerrada con sus acciones: Validar, No validar](../../assets/head_of_studies/hos-walkout-closed.png)
 
-- **Acciones > Validar**: confirma la inasistencia colectiva. Los alumnos que se suman siguen sin constar en el pase de lista de ese día; la respuesta de la familia de un menor (acusar recibo y decir si está de acuerdo) no cambia nada, pero la familia que no ha dicho que está de acuerdo recibe, a título informativo, el aviso de cada clase a la que no asiste. Se avisa a todo el alumnado del grupo, a la familia de cada alumno menor que se suma, y al tutor.
+- **Acciones > Validar**: confirma la inasistencia colectiva. Los alumnos que se suman siguen sin constar en el pase de lista de ese día; la respuesta de la familia de un menor (acusar recibo y decir si está de acuerdo) no cambia nada, pero la familia que no ha dicho que está de acuerdo recibe, a título informativo, el aviso de cada clase a la que no asiste. Se avisa a todo el alumnado del grupo, a la familia de cada alumno menor que se suma, y al tutor. Si nadie se ha sumado, la validas igualmente (para dejar constancia de que la has revisado) y no se avisa a nadie.
+- **Validar varias a la vez**: en **Inasistencias colectivas**, selecciona las propuestas, abre el menú Acciones de la lista y elige **Validar**. Cada una se comprueba por separado: las que no puedes validar (aún en votación, sin apoyo del grupo, ya validadas o de alumnos de los que no eres responsable) se indican en un aviso y el resto se validan. No validar y deshacer una validación se hacen de una en una, porque cada una pide su motivo.
+
+  ![Propuestas seleccionadas en la lista, con Validar en el menú Acciones](../../assets/head_of_studies/hos-walkout-list-validate.png)
 - **Acciones > No validar**: elige un motivo; las clases de ese día de los alumnos que se suman cuentan como faltas. Se avisa a todo el alumnado, al tutor y a las familias de los menores que se sumaban.
 - **Acciones > Deshacer la validación** (en una propuesta validada): igual que no validarla, las clases de ese día vuelven a contar como faltas. Se avisa al alumnado, a las familias y al tutor, con el motivo.
 

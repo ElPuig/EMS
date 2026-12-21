@@ -481,8 +481,9 @@ def mock_outgoing_email(cls):
 def capture_template_emails(case):
     """Patch mail.template.send_mail for the test and return a function listing what was sent,
     as (template xmlid, res_id, recipients) tuples; recipients is the gw_recipients context the
-    Google Workspace lifecycle emails use (None when the template doesn't take it). Calling it
-    again in the same test starts the list afresh."""
+    Google Workspace lifecycle emails use (None when the template doesn't take it). With
+    with_email_to=True each tuple also carries the email_to the call forced (email_values), or
+    None. Calling it again in the same test starts the list afresh."""
     send_mail = getattr(case, '_captured_send_mail', None)
     if send_mail:
         send_mail.reset_mock()
@@ -492,11 +493,13 @@ def capture_template_emails(case):
         case.addCleanup(patcher.stop)
         case.addCleanup(delattr, case, '_captured_send_mail')
 
-    def sent():
-        return [
-            (template.get_external_id()[template.id], res_id, template.env.context.get('gw_recipients'))
-            for (template, res_id), _kwargs in send_mail.call_args_list
+    def sent(with_email_to=False):
+        calls = [
+            ((template.get_external_id()[template.id], res_id, template.env.context.get('gw_recipients')),
+             (kwargs.get('email_values') or {}).get('email_to'))
+            for (template, res_id), kwargs in send_mail.call_args_list
         ]
+        return [call + (email_to,) if with_email_to else call for call, email_to in calls]
     return sent
 
 

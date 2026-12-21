@@ -7,7 +7,7 @@ from markupsafe import Markup
 
 from odoo import models, fields, api, _
 from .attendance_schedule import EmsAttendanceSchedule
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from odoo.exceptions import ValidationError, UserError, AccessError
 from psycopg2 import IntegrityError
 
@@ -165,15 +165,28 @@ class EmsAttendanceSessionHeader(models.Model):
         rule."""
         if self.env['ems.attendance_session_line']._ems_unlimited_roll_call():
             return
-        user = self.env.user
         for session in self:
-            if session._ems_open_to_guard():
-                continue
-            teachers = session.sudo().attendance_schedule_id.attendance_template_id.teacher_ids
-            # tutor_scope_user_ids: the teacher plus their chiefs up the chain and the Director.
-            # Only walked for somebody who does not teach the class.
-            if user not in teachers.acting_user_ids and user not in teachers.tutor_scope_user_ids:
+            if not session._ems_user_may_take_class():
                 raise AccessError(self._roll_call_not_offered_message())
+
+    def _ems_user_may_take_class(self):
+        """Whether the current user may take (or act on) this session's roll-call: its teachers
+        and their substitutes, whoever is above them in the hierarchy, today's class on guard duty,
+        a class they were sent to cover, and the administrators. One rule for the constraint above
+        and for every action the roll-call screen offers on a line (issue #463). It judges
+        self.env.user whatever the environment's sudo: the reads are done as superuser, the
+        decision never is."""
+        self.ensure_one()
+        user = self.env.user
+        if user.has_group('ems.group_academic_admin') or user.has_group('base.group_system'):
+            return True
+        session = self.sudo()
+        if session._ems_open_to_guard():
+            return True
+        teachers = session.attendance_schedule_id.attendance_template_id.teacher_ids
+        # tutor_scope_user_ids: the teacher plus their chiefs up the chain and the Director.
+        # Only walked for somebody who does not teach the class.
+        return user in teachers.acting_user_ids or user in teachers.tutor_scope_user_ids
 
     @api.model
     def _taken_time_slots(self, date):
@@ -206,27 +219,31 @@ class EmsAttendanceSessionHeader(models.Model):
     def _get_notification_status_eta(self):
         return fields.Datetime.now() + timedelta(seconds=self.env.company.attendance_issue_status_delay * 60) # from minutes to seconds
 
-    def _get_or_create_issue_status(self, issue_student, attendance_session_line, send_to, rectification):
-        data = self.get_issue_status(attendance_session_line)
+    def _get_or_create_issue_status(self, issue_student, attendance_session_line, send_to, rectification, issue_kind='attendance'):
+        data = self.get_issue_status(attendance_session_line, issue_kind)
         repo = data["repo"]
         issue_status = data["values"]
 
-        if not issue_status or rectification:
+        # A phone issue that follows its own correction starts a new one: the phone is not stored again.
+        if not issue_status or rectification or (issue_kind == 'phone' and issue_status.rectification):
             # browse(), not search(): a line removed from the roll-call is archived, and its
             # rectification must still find it. No status then: the student wasn't required to attend.
             as_id = self.sudo().env['ems.attendance_session_line'].browse(attendance_session_line)
+            # A phone issue (issue #463) says nothing about the attendance: no status, no notes.
+            about_attendance = issue_kind == 'attendance'
             issue_status = repo.create({
                 'attendance_issue_student_id': issue_student.id,
                 'attendance_session_line_id': attendance_session_line,
-                'attendance_status_id': as_id.status_id.id if as_id.active else False,
-                'not_expected_reason': False if as_id.active else as_id.not_expected_reason,
+                'issue_kind': issue_kind,
+                'attendance_status_id': as_id.status_id.id if about_attendance and as_id.active else False,
+                'not_expected_reason': False if not about_attendance or as_id.active else as_id.not_expected_reason,
                 'rectification': rectification,
-                'notes': as_id.notes,
+                'notes': as_id.notes if about_attendance else False,
                 'send_to': send_to,
             })
 
             if rectification:
-                must_rectify = self.sudo().env['ems.attendance_issue_status'].sudo().search([('attendance_session_line_id', '=', attendance_session_line), ('rectified_by', '=', False), ('id', '!=', issue_status.id)])
+                must_rectify = self.sudo().env['ems.attendance_issue_status'].sudo().search([('attendance_session_line_id', '=', attendance_session_line), ('issue_kind', '=', issue_kind), ('rectified_by', '=', False), ('id', '!=', issue_status.id)])
                 for rect in must_rectify:
                     rect.write({'rectified_by' : issue_status.id})
 
@@ -573,7 +590,7 @@ class EmsAttendanceSessionHeader(models.Model):
 
         return res
 
-    def create_notification_entries(self, issue_status_by_tutor, notification_status_eta=None, rectification=False):
+    def create_notification_entries(self, issue_status_by_tutor, notification_status_eta=None, rectification=False, issue_kind='attendance'):
         if notification_status_eta is None: notification_status_eta = self._get_notification_status_eta()
 
         # NOTE: Status data is grouped by tutor and only got the ones which should be notified.
@@ -582,7 +599,7 @@ class EmsAttendanceSessionHeader(models.Model):
             for issue_status_data in issue_status_by_tutor[tutor_id]:
                 issue_tutor = self._get_or_create_issue_tutor(tutor_id, self.date)
                 issue_student = self._get_or_create_issue_student(issue_tutor, issue_status_data["student_id"])
-                self._get_or_create_issue_status(issue_student, issue_status_data["attendance_session_line_id"], issue_status_data["send_to"], rectification)
+                self._get_or_create_issue_status(issue_student, issue_status_data["attendance_session_line_id"], issue_status_data["send_to"], rectification, issue_kind)
 
                 if not issue_tutor in notis: notis.append(issue_tutor)
 
@@ -600,28 +617,33 @@ class EmsAttendanceSessionHeader(models.Model):
                     self._schedule_family_assistance_notification(issue_status, notification_status_eta, rectification)
 
     def collect_issue_status_data(self, attendance_session_line_id, status_by_tutor, rectification=False):
+        if rectification or attendance_session_line_id.status_is_notificable():
+            self._append_issue_status_data(attendance_session_line_id, status_by_tutor)
+
+    def _append_issue_status_data(self, attendance_session_line_id, status_by_tutor):
+        """One line's issue, filed under the tutor who gets it, with who is told by email. Shared by
+        the attendance issues and the phone ones (issue #463), which differ only in when they apply."""
         separator = "; "
         student_id = attendance_session_line_id.student_id
 
-        if rectification or attendance_session_line_id.status_is_notificable():
-            # The teacher acting as the tutor now (a substitute, issue #748) gets the issues.
-            tutor = student_id.tutor_id._ems_acting_teacher()
-            if tutor not in status_by_tutor:
-                status_by_tutor[tutor] = []
+        # The teacher acting as the tutor now (a substitute, issue #748) gets the issues.
+        tutor = student_id.tutor_id._ems_acting_teacher()
+        if tutor not in status_by_tutor:
+            status_by_tutor[tutor] = []
 
-            send_to = [student_id.student_email] if student_id.student_email else []
-            if student_id.auth_share or not student_id.is_adult:
-                for relation in student_id.relation_all_ids:
-                    if relation.other_partner_id.contact_type == 'family' and relation.other_partner_id.email:
-                        send_to.append(relation.other_partner_id.email)
+        send_to = [student_id.student_email] if student_id.student_email else []
+        if student_id.auth_share or not student_id.is_adult:
+            for relation in student_id.relation_all_ids:
+                if relation.other_partner_id.contact_type == 'family' and relation.other_partner_id.email:
+                    send_to.append(relation.other_partner_id.email)
 
-            # NOTE: The 'send_to' field will be empty if adult or family shared not authorized.
-            #  All entries must be notified to the tutor, always. This trick simplifies a bit the logic.
-            status_by_tutor[tutor].append({
-                'attendance_session_line_id': attendance_session_line_id.id,
-                'student_id': student_id.id,
-                'send_to': separator.join(send_to)
-            })
+        # NOTE: The 'send_to' field will be empty if adult or family shared not authorized.
+        #  All entries must be notified to the tutor, always. This trick simplifies a bit the logic.
+        status_by_tutor[tutor].append({
+            'attendance_session_line_id': attendance_session_line_id.id,
+            'student_id': student_id.id,
+            'send_to': separator.join(send_to)
+        })
 
     def get_issue_tutor(self, tutor_id):
         repo = self.sudo().env['ems.attendance_issue_tutor']
@@ -633,11 +655,11 @@ class EmsAttendanceSessionHeader(models.Model):
         issue_student = repo.search([('attendance_issue_tutor_id', '=', issue_tutor.id), ('student_id', '=', student_id)]) or False
         return {"repo": repo, "values": issue_student}
 
-    def get_issue_status(self, attendance_session_line):
+    def get_issue_status(self, attendance_session_line, issue_kind='attendance'):
         # NOTE: On rectification, multiple issue_status can be attanched to the same attendance_session_line, but we always
-        #  whant the most recent.
+        #  whant the most recent. Of its own kind: a line can have an attendance issue and a phone one (issue #463).
         repo = self.sudo().env['ems.attendance_issue_status']
-        issue_status = repo.search([('attendance_session_line_id', '=', attendance_session_line)], order='id desc', limit=1) or False
+        issue_status = repo.search([('attendance_session_line_id', '=', attendance_session_line), ('issue_kind', '=', issue_kind)], order='id desc', limit=1) or False
         return {"repo": repo, "values": issue_status}
 
     # ── Guard mode (pass-list OWL component) ─────────────────────────────────
@@ -867,6 +889,45 @@ class EmsAttendanceSessionLine(models.Model):
     strike_ids = fields.One2many(string="Strikes", comodel_name="ems.strike", inverse_name="attendance_session_line_id")
     # store=True so it can be used as a pivot/graph measure (the 'Attendance reports' screen).
     strike_count = fields.Integer(string="Strike count", compute="_compute_strike_count", store=True)
+
+    # Issue #463: what the roll-call's phone button draws (ems.student_phone_check). 'not_applicable':
+    # the student's level does not store phones (no button); 'authorized': their family declared they
+    # bring none (disabled button); else the day's mark, or 'pending' while nobody made one.
+    phone_state = fields.Selection(string="Phone", compute="_compute_phone_state", selection=[
+        ('not_applicable', 'Not applicable'),
+        ('authorized', 'Does not bring a phone'),
+        ('pending', 'Pending'),
+        ('stored', 'Stored'),
+        ('not_stored', 'Not stored'),
+    ])
+
+    # Who marked the phone and when, for the button's tooltip.
+    phone_note = fields.Char(string="Phone mark", compute="_compute_phone_state")
+
+    @api.depends('student_id', 'date', 'student_group_id')
+    def _compute_phone_state(self):
+        """One search of the marks for every line of the recordset (never one per line), as the
+        roll-call screen reads a whole session's lines at once. sudo(): a teacher reads the state
+        of their own lines whatever the ACL of the marks."""
+        lines = self.sudo()
+        levels = self.env.company.phone_storage_level_ids
+        marks = {}
+        if levels and lines.student_id:
+            marks = {(check.student_id.id, check.date): check for check in self.env['ems.student_phone_check'].sudo().search([
+                ('student_id', 'in', lines.student_id.ids), ('date', 'in', lines.mapped('date'))])}
+        utils = self.env['ems.datetime_utils']
+        for line, sudo_line in zip(self, lines):
+            line.phone_note = False
+            if sudo_line.student_group_id.level_id not in levels:
+                line.phone_state = 'not_applicable'
+            elif sudo_line.student_id.auth_phone:
+                line.phone_state = 'authorized'
+            else:
+                check = marks.get((sudo_line.student_id.id, sudo_line.date))
+                line.phone_state = check.state if check else 'pending'
+                if check:
+                    marked_at = utils.utc_datetime_to_local(check.marked_at.replace(tzinfo=timezone.utc))
+                    line.phone_note = _("Marked by %(teacher)s at %(time)s", teacher=check.teacher_id.name or "-", time=marked_at.strftime("%H:%M"))
 
     def status_is_notificable(self):
         # TODO: we want to notify also a justified miss? Maybe to prevent falsification (inform about a preveision? But if legit, will be also notified...)

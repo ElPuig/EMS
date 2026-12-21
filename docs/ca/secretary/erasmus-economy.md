@@ -34,7 +34,7 @@ També ho podeu fer des del projecte: **Afegeix una despesa**, a la targeta *Sup
 
 ## Pagar-la
 
-Pagueu-la com una beca o una factura: seleccioneu una o més despeses de la llista i feu clic a **Registra la transferència** (o obriu-ne una i feu servir **Accions > Registra la transferència**). Introduïu la data de la transferència i la **referència** del banc, que és obligatòria, i adjunteu el justificant. La referència queda al pagament i a l'Excel del projecte. Si l'heu registrada per error, **Accions > Desfer la transferència** i escriviu el motiu.
+Pagueu-la com una beca o una factura: seleccioneu una o més despeses de la llista i feu clic a **Registra la transferència** (o obriu-ne una i feu servir **Accions > Registra la transferència**). Introduïu la data de la transferència i la **referència** del banc, que és obligatòria, i adjunteu el justificant. La referència queda al pagament i a l'Excel del projecte. Si l'heu registrada per error, **Accions > Desfer la transferència** i escriviu el motiu. Si seleccioneu pagaments de beques o factures que ja estan pagats, la finestra els deixa fora: el que hi surt i el **Total** són exactament el que registreu. Amb les despeses de projecte, seleccioneu només les que queden per pagar: si no, l'EMS no obre la finestra.
 
 ![Registrar una transferència amb la referència](../../assets/erasmus/transferencia-referencia.png)
 

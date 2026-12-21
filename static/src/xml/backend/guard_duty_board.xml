@@ -474,7 +474,10 @@
                                     <strong t-esc="row.before.title"/>
                                     <span t-esc="row.before.who"/>
                                 </div>
-                                <div t-att-class="'o_guard_memory_card o_guard_memory_after' + (row.after.state ? ' o_guard_memory_' + row.after.state : '')"
+                                <!-- Issue #1033: a lesson the group does not have because it comes in later or leaves
+                                     earlier is not drawn; the permission told to the families takes the place of the
+                                     first of them, with an arrow to where the day starts (or ends). -->
+                                <div t-if="row.after.state !== 'skipped' or row.after.title" t-att-class="'o_guard_memory_card o_guard_memory_after' + (row.after.state ? ' o_guard_memory_' + row.after.state : '')"
                                      t-att-style="cardStyle(row.after, 1, row_index)"
                                      t-att-title="row.after.title + ' - ' + row.after.who">
                                     <strong t-esc="row.after.title"/>

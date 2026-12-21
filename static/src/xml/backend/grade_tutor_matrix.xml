@@ -25,10 +25,14 @@
                         <i class="fa fa-chevron-left"/>
                     </button>
                     <div class="o_grade_tutor_pager_center">
-                        <img class="o_grade_tutor_avatar" t-att-src="avatarUrl(currentStudent.id)" alt=""/>
-                        <span class="o_grade_tutor_name">
-                            <t t-esc="currentStudent.lastname"/>, <t t-esc="currentStudent.firstname"/>
-                        </span>
+                        <!-- The photo and the name open the student's form in a new tab (issue #1012). -->
+                        <a class="o_grade_student_link o_grade_tutor_student" t-att-href="studentUrl(currentStudent.id)"
+                           t-on-click="(ev) => this.openStudent(ev, currentStudent.id)" target="_blank" rel="noopener" title="Open the student's form in a new tab">
+                            <img class="o_grade_tutor_avatar" t-att-src="avatarUrl(currentStudent.id)" alt=""/>
+                            <span class="o_grade_tutor_name">
+                                <t t-esc="currentStudent.lastname"/>, <t t-esc="currentStudent.firstname"/>
+                            </span>
+                        </a>
                         <select class="o_grade_tutor_student_select" t-on-change="(ev) => this.onStudentSelect(ev)">
                             <option t-foreach="data.students" t-as="st" t-key="st.id"
                                     t-att-value="st_index" t-att-selected="st_index === state.studentIdx"
@@ -58,6 +62,11 @@
                             <tr>
                                 <th class="o_grade_matrix_col o_grade_tutor_subject_h">
                                     Subject
+                                    <label class="o_grade_tutor_teachers_toggle" title="Show under each subject the teachers who graded it">
+                                        <input type="checkbox" class="form-check-input" t-att-checked="state.showTeachers"
+                                               t-on-change="(ev) => this.toggleTeachers(ev)"/>
+                                        Teaching staff
+                                    </label>
                                     <span class="o_grade_matrix_resizer" t-on-mousedown="(ev) => this.onResizeStart(ev)"/>
                                 </th>
                                 <t t-foreach="columns" t-as="col" t-key="col.id">
@@ -76,6 +85,7 @@
                                 <td class="o_grade_tutor_subject" t-att-title="subjectTitle(row)">
                                     <i t-if="row.readOnly and !readOnly" class="fa fa-lock text-muted me-1"/>
                                     <span class="o_grade_tutor_subject_txt" t-esc="row.subjectName"/>
+                                    <span t-if="state.showTeachers and row.teachers" class="o_grade_tutor_teachers" t-esc="row.teachers"/>
                                     <Dropdown t-if="row.provisional">
                                         <button type="button" class="btn btn-sm o_grade_tutor_provisional"
                                                 t-att-class="{ o_grade_tutor_provisional_on: hasTicks(row) }"

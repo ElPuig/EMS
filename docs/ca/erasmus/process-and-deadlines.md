@@ -84,7 +84,7 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 | **Tancament de sol·licituds** | Es pot presentar i modificar la sol·licitud. | Ningú no pot presentar ni canviar res. L'EMS tanca sol les sol·licituds dins de l'hora següent. |
 | **Termini d'esmena** (es fixa quan demanes l'esmena: 3 dies lectius per defecte) | L'alumne a qui has demanat l'esmena pot pujar els documents marcats i tornar a enviar la sol·licitud. Si la demanes a algú altre, té aquest mateix termini. | Ja no pot corregir res. Si tornes a demanar l'esmena, es fixa un termini nou. L'EMS **no exclou ningú**: qui no ha corregit es queda a *Esmena requerida* fins que l'excloguis tu (**Omple el motiu** t'escriu el motiu). |
 | **Termini d'entrevistes** (14 dies; al personal, **Termini de la comissió**) | Les persones avaluadores puntuen i poden reobrir la seva puntuació. És el venciment de les seves tasques. | Les persones avaluadores **ja no poden puntuar ni canviar res**, tampoc una entrevista que tenien pendent. Només l'equip Erasmus la pot reobrir, amb una nota de rectificació. |
-| **Termini de reclamacions** (19 dies) | Qui surt a la resolució provisional pot reclamar des del portal. | Ja no es pot reclamar. Pots preparar la resolució definitiva quan totes les reclamacions estiguin resoltes. |
+| **Termini de reclamacions** (19 dies) | Qui surt a la resolució provisional pot reclamar, també les persones excloses. Sense un termini que encara no hagi passat, no es pot publicar la resolució provisional. | Ja no es pot reclamar. Pots preparar la resolució definitiva quan totes les reclamacions estiguin resoltes. |
 | **Termini d'acceptació** (25 dies) | Les persones seleccionades accepten o renuncien a la plaça. Ha de ser futur per publicar la resolució definitiva. | L'EMS marca *Sense resposta* les ofertes no contestades, ho comunica per correu i avisa l'equip de les places lliures. |
 
 > **Compte:** el termini d'entrevistes s'omple sol, però **les entrevistes no**. Si encara no heu fet les entrevistes i el termini és a prop o ja ha passat, allarga'l abans de programar-les; si no, les persones avaluadores no podran posar la puntuació.
@@ -124,7 +124,7 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 4. Deixa marcat **Envia les convocatòries d'entrevista** perquè cada alumne rebi la data i el lloc per correu.
 5. Repeteix-ho amb el bloc següent.
 
-Cada persona avaluadora rep una tasca per entrevista i la llista completa al seu resum diari. La puntuació de l'entrevista és la mitjana de les dues. Si cal canviar una entrevista concreta, fes-ho a la pestanya **Entrevista** de la sol·licitud.
+Cada persona avaluadora rep una tasca per entrevista i la llista completa al seu resum diari. La puntuació de l'entrevista és la mitjana de les dues. Si cal canviar una entrevista concreta, fes-ho a la pestanya **Entrevista** de la sol·licitud: les tasques de les persones avaluadores agafen només la nova data, l'hora i el lloc.
 
 > **Important:** només es poden programar sol·licituds **admeses**, i cal enviar la convocatòria com a mínim 24 hores abans. Si un alumne no es presenta, escriu-ne el motiu i **exclou** la sol·licitud.
 

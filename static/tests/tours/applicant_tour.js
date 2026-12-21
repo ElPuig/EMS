@@ -56,6 +56,11 @@ registry.category("web_tour.tours").add("ems_applicant_form_and_proposal", {
         },
         { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
         {
+            // Selecting before the search is applied loses the selection on the reload.
+            trigger: ".o_searchview_facet:contains('Preinscription Tour Applicant')",
+            content: "The search is applied",
+        },
+        {
             trigger:
                 ".o_data_row:has(.o_data_cell:contains('Preinscription Tour Applicant')) .o_list_record_selector",
             content: "Select the applicant",

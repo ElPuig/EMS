@@ -134,6 +134,12 @@ class ResPartner(models.Model):
         return bool(self.env['ems.erasmus.mobility'].sudo().search_count(
             [('partner_id', 'in', self.ids), ('state', 'in', OPEN_STATES)]))
 
+    @api.model
+    def _ems_erasmus_open_mobility_partners(self):
+        """Everyone with an Erasmus+ mobility not closed nor cancelled yet: the graduates the
+        course transition keeps active for it (issue #687) are still at the centre (#1013)."""
+        return self.env['ems.erasmus.mobility'].sudo().search([('state', 'in', OPEN_STATES)]).partner_id
+
     def _ems_erasmus_release_graduate(self):
         """Issue #687: a graduate the course transition kept on the portal for their mobility is
         retired, as the transition would have done, once no mobility of theirs is open."""

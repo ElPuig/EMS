@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { Component, useState, useRef, onWillStart, onMounted, onPatched, onWillUnmount } from "@odoo/owl";
+import { browser } from "@web/core/browser/browser";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -13,6 +14,10 @@ import {
 import { applyGradeChanges } from "./grade_apply";
 import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
 import { editKeyMove } from "./grade_matrix_edit";
+import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_link";
+
+// Whether the teachers are hidden under each subject (issue #1014), remembered in the browser.
+const HIDE_TEACHERS = "ems.grade_tutor_matrix.hide_teachers";
 
 // What the tutor types on the student's line of the board minute (issue #898).
 const BOARD_FIELDS = ["comments", "family_comment", "works", "decision", "dropout"];
@@ -42,7 +47,9 @@ export class GradeTutorMatrix extends Component {
         // Opened from the evaluation screen (issue #958), which also brings the student back from the
         // board's group step (issue #949).
         this._openStudentId = this.props.studentId;
-        this.state = useState({ loading: true, empty: false, studentIdx: 0 });
+        this.state = useState({
+            loading: true, empty: false, studentIdx: 0, showTeachers: !browser.localStorage.getItem(HIDE_TEACHERS),
+        });
         this.data = useState({ students: [], hasBoard: false });
         // Buffers keyed by record id (persist across students until applied).
         this.buffer = useState({ outcomes: {}, subjects: {}, board: {}, provisional: {} });
@@ -168,9 +175,20 @@ export class GradeTutorMatrix extends Component {
     }
 
     subjectTitle(row) {
-        return row.readOnly && !this.readOnly
+        const title = row.readOnly && !this.readOnly
             ? _t("%s - already closed in its group: read only", row.subjectName)
             : row.subjectName;
+        return row.teachers ? `${title}\n${row.teachers}` : title;
+    }
+
+    // Hidden, the rows go back to their minimum height (issue #1014).
+    toggleTeachers(ev) {
+        this.state.showTeachers = ev.target.checked;
+        if (this.state.showTeachers) {
+            browser.localStorage.removeItem(HIDE_TEACHERS);
+        } else {
+            browser.localStorage.setItem(HIDE_TEACHERS, "1");
+        }
     }
 
     startNotesEdit(row) {
@@ -211,7 +229,7 @@ export class GradeTutorMatrix extends Component {
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
             "internal_is_complete", "internal_is_provisional", "external_score", "external_is_scored", "computed_score",
             "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
-            "is_not_sat",
+            "is_not_sat", "teacher_names",
         ];
         const [subjectLines, boardInfo] = await Promise.all([
             this.orm.searchRead(
@@ -358,6 +376,8 @@ export class GradeTutorMatrix extends Component {
                 subjectLineId: sl.id,
                 subjectId: sl.subject_id[0],
                 subjectName: sl.subject_name || (sl.subject_id[1] || ""),
+                // Who graded it (issue #1014): a 2nd-year student's 1st-year modules have other teachers.
+                teachers: sl.teacher_names || "",
                 internal_ponderation: sl.internal_ponderation,
                 external_ponderation: sl.external_ponderation,
                 outcomes,
@@ -537,7 +557,15 @@ export class GradeTutorMatrix extends Component {
 
 
     avatarUrl(studentId) {
-        return `/web/image/res.partner/${studentId}/image_128`;
+        return studentAvatarUrl(studentId);
+    }
+
+    studentUrl(studentId) {
+        return studentFormUrl(studentId);
+    }
+
+    openStudent(ev, studentId) {
+        openStudentForm(ev, studentId);
     }
 
     _resetSel() {

@@ -22,6 +22,8 @@ Esta guía explica los pasos que hace Secretaría en un expediente de baja de of
 
 Navega a: **Gestión académica → Bajas de oficio**. Ves todos los expedientes del centro. Cuando un paso es tuyo, recibes la tarea el día que toca y el expediente te muestra qué tienes que hacer y hasta cuándo; en los demás pasos solo ves de quién es el turno.
 
+La lista se abre con **Pendiente de mí**: los expedientes donde tienes una tarea pendiente. Quita ese filtro para ver el resto (el filtro **Abierta** deja solo los que siguen en curso). La columna **Estado** dice de quién es el turno mientras el expediente está en proceso (por ejemplo, *En proceso: Secretaría*), y el plazo siguiente se pone en rojo cuando ya ha pasado. Dentro del expediente, el mismo estado sale al lado de los pasos de arriba.
+
 Cómo empieza un expediente y qué hacen el tutor y Dirección lo explican el [manual del tutor](../tutors/ex-officio-withdrawal.md) y el [de Dirección](../head_of_studies/ex-officio-withdrawal.md).
 
 ---

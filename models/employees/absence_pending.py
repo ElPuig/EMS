@@ -59,7 +59,7 @@ class EmsAbsencePending(models.Model):
     employee_id = fields.Many2one(
         string="Teacher", comodel_name="hr.employee", required=True, tracking=True,
         domain=lambda self: self._domain_employee_id(),
-        help="Only the teachers below you in the hierarchy, teaching in your area, teaching a group your department manages or also managed by your department.")
+        help="Only the teachers below you in the hierarchy, teaching in your area, teaching a group your department manages or whose management is transferred to your area.")
     date_from = fields.Datetime(
         string="From", required=True, tracking=True,
         default=lambda self: self._default_local_hour(DEFAULT_HOUR_FROM))
@@ -134,7 +134,7 @@ class EmsAbsencePending(models.Model):
         (rule_absence_pending_system), otherwise the user's own branch of the hierarchy or the
         teachers of the departments they head or lead as Seminar Chief, and of those under the areas
         they manage (rule_absence_pending_hierarchy, issue #569), or whoever teaches a group one
-        of those departments manages or is also managed by one of them (issue #622)."""
+        of those departments manages (issue #622) or has their management transferred to it (issue #1007)."""
         domain = [('employee_type', '=', 'teacher')]
         if self.env.user.has_group('base.group_system') or self.env.user.has_group('ems.group_academic_admin'):
             return domain
@@ -142,9 +142,9 @@ class EmsAbsencePending(models.Model):
         departments = employees.headed_department_ids | employees.seminar_department_ids
         # Never the user themselves: their own absence they request, and their own entry waiting
         # for review is hidden from them (rule_absence_pending_hierarchy).
-        return domain + [('user_id', '!=', self.env.uid)] + [
+        return domain + [('user_id', '!=', self.env.uid), ('released_user_ids', 'not in', [self.env.uid])] + [
             '|', '|', '|', '|', ('id', 'child_of', employees.ids), ('department_id', 'child_of', departments.ids),
-            ('managing_department_ids', 'child_of', departments.ids),
+            ('transferred_area_id', 'in', departments.ids),
             ('teaching_ids.group_id.study_id.managing_department_id', 'child_of', departments.ids),
             ('teaching_ids.group_id.parent_group_ids.study_id.managing_department_id', 'child_of', departments.ids)]
 

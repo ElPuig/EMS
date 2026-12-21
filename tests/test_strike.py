@@ -8,7 +8,10 @@ from odoo import fields
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase
 
-from .common import create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email, next_student_id
+from .common import (
+    capture_template_emails, create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
+    next_student_id,
+)
 
 
 class TestStrike(TransactionCase):
@@ -127,6 +130,9 @@ class TestStrike(TransactionCase):
             'right_partner_id': cls.minor_student.id,
             'type_id': cls.relation_type_family.id,
         })
+        # relation_all_ids (a SQL view) was cached empty when the student was created: without this,
+        # only the first test of the class (which runs before anything invalidates it) misses the family.
+        cls.minor_student.invalidate_recordset(['relation_all_ids'])
 
     def _create_strike(self, user, **values):
         vals = {'student_id': self.minor_student.id, 'reason_id': self.reason_other.id}
@@ -343,6 +349,40 @@ class TestStrike(TransactionCase):
         recipients = strike.send_to.split('; ')
         self.assertIn(self.family_partner.email, recipients)
 
+    def test_a_reason_flagged_to_notify_the_family_does_so_whatever_the_mode(self):
+        """Issue #463: 'notify the family at once' on the reason, whatever strike_family_notification_mode
+        and kicked_out say (here the mode would leave the family out)."""
+        self.env.company.strike_family_notification_mode = 'kicked_out'
+        reason = self.env['ems.strike.reason'].create({'name': 'Test Flagged Reason', 'notify_family_now': True})
+        strike = self._create_strike(self.teacher_a_user, reason_id=reason.id, kicked_out=False)
+        self.assertIn(self.family_partner.email, strike.send_to.split('; '))
+
+    def test_a_reason_without_the_flag_keeps_following_the_mode(self):
+        self.env.company.strike_family_notification_mode = 'kicked_out'
+        reason = self.env['ems.strike.reason'].create({'name': 'Test Plain Reason'})
+        self.assertFalse(reason.notify_family_now)
+        strike = self._create_strike(self.teacher_a_user, reason_id=reason.id, kicked_out=False)
+        self.assertNotIn(self.family_partner.email, strike.send_to.split('; '))
+
+    def test_the_flag_never_reaches_the_family_of_an_adult_who_did_not_authorize_sharing(self):
+        self.env.company.strike_family_notification_mode = 'kicked_out'
+        adult = self.env['res.partner'].create({
+            'name': 'Test Adult Student (Strike Flag)', 'contact_type': 'student', 'student_id': next_student_id(),
+            'student_email': 'test_adult_flag_strike@example.com',
+            'birth_date': date(date.today().year - 20, 1, 1), 'main_group_id': self.group_record.id,
+        })
+        self.env['res.partner.relation'].sudo().create({
+            'left_partner_id': self.family_partner.id, 'right_partner_id': adult.id,
+            'type_id': self.relation_type_family.id,
+        })
+        reason = self.env['ems.strike.reason'].create({'name': 'Test Flagged Adult', 'notify_family_now': True})
+        strike = self._create_strike(self.teacher_a_user, student_id=adult.id, reason_id=reason.id)
+        self.assertNotIn(self.family_partner.email, strike.send_to.split('; '))
+
+    def test_the_phone_misuse_reason_ships_flagged(self):
+        self.assertTrue(self.env.ref('ems.strike_reason_device_misuse').notify_family_now)
+        self.assertFalse(self.env.ref('ems.strike_reason_other').notify_family_now)
+
     def test_escalation_fires_at_threshold_and_repeats(self):
         self.env.company.strike_escalation_threshold = 3
         for _i in range(2):
@@ -362,12 +402,63 @@ class TestStrike(TransactionCase):
         )
         self.assertEqual(sixth_strike.strike_count, 6)
 
-    def test_escalation_recipient_matches_teacher_branch(self):
+    # --- Escalation to Coexistence (issue #1011) ----------------------------------------
+
+    def _escalations(self, sent):
+        """The coordinators' addresses each escalation email went to, in order."""
+        return [email_to for xmlid, _res_id, _recipients, email_to in sent(with_email_to=True)
+                if xmlid == 'ems.mail_strike_escalation']
+
+    def _teacher(self, login, parent):
+        user = create_role_user(self, 'teacher', login, name=f'Test Strike {login}', email=f'{login}@example.com')
+        create_role_employee(self, user, parent_id=parent.id, work_email=f'{login}@example.com')
+        return user
+
+    def _manage_group_from_branch_a(self):
+        """The student's study is managed by a department under hos_a."""
+        self.study.managing_department_id = self.env['hr.department'].create({
+            'name': 'Test Strike Department A', 'manager_id': self.hos_a_employee.id})
+
+    def test_escalation_counts_strikes_issued_by_other_teachers(self):
+        """Three teachers issue one strike each, every one with their own user (who only reads the
+        strikes they issued): the third one still escalates, and so does the sixth."""
+        self.env.company.strike_escalation_threshold = 3
+        self._manage_group_from_branch_a()
+        teachers = [self._teacher(f'test_strike_1011_t{index}', self.hos_a_employee) for index in range(3)]
+        sent = capture_template_emails(self)
+        strikes = self.env['ems.strike']
+        for teacher in teachers * 2:
+            strikes |= self._create_strike(teacher)
+        self.assertEqual(strikes.mapped('strike_count'), [1, 2, 3, 4, 5, 6])
+        self.assertEqual(self._escalations(sent), [self.coexistence_a_employee.email] * 2)
+
+    def test_escalation_goes_to_the_students_coordinator_not_the_teachers(self):
+        """A teacher of branch B (an ESO/BTX teacher teaching in FP) issues the strike: it goes to
+        the coordinator under the Head of Studies of the student's group, branch A."""
         self.env.company.strike_escalation_threshold = 1
-        strike = self._create_strike(self.teacher_a_user)
-        self.assertEqual(strike.teacher_id.find_head_of_studies(), self.hos_a_employee)
-        self.assertEqual(self.coexistence_a_employee.find_head_of_studies(), self.hos_a_employee)
-        self.assertNotEqual(self.coexistence_b_employee.find_head_of_studies(), self.hos_a_employee)
+        self._manage_group_from_branch_a()
+        teacher_b = self._teacher('test_strike_1011_tb', self.hos_b_employee)
+        sent = capture_template_emails(self)
+        self._create_strike(teacher_b)
+        self.assertEqual(self._escalations(sent), [self.coexistence_a_employee.email])
+
+    def test_escalation_falls_back_on_the_tutors_coordinator(self):
+        """No department manages the student's group: the coordinator under the tutor's Head of
+        Studies, whatever the teacher's branch."""
+        self.env.company.strike_escalation_threshold = 1
+        self.tutor_employee.parent_id = self.hos_b_employee
+        sent = capture_template_emails(self)
+        self._create_strike(self.teacher_a_user)
+        self.assertEqual(self._escalations(sent), [self.coexistence_b_employee.email])
+
+    def test_escalation_falls_back_on_every_coordinator(self):
+        """Neither the group nor the tutor lead to a coordinator: every coordinator gets it rather
+        than nobody."""
+        self.env.company.strike_escalation_threshold = 1
+        sent = capture_template_emails(self)
+        self._create_strike(self.teacher_a_user)
+        self.assertCountEqual(self._escalations(sent), [
+            self.coexistence_a_employee.email, self.coexistence_b_employee.email])
 
     def test_strike_count_smart_button(self):
         self._create_strike(self.teacher_a_user)

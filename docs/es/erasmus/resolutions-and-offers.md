@@ -14,7 +14,7 @@ Prepara y publica las listas de la convocatoria, registra las reclamaciones y of
 
 En la convocatoria, rellena:
 
-- **Plazo de reclamaciones:** hasta cuándo el alumnado puede reclamar contra la resolución provisional. Lo ven en el portal y en el correo.
+- **Plazo de reclamaciones:** hasta cuándo el alumnado puede reclamar contra la resolución provisional. Lo ven en el portal y en el correo. Hace falta, y que aún no haya pasado, para publicar la resolución provisional.
 - **Plazo de aceptación:** hasta cuándo el alumnado seleccionado puede aceptar la plaza. Es necesario para publicar la resolución definitiva.
 
 Cada solicitante debe tener su **documento de identidad** (DNI, NIE o pasaporte) en su ficha: las listas publicadas identifican a las personas solo con cuatro cifras del documento, nunca por el nombre.
@@ -33,7 +33,7 @@ Cada una necesita la anterior publicada. Una resolución publicada no se puede m
 ## 3. Preparar y publicar una resolución
 
 1. Cuando el camino de la convocatoria llega a la lista (admitidos, provisional o definitiva), su botón te la abre **ya preparada**: EMS la crea si aún no existe y congela la lista tal como están ahora las solicitudes. Si falta algo (una solicitud sin decidir, una puntuación incompleta, un documento de identidad), EMS te indica de quién se trata. Una rectificación se crea desde el botón **Resoluciones** de la convocatoria, eligiendo su **Tipo**.
-2. Si las solicitudes cambian antes de publicarla, vuelve a hacer clic en el botón del camino, o en **Acciones > Actualizar la lista** de la lista: mientras sea un borrador, puedes volver a prepararla tantas veces como haga falta.
+2. Si las solicitudes cambian antes de publicarla, vuelve a hacer clic en el botón del camino, o en **Acciones > Actualizar la lista** de la lista: mientras sea un borrador, puedes volver a prepararla tantas veces como haga falta. Si se te olvida, EMS se da cuenta al publicar: no publica nada, te dice cuántas líneas de la lista han cambiado y te pide que la actualices y la revises.
 3. En una rectificación, explica en **Notas para los solicitantes** qué corrige. Las notas se publican con la lista y se envían por correo a todas las personas que aparecen en ella: no escribas nunca el nombre de nadie.
 4. El coordinador o la coordinadora Erasmus revisa la lista y hace clic en **Acciones > Publicar**. EMS guarda quién la ha publicado y cuándo, y la lista publicada muestra esa fecha como fecha de aprobación.
 
@@ -50,7 +50,7 @@ En la resolución, las líneas aparecen de colores: verde, admitida o selecciona
 
 ## 4. Reclamaciones y recursos
 
-Las personas candidatas reclaman desde el portal, debajo de su resultado provisional, hasta el plazo de reclamaciones: EMS registra la reclamación con los archivos y el momento en que llegó, y todo el equipo Erasmus recibe una tarea para responderla, que queda hecha cuando se resuelve. Una reclamación que llega por correo se registra a mano en el botón **Reclamaciones** de la convocatoria (o en la pestaña **Resultados** de la solicitud):
+Las personas candidatas reclaman desde el portal, debajo de su resultado provisional, hasta el plazo de reclamaciones (el profesorado, desde su solicitud en EMS). Puede reclamar todo el que sale en la resolución provisional, también las personas excluidas: el correo y el cuadro *Qué tienes que hacer ahora* se lo dicen a cada una, con el plazo. Cuando se envía una reclamación, EMS registra la reclamación con los archivos y el momento en que llegó, y todo el equipo Erasmus recibe una tarea para responderla, que queda hecha cuando se resuelve. Una reclamación que llega por correo se registra a mano en el botón **Reclamaciones** de la convocatoria (o en la pestaña **Resultados** de la solicitud):
 
 1. **Solicitud**, **Contra** (la resolución), **Tipo** (reclamación o recurso de alzada ante el jefe de estudios), **Recibida el**, **Qué se reclama** y los archivos.
 2. Elige el **Resultado** (*Estimada*, *Estimada en parte* o *Desestimada*), escribe la **Respuesta** y haz clic en **Acciones > Resolver**. No se puede resolver sin las dos cosas.

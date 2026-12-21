@@ -121,10 +121,10 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         """Rules a and b: the user's own copy is Ara toca or Per fer once, never "En espera"
         again for the other member's copy."""
         technician = create_role_user(self, 'erasmus', 'test_pending_technician')
-        tasks = self._team_task(self.erasmus_user | technician, 'Admission list')
+        tasks = self._team_task(self.erasmus_user | technician, 'Team task of the test')
         pending = self._pending(self.erasmus_user)
         rows = [item for item in [pending['now']] + pending['todo'] + pending['waiting']
-                if item and item['title'] == 'Admission list']
+                if item and item['title'] == 'Team task of the test']
         self.assertEqual(len(rows), 1)
         self.assertNotIn(rows[0], pending['waiting'])
         self.assertEqual(set(rows[0]['activity_ids']), set(tasks.ids), "Postponing it postpones the team's.")

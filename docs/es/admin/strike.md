@@ -17,6 +17,7 @@ Los motivos entre los que eligen los profesores al poner un strike se configuran
 - Cada motivo tiene un **Nombre** (traducible) y una **Secuencia** (arrastra para reordenar — el primero activo de la lista es el motivo preseleccionado en los dos diálogos de strike: pasar lista y **Nuevo strike**).
 - Usa la acción estándar **Archivar** (menú ⚙ del formulario, o selecciona filas en la lista y usa el mismo menú) para retirar un motivo sin borrarlo — los strikes existentes lo siguen referenciando correctamente. Los motivos archivados quedan ocultos por defecto; usa **Filtros → Archivado** en la lista para volver a verlos, o para desarchivar uno.
 - El motivo inicial "Other / General" (`ems.strike_reason_other`) es el primero de la lista, así que es el que se preselecciona por defecto — mantenlo activo y arriba del todo si no quieres otro motivo por defecto.
+- **Aviso inmediato a la familia**: actívalo en un motivo cuyos strikes deban llegar siempre y de inmediato a la familia, diga lo que diga la opción de [Configurar la notificación a la familia](#configurar-la-notificación-a-la-familia). El motivo *Uso inadecuado de un dispositivo móvil o equipo electrónico* viene con la opción activada. La regla habitual sobre a quién se puede avisar sigue vigente (la familia de un menor, o de un alumno mayor de edad que haya autorizado compartir).
 
 ---
 
@@ -40,7 +41,7 @@ El mismo bloque "Strikes Settings" también tiene la opción **Aviso de posible 
 
 ## Asignar el rol de Convivencia
 
-Los coordinadores de convivencia se asignan como cualquier otro rol, en **Comunidad → Configuración → Profesorado → Roles**, añadiendo un empleado al rol "Coexistence coordinator". A diferencia de la mayoría de roles de coordinación, este no se limita a una sola persona — asigna uno por cada rama de Jefatura de Estudios / Jefatura de Estudios Adjunta según convenga, ya que los correos de escalado se envían al coordinador que comparta la rama del profesor que ha puesto el strike. Consulta el manual [Roles de profesorado y niveles de permisos](teacher-roles.md) para el flujo general de asignación de roles.
+Los coordinadores de convivencia se asignan como cualquier otro rol, en **Comunidad → Configuración → Profesorado → Roles**, añadiendo un empleado al rol "Coexistence coordinator". A diferencia de la mayoría de roles de coordinación, este no se limita a una sola persona — asigna uno por cada rama de Jefatura de Estudios / Jefatura de Estudios Adjunta según convenga, ya que los correos de escalado se envían al coordinador de la rama del alumno: el que depende de la Jefatura de Estudios del departamento que gestiona el grupo del alumno (indicado en cada estudio, en el campo **Gestionado por el departamento**), o de la del tutor cuando ningún departamento lo gestiona. Si ninguno de los dos caminos lleva a un coordinador, lo reciben todos los coordinadores. Consulta el manual [Roles de profesorado y niveles de permisos](teacher-roles.md) para el flujo general de asignación de roles.
 
 ---
 

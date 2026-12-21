@@ -160,17 +160,27 @@ card layout (`ems.mail_layout_staff`, see [EMS email layout](mail_layout.md)). B
 `notification_type`**: an email, or a message in their EMS inbox. It belongs to no record's
 chatter and does not make anybody a follower.
 
-- **Subject:** "EMS: daily summary (pending tasks: N, attendance issues, notices: N)", with only
-  the parts it has.
+- **Subject:** "EMS: daily summary (pending tasks: N, M overdue, attendance issues, notices: N)",
+  with only the parts it has (the overdue count only when there are overdue tasks).
 - **Body:** the QWeb template `ems.daily_summary_body` (translated through the `.po` files, like
-  any view), with only the sections that have something:
-  - Pending tasks due by today, grouped by activity type (ordered as the types are), each with the record's name
-    linked through `/mail/view` (Odoo's own access-checked redirect), its summary and due date, an
-    overdue mark, at most 20 per type then "and N more".
+  any view), in the same style as the rest of EMS's card emails (tag, title, coloured callouts),
+  with only the sections that have something:
+  - Pending tasks due by today, in two blocks (issue #1023): first the **overdue** ones (due
+    before the company's today), in a red callout with how many days late each one is, then the
+    ones **due today**. Each block grouped by activity type (ordered as the types are), each task
+    with the record's name linked through `/mail/view` (Odoo's own access-checked redirect), its
+    summary and due date, at most 20 per type then "and N more"
+    (`res.users._ems_digest_task_groups()` returns `{'overdue': [...], 'today': [...]}`). A link
+    opens *My Activities* (`/odoo/action-mail.mail_activity_action_my`), where tasks are postponed.
   - The tutor's issues by day and student, each status with its class, time range and notes;
     rectified ones struck through.
   - The informative notices, grouped by the record they are about, linked through `/mail/view`.
-  - A link to EMS and where to change the moment and the channel.
+  - Where to change the moment and the channel.
+- **Button:** the card's own *Open in EMS*, to EMS's home page. The message is sent on the user's
+  own partner, so Odoo's access link would open their own contact card: the summary passes
+  `ems_notify_button_home` in the context and `mail.thread._notify_get_recipients_groups()` (EMS
+  override, `models/shared/mail_thread.py`) uses it for internal users' button. The body has no
+  button of its own.
 - After sending: the issues it reported get `tutor_notified = True` and their day's
   `ems.attendance_issue_tutor.summary_message_id` points at the message (the "Daily issues"
   screen shows Pending/Sent/Failed from it); the notices get `sent_date`.

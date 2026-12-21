@@ -14,7 +14,7 @@ Prepara i publica les llistes de la convocatòria, registra les reclamacions i o
 
 A la convocatòria, omple:
 
-- **Termini de reclamacions:** fins quan l'alumnat pot reclamar contra la resolució provisional. El veuen al portal i al correu.
+- **Termini de reclamacions:** fins quan l'alumnat pot reclamar contra la resolució provisional. El veuen al portal i al correu. Cal que hi sigui i que encara no hagi passat per publicar la resolució provisional.
 - **Termini d'acceptació:** fins quan l'alumnat seleccionat pot acceptar la plaça. Cal per publicar la resolució definitiva.
 
 Cada sol·licitant ha de tenir el **document d'identitat** (DNI, NIE o passaport) a la seva fitxa: les llistes publicades identifiquen les persones només amb quatre xifres del document, mai pel nom.
@@ -33,7 +33,7 @@ Cadascuna necessita l'anterior publicada. Una resolució publicada no es pot mod
 ## 3. Preparar i publicar una resolució
 
 1. Quan el camí de la convocatòria arriba a la llista (admesos, provisional o definitiva), el seu botó te l'obre **ja preparada**: l'EMS la crea si encara no existeix i congela la llista tal com estan ara les sol·licituds. Si falta alguna cosa (una sol·licitud sense decidir, una puntuació incompleta, un document d'identitat), l'EMS t'indica de qui es tracta. Una rectificació es crea des del botó **Resolucions** de la convocatòria, triant-ne el **Tipus**.
-2. Si les sol·licituds canvien abans de publicar-la, torna a fer clic al botó del camí, o a **Accions > Actualitza la llista** de la llista: mentre sigui un esborrany, la pots tornar a preparar tantes vegades com calgui.
+2. Si les sol·licituds canvien abans de publicar-la, torna a fer clic al botó del camí, o a **Accions > Actualitza la llista** de la llista: mentre sigui un esborrany, la pots tornar a preparar tantes vegades com calgui. Si te n'oblides, l'EMS se n'adona quan publiques: no publica res, et diu quantes línies de la llista han canviat i et demana que l'actualitzis i la revisis.
 3. En una rectificació, explica a **Notes per als sol·licitants** què corregeix. Les notes es publiquen amb la llista i s'envien per correu a totes les persones que hi surten: no hi escriguis mai el nom de ningú.
 4. El coordinador o la coordinadora Erasmus revisa la llista i fa clic a **Accions > Publica**. EMS desa qui l'ha publicada i quan, i la llista publicada mostra aquesta data com a data d'aprovació.
 
@@ -50,7 +50,7 @@ A la resolució, les línies surten de colors: verd, admesa o seleccionada; taro
 
 ## 4. Reclamacions i recursos
 
-Les persones candidates reclamen des del portal, a sota del seu resultat provisional, fins al termini de reclamacions: l'EMS registra la reclamació amb els fitxers i el moment en què va arribar, i tot l'equip Erasmus rep una tasca per respondre-la, que queda feta quan es resol. Una reclamació que arriba per correu es registra a mà al botó **Reclamacions** de la convocatòria (o a la pestanya **Resultats** de la sol·licitud):
+Les persones candidates reclamen des del portal, a sota del seu resultat provisional, fins al termini de reclamacions (el professorat, des de la seva sol·licitud a l'EMS). Pot reclamar tothom qui surt a la resolució provisional, també les persones excloses: el correu i el quadre *Què has de fer ara* ho diuen a cadascú, amb el termini. Quan s'envia una reclamació, l'EMS registra la reclamació amb els fitxers i el moment en què va arribar, i tot l'equip Erasmus rep una tasca per respondre-la, que queda feta quan es resol. Una reclamació que arriba per correu es registra a mà al botó **Reclamacions** de la convocatòria (o a la pestanya **Resultats** de la sol·licitud):
 
 1. **Sol·licitud**, **Contra** (la resolució), **Tipus** (reclamació o recurs d'alçada davant el cap d'estudis), **Rebuda el**, **Què es reclama** i els fitxers.
 2. Tria el **Resultat** (*Estimada*, *Estimada en part* o *Desestimada*), escriu la **Resposta** i fes clic a **Accions > Resoldre**. No es pot resoldre sense totes dues coses.

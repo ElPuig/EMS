@@ -119,6 +119,9 @@ Si després canvia qualsevol cosa (la data, l'hora, el lloc o els punts), **Acci
 convocatòria** l'envia de nou, indicant que substitueix l'anterior. La data del darrer enviament queda a
 l'acta.
 
+Cada persona rep la convocatòria en un correu propi, uns segons després d'enviar-la. Passa el mateix amb
+l'esborrany i amb l'acta aprovada.
+
 ![Desplegable Accions d'una acta en preparació, amb Envia la convocatòria i Comença la reunió](../../assets/teachers/actes-06-accions.png)
 
 Si heu creat una reunió per error, **Accions → Suprimeix** l'esborra amb tot el que s'hi ha escrit. Només

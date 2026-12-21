@@ -34,7 +34,7 @@ You can also do it from the project: **Add an expense**, on the *Support left* c
 
 ## Paying it
 
-Pay it like a grant or an invoice: select one or more expenses in the list and click **Register transfer** (or open one and use **Actions > Register transfer**). Enter the transfer date and the bank's **reference**, which is required, and attach the receipt. The reference stays on the payment and in the project's Excel. If you registered it by mistake, **Actions > Undo the transfer** and write the reason.
+Pay it like a grant or an invoice: select one or more expenses in the list and click **Register transfer** (or open one and use **Actions > Register transfer**). Enter the transfer date and the bank's **reference**, which is required, and attach the receipt. The reference stays on the payment and in the project's Excel. If you registered it by mistake, **Actions > Undo the transfer** and write the reason. If you select grant payments or invoices that are already paid, the dialog leaves them out: what it lists and its **Total** are exactly what you register. With project expenses, select only the ones still to pay: EMS does not open the dialog otherwise.
 
 ![Registering a transfer with its reference](../../assets/erasmus/transferencia-referencia.png)
 

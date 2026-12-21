@@ -312,8 +312,10 @@ class TestErasmusGroupMobilityEndToEnd(TransactionCase):
         self.assertNotIn('>Average<', html)
         mail = self._mails_to('hugo@example.com').filtered(lambda mail: provisional.name in (mail.subject or ''))
         self.assertTrue(mail, "Each student gets their provisional result.")
-        self.assertIn('claim from the Erasmus+ page of the EMS portal', mail.body_html)
         excluded = self._mails_to('jan@example.com').filtered(lambda mail: provisional.name in (mail.subject or ''))
+        deadline = self.env['ems.erasmus.call']._ems_local_format(self.mobility.claims_deadline)
+        for body in (mail.body_html, excluded.body_html):
+            self.assertIn(f'until <strong>{deadline}</strong>', body, "Until when they can claim, excluded or not.")
         self.assertIn('Reason:', excluded.body_html, "The excluded learn why.")
         self.assertEqual(self.env['ems.erasmus.resolution.line'].with_user(self.hos).search_count(
             [('resolution_id', '=', provisional.id)]), 10, "The Head of Studies reads the lists.")

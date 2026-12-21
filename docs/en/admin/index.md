@@ -19,6 +19,7 @@ This section contains the manuals for **administrators**.
 - [Certificate types and approval circuits](certificate-types.md) — Which certificates can be requested, which documentation they require, who may attach it and who does each step until they are issued.
 - [Centre Language](centre-language.md) — The language EMS writes in by itself and that new users get.
 - [Minutes folder in Drive](minutes-drive.md) — Keeping a copy of every minute's PDF in a shared drive folder.
+- [Backups folder in Drive](backup-drive.md) — Uploading the backup of every deploy to a shared drive folder.
 - [Compression of uploaded files](uploaded-files-compression.md) — PDF files and images are made lighter automatically after they are uploaded.
 - [Appearance of EMS emails](email-appearance.md) — What every email EMS sends looks like, and where its colours are changed.
 - [Workgroups](workgroups.md) — Free-form employee groupings (project teams, committees).
@@ -29,6 +30,7 @@ This section contains the manuals for **administrators**.
 - [Managing a Student's Google Account](student-google-account.md) — Create, suspend or reset the password of a student's Google account and download its credentials (administration and TAC coordination).
 - [Setting up the student card](student-card-settings.md) — Upload the centre's stamp and change each level's colour on the card.
 - [Strikes: Managing Reasons and Escalation Threshold](strike.md) — Configuring the strike reasons list and the coexistence escalation threshold.
+- [Phones: Configuring the Storage in the Closet](phone-storage.md) — The levels that store their phones, the declaration of not bringing a phone and the strike reason.
 - [Attendance Statuses: Managing the Passlist Options](attendance-status.md) — Adding, reordering or retiring the statuses teachers can pick from in the roll-call view.
 - [Justification Reasons](attendance-justification-reasons.md) — The reasons tutors pick when justifying absences: order, default, details and full-day reasons.
 - [Teacher Working Schedules & Schedule Frameworks](working-schedules.md) — Setting up bell-schedule templates, the default framework, and editing/importing a teacher's weekly schedule.

@@ -304,7 +304,9 @@ stateDiagram-v2
   informed (a minor's, `_ems_mail(family_copy=True)`). Each new submission sends a new receipt. A
   new students' call asks for no family authorisation to apply: the family is informed by that copy
   and signs the commitment letter once the place is accepted.
-  The receipt (and every document list in an email, `_ems_mail_document_list`) shows only the files
+  The receipt never names a confidential document, in anybody's copy
+  (`_ems_mail_received_documents`): it says how many were received, so it is still a proof.
+  It (and every document list in an email, `_ems_mail_document_list`) shows only the files
   that count (`ems.erasmus.application.document._ems_current_files()`): every file, or only the
   newest of a call document with `single_file` (the default; unticked for the language
   certificates), and a link by its address (`ir.attachment._ems_erasmus_labels()`).
@@ -942,6 +944,15 @@ The Erasmus team sets the interview's date and place on the application (`interv
 `interview_place`) and assigns two evaluators (`ems.erasmus.interview`, one per evaluator, any
 internal user). *Send the interview notice* emails the applicant the date and place
 (`email_template_erasmus_interview_call`), at least 24 hours ahead (art. 11).
+`interview_call_date` is written only for the applicants whose email was queued (`_ems_mail()` returns
+them): the rest, with no address, are named in a warning, from the application or from *Schedule
+interviews*, and the others' notices still go out.
+
+Each evaluator's task is due on the day of the interview and says its time and place, so the daily
+summary reminds them that day; the list they get when the interviews are scheduled is a notice, sent
+once. Changing `interview_date` or `interview_place` refreshes the open tasks
+(`ems.erasmus.evaluation._ems_refresh_activities()`, also used when the call's `interview_deadline`
+moves), in each evaluator's language; a task added by hand is left alone (issue #1043).
 
 Each evaluator scores annex 4's rubric, 0 (no answer), 1, 3 or 5 per criterion (`RUBRIC`, issue #970), all
 required to submit. Every interview asks the same questions so the scores compare: the form shows one
@@ -1001,7 +1012,8 @@ erDiagram
 | `ems.erasmus.offer.wizard` | Offer a free place to the next reserve (transient). |
 | `ems.erasmus.claim` | A claim (after the provisional) or an appeal before the Head of Studies (after the definitive). |
 
-New fields on the call: `claims_deadline` (shown to applicants with the provisional result) and
+New fields on the call: `claims_deadline` (required, still to come, to publish the provisional
+resolution, `_ems_check_can_publish`; shown to applicants with the provisional result) and
 `acceptance_deadline` (the deadline of the offers made when the definitive resolution is
 published). New application states: `selected`, `reserve`, `not_selected`, `accepted`,
 `renounced`; the ranking (`_compute_rank`) counts every one of them as admitted
@@ -1041,14 +1053,18 @@ open.
 **Publishing** is the coordinator's approval (`ems.group_erasmus_coordinator` or
 `ems.group_academic_admin`, checked in `action_publish()`; who and when are `published_by_id` and
 `publish_date`, shown on the list as the approval date). It needs the lines, notes for a
-rectification and, for a definitive resolution or a rectification, a future `acceptance_deadline`.
+rectification, a future `claims_deadline` for the provisional one and, for a definitive resolution or
+a rectification, a future `acceptance_deadline`. The frozen lines must still be the ones that would be
+prepared now (`_ems_check_up_to_date` compares them with `_ems_line_values()`, everything but the
+order between lines): otherwise nothing is published and the message says how many lines changed.
 Then:
 
 - The resolution can never be changed or deleted (`write()`/`unlink()` refuse it; the lines have
   no write access at all). A correction is a new rectification.
 - Every applicant on it gets their result by email (`email_template_erasmus_resolution_published`,
-  rendered per line): the reason if excluded, the rank and total otherwise, the claims deadline
-  with the provisional, the acceptance deadline if selected, and with a definitive resolution or a
+  rendered per line): the reason if excluded, the rank and total otherwise, that they can claim and
+  until when, whatever their result, exactly when `_ems_portal_claimable()` lets them
+  (`ems.erasmus.resolution.line._ems_claims_deadline()`), the acceptance deadline if selected, and with a definitive resolution or a
   rectification how to appeal it (`ems.erasmus.resolution._ems_appeal_notice()`, also shown on the
   portal next to that list and in the group mobilities' result email). Replies go to whoever
   published it. A student offered a place by the list gets it with a copy to their family when EMS
@@ -1135,7 +1151,9 @@ The form's status bar shows *Waiting for an answer*, *Place accepted*, *Renounce
 A log (art. 14): application, the published resolution it is against, kind (claim, appeal before
 the Head of Studies), received date, text, files, response. The applicant sends a claim from the
 portal while the newest published provisional resolution is claimable
-(`ems.erasmus.application._ems_portal_claimable`: before the call's claims deadline);
+(`ems.erasmus.application._ems_portal_claimable`: before the call's claims deadline), whatever their
+result there. Everything that tells them so follows that method: the result email, the email of an
+exclusion once the provisional is out, and the portal's next step (`_ems_portal_progress()`);
 `_ems_portal_claim` creates it with its files and gives every member of the Erasmus team a to-do
 (`ems.erasmus.claim._ems_ask_answer`). A claim or an appeal that arrives by email is recorded by the
 team. Creating one emails the applicant a receipt with the moment it arrived
@@ -1348,7 +1366,7 @@ works it out again (`write()`). EMS knows nothing from before it: there the decl
 correction decide.
 
 **Calls with the old bands.** A staff call published before issue #1003 has `mobility_bands` (readonly, set
-by `migrations/18.0.0.57.3/post-migrate.py`, never copied): its criterion 2 still comes from
+by `migrations/18.0.0.58.0/post-migrate.py`, never copied): its criterion 2 still comes from
 `last_staff_mobility` else `declared_last_staff_mobility` (never / older 1, two courses ago 0.5, recent 0),
 as its rules say, and its form shows that pair instead. `_ems_staff_mobility()` is the one place that
 chooses.
@@ -1766,7 +1784,7 @@ erDiagram
 | `ems.erasmus.provision` | Part of a grant the centre pays directly: concept (travel, accommodation, course fees, other), description, amount, the invoice it comes from (optional). Added by hand on the mobility's *Grant* tab, or created by an invoice. |
 | `ems.erasmus.invoice` | A supplier's invoice the centre paid for some participants: number, supplier, date, concept, project, amount, file, `mobility_ids`. Creating it, or changing its amount or participants, splits it again into equal shares (`_ems_split()`: rounded down to the cent, the remainder on the first share); a share can then be edited by hand, and `unassigned_amount` shows what is left. Changing only the concept or description updates the shares in place. `state`: to review → payment requested (`action_review`, the Erasmus team) → paid (the Secretary); see [economy.md](economy.md). |
 | `ems.erasmus.payment` | An amount the Secretary transfers: `kind` prefinancing, final or single; amount; `state` to pay / paid, who and when, `receipt_ids` (the transfer receipts); the participant's IBAN and holder (`bank_account`, `bank_holder`: their first `res.partner.bank`, read with sudo). |
-| `ems.erasmus.transfer.wizard` | *Register transfer*: the Secretary picks the grant payments or the invoices one bank transfer pays (several at once, e.g. a batch of grants or a travel agency's invoice), its date and its receipt; one `ir.attachment` is created and linked to every one of them, which become paid. |
+| `ems.erasmus.transfer.wizard` | *Register transfer*: the Secretary picks the grant payments or the invoices one bank transfer pays (several at once, e.g. a batch of grants or a travel agency's invoice), its date and its receipt. It opens with what is still to pay only (`_transfer_wizard_action`), so the list, the total and what is registered are the same; with nothing to pay it doesn't open. One `ir.attachment` is created and linked to every one of them, which become paid. |
 | `ems.erasmus.project.document` | A file of a project that no other EMS record holds (the grant agreement, budget follow-up, exceptional costs, dissemination, the final report...), in one of the project's five categories (`category`), optionally about some participants, whose records then show it (see [records.md](records.md)). |
 
 **On the mobility:** `grant_amount`, `prefinancing_percent` (default 80, above 0 and up to 100),

@@ -258,20 +258,47 @@ class EmsDailySummaryUsers(models.Model):
             or self._ems_digest_has_issues())
 
     def _ems_digest_task_groups(self):
-        """The user's tasks due by today, by type: a list of dicts with 'type', 'count', 'activities'
-        (at most TASKS_MAX_PER_TYPE, soonest due first) and 'more' (how many were left out)."""
+        """The user's tasks due by today, the overdue ones apart (issue #1023): a dict with
+        'overdue' and 'today', each a list of groups by type (dicts with 'type', 'count', 'items'
+        and 'more'), and their counts 'overdue_count' and 'today_count'. Each item is a dict with
+        the 'activity' and, when overdue, 'late' (its due date and how many days late, in the
+        user's language). At most TASKS_MAX_PER_TYPE per group, soonest due first; 'more' says how
+        many were left out."""
         self.ensure_one()
-        activities = self.env['mail.activity'].sudo().with_context(lang=self.lang).search(
-            self._ems_digest_task_domain(self), order='date_deadline, id')
+        env = self.with_context(lang=self.lang).env
+        today = env['ems.datetime_utils'].utc_to_local_date(fields.Datetime.now())
+        activities = env['mail.activity'].sudo().search(self._ems_digest_task_domain(self), order='date_deadline, id')
+        overdue = activities.filtered(lambda activity: activity.date_deadline < today)
+        return {
+            'overdue': self._ems_digest_group_by_type(overdue, today),
+            'today': self._ems_digest_group_by_type(activities - overdue, today),
+            'overdue_count': len(overdue),
+            'today_count': len(activities - overdue),
+        }
+
+    def _ems_digest_group_by_type(self, activities, today):
+        """Activities grouped by type (in the types' order), at most TASKS_MAX_PER_TYPE listed each."""
         by_type = defaultdict(lambda: self.env['mail.activity'])
         for activity in activities:
             by_type[activity.activity_type_id] |= activity
         return [{
             'type': activity_type,
             'count': len(of_type),
-            'activities': of_type[:TASKS_MAX_PER_TYPE],
+            'items': [{'activity': activity, 'late': self._ems_digest_late_label(activity, today)}
+                      for activity in of_type[:TASKS_MAX_PER_TYPE]],
             'more': max(len(of_type) - TASKS_MAX_PER_TYPE, 0),
         } for activity_type, of_type in sorted(by_type.items(), key=lambda item: (item[0].sequence, item[0].id))]
+
+    def _ems_digest_late_label(self, activity, today):
+        """"due 03/12/2026, 13 days late", in the user's language; empty when not overdue."""
+        days = (today - activity.date_deadline).days
+        if days <= 0:
+            return ''
+        env = self.with_context(lang=self.lang).env
+        due = tools.format_date(env, activity.date_deadline)
+        if days == 1:
+            return env._("due %(date)s, 1 day late", date=due)
+        return env._("due %(date)s, %(days)s days late", date=due, days=days)
 
     def _ems_digest_notice_groups(self, notices):
         """The informative notices by the record they are about (a student, usually): a list of
@@ -296,11 +323,14 @@ class EmsDailySummaryUsers(models.Model):
         IssueTutor = env['ems.attendance_issue_tutor'].sudo()
         statuses = IssueTutor._tutor_report_pending_statuses(user.employee_ids.ids) if user.employee_ids else env['ems.attendance_issue_status']
         notices = env['ems.info_notice'].sudo().search([('user_id', '=', user.id), ('sent_date', '=', False)], order='id')
-        if not (tasks or statuses or notices):
+        task_count = tasks['overdue_count'] + tasks['today_count']
+        if not (task_count or statuses or notices):
             return None
-        task_count = sum(group['count'] for group in tasks)
         parts = []
-        if task_count:
+        if tasks['overdue_count']:
+            parts.append(env._("pending tasks: %(count)s, %(overdue)s overdue", count=task_count,
+                               overdue=tasks['overdue_count']))
+        elif task_count:
             parts.append(env._("pending tasks: %(count)s", count=task_count))
         if statuses:
             parts.append(env._("attendance issues"))
@@ -311,7 +341,7 @@ class EmsDailySummaryUsers(models.Model):
             'body': env['ir.qweb']._render(DAILY_SUMMARY_TEMPLATE, {
                 'user': user,
                 'base_url': user.get_base_url(),
-                'task_groups': tasks,
+                'tasks': tasks if task_count else None,
                 'tutor_days': IssueTutor._tutor_report_days(statuses),
                 'notice_groups': user._ems_digest_notice_groups(notices),
                 'format_date': lambda value: tools.format_date(env, value),
@@ -328,7 +358,9 @@ class EmsDailySummaryUsers(models.Model):
         content = user._ems_daily_summary_content()
         message = False
         if content:
-            partner = user.partner_id.with_context(lang=user.lang)
+            # Sent on the user's own partner: Odoo's button would open their own contact card,
+            # EMS's home page instead (mail.thread._notify_get_recipients_groups, issue #1023).
+            partner = user.partner_id.with_context(lang=user.lang, ems_notify_button_home=True)
             message = partner.message_notify(
                 partner_ids=partner.ids, author_id=self.env.ref('base.partner_root').id,
                 subject=content['subject'], body=content['body'], record_name=content['subject'],

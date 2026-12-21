@@ -798,9 +798,8 @@ class EmsErasmusCall(models.Model):
     def _ems_move_evaluation_activities(self):
         """The open tasks of the interviews and mobility plan ratings follow the deadline."""
         applications = self.sudo().application_ids
-        for evaluation in (*applications.interview_ids, *applications.plan_rating_ids):
-            if evaluation.activity_ids:
-                evaluation.activity_ids.date_deadline = evaluation._ems_activity_date()
+        applications.interview_ids._ems_refresh_activities()
+        applications.plan_rating_ids._ems_refresh_activities()
 
     def _ems_check_config_open(self):
         """Issue #1003: what people applied with doesn't change once the call is published, whatever the

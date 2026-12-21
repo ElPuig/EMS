@@ -32,6 +32,7 @@ Cada vez que un docente registra en un pase de lista una incidencia de asistenci
 
 - Las clases seguidas de una misma materia con el mismo estado salen en una sola línea, por ejemplo: *MP 0484: Bases de dades (DAM1A) | de 15:00 a 17:00 | 2 h | Falta*.
 - Si un alumno tiene el mismo estado en todas las clases del día (por ejemplo, ha faltado a todas), recibes una sola línea con las materias: *Todo el día | Falta | MP 0484, MP 0485*. Solo sale cuando ya se ha pasado lista de todas las clases del día del alumno.
+- Un **móvil no guardado** también aparece aquí, en una línea propia, cuando un profesor marca que un alumno que no ha firmado la declaración de no traer móvil no lo ha guardado en el armario (el alumno manifiesta que no trae ninguno). No es un strike y nunca se une a las clases anteriores. El alumno y la familia reciben aviso por correo. Consulta [Móviles: guardarlos en el armario](../teachers/phone-storage.md).
 
 ![El apartado de incidencias de asistencia del resumen diario: dos clases seguidas en una sola línea y una alumna que ha faltado todo el día](../../assets/tutors/incidencies-resum-01-correu.png)
 

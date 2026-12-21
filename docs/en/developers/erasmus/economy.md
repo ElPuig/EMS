@@ -457,5 +457,5 @@ become one if the centre ever keeps its accounting in Odoo.
 
 New models and stored fields only (issue #764: `ems.erasmus.payment.mobility_id` stops being required; the payment's `partner_id`/`project_id`/`call_id` become stored computes that keep their values): on an upgrade, Odoo creates the columns and computes every
 stored figure for the existing projects and mobilities (`call_year` from each agreement number). The only
-migration drops old translations of renamed labels (`migrations/18.0.0.57.5/pre-migrate.py`). The rates of the calls known so far are seeded once from `data/custom/` (clean install and
+migration drops old translations of renamed labels (`migrations/18.0.0.58.2/pre-migrate.py`). The rates of the calls known so far are seeded once from `data/custom/` (clean install and
 upgrade alike); the coordination adds the next years' in the app.

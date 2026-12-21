@@ -40,7 +40,7 @@ Les avaluacions són a **Planificació i qualificació → Avaluacions → Llist
 2. Tria el **Mode** i selecciona què vols obrir: **Per estudi**, **Per nivell** (tots els estudis d'un nivell) o **Per grup** (un o més grups, encara que siguin d'estudis o nivells diferents).
 3. Deixa marcada **Notes orientatives permeses** si el professorat pot marcar com a orientativa la nota d'un resultat d'aprenentatge en aquesta avaluació.
 4. Revisa la **Proposta**: una línia per grup, amb les avaluacions **Ja creades** i, a **Avaluació**, la que es crearà. Si un grup no ha de crear-la ara, tria **No crear**.
-5. Escriu a **Data i hora** quan es fa la junta d'avaluació de cada grup que es crea (és obligatori) i, si vols, la **Sala**.
+5. Escriu a **Comença** i **Acaba** quan comença i acaba la junta d'avaluació de cada grup que es crea (és obligatori; el final surt una hora després de l'inici i el pots canviar) i, si vols, la **Sala**.
 6. Prem **Crea sessions**. Fins aleshores no es crea res ni s'envia cap correu.
 
 ![La proposta abans de crear les sessions](../../assets/head_of_studies/evaluation-sessions-01-crear.png)
@@ -53,9 +53,11 @@ Com es fa la proposta:
 
 EMS crea una sessió per cada matèria del grup (sense les tutories): les que tenen alumnes matriculats i les del seu estudi que s'hi imparteixen, encara que no hi tingui ningú matriculat. Els grups sense cap alumne matriculat no surten a la proposta. La quarta avaluació és la **segona convocatòria**: les seves sessions només inclouen, per a cada mòdul, els alumnes que no l'han aprovat a l'avaluació contínua (la 1a, la 2a i la 3a avaluació) amb notes definitives (qui hi té alguna nota orientativa també hi va), i un mòdul que no té pendent ningú no té sessió. Qui té tots els RA aprovats i només l'estada suspesa no hi va: ha de repetir l'estada, no avaluar-se de nou.
 
-**Els grups de reforç** venen amb els grups principals als quals pertanyen: quan un grup principal és a la selecció, els grups de reforç que el tenen com a «Grups principals» tenen una línia pròpia a la proposta, amb la mateixa avaluació. No necessiten data ni aula: un grup de reforç no té junta. El professorat introdueix les notes de la seva assignatura a l'avaluació del grup de reforç mentre està oberta. Des de la junta, aquestes notes es veuen amb la resta d'assignatures de cada alumne a l'avaluació del seu grup principal, el tutor del qual les edita, i «Modificar avaluació» mou tots dos grups junts.
+**Els grups de reforç** venen amb els grups principals als quals pertanyen: quan un grup principal és a la selecció, els grups de reforç que el tenen com a «Grups principals» tenen una línia pròpia a la proposta, amb la mateixa avaluació. No necessiten data ni aula: un grup de reforç no té junta. El professorat introdueix les notes de la seva assignatura a l'avaluació del grup de reforç mentre està oberta. Des de la junta, aquestes notes es veuen amb la resta d'assignatures de cada alumne a l'avaluació del seu grup principal, el tutor del qual les edita, i «Modificar avaluació» mou tots dos grups junts. En finalitzar les juntes des de la vista del tutor, el grup de reforç passa sol a **A punt per publicar** quan han acabat les juntes de tots els grups principals del seu alumnat, i torna a **Junta d'avaluació** si se'n reobre alguna.
 
-En crear-les, cada equip docent rep la **convocatòria** de la seva junta amb aquestes dades i, si has indicat sala, queda reservada. Si la sala està ocupada, no es crea res i el missatge diu de quin grup és. L'[acta de la junta](../tutors/board-minute.md) ja surt a **Reunions**, encara buida: les notes es posen com sempre. Un grup que no té ningú per avaluar a la segona convocatòria no té junta.
+En crear-les, cada equip docent rep la **convocatòria** de la seva junta amb aquestes dades i, si has indicat sala, queda reservada de l'inici al final. Si ja tenies aquesta sala reservada per a tu en aquelles hores, la junta aprofita la teva reserva; el que en sobra continua reservat. Si la sala està ocupada per algú altre, no es crea res i el missatge diu de quin grup és. Dues juntes conjuntes (per exemple, dos grups del mateix curs) es posen una darrere l'altra, cadascuna amb les seves hores.
+
+La reserva és la sala guardada perquè l'equip docent avaluï: el dia de la junta, començar-la abans o més tard, allargar-la o canviar l'ordre de dues juntes no modifica la reserva ni impedeix iniciar-les. L'acta recull les hores reals. Si una junta s'allarga més del que hi ha reservat, la sala surt com a lliure a partir d'aquella hora. L'[acta de la junta](../tutors/board-minute.md) ja surt a **Reunions**, encara buida: les notes es posen com sempre. Un grup que no té ningú per avaluar a la segona convocatòria no té junta.
 
 En acabar, un missatge diu quants grups s'han creat i quants s'han deixat de banda, i tornes a la pantalla on eres, amb els teus filtres.
 
@@ -78,11 +80,19 @@ L'**avaluació** d'un grup són totes les sessions d'una mateixa convocatòria. 
 
 Només el cap d'estudis i l'administració ho poden fer.
 
+### Des del llistat d'avaluacions
+
+També pots triar els grups a **Llistat d'avaluacions**: marca'ls i obre **Accions → Modificar l'avaluació**. El mateix assistent s'obre **Per grup**, amb aquests grups ja triats. La fila d'un grup de reforç hi porta els seus grups principals.
+
+Marca només l'avaluació en curs de cada grup: si en marques una altra (per exemple, la 1a d'un grup que ja va per la 2a), EMS t'avisa de quines has de desmarcar i no obre l'assistent.
+
+![Modificar l'avaluació dels grups marcats al llistat](../../assets/head_of_studies/evaluation-sessions-06-seleccio.png)
+
 ---
 
 ## Canviar la data o la sala d'una junta
 
-A **Modificar l'avaluació**, amb l'estat destí a **No ho canviïs**, surt la llista de **Juntes d'avaluació** dels grups que encara no han començat la junta, amb la data i la sala que tenen. Canvia el que calgui i prem **Aplica**: l'equip docent rep la **convocatòria actualitzada**. Es pot fer fins que s'inicia la sessió de la junta. És l'única manera de canviar-les: a l'acta són de només lectura (tret de per a l'administrador). Un grup que encara no té data (una avaluació creada abans d'aquest canvi) s'hi convoca igual.
+A **Modificar l'avaluació**, amb l'estat destí a **No ho canviïs**, surt la llista de **Juntes d'avaluació** dels grups que encara no han començat la junta, amb l'inici, el final i la sala que tenen. Canvia el que calgui i prem **Aplica**: si canvien l'inici o la sala, l'equip docent rep la **convocatòria actualitzada** (canviar només el final no la torna a enviar). Es pot fer fins que s'inicia la sessió de la junta. És l'única manera de canviar-les: a l'acta són de només lectura (tret de per a l'administrador). Un grup que encara no té data (una avaluació creada abans d'aquest canvi) s'hi convoca igual.
 
 ![La data i la sala de la junta a Modificar l'avaluació](../../assets/head_of_studies/evaluation-sessions-05-junta.png)
 
@@ -146,13 +156,13 @@ Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per p
 
 Quan l'estat destí és **Publicada**:
 
-- Omple **Reclamacions des de** i **Reclamacions fins a**: els dies en què l'alumnat pot reclamar una nota. Totes dues són obligatòries i el termini no pot haver acabat. Si les sessions ja en tenen un de comú, surt omplert; el que hi posis substitueix el que tinguessin.
+- Omple **Reclamacions des de** i **Reclamacions fins a**: el moment en què s'obren les reclamacions i el moment en què es tanquen (data i hora, p. ex. diumenge a les 12:00). Totes dues són obligatòries i el termini no pot haver acabat. Si només escriviu un dia, l'hora és les 00:00; per tant, a «fins a» poseu-hi també l'hora (23:59 manté aquell dia obert fins al final). Si les sessions ja en tenen un de comú, surt omplert; el que hi posis substitueix el que tinguessin.
 - Si alguna **no té cap resultat d'aprenentatge amb nota**, un avís les llista (potser s'ha oblidat un mòdul sencer). Les pots publicar igualment.
 - Marca **Anuncia la publicació** per enviar un correu a cada alumne, i a la família dels menors d'edat, per avisar que les notes ja són al portal. Reben un correu per avaluació, amb el termini de reclamacions i un botó per anar al portal; el correu mai no porta les notes.
 
 ![Publicar l'avaluació de dos grups i anunciar-ho](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
-A partir d'aquest moment, l'alumnat i les famílies veuen les notes a la targeta **Qualificacions** del portal i les poden descarregar en un PDF no oficial (vegeu la [guia del portal de l'alumne](../families/manual-portal-alumne.md#consultar-les-notes)).
+A partir d'aquest moment, l'alumnat i les famílies veuen les notes a la targeta **Qualificacions** del portal i les poden descarregar en un PDF no oficial (vegeu la [guia del portal de l'alumne](../families/manual-notes.md)).
 
 ---
 

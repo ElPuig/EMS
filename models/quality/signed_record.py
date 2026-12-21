@@ -2,18 +2,14 @@
 
 import io
 import logging
-import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..shared.google_workspace_mixin import HttpError, MediaIoBaseUpload
+from ..shared.google_workspace_mixin import DRIVE_FOLDER_ID, HttpError, MediaIoBaseUpload
 from ..shared.server_flag import SERVER_FLAG, server_flag
 
 _logger = logging.getLogger(__name__)
-
-# A Drive folder link (https://drive.google.com/drive/folders/<id>?usp=...) or the bare id.
-DRIVE_FOLDER_ID = re.compile(r'(?:/folders/|^)([\w-]{10,})')
 
 
 class EmsSignedRecord(models.AbstractModel):

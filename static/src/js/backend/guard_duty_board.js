@@ -350,7 +350,7 @@ export class GuardDutyBoard extends Component {
     // How many changes the "Changes of the day" tab holds with the filters on screen.
     get changesCount() {
         const summary = this.state.board?.memory?.summary;
-        return summary ? summary.moves + summary.manual : 0;
+        return summary ? summary.moves + summary.manual + summary.permissions + summary.guards : 0;
     }
 
     get emptyLabels() {
@@ -864,7 +864,7 @@ export class GuardDutyBoard extends Component {
         if (!(await this.confirmScheduleChanges(steps))) {
             return false;
         }
-        await this.applySteps(selectedPlanSteps(plan, selection), reopen);
+        await this.applySteps(selectedPlanSteps(plan, selection), reopen, plan.steps.map((step) => step.payload));
         return true;
     }
 
@@ -889,8 +889,9 @@ export class GuardDutyBoard extends Component {
         });
     }
 
-    async applySteps(steps, reopen = false) {
-        const result = await this.orm.call("ems.absence_cover", "board_apply_plan", [this.activeDate, steps], { reopen });
+    // `offered`: every step the board showed, checked or not; the server only logs it (issue #1027).
+    async applySteps(steps, reopen = false, offered = steps) {
+        const result = await this.orm.call("ems.absence_cover", "board_apply_plan", [this.activeDate, steps], { reopen, offered });
         if (!(await this.openUnsentNotice(result))) {
             await this.loadBoard();
             this.openGapCovers(result.gaps);
@@ -932,11 +933,16 @@ export class GuardDutyBoard extends Component {
     }
 
     async applyNotices(section) {
-        await this.applySteps(section.notices.filter((action, index) => this.isNoticeChecked(section, index)).map((action) => ({
+        const asStep = (action) => ({
             kind: action.type === "rectification" ? "correction" : "notice",
             group_ids: [action.group_id],
             change: action.options[action.default].change,
-        })));
+        });
+        await this.applySteps(
+            section.notices.filter((action, index) => this.isNoticeChecked(section, index)).map(asStep),
+            false,
+            section.notices.map(asStep)
+        );
     }
 
     // A board action sends its notices at once (issue #652); one that could not be sent stays a

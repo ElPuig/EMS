@@ -22,6 +22,8 @@ Aquesta guia explica els passos que fa Secretaria en un expedient de baixa d'ofi
 
 Navega a: **Gestió acadèmica → Baixes d'ofici**. Hi veus tots els expedients del centre. Quan un pas és teu, reps la tasca el dia que toca i l'expedient et mostra què has de fer i fins quan; als altres passos només veus de qui és el torn.
 
+La llista s'obre amb **Pendent de mi**: els expedients on tens una tasca pendent. Treu aquest filtre per veure la resta (el filtre **Oberta** deixa només els que encara estan en curs). La columna **Estat** diu de qui és el torn mentre l'expedient està en procés (per exemple, *En procés: Secretaria*), i el termini següent es posa en vermell quan ja ha passat. Dins l'expedient, el mateix estat surt al costat dels passos de dalt.
+
 Com comença un expedient i què fan el tutor i Direcció ho expliquen el [manual del tutor](../tutors/ex-officio-withdrawal.md) i el [de Direcció](../head_of_studies/ex-officio-withdrawal.md).
 
 ---

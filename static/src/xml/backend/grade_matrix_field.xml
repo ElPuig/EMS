@@ -59,11 +59,17 @@
                         <td class="o_grade_matrix_c_first">
                             <i t-if="row.boardGroup" class="fa fa-share o_grade_matrix_board_group" tabindex="0"
                                t-att-data-tooltip="boardGroupTitle(row)" t-att-aria-label="boardGroupTitle(row)"/>
-                            <img class="o_grade_matrix_avatar" t-att-src="avatarUrl(row.id)" alt=""/>
-                            <span t-att-title="row.firstname" t-esc="row.firstname"/>
+                            <!-- The photo and the name open the student's form in a new tab (issue #1012). -->
+                            <a class="o_grade_student_link" t-att-href="studentUrl(row.id)" t-on-click="(ev) => this.openStudent(ev, row.id)" target="_blank" rel="noopener">
+                                <img class="o_grade_matrix_avatar" t-att-src="avatarUrl(row.id)" alt=""
+                                     title="Open the student's form in a new tab"/>
+                                <span t-att-title="row.firstname" t-esc="row.firstname"/>
+                            </a>
                         </td>
                         <td class="o_grade_matrix_c_last">
-                            <span t-att-title="row.lastname" t-esc="row.lastname"/>
+                            <a class="o_grade_student_link" t-att-href="studentUrl(row.id)" t-on-click="(ev) => this.openStudent(ev, row.id)" target="_blank" rel="noopener">
+                                <span t-att-title="row.lastname" t-esc="row.lastname"/>
+                            </a>
                         </td>
                         <t t-foreach="columns" t-as="col" t-key="col.id">
                             <td class="text-center o_grade_matrix_cell" t-att-class="cellClass(row, col, row_index, col_index)"

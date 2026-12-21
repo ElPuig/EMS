@@ -50,6 +50,10 @@ ACCESS_MATRIX = {
     # Issue #795: tutors pick a reason; the administrator and the Heads of Studies maintain them.
     'ems.attendance_justification_reason': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.attendance_status': {'teacher': 'r'},
+    # Issue #463: the day's phone mark of a student. Teachers only read it; every write goes through
+    # set_state(), which checks the class and the student and writes with sudo().
+    'ems.student_phone_check': {
+        'teacher': 'r', 'department_chief': 'r', 'secretary': 'r', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.content': {'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.
@@ -118,6 +122,8 @@ ACCESS_MATRIX = {
     'ems.student_walkout.reject.wizard': {'teacher': 'rwcu', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.student_walkout.rejection_reason': {
         'teacher': 'r', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu', 'settings_admin': 'rwcu'},
+    # Read from a database dump or the shell (issue #1027): the system administrator only reads it, the board writes it with sudo().
+    'ems.guard_board_log': {'teacher': '', 'head_of_studies': '', 'secretary': ''},
     'ems.info_notice': {'teacher': '', 'secretary': '', 'head_of_studies': '', 'settings_admin': 'r'},
     'ems.criteria': {'teacher': 'r', 'secretary': 'r'},
     # Issue #683: the applications have record rules and a write() guard, tested in test_erasmus.py.

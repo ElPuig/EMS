@@ -19,6 +19,7 @@ Aquesta secció conté els manuals per a **administradors**.
 - [Tipus de certificat i circuits d'aprovació](certificate-types.md) — Quins certificats es poden demanar, quina documentació exigeixen, qui la pot adjuntar i qui fa cada pas fins que s'expedeixen.
 - [Idioma del centre](centre-language.md) — L'idioma en què EMS escriu pel seu compte i que reben els usuaris nous.
 - [Carpeta de les actes a Drive](minutes-drive.md) — Guardar una còpia del PDF de cada acta en una carpeta d'una unitat compartida.
+- [Carpeta de còpies de seguretat a Drive](backup-drive.md) — Pujar la còpia de seguretat de cada desplegament a una carpeta d'una unitat compartida.
 - [Compressió dels fitxers pujats](uploaded-files-compression.md) — Els PDF i les imatges es fan més lleugers automàticament després de pujar-los.
 - [Aparença dels correus de l'EMS](email-appearance.md) — Com són els correus que envia l'EMS i on se'n canvien els colors.
 - [Grups de treball](workgroups.md) — Agrupacions lliures d'empleats (equips de projecte, comissions).
@@ -29,6 +30,7 @@ Aquesta secció conté els manuals per a **administradors**.
 - [Gestionar el compte de Google d'un alumne](student-google-account.md) — Crear, suspendre o restablir la contrasenya del compte de Google d'un alumne i descarregar-ne les credencials (administració i coordinació TAC).
 - [Configurar el carnet d'estudiant](student-card-settings.md) — Pujar el segell del centre i canviar el color de cada nivell al carnet.
 - [Strikes: gestionar motius i llindar d'escalat](strike.md) — Configurar la llista de motius de strike i el llindar d'escalat de convivència.
+- [Mòbils: configurar el guardat a l'armari](phone-storage.md) — Els nivells que guarden els mòbils, la declaració de no portar mòbil i el motiu de strike.
 - [Estats d'assistència: gestionar les opcions de passar llista](attendance-status.md) — Afegir, reordenar o retirar els estats que els professors poden triar a la vista de passar llista.
 - [Motius de justificació](attendance-justification-reasons.md) — Els motius que trien els tutors en justificar faltes: ordre, motiu per defecte, detalls i motius de dia complet.
 - [Horaris dels docents i marcs horaris](working-schedules.md) — Configurar les plantilles d'horari, el marc predeterminat, i editar/importar l'horari setmanal d'un docent.

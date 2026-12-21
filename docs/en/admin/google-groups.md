@@ -31,7 +31,7 @@ On each department's form, the **Google groups** field takes several groups. The
 
 ## What EMS does
 
-- **New accounts created by EMS:** they join the groups of their department, of the departments listed in "Also managed by the departments" and of the departments they teach for. If the department or the schedule changes, EMS updates them within a few minutes.
+- **New accounts created by EMS:** they join the groups of their department, of the area their management is transferred to ("Management transferred to") and of the departments they teach for. If the department or the schedule changes, EMS updates them within a few minutes.
 - **Staff who already had an account:** EMS does not add them to groups or move them.
 - **Suspending an account (all staff):** it is removed from the groups listed in EMS. Reactivating it adds it back. List the groups no department uses too if you want them cleaned up.
 

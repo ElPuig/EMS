@@ -382,6 +382,12 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
                 {'employee_ids': [(6, 0, user.employee_ids.ids)]})
 
         def new_request(student, subject_set, **vals):
+            # Only what the student is enrolled in can be requested (issue #1035).
+            for subject in subject_set:
+                if not self.env['ems.enrollment'].search_count([
+                        ('student_id', '=', student.id), ('subject_id', '=', subject.id)]):
+                    self.env['ems.enrollment'].create({
+                        'student_id': student.id, 'group_id': student.main_group_id.id, 'subject_id': subject.id})
             return self.env['ems.convalidation'].create({
                 'student_id': student.id, 'requester_id': student.id,
                 'study_id': self.study.id, 'course_id': self.course.id, 'basis': 'prior_studies',

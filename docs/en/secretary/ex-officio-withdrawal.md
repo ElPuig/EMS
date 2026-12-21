@@ -22,6 +22,8 @@ This guide explains the steps the Secretariat takes in an ex officio withdrawal 
 
 Go to: **Academic management → Ex officio withdrawals**. You see every case file of the centre. When a step is yours, you get the task on its day and the case file shows you what to do and by when; at the other steps you only see whose turn it is.
 
+The list opens on **Waiting on me**: the case files where you have a pending task. Remove that filter to see the rest (the **Open** filter keeps only those still in progress). The **State** column says whose turn it is while the case file is in progress (for example, *In progress: Secretariat*), and the next deadline turns red once it has passed. Inside the case file, the same state appears next to the steps at the top.
+
 How a case file starts and what the tutor and Direction do is explained in the [tutor's manual](../tutors/ex-officio-withdrawal.md) and [Direction's](../head_of_studies/ex-officio-withdrawal.md).
 
 ---

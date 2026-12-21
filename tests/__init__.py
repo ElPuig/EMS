@@ -5,6 +5,7 @@ from . import test_absence_tour
 from . import test_absence_detection
 from . import test_absence_pending
 from . import test_absence_pending_tour
+from . import test_management_transfer
 from . import test_accent_insensitive_sorting
 from . import test_access_matrix
 from . import test_contact
@@ -140,6 +141,7 @@ from . import test_grade_import_wizard_tour
 from . import test_employee_google_workspace
 from . import test_employee_google_groups
 from . import test_google_group
+from . import test_backup_drive
 from . import test_google_group_tour
 from . import test_employee_google_workspace_tour
 from . import test_employee_google_password_reset_tour
@@ -193,6 +195,7 @@ from . import test_guard_duty_board
 from . import test_employee_substitution
 from . import test_employee_substitution_tour
 from . import test_absence_coverage
+from . import test_guard_board_log
 from . import test_guard_support
 from . import test_guard_board_public_holiday
 from . import test_guard_board_unchecked
@@ -253,6 +256,7 @@ from . import test_portal_actions
 from . import test_portal_google_signin
 from . import test_portal_view_only
 from . import test_portal_view_only_tour
+from . import test_portal_menu, test_portal_menu_tour
 from . import test_enrollment_product_extension
 from . import test_enrollment_mail_activity
 from . import test_attendance_session
@@ -445,7 +449,13 @@ from . import test_docs_screenshots_job
 from . import test_native_modules_upgrade
 from . import test_grade_evaluation_access
 from . import test_erasmus_quick_fixes
+from . import test_student_phone_check
+from . import test_authorization_phone
+from . import test_student_phone_check_tour
+from . import test_docs_screenshots_phone
 from . import test_erasmus_menu
 from . import test_erasmus_pending
 from . import test_erasmus_mobility_path
 from . import test_erasmus_step_manuals
+from . import test_portal_selected_student
+from . import test_erasmus_emails_lists

@@ -16,11 +16,10 @@ This guide explains in detail the steps students (or their families) must follow
 4. [Step 3 — Confirmation email](#step-3--confirmation-email)
 5. [Step 4 — Portal access](#step-4--portal-access)
 6. [Step 5 — Answering an authorization](#step-5--answering-an-authorization)
-7. [Checking the grades](#checking-the-grades)
-8. [Claiming a grade](#claiming-a-grade)
-9. [Signing in afterwards: personal email or school account](#signing-in-afterwards-personal-email-or-school-account)
-10. [Students under 18](#students-under-18)
-11. [When the student turns 18](#when-the-student-turns-18)
+7. [Grades and claims](#grades-and-claims)
+8. [Signing in afterwards: personal email or school account](#signing-in-afterwards-personal-email-or-school-account)
+9. [Students under 18](#students-under-18)
+10. [When the student turns 18](#when-the-student-turns-18)
 
 ---
 
@@ -33,11 +32,9 @@ Currently, the portal allows the following tasks:
 * **Enrollment and authorizations:** Manage the enrollment process, review payments or fees, and answer and sign the school authorizations digitally — both the ones that come with the enrollment and the ones the school sends during the course.
 * **Convalidations:** Request the convalidation of vocational training modules and follow the resolution. See [Requesting convalidations](manual-convalidacions.md).
 * **Documentation:** Upload, store and consult all the official documents requested by the school.
+* **Grades:** Check the grades of each evaluation once the school publishes them, download them as a non-official PDF and claim one. See [Checking your grades and claiming one](manual-notes.md).
 * **Communications:** Receive messages, circulars and notices sent by the management team, tutors or the secretariat immediately.
 * **Profile:** Keep the personal, contact and account security data up to date.
-
-**Features available soon.** We are developing new modules to improve the tool. The following area will be activated very soon:
-* **Grades:** Check the grades of each evaluation once the school publishes them, and download them as a non-official PDF.
 
 ---
 
@@ -68,7 +65,6 @@ In this form, complete the following actions following the numbered indicators i
 
 ![Credentials setup form and password definition](../../assets/families/manual-portal-alumne-01.png)
 
-
 ---
 
 ## Step 3 — Confirmation email
@@ -84,9 +80,19 @@ This message officially confirms that the registration process has been complete
 Once registered, you will go directly to the main dashboard or home page of the student portal.
 
 The web interface is optimized and designed to provide clean and intuitive navigation:
-* **Top menu:** You have permanent access to all the school's management areas.
+* **Top menu:** it has **Home**, **Attendance**, **Grades**, **Communications**, the **Paperwork** dropdown (1), with **Enrollment and authorizations**, **Documentation**, **Convalidations** and **Certificates**, and **Erasmus+**. Only what concerns you appears: if a single **Paperwork** section applies to you, it shows directly under its own name. **Attendance** opens the student's schedule; when **Student walkouts** concern you too, it is a dropdown with **Schedule** and **Student walkouts**.
+* **Your name, at the top right (3):** gives access to **Profile** and **Logout**.
 * **Centralized cards:** You have visual buttons to access each of the key services (**Attendance**, **Grades**, **Enrollment and authorizations**, **Convalidations**, **Documentation**, **Communications** and **Profile**).
 * **User profile:** On the right side you will always see the basic information of the active student profile along with their ID photo from the record.
+* **Several children at the school:** the right of the header shows the name of the child you are viewing (2); click it to choose another one. Every page, and the menu itself, shows only that child's information. The links in the school's emails about one of your children open the portal directly on that child.
+
+![Portal header with the Paperwork menu open, the child selector and the user's name](../../assets/families/manual-portal-alumne-03-menu.png)
+
+On a phone, the menu folds into the ☰ button on the right, with the same sections grouped. The child selector and your user (the person icon) stay in view.
+
+![Portal menu on a phone, opened from the ☰ button](../../assets/families/manual-portal-alumne-04-mobil.png)
+
+![Portal header with the student selector open](../../assets/families/documentacio-01-seleccio-alumne.png)
 
 ![Main dashboard and service cards of the student portal](../../assets/families/manual-portal-alumne-02.png)
 
@@ -96,7 +102,7 @@ The web interface is optimized and designed to provide clean and intuitive navig
 
 New authorizations may arrive during the school year: a museum visit, an outing agreed in a tutoring meeting, a form published by the Departament d'Educació. You will receive an email listing them, with a link to the portal.
 
-Open **Enrollment and authorizations** from the top menu. The authorizations appear in their own block, whether or not the enrollment for that year is already confirmed.
+Open **Enrollment and authorizations** from the **Paperwork** menu. The authorizations appear in their own block, whether or not the enrollment for that year is already confirmed.
 
 ![Authorizations block on the portal](../../assets/families/authorizations-portal.png)
 
@@ -109,45 +115,17 @@ For each one:
 
 Once answered, the **Document** column holds a PDF certificate of your answer. Click it at any time to download or print it.
 
----
+### The declaration of not bringing a phone
 
-## Checking the grades
+The centre asks the family of some students to certify that **the student does not bring a phone** to the centre. Students who bring one must store it in the phone closet at the start of the day; if you sign this declaration, the student has nothing to store and is not asked to.
 
-The **Grades** card shows the student's grades once the school **publishes** an evaluation; when it does, you may receive an email saying so, with a button to the portal. It shows nothing before: the grades are still being prepared by the teaching team.
-
-The page has two blocks: **Current evaluation**, the last one published, with its table and its claims; and **Previous evaluations**, each one with its table and the claims resolved in it. Each table has one row per module:
-
-* **Grade:** the module's grade, **green** when passed and **red** when failed. In **yellow with an asterisk** (`*`) it is an **orientative** grade: some learning outcomes have not been evaluated yet, so it may change. **Pending** means it has no grade yet, and **CV** that the module is convalidated.
-* **RA1, RA2…:** the grade of each **learning outcome** (RA) of the module. Hover over a cell to see the outcome's name. An asterisk (`*`) marks an orientative grade, **Pending** an outcome with no grade yet, **PDAC** an outcome whose right to continuous assessment was lost (it counts as a 1 and is explained in the comments), **Did not sit** an outcome of the second sitting that was not sat (with none sat, the module grade says so too), a tick (`✓`) one already passed in an earlier evaluation and a `↺` a grade from an earlier evaluation that has not been evaluated again. The cells in **grey** are outcomes the module does not have. Once the evaluation is **finalised**, a **padlock** next to a grade (of an outcome or of the module) means it is passed for good and will not change; grades without it can still be recovered.
-* **Comments:** the teacher's comment for the module, if any.
-
-Under the table, the **Tutor's comment** is the tutor's general comment for that evaluation, when there is one.
-
-![The Grades page of the portal](../../assets/families/qualificacions-portal.png)
-
-Above each table you will find the **claims period** of that evaluation.
-
-The **Download PDF (non-official)** button gives you every evaluation in a PDF, each one on its own page with its claims. It is not an official document.
-
-Families see the grades of the student they have selected, also when they can only consult them (see [When the student turns 18](#when-the-student-turns-18)).
+Signing it does not allow the student to use a phone: a student caught using one in class still gets a strike, and you are notified straight away. If a student without the declaration does not store a phone, the tutor and the family get an email saying so.
 
 ---
 
-## Claiming a grade
+## Grades and claims
 
-During the **claims period** of the current evaluation, its block lets you claim a grade. The earlier evaluations can no longer be claimed. Claiming is not asking for a higher grade: claim a grade when it **does not match the calculation the teacher shared** (a mark that was left out, something that was not taken into account, a mistake when adding up).
-
-You can claim each learning outcome graded in that evaluation and, once every outcome is evaluated, the module's final grade, once each. A grade that comes unchanged from an earlier evaluation (marked ✓ or ↺ in the table) is claimed in that evaluation and cannot be claimed again; if the teacher grades the outcome again with another score, it is a new grade and can be claimed.
-
-1. Under **Grade claims**, in the **Current evaluation** block, choose the **Grade**.
-2. Explain **what does not match the shared calculation**.
-3. Press **Send the claim**.
-
-![The current evaluation's claims block in the portal](../../assets/families/reclamacions-portal.png)
-
-The teacher answers it, and you receive an email with the answer. The claim's row shows each answer with who gave it. If the teacher denies it and the grade still does not match, the claim's row shows a box to **take it to the tutor**, until the date it says: explain why and press **Take it to the tutor**. The tutor's answer closes the claim. Once a new evaluation is published, the claims stay under their evaluation in **Previous evaluations**.
-
-A minor's claims are filed by the family; an adult student files them himself, and his family too if he authorized sharing his information with it.
+Grades and claims have their own manual: [Checking your grades and claiming one](manual-notes.md).
 
 ---
 

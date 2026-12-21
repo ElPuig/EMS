@@ -38,6 +38,7 @@ Esta guía explica cómo el tutor revisa y ajusta las calificaciones de los alum
 La vista muestra **un alumno cada vez** (foto y nombre en la parte superior) con **todas las asignaturas en las que está matriculado**, sea cual sea el grupo donde se imparte cada asignatura (por ejemplo, un módulo de 1.º que un alumno de 2.º aún tiene que aprobar):
 
 - **Filas:** una asignatura por fila (por ejemplo, *MP 0225: Redes locales*).
+- **Profesorado:** bajo el nombre de cada asignatura, en letra pequeña y gris, el profesorado que la ha evaluado (todos, si la comparten). Es útil para las asignaturas de primero de un alumno de segundo, que evalúan otros profesores. Desmarca **Profesorado** en la cabecera **Asignatura** para ocultarlos y hacer las filas más pequeñas; la elección se recuerda en ese ordenador.
 - **Columnas de RA:** **RA 1, RA 2… por posición**. Como cada asignatura tiene sus propios resultados de aprendizaje, las columnas son genéricas; pasa el ratón por encima de una celda para ver el acrónimo y el peso del RA. Las celdas **sombreadas con rayas** corresponden a asignaturas que **no tienen ese RA** y no se pueden editar.
 - **Empresa:** nota de prácticas en empresa (parte externa), cuando la asignatura la tiene.
 - **Centro**, **Final** y **Comentarios:** las columnas de resumen de la nota del módulo, igual que en la vista de profesores (véase [Cómo se calcula la nota](#cómo-se-calcula-la-nota)).
@@ -56,6 +57,7 @@ En la imagen:
 - **(1)** El grupo y la evaluación, en la barra de arriba.
 - **(2)** **Selector de alumno**: desplegable para elegir directamente un alumno del grupo (al lado, el contador *1 / 19* indica en cuál estás y cuántos hay).
 - **(3)** **Flecha** para pasar al alumno siguiente.
+- **(4)** **Profesorado**: muestra u oculta, bajo cada asignatura, el profesorado que la ha evaluado.
 
 ---
 
@@ -68,6 +70,8 @@ Para moverte de un alumno a otro:
 - También puedes usar las teclas **◀ ▶** del teclado cuando **no** estás editando ninguna celda.
 
 El **contador** (*1 / 19*) te indica en qué alumno estás y cuántos hay en el grupo.
+
+Para consultar los datos del alumno durante la junta, haz clic en su **foto** o en su **nombre**, en la parte superior: su ficha se abre en una pestaña nueva del navegador y la evaluación se queda como estaba en esta.
 
 ---
 
@@ -142,7 +146,7 @@ Cuando el grupo tiene el acta de la junta, la barra de arriba tiene los pasos de
 
 1. **Iniciar la sesión**: la junta empieza en ese momento y el acta se abre para escribir. **Hasta que no la inicias, la junta es de solo lectura**: no se pueden poner notas, comentarios, datos del alumnado ni del grupo, ni el análisis de la evaluación. La convocatoria (fecha, lugar y personas invitadas) sí se puede preparar.
 2. **Por estudiante**: alumno por alumno. Cada alumno que se muestra con la sesión iniciada queda **visto** (cuenta en **Alumnos vistos**).
-3. **Todo el grupo**: la parte del acta que es del grupo (asistencia, acuerdos, dificultades, datos estadísticos, análisis y anexos), en la misma pantalla. Los cambios se guardan al cambiar de vista.
+3. **Todo el grupo**: la parte del acta que es del grupo (asistencia, acuerdos, dificultades, datos estadísticos, análisis y anexos), en la misma pantalla. Se guarda solo, como el resto: cuando dejas de escribir un momento y al cambiar de vista o al salir.
 4. **Finalizar la sesión**: la evaluación pasa a **Lista para publicar** y el borrador del acta se envía a todos los convocados. A partir de aquí ya no puedes cambiar notas ni el comentario para las familias.
 
 ![El modo «Todo el grupo»](../../assets/tutors/JuntaAvaluacio-tutors-06.png)

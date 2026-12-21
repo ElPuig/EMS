@@ -38,6 +38,7 @@ This guide explains how the tutor reviews and adjusts the grades of the students
 The view shows **one student at a time** (photo and name at the top) with **all the subjects they are enrolled in**, whatever group each subject is taught in (for example, a 1st-year subject that a 2nd-year student still has to pass):
 
 - **Rows:** one subject per row (for example, *MP 0225*).
+- **Teachers:** under each subject's name, in small grey type, the teachers who graded it (all of them, when several share it). Useful for a 2nd-year student's 1st-year subjects, graded by other teachers. Untick **Teaching staff** in the **Subject** header to hide them and make the rows smaller; the choice is remembered on that computer.
 - **Outcome columns:** **RA 1, RA 2… by position**. Because each subject has its own learning outcomes, the columns are generic; hover over a cell to see the outcome's acronym and weight. The **hatched, greyed cells** correspond to subjects that **do not have that outcome** and cannot be edited.
 - **External:** the work-placement grade (external part), when the subject has one.
 - **Int.**, **Final** and **Comments:** the subject-grade summary columns, the same as in the teachers' view (see [How the grade is computed](#how-the-grade-is-computed)). Hover over the abbreviated headers to see their full name (*Internal*).
@@ -56,6 +57,7 @@ In the image:
 - **(1)** The group and the round, in the bar at the top.
 - **(2)** **Student selector**: a dropdown to jump directly to a student in the group (next to it, the *1 / 19* counter shows which one you are on and how many there are).
 - **(3)** **Arrow** to move to the next student.
+- **(4)** **Teaching staff**: shows or hides, under each subject, the teachers who graded it.
 
 ---
 
@@ -68,6 +70,8 @@ To move from one student to another:
 - You can also use the keyboard **◀ ▶** keys when you are **not** editing any cell.
 
 The **counter** (*1 / 19*) tells you which student you are on and how many there are in the group.
+
+To look up the student's details during the board, click their **photo** or their **name** at the top: their form opens in a new browser tab, and the evaluation stays as it was in this one.
 
 ---
 
@@ -142,7 +146,7 @@ Once the group has its board minute, the bar at the top has the steps of the ses
 
 1. **Start the session**: the board starts now and the minute opens for writing. **Until you start it, the board is read only**: no grades, comments, students' or group's data, nor the evaluation analysis can be written. The call (date, place and guests) can be prepared.
 2. **By student**: one student at a time. Each student shown while the session is started counts as **seen** (**Students seen**).
-3. **Whole group**: the part of the minute about the group (attendance, agreements, difficulties, statistics, analyses and annexes), on the same screen. Changes are saved when you switch views.
+3. **Whole group**: the part of the minute about the group (attendance, agreements, difficulties, statistics, analyses and annexes), on the same screen. It saves on its own, like the rest: when you stop typing for a moment, and when you switch views or leave.
 4. **Finish the session**: the evaluation moves to **Ready to publish** and the draft of the minute is emailed to everybody convened. From then on you can no longer change grades or the comment for the families.
 
 ![The "Whole group" mode](../../assets/tutors/JuntaAvaluacio-tutors-06.png)

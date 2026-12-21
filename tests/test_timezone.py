@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from datetime import datetime
+from datetime import date, datetime
 
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
@@ -76,3 +76,12 @@ class TestCompanyTimezone(TransactionCase):
                         'check_in': utc_day.replace(hour=11, minute=8), 'check_out': utc_day.replace(hour=13),
                     })
                 self.assertIn(expected, str(error.exception))
+
+    def test_start_and_end_of_a_local_day_follow_the_company_timezone(self):
+        """Issue #1031: the first and last second of a day of the centre, as stored (UTC), in winter
+        (UTC+1) and in summer (UTC+2)."""
+        utils = self.env['ems.datetime_utils']
+        self.assertEqual(utils.start_of_local_day(date(2027, 1, 10)), datetime(2027, 1, 9, 23, 0, 0))
+        self.assertEqual(utils.end_of_local_day(date(2027, 1, 15)), datetime(2027, 1, 15, 22, 59, 59))
+        self.assertEqual(utils.start_of_local_day(date(2026, 7, 1)), datetime(2026, 6, 30, 22, 0, 0))
+        self.assertEqual(utils.end_of_local_day(date(2026, 7, 5)), datetime(2026, 7, 5, 21, 59, 59))

@@ -982,8 +982,10 @@ class EmsStudentWalkout(models.Model):
         or Deputy Head of Studies, Director), any Head of Studies when the group has no tutor, or an
         administrator."""
         self.ensure_one()
-        if self.get_user_is_top_admin():
-            return True
+        return self.get_user_is_top_admin() or self._ems_user_in_group_tutor_chain()
+
+    def _ems_user_in_group_tutor_chain(self):
+        """The group's tutor or the chain above them; any Head of Studies when the group has no tutor."""
         tutors = self.group_ids.tutor_id
         if not tutors:
             return self.env.user.has_group('ems.group_head_of_studies')
@@ -1063,35 +1065,71 @@ class EmsStudentWalkout(models.Model):
 
     def _ems_has_something_to_validate(self):
         self.ensure_one()
-        return self.state == 'closed' and self.group_supports and bool(self.joining_student_ids)
+        return self.state == 'closed' and self.group_supports
 
     def _ems_user_may_validate(self):
         """A Head of Studies, Deputy Head of Studies or Director above every student who joins (tutor
-        scope, the same rule as justifying them), or an administrator."""
+        scope, the same rule as justifying them); when nobody joins, above the group's tutor (issue
+        #1039: a student who left the group has no tutor and must not block it), or an administrator."""
         self.ensure_one()
         if self.get_user_is_top_admin():
             return True
-        return self.env.user.has_group('ems.group_head_of_studies') and \
-            self.env['ems.attendance_justification']._user_may_justify(self.joining_student_ids)
+        if not self.env.user.has_group('ems.group_head_of_studies'):
+            return False
+        if not self.joining_student_ids:
+            return self._ems_user_in_group_tutor_chain()
+        return self.env['ems.attendance_justification']._user_may_justify(self.joining_student_ids)
 
-    def action_validate(self):
-        """Issue #844: the walkout is confirmed. Nothing is justified: every student who joins is
-        already off the roll-calls of the day (_ems_apply_walkout_lines)."""
+    def _ems_validation_error(self):
+        """Why this walkout cannot be validated by the current user, or False when it can."""
         self.ensure_one()
         if not self._ems_has_something_to_validate():
-            raise UserError(_("There is nothing to validate: the vote is not closed, the group did not support the "
-                              "walkout, nobody joined it or it is already validated."))
+            return _("There is nothing to validate: the vote is not closed, the group did not support the "
+                     "walkout or it is already validated.")
         if not self._ems_user_may_validate():
-            raise UserError(_("Only the Head of Studies, the Deputy Head of Studies or the Director of these "
-                              "students, or an administrator, can validate a student walkout."))
+            return _("Only the Head of Studies, the Deputy Head of Studies or the Director of these "
+                     "students, or an administrator, can validate a student walkout.")
+        return False
+
+    def _ems_validate(self):
+        """The walkout is confirmed: its task is done and, when somebody joins, every student is told,
+        the family of each one who joins and the tutor too. Nobody joining, nobody is told."""
         walkout = self.sudo()
         walkout.state = 'validated'
         walkout._ems_sync_user_tasks(self.env.ref(VALIDATE_TASK), self.env['res.users'], self.walkout_date, done=True)
-        # Validated: every student is told, the family of each one who joins and the tutor too.
-        walkout._ems_mail_students('ems.email_template_student_walkout_validated')
-        walkout._ems_mail_families('ems.email_template_student_walkout_family', walkout._ems_family_lines(True))
-        walkout._ems_mail_tutors('validated')
+        if walkout.joining_student_ids:
+            walkout._ems_mail_students('ems.email_template_student_walkout_validated')
+            walkout._ems_mail_families('ems.email_template_student_walkout_family', walkout._ems_family_lines(True))
+            walkout._ems_mail_tutors('validated')
+
+    def action_validate(self):
+        """Issue #844: the walkout is confirmed. Nothing is justified: every student who joins is
+        already off the roll-calls of the day (_ems_apply_walkout_lines). Issue #1039: a walkout
+        nobody joined is validated the same way."""
+        self.ensure_one()
+        error = self._ems_validation_error()
+        if error:
+            raise UserError(error)
+        self._ems_validate()
         return True
+
+    def action_validate_selected(self):
+        """Issue #1039: validate several walkouts from the list. Each one is checked on its own; the
+        ones that do not apply are named in the notification, not skipped in silence."""
+        refused = []
+        for walkout in self:
+            error = walkout._ems_validation_error()
+            if error:
+                refused.append(f"{walkout.name}: {error}")
+            else:
+                walkout._ems_validate()
+        if not refused:
+            return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+                'type': 'success', 'sticky': False, 'message': _("%s walkout(s) validated.", len(self))}}
+        return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+            'type': 'warning', 'sticky': True,
+            'title': _("%(done)s of %(total)s walkout(s) validated", done=len(self) - len(refused), total=len(self)),
+            'message': "\n".join(refused)}}
 
     # The roll-calls of the walkout day (issue #844)
 

@@ -158,3 +158,37 @@ export function typedWhileSavingSteps(firstCell, secondCell) {
         { trigger: `${secondCell} span:contains('8')`, content: "And the one typed meanwhile" },
     ];
 }
+
+// Issue #1012: a student's photo and name in a grade matrix open their form in a new tab. A tour can't
+// follow a new tab, so it clicks the photo with the browser's "open" caught, checks it asked for a new
+// tab while this one stays on the evaluation, and then loads that address here: the form must open,
+// as the role running the tour, on the student named. Also used by the roll-call (issue #1042), whose
+// link is the name alone: no photo inside it to click (an empty string).
+export function studentLinkSteps(link, photo, stays, name) {
+    const opened = [];
+    return [
+        {
+            trigger: `${link}[target='_blank'][href*='/odoo/action-ems.action_student_kanban/'] ${photo}`.trim(),
+            content: "Click the student's link",
+            run(helpers) {
+                odoo.loader.modules.get("@web/core/browser/browser").browser.open = (...args) => opened.push(args);
+                return helpers.click();
+            },
+        },
+        {
+            trigger: stays,
+            content: "The screen stays in this tab, and the form was asked for in a new one",
+            run() {
+                const [url, target] = opened[0] || [];
+                if (target !== "_blank" || !url?.includes("/odoo/action-ems.action_student_kanban/")) {
+                    throw new Error(`The student's form did not open in a new tab: ${JSON.stringify(opened)}`);
+                }
+                window.location.href = url;
+            },
+        },
+        {
+            trigger: `.o_form_view .o_breadcrumb .active:contains('${name}')`,
+            content: "The student's form opened",
+        },
+    ];
+}

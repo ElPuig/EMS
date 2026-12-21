@@ -89,6 +89,8 @@ registry.category("web_tour.tours").add("ems_grade_evaluation_state_wizard_apply
         },
         { trigger: ".modal [name='board_meetings'] .o_data_row:not(.ems_before_target) td[name='start_datetime']", content: "The board's date", run: "click" },
         { trigger: ".modal [name='board_meetings'] .o_selected_row [name='start_datetime'] input", content: "Type it", run: "edit 12/20/2030 10:00:00 && press Tab" },
+        // Issue #1015: the end follows the start, an hour later, and can be changed.
+        { trigger: ".modal [name='board_meetings'] .o_selected_row [name='end_datetime'] input:value(11:00)", content: "The end it gets", run: "edit 12/20/2030 10:30:00 && press Tab" },
         {
             trigger: ".modal footer button[name='action_apply_state']",
             // This is a target="new" dialog (action_grade_evaluation_state_wizard) - the
@@ -152,7 +154,7 @@ registry.category("web_tour.tours").add("ems_grade_subject_state_publish", {
         {
             trigger: ".modal .o_field_widget[name='claim_date_to'] input",
             content: "Claims until",
-            run: "edit 01/15/2099",
+            run: "edit 01/15/2099 12:00:00",
         },
         {
             trigger: ".modal footer button[name='action_apply_state']",
@@ -227,5 +229,45 @@ registry.category("web_tour.tours").add("ems_grade_subject_delete_unused", {
         { trigger: ".modal div[name='delete_warning']", content: "Warned" },
         { trigger: APPLY, content: "Apply", run: "click" },
         { trigger: DONE, content: "Deleted" },
+    ],
+});
+
+// Issue #1020: the wizard from the list's selection, with the groups already chosen.
+registry.category("web_tour.tours").add("ems_grade_evaluation_modify_selected", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_data_row:contains('TGSSW') .o_list_record_selector input",
+            content: "Select the group's evaluation",
+            run: "click",
+        },
+        {
+            trigger: ".o_cp_action_menus button",
+            content: "Actions",
+            run: "click",
+        },
+        {
+            trigger: ".o-dropdown--menu .o_menu_item:contains('Modify evaluation')",
+            content: "Modify evaluation",
+            run: "click",
+        },
+        { trigger: ".modal .o_field_widget[name='group_ids'] .o_tag:contains('TGSSW')", content: "Its group is chosen" },
+        {
+            // The new target state rebuilds the board lines: mark the current one.
+            trigger: ".modal [name='board_meetings'] .o_data_row",
+            content: "The board is already listed",
+            run() {
+                this.anchor.classList.add("ems_before_target");
+            },
+        },
+        {
+            trigger: ".modal .o_field_widget[name='target_state'] select",
+            content: "To the board",
+            run: "selectByLabel Board",
+        },
+        { trigger: ".modal [name='board_meetings'] .o_data_row:not(.ems_before_target) td[name='start_datetime']", content: "The board's date", run: "click" },
+        { trigger: ".modal [name='board_meetings'] .o_selected_row [name='start_datetime'] input", content: "Type it", run: "edit 12/20/2030 10:00:00 && press Tab" },
+        { trigger: APPLY, content: "Apply", run: "click" },
+        { trigger: DONE, content: "Applied" },
     ],
 });

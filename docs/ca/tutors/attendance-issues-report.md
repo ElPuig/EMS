@@ -32,6 +32,7 @@ Cada vegada que un docent registra en un passi de llista una incidència d'assis
 
 - Les classes seguides d'una mateixa matèria amb el mateix estat surten en una sola línia, per exemple: *MP 0484: Bases de dades (DAM1A) | de 15:00 a 17:00 | 2 h | Falta*.
 - Si un alumne té el mateix estat a totes les classes del dia (per exemple, hi ha faltat a totes), en reps una sola línia amb les matèries: *Tot el dia | Falta | MP 0484, MP 0485*. Només surt quan ja s'ha passat llista de totes les classes del dia de l'alumne.
+- Un **mòbil no guardat** també hi surt, en una línia pròpia, quan un professor marca que un alumne que no ha signat la declaració de no portar mòbil no l'ha guardat a l'armari (l'alumne manifesta que no en porta). No és un strike i mai no s'uneix a les classes anteriors. L'alumne i la família en reben avís per correu. Vegeu [Mòbils: guardar-los a l'armari](../teachers/phone-storage.md).
 
 ![L'apartat d'incidències d'assistència del resum diari: dues classes seguides en una sola línia i una alumna que ha faltat tot el dia](../../assets/tutors/incidencies-resum-01-correu.png)
 

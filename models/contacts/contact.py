@@ -6,6 +6,7 @@ from odoo.tools import SQL, email_normalize, format_date
 from odoo.osv import expression
 from ..shared import base
 from .coming_of_age import ADULT_AGE
+from .google_workspace_integration import EX_STUDENT_TYPES
 from .portal import STUDENT_LIKE_TYPES
 import re
 from dateutil.relativedelta import relativedelta
@@ -360,6 +361,9 @@ class ResPartner(models.Model):
     auth_share = fields.Boolean(string="Share with family", compute="_compute_auth_booleans", store=True, help="If marked, the student (even if adult) allows to share its educational information with its family.")
     # Read with is_adult by can_leave_centre (student_card.py), which the student card prints.
     auth_leave = fields.Boolean(string="Leave the Centre", compute="_compute_auth_booleans", store=True, help="The family authorizes the student to leave the centre.")
+    # Issue #463: the family (or the adult student) certifies that the student does not bring a phone, so
+    # there is nothing to store in the phone closet (ems.student_phone_check).
+    auth_phone = fields.Boolean(string="Does not bring a phone", compute="_compute_auth_booleans", store=True, help="The family certifies that the student does not bring a phone to the centre.")
     
     car_plate = fields.Char(string="Car Plate")
     is_adult = fields.Boolean(string="Adult", compute="_compute_is_adult", store=False)
@@ -560,6 +564,7 @@ class ResPartner(models.Model):
             student.auth_healt = 'health' in accepted_types
             student.auth_share = 'share' in accepted_types
             student.auth_leave = 'leave' in accepted_types
+            student.auth_phone = 'phone' in accepted_types
 
     @api.depends('sale_order_ids.ems_course_id', 'sale_order_ids.state',
                  'ems_authorization_all_ids.course_id')
@@ -867,7 +872,7 @@ class ResPartner(models.Model):
                     ('state', '!=', 'cancel')]):
                 enrollments.setdefault(order.partner_id.id, order)
         for partner in self:
-            if partner.contact_type in ('alumni', 'withdrawal', 'expelled'):
+            if partner.contact_type in EX_STUDENT_TYPES:
                 partner.transition_status = 'former'
             elif partner.exit_type == 'graduation':
                 # A still-active student with a graduation mark is a pending graduate
@@ -895,7 +900,7 @@ class ResPartner(models.Model):
     def _ems_transition_status_domain(self, status):
         """Lifecycle contacts (students and ex-students) whose transition status is `status`."""
         if status == 'former':
-            return [('contact_type', 'in', ['alumni', 'withdrawal', 'expelled'])]
+            return [('contact_type', 'in', EX_STUDENT_TYPES)]
         if status == 'graduated':
             return [('contact_type', '=', 'student'), ('exit_type', '=', 'graduation')]
         pending = [('contact_type', '=', 'student'), ('exit_type', '!=', 'graduation')]
@@ -1388,7 +1393,7 @@ class ResPartner(models.Model):
             values.get('active') and not partner.active
         ) or (
             values.get('contact_type') == 'student'
-            and partner.contact_type in ('alumni', 'withdrawal', 'expelled')
+            and partner.contact_type in EX_STUDENT_TYPES
         ))
         old_main_groups = {}
         if 'main_group_id' in values and not self.env.su:
@@ -1479,7 +1484,10 @@ class ResPartner(models.Model):
         # (issue #388); coming back -> call it off, or reactivate if the cron got there
         # first and the account is already suspended.
         if returning:
-            returning._gw_cancel_scheduled_deactivation()
+            # Unarchiving someone who stays an ex-student does not bring them back: their
+            # suspension stays scheduled, and only postponing it keeps the account (#1013).
+            returning.filtered(lambda partner: partner.contact_type not in EX_STUDENT_TYPES
+                               )._gw_cancel_scheduled_deactivation()
             returning._gw_enqueue_reactivate()
         if 'active' in values and not values['active']:
             self._gw_schedule_deactivation()
